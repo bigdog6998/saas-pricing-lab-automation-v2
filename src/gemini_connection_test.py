@@ -8,7 +8,7 @@ def main():
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing.")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
     with genai.Client(api_key=api_key) as client:
         response = client.models.generate_content(
