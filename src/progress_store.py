@@ -56,12 +56,16 @@ def save_progress(topic_id, completed_steps, status="in_progress",
 
     path = Path(path)
     data = load_progress(path)
+    existing = data["topics"].get(topic_id, {})               
 
-    data["topics"][topic_id] = {
+    updated = {
+        **existing,
         "completed_steps": list(dict.fromkeys(completed_steps)),
         "status": status,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+
+    data["topics"][topic_id] = updated
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -88,6 +92,7 @@ def get_topic_progress(topic_id, path=DEFAULT_PATH):
     """Return saved progress for one topic."""
 
     data = load_progress(path)
+    existing = data["topics"].get(topic_id, {})
     return data["topics"].get(topic_id)
 
 
