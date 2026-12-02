@@ -47,4 +47,4 @@ def run_with_retry(
 
             sleep(delay)
 
-    raise RuntimeError("Retry process ended unexpectedly
+    raise RuntimeError("Retry process ended unexpectedly.")
