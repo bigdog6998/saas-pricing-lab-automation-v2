@@ -1,0 +1,88 @@
+import json
+
+import pytest
+
+from src.progress_store import (
+    get_topic_progress,
+    load_progress,
+    mark_published,
+    save_progress,
+)
+
+
+def test_new_progress_starts_empty(tmp_path):
+    path = tmp_path / "progress.json"
+
+    result = load_progress(path)
+
+    assert result == {"version": 1, "topics": {}}
+
+
+def test_saves_and_reloads_completed_steps(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["find_sources", "verify_prices"],
+        path=path,
+    )
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["completed_steps"] == [
+        "find_sources",
+        "verify_prices",
+    ]
+    assert result["status"] == "in_progress"
+
+
+def test_does_not_duplicate_completed_steps(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["find_sources", "find_sources"],
+        path=path,
+    )
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["completed_steps"] == ["find_sources"]
+
+
+def test_records_confirmed_publication(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft", "review"],
+        path=path,
+    )
+
+    mark_published("hubspot-pricing", 123, path=path)
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["status"] == "published"
+    assert result["article_id"] == "123"
+
+
+def test_rejects_invalid_progress_status(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError):
+        save_progress(
+            "hubspot-pricing",
+            [],
+            status="unknown",
+            path=path,
+        )
+
+
+def test_rejects_corrupted_progress_file(tmp_path):
+    path = tmp_path / "progress.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{broken json", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="could not be read"):
+        load_progress(path)
