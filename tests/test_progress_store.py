@@ -86,3 +86,28 @@ def test_rejects_corrupted_progress_file(tmp_path):
 
     with pytest.raises(ValueError, match="could not be read"):
         load_progress(path)
+
+def test_preserves_article_id_when_progress_is_updated(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        path=path,
+    )
+
+    data = load_progress(path)
+    data["topics"]["hubspot-pricing"]["article_id"] = "123"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        path=path,
+    )
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["article_id"] == "123"
+    assert result["completed_steps"] == ["research", "draft"]
+
