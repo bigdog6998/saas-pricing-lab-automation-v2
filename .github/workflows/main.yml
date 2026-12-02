@@ -30,8 +30,3 @@ jobs:
 
       - name: Run safe starter
         run: python -m src.main
-
-      - name: Run Gemini connection test
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -m src.gemini_connection_test
