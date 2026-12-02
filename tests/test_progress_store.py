@@ -81,7 +81,7 @@ def test_rejects_invalid_progress_status(tmp_path):
 
 def test_rejects_corrupted_progress_file(tmp_path):
     path = tmp_path / "progress.json"
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True exist_ok=True)
     path.write_text("{broken json", encoding="utf-8")
 
     with pytest.raises(ValueError, match="could not be read"):
