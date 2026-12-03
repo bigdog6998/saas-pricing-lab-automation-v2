@@ -151,3 +151,45 @@ def test_rejects_boolean_article_id(tmp_path):
 
     with pytest.raises(ValueError, match="article ID"):
         mark_published("hubspot-pricing", True, path=path)
+
+
+def test_resumes_from_previously_saved_steps(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["find_sources", "verify_prices"],
+        path=path,
+    )
+
+    resumed = get_topic_progress("hubspot-pricing", path)
+
+    assert resumed["completed_steps"] == [
+        "find_sources",
+        "verify_prices",
+    ]
+    assert resumed["status"] == "in_progress"
+
+
+def test_new_steps_preserve_previous_completed_steps(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["find_sources", "verify_prices"],
+        path=path,
+    )
+
+    save_progress(
+        "hubspot-pricing",
+        ["find_sources", "verify_prices", "write_draft"],
+        path=path,
+    )
+
+    resumed = get_topic_progress("hubspot-pricing", path)
+
+    assert resumed["completed_steps"] == [
+        "find_sources",
+        "verify_prices",
+        "write_draft",
+    ]
