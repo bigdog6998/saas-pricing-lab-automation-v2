@@ -1,5 +1,8 @@
 import os
+
 from google import genai
+
+from src.gemini_retry import run_with_retry
 
 
 def main():
@@ -10,13 +13,32 @@ def main():
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
-    with genai.Client(api_key=api_key) as client:
-        response = client.models.generate_content(
-            model=model,
-            contents="Reply with exactly: SaaS Pricing Lab connection successful."
+    client = genai.Client(api_key=api_key)
+
+    try:
+        response = run_with_retry(
+            lambda: client.models.generate_content(
+                model=model,
+                contents=(
+                    "Reply with exactly: "
+                    "SaaS Pricing Lab connection successful."
+                ),
+            )
+        )
+    finally:
+        client.close()
+
+    result = response.text or ""
+
+    if result.strip() != "SaaS Pricing Lab connection successful.":
+        raise RuntimeError(
+            "Gemini responded, but the connection test did not receive "
+            "the expected confirmation."
         )
 
-    print(response.text)
+    print("Gemini connection successful.")
+    print(f"Model: {model}")
+    print("No website content was published or changed.")
 
 
 if __name__ == "__main__":
