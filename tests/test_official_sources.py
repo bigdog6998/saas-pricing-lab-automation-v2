@@ -25,3 +25,18 @@ def test_rejects_urls_without_a_hostname():
             "https:///pricing",
             ["example.com"],
         )
+
+
+def test_rejects_unapproved_redirects(monkeypatch):
+    from src import official_sources
+
+    def fake_urlopen(*args, **kwargs):
+        raise AssertionError("Network request should not be made.")
+
+    monkeypatch.setattr(official_sources, "urlopen", fake_urlopen)
+
+    with pytest.raises(ValueError, match="not on the approved"):
+        fetch_official_page(
+            "https://hubspot.com/pricing",
+            ["hubspot.com"],
+        )
