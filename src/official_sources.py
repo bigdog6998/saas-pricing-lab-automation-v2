@@ -1,7 +1,11 @@
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import urljoin, urlparse
+from urllib.request import (
+    HTTPRedirectHandler,
+    Request,
+    build_opener,
+)
 
 
 MAX_PAGE_SIZE = 1_000_000
@@ -29,41 +33,100 @@ class PageTextExtractor(HTMLParser):
                 self.parts.append(text)
 
 
-def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
-    """Fetch a public HTTPS page from an explicitly approved domain."""
+def normalize_approved_domains(approved_domains):
+    if not isinstance(approved_domains, (list, tuple, set)):
+        raise ValueError("Approved domains must be a list.")
 
+    approved = set()
+
+    for domain in approved_domains:
+        if not isinstance(domain, str) or not domain.strip():
+            raise ValueError("Every approved domain must be valid text.")
+
+        normalized = domain.strip().lower().removeprefix("www.")
+
+        if "/" in normalized or ":" in normalized or "@" in normalized:
+            raise ValueError("Approved domains must contain hostnames only.")
+
+        approved.add(normalized)
+
+    return approved
+
+
+def validate_source_url(url, approved_domains):
     parsed = urlparse(url)
 
-    if parsed.scheme != "https":
+    if parsed.scheme.lower() != "https":
         raise ValueError("Only HTTPS pages are allowed.")
 
     if not parsed.hostname:
         raise ValueError("The URL must contain a hostname.")
 
-    hostname = parsed.hostname.lower()
+    if parsed.username or parsed.password:
+        raise ValueError("URLs containing login credentials are not allowed.")
 
-    approved = {
-        domain.lower().removeprefix("www.")
-        for domain in approved_domains
-    }
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise ValueError("The URL contains an invalid port.") from error
 
-    if hostname.removeprefix("www.") not in approved:
+    if port not in (None, 443):
+        raise ValueError("Only the standard HTTPS port is allowed.")
+
+    hostname = parsed.hostname.lower().removeprefix("www.")
+
+    if hostname not in approved_domains:
         raise ValueError("This website is not on the approved source list.")
+
+    return parsed
+
+
+class ApprovedRedirectHandler(HTTPRedirectHandler):
+    def __init__(self, approved_domains):
+        super().__init__()
+        self.approved_domains = approved_domains
+
+    def redirect_request(
+        self,
+        request,
+        file_pointer,
+        code,
+        message,
+        headers,
+        new_url,
+    ):
+        destination = urljoin(request.full_url, new_url)
+
+        validate_source_url(destination, self.approved_domains)
+
+        return super().redirect_request(
+            request,
+            file_pointer,
+            code,
+            message,
+            headers,
+            destination,
+        )
+
+
+def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
+    """Fetch an approved HTTPS page and validate redirects before following."""
+
+    approved = normalize_approved_domains(approved_domains)
+
+    validate_source_url(url, approved)
 
     request = Request(
         url,
-        headers={"User-Agent": "SaaSPricingLabResearch/1.0"}
+        headers={"User-Agent": "SaaSPricingLabResearch/1.0"},
     )
 
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-        final_url = response.geturl()
-        final_host = urlparse(final_url).hostname or ""
+    opener = build_opener(ApprovedRedirectHandler(approved))
 
-        if (
-            urlparse(final_url).scheme != "https"
-            or final_host.lower().removeprefix("www.") not in approved
-        ):
-            raise ValueError("The page redirected to an unapproved address.")
+    with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+        final_url = response.geturl()
+
+        validate_source_url(final_url, approved)
 
         content_type = response.headers.get("Content-Type", "").lower()
 
