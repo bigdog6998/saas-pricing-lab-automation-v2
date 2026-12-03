@@ -87,6 +87,7 @@ def test_rejects_corrupted_progress_file(tmp_path):
     with pytest.raises(ValueError, match="could not be read"):
         load_progress(path)
 
+
 def test_preserves_article_id_when_progress_is_updated(tmp_path):
     path = tmp_path / "progress.json"
 
@@ -96,9 +97,7 @@ def test_preserves_article_id_when_progress_is_updated(tmp_path):
         path=path,
     )
 
-    data = load_progress(path)
-    data["topics"]["hubspot-pricing"]["article_id"] = "123"
-    path.write_text(json.dumps(data), encoding="utf-8")
+    mark_published("hubspot-pricing", 123, path=path)
 
     save_progress(
         "hubspot-pricing",
@@ -111,3 +110,44 @@ def test_preserves_article_id_when_progress_is_updated(tmp_path):
     assert result["article_id"] == "123"
     assert result["completed_steps"] == ["research", "draft"]
 
+
+def test_rejects_invalid_saved_topic_record(tmp_path):
+    path = tmp_path / "progress.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    path.write_text(
+        json.dumps({
+            "version": 1,
+            "topics": {
+                "hubspot-pricing": {
+                    "status": "unknown",
+                    "completed_steps": [],
+                }
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="invalid topic record"):
+        load_progress(path)
+
+
+def test_rejects_empty_topic_id(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="topic ID"):
+        save_progress("", ["research"], path=path)
+
+
+def test_rejects_invalid_article_id(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="article ID"):
+        mark_published("hubspot-pricing", "", path=path)
+
+
+def test_rejects_boolean_article_id(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="article ID"):
+        mark_published("hubspot-pricing", True, path=path)
