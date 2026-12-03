@@ -1,8 +1,15 @@
+import http.client
+import ipaddress
+import socket
+import ssl
+
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 from urllib.request import (
     HTTPRedirectHandler,
+    HTTPSHandler,
+    ProxyHandler,
     Request,
     build_opener,
 )
@@ -81,6 +88,73 @@ def validate_source_url(url, approved_domains):
     return parsed
 
 
+def resolve_public_ip(hostname, port):
+    """Resolve a hostname and reject non-public destination addresses."""
+
+    try:
+        results = socket.getaddrinfo(
+            hostname,
+            port,
+            type=socket.SOCK_STREAM,
+        )
+    except OSError as error:
+        raise ValueError("The website hostname could not be resolved.") from error
+
+    addresses = set()
+
+    for result in results:
+        address = result[4][0]
+
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError as error:
+            raise ValueError("The website returned an invalid IP address.") from error
+
+        if not ip.is_global:
+            raise ValueError(
+                "The website resolves to a non-public network address."
+            )
+
+        addresses.add(str(ip))
+
+    if not addresses:
+        raise ValueError("The website did not resolve to a usable IP address.")
+
+    return sorted(addresses)[0]
+
+
+class PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """Connect to a previously resolved public IP while verifying the hostname."""
+
+    def connect(self):
+        ip_address = resolve_public_ip(self.host, self.port)
+
+        raw_socket = socket.create_connection(
+            (ip_address, self.port),
+            self.timeout,
+            self.source_address,
+        )
+
+        try:
+            self.sock = self._context.wrap_socket(
+                raw_socket,
+                server_hostname=self.host,
+            )
+        except Exception:
+            raw_socket.close()
+            raise
+
+
+class PinnedHTTPSHandler(HTTPSHandler):
+    def https_open(self, request):
+        return self.do_open(
+            PinnedHTTPSConnection,
+            request,
+            context=self._context,
+            check_hostname=self._check_hostname,
+        )
+
+
 class ApprovedRedirectHandler(HTTPRedirectHandler):
     def __init__(self, approved_domains):
         super().__init__()
@@ -110,7 +184,7 @@ class ApprovedRedirectHandler(HTTPRedirectHandler):
 
 
 def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
-    """Fetch an approved HTTPS page and validate redirects before following."""
+    """Fetch an approved HTTPS page using a pinned public IP connection."""
 
     approved = normalize_approved_domains(approved_domains)
 
@@ -121,7 +195,11 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
         headers={"User-Agent": "SaaSPricingLabResearch/1.0"},
     )
 
-    opener = build_opener(ApprovedRedirectHandler(approved))
+    opener = build_opener(
+        ProxyHandler({}),
+        PinnedHTTPSHandler(context=ssl.create_default_context()),
+        ApprovedRedirectHandler(approved),
+    )
 
     with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
         final_url = response.geturl()
