@@ -1,3 +1,4 @@
+
 import pytest
 
 from src.official_sources import fetch_official_page
@@ -29,7 +30,8 @@ def test_rejects_urls_without_a_hostname():
 
 def test_rejects_unapproved_redirects(monkeypatch):
     from src import official_sources
-class FakeResponse:
+
+    class FakeResponse:
         headers = {"Content-Type": "text/html"}
 
         def __enter__(self):
@@ -48,7 +50,6 @@ class FakeResponse:
     )
 
     with pytest.raises(ValueError, match="redirected to an unapproved"):
-    
         fetch_official_page(
             "https://hubspot.com/pricing",
             ["hubspot.com"],
