@@ -29,13 +29,26 @@ def test_rejects_urls_without_a_hostname():
 
 def test_rejects_unapproved_redirects(monkeypatch):
     from src import official_sources
+class FakeResponse:
+        headers = {"Content-Type": "text/html"}
 
-    def fake_urlopen(*args, **kwargs):
-        raise AssertionError("Network request should not be made.")
+        def __enter__(self):
+            return self
 
-    monkeypatch.setattr(official_sources, "urlopen", fake_urlopen)
+        def __exit__(self, *args):
+            pass
 
-    with pytest.raises(ValueError, match="not on the approved"):
+        def geturl(self):
+            return "https://unapproved.example/pricing"
+
+    monkeypatch.setattr(
+        official_sources,
+        "urlopen",
+        lambda *args, **kwargs: FakeResponse(),
+    )
+
+    with pytest.raises(ValueError, match="redirected to an unapproved"):
+    
         fetch_official_page(
             "https://hubspot.com/pricing",
             ["hubspot.com"],
