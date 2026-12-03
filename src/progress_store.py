@@ -15,6 +15,33 @@ VALID_STATUSES = {
 }
 
 
+def _atomic_write(data, path):
+    """Write progress safely using a temporary file."""
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    temp_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            delete=False,
+        ) as temporary_file:
+            temp_path = Path(temporary_file.name)
+            json.dump(data, temporary_file, indent=2)
+            temporary_file.flush()
+            os.fsync(temporary_file.fileno())
+
+        os.replace(temp_path, path)
+
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
+
+
 def load_progress(path=DEFAULT_PATH):
     """Load saved project progress."""
 
@@ -35,11 +62,29 @@ def load_progress(path=DEFAULT_PATH):
     ):
         raise ValueError("Saved progress has an invalid format.")
 
+    for topic_id, record in data["topics"].items():
+        if (
+            not isinstance(topic_id, str)
+            or not topic_id.strip()
+            or not isinstance(record, dict)
+            or record.get("status") not in VALID_STATUSES
+            or not isinstance(record.get("completed_steps"), list)
+            or not all(
+                isinstance(step, str)
+                for step in record["completed_steps"]
+            )
+        ):
+            raise ValueError("Saved progress has an invalid topic record.")
+
     return data
 
 
-def save_progress(topic_id, completed_steps, status="in_progress",
-                  path=DEFAULT_PATH):
+def save_progress(
+    topic_id,
+    completed_steps,
+    status="in_progress",
+    path=DEFAULT_PATH,
+):
     """Save completed steps for a topic."""
 
     if not isinstance(topic_id, str) or not topic_id.strip():
@@ -56,7 +101,7 @@ def save_progress(topic_id, completed_steps, status="in_progress",
 
     path = Path(path)
     data = load_progress(path)
-    existing = data["topics"].get(topic_id, {})               
+    existing = data["topics"].get(topic_id, {})
 
     updated = {
         **existing,
@@ -67,32 +112,16 @@ def save_progress(topic_id, completed_steps, status="in_progress",
 
     data["topics"][topic_id] = updated
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    temp_path = None
-
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            delete=False,
-        ) as temporary_file:
-            temp_path = Path(temporary_file.name)
-            json.dump(data, temporary_file, indent=2)
-
-        os.replace(temp_path, path)
-
-    finally:
-        if temp_path is not None and temp_path.exists():
-            temp_path.unlink()
+    _atomic_write(data, path)
 
 
 def get_topic_progress(topic_id, path=DEFAULT_PATH):
     """Return saved progress for one topic."""
 
+    if not isinstance(topic_id, str) or not topic_id.strip():
+        raise ValueError("A topic ID is required.")
+
     data = load_progress(path)
-    existing = data["topics"].get(topic_id, {})
     return data["topics"].get(topic_id)
 
 
@@ -102,34 +131,24 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
     if not isinstance(article_id, (str, int)) or not str(article_id).strip():
         raise ValueError("A confirmed article ID is required.")
 
-    current = get_topic_progress(topic_id, path) or {}
-    steps = current.get("completed_steps", [])
+    if isinstance(article_id, bool):
+        raise ValueError("A confirmed article ID is required.")
 
-    save_progress(
-        topic_id,
-        steps,
-        status="published",
-        path=path,
-    )
-
-    data = load_progress(path)
-    data["topics"][topic_id]["article_id"] = str(article_id)
+    if not isinstance(topic_id, str) or not topic_id.strip():
+        raise ValueError("A topic ID is required.")
 
     path = Path(path)
-    temp_path = None
+    data = load_progress(path)
+    existing = data["topics"].get(topic_id, {})
 
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            delete=False,
-        ) as temporary_file:
-            temp_path = Path(temporary_file.name)
-            json.dump(data, temporary_file, indent=2)
+    updated = {
+        **existing,
+        "completed_steps": existing.get("completed_steps", []),
+        "status": "published",
+        "article_id": str(article_id),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
 
-        os.replace(temp_path, path)
+    data["topics"][topic_id] = updated
 
-    finally:
-        if temp_path is not None and temp_path.exists():
-            temp_path.unlink()
+    _atomic_write(data, path)
