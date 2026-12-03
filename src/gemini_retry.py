@@ -1,9 +1,31 @@
+
+
 import time
 from typing import Callable, TypeVar
 
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def get_status_code(error: Exception):
+    """Find an HTTP status code on common API error attributes."""
+
+    candidates = [
+        getattr(error, "code", None),
+        getattr(error, "status_code", None),
+    ]
+
+    response = getattr(error, "response", None)
+
+    if response is not None:
+        candidates.append(getattr(response, "status_code", None))
+
+    for value in candidates:
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+
+    return None
 
 
 def run_with_retry(
@@ -13,7 +35,10 @@ def run_with_retry(
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Retry an operation when a temporary API error occurs."""
+    """Retry temporary API errors with bounded exponential backoff."""
+
+    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
+        raise ValueError("max_attempts must be an integer.")
 
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1.")
@@ -26,10 +51,7 @@ def run_with_retry(
             return operation()
 
         except Exception as error:
-            status_code = getattr(error, "code", None)
-
-            if status_code is None:
-                status_code = getattr(error, "status_code", None)
+            status_code = get_status_code(error)
 
             if status_code not in RETRYABLE_STATUS_CODES:
                 raise
@@ -37,7 +59,10 @@ def run_with_retry(
             if attempt == max_attempts:
                 raise
 
-            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            delay = min(
+                base_delay * (2 ** (attempt - 1)),
+                max_delay,
+            )
 
             print(
                 f"Temporary API error {status_code}. "
