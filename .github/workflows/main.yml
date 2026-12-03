@@ -7,10 +7,16 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: saas-pricing-lab-progress
+  cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,8 +31,48 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Restore previous progress
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+
+          PREVIOUS_RUN_ID=$(gh run list \
+            --workflow main.yml \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')
+
+          if [ -n "$PREVIOUS_RUN_ID" ]; then
+            echo "Looking for saved progress from run $PREVIOUS_RUN_ID"
+
+            if gh run download "$PREVIOUS_RUN_ID" \
+              --name progress-state \
+              --dir data; then
+              echo "Previous progress restored."
+            else
+              echo "No previous progress artifact found."
+            fi
+          else
+            echo "No previous successful run found."
+          fi
+
+          if [ ! -f data/progress.json ]; then
+            printf '{"version": 1, "topics": {}}\n' \
+              > data/progress.json
+          fi
+
       - name: Run safety tests
         run: python -m pytest -q
 
       - name: Run safe starter
         run: python -m src.main
+
+      - name: Save progress
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress-state
+          path: data/progress.json
+          retention-days: 90
+          if-no-files-found: error
