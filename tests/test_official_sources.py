@@ -1,7 +1,10 @@
-
 import pytest
+from urllib.request import Request
 
-from src.official_sources import fetch_official_page
+from src.official_sources import (
+    ApprovedRedirectHandler,
+    fetch_official_page,
+)
 
 
 def test_rejects_http_pages():
@@ -28,29 +31,33 @@ def test_rejects_urls_without_a_hostname():
         )
 
 
-def test_rejects_unapproved_redirects(monkeypatch):
-    from src import official_sources
+def test_rejects_unapproved_redirects_before_following():
+    handler = ApprovedRedirectHandler({"hubspot.com"})
+    request = Request("https://hubspot.com/pricing")
 
-    class FakeResponse:
-        headers = {"Content-Type": "text/html"}
+    with pytest.raises(ValueError, match="not on the approved"):
+        handler.redirect_request(
+            request,
+            None,
+            302,
+            "Found",
+            {},
+            "https://unapproved.example/pricing",
+        )
 
-        def __enter__(self):
-            return self
 
-        def __exit__(self, *args):
-            pass
+def test_allows_redirects_to_approved_domains():
+    handler = ApprovedRedirectHandler({"hubspot.com"})
+    request = Request("https://hubspot.com/pricing")
 
-        def geturl(self):
-            return "https://unapproved.example/pricing"
-
-    monkeypatch.setattr(
-        official_sources,
-        "urlopen",
-        lambda *args, **kwargs: FakeResponse(),
+    redirected = handler.redirect_request(
+        request,
+        None,
+        302,
+        "Found",
+        {},
+        "https://www.hubspot.com/pricing",
     )
 
-    with pytest.raises(ValueError, match="redirected to an unapproved"):
-        fetch_official_page(
-            "https://hubspot.com/pricing",
-            ["hubspot.com"],
-        )
+    assert redirected is not None
+    assert redirected.full_url == "https://www.hubspot.com/pricing"
