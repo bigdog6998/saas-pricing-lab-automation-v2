@@ -1,75 +1,144 @@
 
-import time
-from typing import Callable, TypeVar
+import pytest
 
-T = TypeVar("T")
-
-RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+from src.gemini_retry import run_with_retry
 
 
-def get_status_code(error: Exception):
-    """Find an HTTP status code on common API error attributes."""
-
-    candidates = [
-        getattr(error, "code", None),
-        getattr(error, "status_code", None),
-    ]
-
-    response = getattr(error, "response", None)
-
-    if response is not None:
-        candidates.append(getattr(response, "status_code", None))
-
-    for value in candidates:
-        if isinstance(value, int) and not isinstance(value, bool):
-            return value
-
-    return None
+class FakeAPIError(Exception):
+    def __init__(self, code):
+        super().__init__(f"API error {code}")
+        self.code = code
 
 
-def run_with_retry(
-    operation: Callable[[], T],
-    max_attempts: int = 4,
-    base_delay: float = 2,
-    max_delay: float = 30,
-    sleep: Callable[[float], None] = time.sleep,
-) -> T:
-    """Retry temporary API errors with bounded exponential backoff."""
+class FakeStatusCodeError(Exception):
+    def __init__(self, status_code):
+        super().__init__(f"API error {status_code}")
+        self.status_code = status_code
 
-    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
-        raise ValueError("max_attempts must be an integer.")
 
-    if max_attempts < 1:
-        raise ValueError("max_attempts must be at least 1.")
+class FakeResponse:
+    def __init__(self, status_code):
+        self.status_code = status_code
 
-    if base_delay < 0 or max_delay < 0:
-        raise ValueError("Retry delays cannot be negative.")
 
-    for attempt in range(1, max_attempts + 1):
-        try:
-            return operation()
+class FakeResponseError(Exception):
+    def __init__(self, status_code):
+        super().__init__(f"API error {status_code}")
+        self.response = FakeResponse(status_code)
 
-        except Exception as error:
-            status_code = get_status_code(error)
 
-            if status_code not in RETRYABLE_STATUS_CODES:
-                raise
+def test_retries_temporary_error_then_succeeds():
+    attempts = []
+    waits = []
 
-            if attempt == max_attempts:
-                raise
+    def operation():
+        attempts.append(1)
 
-            delay = min(
-                base_delay * (2 ** (attempt - 1)),
-                max_delay,
-            )
+        if len(attempts) == 1:
+            raise FakeAPIError(503)
 
-            print(
-                f"Temporary API error {status_code}. "
-                f"Retrying in {delay} seconds "
-                f"(attempt {attempt + 1} of {max_attempts})."
-            )
+        return "success"
 
-            sleep(delay)
+    result = run_with_retry(operation, sleep=waits.append)
 
-    raise RuntimeError("Retry process ended unexpectedly.")
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
+
+
+def test_retries_status_code_error():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+
+        if len(attempts) == 1:
+            raise FakeStatusCodeError(429)
+
+        return "success"
+
+    result = run_with_retry(operation, sleep=waits.append)
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
+
+
+def test_retries_response_status_code_error():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+
+        if len(attempts) == 1:
+            raise FakeResponseError(502)
+
+        return "success"
+
+    result = run_with_retry(operation, sleep=waits.append)
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
+
+
+def test_does_not_retry_permanent_error():
+    attempts = []
+
+    def operation():
+        attempts.append(1)
+        raise FakeAPIError(401)
+
+    with pytest.raises(FakeAPIError):
+        run_with_retry(operation, sleep=lambda delay: None)
+
+    assert len(attempts) == 1
+
+
+def test_stops_after_four_failed_attempts():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+        raise FakeAPIError(503)
+
+    with pytest.raises(FakeAPIError):
+        run_with_retry(operation, sleep=waits.append)
+
+    assert len(attempts) == 4
+    assert waits == [2, 4, 8]
+
+
+def test_retry_delay_does_not_exceed_maximum():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+        raise FakeAPIError(503)
+
+    with pytest.raises(FakeAPIError):
+        run_with_retry(
+            operation,
+            max_attempts=5,
+            base_delay=10,
+            max_delay=15,
+            sleep=waits.append,
+        )
+
+    assert len(attempts) == 5
+    assert waits == [10, 15, 15, 15]
+
+
+def test_rejects_zero_attempts():
+    with pytest.raises(ValueError, match="at least 1"):
+        run_with_retry(lambda: "success", max_attempts=0)
+
+
+def test_rejects_boolean_attempt_count():
+    with pytest.raises(ValueError, match="integer"):
+        run_with_retry(lambda: "success", max_attempts=True)
 
