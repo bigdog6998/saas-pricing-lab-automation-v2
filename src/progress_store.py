@@ -1,3 +1,4 @@
+
 import json
 import os
 import tempfile
@@ -15,35 +16,39 @@ VALID_STATUSES = {
 }
 
 
-def _atomic_write(data, path):
-    """Write progress safely using a temporary file."""
+def _validate_topic_id(topic_id):
+    if not isinstance(topic_id, str) or not topic_id.strip():
+        raise ValueError("A topic ID is required.")
 
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
 
-    temp_path = None
+def _validate_topic_record(record):
+    if not isinstance(record, dict):
+        raise ValueError("Saved progress contains an invalid topic record.")
 
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            delete=False,
-        ) as temporary_file:
-            temp_path = Path(temporary_file.name)
-            json.dump(data, temporary_file, indent=2)
-            temporary_file.flush()
-            os.fsync(temporary_file.fileno())
+    status = record.get("status")
+    steps = record.get("completed_steps")
 
-        os.replace(temp_path, path)
+    if status not in VALID_STATUSES:
+        raise ValueError("Saved progress contains an invalid topic record.")
 
-    finally:
-        if temp_path is not None and temp_path.exists():
-            temp_path.unlink()
+    if not isinstance(steps, list):
+        raise ValueError("Saved progress contains an invalid topic record.")
+
+    if not all(isinstance(step, str) for step in steps):
+        raise ValueError("Saved progress contains an invalid topic record.")
+
+    if "article_id" in record:
+        article_id = record["article_id"]
+
+        if not isinstance(article_id, str) or not article_id.strip():
+            raise ValueError("Saved progress contains an invalid topic record.")
+
+    if status == "published" and not record.get("article_id"):
+        raise ValueError("Saved progress contains an invalid topic record.")
 
 
 def load_progress(path=DEFAULT_PATH):
-    """Load saved project progress."""
+    """Load and validate saved project progress."""
 
     path = Path(path)
 
@@ -63,20 +68,37 @@ def load_progress(path=DEFAULT_PATH):
         raise ValueError("Saved progress has an invalid format.")
 
     for topic_id, record in data["topics"].items():
-        if (
-            not isinstance(topic_id, str)
-            or not topic_id.strip()
-            or not isinstance(record, dict)
-            or record.get("status") not in VALID_STATUSES
-            or not isinstance(record.get("completed_steps"), list)
-            or not all(
-                isinstance(step, str)
-                for step in record["completed_steps"]
-            )
-        ):
-            raise ValueError("Saved progress has an invalid topic record.")
+        if not isinstance(topic_id, str) or not topic_id.strip():
+            raise ValueError("Saved progress contains an invalid topic record.")
+
+        _validate_topic_record(record)
 
     return data
+
+
+def _write_progress(data, path):
+    """Atomically write progress to disk."""
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    temp_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            delete=False,
+        ) as temporary_file:
+            temp_path = Path(temporary_file.name)
+            json.dump(data, temporary_file, indent=2)
+
+        os.replace(temp_path, path)
+
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
 
 
 def save_progress(
@@ -85,10 +107,9 @@ def save_progress(
     status="in_progress",
     path=DEFAULT_PATH,
 ):
-    """Save completed steps for a topic."""
+    """Save completed steps without losing earlier checkpoints."""
 
-    if not isinstance(topic_id, str) or not topic_id.strip():
-        raise ValueError("A topic ID is required.")
+    _validate_topic_id(topic_id)
 
     if status not in VALID_STATUSES:
         raise ValueError("Invalid progress status.")
@@ -103,24 +124,27 @@ def save_progress(
     data = load_progress(path)
     existing = data["topics"].get(topic_id, {})
 
+    if status == "published" and not existing.get("article_id"):
+        raise ValueError("A confirmed article ID is required.")
+
+    previous_steps = existing.get("completed_steps", [])
+    combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
+
     updated = {
         **existing,
-        "completed_steps": list(dict.fromkeys(completed_steps)),
+        "completed_steps": combined_steps,
         "status": status,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 
     data["topics"][topic_id] = updated
-
-    _atomic_write(data, path)
+    _write_progress(data, path)
 
 
 def get_topic_progress(topic_id, path=DEFAULT_PATH):
     """Return saved progress for one topic."""
 
-    if not isinstance(topic_id, str) or not topic_id.strip():
-        raise ValueError("A topic ID is required.")
-
+    _validate_topic_id(topic_id)
     data = load_progress(path)
     return data["topics"].get(topic_id)
 
@@ -128,14 +152,14 @@ def get_topic_progress(topic_id, path=DEFAULT_PATH):
 def mark_published(topic_id, article_id, path=DEFAULT_PATH):
     """Record publication after WordPress confirms success."""
 
-    if not isinstance(article_id, (str, int)) or not str(article_id).strip():
-        raise ValueError("A confirmed article ID is required.")
+    _validate_topic_id(topic_id)
 
-    if isinstance(article_id, bool):
+    if (
+        not isinstance(article_id, (str, int))
+        or isinstance(article_id, bool)
+        or not str(article_id).strip()
+    ):
         raise ValueError("A confirmed article ID is required.")
-
-    if not isinstance(topic_id, str) or not topic_id.strip():
-        raise ValueError("A topic ID is required.")
 
     path = Path(path)
     data = load_progress(path)
@@ -150,5 +174,5 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
     }
 
     data["topics"][topic_id] = updated
+    _write_progress(data, path)
 
-    _atomic_write(data, path)
