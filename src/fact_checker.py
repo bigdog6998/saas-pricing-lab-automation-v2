@@ -1,3 +1,4 @@
+
 import re
 from urllib.parse import urlparse
 
@@ -22,10 +23,10 @@ def verify_research_record(research_record: dict) -> dict:
     if not isinstance(research, str) or not research.strip():
         errors.append("Research content is missing.")
 
-    if not isinstance(source_url, str):
+    if not isinstance(source_url, str) or not source_url.strip():
         errors.append("Source URL is missing.")
     else:
-        parsed = urlparse(source_url)
+        parsed = urlparse(source_url.strip())
 
         if (
             parsed.scheme != "https"
@@ -114,3 +115,4 @@ def check_article_against_research(
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
     }
+
