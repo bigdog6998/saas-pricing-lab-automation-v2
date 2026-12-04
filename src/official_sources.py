@@ -1,3 +1,4 @@
+
 import http.client
 import ipaddress
 import socket
@@ -151,7 +152,6 @@ class PinnedHTTPSHandler(HTTPSHandler):
             PinnedHTTPSConnection,
             request,
             context=self._context,
-            check_hostname=self._check_hostname,
         )
 
 
@@ -229,3 +229,4 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "content": text[:30000],
     }
+
