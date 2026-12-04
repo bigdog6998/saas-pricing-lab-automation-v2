@@ -2,34 +2,46 @@ from src.quality_checks import check_article
 
 
 def make_valid_article():
-    return """# Best CRM Software
+    detailed_paragraph = (
+        "Businesses should compare available features, pricing terms, "
+        "support options, and integrations before choosing software "
+        "for their teams. "
+    ) * 40
+
+    return f"""# Best CRM Software
 
 ## Introduction
 
 This article explains how to evaluate CRM software and compare the
 features that matter to a business.
 
+{detailed_paragraph}
+
 ## Pricing Considerations
 
 Compare the available plans, billing periods, and included features.
 Check official pricing information before making a decision.
+
+{detailed_paragraph}
 
 ## Important Features
 
 Consider contact management, reporting, integrations, and automation.
 Choose features that match the needs of your team.
 
+{detailed_paragraph}
+
 ## Conclusion
 
 Review the available information carefully before selecting a CRM.
 The best choice depends on your requirements and budget.
+
+{detailed_paragraph}
 """
 
 
 def test_valid_article_passes():
-    article = make_valid_article()
-
-    result = check_article(article, "CRM software")
+    result = check_article(make_valid_article(), "CRM software")
 
     assert result["passed"] is True
     assert result["errors"] == []
@@ -45,16 +57,17 @@ def test_empty_article_fails():
 
 
 def test_missing_keyword_fails():
-    article = make_valid_article()
-
-    result = check_article(article, "accounting software")
+    result = check_article(make_valid_article(), "accounting software")
 
     assert result["passed"] is False
     assert "The primary keyword is missing from the article." in result["errors"]
 
 
 def test_missing_main_title_fails():
-    article = make_valid_article().replace("# Best CRM Software", "Best CRM Software")
+    article = make_valid_article().replace(
+        "# Best CRM Software",
+        "Best CRM Software",
+    )
 
     result = check_article(article, "CRM software")
 
