@@ -1,12 +1,16 @@
 from src.official_sources import fetch_official_page
 
 
-SOURCE_URL = "https://www.hubspot.com/pricing"
-APPROVED_DOMAINS = ["hubspot.com"]
+SOURCE_URL = (
+    "https://www.microsoft.com/en-us/"
+    "power-platform/products/power-automate/pricing"
+)
+
+APPROVED_DOMAINS = ["microsoft.com"]
 
 
 def main():
-    print("Testing a live official pricing-page fetch.")
+    print("Testing Microsoft's official pricing page.")
     print("No website content will be published or changed.")
 
     result = fetch_official_page(
@@ -21,16 +25,17 @@ def main():
     print(f"Checked at: {result['checked_at']}")
     print(f"Readable characters: {len(content)}")
     print("\nPage text preview:")
-    print(content[:500])
+    print(content[:1000])
     print("\n--- End diagnostic results ---")
 
     if len(content) < 100:
         raise RuntimeError(
-            "The page returned too little readable text."
+            "The official pricing page returned too little readable text."
         )
 
-    print("\nLive official-source fetch successful.")
+    print("\nMicrosoft official-source fetch successful.")
 
 
 if __name__ == "__main__":
     main()
+
