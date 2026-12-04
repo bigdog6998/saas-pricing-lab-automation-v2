@@ -16,14 +16,19 @@ def main():
 
     content = result["content"]
 
-    if len(content) < 100:
-        raise RuntimeError("The page returned too little readable text.")
-
+    print("\n--- Diagnostic results ---")
     print(f"Fetched URL: {result['source_url']}")
     print(f"Checked at: {result['checked_at']}")
     print(f"Readable characters: {len(content)}")
     print("\nPage text preview:")
-    print(content[:1500])
+    print(content[:500])
+    print("\n--- End diagnostic results ---")
+
+    if len(content) < 100:
+        raise RuntimeError(
+            "The page returned too little readable text."
+        )
+
     print("\nLive official-source fetch successful.")
 
 
