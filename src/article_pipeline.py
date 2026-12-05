@@ -1,7 +1,11 @@
 from .research_pipeline import research_official_source
 from .article_writer import write_article
 from .quality_checks import check_article_for_publication
-from .topic_manager import find_duplicate_topic, register_topic
+from .topic_manager import (
+    find_duplicate_topic,
+    get_registered_topic,
+    register_topic,
+)
 from .progress_store import (
     DEFAULT_PATH,
     get_topic_progress,
@@ -19,7 +23,7 @@ def create_article(
     word_target: int = 1800,
     progress_path=DEFAULT_PATH,
 ) -> dict:
-    """Research, draft, check, and register an article without publishing."""
+    """Research, draft, check, and register without publishing."""
 
     if not isinstance(topic_id, str) or not topic_id.strip():
         raise ValueError("A valid topic ID is required.")
@@ -46,21 +50,18 @@ def create_article(
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("A primary keyword is required.")
 
-    # Load any work saved by an earlier run.
+    # Load previously saved work.
     progress = get_topic_progress(topic_id, progress_path)
-    checkpoint = {}
-
-    if progress:
-        checkpoint = progress.get("checkpoint_data", {})
+    checkpoint = progress.get("checkpoint_data", {}) if progress else {}
 
     if not isinstance(checkpoint, dict):
         raise ValueError("Saved article checkpoints have an invalid format.")
 
-    # A registered topic is allowed only when this topic has saved progress.
+    # Reject duplicates unless this topic has saved recovery progress.
     if find_duplicate_topic(title) and not progress:
         raise ValueError("This topic has already been registered.")
 
-    # Stage 1: Reuse saved research or perform research once.
+    # Stage 1: Recover or perform research.
     research_record = checkpoint.get("research")
 
     if research_record is None:
@@ -81,7 +82,7 @@ def create_article(
     if not isinstance(research_record, dict):
         raise ValueError("Saved research checkpoint is invalid.")
 
-    # Stage 2: Reuse a saved draft or write it once.
+    # Stage 2: Recover or write the article.
     article_record = checkpoint.get("article")
 
     if article_record is None:
@@ -106,20 +107,23 @@ def create_article(
     ):
         raise ValueError("Saved article checkpoint is invalid.")
 
-    # Stage 3: Check quality and source grounding.
+    # Stage 3: Check article quality.
     quality_result = check_article_for_publication(
         article=article_record["article"],
         primary_keyword=primary_keyword,
         research_record=research_record,
     )
 
-    # Stage 4: Register only articles that pass the checks.
+    # Stage 4: Recover an existing registration or create one.
     registration = checkpoint.get("registration")
 
     if quality_result["passed"] and registration is None:
-        registration = register_topic(title)
+        registration = get_registered_topic(title)
 
-    # Save the final review result without marking it as published.
+        if registration is None:
+            registration = register_topic(title)
+
+    # Stage 5: Save the final review and recovery information.
     final_checkpoint = {
         "research": research_record,
         "article": article_record,
@@ -148,5 +152,6 @@ def create_article(
         "registration": registration,
         "published": False,
     }
+
 
 
