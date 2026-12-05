@@ -276,4 +276,75 @@ def test_incomplete_cache_stops_safely(tmp_path, monkeypatch):
 
     assert fetch_calls == []
     assert research_calls == []
+    
+def test_invalid_cache_timestamp_stops_safely(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["checked_at"] = "not-a-date"
+
+    cache_file.write_text(
+        json.dumps(cached),
+        encoding="utf-8",
+    )
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert result["checked_at"] != "not-a-date"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_invalid_research_stops_safely(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["research"] = ""
+
+    cache_file.write_text(
+        json.dumps(cached),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
 
