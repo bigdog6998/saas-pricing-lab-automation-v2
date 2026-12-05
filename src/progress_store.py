@@ -1,4 +1,3 @@
-
 import json
 import os
 import tempfile
@@ -33,7 +32,9 @@ def _validate_checkpoint_data(checkpoint_data):
             ensure_ascii=False,
         )
     except (TypeError, ValueError) as error:
-        raise ValueError("Checkpoint data must contain valid JSON data.") from error
+        raise ValueError(
+            "Checkpoint data must contain valid JSON data."
+        ) from error
 
     if len(serialized.encode("utf-8")) > MAX_CHECKPOINT_BYTES:
         raise ValueError("Checkpoint data exceeds the allowed size.")
@@ -133,8 +134,9 @@ def save_progress(
     status="in_progress",
     path=DEFAULT_PATH,
     checkpoint_data=None,
+    replace_checkpoint=False,
 ):
-    """Save completed steps and checkpoint data without losing earlier work."""
+    """Save progress, optionally replacing previous checkpoint data."""
 
     _validate_topic_id(topic_id)
 
@@ -146,6 +148,9 @@ def save_progress(
 
     if not all(isinstance(step, str) for step in completed_steps):
         raise ValueError("Every completed step must be text.")
+
+    if not isinstance(replace_checkpoint, bool):
+        raise ValueError("replace_checkpoint must be true or false.")
 
     if checkpoint_data is not None:
         _validate_checkpoint_data(checkpoint_data)
@@ -161,10 +166,14 @@ def save_progress(
     combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
 
     previous_checkpoint = existing.get("checkpoint_data", {})
-    combined_checkpoint = {
-        **previous_checkpoint,
-        **(checkpoint_data or {}),
-    }
+
+    if replace_checkpoint:
+        combined_checkpoint = checkpoint_data or {}
+    else:
+        combined_checkpoint = {
+            **previous_checkpoint,
+            **(checkpoint_data or {}),
+        }
 
     _validate_checkpoint_data(combined_checkpoint)
 
@@ -177,6 +186,8 @@ def save_progress(
 
     if combined_checkpoint:
         updated["checkpoint_data"] = combined_checkpoint
+    else:
+        updated.pop("checkpoint_data", None)
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
@@ -216,5 +227,6 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
+
 
 
