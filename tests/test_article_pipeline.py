@@ -419,5 +419,76 @@ def test_saved_registration_is_not_repeated(
     assert result["registration"] == registration
     assert result["approved_for_review"] is True
     assert result["published"] is False
+    
+
+def test_recovers_existing_registration_without_registering_again(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "get_registered_topic",
+        lambda title: registration,
+    )
+
+    def unexpected_call(*args, **kwargs):
+        raise AssertionError("Existing work should be reused.")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_call,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        unexpected_call,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        unexpected_call,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["registration"] == registration
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
 
 
