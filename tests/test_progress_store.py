@@ -292,6 +292,7 @@ def test_rejects_checkpoint_data_that_is_too_large(tmp_path):
 
 def test_rejects_invalid_saved_checkpoint_data(tmp_path):
     path = tmp_path / "progress.json"
+
     path.parent.mkdir(parents=True, exist_ok=True)
 
     path.write_text(
@@ -310,3 +311,71 @@ def test_rejects_invalid_saved_checkpoint_data(tmp_path):
 
     with pytest.raises(ValueError, match="invalid checkpoint data"):
         load_progress(path)
+
+
+def test_invalid_existing_checkpoint_cannot_be_overwritten(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    original_data = {
+        "version": 1,
+        "topics": {
+            "hubspot-pricing": {
+                "status": "in_progress",
+                "completed_steps": ["research"],
+                "checkpoint_data": ["invalid"],
+            }
+        },
+    }
+
+    original_text = json.dumps(original_data)
+
+    path.write_text(original_text, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid checkpoint data"):
+        save_progress(
+            "hubspot-pricing",
+            ["draft"],
+            checkpoint_data={"article": "New draft"},
+            path=path,
+        )
+
+    assert path.read_text(encoding="utf-8") == original_text
+
+
+def test_checkpoint_merge_cannot_exceed_size_limit(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={
+            "research": "x" * 600_000,
+        },
+        path=path,
+    )
+
+    original_text = path.read_text(encoding="utf-8")
+
+    with pytest.raises(ValueError, match="exceeds the allowed size"):
+        save_progress(
+            "hubspot-pricing",
+            ["draft"],
+            checkpoint_data={
+                "article": "y" * 500_000,
+            },
+            path=path,
+        )
+
+    assert path.read_text(encoding="utf-8") == original_text
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["completed_steps"] == ["research"]
+    assert "article" not in result["checkpoint_data"]
+
