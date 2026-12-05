@@ -1,3 +1,4 @@
+
 from .research_pipeline import research_official_source
 from .article_writer import write_article
 from .quality_checks import check_article_for_publication
@@ -57,7 +58,6 @@ def create_article(
     ):
         raise ValueError("Word target must be a positive integer.")
 
-    # Record the inputs used to create this article.
     current_inputs = {
         "title": title,
         "research_prompt": research_prompt,
@@ -92,13 +92,11 @@ def create_article(
         if not isinstance(previous_inputs, dict):
             raise ValueError("Saved pipeline inputs have an invalid format.")
 
-        # Research must be refreshed if its source or instructions changed.
         research_changed = any(
             previous_inputs.get(key) != current_inputs[key]
             for key in research_input_keys
         )
 
-        # A new draft is required if its writing instructions changed.
         article_changed = any(
             previous_inputs.get(key) != current_inputs[key]
             for key in article_input_keys
@@ -140,6 +138,7 @@ def create_article(
             topic_id,
             ["research"],
             checkpoint_data=checkpoint,
+            replace_checkpoint=True,
             path=progress_path,
         )
 
@@ -171,6 +170,7 @@ def create_article(
             topic_id,
             ["draft"],
             checkpoint_data=checkpoint,
+            replace_checkpoint=True,
             path=progress_path,
         )
 
@@ -222,6 +222,7 @@ def create_article(
         ["quality_check"],
         status=final_status,
         checkpoint_data=final_checkpoint,
+        replace_checkpoint=True,
         path=progress_path,
     )
 
@@ -236,6 +237,7 @@ def create_article(
         "registration": registration,
         "published": False,
     }
+
 
 
 
