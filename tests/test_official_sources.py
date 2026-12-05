@@ -422,3 +422,10 @@ def test_extracts_readable_page_text(monkeypatch):
     assert "secret_script_text" not in result["content"]
     assert "hidden_style_text" not in result["content"]
     assert result["checked_at"]
+    
+    from datetime import datetime
+
+    checked_at = datetime.fromisoformat(result["checked_at"])
+
+    assert checked_at.tzinfo is not None
+
