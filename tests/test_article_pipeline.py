@@ -615,5 +615,71 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
 
     assert calls["research"] == 0
     assert calls["writing"] == 1
+    
+
+def test_changed_research_prompt_refreshes_research_and_article(
+    monkeypatch,
+    tmp_path,
+):
+    old_research = make_research_record()
+    old_article = make_article_record()
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": old_research,
+            "article": old_article,
+            "pipeline_inputs": {
+                "title": "CRM Software Pricing Guide",
+                "research_prompt": "Old research prompt.",
+                "source_url": "https://example.com/pricing",
+                "approved_domains": ["example.com"],
+                "primary_keyword": "CRM software",
+                "word_target": 1800,
+            },
+        },
+        path=progress_path,
+    )
+
+    calls = {"research": 0, "writing": 0}
+
+    configure_new_topic(monkeypatch)
+
+    def fake_research(**kwargs):
+        calls["research"] += 1
+        assert kwargs["prompt"] == "Updated research prompt."
+        return make_research_record()
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return make_article_record()
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fake_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Updated research prompt.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    assert calls["research"] == 1
+    assert calls["writing"] == 1
+    assert result["approved_for_review"] is True
 
 
