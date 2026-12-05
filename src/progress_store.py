@@ -2,11 +2,13 @@
 import json
 import os
 import tempfile
+
 from datetime import datetime, timezone
 from pathlib import Path
 
 
 DEFAULT_PATH = Path("data/progress.json")
+MAX_CHECKPOINT_BYTES = 1_000_000
 
 VALID_STATUSES = {
     "in_progress",
@@ -19,6 +21,22 @@ VALID_STATUSES = {
 def _validate_topic_id(topic_id):
     if not isinstance(topic_id, str) or not topic_id.strip():
         raise ValueError("A topic ID is required.")
+
+
+def _validate_checkpoint_data(checkpoint_data):
+    if not isinstance(checkpoint_data, dict):
+        raise ValueError("Checkpoint data must be a dictionary.")
+
+    try:
+        serialized = json.dumps(
+            checkpoint_data,
+            ensure_ascii=False,
+        )
+    except (TypeError, ValueError) as error:
+        raise ValueError("Checkpoint data must contain valid JSON data.") from error
+
+    if len(serialized.encode("utf-8")) > MAX_CHECKPOINT_BYTES:
+        raise ValueError("Checkpoint data exceeds the allowed size.")
 
 
 def _validate_topic_record(record):
@@ -45,6 +63,14 @@ def _validate_topic_record(record):
 
     if status == "published" and not record.get("article_id"):
         raise ValueError("Saved progress contains an invalid topic record.")
+
+    if "checkpoint_data" in record:
+        try:
+            _validate_checkpoint_data(record["checkpoint_data"])
+        except ValueError as error:
+            raise ValueError(
+                "Saved progress contains invalid checkpoint data."
+            ) from error
 
 
 def load_progress(path=DEFAULT_PATH):
@@ -106,8 +132,9 @@ def save_progress(
     completed_steps,
     status="in_progress",
     path=DEFAULT_PATH,
+    checkpoint_data=None,
 ):
-    """Save completed steps without losing earlier checkpoints."""
+    """Save completed steps and checkpoint data without losing earlier work."""
 
     _validate_topic_id(topic_id)
 
@@ -120,6 +147,9 @@ def save_progress(
     if not all(isinstance(step, str) for step in completed_steps):
         raise ValueError("Every completed step must be text.")
 
+    if checkpoint_data is not None:
+        _validate_checkpoint_data(checkpoint_data)
+
     path = Path(path)
     data = load_progress(path)
     existing = data["topics"].get(topic_id, {})
@@ -130,12 +160,23 @@ def save_progress(
     previous_steps = existing.get("completed_steps", [])
     combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
 
+    previous_checkpoint = existing.get("checkpoint_data", {})
+    combined_checkpoint = {
+        **previous_checkpoint,
+        **(checkpoint_data or {}),
+    }
+
+    _validate_checkpoint_data(combined_checkpoint)
+
     updated = {
         **existing,
         "completed_steps": combined_steps,
         "status": status,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+
+    if combined_checkpoint:
+        updated["checkpoint_data"] = combined_checkpoint
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
@@ -175,4 +216,5 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
+
 
