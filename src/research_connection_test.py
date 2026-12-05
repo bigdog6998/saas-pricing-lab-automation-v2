@@ -1,27 +1,46 @@
-from src.gemini_research import research
+import os
+
+from .gemini_research import research
 
 
 def main():
-    print("Testing Gemini research and Google Search...")
+    """Test the Gemini research connection without contacting WordPress."""
+
+    if not os.getenv("GEMINI_API_KEY"):
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured in GitHub Secrets."
+        )
+
+    print("Testing Gemini research connection...")
 
     result = research(
-        "Find the official pricing page for HubSpot CRM. "
-        "Summarize what the official page says about its pricing. "
-        "Use reliable sources and provide citations."
+        prompt=(
+            "Summarize the supplied test material. "
+            "Identify the stated product name and pricing details. "
+            "Do not invent missing information."
+        ),
+        source_content=(
+            "Test product: Example CRM. "
+            "The supplied material does not state a price."
+        ),
     )
 
-    print("\nRESEARCH RESULT:")
-    print(result["research"])
+    if not isinstance(result, dict):
+        raise RuntimeError("Gemini returned an invalid research result.")
 
-    print("\nSOURCES FOUND:")
-    for citation in result["citations"]:
-        print(f'{citation["title"]}: {citation["url"]}')
+    research_text = result.get("research")
 
-    if not result["citations"]:
-        raise RuntimeError("No source citations were returned.")
+    if not isinstance(research_text, str) or not research_text.strip():
+        raise RuntimeError("Gemini returned empty research.")
 
-    print("\nGemini research test successful!")
+    if result.get("source_content_length") <= 0:
+        raise RuntimeError("Source content was not processed.")
+
+    print("Gemini research connection successful.")
+    print("Research output received.")
+    print("No WordPress actions were performed.")
 
 
 if __name__ == "__main__":
     main()
+
