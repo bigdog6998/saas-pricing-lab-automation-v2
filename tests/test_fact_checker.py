@@ -73,7 +73,7 @@ def test_unsupported_numbers_are_flagged():
     assert "50" in result
 
 
-def test_article_check_flags_unsupported_numbers():
+def test_article_check_fails_on_unsupported_numbers():
     article = "The plan costs $10 per month and includes 50 users."
 
     result = check_article_against_research(
@@ -81,9 +81,12 @@ def test_article_check_flags_unsupported_numbers():
         valid_record(),
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert "50" in result["unsupported_numbers"]
-    assert result["warnings"]
+    assert any(
+        "Unverified numbers require review" in error
+        for error in result["errors"]
+    )
 
 
 def test_empty_article_fails():
@@ -91,3 +94,4 @@ def test_empty_article_fails():
 
     assert result["passed"] is False
     assert "Article content is empty." in result["errors"]
+
