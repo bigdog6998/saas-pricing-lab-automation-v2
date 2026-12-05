@@ -378,4 +378,89 @@ def test_checkpoint_merge_cannot_exceed_size_limit(
 
     assert result["completed_steps"] == ["research"]
     assert "article" not in result["checkpoint_data"]
+    
+def test_replaces_old_checkpoint_without_preserving_removed_data(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": {"research": "Old research."},
+            "article": {"article": "Old article."},
+            "registration": {"status": "old"},
+        },
+        path=path,
+    )
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={
+            "research": {"research": "Updated research."},
+        },
+        replace_checkpoint=True,
+        path=path,
+    )
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["checkpoint_data"] == {
+        "research": {"research": "Updated research."}
+    }
+
+
+def test_checkpoint_replacement_preserves_published_article_record(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "article": {"article": "Old article."},
+        },
+        path=path,
+    )
+
+    mark_published("hubspot-pricing", 123, path=path)
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={
+            "research": {"research": "Updated research."},
+        },
+        replace_checkpoint=True,
+        path=path,
+    )
+
+    result = get_topic_progress("hubspot-pricing", path)
+
+    assert result["status"] == "published"
+    assert result["article_id"] == "123"
+    assert result["checkpoint_data"] == {
+        "research": {"research": "Updated research."}
+    }
+
+
+def test_rejects_non_boolean_checkpoint_replacement_setting(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(
+        ValueError,
+        match="replace_checkpoint must be true or false",
+    ):
+        save_progress(
+            "hubspot-pricing",
+            ["research"],
+            replace_checkpoint="yes",
+            path=path,
+        )
+
 
