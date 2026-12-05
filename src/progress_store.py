@@ -220,20 +220,32 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
     ):
         raise ValueError("A confirmed article ID is required.")
 
+    article_id = str(article_id)
+
     path = Path(path)
     data = load_progress(path)
     existing = data["topics"].get(topic_id, {})
+
+    # Never allow a published article ID to be silently replaced.
+    if existing.get("status") == "published":
+        existing_article_id = existing.get("article_id")
+
+        if existing_article_id != article_id:
+            raise ValueError(
+                "This topic is already published with a different article ID."
+            )
 
     updated = {
         **existing,
         "completed_steps": existing.get("completed_steps", []),
         "status": "published",
-        "article_id": str(article_id),
+        "article_id": article_id,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
+
 
 
 
