@@ -1,7 +1,7 @@
-
 import pytest
 
 from src import article_pipeline
+from src.progress_store import save_progress
 
 
 def make_article():
@@ -55,6 +55,19 @@ def make_research_record():
     }
 
 
+def make_article_record():
+    article_text = make_article()
+
+    return {
+        "title": "CRM Software Pricing Guide",
+        "primary_keyword": "CRM software",
+        "article": article_text,
+        "model": "test-model",
+        "source_url": "https://example.com/pricing",
+        "word_count": len(article_text.split()),
+    }
+
+
 def configure_new_topic(monkeypatch):
     """Make the topic appear new and safely capture registration."""
 
@@ -83,7 +96,7 @@ def configure_new_topic(monkeypatch):
     return calls
 
 
-def test_article_pipeline_runs_all_stages(monkeypatch):
+def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     research_record = make_research_record()
     article_text = make_article()
     registration_calls = configure_new_topic(monkeypatch)
@@ -123,6 +136,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch):
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
     )
 
     assert calls["research"] == 1
@@ -134,7 +148,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch):
     assert result["quality"]["passed"] is True
 
 
-def test_unsupported_number_prevents_review_approval(monkeypatch):
+def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
     research_record = make_research_record()
     article_text = make_article().replace(
         "The Pro plan costs $20 per month.",
@@ -168,6 +182,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch):
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
     )
 
     assert result["approved_for_review"] is False
@@ -177,7 +192,10 @@ def test_unsupported_number_prevents_review_approval(monkeypatch):
     assert result["registration"] is None
 
 
-def test_missing_approved_domains_fails_before_research(monkeypatch):
+def test_missing_approved_domains_fails_before_research(
+    monkeypatch,
+    tmp_path,
+):
     def unexpected_research(**kwargs):
         raise AssertionError("Research should not run.")
 
@@ -198,10 +216,11 @@ def test_missing_approved_domains_fails_before_research(monkeypatch):
             source_url="https://example.com/pricing",
             approved_domains=[],
             primary_keyword="CRM software",
+            progress_path=tmp_path / "progress.json",
         )
 
 
-def test_duplicate_topic_stops_before_research(monkeypatch):
+def test_duplicate_topic_stops_before_research(monkeypatch, tmp_path):
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
@@ -228,5 +247,177 @@ def test_duplicate_topic_stops_before_research(monkeypatch):
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
             primary_keyword="CRM software",
+            progress_path=tmp_path / "progress.json",
         )
+
+
+def test_reuses_saved_research_without_researching(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    calls = {"research": 0, "writing": 0}
+
+    save_progress(
+        "crm-pricing",
+        ["research"],
+        checkpoint_data={"research": research_record},
+        path=tmp_path / "progress.json",
+    )
+
+    configure_new_topic(monkeypatch)
+
+    def unexpected_research(**kwargs):
+        calls["research"] += 1
+        raise AssertionError("Saved research should be reused.")
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return make_article_record()
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["research"] == 0
+    assert calls["writing"] == 1
+    assert result["research"] == research_record
+    assert result["approved_for_review"] is True
+
+
+def test_reuses_saved_article_without_rewriting(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration_calls = configure_new_topic(monkeypatch)
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    def unexpected_research(**kwargs):
+        raise AssertionError("Saved research should be reused.")
+
+    def unexpected_writer(**kwargs):
+        raise AssertionError("Saved article should be reused.")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        unexpected_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["research"] == research_record
+    assert result["article"] == article_record
+    assert result["approved_for_review"] is True
+    assert registration_calls["registration"] == 1
+    assert result["published"] is False
+
+
+def test_saved_registration_is_not_repeated(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft", "quality_check"],
+        status="completed",
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+            "registration": registration,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+
+    def unexpected_call(**kwargs):
+        raise AssertionError("Saved work should be reused.")
+
+    def unexpected_registration(title):
+        raise AssertionError("Saved registration should be reused.")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_call,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        unexpected_call,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        unexpected_registration,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["registration"] == registration
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
+
 
