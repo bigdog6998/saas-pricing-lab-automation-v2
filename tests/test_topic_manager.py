@@ -1,3 +1,4 @@
+
 import json
 import pytest
 
@@ -61,3 +62,67 @@ def test_empty_topic_title_is_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         topic_manager.register_topic("   ", path)
+
+
+def test_get_registered_topic_returns_existing_topic(tmp_path):
+    path = tmp_path / "topics.json"
+
+    registered = topic_manager.register_topic(
+        "Best CRM Software",
+        path,
+    )
+
+    recovered = topic_manager.get_registered_topic(
+        "Best CRM Software",
+        path,
+    )
+
+    assert recovered == registered
+
+
+def test_get_registered_topic_uses_normalized_title(tmp_path):
+    path = tmp_path / "topics.json"
+
+    topic_manager.register_topic(
+        "Best CRM Software!",
+        path,
+    )
+
+    recovered = topic_manager.get_registered_topic(
+        "BEST CRM SOFTWARE",
+        path,
+    )
+
+    assert recovered is not None
+    assert recovered["title"] == "Best CRM Software!"
+
+
+def test_get_registered_topic_returns_none_when_missing(tmp_path):
+    path = tmp_path / "topics.json"
+
+    result = topic_manager.get_registered_topic(
+        "Unknown CRM Topic",
+        path,
+    )
+
+    assert result is None
+
+
+def test_recovery_does_not_create_another_registration(tmp_path):
+    path = tmp_path / "topics.json"
+
+    first = topic_manager.register_topic(
+        "Best CRM Software",
+        path,
+    )
+
+    recovered = topic_manager.get_registered_topic(
+        "Best CRM Software",
+        path,
+    )
+
+    saved = json.loads(path.read_text(encoding="utf-8"))
+
+    assert recovered == first
+    assert len(saved["topics"]) == 1
+
