@@ -50,12 +50,70 @@ def create_article(
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("A primary keyword is required.")
 
+    if (
+        not isinstance(word_target, int)
+        or isinstance(word_target, bool)
+        or word_target <= 0
+    ):
+        raise ValueError("Word target must be a positive integer.")
+
+    # Record the inputs used to create this article.
+    current_inputs = {
+        "title": title,
+        "research_prompt": research_prompt,
+        "source_url": source_url,
+        "approved_domains": approved_domains,
+        "primary_keyword": primary_keyword,
+        "word_target": word_target,
+    }
+
+    research_input_keys = (
+        "research_prompt",
+        "source_url",
+        "approved_domains",
+    )
+
+    article_input_keys = (
+        "title",
+        "primary_keyword",
+        "word_target",
+    )
+
     # Load previously saved work.
     progress = get_topic_progress(topic_id, progress_path)
     checkpoint = progress.get("checkpoint_data", {}) if progress else {}
 
     if not isinstance(checkpoint, dict):
         raise ValueError("Saved article checkpoints have an invalid format.")
+
+    previous_inputs = checkpoint.get("pipeline_inputs")
+
+    if previous_inputs is not None:
+        if not isinstance(previous_inputs, dict):
+            raise ValueError("Saved pipeline inputs have an invalid format.")
+
+        # Research must be refreshed if its source or instructions changed.
+        research_changed = any(
+            previous_inputs.get(key) != current_inputs[key]
+            for key in research_input_keys
+        )
+
+        # A new draft is required if its writing instructions changed.
+        article_changed = any(
+            previous_inputs.get(key) != current_inputs[key]
+            for key in article_input_keys
+        )
+
+        if research_changed:
+            checkpoint.pop("research", None)
+            checkpoint.pop("article", None)
+            checkpoint.pop("quality", None)
+            checkpoint.pop("registration", None)
+
+        elif article_changed:
+            checkpoint.pop("article", None)
+            checkpoint.pop("quality", None)
+            checkpoint.pop("registration", None)
 
     # Reject duplicates unless this topic has saved recovery progress.
     if find_duplicate_topic(title) and not progress:
@@ -72,10 +130,16 @@ def create_article(
             approved_domains=approved_domains,
         )
 
+        if not isinstance(research_record, dict):
+            raise ValueError("Research provider returned invalid data.")
+
+        checkpoint["research"] = research_record
+        checkpoint["pipeline_inputs"] = current_inputs
+
         save_progress(
             topic_id,
             ["research"],
-            checkpoint_data={"research": research_record},
+            checkpoint_data=checkpoint,
             path=progress_path,
         )
 
@@ -93,10 +157,20 @@ def create_article(
             word_target=word_target,
         )
 
+        if (
+            not isinstance(article_record, dict)
+            or not isinstance(article_record.get("article"), str)
+            or not article_record["article"].strip()
+        ):
+            raise ValueError("Article writer returned invalid content.")
+
+        checkpoint["article"] = article_record
+        checkpoint["pipeline_inputs"] = current_inputs
+
         save_progress(
             topic_id,
             ["draft"],
-            checkpoint_data={"article": article_record},
+            checkpoint_data=checkpoint,
             path=progress_path,
         )
 
@@ -125,18 +199,28 @@ def create_article(
 
     # Stage 5: Save the final review and recovery information.
     final_checkpoint = {
+        **checkpoint,
         "research": research_record,
         "article": article_record,
         "quality": quality_result,
+        "pipeline_inputs": current_inputs,
     }
 
     if registration is not None:
         final_checkpoint["registration"] = registration
 
+    # Never downgrade an already published topic.
+    if progress and progress.get("status") == "published":
+        final_status = "published"
+    else:
+        final_status = (
+            "completed" if quality_result["passed"] else "in_progress"
+        )
+
     save_progress(
         topic_id,
         ["quality_check"],
-        status="completed" if quality_result["passed"] else "in_progress",
+        status=final_status,
         checkpoint_data=final_checkpoint,
         path=progress_path,
     )
@@ -152,6 +236,7 @@ def create_article(
         "registration": registration,
         "published": False,
     }
+
 
 
 
