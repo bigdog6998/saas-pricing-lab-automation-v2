@@ -490,5 +490,130 @@ def test_recovers_existing_registration_without_registering_again(
     assert result["registration"] == registration
     assert result["approved_for_review"] is True
     assert result["published"] is False
+    
+
+def test_published_status_is_preserved_when_article_is_reprocessed(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import mark_published, get_topic_progress
+
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft", "quality_check"],
+        status="completed",
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+            "registration": registration,
+        },
+        path=progress_path,
+    )
+
+    mark_published("crm-pricing", 123, path=progress_path)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "get_registered_topic",
+        lambda title: registration,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    saved = get_topic_progress("crm-pricing", progress_path)
+
+    assert result["published"] is False
+    assert saved["status"] == "published"
+    assert saved["article_id"] == "123"
+
+
+def test_changed_title_does_not_reuse_old_article_checkpoint(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    old_article_record = make_article_record()
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": old_article_record,
+            "pipeline_inputs": {
+                "title": "Old CRM Pricing Guide",
+                "research_prompt": "Research official CRM pricing.",
+                "source_url": "https://example.com/pricing",
+                "approved_domains": ["example.com"],
+                "primary_keyword": "CRM software",
+                "word_target": 1800,
+            },
+        },
+        path=progress_path,
+    )
+
+    calls = {"research": 0, "writing": 0}
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: False,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: calls.update(
+            research=calls["research"] + 1
+        ) or research_record,
+    )
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return make_article_record()
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="Updated CRM Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    assert calls["research"] == 0
+    assert calls["writing"] == 1
 
 
