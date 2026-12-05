@@ -74,6 +74,34 @@ def find_duplicate_topic(title: str, topics: dict | None = None) -> bool:
     return False
 
 
+def get_registered_topic(title: str, path=TOPICS_PATH) -> dict | None:
+    """Return an existing registration matching a title, if present."""
+
+    normalized = normalize_text(title)
+    topic_id = make_topic_id(title)
+    data = load_topics(path)
+
+    for saved_id, record in data["topics"].items():
+        if not isinstance(record, dict):
+            raise ValueError("The topic registry contains an invalid record.")
+
+        saved_title = record.get("title", "")
+
+        if not isinstance(saved_title, str) or not saved_title.strip():
+            raise ValueError("A saved topic has an invalid title.")
+
+        if (
+            saved_id == topic_id
+            or normalize_text(saved_title) == normalized
+        ):
+            return {
+                "topic_id": saved_id,
+                **record,
+            }
+
+    return None
+
+
 def register_topic(title: str, path=TOPICS_PATH) -> dict:
     """Register a new topic, refusing duplicate titles."""
 
@@ -116,3 +144,4 @@ def register_topic(title: str, path=TOPICS_PATH) -> dict:
         "topic_id": topic_id,
         **record,
     }
+
