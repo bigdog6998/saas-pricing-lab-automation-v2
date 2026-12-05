@@ -193,3 +193,120 @@ def test_new_steps_preserve_previous_completed_steps(tmp_path):
         "verify_prices",
         "write_draft",
     ]
+
+
+def test_saves_and_restores_research_checkpoint(tmp_path):
+    path = tmp_path / "progress.json"
+
+    research_data = {
+        "source_url": "https://example.com/pricing",
+        "research": "Official pricing research.",
+    }
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={"research": research_data},
+        path=path,
+    )
+
+    resumed = get_topic_progress("hubspot-pricing", path)
+
+    assert resumed["checkpoint_data"]["research"] == research_data
+
+
+def test_saves_and_restores_article_checkpoint(tmp_path):
+    path = tmp_path / "progress.json"
+
+    article_data = {
+        "title": "CRM Pricing Guide",
+        "article": "# CRM Pricing Guide\n\nExample article.",
+    }
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        checkpoint_data={"article": article_data},
+        path=path,
+    )
+
+    resumed = get_topic_progress("hubspot-pricing", path)
+
+    assert resumed["checkpoint_data"]["article"] == article_data
+
+
+def test_new_checkpoint_preserves_previous_checkpoint_data(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={
+            "research": {"research": "Saved research."}
+        },
+        path=path,
+    )
+
+    save_progress(
+        "hubspot-pricing",
+        ["draft"],
+        checkpoint_data={
+            "article": {"article": "Saved draft."}
+        },
+        path=path,
+    )
+
+    resumed = get_topic_progress("hubspot-pricing", path)
+
+    assert resumed["checkpoint_data"]["research"] == {
+        "research": "Saved research."
+    }
+    assert resumed["checkpoint_data"]["article"] == {
+        "article": "Saved draft."
+    }
+
+
+def test_rejects_non_dictionary_checkpoint_data(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="dictionary"):
+        save_progress(
+            "hubspot-pricing",
+            ["research"],
+            checkpoint_data=["invalid"],
+            path=path,
+        )
+
+
+def test_rejects_checkpoint_data_that_is_too_large(tmp_path):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="exceeds the allowed size"):
+        save_progress(
+            "hubspot-pricing",
+            ["research"],
+            checkpoint_data={"research": "x" * 1_000_001},
+            path=path,
+        )
+
+
+def test_rejects_invalid_saved_checkpoint_data(tmp_path):
+    path = tmp_path / "progress.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    path.write_text(
+        json.dumps({
+            "version": 1,
+            "topics": {
+                "hubspot-pricing": {
+                    "status": "in_progress",
+                    "completed_steps": ["research"],
+                    "checkpoint_data": ["invalid"],
+                }
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="invalid checkpoint data"):
+        load_progress(path)
