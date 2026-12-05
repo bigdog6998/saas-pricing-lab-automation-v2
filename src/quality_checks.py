@@ -1,4 +1,8 @@
+
+
 import re
+
+from .fact_checker import check_article_against_research
 
 
 MIN_ARTICLE_WORDS = 500
@@ -92,7 +96,11 @@ def check_article(article: str, primary_keyword: str) -> dict:
     if "lorem ipsum" in text.lower():
         errors.append("Placeholder text was detected.")
 
-    if re.search(r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b", text, re.IGNORECASE):
+    if re.search(
+        r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b",
+        text,
+        re.IGNORECASE,
+    ):
         errors.append("Unfinished placeholder text was detected.")
 
     return {
@@ -103,4 +111,46 @@ def check_article(article: str, primary_keyword: str) -> dict:
         "heading_count": len(headings),
         "keyword_count": keyword_count,
         "keyword_density": round(keyword_density, 4),
+    }
+
+
+def check_article_for_publication(
+    article: str,
+    primary_keyword: str,
+    research_record: dict,
+) -> dict:
+    """Require both editorial and source-grounding checks to pass."""
+
+    quality_result = check_article(article, primary_keyword)
+
+    fact_result = check_article_against_research(
+        article,
+        research_record,
+    )
+
+    errors = list(quality_result["errors"])
+    warnings = list(quality_result["warnings"])
+    warnings.extend(fact_result["warnings"])
+
+    if not fact_result["passed"]:
+        errors.extend(fact_result["errors"])
+
+    unsupported_numbers = fact_result["unsupported_numbers"]
+
+    if unsupported_numbers:
+        errors.append(
+            "Unverified numbers require review: "
+            + ", ".join(unsupported_numbers)
+        )
+
+    return {
+        "passed": (
+            quality_result["passed"]
+            and fact_result["passed"]
+            and not unsupported_numbers
+        ),
+        "errors": errors,
+        "warnings": warnings,
+        "word_count": quality_result["word_count"],
+        "unsupported_numbers": unsupported_numbers,
     }
