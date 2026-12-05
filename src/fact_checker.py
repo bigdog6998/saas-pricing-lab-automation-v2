@@ -1,4 +1,3 @@
-
 import re
 from urllib.parse import urlparse
 
@@ -54,7 +53,7 @@ def find_unsupported_numeric_claims(
     article: str,
     research: str,
 ) -> list:
-    """Find article numbers that do not appear in supplied research.
+    """Find article numbers absent from supplied research.
 
     This is a basic screening check, not proof of factual accuracy.
     """
@@ -102,16 +101,18 @@ def check_article_against_research(
         research_record["research"],
     )
 
+    errors = []
     warnings = list(source_check["warnings"])
 
     if unsupported_numbers:
-        warnings.append(
-            "Some numbers in the article were not found in the supplied research."
+        errors.append(
+            "Unverified numbers require review: "
+            + ", ".join(unsupported_numbers)
         )
 
     return {
-        "passed": True,
-        "errors": [],
+        "passed": len(errors) == 0,
+        "errors": errors,
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
     }
