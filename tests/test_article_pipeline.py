@@ -1,3 +1,6 @@
+
+import pytest
+
 from src import article_pipeline
 
 
@@ -52,9 +55,38 @@ def make_research_record():
     }
 
 
+def configure_new_topic(monkeypatch):
+    """Make the topic appear new and safely capture registration."""
+
+    calls = {"registration": 0}
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: False,
+    )
+
+    def fake_register(title):
+        calls["registration"] += 1
+        return {
+            "topic_id": "crm-software-pricing-guide",
+            "title": title,
+            "status": "new",
+        }
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        fake_register,
+    )
+
+    return calls
+
+
 def test_article_pipeline_runs_all_stages(monkeypatch):
     research_record = make_research_record()
     article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
 
     calls = {"research": 0, "writing": 0}
 
@@ -95,6 +127,8 @@ def test_article_pipeline_runs_all_stages(monkeypatch):
 
     assert calls["research"] == 1
     assert calls["writing"] == 1
+    assert registration_calls["registration"] == 1
+    assert result["registration"]["status"] == "new"
     assert result["published"] is False
     assert result["approved_for_review"] is True
     assert result["quality"]["passed"] is True
@@ -106,6 +140,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch):
         "The Pro plan costs $20 per month.",
         "The Pro plan costs $20 per month and supports 500 users.",
     )
+    registration_calls = configure_new_topic(monkeypatch)
 
     monkeypatch.setattr(
         article_pipeline,
@@ -138,6 +173,8 @@ def test_unsupported_number_prevents_review_approval(monkeypatch):
     assert result["approved_for_review"] is False
     assert result["published"] is False
     assert "500" in result["quality"]["unsupported_numbers"]
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None
 
 
 def test_missing_approved_domains_fails_before_research(monkeypatch):
@@ -150,7 +187,10 @@ def test_missing_approved_domains_fails_before_research(monkeypatch):
         unexpected_research,
     )
 
-    try:
+    with pytest.raises(
+        ValueError,
+        match="Approved source domains are required.",
+    ):
         article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
@@ -159,7 +199,34 @@ def test_missing_approved_domains_fails_before_research(monkeypatch):
             approved_domains=[],
             primary_keyword="CRM software",
         )
-    except ValueError as error:
-        assert "Approved source domains are required." in str(error)
-    else:
-        raise AssertionError("Expected missing domains to be rejected.")
+
+
+def test_duplicate_topic_stops_before_research(monkeypatch):
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+
+    def unexpected_research(**kwargs):
+        raise AssertionError("Duplicate topics must not be researched.")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_research,
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="This topic has already been registered.",
+    ):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+        )
+
