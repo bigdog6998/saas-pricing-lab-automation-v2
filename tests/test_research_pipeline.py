@@ -1,7 +1,8 @@
-
 import json
 
 import pytest
+
+from datetime import datetime, timedelta, timezone
 
 from src import research_pipeline
 
@@ -22,7 +23,7 @@ def setup_research_mocks(tmp_path, monkeypatch):
         fetch_calls.append((url, approved_domains))
         return {
             "source_url": url,
-            "checked_at": "2026-12-04T12:00:00+00:00",
+            "checked_at": datetime.now(timezone.utc).isoformat(),
             "content": "Official pricing information.",
         }
 
@@ -128,6 +129,82 @@ def test_changed_approved_domains_runs_research_again(
 
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
+
+
+def test_expired_cache_runs_research_again(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    first["checked_at"] = (
+        datetime.now(timezone.utc) - timedelta(hours=25)
+    ).isoformat()
+
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first),
+        encoding="utf-8",
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_redirected_source_cache_is_reused(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    final_url = "https://docs.example.com/pricing"
+
+    def fake_redirect_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": final_url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "Official redirected pricing information.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fake_redirect_fetch,
+    )
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+
+    second = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+
+    assert first["requested_source_url"] == "https://example.com/pricing"
+    assert first["source_url"] == final_url
+    assert second == first
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
 
 
 @pytest.mark.parametrize(
