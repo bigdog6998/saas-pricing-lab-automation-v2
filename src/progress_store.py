@@ -177,10 +177,17 @@ def save_progress(
 
     _validate_checkpoint_data(combined_checkpoint)
 
+    # Never downgrade a previously published topic.
+    final_status = (
+        "published"
+        if existing.get("status") == "published"
+        else status
+    )
+
     updated = {
         **existing,
         "completed_steps": combined_steps,
-        "status": status,
+        "status": final_status,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -227,6 +234,7 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
+
 
 
 
