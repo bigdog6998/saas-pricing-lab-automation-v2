@@ -1,8 +1,8 @@
 import json
 
-import pytest
-
 from datetime import datetime, timedelta, timezone
+
+import pytest
 
 from src import research_pipeline
 
@@ -276,8 +276,12 @@ def test_incomplete_cache_stops_safely(tmp_path, monkeypatch):
 
     assert fetch_calls == []
     assert research_calls == []
-    
-def test_invalid_cache_timestamp_stops_safely(tmp_path, monkeypatch):
+
+
+def test_invalid_cache_timestamp_is_refreshed_safely(
+    tmp_path,
+    monkeypatch,
+):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(
         tmp_path,
         monkeypatch,
@@ -311,7 +315,7 @@ def test_invalid_cache_timestamp_stops_safely(tmp_path, monkeypatch):
     assert len(research_calls) == 2
 
 
-def test_cache_with_invalid_research_stops_safely(
+def test_cache_with_invalid_research_is_refreshed(
     tmp_path,
     monkeypatch,
 ):
@@ -336,15 +340,16 @@ def test_cache_with_invalid_research_stops_safely(
         encoding="utf-8",
     )
 
-    with pytest.raises(ValueError, match="invalid"):
-        research_pipeline.research_official_source(
-            "example-topic",
-            "Research pricing",
-            "https://example.com/pricing",
-            ["example.com"],
-        )
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
 
-    assert len(fetch_calls) == 1
-    assert len(research_calls) == 1
+    assert result["research"] == "Research for: Research pricing"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
 
 
