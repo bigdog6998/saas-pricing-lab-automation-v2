@@ -1,4 +1,3 @@
-
 import pytest
 
 from src import article_pipeline
@@ -70,8 +69,6 @@ def make_article_record():
 
 
 def configure_new_topic(monkeypatch):
-    """Make the topic appear new and safely capture registration."""
-
     calls = {"registration": 0}
 
     monkeypatch.setattr(
@@ -197,13 +194,10 @@ def test_missing_approved_domains_fails_before_research(
     monkeypatch,
     tmp_path,
 ):
-    def unexpected_research(**kwargs):
-        raise AssertionError("Research should not run.")
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        unexpected_research,
+        lambda **kwargs: pytest.fail("Research should not run."),
     )
 
     with pytest.raises(
@@ -228,13 +222,10 @@ def test_duplicate_topic_stops_before_research(monkeypatch, tmp_path):
         lambda title: True,
     )
 
-    def unexpected_research(**kwargs):
-        raise AssertionError("Duplicate topics must not be researched.")
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        unexpected_research,
+        lambda **kwargs: pytest.fail("Duplicate topics must not be researched."),
     )
 
     with pytest.raises(
@@ -321,21 +312,15 @@ def test_reuses_saved_article_without_rewriting(
         path=tmp_path / "progress.json",
     )
 
-    def unexpected_research(**kwargs):
-        raise AssertionError("Saved research should be reused.")
-
-    def unexpected_writer(**kwargs):
-        raise AssertionError("Saved article should be reused.")
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        unexpected_research,
+        lambda **kwargs: pytest.fail("Saved research should be reused."),
     )
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
-        unexpected_writer,
+        lambda **kwargs: pytest.fail("Saved article should be reused."),
     )
 
     result = article_pipeline.create_article(
@@ -384,27 +369,20 @@ def test_saved_registration_is_not_repeated(
         "find_duplicate_topic",
         lambda title: True,
     )
-
-    def unexpected_call(**kwargs):
-        raise AssertionError("Saved work should be reused.")
-
-    def unexpected_registration(title):
-        raise AssertionError("Saved registration should be reused.")
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        unexpected_call,
+        lambda **kwargs: pytest.fail("Saved work should be reused."),
     )
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
-        unexpected_call,
+        lambda **kwargs: pytest.fail("Saved work should be reused."),
     )
     monkeypatch.setattr(
         article_pipeline,
         "register_topic",
-        unexpected_registration,
+        lambda title: pytest.fail("Registration should not repeat."),
     )
 
     result = article_pipeline.create_article(
@@ -450,32 +428,25 @@ def test_recovers_existing_registration_without_registering_again(
         "find_duplicate_topic",
         lambda title: True,
     )
-
     monkeypatch.setattr(
         article_pipeline,
         "get_registered_topic",
         lambda title: registration,
     )
-
-    def unexpected_call(*args, **kwargs):
-        raise AssertionError("Existing work should be reused.")
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        unexpected_call,
+        lambda **kwargs: pytest.fail("Saved research should be reused."),
     )
-
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
-        unexpected_call,
+        lambda **kwargs: pytest.fail("Saved article should be reused."),
     )
-
     monkeypatch.setattr(
         article_pipeline,
         "register_topic",
-        unexpected_call,
+        lambda title: pytest.fail("Existing registration should be reused."),
     )
 
     result = article_pipeline.create_article(
@@ -585,7 +556,6 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
         "find_duplicate_topic",
         lambda title: False,
     )
-
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
@@ -656,7 +626,6 @@ def test_changed_research_prompt_refreshes_research_and_article(
     )
 
     calls = {"research": 0, "writing": 0}
-
     configure_new_topic(monkeypatch)
 
     def fake_research(**kwargs):
@@ -692,6 +661,156 @@ def test_changed_research_prompt_refreshes_research_and_article(
     assert calls["research"] == 1
     assert calls["writing"] == 1
     assert result["approved_for_review"] is True
+
+
+def test_research_checkpoint_rejects_invalid_source_url():
+    record = make_research_record()
+    record["source_url"] = "http://example.com/pricing"
+
+    with pytest.raises(ValueError, match="invalid source URL"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    [
+        "",
+        "not-a-date",
+        "2026-12-04T12:00:00",
+    ],
+)
+def test_research_checkpoint_rejects_invalid_timestamp(timestamp):
+    record = make_research_record()
+    record["checked_at"] = timestamp
+
+    with pytest.raises(ValueError, match="verification date"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_research_checkpoint_rejects_oversized_research():
+    record = make_research_record()
+    record["research"] = "x" * (
+        article_pipeline.MAX_RESEARCH_CONTENT + 1
+    )
+
+    with pytest.raises(ValueError, match="research content"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_article_checkpoint_rejects_wrong_title():
+    with pytest.raises(ValueError, match="current title"):
+        article_pipeline.validate_article_checkpoint(
+            make_article_record(),
+            title="Different CRM Article",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_wrong_keyword():
+    with pytest.raises(ValueError, match="current keyword"):
+        article_pipeline.validate_article_checkpoint(
+            make_article_record(),
+            title="CRM Software Pricing Guide",
+            primary_keyword="Different keyword",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_wrong_research_source():
+    record = make_article_record()
+    record["source_url"] = "https://another-example.com/pricing"
+
+    with pytest.raises(ValueError, match="research source"):
+        article_pipeline.validate_article_checkpoint(
+            record,
+            title="CRM Software Pricing Guide",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_invalid_word_count():
+    record = make_article_record()
+    record["word_count"] = 1
+
+    with pytest.raises(ValueError, match="word count"):
+        article_pipeline.validate_article_checkpoint(
+            record,
+            title="CRM Software Pricing Guide",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_quality_result_rejects_missing_fields():
+    with pytest.raises(ValueError, match="invalid errors"):
+        article_pipeline.validate_quality_result(
+            {"passed": True}
+        )
+
+
+def test_quality_result_rejects_contradictory_pass():
+    with pytest.raises(ValueError, match="inconsistent"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": True,
+                "errors": ["A factual error was found."],
+                "warnings": [],
+                "unsupported_numbers": [],
+            }
+        )
+
+
+def test_quality_result_rejects_non_boolean_pass():
+    with pytest.raises(ValueError, match="invalid results"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": "true",
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+            }
+        )
+
+
+def test_registration_rejects_wrong_title():
+    with pytest.raises(ValueError, match="current article title"):
+        article_pipeline.validate_registration(
+            {
+                "topic_id": "crm-pricing",
+                "title": "Different Article",
+                "status": "new",
+            },
+            "CRM Software Pricing Guide",
+        )
+
+
+def test_registration_rejects_missing_topic_id():
+    with pytest.raises(ValueError, match="invalid topic ID"):
+        article_pipeline.validate_registration(
+            {
+                "title": "CRM Software Pricing Guide",
+                "status": "new",
+            },
+            "CRM Software Pricing Guide",
+        )
+
 
 
 
