@@ -57,11 +57,7 @@ def _validate_topic_record(topic_id, record):
     if not isinstance(status, str) or status not in VALID_TOPIC_STATUSES:
         raise ValueError("A saved topic has an invalid status.")
 
-    if make_topic_id(title) != topic_id:
-        raise ValueError("A saved topic has an inconsistent topic ID.")
-
-
-def _validate_topics_data(data):
+    def _validate_topics_data(data):
     """Validate the complete topic registry."""
 
     if (
