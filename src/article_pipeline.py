@@ -1,6 +1,4 @@
 import copy
-from datetime import datetime
-from urllib.parse import urlparse
 
 from .research_pipeline import (
     research_official_source,
@@ -24,6 +22,14 @@ from .progress_store import (
 
 
 MAX_ARTICLE_CONTENT = 100_000
+
+QUALITY_LIST_FIELDS = (
+    "errors",
+    "warnings",
+    "unsupported_numbers",
+    "unsupported_claim_phrases",
+    "missing_evidence_sections",
+)
 
 
 def validate_research_checkpoint(
@@ -210,6 +216,9 @@ def validate_article_checkpoint(
 def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
     """Check whether saved work belongs to the requested article title."""
 
+    if not isinstance(checkpoint, dict):
+        return False
+
     pipeline_inputs = checkpoint.get("pipeline_inputs")
 
     if isinstance(pipeline_inputs, dict):
@@ -239,8 +248,8 @@ def validate_quality_result(quality_result: dict) -> None:
     if not isinstance(quality_result.get("passed"), bool):
         raise ValueError("Article quality checker returned invalid results.")
 
-    for field in ("errors", "warnings", "unsupported_numbers"):
-        values = quality_result.get(field)
+    for field in QUALITY_LIST_FIELDS:
+        values = quality_result.get(field, [])
 
         if (
             not isinstance(values, list)
@@ -250,9 +259,13 @@ def validate_quality_result(quality_result: dict) -> None:
                 f"Article quality checker returned invalid {field}."
             )
 
-    if quality_result["passed"] and (
-        quality_result["errors"]
-        or quality_result["unsupported_numbers"]
+    if quality_result["passed"] and any(
+        quality_result.get(field, [])
+        for field in (
+            "errors",
+            "unsupported_numbers",
+            "unsupported_claim_phrases",
+        )
     ):
         raise ValueError(
             "Article quality checker returned inconsistent results."
@@ -376,15 +389,21 @@ def create_article(
         )
 
         if research_changed:
-            checkpoint.pop("research", None)
-            checkpoint.pop("article", None)
-            checkpoint.pop("quality", None)
-            checkpoint.pop("registration", None)
+            for key in (
+                "research",
+                "article",
+                "quality",
+                "registration",
+            ):
+                checkpoint.pop(key, None)
 
         elif article_changed:
-            checkpoint.pop("article", None)
-            checkpoint.pop("quality", None)
-            checkpoint.pop("registration", None)
+            for key in (
+                "article",
+                "quality",
+                "registration",
+            ):
+                checkpoint.pop(key, None)
 
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
@@ -465,7 +484,7 @@ def create_article(
             research_record,
         )
 
-    # Stage 3: Check article quality.
+    # Stage 3: Always run current quality checks, including on recovered drafts.
     quality_result = check_article_for_publication(
         article=article_record["article"],
         primary_keyword=primary_keyword,
@@ -474,7 +493,8 @@ def create_article(
 
     validate_quality_result(quality_result)
 
-    # Stage 4: Recover an existing registration or create one.
+    # Stage 4: Recover an existing registration or create one only after
+    # the article passes all blocking quality checks.
     registration = checkpoint.get("registration")
 
     if registration is not None:
@@ -529,6 +549,7 @@ def create_article(
         "registration": registration,
         "published": False,
     }
+
 
 
 
