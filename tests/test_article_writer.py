@@ -4,20 +4,35 @@ from src import article_writer
 
 
 class FakeResponse:
-    text = "# Best CRM Software\n\nA useful comparison article."
+    text = (
+        "# Best CRM Software\n\n"
+        "A useful comparison article.\n\n"
+        "## Pricing Considerations\n\n"
+        "Compare plans, features, and billing terms."
+    )
 
 
 class FakeModels:
+    def __init__(self, response=None, error=None):
+        self.response = response
+        self.error = error
+        self.model = None
+        self.contents = None
+
     def generate_content(self, model, contents):
         self.model = model
         self.contents = contents
-        return FakeResponse()
+
+        if self.error:
+            raise self.error
+
+        return self.response
 
 
 class FakeClient:
-    def __init__(self, api_key):
+    def __init__(self, api_key, response=None, error=None):
         self.api_key = api_key
-        self.models = FakeModels()
+        self.models = FakeModels(response, error)
         self.closed = False
 
     def close(self):
@@ -32,8 +47,12 @@ def valid_research_record():
     }
 
 
-def setup_fake_client(monkeypatch):
-    fake_client = FakeClient("test-key")
+def setup_fake_client(monkeypatch, response=None, error=None):
+    fake_client = FakeClient(
+        "test-key",
+        response=response or FakeResponse(),
+        error=error,
+    )
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
@@ -58,6 +77,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["primary_keyword"] == "best CRM software"
     assert result["article"] == FakeResponse.text
     assert result["source_url"] == "https://example.com/pricing"
+    assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-3.8-flash"
     assert fake_client.closed is True
@@ -124,7 +144,7 @@ def test_article_writer_rejects_invalid_verification_date(checked_at):
     record = valid_research_record()
     record["checked_at"] = checked_at
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="verification date"):
         article_writer.write_article(
             title="Best CRM Software",
             research_record=record,
@@ -151,4 +171,70 @@ def test_article_writer_requires_api_key(monkeypatch):
             research_record=valid_research_record(),
             primary_keyword="best CRM software",
         )
+
+
+@pytest.mark.parametrize(
+    "response_text",
+    [
+        "",
+        "   \n  ",
+        "Hello",
+        "Just a few words without an article.",
+    ],
+)
+def test_article_writer_rejects_non_article_responses(
+    monkeypatch,
+    response_text,
+):
+    fake_client = setup_fake_client(
+        monkeypatch,
+        response=type("Response", (), {"text": response_text})(),
+    )
+
+    with pytest.raises(RuntimeError, match="article"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+    assert fake_client.closed is True
+
+
+def test_article_writer_rejects_oversized_article(monkeypatch):
+    oversized_text = (
+        "# Best CRM Software\n\n"
+        + ("Useful article content. " * 5000)
+    )
+
+    fake_client = setup_fake_client(
+        monkeypatch,
+        response=type("Response", (), {"text": oversized_text})(),
+    )
+
+    with pytest.raises(ValueError, match="allowed size"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+    assert fake_client.closed is True
+
+
+def test_article_writer_closes_client_when_generation_fails(monkeypatch):
+    fake_client = setup_fake_client(
+        monkeypatch,
+        error=RuntimeError("Temporary test failure"),
+    )
+
+    with pytest.raises(RuntimeError, match="Temporary test failure"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+    assert fake_client.closed is True
+
 
