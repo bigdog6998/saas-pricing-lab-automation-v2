@@ -4,6 +4,7 @@ import tempfile
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from .gemini_research import research
 from .official_sources import (
@@ -14,6 +15,8 @@ from .official_sources import (
 
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
+MAX_RESEARCH_CONTENT = 30000
+MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
 
 
@@ -31,19 +34,51 @@ def validate_topic_id(topic_id: str) -> str:
     return topic_id
 
 
+def valid_https_url(url: str) -> bool:
+    """Check basic HTTPS URL structure."""
+
+    if not isinstance(url, str) or not url.strip():
+        return False
+
+    try:
+        parsed = urlparse(url.strip())
+
+        return (
+            parsed.scheme == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
+def valid_timestamp(value: str) -> bool:
+    """Require a valid ISO timestamp with timezone information."""
+
+    if not isinstance(value, str) or not value.strip():
+        return False
+
+    try:
+        parsed = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+        return parsed.tzinfo is not None
+    except (ValueError, OverflowError):
+        return False
+
+
 def cache_is_fresh(checked_at: str) -> bool:
     """Return whether a cached research record is less than 24 hours old."""
 
-    if not isinstance(checked_at, str) or not checked_at.strip():
+    if not valid_timestamp(checked_at):
         return False
 
     try:
         saved_time = datetime.fromisoformat(
             checked_at.replace("Z", "+00:00")
         )
-
-        if saved_time.tzinfo is None:
-            return False
 
         age = datetime.now(timezone.utc) - saved_time.astimezone(
             timezone.utc
@@ -53,6 +88,72 @@ def cache_is_fresh(checked_at: str) -> bool:
         return False
 
     return timedelta(0) <= age <= CACHE_MAX_AGE
+
+
+def validate_cache_record(
+    cached: dict,
+    topic_id: str,
+    prompt: str,
+    source_url: str,
+    approved_domains: list,
+) -> bool:
+    """Validate cached data before allowing it to be reused."""
+
+    if not isinstance(cached, dict):
+        raise ValueError(
+            "The saved research cache has an invalid format."
+        )
+
+    required_fields = (
+        "topic_id",
+        "prompt",
+        "source_url",
+        "approved_domains",
+        "checked_at",
+        "research",
+        "model",
+    )
+
+    if not all(field in cached for field in required_fields):
+        raise ValueError(
+            "The saved research cache is missing required information."
+        )
+
+    if cached["topic_id"] != topic_id:
+        return False
+
+    if cached["prompt"] != prompt:
+        return False
+
+    if cached.get(
+        "requested_source_url",
+        cached["source_url"],
+    ) != source_url:
+        return False
+
+    if cached["approved_domains"] != approved_domains:
+        return False
+
+    if not valid_https_url(cached["source_url"]):
+        return False
+
+    if not valid_timestamp(cached["checked_at"]):
+        return False
+
+    if (
+        not isinstance(cached["research"], str)
+        or not cached["research"].strip()
+        or len(cached["research"]) > MAX_RESEARCH_CONTENT
+    ):
+        return False
+
+    if (
+        not isinstance(cached["model"], str)
+        or not cached["model"].strip()
+    ):
+        return False
+
+    return cache_is_fresh(cached["checked_at"])
 
 
 def research_official_source(
@@ -68,8 +169,8 @@ def research_official_source(
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("A valid research prompt is required.")
 
-    if not isinstance(source_url, str) or not source_url.strip():
-        raise ValueError("A valid source URL is required.")
+    if not valid_https_url(source_url):
+        raise ValueError("A valid HTTPS source URL is required.")
 
     normalized_domains = sorted(
         normalize_approved_domains(approved_domains)
@@ -79,51 +180,26 @@ def research_official_source(
 
     if cache_file.exists():
         try:
+            if cache_file.stat().st_size > MAX_CACHE_BYTES:
+                raise ValueError(
+                    "The saved research cache exceeds the size limit."
+                )
+
             cached = json.loads(
                 cache_file.read_text(encoding="utf-8")
             )
+
         except (OSError, json.JSONDecodeError) as error:
             raise ValueError(
                 "The saved research cache is invalid."
             ) from error
 
-        if not isinstance(cached, dict):
-            raise ValueError(
-                "The saved research cache has an invalid format."
-            )
-
-        required_fields = (
-            "topic_id",
-            "prompt",
-            "source_url",
-            "approved_domains",
-            "checked_at",
-            "research",
-            "model",
-        )
-
-        if not all(field in cached for field in required_fields):
-            raise ValueError(
-                "The saved research cache is missing required information."
-            )
-
-        # Older cache files did not store the originally requested URL.
-        # This fallback preserves reuse when no redirect occurred.
-        cached_requested_url = cached.get(
-            "requested_source_url",
-            cached["source_url"],
-        )
-
-        if (
-            cached["topic_id"] == topic_id
-            and cached_requested_url == source_url
-            and cached["prompt"] == prompt
-            and cached["approved_domains"] == normalized_domains
-            and isinstance(cached["research"], str)
-            and cached["research"].strip()
-            and isinstance(cached["model"], str)
-            and cached["model"].strip()
-            and cache_is_fresh(cached["checked_at"])
+        if validate_cache_record(
+            cached,
+            topic_id,
+            prompt,
+            source_url,
+            normalized_domains,
         ):
             return cached
 
@@ -135,7 +211,8 @@ def research_official_source(
         or not isinstance(source.get("content"), str)
         or not source["content"].strip()
         or not isinstance(source.get("source_url"), str)
-        or not isinstance(source.get("checked_at"), str)
+        or not valid_https_url(source["source_url"])
+        or not valid_timestamp(source.get("checked_at"))
     ):
         raise ValueError("The official source returned invalid content.")
 
@@ -150,6 +227,7 @@ def research_official_source(
         not isinstance(result, dict)
         or not isinstance(result.get("research"), str)
         or not result["research"].strip()
+        or len(result["research"]) > MAX_RESEARCH_CONTENT
         or not isinstance(result.get("model"), str)
         or not result["model"].strip()
     ):
@@ -197,4 +275,5 @@ def research_official_source(
             temporary_path.unlink()
 
     return record
+
 
