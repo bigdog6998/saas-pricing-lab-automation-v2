@@ -1,3 +1,4 @@
+import socket
 
 import pytest
 
@@ -141,4 +142,40 @@ def test_rejects_zero_attempts():
 def test_rejects_boolean_attempt_count():
     with pytest.raises(ValueError, match="integer"):
         run_with_retry(lambda: "success", max_attempts=True)
+
+
+def test_retries_temporary_connection_error():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+
+        if len(attempts) == 1:
+            raise socket.timeout("Temporary connection timeout")
+
+        return "success"
+
+    result = run_with_retry(operation, sleep=waits.append)
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        {"base_delay": -1},
+        {"max_delay": -1},
+        {"base_delay": float("inf")},
+        {"max_delay": float("nan")},
+        {"base_delay": True},
+        {"max_delay": "10"},
+    ],
+)
+def test_rejects_invalid_retry_delays(setting):
+    with pytest.raises(ValueError):
+        run_with_retry(lambda: "success", **setting)
+
 
