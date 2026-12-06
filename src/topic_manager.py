@@ -1,4 +1,6 @@
+
 import json
+import os
 import re
 import tempfile
 
@@ -6,6 +8,20 @@ from pathlib import Path
 
 
 TOPICS_PATH = Path("data/topics.json")
+
+MAX_TOPICS_FILE_BYTES = 5_000_000
+
+VALID_TOPIC_STATUSES = {
+    "new",
+    "in_progress",
+    "completed",
+    "failed",
+    "published",
+}
+
+
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
 
 
 def normalize_text(value: str) -> str:
@@ -24,18 +40,30 @@ def make_topic_id(title: str) -> str:
     return re.sub(r"\s+", "-", normalized)
 
 
-def load_topics(path=TOPICS_PATH) -> dict:
-    """Load the topic registry, creating an empty registry when needed."""
+def _validate_topic_record(topic_id, record):
+    """Validate one saved topic registry record."""
 
-    path = Path(path)
+    if not isinstance(topic_id, str) or not topic_id.strip():
+        raise ValueError("The topic registry contains an invalid topic ID.")
 
-    if not path.exists():
-        return {"version": 1, "topics": {}}
+    if not isinstance(record, dict):
+        raise ValueError("The topic registry contains an invalid record.")
 
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        raise ValueError("The topic registry could not be read.") from error
+    title = record.get("title")
+    status = record.get("status")
+
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("A saved topic has an invalid title.")
+
+    if not isinstance(status, str) or status not in VALID_TOPIC_STATUSES:
+        raise ValueError("A saved topic has an invalid status.")
+
+    if make_topic_id(title) != topic_id:
+        raise ValueError("A saved topic has an inconsistent topic ID.")
+
+
+def _validate_topics_data(data):
+    """Validate the complete topic registry."""
 
     if (
         not isinstance(data, dict)
@@ -44,7 +72,68 @@ def load_topics(path=TOPICS_PATH) -> dict:
     ):
         raise ValueError("The topic registry has an invalid format.")
 
+    for topic_id, record in data["topics"].items():
+        _validate_topic_record(topic_id, record)
+
     return data
+
+
+def _serialize_topics(data):
+    """Serialize and validate the topic registry size."""
+
+    _validate_topics_data(data)
+
+    try:
+        serialized = json.dumps(
+            data,
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False,
+        )
+    except (TypeError, ValueError, RecursionError) as error:
+        raise ValueError(
+            "The topic registry could not be serialized."
+        ) from error
+
+    if len(serialized.encode("utf-8")) > MAX_TOPICS_FILE_BYTES:
+        raise ValueError(
+            "The topic registry exceeds the allowed file size."
+        )
+
+    return serialized
+
+
+def load_topics(path=TOPICS_PATH) -> dict:
+    """Load and validate the topic registry."""
+
+    path = Path(path)
+
+    if not path.exists():
+        return {"version": 1, "topics": {}}
+
+    try:
+        with path.open("rb") as registry_file:
+            raw_data = registry_file.read(MAX_TOPICS_FILE_BYTES + 1)
+
+        if len(raw_data) > MAX_TOPICS_FILE_BYTES:
+            raise ValueError(
+                "The topic registry exceeds the allowed file size."
+            )
+
+        data = json.loads(
+            raw_data.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+        )
+
+    except ValueError as error:
+        if "exceeds the allowed file size" in str(error):
+            raise
+        raise ValueError("The topic registry could not be read.") from error
+
+    except (OSError, UnicodeDecodeError, RecursionError) as error:
+        raise ValueError("The topic registry could not be read.") from error
+
+    return _validate_topics_data(data)
 
 
 def find_duplicate_topic(title: str, topics: dict | None = None) -> bool:
@@ -56,14 +145,10 @@ def find_duplicate_topic(title: str, topics: dict | None = None) -> bool:
     if topics is None:
         topics = load_topics()
 
+    _validate_topics_data(topics)
+
     for saved_id, record in topics["topics"].items():
-        if not isinstance(record, dict):
-            raise ValueError("The topic registry contains an invalid record.")
-
-        saved_title = record.get("title", "")
-
-        if not isinstance(saved_title, str) or not saved_title.strip():
-            raise ValueError("A saved topic has an invalid title.")
+        saved_title = record["title"]
 
         if (
             saved_id == topic_id
@@ -82,13 +167,7 @@ def get_registered_topic(title: str, path=TOPICS_PATH) -> dict | None:
     data = load_topics(path)
 
     for saved_id, record in data["topics"].items():
-        if not isinstance(record, dict):
-            raise ValueError("The topic registry contains an invalid record.")
-
-        saved_title = record.get("title", "")
-
-        if not isinstance(saved_title, str) or not saved_title.strip():
-            raise ValueError("A saved topic has an invalid title.")
+        saved_title = record["title"]
 
         if (
             saved_id == topic_id
@@ -102,8 +181,37 @@ def get_registered_topic(title: str, path=TOPICS_PATH) -> dict | None:
     return None
 
 
+def _write_topics(data, path):
+    """Atomically save the topic registry."""
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    serialized = _serialize_topics(data)
+    temporary_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            delete=False,
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            temporary_file.write(serialized)
+
+        os.replace(temporary_path, path)
+
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
+
+
 def register_topic(title: str, path=TOPICS_PATH) -> dict:
     """Register a new topic, refusing duplicate titles."""
+
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Topic text must be non-empty.")
 
     path = Path(path)
     data = load_topics(path)
@@ -120,28 +228,11 @@ def register_topic(title: str, path=TOPICS_PATH) -> dict:
 
     data["topics"][topic_id] = record
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    temporary_path = None
-
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            delete=False,
-        ) as temporary_file:
-            temporary_path = Path(temporary_file.name)
-            json.dump(data, temporary_file, ensure_ascii=False, indent=2)
-
-        temporary_path.replace(path)
-
-    finally:
-        if temporary_path and temporary_path.exists():
-            temporary_path.unlink()
+    _write_topics(data, path)
 
     return {
         "topic_id": topic_id,
         **record,
     }
+
 
