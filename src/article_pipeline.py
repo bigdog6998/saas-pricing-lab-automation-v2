@@ -1,3 +1,4 @@
+
 import copy
 
 from .research_pipeline import (
@@ -6,6 +7,10 @@ from .research_pipeline import (
     valid_https_url,
     valid_timestamp,
     MAX_RESEARCH_CONTENT,
+)
+from .official_sources import (
+    normalize_approved_domains,
+    validate_source_url,
 )
 from .article_writer import write_article
 from .quality_checks import check_article_for_publication
@@ -40,6 +45,7 @@ def validate_research_checkpoint(
     topic_id: str,
     research_prompt: str,
     source_url: str,
+    approved_domains: list[str] = None,
     check_prompt: bool = True,
 ) -> None:
     """Validate saved research before allowing it to be reused."""
@@ -88,10 +94,48 @@ def validate_research_checkpoint(
             "Saved research checkpoint does not match the requested source."
         )
 
-    if not valid_https_url(research_record["source_url"]):
+    saved_source_url = research_record["source_url"]
+
+    if not valid_https_url(saved_source_url):
         raise ValueError(
             "Saved research checkpoint contains an invalid source URL."
         )
+
+    if approved_domains is not None:
+        try:
+            normalized_domains = normalize_approved_domains(
+                approved_domains
+            )
+
+            validate_source_url(
+                saved_source_url,
+                normalized_domains,
+            )
+
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "Saved research checkpoint uses a source domain "
+                "that is not currently approved."
+            ) from error
+
+        saved_domains = research_record.get("approved_domains")
+
+        if saved_domains is not None:
+            try:
+                normalized_saved_domains = normalize_approved_domains(
+                    saved_domains
+                )
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    "Saved research checkpoint contains invalid "
+                    "approved domains."
+                ) from error
+
+            if normalized_saved_domains != normalized_domains:
+                raise ValueError(
+                    "Saved research checkpoint approved domains "
+                    "do not match the current approved domains."
+                )
 
     if not valid_timestamp(research_record["checked_at"]):
         raise ValueError(
@@ -346,6 +390,16 @@ def create_article(
     ):
         raise ValueError("Approved source domains are required.")
 
+    try:
+        normalized_domains = sorted(
+            normalize_approved_domains(approved_domains)
+        )
+        validate_source_url(source_url, set(normalized_domains))
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "The requested source URL is not on the approved-domain list."
+        ) from error
+
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("A primary keyword is required.")
 
@@ -360,7 +414,7 @@ def create_article(
         "title": title,
         "research_prompt": research_prompt,
         "source_url": source_url,
-        "approved_domains": list(approved_domains),
+        "approved_domains": normalized_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
     }
@@ -436,7 +490,7 @@ def create_article(
             topic_id=topic_id,
             prompt=research_prompt,
             source_url=source_url,
-            approved_domains=approved_domains,
+            approved_domains=normalized_domains,
         )
 
         validate_research_checkpoint(
@@ -444,6 +498,7 @@ def create_article(
             topic_id,
             research_prompt,
             source_url,
+            approved_domains=normalized_domains,
             check_prompt=False,
         )
 
@@ -464,6 +519,7 @@ def create_article(
             topic_id,
             research_prompt,
             source_url,
+            approved_domains=normalized_domains,
         )
 
     # Stage 2: Recover or write the article.
