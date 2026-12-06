@@ -56,17 +56,17 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
     )
 
     first = research_pipeline.research_official_source(
-        topic_id="example-topic",
-        prompt="Summarize the official pricing.",
-        source_url="https://example.com/pricing",
-        approved_domains=["example.com"],
+        "example-topic",
+        "Summarize the official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
     )
 
     second = research_pipeline.research_official_source(
-        topic_id="example-topic",
-        prompt="Summarize the official pricing.",
-        source_url="https://example.com/pricing",
-        approved_domains=["example.com"],
+        "example-topic",
+        "Summarize the official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
     )
 
     saved_file = cache_dir / "example-topic.json"
@@ -80,7 +80,7 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
 
 
 def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
-    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+    _, fetch_calls, research_calls = setup_research_mocks(
         tmp_path,
         monkeypatch,
     )
@@ -108,7 +108,7 @@ def test_changed_approved_domains_runs_research_again(
     tmp_path,
     monkeypatch,
 ):
-    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+    _, fetch_calls, research_calls = setup_research_mocks(
         tmp_path,
         monkeypatch,
     )
@@ -223,10 +223,10 @@ def test_unsafe_topic_id_is_rejected(tmp_path, monkeypatch, topic_id):
 
     with pytest.raises(ValueError, match="Topic ID"):
         research_pipeline.research_official_source(
-            topic_id=topic_id,
-            prompt="Research pricing",
-            source_url="https://example.com/pricing",
-            approved_domains=["example.com"],
+            topic_id,
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
         )
 
 
@@ -237,15 +237,17 @@ def test_invalid_cache_json_stops_safely(tmp_path, monkeypatch):
     )
 
     cache_dir.mkdir(parents=True)
-    cache_file = cache_dir / "example-topic.json"
-    cache_file.write_text("{invalid json", encoding="utf-8")
+    (cache_dir / "example-topic.json").write_text(
+        "{invalid json",
+        encoding="utf-8",
+    )
 
     with pytest.raises(ValueError, match="cache is invalid"):
         research_pipeline.research_official_source(
-            topic_id="example-topic",
-            prompt="Research pricing",
-            source_url="https://example.com/pricing",
-            approved_domains=["example.com"],
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
         )
 
     assert fetch_calls == []
@@ -259,19 +261,17 @@ def test_incomplete_cache_stops_safely(tmp_path, monkeypatch):
     )
 
     cache_dir.mkdir(parents=True)
-    cache_file = cache_dir / "example-topic.json"
-
-    cache_file.write_text(
+    (cache_dir / "example-topic.json").write_text(
         json.dumps({"topic_id": "example-topic"}),
         encoding="utf-8",
     )
 
     with pytest.raises(ValueError, match="missing required information"):
         research_pipeline.research_official_source(
-            topic_id="example-topic",
-            prompt="Research pricing",
-            source_url="https://example.com/pricing",
-            approved_domains=["example.com"],
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
         )
 
     assert fetch_calls == []
@@ -297,11 +297,7 @@ def test_invalid_cache_timestamp_is_refreshed_safely(
     cache_file = cache_dir / "example-topic.json"
     cached = json.loads(cache_file.read_text(encoding="utf-8"))
     cached["checked_at"] = "not-a-date"
-
-    cache_file.write_text(
-        json.dumps(cached),
-        encoding="utf-8",
-    )
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
 
     result = research_pipeline.research_official_source(
         "example-topic",
@@ -334,11 +330,7 @@ def test_cache_with_invalid_research_is_refreshed(
     cache_file = cache_dir / "example-topic.json"
     cached = json.loads(cache_file.read_text(encoding="utf-8"))
     cached["research"] = ""
-
-    cache_file.write_text(
-        json.dumps(cached),
-        encoding="utf-8",
-    )
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
 
     result = research_pipeline.research_official_source(
         "example-topic",
@@ -351,5 +343,217 @@ def test_cache_with_invalid_research_is_refreshed(
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
 
+
+def test_cache_with_wrong_topic_id_is_not_reused(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["topic_id"] = "another-topic"
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_invalid_source_url_is_not_reused(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["source_url"] = "http://untrusted.example/pricing"
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+@pytest.mark.parametrize(
+    "checked_at",
+    [
+        "",
+        "not-a-date",
+        "2026-12-05T12:00:00",
+    ],
+)
+def test_invalid_source_timestamp_stops_safely(
+    tmp_path,
+    monkeypatch,
+    checked_at,
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    def invalid_fetch(url, approved_domains):
+        return {
+            "source_url": url,
+            "checked_at": checked_at,
+            "content": "Official pricing information.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        invalid_fetch,
+    )
+
+    with pytest.raises(ValueError, match="invalid content"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+
+def test_invalid_source_url_stops_safely(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    def invalid_fetch(url, approved_domains):
+        return {
+            "source_url": "http://untrusted.example/pricing",
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "Official pricing information.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        invalid_fetch,
+    )
+
+    with pytest.raises(ValueError, match="invalid content"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+
+def test_oversized_research_is_rejected_and_not_cached(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    def oversized_research(prompt, source_content=""):
+        research_calls.append(prompt)
+        return {
+            "research": "x" * (
+                research_pipeline.MAX_RESEARCH_CONTENT + 1
+            ),
+            "model": "test-model",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "research",
+        oversized_research,
+    )
+
+    with pytest.raises(ValueError, match="invalid result"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+    assert not (cache_dir / "example-topic.json").exists()
+
+
+def test_oversized_cache_stops_safely(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / "example-topic.json"
+    cache_file.write_text(
+        " " * (research_pipeline.MAX_CACHE_BYTES + 1),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache exceeds the size limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+@pytest.mark.parametrize(
+    "source_url",
+    [
+        "http://example.com/pricing",
+        "https://user:pass@example.com/pricing",
+        "https://example.com:8443/pricing",
+        "not-a-url",
+    ],
+)
+def test_invalid_requested_source_url_is_rejected(
+    tmp_path,
+    monkeypatch,
+    source_url,
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="HTTPS source URL"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            source_url,
+            ["example.com"],
+        )
 
 
