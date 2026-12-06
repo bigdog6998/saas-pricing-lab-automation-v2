@@ -7,7 +7,9 @@ from pathlib import Path
 
 
 DEFAULT_PATH = Path("data/progress.json")
+
 MAX_CHECKPOINT_BYTES = 1_000_000
+MAX_PROGRESS_FILE_BYTES = 5_000_000
 
 VALID_STATUSES = {
     "in_progress",
@@ -20,6 +22,11 @@ VALID_STATUSES = {
 def _validate_topic_id(topic_id):
     if not isinstance(topic_id, str) or not topic_id.strip():
         raise ValueError("A topic ID is required.")
+
+
+def _validate_status(status):
+    if not isinstance(status, str) or status not in VALID_STATUSES:
+        raise ValueError("Invalid progress status.")
 
 
 def _validate_checkpoint_data(checkpoint_data):
@@ -47,7 +54,7 @@ def _validate_topic_record(record):
     status = record.get("status")
     steps = record.get("completed_steps")
 
-    if status not in VALID_STATUSES:
+    if not isinstance(status, str) or status not in VALID_STATUSES:
         raise ValueError("Saved progress contains an invalid topic record.")
 
     if not isinstance(steps, list):
@@ -83,8 +90,18 @@ def load_progress(path=DEFAULT_PATH):
         return {"version": 1, "topics": {}}
 
     try:
+        file_size = path.stat().st_size
+    except OSError as error:
+        raise ValueError("Saved progress could not be read.") from error
+
+    if file_size > MAX_PROGRESS_FILE_BYTES:
+        raise ValueError(
+            "Saved progress file exceeds the allowed size."
+        )
+
+    try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as error:
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as error:
         raise ValueError("Saved progress could not be read.") from error
 
     if (
@@ -103,12 +120,33 @@ def load_progress(path=DEFAULT_PATH):
     return data
 
 
+def _serialize_progress(data):
+    """Serialize progress and enforce the total file-size limit."""
+
+    try:
+        serialized = json.dumps(
+            data,
+            ensure_ascii=False,
+            indent=2,
+        )
+    except (TypeError, ValueError) as error:
+        raise ValueError("Progress data could not be serialized.") from error
+
+    if len(serialized.encode("utf-8")) > MAX_PROGRESS_FILE_BYTES:
+        raise ValueError(
+            "Saved progress file exceeds the allowed size."
+        )
+
+    return serialized
+
+
 def _write_progress(data, path):
     """Atomically write progress to disk."""
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    serialized = _serialize_progress(data)
     temp_path = None
 
     try:
@@ -119,7 +157,7 @@ def _write_progress(data, path):
             delete=False,
         ) as temporary_file:
             temp_path = Path(temporary_file.name)
-            json.dump(data, temporary_file, indent=2)
+            temporary_file.write(serialized)
 
         os.replace(temp_path, path)
 
@@ -139,9 +177,7 @@ def save_progress(
     """Save progress, optionally replacing previous checkpoint data."""
 
     _validate_topic_id(topic_id)
-
-    if status not in VALID_STATUSES:
-        raise ValueError("Invalid progress status.")
+    _validate_status(status)
 
     if not isinstance(completed_steps, list):
         raise ValueError("Completed steps must be a list.")
@@ -245,6 +281,7 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
+
 
 
 
