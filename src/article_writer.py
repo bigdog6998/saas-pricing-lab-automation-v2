@@ -12,6 +12,7 @@ from .gemini_retry import run_with_retry
 
 MAX_RESEARCH_LENGTH = 30000
 MAX_ARTICLE_LENGTH = 30000
+MIN_ARTICLE_WORDS = 10
 
 
 def valid_source_url(source_url: str) -> bool:
@@ -37,7 +38,6 @@ def valid_source_url(source_url: str) -> bool:
     ):
         return False
 
-    # Accept valid IP addresses or properly formed DNS hostnames.
     try:
         ipaddress.ip_address(hostname)
         return True
@@ -76,6 +76,23 @@ def valid_verification_date(value: str) -> bool:
         return False
 
     return parsed_date.tzinfo is not None
+
+
+def is_structured_article(article: str) -> bool:
+    """Require a Markdown heading and a minimum amount of article text."""
+
+    if not isinstance(article, str) or not article.strip():
+        return False
+
+    if not re.search(r"(?m)^#{1,6}\s+\S", article):
+        return False
+
+    # Exclude Markdown heading lines when counting article prose.
+    body = re.sub(r"(?m)^#{1,6}\s+.*$", "", article)
+
+    words = re.findall(r"\b[\w'-]+\b", body)
+
+    return len(words) >= MIN_ARTICLE_WORDS
 
 
 def write_article(
@@ -246,6 +263,12 @@ Do not include commentary about these instructions.
     if len(article) > MAX_ARTICLE_LENGTH:
         raise ValueError("The generated article exceeds the allowed size.")
 
+    if not is_structured_article(article):
+        raise RuntimeError(
+            "Gemini returned content that does not meet the minimum "
+            "article structure requirements."
+        )
+
     return {
         "title": title.strip(),
         "primary_keyword": primary_keyword.strip(),
@@ -255,5 +278,6 @@ Do not include commentary about these instructions.
         "source_checked_at": verification_date,
         "word_count": len(article.split()),
     }
+
 
 
