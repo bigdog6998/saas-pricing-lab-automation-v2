@@ -1,3 +1,5 @@
+import pytest
+
 from src.quality_checks import check_article
 
 
@@ -101,3 +103,96 @@ def test_missing_keyword_argument_fails():
 
     assert result["passed"] is False
     assert "A primary keyword is required." in result["errors"]
+
+
+def test_article_below_minimum_word_count_fails():
+    article = """# CRM Software
+
+## Introduction
+
+A short introduction.
+
+## Pricing
+
+Some pricing details.
+
+## Conclusion
+
+A short conclusion.
+"""
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert any("Article is too short" in error for error in result["errors"])
+
+
+def test_article_above_maximum_word_count_fails():
+    article = make_valid_article() + (
+        "\n\nAdditional useful information about software. " * 500
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert any("Article is too long" in error for error in result["errors"])
+
+
+def test_excessive_keyword_repetition_creates_warning():
+    article = make_valid_article() + (
+        "\n\nCRM software " * 100
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert any(
+        "repeated too often" in warning
+        for warning in result["warnings"]
+    )
+
+
+def test_long_paragraph_creates_warning():
+    article = make_valid_article() + (
+        "\n\n" + ("Long paragraph content " * 200)
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert any(
+        "very long" in warning
+        for warning in result["warnings"]
+    )
+
+
+@pytest.mark.parametrize(
+    "placeholder",
+    [
+        "INSERT TEXT HERE",
+        "PLACEHOLDER",
+        "TODO",
+        "lorem ipsum",
+    ],
+)
+def test_different_placeholders_fail(placeholder):
+    article = make_valid_article() + f"\n\n{placeholder}"
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+
+
+@pytest.mark.parametrize(
+    "article, keyword",
+    [
+        (None, "CRM software"),
+        (123, "CRM software"),
+        (make_valid_article(), None),
+        (make_valid_article(), 123),
+    ],
+)
+def test_invalid_input_types_fail(article, keyword):
+    result = check_article(article, keyword)
+
+    assert result["passed"] is False
+    assert result["errors"]
+
