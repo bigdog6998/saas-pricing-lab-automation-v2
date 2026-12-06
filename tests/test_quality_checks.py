@@ -77,6 +77,15 @@ def test_missing_main_title_fails():
     assert "Article must have one main title." in result["errors"]
 
 
+def test_multiple_main_titles_fail():
+    article = make_valid_article() + "\n\n# Another Main Title\n"
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert "Article must not contain multiple main titles." in result["errors"]
+
+
 def test_too_few_headings_fails():
     article = """# CRM Software
 
@@ -87,6 +96,30 @@ This is a short article without enough section headings.
 
     assert result["passed"] is False
     assert any("section headings" in error for error in result["errors"])
+
+
+def test_duplicate_section_headings_fail():
+    article = make_valid_article().replace(
+        "## Pricing Considerations",
+        "## Introduction",
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert "Duplicate section headings were detected." in result["errors"]
+
+
+def test_duplicate_headings_are_case_insensitive():
+    article = make_valid_article().replace(
+        "## Pricing Considerations",
+        "## introduction",
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert "Duplicate section headings were detected." in result["errors"]
 
 
 def test_placeholder_text_fails():
@@ -164,6 +197,18 @@ def test_long_paragraph_creates_warning():
     )
 
 
+def test_keyword_must_match_complete_phrase():
+    article = make_valid_article().replace(
+        "CRM software",
+        "CRM-software",
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is False
+    assert "The primary keyword is missing from the article." in result["errors"]
+
+
 @pytest.mark.parametrize(
     "placeholder",
     [
@@ -195,4 +240,5 @@ def test_invalid_input_types_fail(article, keyword):
 
     assert result["passed"] is False
     assert result["errors"]
+
 
