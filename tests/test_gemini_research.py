@@ -1,32 +1,3 @@
-Continued from
-Automate AdSense Content Publishing (42)
-Done
-Great. At the top of the editor, find the filename/path field. It should currently say:
-
-tests/tests/test_gemini_research.py
-
-Change it to:
-
-tests/test_gemini_research.py
-
-Don't change the code. Tell me when you've changed the path, before committing.
-
-This might also interest you.
-
-
-
-It only allows me to change the file name not the others so it still shows three tests
-That's okay. GitHub's mobile editor sometimes makes moving files difficult.
-
-Let's use a safer method: create a new file in the correct folder, copy the test code into it, and only then remove the old copy. That way, we won't lose anything.
-
-First, leave the editor without committing any changes. Go back to the tests folder and open the Add file menu.
-
-Tell me when you see the option to create a new file.
-
-
-
-
 import pytest
 
 from src import gemini_research
