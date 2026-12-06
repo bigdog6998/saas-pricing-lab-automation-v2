@@ -1,5 +1,3 @@
-
-
 import re
 
 from .fact_checker import check_article_against_research
@@ -8,10 +6,20 @@ from .fact_checker import check_article_against_research
 MIN_ARTICLE_WORDS = 500
 MAX_ARTICLE_WORDS = 4000
 MIN_HEADINGS = 3
+MAX_KEYWORD_DENSITY = 0.03
+MAX_PARAGRAPH_WORDS = 180
+
+
+def _normalize_heading(heading: str) -> str:
+    """Normalize a heading for duplicate detection."""
+
+    heading = re.sub(r"^#{2,3}\s+", "", heading)
+    heading = re.sub(r"\s+", " ", heading)
+    return heading.strip().casefold()
 
 
 def check_article(article: str, primary_keyword: str) -> dict:
-    """Run basic editorial, structure, and SEO checks."""
+    """Run editorial, structure, readability, and SEO checks."""
 
     errors = []
     warnings = []
@@ -48,19 +56,45 @@ def check_article(article: str, primary_keyword: str) -> dict:
             f"Maximum is {MAX_ARTICLE_WORDS}."
         )
 
-    headings = re.findall(r"^#{2,3}\s+.+$", text, flags=re.MULTILINE)
+    headings = re.findall(
+        r"^#{2,3}\s+.+$",
+        text,
+        flags=re.MULTILINE,
+    )
 
     if len(headings) < MIN_HEADINGS:
         errors.append(
             f"Article needs at least {MIN_HEADINGS} section headings."
         )
 
-    if not re.search(r"^#\s+.+$", text, flags=re.MULTILINE):
+    main_titles = re.findall(
+        r"^#\s+.+$",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    if len(main_titles) == 0:
         errors.append("Article must have one main title.")
+    elif len(main_titles) > 1:
+        errors.append("Article must not contain multiple main titles.")
+
+    normalized_headings = [
+        _normalize_heading(heading)
+        for heading in headings
+    ]
+
+    if len(normalized_headings) != len(set(normalized_headings)):
+        errors.append("Duplicate section headings were detected.")
+
+    keyword_pattern = (
+        r"\b"
+        + re.escape(primary_keyword.strip())
+        + r"\b"
+    )
 
     keyword_count = len(
         re.findall(
-            re.escape(primary_keyword.strip()),
+            keyword_pattern,
             text,
             flags=re.IGNORECASE,
         )
@@ -71,7 +105,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
 
     keyword_density = keyword_count / max(word_count, 1)
 
-    if keyword_density > 0.03:
+    if keyword_density > MAX_KEYWORD_DENSITY:
         warnings.append(
             "The primary keyword may be repeated too often."
         )
@@ -85,7 +119,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
     long_paragraphs = [
         paragraph
         for paragraph in paragraphs
-        if len(paragraph.split()) > 180
+        if len(paragraph.split()) > MAX_PARAGRAPH_WORDS
     ]
 
     if long_paragraphs:
