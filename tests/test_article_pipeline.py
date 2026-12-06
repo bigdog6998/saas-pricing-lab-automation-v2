@@ -1,3 +1,4 @@
+
 import pytest
 
 from src import article_pipeline
@@ -225,7 +226,9 @@ def test_duplicate_topic_stops_before_research(monkeypatch, tmp_path):
     monkeypatch.setattr(
         article_pipeline,
         "research_official_source",
-        lambda **kwargs: pytest.fail("Duplicate topics must not be researched."),
+        lambda **kwargs: pytest.fail(
+            "Duplicate topics must not be researched."
+        ),
     )
 
     with pytest.raises(
@@ -665,6 +668,7 @@ def test_changed_research_prompt_refreshes_research_and_article(
 
 def test_research_checkpoint_rejects_invalid_source_url():
     record = make_research_record()
+    record["requested_source_url"] = "https://example.com/pricing"
     record["source_url"] = "http://example.com/pricing"
 
     with pytest.raises(ValueError, match="invalid source URL"):
@@ -810,6 +814,7 @@ def test_registration_rejects_missing_topic_id():
             },
             "CRM Software Pricing Guide",
         )
+
 
 
 
