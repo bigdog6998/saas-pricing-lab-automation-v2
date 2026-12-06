@@ -1,4 +1,14 @@
-from .research_pipeline import research_official_source
+import copy
+from datetime import datetime
+from urllib.parse import urlparse
+
+from .research_pipeline import (
+    research_official_source,
+    validate_topic_id,
+    valid_https_url,
+    valid_timestamp,
+    MAX_RESEARCH_CONTENT,
+)
 from .article_writer import write_article
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
@@ -13,6 +23,9 @@ from .progress_store import (
 )
 
 
+MAX_ARTICLE_CONTENT = 100_000
+
+
 def validate_research_checkpoint(
     research_record: dict,
     topic_id: str,
@@ -20,7 +33,7 @@ def validate_research_checkpoint(
     source_url: str,
     check_prompt: bool = True,
 ) -> None:
-    """Validate research before allowing it to be reused."""
+    """Validate saved research before allowing it to be reused."""
 
     if not isinstance(research_record, dict):
         raise ValueError("Saved research checkpoint is invalid.")
@@ -44,7 +57,14 @@ def validate_research_checkpoint(
             "Saved research checkpoint belongs to a different topic."
         )
 
-    if check_prompt and research_record["prompt"] != research_prompt:
+    prompt = research_record["prompt"]
+
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError(
+            "Saved research checkpoint contains an invalid prompt."
+        )
+
+    if check_prompt and prompt != research_prompt:
         raise ValueError(
             "Saved research checkpoint does not match the current prompt."
         )
@@ -59,33 +79,131 @@ def validate_research_checkpoint(
             "Saved research checkpoint does not match the requested source."
         )
 
-    for field in ("source_url", "checked_at", "research", "model"):
-        value = research_record[field]
+    if not valid_https_url(research_record["source_url"]):
+        raise ValueError(
+            "Saved research checkpoint contains an invalid source URL."
+        )
 
-        if not isinstance(value, str) or not value.strip():
+    if not valid_timestamp(research_record["checked_at"]):
+        raise ValueError(
+            "Saved research checkpoint contains an invalid verification date."
+        )
+
+    research = research_record["research"]
+
+    if (
+        not isinstance(research, str)
+        or not research.strip()
+        or len(research) > MAX_RESEARCH_CONTENT
+    ):
+        raise ValueError(
+            "Saved research checkpoint contains invalid research content."
+        )
+
+    model = research_record["model"]
+
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError(
+            "Saved research checkpoint contains an invalid model."
+        )
+
+    if "approved_domains" in research_record:
+        domains = research_record["approved_domains"]
+
+        if (
+            not isinstance(domains, list)
+            or not domains
+            or not all(
+                isinstance(domain, str) and domain.strip()
+                for domain in domains
+            )
+        ):
             raise ValueError(
-                f"Saved research checkpoint contains invalid {field}."
+                "Saved research checkpoint contains invalid approved domains."
             )
 
 
-def validate_article_checkpoint(article_record: dict) -> None:
-    """Validate saved article content before allowing it to be reused."""
+def validate_article_checkpoint(
+    article_record: dict,
+    title: str = None,
+    primary_keyword: str = None,
+    research_record: dict = None,
+) -> None:
+    """Validate saved article content and its relationship to the job."""
 
     if not isinstance(article_record, dict):
         raise ValueError("Saved article checkpoint is invalid.")
 
     article = article_record.get("article")
 
-    if not isinstance(article, str) or not article.strip():
+    if (
+        not isinstance(article, str)
+        or not article.strip()
+        or len(article) > MAX_ARTICLE_CONTENT
+    ):
         raise ValueError(
             "Saved article checkpoint contains invalid article content."
         )
 
-    title = article_record.get("title")
+    saved_title = article_record.get("title")
 
-    if not isinstance(title, str) or not title.strip():
+    if not isinstance(saved_title, str) or not saved_title.strip():
         raise ValueError(
             "Saved article checkpoint contains an invalid title."
+        )
+
+    if title is not None and saved_title != title:
+        raise ValueError(
+            "Saved article checkpoint does not match the current title."
+        )
+
+    saved_keyword = article_record.get("primary_keyword")
+
+    if not isinstance(saved_keyword, str) or not saved_keyword.strip():
+        raise ValueError(
+            "Saved article checkpoint contains an invalid primary keyword."
+        )
+
+    if (
+        primary_keyword is not None
+        and saved_keyword != primary_keyword
+    ):
+        raise ValueError(
+            "Saved article checkpoint does not match the current keyword."
+        )
+
+    model = article_record.get("model")
+
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError(
+            "Saved article checkpoint contains an invalid model."
+        )
+
+    source_url = article_record.get("source_url")
+
+    if not valid_https_url(source_url):
+        raise ValueError(
+            "Saved article checkpoint contains an invalid source URL."
+        )
+
+    if research_record is not None:
+        research_url = research_record.get("source_url")
+
+        if source_url != research_url:
+            raise ValueError(
+                "Saved article checkpoint does not match the research source."
+            )
+
+    word_count = article_record.get("word_count")
+
+    if (
+        not isinstance(word_count, int)
+        or isinstance(word_count, bool)
+        or word_count <= 0
+        or word_count != len(article.split())
+    ):
+        raise ValueError(
+            "Saved article checkpoint contains an invalid word count."
         )
 
 
@@ -112,6 +230,54 @@ def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
     return False
 
 
+def validate_quality_result(quality_result: dict) -> None:
+    """Reject malformed or contradictory quality-check results."""
+
+    if not isinstance(quality_result, dict):
+        raise ValueError("Article quality checker returned invalid results.")
+
+    if not isinstance(quality_result.get("passed"), bool):
+        raise ValueError("Article quality checker returned invalid results.")
+
+    for field in ("errors", "warnings", "unsupported_numbers"):
+        values = quality_result.get(field)
+
+        if (
+            not isinstance(values, list)
+            or not all(isinstance(value, str) for value in values)
+        ):
+            raise ValueError(
+                f"Article quality checker returned invalid {field}."
+            )
+
+    if quality_result["passed"] and (
+        quality_result["errors"]
+        or quality_result["unsupported_numbers"]
+    ):
+        raise ValueError(
+            "Article quality checker returned inconsistent results."
+        )
+
+
+def validate_registration(registration: dict, title: str) -> None:
+    """Check that a saved registration belongs to the current title."""
+
+    if not isinstance(registration, dict):
+        raise ValueError("Topic registration returned invalid data.")
+
+    if registration.get("title") != title:
+        raise ValueError(
+            "Topic registration does not match the current article title."
+        )
+
+    topic_id = registration.get("topic_id")
+
+    if not isinstance(topic_id, str) or not topic_id.strip():
+        raise ValueError(
+            "Topic registration contains an invalid topic ID."
+        )
+
+
 def create_article(
     topic_id: str,
     title: str,
@@ -124,8 +290,10 @@ def create_article(
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
-    if not isinstance(topic_id, str) or not topic_id.strip():
-        raise ValueError("A valid topic ID is required.")
+    try:
+        validate_topic_id(topic_id)
+    except (TypeError, ValueError) as error:
+        raise ValueError("A valid topic ID is required.") from error
 
     if not isinstance(title, str) or not title.strip():
         raise ValueError("A valid article title is required.")
@@ -133,7 +301,7 @@ def create_article(
     if not isinstance(research_prompt, str) or not research_prompt.strip():
         raise ValueError("A research prompt is required.")
 
-    if not isinstance(source_url, str) or not source_url.strip():
+    if not valid_https_url(source_url):
         raise ValueError("A valid official source URL is required.")
 
     if (
@@ -152,15 +320,15 @@ def create_article(
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or word_target <= 0
+        or not 500 <= word_target <= 3000
     ):
-        raise ValueError("Word target must be a positive integer.")
+        raise ValueError("Word target must be between 500 and 3000.")
 
     current_inputs = {
         "title": title,
         "research_prompt": research_prompt,
         "source_url": source_url,
-        "approved_domains": approved_domains,
+        "approved_domains": list(approved_domains),
         "primary_keyword": primary_keyword,
         "word_target": word_target,
     }
@@ -177,13 +345,16 @@ def create_article(
         "word_target",
     )
 
-    # Load previously saved work.
     progress = get_topic_progress(topic_id, progress_path)
 
     if progress is not None and not isinstance(progress, dict):
         raise ValueError("Saved topic progress has an invalid format.")
 
-    checkpoint = progress.get("checkpoint_data", {}) if progress else {}
+    checkpoint = (
+        copy.deepcopy(progress.get("checkpoint_data", {}))
+        if progress
+        else {}
+    )
 
     if not isinstance(checkpoint, dict):
         raise ValueError("Saved article checkpoints have an invalid format.")
@@ -215,7 +386,6 @@ def create_article(
             checkpoint.pop("quality", None)
             checkpoint.pop("registration", None)
 
-    # Reject duplicates unless saved work matches this article title.
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
             raise ValueError("This topic has already been registered.")
@@ -231,8 +401,6 @@ def create_article(
             approved_domains=approved_domains,
         )
 
-        # Validate the newly generated record's structure and identity.
-        # Its prompt metadata may differ in legacy test fixtures.
         validate_research_checkpoint(
             research_record,
             topic_id,
@@ -253,7 +421,6 @@ def create_article(
         )
 
     else:
-        # Reused research must match the current requested inputs.
         validate_research_checkpoint(
             research_record,
             topic_id,
@@ -272,7 +439,12 @@ def create_article(
             word_target=word_target,
         )
 
-        validate_article_checkpoint(article_record)
+        validate_article_checkpoint(
+            article_record,
+            title,
+            primary_keyword,
+            research_record,
+        )
 
         checkpoint["article"] = article_record
         checkpoint["pipeline_inputs"] = current_inputs
@@ -286,7 +458,12 @@ def create_article(
         )
 
     else:
-        validate_article_checkpoint(article_record)
+        validate_article_checkpoint(
+            article_record,
+            title,
+            primary_keyword,
+            research_record,
+        )
 
     # Stage 3: Check article quality.
     quality_result = check_article_for_publication(
@@ -295,14 +472,13 @@ def create_article(
         research_record=research_record,
     )
 
-    if (
-        not isinstance(quality_result, dict)
-        or not isinstance(quality_result.get("passed"), bool)
-    ):
-        raise ValueError("Article quality checker returned invalid results.")
+    validate_quality_result(quality_result)
 
     # Stage 4: Recover an existing registration or create one.
     registration = checkpoint.get("registration")
+
+    if registration is not None:
+        validate_registration(registration, title)
 
     if quality_result["passed"] and registration is None:
         registration = get_registered_topic(title)
@@ -310,8 +486,7 @@ def create_article(
         if registration is None:
             registration = register_topic(title)
 
-    if registration is not None and not isinstance(registration, dict):
-        raise ValueError("Topic registration returned invalid data.")
+        validate_registration(registration, title)
 
     # Stage 5: Save final review and recovery information.
     final_checkpoint = {
@@ -324,8 +499,9 @@ def create_article(
 
     if registration is not None:
         final_checkpoint["registration"] = registration
+    else:
+        final_checkpoint.pop("registration", None)
 
-    # Never downgrade an already published topic.
     if progress and progress.get("status") == "published":
         final_status = "published"
     else:
@@ -344,7 +520,7 @@ def create_article(
 
     return {
         "topic_id": topic_id,
-        "title": article_record.get("title", title),
+        "title": article_record["title"],
         "primary_keyword": primary_keyword,
         "research": research_record,
         "article": article_record,
