@@ -87,9 +87,9 @@ def check_article(article: str, primary_keyword: str) -> dict:
         errors.append("Duplicate section headings were detected.")
 
     keyword_pattern = (
-        r"\b"
+        r"(?<![\w-])"
         + re.escape(primary_keyword.strip())
-        + r"\b"
+        + r"(?![\w-])"
     )
 
     keyword_count = len(
@@ -188,3 +188,4 @@ def check_article_for_publication(
         "word_count": quality_result["word_count"],
         "unsupported_numbers": unsupported_numbers,
     }
+
