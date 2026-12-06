@@ -1,11 +1,19 @@
-
-
+import math
+import socket
 import time
+
 from typing import Callable, TypeVar
+
 
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+RETRYABLE_NETWORK_ERRORS = (
+    TimeoutError,
+    socket.timeout,
+    ConnectionError,
+)
 
 
 def get_status_code(error: Exception):
@@ -28,6 +36,20 @@ def get_status_code(error: Exception):
     return None
 
 
+def validate_delay(name: str, value: float) -> None:
+    """Require a finite, non-negative numeric retry delay."""
+
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(
+            f"{name} must be a finite, non-negative number."
+        )
+
+
 def run_with_retry(
     operation: Callable[[], T],
     max_attempts: int = 4,
@@ -35,7 +57,7 @@ def run_with_retry(
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Retry temporary API errors with bounded exponential backoff."""
+    """Retry temporary API and network errors with bounded backoff."""
 
     if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
         raise ValueError("max_attempts must be an integer.")
@@ -43,8 +65,14 @@ def run_with_retry(
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1.")
 
-    if base_delay < 0 or max_delay < 0:
-        raise ValueError("Retry delays cannot be negative.")
+    validate_delay("base_delay", base_delay)
+    validate_delay("max_delay", max_delay)
+
+    if not callable(operation):
+        raise ValueError("operation must be callable.")
+
+    if not callable(sleep):
+        raise ValueError("sleep must be callable.")
 
     for attempt in range(1, max_attempts + 1):
         try:
@@ -53,7 +81,12 @@ def run_with_retry(
         except Exception as error:
             status_code = get_status_code(error)
 
-            if status_code not in RETRYABLE_STATUS_CODES:
+            retryable = (
+                status_code in RETRYABLE_STATUS_CODES
+                or isinstance(error, RETRYABLE_NETWORK_ERRORS)
+            )
+
+            if not retryable:
                 raise
 
             if attempt == max_attempts:
@@ -65,7 +98,7 @@ def run_with_retry(
             )
 
             print(
-                f"Temporary API error {status_code}. "
+                f"Temporary API or network error. "
                 f"Retrying in {delay} seconds "
                 f"(attempt {attempt + 1} of {max_attempts})."
             )
@@ -73,3 +106,4 @@ def run_with_retry(
             sleep(delay)
 
     raise RuntimeError("Retry process ended unexpectedly.")
+
