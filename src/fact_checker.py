@@ -1,6 +1,8 @@
 import re
 from urllib.parse import urlparse
 
+from .research_pipeline import valid_https_url, valid_timestamp
+
 
 def verify_research_record(research_record: dict) -> dict:
     """Check that research is linked to a valid official HTTPS source."""
@@ -21,26 +23,19 @@ def verify_research_record(research_record: dict) -> dict:
 
     if not isinstance(research, str) or not research.strip():
         errors.append("Research content is missing.")
+    elif len(research) < 100:
+        warnings.append("Research content is unusually short.")
 
     if not isinstance(source_url, str) or not source_url.strip():
         errors.append("Source URL is missing.")
-    else:
-        parsed = urlparse(source_url.strip())
-
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.username
-            or parsed.password
-        ):
-            errors.append("Source URL must be a valid HTTPS address.")
+    elif not valid_https_url(source_url):
+        errors.append("Source URL must be a valid HTTPS address.")
 
     if not isinstance(checked_at, str) or not checked_at.strip():
         warnings.append("Source verification date is missing.")
-
-    if isinstance(research, str) and research:
-        if len(research) < 100:
-            warnings.append("Research content is unusually short.")
+    elif not valid_timestamp(checked_at):
+        errors.append("Source verification date is invalid.")
+        warnings.append("Source verification date could not be validated.")
 
     return {
         "passed": len(errors) == 0,
@@ -118,5 +113,6 @@ def check_article_against_research(
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
     }
+
 
 
