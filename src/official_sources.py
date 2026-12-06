@@ -1,6 +1,6 @@
-
 import http.client
 import ipaddress
+import re
 import socket
 import ssl
 
@@ -18,27 +18,82 @@ from urllib.request import (
 
 MAX_PAGE_SIZE = 1_000_000
 TIMEOUT_SECONDS = 20
+MAX_DOMAIN_LENGTH = 253
+SKIPPED_HTML_TAGS = {"script", "style", "noscript", "svg"}
 
 
 class PageTextExtractor(HTMLParser):
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.parts = []
-        self.skip_depth = 0
+        self.skip_stack = []
 
     def handle_starttag(self, tag, attrs):
-        if tag.lower() in ("script", "style", "noscript", "svg"):
-            self.skip_depth += 1
+        tag = tag.lower()
+
+        if tag in SKIPPED_HTML_TAGS:
+            self.skip_stack.append(tag)
 
     def handle_endtag(self, tag):
-        if tag.lower() in ("script", "style", "noscript", "svg"):
-            self.skip_depth = max(0, self.skip_depth - 1)
+        tag = tag.lower()
+
+        if tag in self.skip_stack:
+            index = len(self.skip_stack) - 1 - self.skip_stack[::-1].index(tag)
+            del self.skip_stack[index:]
 
     def handle_data(self, data):
-        if not self.skip_depth:
+        if not self.skip_stack:
             text = " ".join(data.split())
+
             if text:
                 self.parts.append(text)
+
+
+def normalize_hostname(hostname):
+    if not isinstance(hostname, str) or not hostname.strip():
+        raise ValueError("A valid hostname is required.")
+
+    hostname = hostname.strip().lower().removeprefix("www.")
+    hostname = hostname.rstrip(".")
+
+    if not hostname or len(hostname) > MAX_DOMAIN_LENGTH:
+        raise ValueError("The hostname is invalid.")
+
+    if any(character.isspace() for character in hostname):
+        raise ValueError("The hostname contains whitespace.")
+
+    if any(character in hostname for character in "/:@\\"):
+        raise ValueError("The hostname contains invalid characters.")
+
+    try:
+        hostname = hostname.encode("idna").decode("ascii").lower()
+    except UnicodeError as error:
+        raise ValueError("The hostname is invalid.") from error
+
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("IP addresses cannot be approved as source domains.")
+
+    labels = hostname.split(".")
+
+    if len(labels) < 2:
+        raise ValueError("The hostname must be a fully qualified domain.")
+
+    for label in labels:
+        if (
+            not label
+            or len(label) > 63
+            or not re.fullmatch(
+                r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?",
+                label,
+            )
+        ):
+            raise ValueError("The hostname contains an invalid domain label.")
+
+    return hostname
 
 
 def normalize_approved_domains(approved_domains):
@@ -48,21 +103,31 @@ def normalize_approved_domains(approved_domains):
     approved = set()
 
     for domain in approved_domains:
-        if not isinstance(domain, str) or not domain.strip():
-            raise ValueError("Every approved domain must be valid text.")
+        approved.add(normalize_hostname(domain))
 
-        normalized = domain.strip().lower().removeprefix("www.")
-
-        if "/" in normalized or ":" in normalized or "@" in normalized:
-            raise ValueError("Approved domains must contain hostnames only.")
-
-        approved.add(normalized)
+    if not approved:
+        raise ValueError("At least one approved domain is required.")
 
     return approved
 
 
 def validate_source_url(url, approved_domains):
-    parsed = urlparse(url)
+    if not isinstance(url, str) or not url:
+        raise ValueError("The source URL must be valid text.")
+
+    if any(ord(character) < 32 or ord(character) == 127 for character in url):
+        raise ValueError("The source URL contains invalid control characters.")
+
+    if any(character.isspace() for character in url):
+        raise ValueError("The source URL cannot contain whitespace.")
+
+    if "\\" in url:
+        raise ValueError("The source URL contains an invalid character.")
+
+    try:
+        parsed = urlparse(url)
+    except ValueError as error:
+        raise ValueError("The source URL is malformed.") from error
 
     if parsed.scheme.lower() != "https":
         raise ValueError("Only HTTPS pages are allowed.")
@@ -70,7 +135,7 @@ def validate_source_url(url, approved_domains):
     if not parsed.hostname:
         raise ValueError("The URL must contain a hostname.")
 
-    if parsed.username or parsed.password:
+    if parsed.username is not None or parsed.password is not None:
         raise ValueError("URLs containing login credentials are not allowed.")
 
     try:
@@ -81,7 +146,7 @@ def validate_source_url(url, approved_domains):
     if port not in (None, 443):
         raise ValueError("Only the standard HTTPS port is allowed.")
 
-    hostname = parsed.hostname.lower().removeprefix("www.")
+    hostname = normalize_hostname(parsed.hostname)
 
     if hostname not in approved_domains:
         raise ValueError("This website is not on the approved source list.")
@@ -125,10 +190,12 @@ def resolve_public_ip(hostname, port):
 
 
 class PinnedHTTPSConnection(http.client.HTTPSConnection):
-    """Connect to a previously resolved public IP while verifying the hostname."""
+    """Connect to a resolved public IP while verifying the original hostname."""
 
     def connect(self):
-        ip_address = resolve_public_ip(self.host, self.port)
+        hostname = self.host
+
+        ip_address = resolve_public_ip(hostname, self.port)
 
         raw_socket = socket.create_connection(
             (ip_address, self.port),
@@ -139,7 +206,7 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
         try:
             self.sock = self._context.wrap_socket(
                 raw_socket,
-                server_hostname=self.host,
+                server_hostname=hostname,
             )
         except Exception:
             raw_socket.close()
@@ -158,7 +225,9 @@ class PinnedHTTPSHandler(HTTPSHandler):
 class ApprovedRedirectHandler(HTTPRedirectHandler):
     def __init__(self, approved_domains):
         super().__init__()
-        self.approved_domains = approved_domains
+        self.approved_domains = normalize_approved_domains(
+            list(approved_domains)
+        )
 
     def redirect_request(
         self,
@@ -207,9 +276,25 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
         validate_source_url(final_url, approved)
 
         content_type = response.headers.get("Content-Type", "").lower()
+        media_type = content_type.split(";", 1)[0].strip()
 
-        if "text/html" not in content_type:
+        if media_type != "text/html":
             raise ValueError("The source did not return an HTML page.")
+
+        content_length = response.headers.get("Content-Length")
+
+        if content_length is not None:
+            try:
+                declared_size = int(content_length)
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    "The source returned an invalid content length."
+                ) from error
+
+            if declared_size < 0 or declared_size > MAX_PAGE_SIZE:
+                raise ValueError(
+                    "The page is larger than the allowed download size."
+                )
 
         html = response.read(MAX_PAGE_SIZE + 1)
 
@@ -218,6 +303,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
     page = PageTextExtractor()
     page.feed(html.decode("utf-8", errors="replace"))
+    page.close()
 
     text = " ".join(page.parts)
 
