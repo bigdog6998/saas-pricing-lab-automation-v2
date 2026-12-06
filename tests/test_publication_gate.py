@@ -38,13 +38,16 @@ Review official pricing information before choosing a plan.
 
 def valid_research_record():
     return {
+        "topic_id": "crm-pricing",
+        "prompt": "Research official CRM pricing.",
+        "source_url": "https://example.com/pricing",
+        "checked_at": "2026-12-04T12:00:00Z",
         "research": (
             "The Basic plan costs $10 per month. "
             "The Pro plan costs $20 per month. "
             "The plans include customer support."
         ),
-        "source_url": "https://example.com/pricing",
-        "checked_at": "2026-12-04T12:00:00Z",
+        "model": "test-model",
     }
 
 
@@ -98,4 +101,8 @@ def test_short_article_blocks_publication():
     )
 
     assert result["passed"] is False
-    assert any("too short" in error for error in result["errors"])
+    assert any(
+        "too short" in error.lower()
+        for error in result["errors"]
+    )
+
