@@ -10,6 +10,7 @@ from .gemini_research import research
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
+    validate_source_url,
 )
 
 
@@ -44,11 +45,13 @@ def valid_https_url(url: str) -> bool:
         parsed = urlparse(url.strip())
 
         return (
-            parsed.scheme == "https"
+            parsed.scheme.lower() == "https"
             and bool(parsed.hostname)
             and parsed.username is None
             and parsed.password is None
             and parsed.port in (None, 443)
+            and not any(character.isspace() for character in url)
+            and "\\" not in url
         )
     except ValueError:
         return False
@@ -64,7 +67,7 @@ def valid_timestamp(value: str) -> bool:
         parsed = datetime.fromisoformat(
             value.replace("Z", "+00:00")
         )
-        return parsed.tzinfo is not None
+        return parsed.tzinfo is not None and parsed.utcoffset() is not None
     except (ValueError, OverflowError):
         return False
 
@@ -134,7 +137,9 @@ def validate_cache_record(
     if cached["approved_domains"] != approved_domains:
         return False
 
-    if not valid_https_url(cached["source_url"]):
+    try:
+        validate_source_url(cached["source_url"], set(approved_domains))
+    except (TypeError, ValueError):
         return False
 
     if not valid_timestamp(cached["checked_at"]):
@@ -176,6 +181,13 @@ def research_official_source(
         normalize_approved_domains(approved_domains)
     )
 
+    try:
+        validate_source_url(source_url, set(normalized_domains))
+    except ValueError as error:
+        raise ValueError(
+            "The requested source URL is not approved."
+        ) from error
+
     cache_file = CACHE_DIR / f"{topic_id}.json"
 
     if cache_file.exists():
@@ -215,6 +227,16 @@ def research_official_source(
         or not valid_timestamp(source.get("checked_at"))
     ):
         raise ValueError("The official source returned invalid content.")
+
+    try:
+        validate_source_url(
+            source["source_url"],
+            set(normalized_domains),
+        )
+    except ValueError as error:
+        raise ValueError(
+            "The official source returned invalid content."
+        ) from error
 
     source_content = source["content"][:MAX_SOURCE_CONTENT]
 
@@ -268,6 +290,13 @@ def research_official_source(
                 indent=2,
             )
 
+            temporary_file.flush()
+
+        if temporary_path.stat().st_size > MAX_CACHE_BYTES:
+            raise ValueError(
+                "The new research cache exceeds the size limit."
+            )
+
         temporary_path.replace(cache_file)
 
     finally:
@@ -275,5 +304,6 @@ def research_official_source(
             temporary_path.unlink()
 
     return record
+
 
 
