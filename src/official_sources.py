@@ -283,7 +283,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
         content_length = response.headers.get("Content-Length")
 
-        if content_length is not None:
+        if content_length and content_length.strip():
             try:
                 declared_size = int(content_length)
             except (TypeError, ValueError) as error:
@@ -315,4 +315,3 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "content": text[:30000],
     }
-
