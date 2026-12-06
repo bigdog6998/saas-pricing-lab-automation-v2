@@ -1,3 +1,5 @@
+import pytest
+
 from src.fact_checker import (
     verify_research_record,
     find_unsupported_numeric_claims,
@@ -7,6 +9,8 @@ from src.fact_checker import (
 
 def valid_record():
     return {
+        "topic_id": "crm-pricing",
+        "prompt": "Research official CRM pricing.",
         "research": (
             "The Basic plan costs $10 per month. "
             "The Pro plan costs $20 per month. "
@@ -14,6 +18,7 @@ def valid_record():
         ),
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
+        "model": "test-model",
     }
 
 
@@ -146,5 +151,79 @@ def test_non_string_article_fails():
 
     assert result["passed"] is False
     assert "Article content is empty." in result["errors"]
+
+
+@pytest.mark.parametrize(
+    "source_url",
+    [
+        "ftp://example.com/pricing",
+        "https://",
+        "https://example.com:8080/pricing",
+        "https://user@example.com/pricing",
+    ],
+)
+def test_invalid_source_variations_fail(source_url):
+    record = valid_record()
+    record["source_url"] = source_url
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert "Source URL must be a valid HTTPS address." in result["errors"]
+
+
+@pytest.mark.parametrize(
+    "checked_at",
+    [
+        "not-a-date",
+        "2026-12-04T12:00:00",
+        "2026-99-99T99:99:99Z",
+    ],
+)
+def test_malformed_verification_dates_warn(checked_at):
+    record = valid_record()
+    record["checked_at"] = checked_at
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert result["warnings"]
+
+
+def test_non_string_research_fails():
+    record = valid_record()
+    record["research"] = 123
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+
+
+def test_non_string_source_url_fails():
+    record = valid_record()
+    record["source_url"] = 123
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+
+
+def test_non_string_verification_date_is_handled():
+    record = valid_record()
+    record["checked_at"] = 123
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+
+
+def test_research_with_only_whitespace_fails():
+    record = valid_record()
+    record["research"] = "   \n\t  "
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert "Research content is missing." in result["errors"]
 
 
