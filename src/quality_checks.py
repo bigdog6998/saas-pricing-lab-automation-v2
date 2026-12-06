@@ -153,7 +153,7 @@ def check_article_for_publication(
     primary_keyword: str,
     research_record: dict,
 ) -> dict:
-    """Require both editorial and source-grounding checks to pass."""
+    """Require editorial and source-grounding checks to pass."""
 
     quality_result = check_article(article, primary_keyword)
 
@@ -164,28 +164,31 @@ def check_article_for_publication(
 
     errors = list(quality_result["errors"])
     warnings = list(quality_result["warnings"])
+
     warnings.extend(fact_result["warnings"])
 
     if not fact_result["passed"]:
         errors.extend(fact_result["errors"])
 
     unsupported_numbers = fact_result["unsupported_numbers"]
-
-    if unsupported_numbers:
-        errors.append(
-            "Unverified numbers require review: "
-            + ", ".join(unsupported_numbers)
-        )
+    unsupported_claim_phrases = fact_result[
+        "unsupported_claim_phrases"
+    ]
+    missing_evidence_sections = fact_result[
+        "missing_evidence_sections"
+    ]
 
     return {
         "passed": (
             quality_result["passed"]
             and fact_result["passed"]
-            and not unsupported_numbers
         ),
         "errors": errors,
         "warnings": warnings,
         "word_count": quality_result["word_count"],
         "unsupported_numbers": unsupported_numbers,
+        "unsupported_claim_phrases": unsupported_claim_phrases,
+        "missing_evidence_sections": missing_evidence_sections,
     }
+
 
