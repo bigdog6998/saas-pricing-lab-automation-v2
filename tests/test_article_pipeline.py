@@ -1,4 +1,3 @@
-
 import pytest
 
 from src import article_pipeline
@@ -680,6 +679,54 @@ def test_research_checkpoint_rejects_invalid_source_url():
         )
 
 
+def test_research_checkpoint_rejects_unapproved_source_domain():
+    record = make_research_record()
+
+    with pytest.raises(
+        ValueError,
+        match="not currently approved",
+    ):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["trusted-example.com"],
+        )
+
+
+def test_research_checkpoint_rejects_changed_approved_domains():
+    record = make_research_record()
+    record["approved_domains"] = ["example.com"]
+
+    with pytest.raises(
+        ValueError,
+        match="do not match the current approved domains",
+    ):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["another-example.com"],
+        )
+
+
+def test_research_checkpoint_accepts_current_approved_domain():
+    record = make_research_record()
+    record["approved_domains"] = ["example.com"]
+
+    result = article_pipeline.validate_research_checkpoint(
+        record,
+        "crm-pricing",
+        "Research official CRM pricing.",
+        "https://example.com/pricing",
+        approved_domains=["example.com"],
+    )
+
+    assert result is None
+
+
 @pytest.mark.parametrize(
     "timestamp",
     [
@@ -814,6 +861,7 @@ def test_registration_rejects_missing_topic_id():
             },
             "CRM Software Pricing Guide",
         )
+
 
 
 
