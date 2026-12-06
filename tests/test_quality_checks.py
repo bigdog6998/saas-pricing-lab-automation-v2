@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from src.quality_checks import check_article
@@ -198,9 +200,11 @@ def test_long_paragraph_creates_warning():
 
 
 def test_keyword_must_match_complete_phrase():
-    article = make_valid_article().replace(
-        "CRM software",
+    article = re.sub(
+        r"CRM software",
         "CRM-software",
+        make_valid_article(),
+        flags=re.IGNORECASE,
     )
 
     result = check_article(article, "CRM software")
@@ -240,5 +244,6 @@ def test_invalid_input_types_fail(article, keyword):
 
     assert result["passed"] is False
     assert result["errors"]
+
 
 
