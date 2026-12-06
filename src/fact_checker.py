@@ -61,12 +61,14 @@ def find_unsupported_numeric_claims(
     if not isinstance(article, str) or not isinstance(research, str):
         raise ValueError("Article and research must be text.")
 
+    number_pattern = r"\b\d+(?:[.,]\d+)?%?(?!\w)"
+
     article_numbers = set(
-        re.findall(r"\b\d+(?:[.,]\d+)?%?\b", article)
+        re.findall(number_pattern, article)
     )
 
     research_numbers = set(
-        re.findall(r"\b\d+(?:[.,]\d+)?%?\b", research)
+        re.findall(number_pattern, research)
     )
 
     return sorted(article_numbers - research_numbers)
@@ -116,4 +118,5 @@ def check_article_against_research(
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
     }
+
 
