@@ -697,7 +697,10 @@ def test_research_checkpoint_rejects_unapproved_source_domain():
 
 def test_research_checkpoint_rejects_changed_approved_domains():
     record = make_research_record()
-    record["approved_domains"] = ["example.com"]
+    record["approved_domains"] = [
+        "example.com",
+        "another-example.com",
+    ]
 
     with pytest.raises(
         ValueError,
@@ -708,7 +711,7 @@ def test_research_checkpoint_rejects_changed_approved_domains():
             "crm-pricing",
             "Research official CRM pricing.",
             "https://example.com/pricing",
-            approved_domains=["another-example.com"],
+            approved_domains=["example.com"],
         )
 
 
