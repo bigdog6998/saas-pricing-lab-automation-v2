@@ -1,5 +1,4 @@
 import re
-from urllib.parse import urlparse
 
 from .research_pipeline import valid_https_url, valid_timestamp
 
@@ -31,8 +30,11 @@ def verify_research_record(research_record: dict) -> dict:
     elif not valid_https_url(source_url):
         errors.append("Source URL must be a valid HTTPS address.")
 
-    if not isinstance(checked_at, str) or not checked_at.strip():
+    if isinstance(checked_at, str) and not checked_at.strip():
         warnings.append("Source verification date is missing.")
+    elif not isinstance(checked_at, str):
+        errors.append("Source verification date is invalid.")
+        warnings.append("Source verification date could not be validated.")
     elif not valid_timestamp(checked_at):
         errors.append("Source verification date is invalid.")
         warnings.append("Source verification date could not be validated.")
@@ -113,6 +115,7 @@ def check_article_against_research(
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
     }
+
 
 
 
