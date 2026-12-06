@@ -544,30 +544,40 @@ def test_rejects_new_progress_that_would_exceed_file_size_limit(
 ):
     path = tmp_path / "progress.json"
 
-    save_progress(
-        "hubspot-pricing",
-        ["research"],
-        checkpoint_data={
-            "research": "x" * 900_000,
-        },
-        path=path,
-    )
+    # Each checkpoint is below the individual 1 MB limit.
+    # Five topics fit within the 5 MB total file limit.
+    for number in range(5):
+        save_progress(
+            f"topic-{number}",
+            ["research"],
+            checkpoint_data={
+                "research": "x" * 900_000,
+            },
+            path=path,
+        )
 
     original_text = path.read_text(encoding="utf-8")
 
+    # A sixth checkpoint would push the complete file over 5 MB.
     with pytest.raises(
         ValueError,
         match="progress file exceeds the allowed size",
     ):
         save_progress(
-            "another-topic",
+            "topic-six",
             ["research"],
             checkpoint_data={
-                "research": "y" * 4_200_000,
+                "research": "y" * 900_000,
             },
             path=path,
         )
 
+    # The failed save must not damage existing progress.
     assert path.read_text(encoding="utf-8") == original_text
+
+    result = load_progress(path)
+
+    assert "topic-six" not in result["topics"]
+    assert len(result["topics"]) == 5
 
 
