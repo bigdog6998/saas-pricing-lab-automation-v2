@@ -23,10 +23,13 @@ from .progress_store import (
 
 MAX_ARTICLE_CONTENT = 100_000
 
-QUALITY_LIST_FIELDS = (
+REQUIRED_QUALITY_FIELDS = (
     "errors",
     "warnings",
     "unsupported_numbers",
+)
+
+OPTIONAL_QUALITY_FIELDS = (
     "unsupported_claim_phrases",
     "missing_evidence_sections",
 )
@@ -248,8 +251,8 @@ def validate_quality_result(quality_result: dict) -> None:
     if not isinstance(quality_result.get("passed"), bool):
         raise ValueError("Article quality checker returned invalid results.")
 
-    for field in QUALITY_LIST_FIELDS:
-        values = quality_result.get(field, [])
+    for field in REQUIRED_QUALITY_FIELDS:
+        values = quality_result.get(field)
 
         if (
             not isinstance(values, list)
@@ -259,13 +262,29 @@ def validate_quality_result(quality_result: dict) -> None:
                 f"Article quality checker returned invalid {field}."
             )
 
+    for field in OPTIONAL_QUALITY_FIELDS:
+        if field not in quality_result:
+            continue
+
+        values = quality_result[field]
+
+        if (
+            not isinstance(values, list)
+            or not all(isinstance(value, str) for value in values)
+        ):
+            raise ValueError(
+                f"Article quality checker returned invalid {field}."
+            )
+
+    blocking_fields = (
+        "errors",
+        "unsupported_numbers",
+        "unsupported_claim_phrases",
+    )
+
     if quality_result["passed"] and any(
         quality_result.get(field, [])
-        for field in (
-            "errors",
-            "unsupported_numbers",
-            "unsupported_claim_phrases",
-        )
+        for field in blocking_fields
     ):
         raise ValueError(
             "Article quality checker returned inconsistent results."
@@ -549,6 +568,7 @@ def create_article(
         "registration": registration,
         "published": False,
     }
+
 
 
 
