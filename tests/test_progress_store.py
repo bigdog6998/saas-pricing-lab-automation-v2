@@ -132,6 +132,65 @@ def test_rejects_invalid_saved_topic_record(tmp_path):
         load_progress(path)
 
 
+@pytest.mark.parametrize(
+    "invalid_status",
+    [
+        [],
+        {},
+        ["in_progress"],
+        {"status": "in_progress"},
+        None,
+        123,
+    ],
+)
+def test_rejects_non_string_saved_status_values(
+    tmp_path,
+    invalid_status,
+):
+    path = tmp_path / "progress.json"
+
+    path.write_text(
+        json.dumps({
+            "version": 1,
+            "topics": {
+                "hubspot-pricing": {
+                    "status": invalid_status,
+                    "completed_steps": [],
+                }
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="invalid topic record"):
+        load_progress(path)
+
+
+@pytest.mark.parametrize(
+    "invalid_status",
+    [
+        [],
+        {},
+        ["in_progress"],
+        123,
+        None,
+    ],
+)
+def test_rejects_non_string_status_when_saving(
+    tmp_path,
+    invalid_status,
+):
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(ValueError, match="Invalid progress status"):
+        save_progress(
+            "hubspot-pricing",
+            [],
+            status=invalid_status,
+            path=path,
+        )
+
+
 def test_rejects_empty_topic_id(tmp_path):
     path = tmp_path / "progress.json"
 
@@ -378,7 +437,8 @@ def test_checkpoint_merge_cannot_exceed_size_limit(
 
     assert result["completed_steps"] == ["research"]
     assert "article" not in result["checkpoint_data"]
-    
+
+
 def test_replaces_old_checkpoint_without_preserving_removed_data(
     tmp_path,
 ):
@@ -462,5 +522,52 @@ def test_rejects_non_boolean_checkpoint_replacement_setting(
             replace_checkpoint="yes",
             path=path,
         )
+
+
+def test_rejects_progress_file_that_exceeds_size_limit(tmp_path):
+    path = tmp_path / "progress.json"
+
+    path.write_text(
+        " " * (5_000_001),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="progress file exceeds the allowed size",
+    ):
+        load_progress(path)
+
+
+def test_rejects_new_progress_that_would_exceed_file_size_limit(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research"],
+        checkpoint_data={
+            "research": "x" * 900_000,
+        },
+        path=path,
+    )
+
+    original_text = path.read_text(encoding="utf-8")
+
+    with pytest.raises(
+        ValueError,
+        match="progress file exceeds the allowed size",
+    ):
+        save_progress(
+            "another-topic",
+            ["research"],
+            checkpoint_data={
+                "research": "y" * 4_200_000,
+            },
+            path=path,
+        )
+
+    assert path.read_text(encoding="utf-8") == original_text
 
 
