@@ -54,6 +54,26 @@ def test_non_https_source_fails():
     assert "Source URL must be a valid HTTPS address." in result["errors"]
 
 
+def test_malformed_source_url_fails():
+    record = valid_record()
+    record["source_url"] = "not-a-valid-url"
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert "Source URL must be a valid HTTPS address." in result["errors"]
+
+
+def test_source_url_with_credentials_fails():
+    record = valid_record()
+    record["source_url"] = "https://user:password@example.com/pricing"
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert "Source URL must be a valid HTTPS address." in result["errors"]
+
+
 def test_missing_checked_date_warns():
     record = valid_record()
     record["checked_at"] = ""
@@ -64,6 +84,13 @@ def test_missing_checked_date_warns():
     assert "Source verification date is missing." in result["warnings"]
 
 
+def test_non_dictionary_record_fails():
+    result = verify_research_record(None)
+
+    assert result["passed"] is False
+    assert "Research record must be a dictionary." in result["errors"]
+
+
 def test_unsupported_numbers_are_flagged():
     article = "The plan costs $10 per month and includes 50 users."
     research = "The plan costs $10 per month."
@@ -71,6 +98,24 @@ def test_unsupported_numbers_are_flagged():
     result = find_unsupported_numeric_claims(article, research)
 
     assert "50" in result
+
+
+def test_unsupported_decimal_is_flagged():
+    article = "The product has a 99.9% uptime guarantee."
+    research = "The product has a 99% uptime guarantee."
+
+    result = find_unsupported_numeric_claims(article, research)
+
+    assert "99.9%" in result
+
+
+def test_unsupported_percentage_is_flagged():
+    article = "The company offers a 25% discount."
+    research = "The company offers a 10% discount."
+
+    result = find_unsupported_numeric_claims(article, research)
+
+    assert "25%" in result
 
 
 def test_article_check_fails_on_unsupported_numbers():
@@ -94,4 +139,12 @@ def test_empty_article_fails():
 
     assert result["passed"] is False
     assert "Article content is empty." in result["errors"]
+
+
+def test_non_string_article_fails():
+    result = check_article_against_research(123, valid_record())
+
+    assert result["passed"] is False
+    assert "Article content is empty." in result["errors"]
+
 
