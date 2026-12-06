@@ -1,7 +1,9 @@
+
 import re
 
 import pytest
 
+from src import quality_checks
 from src.quality_checks import check_article
 
 
@@ -42,6 +44,24 @@ The best choice depends on your requirements and budget.
 
 {detailed_paragraph}
 """
+
+
+def make_fact_result(
+    passed=True,
+    errors=None,
+    warnings=None,
+    unsupported_numbers=None,
+    unsupported_claim_phrases=None,
+    missing_evidence_sections=None,
+):
+    return {
+        "passed": passed,
+        "errors": errors or [],
+        "warnings": warnings or [],
+        "unsupported_numbers": unsupported_numbers or [],
+        "unsupported_claim_phrases": unsupported_claim_phrases or [],
+        "missing_evidence_sections": missing_evidence_sections or [],
+    }
 
 
 def test_valid_article_passes():
@@ -246,4 +266,121 @@ def test_invalid_input_types_fail(article, keyword):
     assert result["errors"]
 
 
+def test_publication_check_returns_all_fact_check_fields(monkeypatch):
+    fact_result = make_fact_result(
+        missing_evidence_sections=["Pricing and Plans"],
+    )
+
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+
+    result = quality_checks.check_article_for_publication(
+        make_valid_article(),
+        "CRM software",
+        {"research": "Verified research"},
+    )
+
+    assert result["passed"] is True
+    assert result["unsupported_numbers"] == []
+    assert result["unsupported_claim_phrases"] == []
+    assert result["missing_evidence_sections"] == [
+        "Pricing and Plans"
+    ]
+
+
+def test_unsupported_claim_phrases_block_publication(monkeypatch):
+    fact_result = make_fact_result(
+        passed=False,
+        errors=["Potentially unsupported factual claims require review."],
+        unsupported_claim_phrases=["unlimited"],
+    )
+
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+
+    result = quality_checks.check_article_for_publication(
+        make_valid_article(),
+        "CRM software",
+        {"research": "Verified research"},
+    )
+
+    assert result["passed"] is False
+    assert result["unsupported_claim_phrases"] == ["unlimited"]
+    assert result["errors"]
+
+
+def test_unsupported_numbers_block_publication(monkeypatch):
+    fact_result = make_fact_result(
+        passed=False,
+        errors=["Unverified numbers require review: 99"],
+        unsupported_numbers=["99"],
+    )
+
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+
+    result = quality_checks.check_article_for_publication(
+        make_valid_article(),
+        "CRM software",
+        {"research": "Verified research"},
+    )
+
+    assert result["passed"] is False
+    assert result["unsupported_numbers"] == ["99"]
+    assert result["errors"]
+
+
+def test_missing_evidence_sections_are_warnings_not_blockers(
+    monkeypatch,
+):
+    fact_result = make_fact_result(
+        warnings=["Research is missing expected evidence sections."],
+        missing_evidence_sections=["Pricing and Plans"],
+    )
+
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+
+    result = quality_checks.check_article_for_publication(
+        make_valid_article(),
+        "CRM software",
+        {"research": "Verified research"},
+    )
+
+    assert result["passed"] is True
+    assert result["missing_evidence_sections"] == [
+        "Pricing and Plans"
+    ]
+    assert result["warnings"]
+
+
+def test_editorial_failure_still_blocks_publication(monkeypatch):
+    fact_result = make_fact_result()
+
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+
+    result = quality_checks.check_article_for_publication(
+        "A short article.",
+        "CRM software",
+        {"research": "Verified research"},
+    )
+
+    assert result["passed"] is False
+    assert result["errors"]
 
