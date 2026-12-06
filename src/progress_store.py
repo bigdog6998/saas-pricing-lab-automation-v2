@@ -19,6 +19,10 @@ VALID_STATUSES = {
 }
 
 
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 def _validate_topic_id(topic_id):
     if not isinstance(topic_id, str) or not topic_id.strip():
         raise ValueError("A topic ID is required.")
@@ -37,8 +41,9 @@ def _validate_checkpoint_data(checkpoint_data):
         serialized = json.dumps(
             checkpoint_data,
             ensure_ascii=False,
+            allow_nan=False,
         )
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, RecursionError) as error:
         raise ValueError(
             "Checkpoint data must contain valid JSON data."
         ) from error
@@ -90,18 +95,25 @@ def load_progress(path=DEFAULT_PATH):
         return {"version": 1, "topics": {}}
 
     try:
-        file_size = path.stat().st_size
-    except OSError as error:
-        raise ValueError("Saved progress could not be read.") from error
+        with path.open("rb") as progress_file:
+            raw_data = progress_file.read(MAX_PROGRESS_FILE_BYTES + 1)
 
-    if file_size > MAX_PROGRESS_FILE_BYTES:
-        raise ValueError(
-            "Saved progress file exceeds the allowed size."
+        if len(raw_data) > MAX_PROGRESS_FILE_BYTES:
+            raise ValueError(
+                "Saved progress file exceeds the allowed size."
+            )
+
+        data = json.loads(
+            raw_data.decode("utf-8"),
+            parse_constant=_reject_json_constant,
         )
 
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as error:
+    except ValueError as error:
+        if "exceeds the allowed size" in str(error):
+            raise
+        raise ValueError("Saved progress could not be read.") from error
+
+    except (OSError, UnicodeDecodeError, RecursionError) as error:
         raise ValueError("Saved progress could not be read.") from error
 
     if (
@@ -128,8 +140,9 @@ def _serialize_progress(data):
             data,
             ensure_ascii=False,
             indent=2,
+            allow_nan=False,
         )
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, RecursionError) as error:
         raise ValueError("Progress data could not be serialized.") from error
 
     if len(serialized.encode("utf-8")) > MAX_PROGRESS_FILE_BYTES:
@@ -281,7 +294,6 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     data["topics"][topic_id] = updated
     _write_progress(data, path)
-
 
 
 
