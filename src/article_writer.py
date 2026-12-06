@@ -1,5 +1,8 @@
+import ipaddress
 import os
+import re
 
+from datetime import datetime
 from urllib.parse import urlparse
 
 from google import genai
@@ -9,6 +12,70 @@ from .gemini_retry import run_with_retry
 
 MAX_RESEARCH_LENGTH = 30000
 MAX_ARTICLE_LENGTH = 30000
+
+
+def valid_source_url(source_url: str) -> bool:
+    """Accept only well-formed HTTPS URLs using the standard HTTPS port."""
+
+    if not isinstance(source_url, str) or not source_url.strip():
+        return False
+
+    try:
+        parsed_url = urlparse(source_url.strip())
+        hostname = parsed_url.hostname
+        port = parsed_url.port
+
+    except ValueError:
+        return False
+
+    if (
+        parsed_url.scheme != "https"
+        or not hostname
+        or parsed_url.username
+        or parsed_url.password
+        or port not in (None, 443)
+    ):
+        return False
+
+    # Accept valid IP addresses or properly formed DNS hostnames.
+    try:
+        ipaddress.ip_address(hostname)
+        return True
+    except ValueError:
+        pass
+
+    if len(hostname) > 253:
+        return False
+
+    labels = hostname.rstrip(".").split(".")
+
+    if len(labels) < 2:
+        return False
+
+    return all(
+        1 <= len(label) <= 63
+        and re.fullmatch(
+            r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?",
+            label,
+        )
+        for label in labels
+    )
+
+
+def valid_verification_date(value: str) -> bool:
+    """Require a valid ISO 8601 date with timezone information."""
+
+    if not isinstance(value, str) or not value.strip():
+        return False
+
+    try:
+        parsed_date = datetime.fromisoformat(
+            value.strip().replace("Z", "+00:00")
+        )
+    except (ValueError, OverflowError):
+        return False
+
+    return parsed_date.tzinfo is not None
 
 
 def write_article(
@@ -38,18 +105,13 @@ def write_article(
     if len(research_text) > MAX_RESEARCH_LENGTH:
         raise ValueError("Research content exceeds the allowed size.")
 
-    if not isinstance(source_url, str) or not source_url.strip():
+    if not valid_source_url(source_url):
         raise ValueError("A verified HTTPS source URL is required.")
 
-    parsed_url = urlparse(source_url.strip())
+    source_url = source_url.strip()
 
-    if (
-        parsed_url.scheme != "https"
-        or not parsed_url.hostname
-        or parsed_url.username
-        or parsed_url.password
-    ):
-        raise ValueError("A verified HTTPS source URL is required.")
+    if not valid_verification_date(checked_at):
+        raise ValueError("Research verification date is invalid.")
 
     if (
         not isinstance(word_target, int)
@@ -57,11 +119,6 @@ def write_article(
         or not 500 <= word_target <= 3000
     ):
         raise ValueError("Word target must be between 500 and 3000.")
-
-    if checked_at is not None and (
-        not isinstance(checked_at, str) or not checked_at.strip()
-    ):
-        raise ValueError("Research verification date is invalid.")
 
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -73,7 +130,7 @@ def write_article(
     if not isinstance(model, str) or not model.strip():
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
-    verification_date = checked_at or "Not supplied"
+    verification_date = checked_at.strip()
 
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
@@ -158,7 +215,7 @@ SOURCE TRANSPARENCY:
 
 - Include a short source note near the end.
 - Link only to the official source URL supplied above.
-- Identify the source verification date when available.
+- Identify the source verification date.
 - Do not create additional citations.
 
 OUTPUT:
@@ -195,7 +252,8 @@ Do not include commentary about these instructions.
         "article": article,
         "model": model.strip(),
         "source_url": source_url,
-        "source_checked_at": checked_at,
+        "source_checked_at": verification_date,
         "word_count": len(article.split()),
     }
+
 
