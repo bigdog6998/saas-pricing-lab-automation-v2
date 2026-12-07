@@ -16,6 +16,7 @@ MAX_PROGRESS_FILE_BYTES = 5_000_000
 VALID_STATUSES = {
     "in_progress",
     "completed",
+    "needs_review",
     "failed",
     "published",
 }
