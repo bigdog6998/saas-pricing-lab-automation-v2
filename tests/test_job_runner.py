@@ -1,0 +1,155 @@
+import json
+
+import pytest
+
+from src import job_runner
+
+
+def valid_job():
+    return {
+        "topic_id": "crm-pricing",
+        "title": "CRM Pricing Guide",
+        "research_prompt": "Research official CRM pricing and plan limitations.",
+        "source_url": "https://example.com/pricing",
+        "approved_domains": ["example.com"],
+        "primary_keyword": "CRM pricing",
+        "word_target": 1800,
+    }
+
+
+def passing_article():
+    return {
+        "topic_id": "crm-pricing",
+        "approved_for_review": True,
+        "published": False,
+        "quality": {"passed": True},
+        "article": {"title": "CRM Pricing Guide", "article": "# CRM Pricing Guide"},
+    }
+
+
+def test_automation_disabled_refuses_to_run(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", False)
+    with pytest.raises(PermissionError, match="disabled"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+def test_public_auto_publish_flag_fails_closed(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", True)
+    with pytest.raises(PermissionError, match="not implemented"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+@pytest.mark.parametrize(
+    "job",
+    [
+        {},
+        {**valid_job(), "unexpected": "value"},
+        {**valid_job(), "topic_id": "../other-site"},
+        {**valid_job(), "approved_domains": []},
+        {**valid_job(), "word_target": True},
+        {**valid_job(), "title": ""},
+    ],
+)
+def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Invalid jobs must not reach the pipeline."),
+    )
+    with pytest.raises(ValueError):
+        job_runner.run_configured_job(json.dumps(job))
+
+
+def test_job_json_rejects_nonstandard_nan_value():
+    raw = json.dumps(valid_job()).replace(
+        '"word_target": 1800',
+        '"word_target": NaN',
+    )
+    with pytest.raises(ValueError, match="not valid JSON"):
+        job_runner.load_article_job(raw)
+
+
+def test_job_json_size_is_bounded():
+    with pytest.raises(ValueError, match="exceeds the allowed size"):
+        job_runner.load_article_job(" " * (job_runner.MAX_JOB_JSON_BYTES + 1))
+
+
+def test_valid_job_runs_one_article_without_creating_a_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    calls = []
+
+    def fake_create_article(**kwargs):
+        calls.append(kwargs)
+        return passing_article()
+
+    monkeypatch.setattr(job_runner, "create_article", fake_create_article)
+    monkeypatch.setattr(
+        job_runner,
+        "create_wordpress_draft",
+        lambda *args, **kwargs: pytest.fail("Draft creation is disabled."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps(valid_job()),
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "crm-pricing"
+    assert calls[0]["progress_path"] == tmp_path / "progress.json"
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "review_passed",
+        "draft_created": False,
+        "published": False,
+    }
+
+
+def test_failed_quality_review_never_creates_a_wordpress_draft(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    article = passing_article()
+    article["approved_for_review"] = False
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: article)
+    monkeypatch.setattr(
+        job_runner,
+        "create_wordpress_draft",
+        lambda *args, **kwargs: pytest.fail("Failed articles must not be drafted."),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["status"] == "review_failed"
+    assert result["draft_created"] is False
+    assert result["published"] is False
+
+
+def test_passing_article_can_only_be_handed_off_as_a_wordpress_draft(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: passing_article())
+    calls = []
+
+    def fake_create_draft(*args, **kwargs):
+        calls.append((args, kwargs))
+        return {"post_id": 456, "slug": "spl-crm-pricing", "status": "draft"}
+
+    monkeypatch.setattr(job_runner, "create_wordpress_draft", fake_create_draft)
+    result = job_runner.run_configured_job(json.dumps(valid_job()), client="fake-client")
+
+    assert len(calls) == 1
+    assert calls[0][0][0] == "crm-pricing"
+    assert calls[0][1]["client"] == "fake-client"
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "draft_created",
+        "draft_created": True,
+        "wordpress_post_id": 456,
+        "published": False,
+    }
