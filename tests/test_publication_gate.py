@@ -48,6 +48,16 @@ def valid_research_record():
             "The plans include customer support."
         ),
         "model": "test-model",
+        "source_content": (
+            "The Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month. "
+            "The plans include customer support."
+        ),
+        "source_content_length": len(
+            "The Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month. "
+            "The plans include customer support."
+        ),
     }
 
 
