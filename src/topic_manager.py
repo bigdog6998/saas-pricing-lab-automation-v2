@@ -15,6 +15,7 @@ VALID_TOPIC_STATUSES = {
     "new",
     "in_progress",
     "completed",
+    "needs_review",
     "failed",
     "published",
 }
