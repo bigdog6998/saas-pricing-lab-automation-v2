@@ -51,9 +51,9 @@ jobs:
             --workflow main.yml \
             --branch "$GITHUB_REF_NAME" \
             --status success \
-            --limit 1 \
-            --json databaseId \
-            --jq '.[0].databaseId // empty')
+            --limit 100 \
+            --json databaseId,event \
+            --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty')
 
           if [ -n "$PREVIOUS_RUN_ID" ]; then
             echo "Looking for saved progress from run $PREVIOUS_RUN_ID"
