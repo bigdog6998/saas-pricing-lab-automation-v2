@@ -1061,3 +1061,105 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
     assert calls["additional_source_urls"] == [secondary_url]
     assert result["approved_for_review"] is True
     assert result["article"]["source_urls"] == [primary_url, secondary_url]
+
+
+def test_changing_additional_sources_invalidates_saved_research(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+    research_calls = []
+
+    def fake_research(**kwargs):
+        requested = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
+        research_calls.append(requested)
+        records = [
+            {
+                "requested_source_url": url,
+                "source_url": url,
+                "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
+                "content": f"Official evidence for source {index + 1}.",
+            }
+            for index, url in enumerate(requested)
+        ]
+        evidence = "\\n\\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
+            f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+            for index, item in enumerate(records)
+        )
+        return {
+            "topic_id": "crm-pricing",
+            "prompt": "Research official CRM pricing.",
+            "requested_source_url": requested[0],
+            "requested_source_urls": requested,
+            "source_url": records[0]["source_url"],
+            "source_urls": [item["source_url"] for item in records],
+            "sources": records,
+            "approved_domains": ["example.com"],
+            "checked_at": records[-1]["checked_at"],
+            "research": (
+                "## Source-Based Findings\\nVerified facts.\\n"
+                "## Pricing and Plans\\nPublished pricing.\\n"
+                "## Features and Limitations\\nPublished features.\\n"
+                "## Missing Information\\nNot stated.\\n"
+                "## Conflicting Information\\nNo conflicts.\\n"
+                "## General Observations\\nCompare requirements."
+            ),
+            "model": "test-model",
+            "source_content": evidence,
+            "source_content_length": len(evidence),
+        }
+
+    article_text = make_article()
+
+    def fake_writer(**kwargs):
+        source_urls = kwargs["research_record"]["source_urls"]
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": source_urls[0],
+            "source_urls": source_urls,
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
+
+    path = tmp_path / "progress.json"
+    common = {
+        "topic_id": "crm-pricing",
+        "title": "CRM Software Pricing Guide",
+        "research_prompt": "Research official CRM pricing.",
+        "source_url": "https://example.com/pricing",
+        "approved_domains": ["example.com"],
+        "primary_keyword": "CRM software",
+        "progress_path": path,
+    }
+
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=["https://example.com/features"],
+    )
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=["https://example.com/limits"],
+    )
+
+    assert research_calls == [
+        [
+            "https://example.com/pricing",
+            "https://example.com/features",
+        ],
+        [
+            "https://example.com/pricing",
+            "https://example.com/limits",
+        ],
+    ]
+    saved = get_topic_progress("crm-pricing", path)
+    assert saved["checkpoint_data"]["research"]["requested_source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/limits",
+    ]
