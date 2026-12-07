@@ -4,13 +4,20 @@ import json
 import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 ALLOWED_HOSTS = {"saaspricinglab.com", "www.saaspricinglab.com"}
 MAX_TITLE_LENGTH = 300
 MAX_CONTENT_LENGTH = 100_000
 MAX_RESPONSE_BYTES = 1_000_000
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Do not forward authenticated WordPress requests through redirects."""
+
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        return None
 
 
 class WordPressError(RuntimeError):
@@ -39,7 +46,8 @@ def _default_transport(method, url, payload, headers, timeout):
     ).encode("utf-8")
     request = Request(url, data=data, headers=headers, method=method)
     try:
-        with urlopen(request, timeout=timeout) as response:
+        opener = build_opener(_NoRedirectHandler())
+        with opener.open(request, timeout=timeout) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except HTTPError as error:
         if error.code >= 500:
