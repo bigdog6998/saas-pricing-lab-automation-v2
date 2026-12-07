@@ -46,9 +46,13 @@ def make_research_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "research": (
-            "The Basic plan costs $10 per month. "
-            "The Pro plan costs $20 per month. "
-            "Both plans include customer support."
+            "## Source-Based Findings\\nVerified pricing facts.\\n"
+            "## Pricing and Plans\\nThe Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month.\\n"
+            "## Features and Limitations\\nThe plans include customer support.\\n"
+            "## Missing Information\\nNo additional details stated.\\n"
+            "## Conflicting Information\\nNo conflicts found.\\n"
+            "## General Observations\\nCompare plans before choosing."
         ),
         "model": "test-model",
         "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
