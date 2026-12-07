@@ -126,3 +126,37 @@ def test_recovery_does_not_create_another_registration(tmp_path):
     assert recovered == first
     assert len(saved["topics"]) == 1
 
+
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+
+def test_concurrent_registration_cannot_create_duplicate_topics(tmp_path):
+    path = tmp_path / "topics.json"
+    barrier = Barrier(2)
+
+    def attempt_registration():
+        barrier.wait()
+        try:
+            return topic_manager.register_topic("Concurrent CRM Guide", path)
+        except ValueError as error:
+            return str(error)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: attempt_registration(), range(2)))
+
+    successes = [
+        result for result in results
+        if isinstance(result, dict)
+    ]
+    failures = [
+        result for result in results
+        if isinstance(result, str)
+    ]
+
+    saved = json.loads(path.read_text(encoding="utf-8"))
+
+    assert len(successes) == 1
+    assert len(failures) == 1
+    assert "already been registered" in failures[0]
+    assert len(saved["topics"]) == 1
