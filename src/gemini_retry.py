@@ -17,18 +17,16 @@ _HTTP_TRANSPORT_ERRORS = []
 try:
     import httpx2
 
-    _HTTP_TRANSPORT_ERRORS.extend(
-        [httpx2.TimeoutException, httpx2.ConnectError]
-    )
+    # Catch the transport-error base class so transient read, write,
+    # protocol, and network failures are covered as well as connect/timeouts.
+    _HTTP_TRANSPORT_ERRORS.append(httpx2.TransportError)
 except ImportError:
     pass
 
 try:
     import httpx
 
-    _HTTP_TRANSPORT_ERRORS.extend(
-        [httpx.TimeoutException, httpx.ConnectError]
-    )
+    _HTTP_TRANSPORT_ERRORS.append(httpx.TransportError)
 except ImportError:
     pass
 
