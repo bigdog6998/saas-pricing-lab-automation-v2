@@ -1,6 +1,7 @@
 """One-job-per-run orchestrator with explicit, fail-closed activation gates."""
 import json
 import os
+from pathlib import Path
 
 from . import config
 from .article_pipeline import create_article
@@ -11,6 +12,10 @@ from .wordpress_publisher import create_wordpress_draft
 
 
 MAX_JOB_JSON_BYTES = 20_000
+MAX_QUEUE_JSON_BYTES = 100_000
+DEFAULT_JOB_QUEUE_PATH = (
+    Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
+)
 MAX_APPROVED_DOMAINS = 10
 MAX_FAILURE_ATTEMPTS = 3
 REQUIRED_JOB_FIELDS = {
@@ -124,7 +129,20 @@ def load_article_jobs(raw_jobs=None):
 
     if not isinstance(raw_jobs, str):
         raise ValueError("ARTICLE_JOBS_JSON is not configured.")
-    if len(raw_jobs.encode("utf-8")) > 100_000:
+    if not raw_jobs.strip():
+        try:
+            with DEFAULT_JOB_QUEUE_PATH.open("rb") as queue_file:
+                raw_queue = queue_file.read(MAX_QUEUE_JSON_BYTES + 1)
+        except OSError as error:
+            raise ValueError("The default article queue is unavailable.") from error
+        if len(raw_queue) > MAX_QUEUE_JSON_BYTES:
+            raise ValueError("The default article queue exceeds the allowed size.")
+        try:
+            raw_jobs = raw_queue.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError("The default article queue is not valid UTF-8.") from error
+
+    if len(raw_jobs.encode("utf-8")) > MAX_QUEUE_JSON_BYTES:
         raise ValueError("ARTICLE_JOBS_JSON exceeds the allowed size.")
     if not raw_jobs.strip():
         raise ValueError("ARTICLE_JOBS_JSON is not configured.")
