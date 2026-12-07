@@ -153,8 +153,10 @@ def find_duplicate_articles(article: str, existing_articles: list) -> list:
     """Find exact or near-duplicate articles using word-shingle similarity."""
     if not isinstance(article, str):
         raise ValueError("Article must be text.")
-    if not isinstance(existing_articles, list):
-        raise ValueError("Existing articles must be a list.")
+    try:
+        existing_iterator = iter(existing_articles)
+    except TypeError as error:
+        raise ValueError("Existing articles must be iterable.") from error
 
     def shingles(value):
         words = re.findall(r"[a-z0-9]+", value.casefold())
@@ -170,7 +172,7 @@ def find_duplicate_articles(article: str, existing_articles: list) -> list:
         return []
 
     duplicates = []
-    for record in existing_articles:
+    for record in existing_iterator:
         if not isinstance(record, dict):
             continue
         topic_id = record.get("topic_id")
