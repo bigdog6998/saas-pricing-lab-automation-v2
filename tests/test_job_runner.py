@@ -446,3 +446,62 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
             host == domain or host.endswith("." + domain)
             for domain in job["approved_domains"]
         )
+
+
+
+def test_default_runner_adds_discovered_comparison_candidates(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+
+    existing = valid_job()
+    discovered = {
+        **valid_job(),
+        "topic_id": "discovered-comparison",
+        "title": "Product A vs Product B Pricing Comparison",
+        "source_url": "https://example.com/pricing",
+        "additional_source_urls": ["https://example.com/features"],
+    }
+    path = tmp_path / "progress.json"
+    save_progress(
+        existing["topic_id"],
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": existing["title"],
+                "research_prompt": existing["research_prompt"],
+                "source_url": existing["source_url"],
+                "additional_source_urls": [],
+                "approved_domains": ["example.com"],
+                "primary_keyword": existing["primary_keyword"],
+                "word_target": existing["word_target"],
+            }
+        },
+        path=path,
+    )
+    monkeypatch.setattr(job_runner, "load_article_jobs", lambda raw=None: [existing])
+    monkeypatch.setattr(
+        job_runner,
+        "discover_comparison_jobs",
+        lambda jobs: [discovered],
+    )
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(progress_path=path)
+
+    assert result["topic_id"] == "discovered-comparison"
+    assert calls[0]["additional_source_urls"] == ["https://example.com/features"]
