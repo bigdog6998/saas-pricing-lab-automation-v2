@@ -242,17 +242,26 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
 
     path = tmp_path / "progress.json"
+    first_job = {**valid_job(), "topic_id": "first-topic"}
     save_progress(
         "first-topic",
         [],
         status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS}
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": first_job["title"],
+                "research_prompt": first_job["research_prompt"],
+                "source_url": first_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": first_job["primary_keyword"],
+                "word_target": first_job["word_target"],
+            },
         },
         path=path,
     )
     jobs = [
-        {**valid_job(), "topic_id": "first-topic"},
+        first_job,
         {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
     ]
     calls = []
@@ -279,17 +288,26 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
 
     path = tmp_path / "progress.json"
+    job = valid_job()
     save_progress(
         "crm-pricing",
         [],
         status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS}
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            },
         },
         path=path,
     )
     result = job_runner.run_configured_job(
-        json.dumps([valid_job()]),
+        json.dumps([job]),
         progress_path=path,
     )
     assert result["status"] == "queue_needs_review"
