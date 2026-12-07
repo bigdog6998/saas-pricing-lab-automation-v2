@@ -6,7 +6,11 @@ they never expose source text, article drafts, credentials, or exception message
 
 from pathlib import Path
 
-from .progress_store import DEFAULT_PATH, load_progress
+from .progress_store import (
+    DEFAULT_PATH,
+    load_progress,
+    verify_progress_content,
+)
 from .topic_manager import TOPICS_PATH, load_topics
 
 
@@ -18,7 +22,9 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
 
     try:
         progress = load_progress(Path(progress_path), include_content=False)
+        verify_progress_content(progress, Path(progress_path))
     except Exception as error:
+        progress = None
         errors.append({
             "code": "progress_store_unreadable",
             "error_type": type(error).__name__[:100],
