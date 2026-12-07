@@ -92,3 +92,34 @@ def test_diagnostics_report_both_corrupt_stores(tmp_path):
         "progress_store_unreadable",
         "topic_registry_unreadable",
     }
+
+
+
+def test_diagnostics_detect_missing_external_article_content(tmp_path):
+    import hashlib
+
+    from src.progress_store import save_progress
+
+    progress_path = tmp_path / "progress.json"
+    topics_path = tmp_path / "topics.json"
+    topics_path.write_text(
+        json.dumps({"version": 1, "topics": {}}),
+        encoding="utf-8",
+    )
+    save_progress(
+        "crm-pricing",
+        ["draft"],
+        checkpoint_data={"article": {"article": "Saved article content."}},
+        path=progress_path,
+    )
+    content_path = next(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
+    )
+    content_path.unlink()
+
+    result = run_diagnostics(progress_path, topics_path)
+    assert result["healthy"] is False
+    assert result["progress_store_available"] is False
+    assert result["errors"][0]["code"] == "progress_store_unreadable"
