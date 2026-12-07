@@ -153,3 +153,77 @@ def test_passing_article_can_only_be_handed_off_as_a_wordpress_draft(monkeypatch
         "wordpress_post_id": 456,
         "published": False,
     }
+
+
+
+def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    save_progress("first-topic", ["quality_check"], status="completed", path=path)
+    jobs = [
+        {**valid_job(), "topic_id": "first-topic"},
+        {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
+        {**valid_job(), "topic_id": "third-topic", "title": "Third CRM Pricing Guide"},
+    ]
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
+
+    assert result["topic_id"] == "second-topic"
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "second-topic"
+
+
+def test_completed_queue_returns_empty_without_running_pipeline(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Completed queue should not run again."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([valid_job()]),
+        progress_path=path,
+    )
+    assert result["status"] == "queue_empty"
+    assert result["published"] is False
+
+
+def test_job_queue_rejects_duplicate_topic_ids():
+    jobs = [valid_job(), {**valid_job(), "title": "A different title"}]
+    with pytest.raises(ValueError, match="duplicate topic IDs"):
+        job_runner.load_article_jobs(json.dumps(jobs))
+
+
+def test_update_and_outreach_flags_fail_closed(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    with pytest.raises(PermissionError, match="not implemented"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
