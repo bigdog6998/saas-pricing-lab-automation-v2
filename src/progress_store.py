@@ -270,6 +270,21 @@ def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
     return {key: checkpoint[key] for key in CONTENT_KEYS if key in checkpoint}
 
 
+
+def verify_progress_content(progress, progress_path=DEFAULT_PATH):
+    """Verify every external content record without retaining article bodies."""
+    if not isinstance(progress, dict) or not isinstance(progress.get("topics"), dict):
+        raise ValueError("Saved progress has an invalid format.")
+    for topic_id, record in progress["topics"].items():
+        checkpoint = record.get("checkpoint_data", {})
+        content_ref = (
+            checkpoint.get("content_ref")
+            if isinstance(checkpoint, dict) else None
+        )
+        if content_ref is not None:
+            _read_topic_content(topic_id, content_ref, progress_path)
+    return True
+
 def _externalize_progress_content(data, progress_path):
     """Move large research/article fields into per-topic integrity-checked files."""
     for topic_id, record in data["topics"].items():
