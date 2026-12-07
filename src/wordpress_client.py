@@ -187,6 +187,7 @@ class WordPressDraftClient:
         )
         return (
             post.get("slug") == slug
+            and post.get("status") == "draft"
             and isinstance(post.get("id"), int)
             and not isinstance(post.get("id"), bool)
             and post["id"] > 0
