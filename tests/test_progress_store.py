@@ -608,3 +608,42 @@ def test_concurrent_progress_writes_preserve_every_topic(tmp_path):
         saved["topics"][topic_id]["completed_steps"] == ["research"]
         for topic_id in topic_ids
     )
+
+
+def test_republishing_same_topic_with_different_article_id_is_rejected(
+    tmp_path,
+):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        path=path,
+    )
+    mark_published("hubspot-pricing", 123, path=path)
+
+    with pytest.raises(
+        ValueError,
+        match="already published with a different article ID",
+    ):
+        mark_published("hubspot-pricing", 456, path=path)
+
+    result = get_topic_progress("hubspot-pricing", path)
+    assert result["status"] == "published"
+    assert result["article_id"] == "123"
+
+
+def test_reconfirming_same_published_article_is_idempotent(tmp_path):
+    path = tmp_path / "progress.json"
+
+    save_progress(
+        "hubspot-pricing",
+        ["research", "draft"],
+        path=path,
+    )
+    mark_published("hubspot-pricing", 123, path=path)
+    mark_published("hubspot-pricing", "123", path=path)
+
+    result = get_topic_progress("hubspot-pricing", path)
+    assert result["status"] == "published"
+    assert result["article_id"] == "123"
