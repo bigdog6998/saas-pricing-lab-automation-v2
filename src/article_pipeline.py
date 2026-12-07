@@ -340,6 +340,7 @@ def validate_quality_result(quality_result: dict) -> None:
         "errors",
         "unsupported_numbers",
         "unsupported_claim_phrases",
+        "missing_evidence_sections",
     )
 
     if quality_result["passed"] and any(
