@@ -27,6 +27,16 @@ python -m pytest -q
 python -m src.main
 ```
 
+## Long-term checkpoint storage
+
+Large research records and article drafts are stored in separate, content-addressed
+files under `data/content/`; the main progress file keeps compact references and
+status metadata. Each content file is size-bounded, written atomically, and verified
+against its SHA-256 digest when read. The GitHub Actions progress artifact includes
+the content directory, and diagnostics fail closed if a referenced content file is
+missing or has been changed. Duplicate checks stream saved article content one topic
+at a time rather than loading the entire archive into memory.
+
 ## WordPress draft safety component
 
 A draft-only WordPress client is available in `src/wordpress_client.py`, with a
