@@ -77,6 +77,8 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
     assert first["approved_domains"] == ["example.com"]
+    assert first["source_content"] == "Official pricing information."
+    assert first["source_content_length"] == len(first["source_content"])
 
 
 def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
