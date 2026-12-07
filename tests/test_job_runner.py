@@ -168,9 +168,25 @@ def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
 
     path = tmp_path / "progress.json"
-    save_progress("first-topic", ["quality_check"], status="completed", path=path)
+    first_job = {**valid_job(), "topic_id": "first-topic"}
+    save_progress(
+        "first-topic",
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": first_job["title"],
+                "research_prompt": first_job["research_prompt"],
+                "source_url": first_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": first_job["primary_keyword"],
+                "word_target": first_job["word_target"],
+            }
+        },
+        path=path,
+    )
     jobs = [
-        {**valid_job(), "topic_id": "first-topic"},
+        first_job,
         {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
         {**valid_job(), "topic_id": "third-topic", "title": "Third CRM Pricing Guide"},
     ]
@@ -199,7 +215,23 @@ def test_completed_queue_returns_empty_without_running_pipeline(
     monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
     path = tmp_path / "progress.json"
-    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+    job = valid_job()
+    save_progress(
+        "crm-pricing",
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            }
+        },
+        path=path,
+    )
     monkeypatch.setattr(
         job_runner,
         "create_article",
@@ -207,7 +239,7 @@ def test_completed_queue_returns_empty_without_running_pipeline(
     )
 
     result = job_runner.run_configured_job(
-        json.dumps([valid_job()]),
+        json.dumps([job]),
         progress_path=path,
     )
     assert result["status"] == "queue_empty"
