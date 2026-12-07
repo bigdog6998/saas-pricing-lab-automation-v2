@@ -440,12 +440,18 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
     assert len(jobs) == 19
     assert len({job["topic_id"] for job in jobs}) == 17
     for job in jobs:
-        host = urlsplit(job["source_url"]).hostname
-        assert host
-        assert any(
-            host == domain or host.endswith("." + domain)
-            for domain in job["approved_domains"]
-        )
+        for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
+            host = urlsplit(source_url).hostname
+            assert host
+            assert any(
+                host == domain or host.endswith("." + domain)
+                for domain in job["approved_domains"]
+            )
+
+    assert {
+        job["topic_id"] for job in jobs
+        if job.get("additional_source_urls")
+    } >= {"clickup-ai-credits", "atlassian-usage-based-pricing"}
 
 
 
