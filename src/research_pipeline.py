@@ -231,10 +231,19 @@ def research_official_source(
         not isinstance(source, dict)
         or not isinstance(source.get("content"), str)
         or not source["content"].strip()
+        or len(source["content"]) > MAX_SOURCE_CONTENT
         or not isinstance(source.get("source_url"), str)
         or not valid_https_url(source["source_url"])
         or not valid_timestamp(source.get("checked_at"))
     ):
+        if (
+            isinstance(source, dict)
+            and isinstance(source.get("content"), str)
+            and len(source["content"]) > MAX_SOURCE_CONTENT
+        ):
+            raise ValueError(
+                "The official source exceeds the allowed evidence limit."
+            )
         raise ValueError("The official source returned invalid content.")
 
     try:
@@ -247,7 +256,7 @@ def research_official_source(
             "The official source returned invalid content."
         ) from error
 
-    source_content = source["content"][:MAX_SOURCE_CONTENT]
+    source_content = source["content"]
 
     result = research(
         prompt,
