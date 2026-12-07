@@ -302,3 +302,28 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
         client.download("/snapshots/bad.zip", destination)
     assert verify_backup_archive(destination)["format_version"] == 1
 
+
+
+
+def test_dropbox_creates_snapshot_folder_on_first_use(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    calls = []
+
+    def fake_api(endpoint, payload=None):
+        calls.append(endpoint)
+        if endpoint == "files/list_folder" and calls.count(endpoint) == 1:
+            raise BackupError("folder does not exist")
+        if endpoint == "files/create_folder_v2":
+            assert payload == {"path": "/snapshots", "autorename": False}
+            raise BackupError("folder may already exist")
+        if endpoint == "files/list_folder":
+            return {"entries": [], "has_more": False}
+        raise AssertionError(endpoint)
+
+    monkeypatch.setattr(client, "_api_json", fake_api)
+    assert client.list_backups() == []
+    assert calls == [
+        "files/list_folder",
+        "files/create_folder_v2",
+        "files/list_folder",
+    ]
