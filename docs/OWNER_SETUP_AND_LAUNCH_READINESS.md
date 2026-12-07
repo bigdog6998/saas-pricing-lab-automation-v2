@@ -12,7 +12,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest verified branch commit before this documentation update: `8a6fb50c3ed9ea05cac4bf5fdf762219a807b504`; its GitHub Actions check completed successfully with 332 tests passing in 1.50 seconds. The safe starter reported healthy diagnostics and confirmed that no website actions were performed.
+- Latest verified branch commit: `be7e62e10d4a2c4ad471e7540f76f5c35586a64f`; its GitHub Actions check completed successfully with 332 tests passing in 1.32 seconds. Diagnostics were healthy; automation, auto-publishing, auto-updating, outreach, and WordPress draft creation were all disabled. No website actions were performed.
 
 ## What the owner will eventually need to provide or approve
 
@@ -21,8 +21,8 @@ Do these only when asked, one step at a time. Never paste passwords, application
 ### 1. Confirm website access
 
 - Confirm the WordPress site address is exactly `https://saaspricinglab.com`.
-- Confirm you can sign in to the WordPress administrator account.
-- Confirm whether a separate staging/test WordPress site is available. The owner has confirmed there is only the live site, so do not assume a staging URL exists. Prefer arranging a host-provided staging site before any authenticated connection. If that is not available, require a separate explicit approval for a single draft-only test on the live site.
+- WordPress administrator access has already been confirmed by the owner.
+- The owner confirmed there is only one live WordPress site and no separate staging site. Before any authenticated connection, check whether the hosting provider can create a staging copy. If that is not available, require separate explicit approval for a single draft-only test on the live site.
 - Do not create or share an application password until the code review and test plan are approved.
 
 ### 2. Prepare protected credentials (later)
@@ -74,6 +74,6 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 - [ ] You review and explicitly approve the proposed operating schedule and limits.
 - [ ] You explicitly approve any merge or activation as a separate decision.
 
-## First owner action when the project is ready
+## Next owner action when the project is ready
 
-The first step will be a simple access check: confirm that you can sign in to WordPress. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with the exact GitHub or WordPress screen labels.
+WordPress dashboard access is already confirmed. The next owner step will be to check whether the hosting provider can create a staging copy of the live site. If staging is unavailable, no live-site draft test will occur without separate explicit approval. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with the exact hosting, GitHub, or WordPress screen labels.
