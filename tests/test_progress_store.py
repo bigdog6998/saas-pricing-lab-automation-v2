@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import pytest
@@ -647,3 +648,139 @@ def test_reconfirming_same_published_article_is_idempotent(tmp_path):
     result = get_topic_progress("hubspot-pricing", path)
     assert result["status"] == "published"
     assert result["article_id"] == "123"
+
+
+
+def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
+    path = tmp_path / "progress.json"
+    research = {
+        "research": "Verified source summary.",
+        "source_content": "Original official source text.",
+    }
+    article = {
+        "title": "CRM Pricing Guide",
+        "article": "# CRM Pricing Guide\n\nComplete article text.",
+    }
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={"research": research, "article": article},
+        path=path,
+    )
+
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    checkpoint = raw["topics"]["crm-pricing"]["checkpoint_data"]
+    assert "research" not in checkpoint
+    assert "article" not in checkpoint
+    assert checkpoint["content_ref"]["version"] == 1
+    assert len(checkpoint["content_ref"]["sha256"]) == 64
+
+    content_path = (
+        tmp_path / "content"
+        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    )
+    assert content_path.exists()
+    assert "Complete article text." not in path.read_text(encoding="utf-8")
+
+    restored = get_topic_progress("crm-pricing", path)
+    assert restored["checkpoint_data"]["research"] == research
+    assert restored["checkpoint_data"]["article"] == article
+    assert "content_ref" not in restored["checkpoint_data"]
+
+
+def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
+    from src.progress_store import load_topic_content
+
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": {"research": "Research text."},
+            "article": {"title": "CRM Pricing Guide", "article": "Article text."},
+        },
+        path=path,
+    )
+
+    metadata = load_progress(path, include_content=False)
+    checkpoint = metadata["topics"]["crm-pricing"]["checkpoint_data"]
+    assert "article" not in checkpoint
+    assert "research" not in checkpoint
+    assert "content_ref" in checkpoint
+
+    content = load_topic_content(
+        "crm-pricing",
+        path,
+        metadata["topics"]["crm-pricing"],
+    )
+    assert content["article"]["article"] == "Article text."
+
+
+def test_missing_external_content_fails_closed(tmp_path):
+    from src.progress_store import load_topic_content
+
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["draft"],
+        checkpoint_data={"article": {"article": "Article text."}},
+        path=path,
+    )
+    metadata = load_progress(path, include_content=False)
+    content_ref = metadata["topics"]["crm-pricing"]["checkpoint_data"]["content_ref"]
+    content_path = (
+        tmp_path / "content"
+        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    )
+    content_path.unlink()
+
+    with pytest.raises(ValueError, match="unavailable"):
+        load_topic_content("crm-pricing", path, metadata["topics"]["crm-pricing"])
+
+
+def test_modified_external_content_fails_integrity_check(tmp_path):
+    from src.progress_store import load_topic_content
+
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["draft"],
+        checkpoint_data={"article": {"article": "Original article."}},
+        path=path,
+    )
+    metadata = load_progress(path, include_content=False)
+    content_path = (
+        tmp_path / "content"
+        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    )
+    content_path.write_text('{"version":1,"topic_id":"crm-pricing","article":{"article":"Tampered"}}')
+
+    with pytest.raises(ValueError, match="integrity check"):
+        load_topic_content("crm-pricing", path, metadata["topics"]["crm-pricing"])
+
+
+def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["draft"],
+        checkpoint_data={"article": {"article": "Old article."}},
+        path=path,
+    )
+    content_path = (
+        tmp_path / "content"
+        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    )
+    assert content_path.exists()
+
+    save_progress(
+        "crm-pricing",
+        ["quality_check"],
+        checkpoint_data={"quality": {"passed": True}},
+        replace_checkpoint=True,
+        path=path,
+    )
+
+    assert not content_path.exists()
+    restored = get_topic_progress("crm-pricing", path)
+    assert restored["checkpoint_data"] == {"quality": {"passed": True}}
