@@ -526,6 +526,7 @@ def create_article(
                 "registration",
             ):
                 checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
 
         elif article_changed:
             for key in (
@@ -534,6 +535,7 @@ def create_article(
                 "registration",
             ):
                 checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
 
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
