@@ -2,6 +2,12 @@ name: Safety check
 
 on:
   workflow_dispatch:
+    inputs:
+      initialize_state:
+        description: "Initialize progress only for the first controlled run"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [ main ]
   pull_request:
@@ -37,6 +43,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          INITIALIZE_STATE: ${{ inputs.initialize_state }}
         run: |
           mkdir -p data
 
@@ -65,9 +72,14 @@ jobs:
 
             echo "Previous progress restored and both state files verified."
           else
-            echo "No previous successful run found for this branch; initializing new state."
-            printf '{"version": 1, "topics": {}}\n' > data/progress.json
-            printf '{"version": 1, "topics": {}}\n' > data/topics.json
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_STATE" = "true" ]; then
+              echo "Explicit first-run initialization approved."
+              printf '{"version": 1, "topics": {}}\n' > data/progress.json
+              printf '{"version": 1, "topics": {}}\n' > data/topics.json
+            else
+              echo "::error::No previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
+              exit 1
+            fi
           fi
 
       - name: Prepare content storage
