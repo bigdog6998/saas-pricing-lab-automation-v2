@@ -146,3 +146,23 @@ def test_rejects_a_wordpress_draft_with_the_wrong_topic_marker(monkeypatch, tmp_
         )
     saved = get_topic_progress("crm-pricing", path)
     assert "wordpress_draft" not in saved.get("checkpoint_data", {})
+
+
+def test_markdown_is_rendered_to_wordpress_html_and_sanitized():
+    rendered = wordpress_publisher.render_markdown_for_wordpress(
+        "# Pricing Guide\n\nThis is **important**.\n\n"
+        "[Official source](https://example.com/pricing)"
+    )
+    assert "<h1>Pricing Guide</h1>" in rendered
+    assert "<strong>important</strong>" in rendered
+    assert '<a href="https://example.com/pricing">' in rendered
+
+
+def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
+    rendered = wordpress_publisher.render_markdown_for_wordpress(
+        '<script>alert(1)</script>\n\n'
+        '<a href="javascript:alert(1)" onclick="steal()">bad link</a>'
+    )
+    assert "<script" not in rendered.lower()
+    assert "javascript:" not in rendered.lower()
+    assert "onclick=" not in rendered.lower()
