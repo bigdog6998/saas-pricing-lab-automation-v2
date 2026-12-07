@@ -109,7 +109,7 @@ The Dropbox integration has **not** been coded, connected, or tested yet. The Ch
 
 ## Required checks before any activation
 
-- [ ] Latest branch tests pass for the exact current commit (run [47801839422](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47801839422) passed for `5b7cc52`; each later commit needs its own successful run).
+- [x] Dropbox backup module and mocked API/listing/restore tests passed in GitHub Actions run [47907541085](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47907541085) for commit `30e2599cf974750aa15b853cfe97d7bf10e69671` (**348 tests passed**). This does not yet validate a real Dropbox connection or workflow integration. Earlier project checks remain documented below.
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
