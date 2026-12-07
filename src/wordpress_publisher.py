@@ -1,12 +1,53 @@
 """Explicitly gated, draft-only handoff from reviewed articles to WordPress."""
 import os
 
+import bleach
+import markdown
+
 from . import config
 from .progress_store import get_topic_progress, save_progress
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
 )
+
+
+
+ALLOWED_HTML_TAGS = {
+    "a", "blockquote", "br", "code", "del", "em", "h1", "h2",
+    "h3", "h4", "h5", "h6", "hr", "li", "ol", "p", "pre",
+    "strong", "table", "tbody", "td", "th", "thead", "tr", "ul",
+}
+ALLOWED_HTML_ATTRIBUTES = {
+    "a": ["href", "title"],
+    "td": ["align"],
+    "th": ["align"],
+}
+
+
+def render_markdown_for_wordpress(article_markdown):
+    """Render Markdown to safe HTML suitable for the WordPress content field."""
+    if not isinstance(article_markdown, str) or not article_markdown.strip():
+        raise ValueError("Article Markdown is required.")
+    try:
+        rendered = markdown.markdown(
+            article_markdown,
+            extensions=["extra", "sane_lists"],
+            output_format="html5",
+        )
+        sanitized = bleach.clean(
+            rendered,
+            tags=ALLOWED_HTML_TAGS,
+            attributes=ALLOWED_HTML_ATTRIBUTES,
+            protocols={"http", "https", "mailto"},
+            strip=True,
+            strip_comments=True,
+        )
+    except Exception as error:
+        raise ValueError("Article Markdown could not be safely rendered.") from error
+    if not sanitized.strip():
+        raise ValueError("Rendered article content is empty.")
+    return sanitized
 
 
 def create_wordpress_draft(
@@ -38,14 +79,15 @@ def create_wordpress_draft(
     if not isinstance(article, dict):
         raise ValueError("Reviewed article content is missing.")
     title = article.get("title")
-    content = article.get("article")
+    content_markdown = article.get("article")
     if (
         not isinstance(title, str)
         or not title.strip()
-        or not isinstance(content, str)
-        or not content.strip()
+        or not isinstance(content_markdown, str)
+        or not content_markdown.strip()
     ):
         raise ValueError("Reviewed article content is invalid.")
+    content = render_markdown_for_wordpress(content_markdown)
 
     if client is None:
         site_url = os.getenv("WP_URL", "").strip()
