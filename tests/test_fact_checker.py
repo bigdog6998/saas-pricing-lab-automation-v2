@@ -259,7 +259,7 @@ def test_numeric_claims_are_checked_against_original_source_not_summary():
 def test_evidence_sections_are_checked_in_structured_research_not_source_page():
     record = valid_record()
     record["source_content"] = (
-        "Official pricing page with prices, features, and billing details."
+        "The Basic plan costs $10 per month."
     )
     record["source_content_length"] = len(record["source_content"])
     record["research"] = """## Source-Based Findings
@@ -282,7 +282,7 @@ General context.
 """
 
     result = check_article_against_research(
-        "The plan costs $10 per month.",
+        "The plan is available to teams.",
         record,
     )
 
@@ -304,7 +304,7 @@ def test_missing_research_sections_are_reported_from_research_summary():
     record["research"] = "A short unstructured summary without required sections."
 
     result = check_article_against_research(
-        "The plan costs $10 per month.",
+        "The plan is available to teams.",
         record,
     )
 
