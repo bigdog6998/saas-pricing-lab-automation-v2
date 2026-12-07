@@ -164,7 +164,8 @@ def validate_cache_record(
         return False
 
     try:
-        validate_source_url(cached["source_url"], set(approved_domains))
+        for item in source_records:
+            validate_source_url(item["source_url"], set(approved_domains))
     except (TypeError, ValueError):
         return False
 
@@ -325,9 +326,9 @@ def research_official_source(
             "content": source["content"],
         })
 
-    source_content = "\\n\\n".join(
-        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
-        f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+    source_content = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(source_records)
     )
     if len(source_content) > MAX_SOURCE_CONTENT:
