@@ -128,3 +128,21 @@ def test_refuses_to_draft_a_topic_already_recorded_as_published(monkeypatch, tmp
             "crm-pricing", reviewed_article(), progress_path=path, client=client
         )
     assert client.calls == []
+
+
+def test_rejects_a_wordpress_draft_with_the_wrong_topic_marker(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], path=path)
+    client = DraftClient({
+        "post_id": 321,
+        "slug": "spl-another-topic",
+        "status": "draft",
+        "recovered": False,
+    })
+    with pytest.raises(WordPressConflictError, match="verified draft record"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+    saved = get_topic_progress("crm-pricing", path)
+    assert "wordpress_draft" not in saved.get("checkpoint_data", {})
