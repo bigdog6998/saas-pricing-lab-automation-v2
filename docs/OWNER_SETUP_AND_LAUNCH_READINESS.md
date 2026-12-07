@@ -10,6 +10,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - WordPress integration is draft-only and has only been tested with simulated responses.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
+- Latest verified branch commit before this documentation update: `c3d0b6af81e6755fccbecf6b77e7615529bcd8b1`; its GitHub Actions check completed successfully with 332 tests passing in 3.31 seconds. The safe starter reported healthy diagnostics and confirmed that no website actions were performed.
 
 ## What the owner will eventually need to provide or approve
 
@@ -61,7 +62,7 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 
 ## Required checks before any activation
 
-- [ ] Latest branch tests pass for the exact current commit.
+- [ ] Latest branch tests pass for the exact current commit (the `c3d0b6a` commit passed; any later code or documentation commit must receive its own successful run).
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
