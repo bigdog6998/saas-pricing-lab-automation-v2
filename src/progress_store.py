@@ -1,3 +1,4 @@
+import copy
 import fcntl
 import hashlib
 import json
@@ -89,6 +90,7 @@ def _validate_topic_record(record):
             content_ref = record["checkpoint_data"].get("content_ref")
             if content_ref is not None and (
                 not isinstance(content_ref, dict)
+                or isinstance(content_ref.get("version"), bool)
                 or content_ref.get("version") != 1
                 or not isinstance(content_ref.get("sha256"), str)
                 or len(content_ref["sha256"]) != 64
@@ -238,6 +240,10 @@ def _read_topic_content(topic_id, content_ref, progress_path):
     result = {key: payload[key] for key in CONTENT_KEYS if key in payload}
     if not result:
         raise ValueError("Saved article content is empty.")
+    if "research" in result and not isinstance(result["research"], dict):
+        raise ValueError("Saved research content has an invalid format.")
+    if "article" in result and not isinstance(result["article"], dict):
+        raise ValueError("Saved article content has an invalid format.")
     return result
 
 
@@ -263,6 +269,7 @@ def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
         record = data["topics"].get(topic_id)
     if not isinstance(record, dict):
         return {}
+    record = copy.deepcopy(record)
     _rehydrate_topic_record(topic_id, record, progress_path)
     checkpoint = record.get("checkpoint_data", {})
     if not isinstance(checkpoint, dict):
