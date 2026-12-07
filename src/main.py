@@ -13,6 +13,7 @@ def main() -> None:
     counts = diagnostics["status_counts"]
     print(f"Published topics recorded: {counts['published']}")
     print(f"Topics in progress: {counts['in_progress']}")
+    print(f"Topics needing editorial review: {counts['needs_review']}")
     print(f"Topics with failures: {len(diagnostics['failures'])}")
 
     for failure in diagnostics["failures"]:
@@ -48,7 +49,8 @@ def main() -> None:
         return
     if result["status"] == "queue_needs_review":
         print("Article queue: manual review is required for exhausted topics.")
-        print("Topics requiring review: " + ", ".join(result["exhausted_topics"]))
+        held_topics = result["exhausted_topics"] + result["manual_review_topics"]
+        print("Topics requiring review: " + ", ".join(held_topics))
         return
 
     print(f"Article job topic: {result['topic_id']}")
