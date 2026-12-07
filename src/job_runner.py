@@ -4,7 +4,7 @@ import os
 
 from . import config
 from .article_pipeline import create_article
-from .progress_store import DEFAULT_PATH
+from .progress_store import DEFAULT_PATH, load_progress
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 
@@ -112,8 +112,42 @@ def load_article_job(raw_job=None):
     return validate_article_job(job)
 
 
+
+def load_article_jobs(raw_jobs=None):
+    """Load a bounded queue of distinct article jobs."""
+    if raw_jobs is None:
+        raw_jobs = os.getenv("ARTICLE_JOBS_JSON") or os.getenv(
+            "ARTICLE_JOB_JSON", ""
+        )
+
+    if not isinstance(raw_jobs, str):
+        raise ValueError("ARTICLE_JOBS_JSON is not configured.")
+    if len(raw_jobs.encode("utf-8")) > 100_000:
+        raise ValueError("ARTICLE_JOBS_JSON exceeds the allowed size.")
+    if not raw_jobs.strip():
+        raise ValueError("ARTICLE_JOBS_JSON is not configured.")
+
+    try:
+        parsed = json.loads(
+            raw_jobs,
+            parse_constant=_reject_json_constant,
+        )
+    except (json.JSONDecodeError, RecursionError, ValueError) as error:
+        raise ValueError("ARTICLE_JOBS_JSON is not valid JSON.") from error
+
+    if isinstance(parsed, dict):
+        parsed = [parsed]
+    if not isinstance(parsed, list) or not 1 <= len(parsed) <= 100:
+        raise ValueError("Article job queue must contain between 1 and 100 jobs.")
+
+    jobs = [validate_article_job(item) for item in parsed]
+    topic_ids = [job["topic_id"] for job in jobs]
+    if len(topic_ids) != len(set(topic_ids)):
+        raise ValueError("Article job queue contains duplicate topic IDs.")
+    return jobs
+
 def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
-    """Run at most one reviewed article job; never publicly publish a post."""
+    """Run at most one queued article; never publicly publish a post."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
 
@@ -121,10 +155,50 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         raise PermissionError(
             "Public auto-publishing is not implemented and must remain disabled."
         )
+    if config.ALLOW_AUTOUPDATE or config.ALLOW_OUTREACH:
+        raise PermissionError(
+            "Automatic updates and outreach are not implemented and must remain disabled."
+        )
 
-    job = load_article_job(raw_job)
+    jobs = load_article_jobs(raw_job)
+    progress = load_progress(progress_path)
+
+    selected_job = None
+    for job in jobs:
+        saved = progress["topics"].get(job["topic_id"])
+        if not isinstance(saved, dict):
+            selected_job = job
+            break
+
+        status = saved.get("status")
+        checkpoint = saved.get("checkpoint_data", {})
+        if not isinstance(checkpoint, dict):
+            raise ValueError("Saved article checkpoint has an invalid format.")
+
+        if status == "published":
+            continue
+        if status == "completed":
+            if not config.ALLOW_WORDPRESS_DRAFTS:
+                continue
+            if (
+                isinstance(checkpoint.get("wordpress_draft"), dict)
+                and checkpoint.get("wordpress_draft_uncertain") is None
+            ):
+                continue
+
+        selected_job = job
+        break
+
+    if selected_job is None:
+        return {
+            "topic_id": None,
+            "status": "queue_empty",
+            "draft_created": False,
+            "published": False,
+        }
+
     article_result = create_article(
-        **job,
+        **selected_job,
         progress_path=progress_path,
     )
 
@@ -133,7 +207,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
 
     if article_result.get("approved_for_review") is not True:
         return {
-            "topic_id": job["topic_id"],
+            "topic_id": selected_job["topic_id"],
             "status": "review_failed",
             "draft_created": False,
             "published": False,
@@ -141,21 +215,21 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
 
     if not config.ALLOW_WORDPRESS_DRAFTS:
         return {
-            "topic_id": job["topic_id"],
+            "topic_id": selected_job["topic_id"],
             "status": "review_passed",
             "draft_created": False,
             "published": False,
         }
 
     draft = create_wordpress_draft(
-        job["topic_id"],
+        selected_job["topic_id"],
         article_result,
         progress_path=progress_path,
         client=client,
     )
 
     return {
-        "topic_id": job["topic_id"],
+        "topic_id": selected_job["topic_id"],
         "status": "draft_created",
         "draft_created": True,
         "wordpress_post_id": draft["post_id"],
