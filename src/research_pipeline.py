@@ -21,6 +21,10 @@ MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
 
 
+def _reject_json_constant(value):
+    raise ValueError("Invalid JSON constant.")
+
+
 def validate_topic_id(topic_id: str) -> str:
     """Allow only safe topic IDs for cache filenames."""
 
@@ -211,11 +215,7 @@ def research_official_source(
 
             cached = json.loads(
                 raw_cache.decode("utf-8"),
-                parse_constant=lambda value: (
-                    (_ for _ in ()).throw(
-                        ValueError("Invalid JSON constant.")
-                    )
-                ),
+                parse_constant=_reject_json_constant,
             )
 
         except ValueError as error:
