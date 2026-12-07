@@ -48,13 +48,25 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - The client only sends posts with WordPress status `draft`; it has no public-publish operation.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
-- Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.\n- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
+- Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.
+- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
 - The article runner processes at most one unfinished job per invocation. It requires
   `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOBS_JSON` array (up to 100 jobs).
   A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run. If neither
   variable is set, the runner uses the maintained `config/article_jobs.json` queue.
   The initial queue contains 17 vendor-specific pricing guides with official vendor
   pricing pages as their evidence sources.
+- The default runner also discovers six curated cross-vendor comparison topics from
+  the approved vendor catalog (CRM, project management, email marketing, support,
+  and accounting). These comparison jobs are generated deterministically and checked
+  against existing queue titles and IDs before being added to the in-memory queue.
+- Comparison jobs fetch two separate official vendor pricing pages. Every requested
+  URL must use HTTPS and match an approved vendor domain. Research stores each page,
+  its final URL, and its own verification timestamp; combined evidence is size-bounded
+  and checked before Gemini uses it. Generated articles list every verified source.
+- This discovery layer uses a curated vendor catalog; it does not claim search-volume,
+  ranking, or keyword-difficulty data. Future topic prioritization can incorporate
+  real Search Console performance data when that connection is configured.
 - Each job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
   `approved_domains`, and `primary_keyword`; `word_target` is optional.
 - Completed and published topics are skipped. In-progress and failed work can resume
