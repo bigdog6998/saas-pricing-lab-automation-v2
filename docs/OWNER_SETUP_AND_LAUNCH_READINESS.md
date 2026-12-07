@@ -96,6 +96,17 @@ Dropbox supports background access using OAuth 2.0 refresh tokens. The planned i
 
 The Dropbox integration has **not** been coded, connected, or tested yet. The ChatGPT Dropbox app connection, if separately enabled, would not itself authorize GitHub Actions to upload backups; GitHub Actions needs its own Dropbox API authorization. No existing website or repository publishing permissions are changed by this plan.
 
+
+### Dropbox backup code preparation status
+
+- Added `src/dropbox_backup.py` with compressed full-snapshot creation, a SHA-256 manifest, strict archive/path/size validation, restore into a new or empty directory, and a minimal Dropbox API client that obtains short-lived access tokens from an OAuth refresh token.
+- Added `tests/test_dropbox_backup.py` for archive creation, integrity verification, path-traversal rejection, missing-state rejection, safe restore behavior, and credential validation.
+- The backup code is **not yet wired into the Actions workflow**, and no Dropbox API request has been made. It cannot upload, restore, or delete anything yet.
+- The next engineering steps are to run the new tests, add mocked OAuth/upload/download tests, implement remote snapshot discovery and capacity reporting, and then integrate fail-closed restore-before-run and upload-after-success behavior.
+- No automatic remote-backup deletion is implemented. Old remote snapshots must not be removed until a newer snapshot has been uploaded, downloaded, and verified.
+- The OAuth refresh token must be obtained through the Dropbox authorization-code flow with offline access. The console's one-click generated access token is not a substitute for a durable refresh token. Never paste app secrets, access tokens, or refresh tokens into chat or commit them to the repository.
+- The Dropbox app key is an identifier, not a password. The app secret and refresh token remain private and will eventually be stored as protected GitHub Actions secrets after the owner explicitly approves the connection.
+
 ## Required checks before any activation
 
 - [ ] Latest branch tests pass for the exact current commit (run [47801839422](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47801839422) passed for `5b7cc52`; each later commit needs its own successful run).
