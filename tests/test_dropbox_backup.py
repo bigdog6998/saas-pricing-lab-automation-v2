@@ -123,3 +123,58 @@ def test_restore_refuses_nonempty_destination(tmp_path):
 def test_dropbox_client_requires_all_credentials():
     with pytest.raises(BackupError, match="not configured"):
         DropboxClient("app-key", "", "refresh-token")
+
+
+def test_dropbox_lists_only_zip_snapshot_metadata(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [
+            {
+                ".tag": "file",
+                "name": "snapshot.zip",
+                "path_display": "/snapshots/snapshot.zip",
+                "size": 123,
+                "rev": "rev-1",
+                "server_modified": "2026-12-07T00:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "notes.txt",
+                "path_display": "/snapshots/notes.txt",
+                "size": 10,
+            },
+            {".tag": "folder", "name": "archive"},
+        ]
+    })
+
+    result = client.list_backups()
+
+    assert len(result) == 1
+    assert result[0]["path"] == "/snapshots/snapshot.zip"
+    assert result[0]["size"] == 123
+
+
+def test_dropbox_storage_usage_reports_available_capacity(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "used": 250,
+        "allocation": {"allocated": 1000},
+    })
+
+    assert client.storage_usage() == {
+        "used_bytes": 250,
+        "allocated_bytes": 1000,
+        "available_bytes": 750,
+        "usage_fraction": 0.25,
+    }
+
+
+def test_dropbox_storage_usage_rejects_invalid_values(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "used": -1,
+        "allocation": {"allocated": 1000},
+    })
+
+    with pytest.raises(BackupError, match="usage response was invalid"):
+        client.storage_usage()
