@@ -17,7 +17,7 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
     topics = None
 
     try:
-        progress = load_progress(Path(progress_path))
+        progress = load_progress(Path(progress_path), include_content=False)
     except Exception as error:
         errors.append({
             "code": "progress_store_unreadable",
