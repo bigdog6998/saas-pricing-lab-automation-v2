@@ -1,4 +1,5 @@
 import json
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -427,3 +428,21 @@ def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
     )
     assert result["status"] == "review_passed"
     assert calls[0]["title"] == "Revised CRM Pricing Guide"
+
+
+
+def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+
+    jobs = job_runner.load_article_jobs()
+
+    assert len(jobs) == 17
+    assert len({job["topic_id"] for job in jobs}) == 17
+    for job in jobs:
+        host = urlsplit(job["source_url"]).hostname
+        assert host
+        assert any(
+            host == domain or host.endswith("." + domain)
+            for domain in job["approved_domains"]
+        )
