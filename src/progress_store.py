@@ -244,6 +244,7 @@ def _rehydrate_topic_record(topic_id, record, progress_path):
         checkpoint.update(
             _read_topic_content(topic_id, content_ref, progress_path)
         )
+        checkpoint.pop("content_ref", None)
     return record
 
 
