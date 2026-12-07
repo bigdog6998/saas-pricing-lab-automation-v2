@@ -1083,9 +1083,9 @@ def test_changing_additional_sources_invalidates_saved_research(
             }
             for index, url in enumerate(requested)
         ]
-        evidence = "\\n\\n".join(
-            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
-            f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+        evidence = "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(records)
         )
         return {
@@ -1099,12 +1099,12 @@ def test_changing_additional_sources_invalidates_saved_research(
             "approved_domains": ["example.com"],
             "checked_at": records[-1]["checked_at"],
             "research": (
-                "## Source-Based Findings\\nVerified facts.\\n"
-                "## Pricing and Plans\\nPublished pricing.\\n"
-                "## Features and Limitations\\nPublished features.\\n"
-                "## Missing Information\\nNot stated.\\n"
-                "## Conflicting Information\\nNo conflicts.\\n"
-                "## General Observations\\nCompare requirements."
+                "## Source-Based Findings\nVerified facts.\n"
+                "## Pricing and Plans\nPublished pricing.\n"
+                "## Features and Limitations\nPublished features.\n"
+                "## Missing Information\nNot stated.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nCompare requirements."
             ),
             "model": "test-model",
             "source_content": evidence,
