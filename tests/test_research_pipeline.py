@@ -559,3 +559,39 @@ def test_invalid_requested_source_url_is_rejected(
         )
 
 
+
+
+def test_oversized_official_source_is_rejected_without_truncation_or_research(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    def oversized_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "x" * (research_pipeline.MAX_SOURCE_CONTENT + 1),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        oversized_fetch,
+    )
+
+    with pytest.raises(ValueError, match="exceeds the allowed evidence limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+    assert not (cache_dir / "example-topic.json").exists()
