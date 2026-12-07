@@ -58,6 +58,13 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
                     value = failure.get(field)
                     if isinstance(value, str):
                         item[field] = value[:100]
+                attempts = failure.get("attempt_count")
+                if (
+                    isinstance(attempts, int)
+                    and not isinstance(attempts, bool)
+                    and attempts >= 0
+                ):
+                    item["attempt_count"] = attempts
             failures.append(item)
 
     return {
