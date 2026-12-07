@@ -178,6 +178,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
         },
     )
 
+    progress_path = tmp_path / "progress.json"
     result = article_pipeline.create_article(
         topic_id="crm-pricing",
         title="CRM Software Pricing Guide",
@@ -185,9 +186,11 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
-        progress_path=tmp_path / "progress.json",
+        progress_path=progress_path,
     )
 
+    from src.progress_store import get_topic_progress
+    assert get_topic_progress("crm-pricing", progress_path)["status"] == "needs_review"
     assert result["approved_for_review"] is False
     assert result["published"] is False
     assert "500" in result["quality"]["unsupported_numbers"]
