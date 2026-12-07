@@ -88,3 +88,17 @@ jobs:
             data/topics.json
           retention-days: 90
           if-no-files-found: error
+
+      - name: Write safe run summary
+        if: always()
+        env:
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## SaaS Pricing Lab safety check"
+            echo "- Result: ${JOB_RESULT}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            echo "- Website publishing: not performed by this workflow"
+            echo "- Website updating: not performed by this workflow"
+          } >> "$GITHUB_STEP_SUMMARY"
