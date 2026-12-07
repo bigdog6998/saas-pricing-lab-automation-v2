@@ -379,10 +379,22 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
 
     failure_checkpoint = copy.deepcopy(checkpoint)
     failure_checkpoint["pipeline_inputs"] = inputs
+    previous_failure = failure_checkpoint.get("failure", {})
+    previous_attempts = (
+        previous_failure.get("attempt_count", 0)
+        if isinstance(previous_failure, dict) else 0
+    )
+    if (
+        not isinstance(previous_attempts, int)
+        or isinstance(previous_attempts, bool)
+        or previous_attempts < 0
+    ):
+        previous_attempts = 0
     failure_checkpoint["failure"] = {
         "stage": stage,
         "error_type": type(error).__name__[:100],
         "occurred_at": datetime.now(timezone.utc).isoformat(),
+        "attempt_count": previous_attempts + 1,
     }
 
     try:
