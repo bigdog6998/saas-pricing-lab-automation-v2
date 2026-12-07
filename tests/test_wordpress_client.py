@@ -153,3 +153,19 @@ def test_rejects_duplicate_remote_marker_records():
     with pytest.raises(WordPressConflictError, match="Multiple"):
         client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
     assert fake.post_calls == 1
+
+
+def test_definite_wordpress_http_error_is_not_treated_as_ambiguous_timeout():
+    fake = FakeWordPress()
+
+    def reject_post(method, url, payload, headers, timeout):
+        if method == "POST":
+            raise WordPressResponseError("HTTP rejection")
+        return []
+
+    client = WordPressDraftClient(
+        "https://saaspricinglab.com", "user", "password",
+        transport=reject_post,
+    )
+    with pytest.raises(WordPressResponseError):
+        client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
