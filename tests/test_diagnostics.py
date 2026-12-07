@@ -32,6 +32,7 @@ def test_diagnostics_report_failed_stage_without_exposing_checkpoint_content(tmp
                         "stage": "draft",
                         "error_type": "TimeoutException",
                         "occurred_at": "2026-12-07T12:00:00+00:00",
+                        "attempt_count": 2,
                     },
                     "article": {"article": "PRIVATE ARTICLE TEXT"},
                     "api_key": "DO_NOT_EXPOSE",
@@ -54,6 +55,7 @@ def test_diagnostics_report_failed_stage_without_exposing_checkpoint_content(tmp
         "stage": "draft",
         "error_type": "TimeoutException",
         "occurred_at": "2026-12-07T12:00:00+00:00",
+        "attempt_count": 2,
     }]
     assert "PRIVATE ARTICLE TEXT" not in repr(result)
     assert "DO_NOT_EXPOSE" not in repr(result)
