@@ -201,16 +201,31 @@ def research_official_source(
 
     if cache_file.exists():
         try:
-            if cache_file.stat().st_size > MAX_CACHE_BYTES:
+            with cache_file.open("rb") as cache_handle:
+                raw_cache = cache_handle.read(MAX_CACHE_BYTES + 1)
+
+            if len(raw_cache) > MAX_CACHE_BYTES:
                 raise ValueError(
                     "The saved research cache exceeds the size limit."
                 )
 
             cached = json.loads(
-                cache_file.read_text(encoding="utf-8")
+                raw_cache.decode("utf-8"),
+                parse_constant=lambda value: (
+                    (_ for _ in ()).throw(
+                        ValueError("Invalid JSON constant.")
+                    )
+                ),
             )
 
-        except (OSError, json.JSONDecodeError) as error:
+        except ValueError as error:
+            if "exceeds the size limit" in str(error):
+                raise
+            raise ValueError(
+                "The saved research cache is invalid."
+            ) from error
+
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
             raise ValueError(
                 "The saved research cache is invalid."
             ) from error
