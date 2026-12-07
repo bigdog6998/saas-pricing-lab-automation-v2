@@ -166,3 +166,48 @@ def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
     assert "<script" not in rendered.lower()
     assert "javascript:" not in rendered.lower()
     assert "onclick=" not in rendered.lower()
+
+
+
+def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
+    monkeypatch, tmp_path
+):
+    from src.wordpress_client import WordPressUncertainResult
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+
+    class UncertainClient:
+        def __init__(self):
+            self.create_calls = 0
+            self.lookup_calls = 0
+
+        def create_draft(self, topic_id, title, content):
+            self.create_calls += 1
+            raise WordPressUncertainResult("verification could not be completed")
+
+        def find_verified_draft(self, topic_id, title, content):
+            self.lookup_calls += 1
+            return None
+
+    client = UncertainClient()
+    with pytest.raises(WordPressUncertainResult):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+
+    saved = get_topic_progress("crm-pricing", path)
+    marker = saved["checkpoint_data"]["wordpress_draft_uncertain"]
+    assert marker["slug"] == "spl-crm-pricing"
+    assert len(marker["title_sha256"]) == 64
+    assert len(marker["content_sha256"]) == 64
+    assert client.create_calls == 1
+
+    with pytest.raises(WordPressUncertainResult, match="manual verification"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+
+    assert client.create_calls == 1
+    assert client.lookup_calls == 1
