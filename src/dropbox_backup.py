@@ -302,6 +302,74 @@ class DropboxClient:
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
             raise BackupError("Dropbox did not confirm the uploaded backup.") from error
 
+    def _api_json(self, endpoint: str, payload: dict | None = None) -> dict:
+        token = self.access_token()
+        body = json.dumps(payload or {}).encode()
+        raw = self._request(
+            f"{DROPBOX_API}/{endpoint}",
+            body,
+            {
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+        )
+        try:
+            result = json.loads(raw)
+            if not isinstance(result, dict):
+                raise ValueError("unexpected response")
+            return result
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            raise BackupError("Dropbox returned an invalid API response.") from error
+
+    def list_backups(self, folder: str = "/snapshots") -> list[dict]:
+        """List backup metadata only; never downloads or deletes remote files."""
+        if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
+            raise BackupError("Dropbox backup folder is invalid.")
+        result = self._api_json("files/list_folder", {
+            "path": folder,
+            "recursive": False,
+            "include_deleted": False,
+        })
+        entries = result.get("entries")
+        if not isinstance(entries, list):
+            raise BackupError("Dropbox backup listing was invalid.")
+        backups = []
+        for entry in entries:
+            if (
+                isinstance(entry, dict)
+                and entry.get(".tag") == "file"
+                and isinstance(entry.get("name"), str)
+                and entry["name"].endswith(".zip")
+                and isinstance(entry.get("path_display"), str)
+                and isinstance(entry.get("size"), int)
+            ):
+                backups.append({
+                    "name": entry["name"],
+                    "path": entry["path_display"],
+                    "size": entry["size"],
+                    "rev": entry.get("rev"),
+                    "server_modified": entry.get("server_modified"),
+                })
+        return sorted(backups, key=lambda item: item.get("server_modified") or "", reverse=True)
+
+    def storage_usage(self) -> dict:
+        """Return Dropbox account usage for capacity warnings."""
+        result = self._api_json("users/get_space_usage")
+        used = result.get("used")
+        allocation = result.get("allocation")
+        allocated = allocation.get("allocated") if isinstance(allocation, dict) else None
+        if (
+            isinstance(used, bool) or not isinstance(used, int) or used < 0
+            or isinstance(allocated, bool) or not isinstance(allocated, int) or allocated <= 0
+        ):
+            raise BackupError("Dropbox storage usage response was invalid.")
+        return {
+            "used_bytes": used,
+            "allocated_bytes": allocated,
+            "available_bytes": max(0, allocated - used),
+            "usage_fraction": min(1.0, used / allocated),
+        }
+
     def download(self, remote_path: str, destination: str | Path) -> dict:
         if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
             raise BackupError("Dropbox backup path is invalid.")
