@@ -77,17 +77,24 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 - A workflow artifact is temporary and is not an independent, permanent backup. If it expires or is deleted, the fail-closed check prevents unsafe continuation but cannot recreate the missing articles or history.
 - No external archive, independent backup destination, or tested disaster-recovery restore currently exists.
 
-### Recommended next implementation (requires owner approval before permissions or credentials change)
+### Recommended destination: Dropbox Basic (free tier)
+
+Dropbox Basic currently includes 2 GB of free storage. That is enough to begin with compact progress snapshots, but it is a strict capacity limit and may become insufficient as the research/article archive grows. Storage usage must be monitored; the automation must stop and alert rather than silently skip a backup when space is exhausted. [Dropbox plan details](https://www.dropbox.com/basic).
+
+Dropbox supports background access using OAuth 2.0 refresh tokens. The planned integration should use a Dropbox **App folder** (not full Dropbox access) and only the minimum file-content read/write scopes needed to upload and restore backups. Refresh tokens and app credentials must be stored only as protected GitHub Actions secrets. [Dropbox OAuth guidance](https://docs.dropboxapi.com/dropbox-api/docs/oauth) · [Dropbox API app setup and scopes](https://docs.dropboxapi.com/dropbox-api/docs/get-started/quick-start).
+
+### Implementation plan (not connected yet)
 
 1. Keep the current 90-day Actions artifact as the short-term recovery copy.
-2. Add a separate private, durable archive destination for `progress.json`, `topics.json`, and `data/content/`. The destination must be independent of the Actions artifact lifecycle and must preserve the complete set from one successful run as a single versioned snapshot.
-3. Verify each snapshot with a manifest containing file paths, byte sizes, and SHA-256 hashes. Reject path traversal, unexpected files, missing files, hash mismatches, and incomplete snapshots during restore.
-4. Retain multiple dated snapshots so a damaged or mistaken newer state can be rolled back to a prior known-good version.
-5. Run a restore drill into a temporary directory, run the project's diagnostics against the restored copy, and compare the manifest before considering the backup usable.
-6. Keep archive credentials in protected GitHub Actions secrets. Do not put credentials in the repository, logs, or ChatGPT messages.
-7. Do not grant `contents: write`, create a backup branch, connect external storage, or add new credentials until the owner approves the chosen destination and the exact permission scope.
+2. Add Dropbox backup/restore code for `progress.json`, `topics.json`, and `data/content/`, packaged as one dated snapshot per successful run.
+3. Verify every snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes. Reject path traversal, unexpected files, missing files, hash mismatches, and incomplete snapshots during restore.
+4. Retain multiple dated snapshots within the free storage limit; remove older snapshots only after a newer upload has been verified. If cleanup or upload fails, fail the workflow and preserve the existing known-good backup.
+5. Restore the newest verified Dropbox snapshot before falling back to the existing GitHub artifact. Never initialize an empty history merely because Dropbox is unavailable or credentials are missing.
+6. Run a restore drill into a temporary directory, run project diagnostics against the restored copy, and compare the manifest before considering the backup usable.
+7. Keep Dropbox app credentials and the OAuth refresh token in protected GitHub Actions secrets. Do not put credentials in the repository, logs, or ChatGPT messages.
+8. Do not add or activate external-storage credentials until the owner has a Dropbox account, authorizes the narrowly scoped app, and explicitly approves adding the resulting secrets to GitHub Actions.
 
-A private object-storage archive with versioning and restricted write credentials is the preferred design. A dedicated private Git branch is a possible simpler alternative, but it requires broader repository write permission and should not be enabled by default. Neither option has been connected or tested yet.
+The Dropbox integration has **not** been coded, connected, or tested yet. The ChatGPT Dropbox app connection, if separately enabled, would not itself authorize GitHub Actions to upload backups; GitHub Actions needs its own Dropbox API authorization. No existing website or repository publishing permissions are changed by this plan.
 
 ## Required checks before any activation
 
