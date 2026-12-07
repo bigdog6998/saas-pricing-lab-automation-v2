@@ -70,6 +70,12 @@ jobs:
             printf '{"version": 1, "topics": {}}\n' > data/topics.json
           fi
 
+      - name: Prepare content storage
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p data/content
+          touch data/content/.keep
+
       - name: Run safety tests
         run: python -m pytest -q
 
@@ -84,6 +90,7 @@ jobs:
           path: |
             data/progress.json
             data/topics.json
+            data/content/
           retention-days: 90
           if-no-files-found: error
 
