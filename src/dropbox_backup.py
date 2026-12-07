@@ -330,11 +330,25 @@ class DropboxClient:
         """List all backup metadata pages; never downloads or deletes remote files."""
         if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
             raise BackupError("Dropbox backup folder is invalid.")
-        result = self._api_json("files/list_folder", {
+        listing_payload = {
             "path": folder,
             "recursive": False,
             "include_deleted": False,
-        })
+        }
+        try:
+            result = self._api_json("files/list_folder", listing_payload)
+        except BackupError:
+            # The app-folder subdirectory may not exist on a brand-new account.
+            # Create it; if it already exists, the conflict is harmless only
+            # when a follow-up listing confirms that it is accessible.
+            try:
+                self._api_json("files/create_folder_v2", {
+                    "path": folder,
+                    "autorename": False,
+                })
+            except BackupError:
+                pass
+            result = self._api_json("files/list_folder", listing_payload)
         backups = []
         while True:
             entries = result.get("entries")
