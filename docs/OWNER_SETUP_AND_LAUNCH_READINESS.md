@@ -72,10 +72,14 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 - The Actions workflow stores progress, topic registry, and content files together in a `progress-state` artifact with a maximum 90-day retention period.
 - If a prior successful run exists but its artifact is missing or incomplete, the workflow stops rather than silently creating an empty history. A genuinely new history requires an explicit manual initialization.
 
-### What is not yet protected
+### Current external-backup status
 
-- A workflow artifact is temporary and is not an independent, permanent backup. If it expires or is deleted, the fail-closed check prevents unsafe continuation but cannot recreate the missing articles or history.
-- No external archive, independent backup destination, or tested disaster-recovery restore currently exists.
+- The GitHub Actions artifact remains the short-term recovery copy (up to 90 days).
+- Dropbox backup/restore is now wired into the draft workflow branch, but it remains inactive until all three Dropbox Actions secrets are added by the owner.
+- The first real Dropbox upload/download/restore has not been performed. Mocked tests cannot prove the owner's Dropbox app authorization, actual account capacity, or a real recovery.
+- If Dropbox secrets are absent, the workflow continues using the existing GitHub artifact. If only some secrets are present, or a configured Dropbox operation fails, the run stops rather than silently skipping the backup.
+- The newest remote snapshot is verified before it replaces the restored GitHub artifact state. A new snapshot is uploaded only after the safe starter succeeds, then downloaded and hash-checked before the workflow saves its GitHub artifact.
+- No remote snapshot is ever deleted by this integration. Dropbox storage capacity is checked before upload; if there is not enough room, the run fails and leaves older snapshots untouched.
 
 ### Recommended destination: Dropbox Basic (free tier)
 
@@ -83,18 +87,17 @@ Dropbox Basic currently includes 2 GB of free storage. That is enough to begin w
 
 Dropbox supports background access using OAuth 2.0 refresh tokens. The planned integration should use a Dropbox **App folder** (not full Dropbox access) and only the minimum file-content read/write scopes needed to upload and restore backups. Refresh tokens and app credentials must be stored only as protected GitHub Actions secrets. [Dropbox OAuth guidance](https://docs.dropboxapi.com/dropbox-api/docs/oauth) · [Dropbox API app setup and scopes](https://docs.dropboxapi.com/dropbox-api/docs/get-started/quick-start).
 
-### Implementation plan (not connected yet)
+### Implemented Dropbox workflow behavior (draft branch only)
 
-1. Keep the current 90-day Actions artifact as the short-term recovery copy.
-2. Add Dropbox backup/restore code for `progress.json`, `topics.json`, and `data/content/`, packaged as one dated snapshot per successful run.
-3. Verify every snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes. Reject path traversal, unexpected files, missing files, hash mismatches, and incomplete snapshots during restore.
-4. Retain multiple dated snapshots within the free storage limit; remove older snapshots only after a newer upload has been verified. If cleanup or upload fails, fail the workflow and preserve the existing known-good backup.
-5. Restore the newest verified Dropbox snapshot before falling back to the existing GitHub artifact. Never initialize an empty history merely because Dropbox is unavailable or credentials are missing.
-6. Run a restore drill into a temporary directory, run project diagnostics against the restored copy, and compare the manifest before considering the backup usable.
-7. Keep Dropbox app credentials and the OAuth refresh token in protected GitHub Actions secrets. Do not put credentials in the repository, logs, or ChatGPT messages.
-8. Do not add or activate external-storage credentials until the owner has a Dropbox account, authorizes the narrowly scoped app, and explicitly approves adding the resulting secrets to GitHub Actions.
+1. Keep the existing 90-day Actions artifact as a short-term recovery copy.
+2. Package `progress.json`, `topics.json`, and `data/content/` into a compressed ZIP snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes.
+3. Reject path traversal, duplicate/unexpected files, missing required state, hash mismatches, and snapshots exceeding configured size limits.
+4. Before the safe starter runs, restore the newest Dropbox snapshot if credentials are configured and a snapshot exists. The archive is downloaded and verified before a complete state-directory swap. If Dropbox is not yet connected and no Dropbox secrets exist, the GitHub artifact remains the recovery source. Partial credentials or configured Dropbox failures stop the run.
+5. After the safe starter succeeds, create a uniquely named snapshot, check Dropbox free capacity, upload it without overwrite, download it again, and compare SHA-256 hashes. Only after this succeeds does the workflow save its GitHub artifact.
+6. Do not delete remote backups. If storage fills, the workflow stops and preserves existing snapshots rather than silently pruning them.
+7. Keep the Dropbox app key, app secret, and OAuth refresh token only in protected GitHub Actions secrets. Never put credentials in source files, logs, or ChatGPT messages.
 
-The Dropbox integration has **not** been coded, connected, or tested yet. The ChatGPT Dropbox app connection, if separately enabled, would not itself authorize GitHub Actions to upload backups; GitHub Actions needs its own Dropbox API authorization. No existing website or repository publishing permissions are changed by this plan.
+The Dropbox integration is coded in the draft branch but is **not connected to the owner's account yet**. No real Dropbox API request or remote restore has been performed. The ChatGPT Dropbox app connection, if separately enabled, does not authorize GitHub Actions; the workflow uses its own Dropbox API OAuth credentials. No live website or publishing permissions are changed.
 
 
 ### Dropbox backup code preparation status
@@ -109,7 +112,9 @@ The Dropbox integration has **not** been coded, connected, or tested yet. The Ch
 
 ## Required checks before any activation
 
-- [x] Dropbox backup module and mocked API/listing/restore tests passed in GitHub Actions run [47907541085](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47907541085) for commit `30e2599cf974750aa15b853cfe97d7bf10e69671` (**348 tests passed**). This does not yet validate a real Dropbox connection or workflow integration. Earlier project checks remain documented below.
+- [x] Dropbox archive, integrity, listing, capacity, and mocked API tests passed in GitHub Actions run [47905335464](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47905335464) (**348 tests passed** at that commit).
+- [ ] Dropbox workflow orchestration and updated workflow integration tests pass on the current draft branch (pending the latest GitHub Actions run).
+- [ ] A real Dropbox OAuth connection, remote upload/download, and restore drill are completed after the owner adds protected secrets.
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
