@@ -178,4 +178,26 @@ def test_rejects_invalid_retry_delays(setting):
     with pytest.raises(ValueError):
         run_with_retry(lambda: "success", **setting)
 
+@pytest.mark.parametrize("error_name", ["TimeoutException", "ConnectError"])
+def test_retries_google_genai_http_transport_errors(error_name):
+    httpx2 = pytest.importorskip("httpx2")
+    error_class = getattr(httpx2, error_name)
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+
+        if len(attempts) == 1:
+            if error_name == "ConnectError":
+                raise error_class("temporary connection failure", request=None)
+            raise error_class("temporary request timeout")
+
+        return "success"
+
+    result = run_with_retry(operation, sleep=waits.append)
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
 
