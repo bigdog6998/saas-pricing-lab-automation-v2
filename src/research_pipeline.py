@@ -103,6 +103,7 @@ def validate_cache_record(
     prompt: str,
     source_url: str,
     approved_domains: list,
+    additional_source_urls: list = None,
 ) -> bool:
     """Validate cached data before allowing it to be reused."""
 
@@ -142,6 +143,26 @@ def validate_cache_record(
     if cached["approved_domains"] != approved_domains:
         return False
 
+    expected_source_urls = [source_url] + list(additional_source_urls or [])
+    if cached.get("requested_source_urls", [cached.get("requested_source_url", cached.get("source_url"))]) != expected_source_urls:
+        return False
+
+    source_records = cached.get("sources")
+    if not isinstance(source_records, list) or not source_records:
+        return False
+    if len(source_records) != len(expected_source_urls):
+        return False
+    if any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("source_url"), str)
+        or not isinstance(item.get("content"), str)
+        or not item["content"].strip()
+        or len(item["content"]) > MAX_SOURCE_CONTENT
+        or not valid_timestamp(item.get("checked_at"))
+        for item in source_records
+    ):
+        return False
+
     try:
         validate_source_url(cached["source_url"], set(approved_domains))
     except (TypeError, ValueError):
@@ -162,6 +183,11 @@ def validate_cache_record(
         or not cached["source_content"].strip()
         or len(cached["source_content"]) > MAX_SOURCE_CONTENT
         or cached.get("source_content_length") != len(cached["source_content"])
+        or cached["source_content"] != "\\n\\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
+            f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+            for index, item in enumerate(source_records)
+        )
     ):
         return False
 
@@ -179,8 +205,9 @@ def research_official_source(
     prompt: str,
     source_url: str,
     approved_domains: list[str],
+    additional_source_urls: list[str] = None,
 ) -> dict:
-    """Fetch an approved source and safely cache its research result."""
+    """Fetch multiple approved official sources and safely cache their evidence."""
 
     topic_id = validate_topic_id(topic_id)
 
@@ -194,11 +221,26 @@ def research_official_source(
         normalize_approved_domains(approved_domains)
     )
 
+    if additional_source_urls is None:
+        additional_source_urls = []
+    if (
+        not isinstance(additional_source_urls, list)
+        or len(additional_source_urls) > 4
+        or any(not valid_https_url(url) for url in additional_source_urls)
+        or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
+    ):
+        raise ValueError("Additional official source URLs are invalid.")
+
+    requested_source_urls = [source_url] + additional_source_urls
+    if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
+        raise ValueError("Official source URLs are invalid.")
+
     try:
-        validate_source_url(source_url, set(normalized_domains))
-    except ValueError as error:
+        for requested_url in requested_source_urls:
+            validate_source_url(requested_url, set(normalized_domains))
+    except (TypeError, ValueError) as error:
         raise ValueError(
-            "The requested source URL is not approved."
+            "A requested source URL is not on the approved-domain list."
         ) from error
 
     cache_file = CACHE_DIR / f"{topic_id}.json"
@@ -236,42 +278,62 @@ def research_official_source(
             prompt,
             source_url,
             normalized_domains,
+            additional_source_urls,
         ):
             return cached
 
-    # Fetch and verify the official source before using Gemini.
-    source = fetch_official_page(source_url, approved_domains)
-
-    if (
-        not isinstance(source, dict)
-        or not isinstance(source.get("content"), str)
-        or not source["content"].strip()
-        or len(source["content"]) > MAX_SOURCE_CONTENT
-        or not isinstance(source.get("source_url"), str)
-        or not valid_https_url(source["source_url"])
-        or not valid_timestamp(source.get("checked_at"))
-    ):
+    # Fetch and validate every official source before asking Gemini.
+    source_records = []
+    for requested_url in requested_source_urls:
+        source = fetch_official_page(requested_url, approved_domains)
         if (
-            isinstance(source, dict)
-            and isinstance(source.get("content"), str)
-            and len(source["content"]) > MAX_SOURCE_CONTENT
+            not isinstance(source, dict)
+            or not isinstance(source.get("content"), str)
+            or not source["content"].strip()
+            or len(source["content"]) > MAX_SOURCE_CONTENT
+            or not isinstance(source.get("source_url"), str)
+            or not valid_https_url(source["source_url"])
+            or not valid_timestamp(source.get("checked_at"))
         ):
+            if (
+                isinstance(source, dict)
+                and isinstance(source.get("content"), str)
+                and len(source["content"]) > MAX_SOURCE_CONTENT
+            ):
+                raise ValueError(
+                    "An official source exceeds the allowed evidence limit."
+                )
+            raise ValueError("An official source returned invalid content.")
+
+        try:
+            validate_source_url(source["source_url"], set(normalized_domains))
+        except ValueError as error:
             raise ValueError(
-                "The official source exceeds the allowed evidence limit."
-            )
-        raise ValueError("The official source returned invalid content.")
+                "An official source returned invalid content."
+            ) from error
 
-    try:
-        validate_source_url(
-            source["source_url"],
-            set(normalized_domains),
-        )
-    except ValueError as error:
+        if any(
+            item["source_url"].rstrip("/") == source["source_url"].rstrip("/")
+            for item in source_records
+        ):
+            raise ValueError("Multiple requested sources resolved to the same page.")
+
+        source_records.append({
+            "requested_source_url": requested_url,
+            "source_url": source["source_url"],
+            "checked_at": source["checked_at"],
+            "content": source["content"],
+        })
+
+    source_content = "\\n\\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
+        f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+        for index, item in enumerate(source_records)
+    )
+    if len(source_content) > MAX_SOURCE_CONTENT:
         raise ValueError(
-            "The official source returned invalid content."
-        ) from error
-
-    source_content = source["content"]
+            "Combined official source evidence exceeds the allowed size."
+        )
 
     result = research(
         prompt,
@@ -294,9 +356,12 @@ def research_official_source(
         "topic_id": topic_id,
         "prompt": prompt,
         "requested_source_url": source_url,
-        "source_url": source["source_url"],
+        "requested_source_urls": requested_source_urls,
+        "source_url": source_records[0]["source_url"],
+        "source_urls": [item["source_url"] for item in source_records],
+        "sources": source_records,
         "approved_domains": normalized_domains,
-        "checked_at": source["checked_at"],
+        "checked_at": max(item["checked_at"] for item in source_records),
         "research": result["research"],
         "source_content": source_content,
         "model": result["model"],
