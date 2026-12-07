@@ -295,3 +295,85 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
     assert result["status"] == "queue_needs_review"
     assert result["exhausted_topics"] == ["crm-pricing"]
     assert result["published"] is False
+
+
+
+def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    job = valid_job()
+    save_progress(
+        job["topic_id"],
+        ["quality_check"],
+        status="needs_review",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            }
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Unchanged review failures must be held."),
+    )
+
+    result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
+    assert result["status"] == "queue_needs_review"
+    assert result["manual_review_topics"] == ["crm-pricing"]
+
+
+def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    old_job = valid_job()
+    save_progress(
+        old_job["topic_id"],
+        ["quality_check"],
+        status="needs_review",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": old_job["title"],
+                "research_prompt": old_job["research_prompt"],
+                "source_url": old_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": old_job["primary_keyword"],
+                "word_target": old_job["word_target"],
+            }
+        },
+        path=path,
+    )
+    revised_job = {**old_job, "title": "Revised CRM Pricing Guide"}
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([revised_job]),
+        progress_path=path,
+    )
+    assert result["status"] == "review_passed"
+    assert calls[0]["title"] == "Revised CRM Pricing Guide"
