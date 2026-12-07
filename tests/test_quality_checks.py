@@ -283,12 +283,13 @@ def test_publication_check_returns_all_fact_check_fields(monkeypatch):
         {"research": "Verified research"},
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["unsupported_numbers"] == []
     assert result["unsupported_claim_phrases"] == []
     assert result["missing_evidence_sections"] == [
         "Pricing and Plans"
     ]
+    assert any("required evidence sections" in error for error in result["errors"])
 
 
 def test_unsupported_claim_phrases_block_publication(monkeypatch):
@@ -339,11 +340,11 @@ def test_unsupported_numbers_block_publication(monkeypatch):
     assert result["errors"]
 
 
-def test_missing_evidence_sections_are_warnings_not_blockers(
+def test_missing_evidence_sections_block_publication(
     monkeypatch,
 ):
     fact_result = make_fact_result(
-        warnings=["Research is missing expected evidence sections."],
+        errors=["Research is missing required evidence sections."],
         missing_evidence_sections=["Pricing and Plans"],
     )
 
@@ -359,11 +360,11 @@ def test_missing_evidence_sections_are_warnings_not_blockers(
         {"research": "Verified research"},
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["missing_evidence_sections"] == [
         "Pricing and Plans"
     ]
-    assert result["warnings"]
+    assert result["errors"]
 
 
 def test_editorial_failure_still_blocks_publication(monkeypatch):
