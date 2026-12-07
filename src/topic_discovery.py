@@ -80,8 +80,8 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         left_keyword = left.get("primary_keyword", "")
         right_keyword = right.get("primary_keyword", "")
-        left_vendor = re.sub(r"\\s+pricing$", "", left_keyword, flags=re.I).strip()
-        right_vendor = re.sub(r"\\s+pricing$", "", right_keyword, flags=re.I).strip()
+        left_vendor = re.sub(r"\s+pricing$", "", left_keyword, flags=re.I).strip()
+        right_vendor = re.sub(r"\s+pricing$", "", right_keyword, flags=re.I).strip()
         if not left_vendor or not right_vendor:
             continue
 
