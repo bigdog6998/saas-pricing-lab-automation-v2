@@ -245,8 +245,8 @@ def check_article_against_research(
         )
 
     if missing_evidence_sections:
-        warnings.append(
-            "Research is missing expected evidence sections: "
+        errors.append(
+            "Research is missing required evidence sections: "
             + ", ".join(missing_evidence_sections)
         )
 
