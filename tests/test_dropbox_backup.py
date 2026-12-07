@@ -242,3 +242,63 @@ def test_dropbox_listing_rejects_boolean_file_size(monkeypatch):
 
     assert client.list_backups() == []
 
+def test_verify_rejects_oversized_local_archive(tmp_path):
+    from src.dropbox_backup import MAX_ARCHIVE_BYTES
+
+    archive = tmp_path / "oversized.zip"
+    with archive.open("wb") as stream:
+        stream.truncate(MAX_ARCHIVE_BYTES + 1)
+
+    with pytest.raises(BackupError, match="compressed size"):
+        verify_backup_archive(archive)
+
+
+def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    archive = tmp_path / "snapshot.zip"
+    archive.write_bytes(b"zip-bytes")
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    captured = {}
+
+    def fake_request(url, data, headers):
+        captured.update({"url": url, "data": data, "headers": headers})
+        return json.dumps({
+            "path_lower": "/snapshots/snapshot.zip",
+            "path_display": "/snapshots/snapshot.zip",
+            "size": len(data),
+            "rev": "rev-1",
+        }).encode()
+
+    monkeypatch.setattr(client, "_request", fake_request)
+    result = client.upload(archive, "/snapshots/snapshot.zip")
+
+    assert result["rev"] == "rev-1"
+    assert captured["data"] == b"zip-bytes"
+    args = json.loads(captured["headers"]["Dropbox-API-Arg"])
+    assert args["mode"] == "add"
+    assert args["autorename"] is False
+    assert args["strict_conflict"] is True
+    assert captured["headers"]["Authorization"] == "Bearer short-lived-token"
+
+
+def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkeypatch):
+    root = _source(tmp_path)
+    archive = tmp_path / "snapshot.zip"
+    create_backup_archive(root, archive)
+    payload = archive.read_bytes()
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    monkeypatch.setattr(client, "_request", lambda url, data, headers: payload)
+
+    destination = tmp_path / "downloaded.zip"
+    destination.write_bytes(b"previous-known-good")
+    result = client.download("/snapshots/snapshot.zip", destination)
+
+    assert result["size"] == len(payload)
+    assert verify_backup_archive(destination)["format_version"] == 1
+
+    monkeypatch.setattr(client, "_request", lambda url, data, headers: b"not a zip")
+    with pytest.raises(BackupError):
+        client.download("/snapshots/bad.zip", destination)
+    assert verify_backup_archive(destination)["format_version"] == 1
+
