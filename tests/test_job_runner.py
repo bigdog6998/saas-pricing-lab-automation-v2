@@ -227,3 +227,71 @@ def test_update_and_outreach_flags_fail_closed(monkeypatch):
     monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
     with pytest.raises(PermissionError, match="not implemented"):
         job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+
+def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    save_progress(
+        "first-topic",
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS}
+        },
+        path=path,
+    )
+    jobs = [
+        {**valid_job(), "topic_id": "first-topic"},
+        {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
+    ]
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
+
+    assert result["topic_id"] == "second-topic"
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "second-topic"
+
+
+def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS}
+        },
+        path=path,
+    )
+    result = job_runner.run_configured_job(
+        json.dumps([valid_job()]),
+        progress_path=path,
+    )
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == ["crm-pricing"]
+    assert result["published"] is False
