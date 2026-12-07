@@ -4,10 +4,13 @@ A safe starter repository for the SaaS Pricing Lab website automation project.
 
 ## Current status
 
-This is a starter scaffold only. It does not publish, update, email, or change the website.
+The repository now contains a guarded one-article runner, research and quality pipeline,
+and a draft-only WordPress handoff. The normal workflow remains a safe starter because
+all automation permissions are disabled by default. It does not run a scheduled publisher
+or make public website changes.
 
-All automation permissions are disabled by default. Keep them disabled until the research,
-quality checks, backups, monitoring, and WordPress integration have been implemented and tested.
+Keep every permission disabled until site configuration, credentials, backups, monitoring,
+and the live WordPress environment have been reviewed and approved.
 
 ## Repository layout
 
@@ -36,6 +39,15 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
 - Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.\n- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
-- The normal GitHub Actions workflow does not call this component. The website remains untouched until a separately reviewed workflow and explicit approval are provided.
+- The article runner processes at most one configured job per invocation. It requires
+  `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOB_JSON` object.
+- A job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
+  `approved_domains`, and `primary_keyword`; `word_target` is optional.
+- Public auto-publishing is deliberately not implemented. If
+  `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
+- The normal GitHub Actions workflow does not schedule or automatically invoke article
+  generation. The website remains untouched unless a future reviewed workflow is
+  explicitly activated.
 
-The component is tested with simulated WordPress responses; no live WordPress credentials or website requests are used by the test suite.
+The WordPress component is tested with simulated responses; no live WordPress credentials
+or website requests are used by the test suite.
