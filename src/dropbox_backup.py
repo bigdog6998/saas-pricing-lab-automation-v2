@@ -322,7 +322,7 @@ class DropboxClient:
             raise BackupError("Dropbox returned an invalid API response.") from error
 
     def list_backups(self, folder: str = "/snapshots") -> list[dict]:
-        """List backup metadata only; never downloads or deletes remote files."""
+        """List all backup metadata pages; never downloads or deletes remote files."""
         if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
             raise BackupError("Dropbox backup folder is invalid.")
         result = self._api_json("files/list_folder", {
@@ -330,26 +330,35 @@ class DropboxClient:
             "recursive": False,
             "include_deleted": False,
         })
-        entries = result.get("entries")
-        if not isinstance(entries, list):
-            raise BackupError("Dropbox backup listing was invalid.")
         backups = []
-        for entry in entries:
-            if (
-                isinstance(entry, dict)
-                and entry.get(".tag") == "file"
-                and isinstance(entry.get("name"), str)
-                and entry["name"].endswith(".zip")
-                and isinstance(entry.get("path_display"), str)
-                and isinstance(entry.get("size"), int)
-            ):
-                backups.append({
-                    "name": entry["name"],
-                    "path": entry["path_display"],
-                    "size": entry["size"],
-                    "rev": entry.get("rev"),
-                    "server_modified": entry.get("server_modified"),
-                })
+        while True:
+            entries = result.get("entries")
+            if not isinstance(entries, list):
+                raise BackupError("Dropbox backup listing was invalid.")
+            for entry in entries:
+                if (
+                    isinstance(entry, dict)
+                    and entry.get(".tag") == "file"
+                    and isinstance(entry.get("name"), str)
+                    and entry["name"].endswith(".zip")
+                    and isinstance(entry.get("path_display"), str)
+                    and isinstance(entry.get("size"), int)
+                    and not isinstance(entry.get("size"), bool)
+                    and entry["size"] >= 0
+                ):
+                    backups.append({
+                        "name": entry["name"],
+                        "path": entry["path_display"],
+                        "size": entry["size"],
+                        "rev": entry.get("rev"),
+                        "server_modified": entry.get("server_modified"),
+                    })
+            if result.get("has_more") is not True:
+                break
+            cursor = result.get("cursor")
+            if not isinstance(cursor, str) or not cursor:
+                raise BackupError("Dropbox backup listing pagination was invalid.")
+            result = self._api_json("files/list_folder/continue", {"cursor": cursor})
         return sorted(backups, key=lambda item: item.get("server_modified") or "", reverse=True)
 
     def storage_usage(self) -> dict:
