@@ -415,7 +415,7 @@ def test_checkpoint_merge_cannot_exceed_size_limit(
         "hubspot-pricing",
         ["research"],
         checkpoint_data={
-            "research": "x" * 600_000,
+            "payload": "x" * 600_000,
         },
         path=path,
     )
@@ -427,7 +427,7 @@ def test_checkpoint_merge_cannot_exceed_size_limit(
             "hubspot-pricing",
             ["draft"],
             checkpoint_data={
-                "article": "y" * 500_000,
+                "extra": "y" * 500_000,
             },
             path=path,
         )
@@ -437,7 +437,7 @@ def test_checkpoint_merge_cannot_exceed_size_limit(
     result = get_topic_progress("hubspot-pricing", path)
 
     assert result["completed_steps"] == ["research"]
-    assert "article" not in result["checkpoint_data"]
+    assert "extra" not in result["checkpoint_data"]
 
 
 def test_replaces_old_checkpoint_without_preserving_removed_data(
@@ -552,7 +552,7 @@ def test_rejects_new_progress_that_would_exceed_file_size_limit(
             f"topic-{number}",
             ["research"],
             checkpoint_data={
-                "research": "x" * 900_000,
+                "payload": "x" * 900_000,
             },
             path=path,
         )
@@ -568,7 +568,7 @@ def test_rejects_new_progress_that_would_exceed_file_size_limit(
             "topic-six",
             ["research"],
             checkpoint_data={
-                "research": "y" * 900_000,
+                "payload": "y" * 900_000,
             },
             path=path,
         )
