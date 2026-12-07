@@ -8,7 +8,7 @@ import base64
 import json
 import re
 import socket
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
@@ -16,10 +16,19 @@ from urllib.request import Request, urlopen
 ALLOWED_HOSTS = {"saaspricinglab.com", "www.saaspricinglab.com"}
 MAX_TITLE_LENGTH = 300
 MAX_CONTENT_LENGTH = 100_000
+MAX_RESPONSE_BYTES = 1_000_000
 
 
 class WordPressError(RuntimeError):
     """Base class for safe, user-facing WordPress integration errors."""
+
+
+class WordPressTransportError(WordPressError):
+    """A network failure whose server-side outcome may be unknown."""
+
+
+class WordPressResponseError(WordPressError):
+    """WordPress returned a definite HTTP error response."""
 
 
 class WordPressConflictError(WordPressError):
