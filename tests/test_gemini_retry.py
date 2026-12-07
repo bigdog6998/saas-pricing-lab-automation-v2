@@ -201,3 +201,23 @@ def test_retries_google_genai_http_transport_errors(error_name):
     assert len(attempts) == 2
     assert waits == [2]
 
+
+
+def test_retries_http_transport_base_error():
+    httpx2 = pytest.importorskip("httpx2")
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+
+        if len(attempts) == 1:
+            raise httpx2.TransportError("temporary transport failure")
+
+        return "success"
+
+    result = run_with_retry(operation, sleep=waits.append)
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [2]
