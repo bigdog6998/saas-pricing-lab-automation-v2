@@ -210,3 +210,30 @@ def test_authenticated_client_rejects_redirects():
         None, None, 302, "Found", {}, "https://attacker.example/collect"
     )
     assert redirected is None
+
+
+
+def test_failed_readback_after_successful_create_is_recorded_as_uncertain():
+    from src.wordpress_client import WordPressTransportError
+
+    calls = {"get": 0, "post": 0}
+
+    def transport(method, url, payload, headers, timeout):
+        if method == "GET":
+            calls["get"] += 1
+            if calls["get"] == 1:
+                return []
+            raise WordPressTransportError("simulated read-back outage")
+        calls["post"] += 1
+        return {"id": 101}
+
+    client = WordPressDraftClient(
+        "https://saaspricinglab.com", "user", "password",
+        transport=transport,
+    )
+    with pytest.raises(WordPressUncertainResult, match="verification failed"):
+        client.create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+        )
+
+    assert calls == {"get": 2, "post": 1}
