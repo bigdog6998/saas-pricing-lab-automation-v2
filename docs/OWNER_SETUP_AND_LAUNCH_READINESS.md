@@ -7,10 +7,12 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Work is being prepared on the draft pull request branch, not the live `main` branch.
 - Automation and all website-facing permissions remain disabled by default.
 - The current workflow is a safety check; it has no six-hour publishing schedule.
-- WordPress integration is draft-only and has only been tested with simulated responses.
+- WordPress integration is draft-only and has only been tested with simulated responses; no connection to the live site has been attempted.
+- The owner confirmed there is only one WordPress site (the live site) and can sign in to its dashboard. Therefore, no staging environment is available at present.
+- Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest verified branch commit before this documentation update: `c3d0b6af81e6755fccbecf6b77e7615529bcd8b1`; its GitHub Actions check completed successfully with 332 tests passing in 3.31 seconds. The safe starter reported healthy diagnostics and confirmed that no website actions were performed.
+- Latest verified branch commit before this documentation update: `8a6fb50c3ed9ea05cac4bf5fdf762219a807b504`; its GitHub Actions check completed successfully with 332 tests passing in 1.50 seconds. The safe starter reported healthy diagnostics and confirmed that no website actions were performed.
 
 ## What the owner will eventually need to provide or approve
 
@@ -20,7 +22,7 @@ Do these only when asked, one step at a time. Never paste passwords, application
 
 - Confirm the WordPress site address is exactly `https://saaspricinglab.com`.
 - Confirm you can sign in to the WordPress administrator account.
-- Confirm whether a separate staging/test WordPress site is available. A staging site is preferred for the first real connection test.
+- Confirm whether a separate staging/test WordPress site is available. The owner has confirmed there is only the live site, so do not assume a staging URL exists. Prefer arranging a host-provided staging site before any authenticated connection. If that is not available, require a separate explicit approval for a single draft-only test on the live site.
 - Do not create or share an application password until the code review and test plan are approved.
 
 ### 2. Prepare protected credentials (later)
@@ -67,7 +69,7 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
 - [ ] Gemini credentials are stored as protected secrets and a small research test is reviewed.
-- [ ] WordPress staging draft is created and remotely verified; no public publishing occurs.
+- [ ] Preferably, a WordPress staging draft is created and remotely verified; no public publishing occurs. If staging is unavailable, obtain separate explicit approval for one unpublished draft on the live site, verify it remotely, and stop for owner review.
 - [ ] Site policy pages and consent requirements are reviewed against actual site practices.
 - [ ] You review and explicitly approve the proposed operating schedule and limits.
 - [ ] You explicitly approve any merge or activation as a separate decision.
