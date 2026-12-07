@@ -675,10 +675,13 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     assert checkpoint["content_ref"]["version"] == 1
     assert len(checkpoint["content_ref"]["sha256"]) == 64
 
-    content_path = (
-        tmp_path / "content"
-        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    content_paths = list(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
     )
+    assert len(content_paths) == 1
+    content_path = content_paths[0]
     assert content_path.exists()
     assert "Complete article text." not in path.read_text(encoding="utf-8")
 
@@ -728,9 +731,10 @@ def test_missing_external_content_fails_closed(tmp_path):
     )
     metadata = load_progress(path, include_content=False)
     content_ref = metadata["topics"]["crm-pricing"]["checkpoint_data"]["content_ref"]
-    content_path = (
-        tmp_path / "content"
-        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    content_path = next(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
     )
     content_path.unlink()
 
@@ -749,9 +753,10 @@ def test_modified_external_content_fails_integrity_check(tmp_path):
         path=path,
     )
     metadata = load_progress(path, include_content=False)
-    content_path = (
-        tmp_path / "content"
-        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    content_path = next(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
     )
     content_path.write_text('{"version":1,"topic_id":"crm-pricing","article":{"article":"Tampered"}}')
 
@@ -767,11 +772,12 @@ def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
         checkpoint_data={"article": {"article": "Old article."}},
         path=path,
     )
-    content_path = (
-        tmp_path / "content"
-        / (hashlib.sha256(b"crm-pricing").hexdigest() + ".json")
+    content_paths = list(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
     )
-    assert content_path.exists()
+    assert len(content_paths) == 1
 
     save_progress(
         "crm-pricing",
@@ -781,6 +787,10 @@ def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
         path=path,
     )
 
-    assert not content_path.exists()
+    assert list(
+        (tmp_path / "content").glob(
+            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
+        )
+    ) == []
     restored = get_topic_progress("crm-pricing", path)
     assert restored["checkpoint_data"] == {"quality": {"passed": True}}
