@@ -70,7 +70,7 @@ def create_wordpress_draft(
         or isinstance(draft.get("post_id"), bool)
         or draft["post_id"] <= 0
         or draft.get("status") != "draft"
-        or not isinstance(draft.get("slug"), str)
+        or draft.get("slug") != "spl-" + topic_id
     ):
         raise WordPressConflictError(
             "WordPress did not confirm a verified draft record."
@@ -83,6 +83,10 @@ def create_wordpress_draft(
         previous_checkpoint.get("wordpress_draft")
         if isinstance(previous_checkpoint, dict) else None
     )
+    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
+        raise WordPressConflictError(
+            "The saved WordPress draft checkpoint is invalid."
+        )
     if isinstance(previous_draft, dict):
         if (
             previous_draft.get("post_id") != draft["post_id"]
