@@ -24,6 +24,7 @@ def test_all_automation_permissions_are_disabled_by_default(monkeypatch):
     assert config.ALLOW_AUTOUPDATE is False
     assert config.ALLOW_OUTREACH is False
     assert config.ALLOW_WORDPRESS_DRAFTS is False
+    assert config.ALLOW_WORDPRESS_DRAFTS is False
 
 
 def test_permissions_are_enabled_only_by_explicit_true(monkeypatch):
