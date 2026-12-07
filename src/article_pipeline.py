@@ -546,6 +546,7 @@ def create_article(
     research_input_keys = (
         "research_prompt",
         "source_url",
+        "additional_source_urls",
         "approved_domains",
     )
 
