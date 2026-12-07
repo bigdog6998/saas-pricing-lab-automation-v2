@@ -31,6 +31,7 @@ def main() -> None:
     print(f"Auto-publishing enabled: {config.ALLOW_AUTOPUBLISH}")
     print(f"Auto-updating enabled: {config.ALLOW_AUTOUPDATE}")
     print(f"Outreach enabled: {config.ALLOW_OUTREACH}")
+    print(f"WordPress draft creation enabled: {config.ALLOW_WORDPRESS_DRAFTS}")
 
     if not diagnostics["healthy"]:
         raise RuntimeError("Saved automation state failed diagnostics.")
