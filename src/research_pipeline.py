@@ -154,13 +154,16 @@ def validate_cache_record(
         return False
     if any(
         not isinstance(item, dict)
+        or item.get("requested_source_url") != expected_source_urls[index]
         or not isinstance(item.get("source_url"), str)
         or not isinstance(item.get("content"), str)
         or not item["content"].strip()
         or len(item["content"]) > MAX_SOURCE_CONTENT
         or not valid_timestamp(item.get("checked_at"))
-        for item in source_records
+        for index, item in enumerate(source_records)
     ):
+        return False
+    if cached.get("source_urls") != [item["source_url"] for item in source_records]:
         return False
 
     try:
@@ -184,9 +187,9 @@ def validate_cache_record(
         or not cached["source_content"].strip()
         or len(cached["source_content"]) > MAX_SOURCE_CONTENT
         or cached.get("source_content_length") != len(cached["source_content"])
-        or cached["source_content"] != "\\n\\n".join(
-            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
-            f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+        or cached["source_content"] != "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
     ):
