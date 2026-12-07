@@ -7,6 +7,7 @@ from .research_pipeline import (
     valid_https_url,
     valid_timestamp,
     MAX_RESEARCH_CONTENT,
+    MAX_SOURCE_CONTENT,
 )
 from .official_sources import (
     normalize_approved_domains,
@@ -159,7 +160,7 @@ def validate_research_checkpoint(
     if (
         not isinstance(source_content, str)
         or not source_content.strip()
-        or len(source_content) > 30000
+        or len(source_content) > MAX_SOURCE_CONTENT
         or research_record.get("source_content_length") != len(source_content)
     ):
         raise ValueError(
