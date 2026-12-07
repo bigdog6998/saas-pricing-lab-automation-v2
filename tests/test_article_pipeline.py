@@ -836,6 +836,19 @@ def test_quality_result_rejects_contradictory_pass():
         )
 
 
+def test_quality_result_rejects_pass_with_missing_evidence_sections():
+    with pytest.raises(ValueError, match="inconsistent"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": True,
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+                "missing_evidence_sections": ["Pricing and Plans"],
+            }
+        )
+
+
 def test_quality_result_rejects_non_boolean_pass():
     with pytest.raises(ValueError, match="invalid results"):
         article_pipeline.validate_quality_result(
