@@ -26,7 +26,7 @@ REQUIRED_JOB_FIELDS = {
     "approved_domains",
     "primary_keyword",
 }
-OPTIONAL_JOB_FIELDS = {"word_target"}
+OPTIONAL_JOB_FIELDS = {"word_target", "additional_source_urls"}
 
 
 def _reject_json_constant(value):
@@ -85,12 +85,28 @@ def validate_article_job(job):
     ):
         raise ValueError("Article job word target must be between 500 and 3000.")
 
+    additional_source_urls = job.get("additional_source_urls", [])
+    if (
+        not isinstance(additional_source_urls, list)
+        or len(additional_source_urls) > 4
+        or any(
+            not isinstance(url, str)
+            or not url.strip()
+            or len(url) > 2048
+            for url in additional_source_urls
+        )
+        or len(set(additional_source_urls)) != len(additional_source_urls)
+        or job["source_url"] in additional_source_urls
+    ):
+        raise ValueError("Article job additional source URLs are invalid.")
+
     return {
         "topic_id": job["topic_id"],
         "title": job["title"].strip(),
         "research_prompt": job["research_prompt"].strip(),
         "source_url": job["source_url"].strip(),
         "approved_domains": [domain.strip() for domain in domains],
+        "additional_source_urls": additional_source_urls,
         "primary_keyword": job["primary_keyword"].strip(),
         "word_target": word_target,
     }
@@ -180,6 +196,7 @@ def _job_inputs_match(job, checkpoint):
         "title": job["title"],
         "research_prompt": job["research_prompt"],
         "source_url": job["source_url"],
+        "additional_source_urls": job.get("additional_source_urls", []),
         "approved_domains": domains,
         "primary_keyword": job["primary_keyword"],
         "word_target": job["word_target"],
