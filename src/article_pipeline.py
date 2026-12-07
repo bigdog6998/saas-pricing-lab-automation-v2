@@ -179,6 +179,35 @@ def validate_research_checkpoint(
             "Saved research checkpoint contains invalid official source evidence."
         )
 
+    if additional_source_urls:
+        source_records = research_record.get("sources")
+        if (
+            not isinstance(source_records, list)
+            or len(source_records) != len(expected_source_urls)
+            or research_record.get("source_urls")
+            != [item.get("source_url") for item in source_records if isinstance(item, dict)]
+        ):
+            raise ValueError(
+                "Saved research checkpoint has an invalid multi-source record."
+            )
+        try:
+            for item in source_records:
+                if (
+                    not isinstance(item, dict)
+                    or not isinstance(item.get("content"), str)
+                    or not item["content"].strip()
+                    or not valid_timestamp(item.get("checked_at"))
+                ):
+                    raise ValueError("Invalid source evidence.")
+                validate_source_url(
+                    item.get("source_url"),
+                    normalize_approved_domains(approved_domains or []),
+                )
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "Saved research checkpoint contains invalid additional source evidence."
+            ) from error
+
     model = research_record["model"]
 
     if not isinstance(model, str) or not model.strip():
@@ -573,6 +602,7 @@ def create_article(
                 prompt=research_prompt,
                 source_url=source_url,
                 approved_domains=normalized_domains,
+                additional_source_urls=additional_source_urls,
             )
 
             validate_research_checkpoint(
