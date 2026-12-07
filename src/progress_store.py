@@ -158,10 +158,14 @@ def load_progress(path=DEFAULT_PATH, include_content=True):
 
 
 
-def _content_file_path(topic_id, progress_path):
-    """Return a path that cannot be influenced by topic ID path characters."""
-    digest = hashlib.sha256(topic_id.encode("utf-8")).hexdigest()
-    return Path(progress_path).parent / "content" / f"{digest}.json"
+def _content_file_path(topic_id, progress_path, content_sha256):
+    """Return an immutable, content-addressed path for one topic record."""
+    topic_digest = hashlib.sha256(topic_id.encode("utf-8")).hexdigest()
+    return (
+        Path(progress_path).parent
+        / "content"
+        / f"{topic_digest}-{content_sha256}.json"
+    )
 
 
 def _write_topic_content(topic_id, content, progress_path):
@@ -178,7 +182,8 @@ def _write_topic_content(topic_id, content, progress_path):
     if len(raw) > MAX_CONTENT_RECORD_BYTES:
         raise ValueError("Article content record exceeds the allowed size.")
 
-    path = _content_file_path(topic_id, progress_path)
+    digest = hashlib.sha256(raw).hexdigest()
+    path = _content_file_path(topic_id, progress_path, digest)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path = None
     try:
@@ -195,12 +200,14 @@ def _write_topic_content(topic_id, content, progress_path):
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
 
-    return hashlib.sha256(raw).hexdigest()
+    return digest
 
 
 def _read_topic_content(topic_id, content_ref, progress_path):
     """Read one bounded content record and verify its stored digest."""
-    path = _content_file_path(topic_id, progress_path)
+    path = _content_file_path(
+        topic_id, progress_path, content_ref.get("sha256", "")
+    )
     try:
         with path.open("rb") as content_file:
             raw = content_file.read(MAX_CONTENT_RECORD_BYTES + 1)
@@ -279,10 +286,29 @@ def _externalize_progress_content(data, progress_path):
                 topic_id, bulky_content, progress_path
             )
             checkpoint["content_ref"] = {"version": 1, "sha256": digest}
-        elif "content_ref" not in checkpoint:
-            stale_path = _content_file_path(topic_id, progress_path)
-            if stale_path.exists():
-                stale_path.unlink()
+
+
+def _cleanup_orphaned_content(data, progress_path):
+    """Remove superseded content files only after progress points to new data."""
+    content_dir = Path(progress_path).parent / "content"
+    if not content_dir.exists():
+        return
+    referenced = set()
+    for topic_id, record in data["topics"].items():
+        checkpoint = record.get("checkpoint_data", {})
+        content_ref = (
+            checkpoint.get("content_ref")
+            if isinstance(checkpoint, dict) else None
+        )
+        if isinstance(content_ref, dict) and isinstance(content_ref.get("sha256"), str):
+            referenced.add(
+                _content_file_path(
+                    topic_id, progress_path, content_ref["sha256"]
+                ).name
+            )
+    for path in content_dir.glob("*.json"):
+        if path.name not in referenced:
+            path.unlink()
 
 def _serialize_progress(data):
     """Serialize progress and enforce the total file-size limit."""
@@ -326,6 +352,7 @@ def _write_progress(data, path):
             temporary_file.write(serialized)
 
         os.replace(temp_path, path)
+        _cleanup_orphaned_content(data, path)
 
     finally:
         if temp_path is not None and temp_path.exists():
