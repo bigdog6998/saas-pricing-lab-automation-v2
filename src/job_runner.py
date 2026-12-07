@@ -104,7 +104,7 @@ def load_article_job(raw_job=None):
             raw_job,
             parse_constant=_reject_json_constant,
         )
-    except (json.JSONDecodeError, RecursionError) as error:
+    except (json.JSONDecodeError, RecursionError, ValueError) as error:
         raise ValueError("ARTICLE_JOB_JSON is not valid JSON.") from error
 
     return validate_article_job(job)
