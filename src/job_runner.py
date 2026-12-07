@@ -6,7 +6,7 @@ from pathlib import Path
 from . import config
 from .article_pipeline import create_article
 from .progress_store import DEFAULT_PATH, load_progress
-from .official_sources import normalize_approved_domains
+from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .topic_discovery import discover_comparison_jobs
@@ -100,6 +100,13 @@ def validate_article_job(job):
         or job["source_url"] in additional_source_urls
     ):
         raise ValueError("Article job additional source URLs are invalid.")
+
+    try:
+        approved = normalize_approved_domains(domains)
+        for source_url in [job["source_url"]] + additional_source_urls:
+            validate_source_url(source_url, approved)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Article job contains an unapproved official source URL.") from error
 
     return {
         "topic_id": job["topic_id"],
