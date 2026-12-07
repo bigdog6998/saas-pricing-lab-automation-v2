@@ -210,21 +210,23 @@ def check_article_against_research(
         }
 
     # Screen factual claims against the fetched official page, not only
-    # the AI-generated summary of that page.
-    research = research_record["source_content"]
+    # the AI-generated summary of that page. Validate the required
+    # research structure against Gemini's structured research output.
+    source_content = research_record["source_content"]
+    research_summary = research_record["research"]
 
     unsupported_numbers = find_unsupported_numeric_claims(
         article,
-        research,
+        source_content,
     )
 
     unsupported_claim_phrases = find_unsupported_claim_phrases(
         article,
-        research,
+        source_content,
     )
 
     missing_evidence_sections = find_missing_evidence_sections(
-        research,
+        research_summary,
     )
 
     errors = []
