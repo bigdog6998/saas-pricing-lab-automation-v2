@@ -59,6 +59,7 @@ def validate_research_checkpoint(
         "source_url",
         "checked_at",
         "research",
+        "source_content",
         "model",
     )
 
@@ -151,6 +152,18 @@ def validate_research_checkpoint(
     ):
         raise ValueError(
             "Saved research checkpoint contains invalid research content."
+        )
+
+    source_content = research_record["source_content"]
+
+    if (
+        not isinstance(source_content, str)
+        or not source_content.strip()
+        or len(source_content) > 30000
+        or research_record.get("source_content_length") != len(source_content)
+    ):
+        raise ValueError(
+            "Saved research checkpoint contains invalid official source evidence."
         )
 
     model = research_record["model"]
