@@ -12,7 +12,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest verified branch commit: `be7e62e10d4a2c4ad471e7540f76f5c35586a64f`; its GitHub Actions check completed successfully with 332 tests passing in 1.32 seconds. Diagnostics were healthy; automation, auto-publishing, auto-updating, outreach, and WordPress draft creation were all disabled. No website actions were performed.
+- Latest verified branch commit: `5b7cc52c095813b09ef443a20062a6ed254b5035`; GitHub Actions run [47801839422](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47801839422) completed successfully. The test step, safe starter, and run summary all succeeded. Because this was a pull-request check, progress restore and save steps were correctly skipped. No website actions were performed.
 
 ## What the owner will eventually need to provide or approve
 
@@ -62,9 +62,36 @@ The site-specific policy pages must use accurate owner-provided details. Be read
 
 Do not invent an owner's identity, address, contact details, legal status, or privacy practices.
 
+## Backup and recovery plan
+
+### What is already protected
+
+- Progress JSON and large research/article records are saved separately; the large records use content-addressed filenames and SHA-256 verification.
+- Writes use temporary files and atomic replacement so an interrupted write is less likely to leave a partially written state file.
+- Read-only diagnostics verify that referenced content files exist and match their hashes, without printing article bodies or secrets.
+- The Actions workflow stores progress, topic registry, and content files together in a `progress-state` artifact with a maximum 90-day retention period.
+- If a prior successful run exists but its artifact is missing or incomplete, the workflow stops rather than silently creating an empty history. A genuinely new history requires an explicit manual initialization.
+
+### What is not yet protected
+
+- A workflow artifact is temporary and is not an independent, permanent backup. If it expires or is deleted, the fail-closed check prevents unsafe continuation but cannot recreate the missing articles or history.
+- No external archive, independent backup destination, or tested disaster-recovery restore currently exists.
+
+### Recommended next implementation (requires owner approval before permissions or credentials change)
+
+1. Keep the current 90-day Actions artifact as the short-term recovery copy.
+2. Add a separate private, durable archive destination for `progress.json`, `topics.json`, and `data/content/`. The destination must be independent of the Actions artifact lifecycle and must preserve the complete set from one successful run as a single versioned snapshot.
+3. Verify each snapshot with a manifest containing file paths, byte sizes, and SHA-256 hashes. Reject path traversal, unexpected files, missing files, hash mismatches, and incomplete snapshots during restore.
+4. Retain multiple dated snapshots so a damaged or mistaken newer state can be rolled back to a prior known-good version.
+5. Run a restore drill into a temporary directory, run the project's diagnostics against the restored copy, and compare the manifest before considering the backup usable.
+6. Keep archive credentials in protected GitHub Actions secrets. Do not put credentials in the repository, logs, or ChatGPT messages.
+7. Do not grant `contents: write`, create a backup branch, connect external storage, or add new credentials until the owner approves the chosen destination and the exact permission scope.
+
+A private object-storage archive with versioning and restricted write credentials is the preferred design. A dedicated private Git branch is a possible simpler alternative, but it requires broader repository write permission and should not be enabled by default. Neither option has been connected or tested yet.
+
 ## Required checks before any activation
 
-- [ ] Latest branch tests pass for the exact current commit (the `c3d0b6a` commit passed; any later code or documentation commit must receive its own successful run).
+- [ ] Latest branch tests pass for the exact current commit (run [47801839422](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47801839422) passed for `5b7cc52`; each later commit needs its own successful run).
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
