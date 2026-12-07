@@ -26,6 +26,7 @@ from .progress_store import (
     DEFAULT_PATH,
     get_topic_progress,
     load_progress,
+    load_topic_content,
     save_progress,
 )
 
@@ -634,25 +635,32 @@ def create_article(
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
-        saved_progress = load_progress(progress_path)
-        existing_articles = []
-        for saved_topic_id, saved_record in saved_progress["topics"].items():
-            if saved_topic_id == topic_id:
-                continue
-            saved_checkpoint = saved_record.get("checkpoint_data", {})
-            saved_article = (
-                saved_checkpoint.get("article", {})
-                if isinstance(saved_checkpoint, dict) else {}
-            )
-            saved_text = (
-                saved_article.get("article")
-                if isinstance(saved_article, dict) else None
-            )
-            if isinstance(saved_text, str) and saved_text.strip():
-                existing_articles.append({
-                    "topic_id": saved_topic_id,
-                    "article": saved_text,
-                })
+        saved_progress = load_progress(
+            progress_path,
+            include_content=False,
+        )
+
+        def iter_existing_articles():
+            for saved_topic_id, saved_record in saved_progress["topics"].items():
+                if saved_topic_id == topic_id:
+                    continue
+                saved_content = load_topic_content(
+                    saved_topic_id,
+                    progress_path,
+                    saved_record,
+                )
+                saved_article = saved_content.get("article", {})
+                saved_text = (
+                    saved_article.get("article")
+                    if isinstance(saved_article, dict) else None
+                )
+                if isinstance(saved_text, str) and saved_text.strip():
+                    yield {
+                        "topic_id": saved_topic_id,
+                        "article": saved_text,
+                    }
+
+        existing_articles = iter_existing_articles()
 
         quality_result = check_article_for_publication(
             article=article_record["article"],
