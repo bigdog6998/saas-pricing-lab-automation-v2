@@ -20,7 +20,8 @@ def main() -> None:
             "Recorded failure: "
             f"topic={failure['topic_id']} "
             f"stage={failure.get('stage', 'unknown')} "
-            f"type={failure.get('error_type', 'unknown')}"
+            f"type={failure.get('error_type', 'unknown')} "
+            f"attempts={failure.get('attempt_count', 0)}"
         )
 
     for error in diagnostics["errors"]:
@@ -42,6 +43,14 @@ def main() -> None:
     from .job_runner import run_configured_job
 
     result = run_configured_job()
+    if result["status"] == "queue_empty":
+        print("Article queue: all configured topics are complete.")
+        return
+    if result["status"] == "queue_needs_review":
+        print("Article queue: manual review is required for exhausted topics.")
+        print("Topics requiring review: " + ", ".join(result["exhausted_topics"]))
+        return
+
     print(f"Article job topic: {result['topic_id']}")
     print(f"Article job status: {result['status']}")
     print(f"WordPress draft created: {result['draft_created']}")
