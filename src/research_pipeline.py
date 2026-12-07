@@ -114,6 +114,7 @@ def validate_cache_record(
         "approved_domains",
         "checked_at",
         "research",
+        "source_content",
         "model",
     )
 
@@ -149,6 +150,14 @@ def validate_cache_record(
         not isinstance(cached["research"], str)
         or not cached["research"].strip()
         or len(cached["research"]) > MAX_RESEARCH_CONTENT
+    ):
+        return False
+
+    if (
+        not isinstance(cached["source_content"], str)
+        or not cached["source_content"].strip()
+        or len(cached["source_content"]) > MAX_SOURCE_CONTENT
+        or cached.get("source_content_length") != len(cached["source_content"])
     ):
         return False
 
@@ -265,6 +274,7 @@ def research_official_source(
         "approved_domains": normalized_domains,
         "checked_at": source["checked_at"],
         "research": result["research"],
+        "source_content": source_content,
         "model": result["model"],
         "source_content_length": len(source_content),
     }
