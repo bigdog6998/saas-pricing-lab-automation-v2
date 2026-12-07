@@ -51,25 +51,23 @@ jobs:
           if [ -n "$PREVIOUS_RUN_ID" ]; then
             echo "Looking for saved progress from run $PREVIOUS_RUN_ID"
 
-            if gh run download "$PREVIOUS_RUN_ID" \
+            if ! gh run download "$PREVIOUS_RUN_ID" \
               --name progress-state \
               --dir data; then
-              echo "Previous progress restored."
-            else
-              echo "No previous progress artifact found."
+              echo "::error::A previous successful run exists, but its progress artifact could not be restored. Refusing to start with empty state."
+              exit 1
             fi
+
+            if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
+              echo "::error::The restored progress artifact is incomplete. Refusing to start with partial state."
+              exit 1
+            fi
+
+            echo "Previous progress restored and both state files verified."
           else
-            echo "No previous successful run found for this branch."
-          fi
-
-          if [ ! -f data/progress.json ]; then
-            printf '{"version": 1, "topics": {}}\n' \
-              > data/progress.json
-          fi
-
-          if [ ! -f data/topics.json ]; then
-            printf '{"version": 1, "topics": {}}\n' \
-              > data/topics.json
+            echo "No previous successful run found for this branch; initializing new state."
+            printf '{"version": 1, "topics": {}}\n' > data/progress.json
+            printf '{"version": 1, "topics": {}}\n' > data/topics.json
           fi
 
       - name: Run safety tests
