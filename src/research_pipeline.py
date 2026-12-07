@@ -140,6 +140,9 @@ def validate_cache_record(
     ) != source_url:
         return False
 
+    if cached.get("source_url") != cached.get("sources", [{}])[0].get("source_url"):
+        return False
+
     if cached["approved_domains"] != approved_domains:
         return False
 
