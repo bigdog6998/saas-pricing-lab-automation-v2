@@ -12,7 +12,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: saas-pricing-lab-progress
+  group: saas-pricing-lab-progress-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +34,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Restore previous progress
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -41,6 +42,7 @@ jobs:
 
           PREVIOUS_RUN_ID=$(gh run list \
             --workflow main.yml \
+            --branch "$GITHUB_REF_NAME" \
             --status success \
             --limit 1 \
             --json databaseId \
@@ -57,12 +59,17 @@ jobs:
               echo "No previous progress artifact found."
             fi
           else
-            echo "No previous successful run found."
+            echo "No previous successful run found for this branch."
           fi
 
           if [ ! -f data/progress.json ]; then
             printf '{"version": 1, "topics": {}}\n' \
               > data/progress.json
+          fi
+
+          if [ ! -f data/topics.json ]; then
+            printf '{"version": 1, "topics": {}}\n' \
+              > data/topics.json
           fi
 
       - name: Run safety tests
@@ -72,9 +79,12 @@ jobs:
         run: python -m src.main
 
       - name: Save progress
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: progress-state
-          path: data/progress.json
+          path: |
+            data/progress.json
+            data/topics.json
           retention-days: 90
           if-no-files-found: error
