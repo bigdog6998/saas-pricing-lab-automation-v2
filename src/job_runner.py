@@ -183,7 +183,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         )
 
     jobs = load_article_jobs(raw_job)
-    progress = load_progress(progress_path)
+    progress = load_progress(progress_path, include_content=False)
 
     selected_job = None
     exhausted_topics = []
