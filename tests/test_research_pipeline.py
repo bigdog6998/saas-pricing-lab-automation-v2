@@ -595,3 +595,55 @@ def test_oversized_official_source_is_rejected_without_truncation_or_research(
     assert len(fetch_calls) == 1
     assert research_calls == []
     assert not (cache_dir / "example-topic.json").exists()
+
+
+def test_cache_with_nonstandard_json_constant_stops_safely(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        '{"version": NaN}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache is invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_cache_reader_enforces_limit_while_reading(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / "example-topic.json"
+    cache_file.write_bytes(b" " * (research_pipeline.MAX_CACHE_BYTES + 1))
+
+    with pytest.raises(ValueError, match="cache exceeds the size limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
