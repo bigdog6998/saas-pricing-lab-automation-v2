@@ -1,0 +1,155 @@
+import pytest
+
+from src.wordpress_client import (
+    WordPressConflictError,
+    WordPressDraftClient,
+    WordPressUncertainResult,
+)
+
+
+class FakeWordPress:
+    def __init__(self):
+        self.posts = []
+        self.post_calls = 0
+        self.fail_after_create = False
+        self.fail_before_create = False
+        self.bad_verification = False
+
+    def transport(self, method, url, payload, headers, timeout):
+        from urllib.parse import parse_qs, urlsplit
+
+        assert headers["Authorization"].startswith("Basic ")
+        assert timeout == 15
+        if method == "GET":
+            slug = parse_qs(urlsplit(url).query)["slug"][0]
+            return [
+                post for post in self.posts
+                if post["slug"] == slug
+            ]
+
+        assert method == "POST"
+        self.post_calls += 1
+        if self.fail_before_create:
+            raise TimeoutError("simulated connection timeout")
+        post = {
+            "id": 101,
+            "slug": payload["slug"],
+            "status": payload["status"],
+            "title": {"raw": payload["title"]},
+            "content": {"raw": payload["content"]},
+        }
+        self.posts.append(post)
+        if self.fail_after_create:
+            raise TimeoutError("simulated lost response")
+        if self.bad_verification:
+            self.posts[0]["content"]["raw"] = "different content"
+        return {"id": 101}
+
+
+def make_client(fake):
+    return WordPressDraftClient(
+        "https://saaspricinglab.com",
+        "site-user",
+        "application-password",
+        transport=fake.transport,
+    )
+
+
+def test_creates_and_verifies_a_draft():
+    fake = FakeWordPress()
+    result = make_client(fake).create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Verified content</p>"
+    )
+    assert result == {
+        "post_id": 101,
+        "slug": "spl-crm-pricing",
+        "status": "draft",
+        "recovered": False,
+    }
+    assert fake.post_calls == 1
+    assert fake.posts[0]["status"] == "draft"
+
+
+def test_existing_identical_draft_is_recovered_without_posting():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    first = client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    second = client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    assert first["post_id"] == second["post_id"] == 101
+    assert second["recovered"] is True
+    assert fake.post_calls == 1
+
+
+def test_existing_topic_marker_with_different_content_is_blocked():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Original</p>")
+    with pytest.raises(WordPressConflictError, match="different content"):
+        client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Changed</p>")
+    assert fake.post_calls == 1
+
+
+def test_timeout_after_wordpress_accepts_post_recovers_remote_draft():
+    fake = FakeWordPress()
+    fake.fail_after_create = True
+    result = make_client(fake).create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+    )
+    assert result["post_id"] == 101
+    assert result["recovered"] is True
+    assert fake.post_calls == 1
+
+
+def test_timeout_before_acceptance_is_uncertain_and_never_reposts():
+    fake = FakeWordPress()
+    fake.fail_before_create = True
+    with pytest.raises(WordPressUncertainResult, match="No second create request"):
+        make_client(fake).create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+        )
+    assert fake.post_calls == 1
+    assert fake.posts == []
+
+
+def test_unverifiable_created_post_is_not_reported_as_success():
+    fake = FakeWordPress()
+    fake.bad_verification = True
+    with pytest.raises(WordPressUncertainResult, match="could not be verified"):
+        make_client(fake).create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+        )
+    assert fake.post_calls == 1
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://saaspricinglab.com",
+        "https://evil.example",
+        "https://user:password@saaspricinglab.com",
+        "https://saaspricinglab.com/?redirect=evil.example",
+    ],
+)
+def test_rejects_unapproved_or_unsafe_site_urls(url):
+    with pytest.raises(ValueError, match="approved HTTPS"):
+        WordPressDraftClient(url, "user", "password")
+
+
+def test_rejects_invalid_topic_marker_and_empty_article():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    with pytest.raises(ValueError, match="Topic ID"):
+        client.create_draft("../other-site", "Title", "Content")
+    with pytest.raises(ValueError, match="content"):
+        client.create_draft("valid-topic", "Title", " ")
+    assert fake.post_calls == 0
+
+
+def test_rejects_duplicate_remote_marker_records():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    fake.posts.append(dict(fake.posts[0], id=102))
+    with pytest.raises(WordPressConflictError, match="Multiple"):
+        client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    assert fake.post_calls == 1
