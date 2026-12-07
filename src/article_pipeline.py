@@ -1,6 +1,8 @@
 
 import copy
 
+from datetime import datetime, timezone
+
 from .research_pipeline import (
     research_official_source,
     validate_topic_id,
@@ -368,6 +370,31 @@ def validate_registration(registration: dict, title: str) -> None:
         )
 
 
+def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
+    """Persist a minimal, secret-safe failure marker without losing checkpoints."""
+
+    failure_checkpoint = copy.deepcopy(checkpoint)
+    failure_checkpoint["pipeline_inputs"] = inputs
+    failure_checkpoint["failure"] = {
+        "stage": stage,
+        "error_type": type(error).__name__[:100],
+        "occurred_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+    try:
+        save_progress(
+            topic_id,
+            [],
+            status="failed",
+            checkpoint_data=failure_checkpoint,
+            replace_checkpoint=True,
+            path=path,
+        )
+    except Exception:
+        # Preserve the original pipeline exception if progress cannot be saved.
+        print("Warning: the pipeline failure marker could not be saved.")
+
+
 def create_article(
     topic_id: str,
     title: str,
@@ -500,24 +527,31 @@ def create_article(
     research_record = checkpoint.get("research")
 
     if research_record is None:
-        research_record = research_official_source(
-            topic_id=topic_id,
-            prompt=research_prompt,
-            source_url=source_url,
-            approved_domains=normalized_domains,
-        )
+        checkpoint["pipeline_inputs"] = current_inputs
+        try:
+            research_record = research_official_source(
+                topic_id=topic_id,
+                prompt=research_prompt,
+                source_url=source_url,
+                approved_domains=normalized_domains,
+            )
 
-        validate_research_checkpoint(
-            research_record,
-            topic_id,
-            research_prompt,
-            source_url,
-            approved_domains=normalized_domains,
-            check_prompt=False,
-        )
+            validate_research_checkpoint(
+                research_record,
+                topic_id,
+                research_prompt,
+                source_url,
+                approved_domains=normalized_domains,
+                check_prompt=False,
+            )
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "research", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
         checkpoint["research"] = research_record
-        checkpoint["pipeline_inputs"] = current_inputs
 
         save_progress(
             topic_id,
@@ -540,19 +574,26 @@ def create_article(
     article_record = checkpoint.get("article")
 
     if article_record is None:
-        article_record = write_article(
-            title=title,
-            research_record=research_record,
-            primary_keyword=primary_keyword,
-            word_target=word_target,
-        )
+        try:
+            article_record = write_article(
+                title=title,
+                research_record=research_record,
+                primary_keyword=primary_keyword,
+                word_target=word_target,
+            )
 
-        validate_article_checkpoint(
-            article_record,
-            title,
-            primary_keyword,
-            research_record,
-        )
+            validate_article_checkpoint(
+                article_record,
+                title,
+                primary_keyword,
+                research_record,
+            )
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "draft", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
         checkpoint["article"] = article_record
         checkpoint["pipeline_inputs"] = current_inputs
@@ -574,13 +615,20 @@ def create_article(
         )
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
-    quality_result = check_article_for_publication(
-        article=article_record["article"],
-        primary_keyword=primary_keyword,
-        research_record=research_record,
-    )
+    try:
+        quality_result = check_article_for_publication(
+            article=article_record["article"],
+            primary_keyword=primary_keyword,
+            research_record=research_record,
+        )
 
-    validate_quality_result(quality_result)
+        validate_quality_result(quality_result)
+    except Exception as error:
+        _record_stage_failure(
+            topic_id, "quality_check", error, checkpoint,
+            current_inputs, progress_path,
+        )
+        raise
 
     # Stage 4: Recover an existing registration or create one only after
     # the article passes all blocking quality checks.
@@ -590,12 +638,19 @@ def create_article(
         validate_registration(registration, title)
 
     if quality_result["passed"] and registration is None:
-        registration = get_registered_topic(title)
+        try:
+            registration = get_registered_topic(title)
 
-        if registration is None:
-            registration = register_topic(title)
+            if registration is None:
+                registration = register_topic(title)
 
-        validate_registration(registration, title)
+            validate_registration(registration, title)
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "registration", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
     # Stage 5: Save final review and recovery information.
     final_checkpoint = {
@@ -605,6 +660,8 @@ def create_article(
         "quality": quality_result,
         "pipeline_inputs": current_inputs,
     }
+
+    final_checkpoint.pop("failure", None)
 
     if registration is not None:
         final_checkpoint["registration"] = registration
