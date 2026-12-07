@@ -1,13 +1,7 @@
-"""Fail-closed WordPress draft creation with remote duplicate verification.
-
-This module never publishes publicly. It creates drafts only and does not retry
-an ambiguous POST. A deterministic topic slug lets it verify a prior request
-before deciding whether another create request is safe.
-"""
+"""Fail-closed WordPress draft creation with remote duplicate verification."""
 import base64
 import json
 import re
-import socket
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
@@ -20,33 +14,47 @@ MAX_RESPONSE_BYTES = 1_000_000
 
 
 class WordPressError(RuntimeError):
-    """Base class for safe, user-facing WordPress integration errors."""
+    """Base class for safe WordPress integration errors."""
 
 
 class WordPressTransportError(WordPressError):
-    """A network failure whose server-side outcome may be unknown."""
+    """A network or server failure with an uncertain request outcome."""
 
 
 class WordPressResponseError(WordPressError):
-    """WordPress returned a definite HTTP error response."""
+    """A definite client-side HTTP rejection."""
 
 
 class WordPressConflictError(WordPressError):
-    """The deterministic remote slug exists but its content differs."""
+    """The topic marker exists remotely with conflicting content."""
 
 
 class WordPressUncertainResult(WordPressError):
-    """A create may have succeeded but remote verification was inconclusive."""
+    """A create may have succeeded but could not be verified."""
 
 
 def _default_transport(method, url, payload, headers, timeout):
-    data = None
-    if payload is not None:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    data = None if payload is None else json.dumps(
+        payload, ensure_ascii=False
+    ).encode("utf-8")
     request = Request(url, data=data, headers=headers, method=method)
-    with urlopen(request, timeout=timeout) as response:
-        raw = response.read(MAX_CONTENT_LENGTH + 1)
-    if len(raw) > MAX_CONTENT_LENGTH:
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except HTTPError as error:
+        if error.code >= 500:
+            raise WordPressTransportError(
+                "WordPress returned a server error; the request outcome may be uncertain."
+            ) from error
+        raise WordPressResponseError(
+            "WordPress rejected the request with an HTTP error."
+        ) from error
+    except (URLError, TimeoutError, OSError) as error:
+        raise WordPressTransportError(
+            "WordPress connection failed; sensitive connection details were withheld."
+        ) from error
+
+    if len(raw) > MAX_RESPONSE_BYTES:
         raise WordPressError("WordPress returned an oversized response.")
     try:
         return json.loads(raw.decode("utf-8"))
@@ -55,22 +63,22 @@ def _default_transport(method, url, payload, headers, timeout):
 
 
 class WordPressDraftClient:
-    """Create and verify WordPress drafts without blind POST retries."""
+    """Create and verify WordPress drafts; never publish publicly."""
 
     def __init__(
-        self,
-        site_url,
-        username,
-        application_password,
-        transport=None,
-        timeout=15,
+        self, site_url, username, application_password,
+        transport=None, timeout=15,
     ):
         if not all(
             isinstance(value, str) and value.strip()
             for value in (site_url, username, application_password)
         ):
             raise ValueError("WordPress site URL and credentials are required.")
-        if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not 1 <= timeout <= 60:
+        if (
+            not isinstance(timeout, (int, float))
+            or isinstance(timeout, bool)
+            or not 1 <= timeout <= 60
+        ):
             raise ValueError("WordPress timeout must be between 1 and 60 seconds.")
 
         parsed = urlsplit(site_url.strip())
@@ -84,10 +92,10 @@ class WordPressDraftClient:
         ):
             raise ValueError("WordPress URL is not an approved HTTPS site URL.")
 
-        path = parsed.path.rstrip("/")
-        self.api_root = urlunsplit(
-            ("https", parsed.netloc, path + "/wp-json/wp/v2", "", "")
-        )
+        self.api_root = urlunsplit((
+            "https", parsed.netloc,
+            parsed.path.rstrip("/") + "/wp-json/wp/v2", "", "",
+        ))
         self.username = username.strip()
         self.application_password = application_password.strip()
         self.transport = transport or _default_transport
@@ -95,11 +103,24 @@ class WordPressDraftClient:
 
     @staticmethod
     def _validate_article(topic_id, title, content):
-        if not isinstance(topic_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id):
-            raise ValueError("Topic ID must contain lowercase letters, numbers, and hyphens.")
-        if not isinstance(title, str) or not title.strip() or len(title) > MAX_TITLE_LENGTH:
+        if (
+            not isinstance(topic_id, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id)
+        ):
+            raise ValueError(
+                "Topic ID must contain lowercase letters, numbers, and hyphens."
+            )
+        if (
+            not isinstance(title, str)
+            or not title.strip()
+            or len(title) > MAX_TITLE_LENGTH
+        ):
             raise ValueError("Article title is missing or too long.")
-        if not isinstance(content, str) or not content.strip() or len(content) > MAX_CONTENT_LENGTH:
+        if (
+            not isinstance(content, str)
+            or not content.strip()
+            or len(content) > MAX_CONTENT_LENGTH
+        ):
             raise ValueError("Article content is missing or too long.")
         return "spl-" + topic_id
 
@@ -122,8 +143,8 @@ class WordPressDraftClient:
         except WordPressError:
             raise
         except Exception as error:
-            # Never expose transport exception text: it may contain request details.
-            raise WordPressError(
+            # Do not expose provider exception text or request credentials.
+            raise WordPressTransportError(
                 "WordPress request failed; sensitive connection details were withheld."
             ) from error
 
@@ -144,30 +165,41 @@ class WordPressDraftClient:
             return False
         post_title = post.get("title")
         post_content = post.get("content")
-        title_raw = post_title.get("raw") if isinstance(post_title, dict) else post_title
-        content_raw = post_content.get("raw") if isinstance(post_content, dict) else post_content
+        title_raw = (
+            post_title.get("raw") if isinstance(post_title, dict) else post_title
+        )
+        content_raw = (
+            post_content.get("raw")
+            if isinstance(post_content, dict) else post_content
+        )
         return (
             post.get("slug") == slug
             and isinstance(post.get("id"), int)
+            and not isinstance(post.get("id"), bool)
             and post["id"] > 0
             and title_raw == title
             and content_raw == content
         )
 
     def create_draft(self, topic_id, title, content):
-        """Create a draft once, or safely recover an identical prior draft."""
+        """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
 
         existing = self._lookup(slug)
         if len(existing) > 1:
-            raise WordPressConflictError("Multiple WordPress posts use this topic marker.")
+            raise WordPressConflictError(
+                "Multiple WordPress posts use this topic marker."
+            )
         if existing:
             post = existing[0]
             if not self._matches(post, slug, title, content):
                 raise WordPressConflictError(
                     "A WordPress post already uses this topic marker with different content."
                 )
-            return {"post_id": post["id"], "slug": slug, "status": post.get("status"), "recovered": True}
+            return {
+                "post_id": post["id"], "slug": slug,
+                "status": post.get("status"), "recovered": True,
+            }
 
         payload = {
             "title": title,
@@ -175,13 +207,10 @@ class WordPressDraftClient:
             "slug": slug,
             "status": "draft",
         }
-        url = self.api_root + "/posts"
-
         try:
-            created = self._request("POST", url, payload)
-        except WordPressError as error:
-            # A transport failure after POST is ambiguous. Verify remotely;
-            # never send a second POST from this call.
+            created = self._request("POST", self.api_root + "/posts", payload)
+        except WordPressTransportError as error:
+            # Verify a possibly accepted POST; never blindly issue another POST.
             try:
                 recovered = self._lookup(slug)
             except WordPressError as verify_error:
@@ -189,20 +218,31 @@ class WordPressDraftClient:
                     "WordPress may have received the draft request, but verification failed. "
                     "No second create request was sent."
                 ) from verify_error
-            if len(recovered) == 1 and self._matches(recovered[0], slug, title, content):
+            if (
+                len(recovered) == 1
+                and self._matches(recovered[0], slug, title, content)
+            ):
                 post = recovered[0]
-                return {"post_id": post["id"], "slug": slug, "status": post.get("status"), "recovered": True}
+                return {
+                    "post_id": post["id"], "slug": slug,
+                    "status": post.get("status"), "recovered": True,
+                }
             raise WordPressUncertainResult(
-                "WordPress may have received the draft request, but no matching draft could be confirmed. "
-                "No second create request was sent."
+                "WordPress may have received the draft request, but no matching draft "
+                "could be confirmed. No second create request was sent."
             ) from error
 
-        if not isinstance(created, dict) or not isinstance(created.get("id"), int) or created["id"] <= 0:
+        if (
+            not isinstance(created, dict)
+            or not isinstance(created.get("id"), int)
+            or isinstance(created.get("id"), bool)
+            or created["id"] <= 0
+        ):
             raise WordPressUncertainResult(
-                "WordPress did not confirm a valid draft ID. No second create request was sent."
+                "WordPress did not confirm a valid draft ID. "
+                "No second create request was sent."
             )
 
-        # Confirm the remote record before reporting success or saving its ID.
         verified = self._lookup(slug)
         matches = [
             post for post in verified
@@ -211,7 +251,11 @@ class WordPressDraftClient:
         ]
         if len(matches) != 1:
             raise WordPressUncertainResult(
-                "The created draft could not be verified exactly. No second create request was sent."
+                "The created draft could not be verified exactly. "
+                "No second create request was sent."
             )
         post = matches[0]
-        return {"post_id": post["id"], "slug": slug, "status": post.get("status"), "recovered": False}
+        return {
+            "post_id": post["id"], "slug": slug,
+            "status": post.get("status"), "recovered": False,
+        }
