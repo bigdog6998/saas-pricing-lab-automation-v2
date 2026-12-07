@@ -264,7 +264,17 @@ class WordPressDraftClient:
                 "No second create request was sent."
             )
 
-        verified = self._lookup(slug)
+        try:
+            verified = self._lookup(slug)
+        except WordPressError as error:
+            # The create response was received, but the remote read-back failed.
+            # Persist this as uncertain at the handoff layer so later runs stay
+            # read-only until the exact draft can be confirmed.
+            raise WordPressUncertainResult(
+                "WordPress returned a draft ID, but remote verification failed. "
+                "No second create request was sent."
+            ) from error
+
         matches = [
             post for post in verified
             if self._matches(post, slug, title, content)
