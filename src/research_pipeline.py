@@ -140,9 +140,6 @@ def validate_cache_record(
     ) != source_url:
         return False
 
-    if cached.get("source_url") != cached.get("sources", [{}])[0].get("source_url"):
-        return False
-
     if cached["approved_domains"] != approved_domains:
         return False
 
@@ -165,6 +162,8 @@ def validate_cache_record(
         or not valid_timestamp(item.get("checked_at"))
         for index, item in enumerate(source_records)
     ):
+        return False
+    if cached.get("source_url") != source_records[0]["source_url"]:
         return False
     if cached.get("source_urls") != [item["source_url"] for item in source_records]:
         return False
