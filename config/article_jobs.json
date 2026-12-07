@@ -185,5 +185,33 @@
     ],
     "primary_keyword": "Xero pricing",
     "word_target": 1800
+  },
+  {
+    "topic_id": "clickup-ai-credits",
+    "title": "ClickUp AI Credits Explained: Plan Allowances, Usage Limits, and Resets",
+    "research_prompt": "Write a practical US buyer guide explaining ClickUp AI Credits. Use both supplied official ClickUp pages as primary evidence. Explain the monthly allowance for each plan and whether the allowance is per billed seat or pooled across the workspace; how credits reset; which features consume credits; which features are unlimited or unavailable; what happens when the workspace reaches its limit; how purchased credits and add-ons work; and which other AI or automation limits remain separate. Distinguish plan allowances from add-on entitlements. Include the source's current verification date and quote the exact plan and credit figures only when the official pages state them. Do not infer price per credit unless published. Do not present a generic product feature as included in every plan. Explain practical budgeting implications without inventing user consumption estimates.",
+    "source_url": "https://help.clickup.com/hc/en-us/articles/44297094474391-AI-Credits-availability-and-limits/",
+    "additional_source_urls": [
+      "https://clickup.com/pricing"
+    ],
+    "approved_domains": [
+      "clickup.com"
+    ],
+    "primary_keyword": "ClickUp AI credits",
+    "word_target": 1600
+  },
+  {
+    "topic_id": "atlassian-usage-based-pricing",
+    "title": "Atlassian Usage-Based Pricing: Rovo Credits, Automation, and Extra Costs",
+    "research_prompt": "Create a current US buyer's guide to Atlassian's usage-based pricing. Use both supplied official Atlassian pages. Identify the meters covered, what actions consume each meter, which allowances are included in subscriptions, how allowances pool at the organization level, when allowances refresh, what happens after an allowance is exhausted, whether pay-as-you-go is enabled by default, what admin controls and notifications are available, and the effective dates stated by Atlassian. Explain Rovo credits, automation steps, Assets objects, Bitbucket meters, and AI agent resolutions only to the extent the supplied sources cover them. Clearly distinguish the existing seat subscription from additional usage charges, usage packs, and committed packs. Do not invent rates or allowance amounts when not shown. State the date checked and flag any terms that depend on a particular product, plan, contract, or customer agreement.",
+    "source_url": "https://www.atlassian.com/resources/usage",
+    "additional_source_urls": [
+      "https://www.atlassian.com/blog/company-news/expanded-usage-based-pricing"
+    ],
+    "approved_domains": [
+      "atlassian.com"
+    ],
+    "primary_keyword": "Atlassian usage based pricing",
+    "word_target": 1800
   }
 ]
