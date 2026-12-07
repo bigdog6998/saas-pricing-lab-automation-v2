@@ -55,11 +55,15 @@ def _default_transport(method, url, payload, headers, timeout):
         ) from error
 
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise WordPressError("WordPress returned an oversized response.")
+        raise WordPressTransportError(
+            "WordPress response exceeded the safe size limit; the request outcome may be uncertain."
+        )
     try:
         return json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise WordPressError("WordPress returned an invalid response.") from error
+        raise WordPressTransportError(
+            "WordPress returned an unreadable response; the request outcome may be uncertain."
+        ) from error
 
 
 class WordPressDraftClient:
@@ -85,6 +89,7 @@ class WordPressDraftClient:
         if (
             parsed.scheme != "https"
             or parsed.hostname not in ALLOWED_HOSTS
+            or parsed.port not in (None, 443)
             or parsed.username is not None
             or parsed.password is not None
             or parsed.query
