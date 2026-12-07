@@ -39,7 +39,7 @@ def _load_pairs(path):
     return pairs
 
 
-def discover_comparison_jobs(base_jobs, progress=None, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH):
+def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH):
     """Generate deduplicated, two-vendor pricing comparison jobs."""
     if not isinstance(base_jobs, list):
         raise ValueError("The approved vendor catalog must be a list.")
@@ -48,11 +48,6 @@ def discover_comparison_jobs(base_jobs, progress=None, pairs_path=DEFAULT_COMPAR
         if isinstance(job, dict) and isinstance(job.get("topic_id"), str):
             catalog[job["topic_id"]] = job
 
-    progress_topics = (
-        progress.get("topics", {})
-        if isinstance(progress, dict) and isinstance(progress.get("topics"), dict)
-        else {}
-    )
     pairs = _load_pairs(pairs_path)
     candidates = []
     seen_pairs = set()
