@@ -5,6 +5,7 @@ import os
 from . import config
 from .article_pipeline import create_article
 from .progress_store import DEFAULT_PATH, load_progress
+from .official_sources import normalize_approved_domains
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 
@@ -147,6 +148,26 @@ def load_article_jobs(raw_jobs=None):
         raise ValueError("Article job queue contains duplicate topic IDs.")
     return jobs
 
+
+def _job_inputs_match(job, checkpoint):
+    """Return whether saved work belongs to the exact current queue settings."""
+    saved = checkpoint.get("pipeline_inputs")
+    if not isinstance(saved, dict):
+        return False
+    try:
+        domains = sorted(normalize_approved_domains(job["approved_domains"]))
+    except (TypeError, ValueError):
+        return False
+    expected = {
+        "title": job["title"],
+        "research_prompt": job["research_prompt"],
+        "source_url": job["source_url"],
+        "approved_domains": domains,
+        "primary_keyword": job["primary_keyword"],
+        "word_target": job["word_target"],
+    }
+    return all(saved.get(key) == value for key, value in expected.items())
+
 def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     """Run at most one queued article; never publicly publish a post."""
     if not config.AUTOMATION_ENABLED:
@@ -166,6 +187,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
 
     selected_job = None
     exhausted_topics = []
+    manual_review_topics = []
     for job in jobs:
         saved = progress["topics"].get(job["topic_id"])
         if not isinstance(saved, dict):
@@ -176,10 +198,14 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         checkpoint = saved.get("checkpoint_data", {})
         if not isinstance(checkpoint, dict):
             raise ValueError("Saved article checkpoint has an invalid format.")
+        inputs_match = _job_inputs_match(job, checkpoint)
 
         if status == "published":
             continue
-        if status == "failed":
+        if status == "needs_review" and inputs_match:
+            manual_review_topics.append(job["topic_id"])
+            continue
+        if status == "failed" and inputs_match:
             failure = checkpoint.get("failure", {})
             attempts = (
                 failure.get("attempt_count", 0)
@@ -192,7 +218,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
             ):
                 exhausted_topics.append(job["topic_id"])
                 continue
-        if status == "completed":
+        if status == "completed" and inputs_match:
             if not config.ALLOW_WORDPRESS_DRAFTS:
                 continue
             saved_draft = checkpoint.get("wordpress_draft")
@@ -214,10 +240,12 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         break
 
     if selected_job is None:
+        held_topics = exhausted_topics + manual_review_topics
         return {
             "topic_id": None,
-            "status": "queue_needs_review" if exhausted_topics else "queue_empty",
+            "status": "queue_needs_review" if held_topics else "queue_empty",
             "exhausted_topics": exhausted_topics,
+            "manual_review_topics": manual_review_topics,
             "draft_created": False,
             "published": False,
         }
