@@ -195,7 +195,8 @@
       "https://clickup.com/pricing"
     ],
     "approved_domains": [
-      "clickup.com"
+      "clickup.com",
+      "help.clickup.com"
     ],
     "primary_keyword": "ClickUp AI credits",
     "word_target": 1600
