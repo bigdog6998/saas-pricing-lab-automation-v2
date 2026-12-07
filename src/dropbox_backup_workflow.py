@@ -1,0 +1,144 @@
+"""Fail-closed Dropbox snapshot orchestration for GitHub Actions."""
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+from .dropbox_backup import (
+    BackupError,
+    client_from_environment,
+    create_backup_archive,
+    restore_backup_archive,
+    verify_backup_archive,
+)
+
+
+SECRET_NAMES = (
+    "DROPBOX_APP_KEY",
+    "DROPBOX_APP_SECRET",
+    "DROPBOX_REFRESH_TOKEN",
+)
+
+
+def _credentials_configured() -> bool:
+    values = [os.getenv(name, "").strip() for name in SECRET_NAMES]
+    if any(values) and not all(values):
+        raise BackupError("Dropbox credentials are only partially configured.")
+    return all(values)
+
+
+def restore_latest(data_dir: str | Path = "data") -> dict:
+    """Restore newest verified remote snapshot, or leave artifact state untouched."""
+    if not _credentials_configured():
+        return {"status": "skipped", "reason": "credentials_not_configured"}
+
+    target = Path(data_dir).resolve()
+    if not target.is_dir():
+        raise BackupError("Existing progress directory is unavailable.")
+
+    client = client_from_environment()
+    snapshots = client.list_backups()
+    if not snapshots:
+        return {"status": "no_remote_snapshot"}
+
+    latest = snapshots[0]
+    with tempfile.TemporaryDirectory(
+        prefix="saas-pricing-dropbox-restore-", dir=target.parent
+    ) as temporary:
+        temporary_root = Path(temporary)
+        archive = temporary_root / "snapshot.zip"
+        client.download(latest["path"], archive)
+        manifest = verify_backup_archive(archive)
+
+        restored = temporary_root / "restored"
+        restore_backup_archive(archive, restored)
+
+        # Swap the complete state directory only after the remote archive and
+        # every extracted file have passed verification.
+        replacement = temporary_root / "replacement"
+        replacement.mkdir()
+        shutil.copytree(restored, replacement, dirs_exist_ok=True)
+        previous = target.with_name(target.name + ".pre-dropbox")
+        if previous.exists():
+            raise BackupError("A previous recovery directory needs manual review.")
+        os.replace(target, previous)
+        try:
+            os.replace(replacement, target)
+        except Exception:
+            os.replace(previous, target)
+            raise
+        shutil.rmtree(previous)
+
+    return {
+        "status": "restored",
+        "snapshot": latest["name"],
+        "file_count": len(manifest["files"]),
+    }
+
+
+def upload_verified_snapshot(
+    data_dir: str | Path = "data",
+    run_id: str | None = None,
+    run_attempt: str | None = None,
+) -> dict:
+    """Upload one unique snapshot and verify it by downloading it again."""
+    if not _credentials_configured():
+        return {"status": "skipped", "reason": "credentials_not_configured"}
+
+    run_id = run_id or os.getenv("GITHUB_RUN_ID", "manual")
+    run_attempt = run_attempt or os.getenv("GITHUB_RUN_ATTEMPT", "1")
+    if not run_id.isalnum() or not run_attempt.isalnum():
+        raise BackupError("Backup run identifier is invalid.")
+
+    with tempfile.TemporaryDirectory(prefix="saas-pricing-dropbox-upload-") as temporary:
+        root = Path(temporary)
+        archive = root / "snapshot.zip"
+        details = create_backup_archive(data_dir, archive)
+        client = client_from_environment()
+        usage = client.storage_usage()
+        required = archive.stat().st_size
+        if usage["available_bytes"] < required:
+            raise BackupError("Dropbox does not have enough free space for this backup.")
+
+        remote_path = f"/snapshots/saas-pricing-lab-{run_id}-{run_attempt}.zip"
+        uploaded = client.upload(archive, remote_path)
+
+        downloaded = root / "verified-download.zip"
+        client.download(remote_path, downloaded)
+        verify_backup_archive(downloaded)
+        local_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
+        remote_hash = hashlib.sha256(downloaded.read_bytes()).hexdigest()
+        if local_hash != remote_hash:
+            raise BackupError("Dropbox backup verification did not match the uploaded file.")
+
+    return {
+        "status": "uploaded_and_verified",
+        "path": uploaded["path"],
+        "size": details["archive_bytes"],
+        "file_count": details["file_count"],
+        "available_bytes_before_upload": usage["available_bytes"],
+    }
+
+
+def main() -> None:
+    action = os.getenv("DROPBOX_BACKUP_ACTION", "").strip().lower()
+    if action == "restore":
+        result = restore_latest()
+    elif action == "upload":
+        result = upload_verified_snapshot()
+    else:
+        raise BackupError("Dropbox backup action is not configured.")
+    print(f"Dropbox backup status: {result['status']}")
+    if result.get("snapshot"):
+        print(f"Restored snapshot: {result['snapshot']}")
+    if result.get("path"):
+        print(f"Verified backup path: {result['path']}")
+    if result.get("reason"):
+        print(f"Reason: {result['reason']}")
+
+
+if __name__ == "__main__":
+    main()
