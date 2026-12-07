@@ -438,7 +438,7 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
     jobs = job_runner.load_article_jobs()
 
     assert len(jobs) == 19
-    assert len({job["topic_id"] for job in jobs}) == 17
+    assert len({job["topic_id"] for job in jobs}) == 19
     for job in jobs:
         for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
             host = urlsplit(source_url).hostname
