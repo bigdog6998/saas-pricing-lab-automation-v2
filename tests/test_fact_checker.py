@@ -254,3 +254,60 @@ def test_numeric_claims_are_checked_against_original_source_not_summary():
 
     assert result["passed"] is False
     assert "500" in result["unsupported_numbers"]
+
+
+def test_evidence_sections_are_checked_in_structured_research_not_source_page():
+    record = valid_record()
+    record["source_content"] = (
+        "Official pricing page with prices, features, and billing details."
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = """## Source-Based Findings
+Verified findings.
+
+## Pricing and Plans
+Plan information.
+
+## Features and Limitations
+Feature information.
+
+## Missing Information
+Not stated.
+
+## Conflicting Information
+None found.
+
+## General Observations
+General context.
+"""
+
+    result = check_article_against_research(
+        "The plan costs $10 per month.",
+        record,
+    )
+
+    assert result["missing_evidence_sections"] == []
+    assert result["passed"] is True
+
+
+def test_missing_research_sections_are_reported_from_research_summary():
+    record = valid_record()
+    record["source_content"] = (
+        "## Source-Based Findings\n"
+        "## Pricing and Plans\n"
+        "## Features and Limitations\n"
+        "## Missing Information\n"
+        "## Conflicting Information\n"
+        "## General Observations"
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = "A short unstructured summary without required sections."
+
+    result = check_article_against_research(
+        "The plan costs $10 per month.",
+        record,
+    )
+
+    assert "Pricing and Plans" in result["missing_evidence_sections"]
+    assert result["passed"] is True
+
