@@ -113,6 +113,7 @@ def write_article(
         raise ValueError("A valid research record is required.")
 
     research_text = research_record.get("research")
+    source_content = research_record.get("source_content")
     source_url = research_record.get("source_url")
     checked_at = research_record.get("checked_at")
 
@@ -121,6 +122,14 @@ def write_article(
 
     if len(research_text) > MAX_RESEARCH_LENGTH:
         raise ValueError("Research content exceeds the allowed size.")
+
+    if (
+        not isinstance(source_content, str)
+        or not source_content.strip()
+        or len(source_content) > MAX_RESEARCH_LENGTH
+        or research_record.get("source_content_length") != len(source_content)
+    ):
+        raise ValueError("Original official source evidence is required.")
 
     if not valid_source_url(source_url):
         raise ValueError("A verified HTTPS source URL is required.")
