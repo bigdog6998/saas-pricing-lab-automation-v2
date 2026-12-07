@@ -128,6 +128,7 @@ def test_unverifiable_created_post_is_not_reported_as_success():
         "http://saaspricinglab.com",
         "https://evil.example",
         "https://user:password@saaspricinglab.com",
+        "https://saaspricinglab.com:444",
         "https://saaspricinglab.com/?redirect=evil.example",
     ],
 )
@@ -170,3 +171,27 @@ def test_definite_wordpress_http_error_is_not_treated_as_ambiguous_timeout():
     )
     with pytest.raises(WordPressResponseError):
         client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+
+
+def test_definite_http_rejection_is_not_retried_as_ambiguous():
+    from urllib.error import HTTPError
+    from src.wordpress_client import _default_transport
+
+    def reject(*args, **kwargs):
+        raise HTTPError(
+            "https://saaspricinglab.com/wp-json/wp/v2/posts",
+            403,
+            "forbidden",
+            hdrs=None,
+            fp=None,
+        )
+
+    import src.wordpress_client as wordpress_client
+    original = wordpress_client.urlopen
+    wordpress_client.urlopen = reject
+    try:
+        with pytest.raises(WordPressResponseError):
+            _default_transport("POST", "https://saaspricinglab.com/wp-json/wp/v2/posts",
+                               {"status": "draft"}, {}, 10)
+    finally:
+        wordpress_client.urlopen = original
