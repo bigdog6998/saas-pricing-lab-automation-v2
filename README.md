@@ -35,7 +35,7 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - The client only sends posts with WordPress status `draft`; it has no public-publish operation.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
-- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
+- Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.\n- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
 - The normal GitHub Actions workflow does not call this component. The website remains untouched until a separately reviewed workflow and explicit approval are provided.
 
 The component is tested with simulated WordPress responses; no live WordPress credentials or website requests are used by the test suite.
