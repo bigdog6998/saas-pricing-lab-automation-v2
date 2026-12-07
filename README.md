@@ -45,7 +45,9 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - Each job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
   `approved_domains`, and `primary_keyword`; `word_target` is optional.
 - Completed and published topics are skipped. In-progress and failed work can resume
-  from saved checkpoints. When all jobs are complete, the runner exits without new work.
+  from saved checkpoints. A repeatedly failing topic is retried up to three times before
+  being held for manual review, so one bad topic cannot block the rest of the queue.
+  When all jobs are complete, the runner exits without new work.
 - Public auto-publishing is deliberately not implemented. If
   `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
 - The normal GitHub Actions workflow does not schedule or automatically invoke article
