@@ -187,11 +187,26 @@ def test_definite_http_rejection_is_not_retried_as_ambiguous():
         )
 
     import src.wordpress_client as wordpress_client
-    original = wordpress_client.urlopen
-    wordpress_client.urlopen = reject
+    original = wordpress_client.build_opener
+
+    class RejectingOpener:
+        def open(self, *args, **kwargs):
+            return reject(*args, **kwargs)
+
+    wordpress_client.build_opener = lambda *args: RejectingOpener()
     try:
         with pytest.raises(WordPressResponseError):
             _default_transport("POST", "https://saaspricinglab.com/wp-json/wp/v2/posts",
                                {"status": "draft"}, {}, 10)
     finally:
-        wordpress_client.urlopen = original
+        wordpress_client.build_opener = original
+
+
+def test_authenticated_client_rejects_redirects():
+    from src.wordpress_client import _NoRedirectHandler
+
+    handler = _NoRedirectHandler()
+    redirected = handler.redirect_request(
+        None, None, 302, "Found", {}, "https://attacker.example/collect"
+    )
+    assert redirected is None
