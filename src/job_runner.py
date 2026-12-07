@@ -209,7 +209,13 @@ def _job_inputs_match(job, checkpoint):
         "primary_keyword": job["primary_keyword"],
         "word_target": job["word_target"],
     }
-    return all(saved.get(key) == value for key, value in expected.items())
+    return all(
+        saved.get(
+            key,
+            [] if key == "additional_source_urls" else None,
+        ) == value
+        for key, value in expected.items()
+    )
 
 def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     """Run at most one queued article; never publicly publish a post."""
