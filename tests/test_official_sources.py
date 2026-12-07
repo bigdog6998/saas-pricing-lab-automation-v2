@@ -429,3 +429,14 @@ def test_extracts_readable_page_text(monkeypatch):
 
     assert checked_at.tzinfo is not None
 
+
+
+def test_rejects_readable_source_text_over_evidence_limit(monkeypatch):
+    body = ("<html><body>" + ("pricing evidence " * 2000) + "</body></html>").encode()
+    install_fake_fetch(monkeypatch, body)
+
+    with pytest.raises(ValueError, match="evidence limit"):
+        fetch_official_page(
+            "https://example.com/pricing",
+            ["example.com"],
+        )
