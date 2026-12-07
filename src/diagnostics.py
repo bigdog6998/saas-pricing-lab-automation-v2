@@ -38,6 +38,7 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
     status_counts = {
         "in_progress": 0,
         "completed": 0,
+        "needs_review": 0,
         "failed": 0,
         "published": 0,
     }
