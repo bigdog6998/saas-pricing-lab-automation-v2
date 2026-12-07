@@ -1,7 +1,9 @@
+import fcntl
 import json
 import os
 import tempfile
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -179,6 +181,23 @@ def _write_progress(data, path):
             temp_path.unlink()
 
 
+
+@contextmanager
+def _progress_lock(path):
+    """Serialize progress read-modify-write operations across workers."""
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.with_name(path.name + ".lock")
+
+    with lock_path.open("a", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
 def save_progress(
     topic_id,
     completed_steps,
@@ -205,48 +224,50 @@ def save_progress(
         _validate_checkpoint_data(checkpoint_data)
 
     path = Path(path)
-    data = load_progress(path)
-    existing = data["topics"].get(topic_id, {})
+    with _progress_lock(path):
+        data = load_progress(path)
+        existing = data["topics"].get(topic_id, {})
 
-    if status == "published" and not existing.get("article_id"):
-        raise ValueError("A confirmed article ID is required.")
+        if status == "published" and not existing.get("article_id"):
+            raise ValueError("A confirmed article ID is required.")
 
-    previous_steps = existing.get("completed_steps", [])
-    combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
+        previous_steps = existing.get("completed_steps", [])
+        combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
 
-    previous_checkpoint = existing.get("checkpoint_data", {})
+        previous_checkpoint = existing.get("checkpoint_data", {})
 
-    if replace_checkpoint:
-        combined_checkpoint = checkpoint_data or {}
-    else:
-        combined_checkpoint = {
-            **previous_checkpoint,
-            **(checkpoint_data or {}),
+        if replace_checkpoint:
+            combined_checkpoint = checkpoint_data or {}
+        else:
+            combined_checkpoint = {
+                **previous_checkpoint,
+                **(checkpoint_data or {}),
+            }
+
+        _validate_checkpoint_data(combined_checkpoint)
+
+        # Never downgrade a previously published topic.
+        final_status = (
+            "published"
+            if existing.get("status") == "published"
+            else status
+        )
+
+        updated = {
+            **existing,
+            "completed_steps": combined_steps,
+            "status": final_status,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
         }
 
-    _validate_checkpoint_data(combined_checkpoint)
+        if combined_checkpoint:
+            updated["checkpoint_data"] = combined_checkpoint
+        else:
+            updated.pop("checkpoint_data", None)
 
-    # Never downgrade a previously published topic.
-    final_status = (
-        "published"
-        if existing.get("status") == "published"
-        else status
-    )
+        data["topics"][topic_id] = updated
+        _write_progress(data, path)
 
-    updated = {
-        **existing,
-        "completed_steps": combined_steps,
-        "status": final_status,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-    }
-
-    if combined_checkpoint:
-        updated["checkpoint_data"] = combined_checkpoint
-    else:
-        updated.pop("checkpoint_data", None)
-
-    data["topics"][topic_id] = updated
-    _write_progress(data, path)
 
 
 def get_topic_progress(topic_id, path=DEFAULT_PATH):
@@ -272,28 +293,31 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
     article_id = str(article_id)
 
     path = Path(path)
-    data = load_progress(path)
-    existing = data["topics"].get(topic_id, {})
+    with _progress_lock(path):
+        data = load_progress(path)
+        existing = data["topics"].get(topic_id, {})
 
-    # Never allow a published article ID to be silently replaced.
-    if existing.get("status") == "published":
-        existing_article_id = existing.get("article_id")
+        # Never allow a published article ID to be silently replaced.
+        if existing.get("status") == "published":
+            existing_article_id = existing.get("article_id")
 
-        if existing_article_id != article_id:
-            raise ValueError(
-                "This topic is already published with a different article ID."
-            )
+            if existing_article_id != article_id:
+                raise ValueError(
+                    "This topic is already published with a different article ID."
+                )
 
-    updated = {
-        **existing,
-        "completed_steps": existing.get("completed_steps", []),
-        "status": "published",
-        "article_id": article_id,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-    }
+        updated = {
+            **existing,
+            "completed_steps": existing.get("completed_steps", []),
+            "status": "published",
+            "article_id": article_id,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
 
-    data["topics"][topic_id] = updated
-    _write_progress(data, path)
+        data["topics"][topic_id] = updated
+        _write_progress(data, path)
+
+
 
 
 
