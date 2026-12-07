@@ -4,7 +4,6 @@ from .diagnostics import run_diagnostics
 
 def main() -> None:
     print("SaaS Pricing Lab starter check")
-    print("No website actions were performed.")
 
     diagnostics = run_diagnostics()
     print(f"Diagnostics healthy: {diagnostics['healthy']}")
@@ -35,6 +34,20 @@ def main() -> None:
 
     if not diagnostics["healthy"]:
         raise RuntimeError("Saved automation state failed diagnostics.")
+
+    if not config.AUTOMATION_ENABLED:
+        print("No website actions were performed.")
+        return
+
+    from .job_runner import run_configured_job
+
+    result = run_configured_job()
+    print(f"Article job topic: {result['topic_id']}")
+    print(f"Article job status: {result['status']}")
+    print(f"WordPress draft created: {result['draft_created']}")
+    if result.get("wordpress_post_id") is not None:
+        print(f"Verified WordPress draft ID: {result['wordpress_post_id']}")
+    print(f"Public publishing performed: {result['published']}")
 
 
 if __name__ == "__main__":
