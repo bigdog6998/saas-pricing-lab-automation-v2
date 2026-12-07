@@ -1,0 +1,342 @@
+"""Compressed, integrity-checked Dropbox backups for SaaS Pricing Lab.
+
+This module is deliberately opt-in. It does not run unless the caller invokes it
+with credentials supplied through the process environment. It never deletes
+remote backups; retention cleanup requires a separately verified policy.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path, PurePosixPath
+
+MANIFEST_NAME = "backup-manifest.json"
+REQUIRED_FILES = ("progress.json", "topics.json")
+MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
+MAX_UNPACKED_BYTES = 500 * 1024 * 1024
+DROPBOX_API = "https://api.dropboxapi.com/2"
+DROPBOX_CONTENT = "https://content.dropboxapi.com/2"
+
+
+class BackupError(RuntimeError):
+    """Safe, user-displayable backup failure without credential details."""
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _safe_relative(name: str) -> str:
+    path = PurePosixPath(name)
+    if (
+        not name
+        or path.is_absolute()
+        or "\\" in name
+        or any(part in ("", ".", "..") for part in path.parts)
+        or name == MANIFEST_NAME
+    ):
+        raise BackupError("Backup contains an unsafe file path.")
+    return path.as_posix()
+
+
+def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
+    """Create one compressed full snapshot of progress, topics, and content."""
+    root = Path(data_dir).resolve()
+    output = Path(archive_path)
+    if not root.is_dir():
+        raise BackupError("Backup source directory is unavailable.")
+
+    selected = []
+    for required in REQUIRED_FILES:
+        path = root / required
+        if not path.is_file() or path.is_symlink():
+            raise BackupError("Backup is incomplete; required state is missing.")
+        selected.append(path)
+
+    content_dir = root / "content"
+    if content_dir.exists():
+        if content_dir.is_symlink() or not content_dir.is_dir():
+            raise BackupError("Backup content directory is invalid.")
+        for path in sorted(content_dir.rglob("*")):
+            if path.is_symlink():
+                raise BackupError("Backup source contains a symbolic link.")
+            if path.is_file():
+                selected.append(path)
+
+    files = []
+    for path in selected:
+        relative = _safe_relative(path.relative_to(root).as_posix())
+        files.append({
+            "path": relative,
+            "size": path.stat().st_size,
+            "sha256": _sha256_file(path),
+        })
+
+    manifest = {
+        "format_version": 1,
+        "files": files,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=output.parent, prefix=".backup-", suffix=".tmp", delete=False
+        ) as handle:
+            temporary = Path(handle.name)
+        with zipfile.ZipFile(
+            temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+        ) as archive:
+            archive.writestr(
+                MANIFEST_NAME,
+                json.dumps(manifest, sort_keys=True, separators=(",", ":")),
+            )
+            for path, entry in zip(selected, files):
+                archive.write(path, entry["path"])
+        if temporary.stat().st_size > MAX_ARCHIVE_BYTES:
+            raise BackupError("Compressed backup exceeds the allowed upload size.")
+        os.replace(temporary, output)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
+
+    return {
+        "archive": str(output),
+        "archive_bytes": output.stat().st_size,
+        "file_count": len(files),
+        "manifest_sha256": hashlib.sha256(
+            json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest(),
+    }
+
+
+def verify_backup_archive(archive_path: str | Path) -> dict:
+    """Validate archive structure, limits, required files, and every file hash."""
+    try:
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            infos = archive.infolist()
+            names = [info.filename for info in infos]
+            if len(names) != len(set(names)) or MANIFEST_NAME not in names:
+                raise BackupError("Backup archive has duplicate or missing entries.")
+            if sum(info.file_size for info in infos) > MAX_UNPACKED_BYTES:
+                raise BackupError("Backup archive exceeds the restore size limit.")
+            for info in infos:
+                if info.is_dir():
+                    continue
+                if info.filename != MANIFEST_NAME:
+                    _safe_relative(info.filename)
+                if info.file_size < 0:
+                    raise BackupError("Backup archive contains an invalid entry.")
+            manifest = json.loads(archive.read(MANIFEST_NAME))
+            if (
+                not isinstance(manifest, dict)
+                or manifest.get("format_version") != 1
+                or not isinstance(manifest.get("files"), list)
+            ):
+                raise BackupError("Backup manifest is invalid.")
+
+            expected = {}
+            for item in manifest["files"]:
+                if not isinstance(item, dict):
+                    raise BackupError("Backup manifest is invalid.")
+                name = _safe_relative(item.get("path", ""))
+                size = item.get("size")
+                digest = item.get("sha256")
+                if (
+                    isinstance(size, bool) or not isinstance(size, int) or size < 0
+                    or not isinstance(digest, str) or len(digest) != 64
+                    or any(ch not in "0123456789abcdef" for ch in digest)
+                    or name in expected
+                ):
+                    raise BackupError("Backup manifest is invalid.")
+                expected[name] = item
+
+            if not set(REQUIRED_FILES).issubset(expected):
+                raise BackupError("Backup is missing required state files.")
+            actual_names = set(names) - {MANIFEST_NAME}
+            if actual_names != set(expected):
+                raise BackupError("Backup archive does not match its manifest.")
+
+            for name, item in expected.items():
+                info = archive.getinfo(name)
+                if info.file_size != item["size"]:
+                    raise BackupError("Backup file size verification failed.")
+                digest = hashlib.sha256(archive.read(name)).hexdigest()
+                if digest != item["sha256"]:
+                    raise BackupError("Backup file integrity verification failed.")
+            return manifest
+    except BackupError:
+        raise
+    except (OSError, zipfile.BadZipFile, KeyError, ValueError, TypeError) as error:
+        raise BackupError("Backup archive could not be verified.") from error
+
+
+def restore_backup_archive(archive_path: str | Path, destination: str | Path) -> dict:
+    """Restore only into a new or empty directory after complete verification."""
+    manifest = verify_backup_archive(archive_path)
+    target = Path(destination)
+    if target.exists() and (not target.is_dir() or any(target.iterdir())):
+        raise BackupError("Restore destination must be a new or empty directory.")
+    target.mkdir(parents=True, exist_ok=True)
+    try:
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            for item in manifest["files"]:
+                name = _safe_relative(item["path"])
+                output = target.joinpath(*PurePosixPath(name).parts)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                # Recheck containment after resolving parent directories.
+                if target.resolve() not in output.parent.resolve().parents and output.parent.resolve() != target.resolve():
+                    raise BackupError("Restore path escaped its destination.")
+                with archive.open(name) as source, output.open("xb") as sink:
+                    while True:
+                        chunk = source.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        sink.write(chunk)
+    except Exception:
+        # Never leave a partially restored tree that could be mistaken as valid.
+        for path in sorted(target.rglob("*"), reverse=True):
+            if path.is_file() or path.is_symlink():
+                path.unlink()
+            elif path.is_dir():
+                path.rmdir()
+        raise
+    return {"file_count": len(manifest["files"]), "restored": True}
+
+
+class DropboxClient:
+    """Minimal Dropbox API client using a refresh token and least-privilege app."""
+
+    def __init__(self, app_key: str, app_secret: str, refresh_token: str, timeout: int = 30):
+        if not all(isinstance(value, str) and value.strip() for value in (
+            app_key, app_secret, refresh_token
+        )):
+            raise BackupError("Dropbox credentials are not configured.")
+        self.app_key = app_key
+        self.app_secret = app_secret
+        self.refresh_token = refresh_token
+        self.timeout = timeout
+        self._access_token = None
+
+    def _request(self, url: str, data: bytes, headers: dict) -> bytes:
+        request = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            # Do not include response bodies, URLs, or credentials in exceptions/logs.
+            raise BackupError("Dropbox rejected a backup request.") from error
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            raise BackupError("Dropbox could not be reached.") from error
+
+    def access_token(self) -> str:
+        if self._access_token:
+            return self._access_token
+        basic = base64.b64encode(
+            f"{self.app_key}:{self.app_secret}".encode()
+        ).decode()
+        body = urllib.parse.urlencode({
+            "grant_type": "refresh_token",
+            "refresh_token": self.refresh_token,
+        }).encode()
+        raw = self._request(
+            "https://api.dropbox.com/oauth2/token",
+            body,
+            {
+                "Authorization": f"Basic {basic}",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+        )
+        try:
+            payload = json.loads(raw)
+            token = payload.get("access_token")
+            if not isinstance(token, str) or not token:
+                raise ValueError("missing token")
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            raise BackupError("Dropbox authorization response was invalid.") from error
+        self._access_token = token
+        return token
+
+    def upload(self, local_path: str | Path, remote_path: str) -> dict:
+        path = Path(local_path)
+        if not path.is_file() or path.stat().st_size > MAX_ARCHIVE_BYTES:
+            raise BackupError("Backup archive is missing or too large.")
+        if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
+            raise BackupError("Dropbox backup path is invalid.")
+        token = self.access_token()
+        argument = json.dumps({
+            "path": remote_path,
+            "mode": "add",
+            "autorename": False,
+            "mute": True,
+            "strict_conflict": True,
+        })
+        raw = self._request(
+            f"{DROPBOX_CONTENT}/files/upload",
+            path.read_bytes(),
+            {
+                "Authorization": f"Bearer {token}",
+                "Dropbox-API-Arg": argument,
+                "Content-Type": "application/octet-stream",
+            },
+        )
+        try:
+            result = json.loads(raw)
+            if result.get("path_lower") != remote_path.lower():
+                raise ValueError("unexpected remote path")
+            return {
+                "path": result["path_display"],
+                "size": result["size"],
+                "rev": result["rev"],
+            }
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
+            raise BackupError("Dropbox did not confirm the uploaded backup.") from error
+
+    def download(self, remote_path: str, destination: str | Path) -> dict:
+        if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
+            raise BackupError("Dropbox backup path is invalid.")
+        token = self.access_token()
+        raw = self._request(
+            f"{DROPBOX_CONTENT}/files/download",
+            b"",
+            {
+                "Authorization": f"Bearer {token}",
+                "Dropbox-API-Arg": json.dumps({"path": remote_path}),
+            },
+        )
+        if len(raw) > MAX_ARCHIVE_BYTES:
+            raise BackupError("Downloaded backup exceeds the allowed size.")
+        target = Path(destination)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                dir=target.parent, prefix=".download-", delete=False
+            ) as handle:
+                temporary = Path(handle.name)
+                handle.write(raw)
+            verify_backup_archive(temporary)
+            os.replace(temporary, target)
+        finally:
+            if temporary is not None and temporary.exists():
+                temporary.unlink()
+        return {"path": str(target), "size": target.stat().st_size}
+
+
+def client_from_environment() -> DropboxClient:
+    """Build a client from GitHub Actions secrets; never read secrets from files."""
+    return DropboxClient(
+        os.getenv("DROPBOX_APP_KEY", ""),
+        os.getenv("DROPBOX_APP_SECRET", ""),
+        os.getenv("DROPBOX_REFRESH_TOKEN", ""),
+    )
