@@ -123,6 +123,8 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
 def verify_backup_archive(archive_path: str | Path) -> dict:
     """Validate archive structure, limits, required files, and every file hash."""
     try:
+        if Path(archive_path).stat().st_size > MAX_ARCHIVE_BYTES:
+            raise BackupError("Backup archive exceeds the allowed compressed size.")
         with zipfile.ZipFile(archive_path, "r") as archive:
             infos = archive.infolist()
             names = [info.filename for info in infos]
@@ -171,8 +173,11 @@ def verify_backup_archive(archive_path: str | Path) -> dict:
                 info = archive.getinfo(name)
                 if info.file_size != item["size"]:
                     raise BackupError("Backup file size verification failed.")
-                digest = hashlib.sha256(archive.read(name)).hexdigest()
-                if digest != item["sha256"]:
+                digest_state = hashlib.sha256()
+                with archive.open(name) as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest_state.update(chunk)
+                if digest_state.hexdigest() != item["sha256"]:
                     raise BackupError("Backup file integrity verification failed.")
             return manifest
     except BackupError:
