@@ -178,3 +178,67 @@ def test_dropbox_storage_usage_rejects_invalid_values(monkeypatch):
 
     with pytest.raises(BackupError, match="usage response was invalid"):
         client.storage_usage()
+
+def test_dropbox_lists_all_pages_of_snapshots(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    calls = []
+
+    def fake_api(endpoint, payload=None):
+        calls.append((endpoint, payload))
+        if endpoint == "files/list_folder":
+            return {
+                "entries": [{
+                    ".tag": "file",
+                    "name": "new.zip",
+                    "path_display": "/snapshots/new.zip",
+                    "size": 200,
+                    "server_modified": "2026-12-07T02:00:00Z",
+                }],
+                "has_more": True,
+                "cursor": "next-page",
+            }
+        assert endpoint == "files/list_folder/continue"
+        assert payload == {"cursor": "next-page"}
+        return {
+            "entries": [{
+                ".tag": "file",
+                "name": "old.zip",
+                "path_display": "/snapshots/old.zip",
+                "size": 100,
+                "server_modified": "2026-12-06T02:00:00Z",
+            }],
+            "has_more": False,
+        }
+
+    monkeypatch.setattr(client, "_api_json", fake_api)
+    result = client.list_backups()
+
+    assert [item["name"] for item in result] == ["new.zip", "old.zip"]
+    assert len(calls) == 2
+
+
+def test_dropbox_listing_rejects_missing_pagination_cursor(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [],
+        "has_more": True,
+    })
+
+    with pytest.raises(BackupError, match="pagination was invalid"):
+        client.list_backups()
+
+
+def test_dropbox_listing_rejects_boolean_file_size(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [{
+            ".tag": "file",
+            "name": "bad.zip",
+            "path_display": "/snapshots/bad.zip",
+            "size": True,
+        }],
+        "has_more": False,
+    })
+
+    assert client.list_backups() == []
+
