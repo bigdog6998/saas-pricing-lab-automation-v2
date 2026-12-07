@@ -711,7 +711,7 @@ def create_article(
         final_status = "published"
     else:
         final_status = (
-            "completed" if quality_result["passed"] else "in_progress"
+            "completed" if quality_result["passed"] else "needs_review"
         )
 
     save_progress(
