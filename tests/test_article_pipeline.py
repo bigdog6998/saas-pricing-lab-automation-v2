@@ -967,3 +967,25 @@ def test_draft_failure_preserves_completed_research_checkpoint(
     assert progress["status"] == "failed"
     assert progress["checkpoint_data"]["failure"]["stage"] == "draft"
     assert progress["checkpoint_data"]["research"] == research_record
+
+
+
+def test_failure_checkpoint_increments_safe_attempt_count(tmp_path):
+    from src.progress_store import get_topic_progress
+
+    path = tmp_path / "progress.json"
+    article_pipeline._record_stage_failure(
+        "crm-pricing",
+        "research",
+        RuntimeError("private provider error details"),
+        {"failure": {"attempt_count": 1}, "safe_checkpoint": True},
+        {"title": "CRM Pricing Guide"},
+        path,
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    failure = saved["checkpoint_data"]["failure"]
+    assert saved["status"] == "failed"
+    assert failure["attempt_count"] == 2
+    assert failure["stage"] == "research"
+    assert "private provider error details" not in repr(saved)
