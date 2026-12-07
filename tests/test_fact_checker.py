@@ -19,6 +19,8 @@ def valid_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "model": "test-model",
+        "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
     }
 
 
@@ -227,3 +229,28 @@ def test_research_with_only_whitespace_fails():
     assert "Research content is missing." in result["errors"]
 
 
+
+
+def test_missing_original_source_evidence_fails_closed():
+    record = valid_record()
+    record.pop("source_content")
+    record.pop("source_content_length")
+
+    result = check_article_against_research(
+        "The plan costs $10 per month.",
+        record,
+    )
+
+    assert result["passed"] is False
+    assert "Original official source evidence is missing or invalid." in result["errors"]
+
+
+def test_numeric_claims_are_checked_against_original_source_not_summary():
+    record = valid_record()
+    record["research"] += " The plan supports 500 users."
+    article = "The plan supports 500 users."
+
+    result = check_article_against_research(article, record)
+
+    assert result["passed"] is False
+    assert "500" in result["unsupported_numbers"]
