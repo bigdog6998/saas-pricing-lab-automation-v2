@@ -1,4 +1,5 @@
 import fcntl
+import hashlib
 import json
 import os
 import tempfile
@@ -11,7 +12,9 @@ from pathlib import Path
 DEFAULT_PATH = Path("data/progress.json")
 
 MAX_CHECKPOINT_BYTES = 1_000_000
+MAX_CONTENT_RECORD_BYTES = 500_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
+CONTENT_KEYS = {"research", "article"}
 
 VALID_STATUSES = {
     "in_progress",
@@ -83,13 +86,25 @@ def _validate_topic_record(record):
     if "checkpoint_data" in record:
         try:
             _validate_checkpoint_data(record["checkpoint_data"])
+            content_ref = record["checkpoint_data"].get("content_ref")
+            if content_ref is not None and (
+                not isinstance(content_ref, dict)
+                or content_ref.get("version") != 1
+                or not isinstance(content_ref.get("sha256"), str)
+                or len(content_ref["sha256"]) != 64
+                or any(
+                    character not in "0123456789abcdef"
+                    for character in content_ref["sha256"]
+                )
+            ):
+                raise ValueError("Invalid content reference.")
         except ValueError as error:
             raise ValueError(
                 "Saved progress contains invalid checkpoint data."
             ) from error
 
 
-def load_progress(path=DEFAULT_PATH):
+def load_progress(path=DEFAULT_PATH, include_content=True):
     """Load and validate saved project progress."""
 
     path = Path(path)
@@ -132,8 +147,141 @@ def load_progress(path=DEFAULT_PATH):
 
         _validate_topic_record(record)
 
+    if include_content:
+        for topic_id, record in data["topics"].items():
+            _rehydrate_topic_record(topic_id, record, path)
+            checkpoint = record.get("checkpoint_data", {})
+            if isinstance(checkpoint, dict):
+                _validate_checkpoint_data(checkpoint)
+
     return data
 
+
+
+def _content_file_path(topic_id, progress_path):
+    """Return a path that cannot be influenced by topic ID path characters."""
+    digest = hashlib.sha256(topic_id.encode("utf-8")).hexdigest()
+    return Path(progress_path).parent / "content" / f"{digest}.json"
+
+
+def _write_topic_content(topic_id, content, progress_path):
+    """Atomically persist bulky article/research data outside progress.json."""
+    payload = {"version": 1, "topic_id": topic_id, **content}
+    try:
+        serialized = json.dumps(
+            payload, ensure_ascii=False, indent=2, allow_nan=False
+        )
+    except (TypeError, ValueError, RecursionError) as error:
+        raise ValueError("Article content could not be serialized.") from error
+
+    raw = serialized.encode("utf-8")
+    if len(raw) > MAX_CONTENT_RECORD_BYTES:
+        raise ValueError("Article content record exceeds the allowed size.")
+
+    path = _content_file_path(topic_id, progress_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=path.parent, prefix=".content-", suffix=".tmp",
+            delete=False,
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            temporary_file.write(raw)
+            temporary_file.flush()
+            os.fsync(temporary_file.fileno())
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
+
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _read_topic_content(topic_id, content_ref, progress_path):
+    """Read one bounded content record and verify its stored digest."""
+    path = _content_file_path(topic_id, progress_path)
+    try:
+        with path.open("rb") as content_file:
+            raw = content_file.read(MAX_CONTENT_RECORD_BYTES + 1)
+    except OSError as error:
+        raise ValueError("Saved article content is unavailable.") from error
+
+    if len(raw) > MAX_CONTENT_RECORD_BYTES:
+        raise ValueError("Saved article content exceeds the allowed size.")
+    if hashlib.sha256(raw).hexdigest() != content_ref.get("sha256"):
+        raise ValueError("Saved article content failed its integrity check.")
+
+    try:
+        payload = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+        )
+    except (ValueError, UnicodeDecodeError, RecursionError) as error:
+        raise ValueError("Saved article content could not be read.") from error
+
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != 1
+        or payload.get("topic_id") != topic_id
+        or set(payload) - {"version", "topic_id"} - CONTENT_KEYS
+    ):
+        raise ValueError("Saved article content has an invalid format.")
+
+    result = {key: payload[key] for key in CONTENT_KEYS if key in payload}
+    if not result:
+        raise ValueError("Saved article content is empty.")
+    return result
+
+
+def _rehydrate_topic_record(topic_id, record, progress_path):
+    """Load one topic's bulky content into its in-memory checkpoint."""
+    checkpoint = record.get("checkpoint_data")
+    if not isinstance(checkpoint, dict):
+        return record
+    content_ref = checkpoint.get("content_ref")
+    if content_ref is not None:
+        checkpoint.update(
+            _read_topic_content(topic_id, content_ref, progress_path)
+        )
+    return record
+
+
+def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
+    """Load just one topic's research/article payload for streaming checks."""
+    _validate_topic_id(topic_id)
+    if record is None:
+        data = load_progress(progress_path, include_content=False)
+        record = data["topics"].get(topic_id)
+    if not isinstance(record, dict):
+        return {}
+    _rehydrate_topic_record(topic_id, record, progress_path)
+    checkpoint = record.get("checkpoint_data", {})
+    if not isinstance(checkpoint, dict):
+        return {}
+    return {key: checkpoint[key] for key in CONTENT_KEYS if key in checkpoint}
+
+
+def _externalize_progress_content(data, progress_path):
+    """Move large research/article fields into per-topic integrity-checked files."""
+    for topic_id, record in data["topics"].items():
+        checkpoint = record.get("checkpoint_data")
+        if not isinstance(checkpoint, dict):
+            continue
+        bulky_content = {
+            key: checkpoint.pop(key)
+            for key in CONTENT_KEYS
+            if key in checkpoint
+        }
+        if bulky_content:
+            digest = _write_topic_content(
+                topic_id, bulky_content, progress_path
+            )
+            checkpoint["content_ref"] = {"version": 1, "sha256": digest}
+        elif "content_ref" not in checkpoint:
+            stale_path = _content_file_path(topic_id, progress_path)
+            if stale_path.exists():
+                stale_path.unlink()
 
 def _serialize_progress(data):
     """Serialize progress and enforce the total file-size limit."""
@@ -162,6 +310,7 @@ def _write_progress(data, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    _externalize_progress_content(data, path)
     serialized = _serialize_progress(data)
     temp_path = None
 
@@ -226,8 +375,10 @@ def save_progress(
 
     path = Path(path)
     with _progress_lock(path):
-        data = load_progress(path)
+        data = load_progress(path, include_content=False)
         existing = data["topics"].get(topic_id, {})
+        if existing:
+            _rehydrate_topic_record(topic_id, existing, path)
 
         if status == "published" and not existing.get("article_id"):
             raise ValueError("A confirmed article ID is required.")
@@ -275,8 +426,14 @@ def get_topic_progress(topic_id, path=DEFAULT_PATH):
     """Return saved progress for one topic."""
 
     _validate_topic_id(topic_id)
-    data = load_progress(path)
-    return data["topics"].get(topic_id)
+    data = load_progress(path, include_content=False)
+    record = data["topics"].get(topic_id)
+    if record is not None:
+        _rehydrate_topic_record(topic_id, record, path)
+        checkpoint = record.get("checkpoint_data", {})
+        if isinstance(checkpoint, dict):
+            _validate_checkpoint_data(checkpoint)
+    return record
 
 
 def mark_published(topic_id, article_id, path=DEFAULT_PATH):
@@ -295,8 +452,10 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     path = Path(path)
     with _progress_lock(path):
-        data = load_progress(path)
+        data = load_progress(path, include_content=False)
         existing = data["topics"].get(topic_id, {})
+        if existing:
+            _rehydrate_topic_record(topic_id, existing, path)
 
         # Never allow a published article ID to be silently replaced.
         if existing.get("status") == "published":
