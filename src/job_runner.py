@@ -9,6 +9,7 @@ from .progress_store import DEFAULT_PATH, load_progress
 from .official_sources import normalize_approved_domains
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
+from .topic_discovery import discover_comparison_jobs
 
 
 MAX_JOB_JSON_BYTES = 20_000
@@ -219,6 +220,10 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
 
     jobs = load_article_jobs(raw_job)
     progress = load_progress(progress_path, include_content=False)
+    if raw_job is None and not (
+        os.getenv("ARTICLE_JOBS_JSON") or os.getenv("ARTICLE_JOB_JSON")
+    ):
+        jobs.extend(discover_comparison_jobs(jobs))
 
     selected_job = None
     exhausted_topics = []
