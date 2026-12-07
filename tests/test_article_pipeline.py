@@ -992,3 +992,72 @@ def test_failure_checkpoint_increments_safe_attempt_count(tmp_path):
     assert failure["attempt_count"] == 2
     assert failure["stage"] == "research"
     assert "private provider error details" not in repr(saved)
+
+
+
+def test_article_pipeline_passes_and_preserves_multiple_official_sources(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    primary_url = "https://example.com/pricing"
+    secondary_url = "https://example.com/features"
+    source_records = [
+        {
+            "requested_source_url": primary_url,
+            "source_url": primary_url,
+            "checked_at": "2026-12-05T12:00:00+00:00",
+            "content": research_record["source_content"],
+        },
+        {
+            "requested_source_url": secondary_url,
+            "source_url": secondary_url,
+            "checked_at": "2026-12-05T12:05:00+00:00",
+            "content": "Official feature comparison details.",
+        },
+    ]
+    research_record["requested_source_urls"] = [primary_url, secondary_url]
+    research_record["source_urls"] = [primary_url, secondary_url]
+    research_record["sources"] = source_records
+    research_record["source_content"] = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(source_records)
+    )
+    research_record["source_content_length"] = len(research_record["source_content"])
+
+    calls = {"additional_source_urls": None}
+    configure_new_topic(monkeypatch)
+
+    def fake_research(**kwargs):
+        calls["additional_source_urls"] = kwargs.get("additional_source_urls")
+        return research_record
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": make_article(),
+            "model": "test-model",
+            "source_url": primary_url,
+            "source_urls": [primary_url, secondary_url],
+            "word_count": len(make_article().split()),
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url=primary_url,
+        additional_source_urls=[secondary_url],
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["additional_source_urls"] == [secondary_url]
+    assert result["approved_for_review"] is True
+    assert result["article"]["source_urls"] == [primary_url, secondary_url]
