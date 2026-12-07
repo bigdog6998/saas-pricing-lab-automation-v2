@@ -94,10 +94,12 @@ def load_article_job(raw_job=None):
     if raw_job is None:
         raw_job = os.getenv("ARTICLE_JOB_JSON", "")
 
-    if not isinstance(raw_job, str) or not raw_job.strip():
+    if not isinstance(raw_job, str):
         raise ValueError("ARTICLE_JOB_JSON is not configured.")
     if len(raw_job.encode("utf-8")) > MAX_JOB_JSON_BYTES:
         raise ValueError("ARTICLE_JOB_JSON exceeds the allowed size.")
+    if not raw_job.strip():
+        raise ValueError("ARTICLE_JOB_JSON is not configured.")
 
     try:
         job = json.loads(
