@@ -241,3 +241,34 @@ def test_article_writer_closes_client_when_generation_fails(monkeypatch):
     assert fake_client.closed is True
 
 
+
+
+
+def test_article_writer_lists_every_verified_official_source(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    record["sources"] = [
+        {
+            "source_url": "https://example.com/pricing",
+            "checked_at": "2026-12-05T12:00:00+00:00",
+            "content": "Official pricing page.",
+        },
+        {
+            "source_url": "https://example.com/features",
+            "checked_at": "2026-12-05T12:05:00+00:00",
+            "content": "Official feature comparison page.",
+        },
+    ]
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert result["source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/features",
+    ]
+    assert "https://example.com/pricing" in fake_client.models.contents
+    assert "https://example.com/features" in fake_client.models.contents
