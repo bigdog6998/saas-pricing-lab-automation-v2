@@ -51,7 +51,10 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.\n- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
 - The article runner processes at most one unfinished job per invocation. It requires
   `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOBS_JSON` array (up to 100 jobs).
-  A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run.
+  A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run. If neither
+  variable is set, the runner uses the maintained `config/article_jobs.json` queue.
+  The initial queue contains 17 vendor-specific pricing guides with official vendor
+  pricing pages as their evidence sources.
 - Each job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
   `approved_domains`, and `primary_keyword`; `word_target` is optional.
 - Completed and published topics are skipped. In-progress and failed work can resume
