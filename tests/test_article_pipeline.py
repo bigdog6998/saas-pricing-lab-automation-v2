@@ -871,3 +871,82 @@ def test_registration_rejects_missing_topic_id():
 
 
 
+
+
+def test_research_failure_is_recorded_without_error_message_or_secrets(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+
+    def fail_research(**kwargs):
+        raise RuntimeError("sensitive provider detail must not be stored")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fail_research,
+    )
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="sensitive provider detail"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "research"
+    assert progress["checkpoint_data"]["failure"]["error_type"] == "RuntimeError"
+    assert "sensitive provider detail" not in str(progress)
+    assert progress["checkpoint_data"]["pipeline_inputs"]["title"] == (
+        "CRM Software Pricing Guide"
+    )
+
+
+def test_draft_failure_preserves_completed_research_checkpoint(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    research_record = make_research_record()
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+
+    def fail_writer(**kwargs):
+        raise RuntimeError("draft provider failed")
+
+    monkeypatch.setattr(article_pipeline, "write_article", fail_writer)
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="draft provider failed"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "draft"
+    assert progress["checkpoint_data"]["research"] == research_record
