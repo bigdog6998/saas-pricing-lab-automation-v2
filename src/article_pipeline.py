@@ -25,6 +25,7 @@ from .topic_manager import (
 from .progress_store import (
     DEFAULT_PATH,
     get_topic_progress,
+    load_progress,
     save_progress,
 )
 
@@ -40,6 +41,7 @@ REQUIRED_QUALITY_FIELDS = (
 OPTIONAL_QUALITY_FIELDS = (
     "unsupported_claim_phrases",
     "missing_evidence_sections",
+    "duplicate_article_ids",
 )
 
 
@@ -341,6 +343,7 @@ def validate_quality_result(quality_result: dict) -> None:
         "unsupported_numbers",
         "unsupported_claim_phrases",
         "missing_evidence_sections",
+        "duplicate_article_ids",
     )
 
     if quality_result["passed"] and any(
@@ -617,10 +620,31 @@ def create_article(
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
+        saved_progress = load_progress(progress_path)
+        existing_articles = []
+        for saved_topic_id, saved_record in saved_progress["topics"].items():
+            if saved_topic_id == topic_id:
+                continue
+            saved_checkpoint = saved_record.get("checkpoint_data", {})
+            saved_article = (
+                saved_checkpoint.get("article", {})
+                if isinstance(saved_checkpoint, dict) else {}
+            )
+            saved_text = (
+                saved_article.get("article")
+                if isinstance(saved_article, dict) else None
+            )
+            if isinstance(saved_text, str) and saved_text.strip():
+                existing_articles.append({
+                    "topic_id": saved_topic_id,
+                    "article": saved_text,
+                })
+
         quality_result = check_article_for_publication(
             article=article_record["article"],
             primary_keyword=primary_keyword,
             research_record=research_record,
+            existing_articles=existing_articles,
         )
 
         validate_quality_result(quality_result)
