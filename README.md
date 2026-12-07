@@ -35,17 +35,19 @@ status metadata. Each content file is size-bounded, written atomically, and veri
 against its SHA-256 digest when read. The GitHub Actions progress artifact includes
 the content directory, and diagnostics fail closed if a referenced content file is
 missing or has been changed. Duplicate checks stream saved article content one topic
-at a time rather than loading the entire archive into memory. A change to
-The workflow keeps progress artifacts for up to 90 days and refuses to start with
-empty state when an expected artifact is missing. A first state must be initialized
-explicitly through a manual workflow run; this prevents an expired or unavailable
-backup from silently resetting duplicate protection. For a long pause in operation,
-export and retain a separate backup before the artifact expires.
+at a time rather than loading the entire archive into memory.
 
-the requested official-source set invalidates the saved research and article
-checkpoints so an article cannot silently reuse evidence from a different source
+A change to the requested official-source set invalidates the saved research and article
+checkpoints so an article cannot silently reuse evidence gathered from a different source
 list. Older single-source checkpoints that predate the optional source-list field
 remain compatible.
+
+GitHub Actions keeps progress artifacts for up to 90 days. The workflow refuses to start
+with empty state when an expected artifact is missing. A first state must be initialized
+explicitly through a manual workflow run; this prevents an expired or unavailable backup
+from silently resetting duplicate protection. For a long pause in operation, export and
+retain a separate backup before the artifact expires. Artifact storage is not a permanent
+archive or a substitute for an independently retained backup.
 
 ## WordPress draft safety component
 
