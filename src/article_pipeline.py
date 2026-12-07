@@ -53,6 +53,7 @@ def validate_research_checkpoint(
     source_url: str,
     approved_domains: list[str] = None,
     check_prompt: bool = True,
+    additional_source_urls: list[str] = None,
 ) -> None:
     """Validate saved research before allowing it to be reused."""
 
@@ -99,6 +100,12 @@ def validate_research_checkpoint(
     if requested_url != source_url:
         raise ValueError(
             "Saved research checkpoint does not match the requested source."
+        )
+
+    expected_source_urls = [source_url] + list(additional_source_urls or [])
+    if research_record.get("requested_source_urls", [requested_url]) != expected_source_urls:
+        raise ValueError(
+            "Saved research checkpoint does not match the requested source set."
         )
 
     saved_source_url = research_record["source_url"]
@@ -421,6 +428,7 @@ def create_article(
     primary_keyword: str,
     word_target: int = 1800,
     progress_path=DEFAULT_PATH,
+    additional_source_urls: list[str] = None,
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
@@ -448,14 +456,25 @@ def create_article(
     ):
         raise ValueError("Approved source domains are required.")
 
+    if additional_source_urls is None:
+        additional_source_urls = []
+    if (
+        not isinstance(additional_source_urls, list)
+        or len(additional_source_urls) > 4
+        or any(not valid_https_url(url) for url in additional_source_urls)
+        or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
+    ):
+        raise ValueError("Additional official source URLs are invalid.")
+
     try:
         normalized_domains = sorted(
             normalize_approved_domains(approved_domains)
         )
-        validate_source_url(source_url, set(normalized_domains))
+        for requested_url in [source_url] + additional_source_urls:
+            validate_source_url(requested_url, set(normalized_domains))
     except (TypeError, ValueError) as error:
         raise ValueError(
-            "The requested source URL is not on the approved-domain list."
+            "A requested source URL is not on the approved-domain list."
         ) from error
 
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
@@ -472,6 +491,7 @@ def create_article(
         "title": title,
         "research_prompt": research_prompt,
         "source_url": source_url,
+        "additional_source_urls": additional_source_urls,
         "approved_domains": normalized_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
@@ -562,6 +582,7 @@ def create_article(
                 source_url,
                 approved_domains=normalized_domains,
                 check_prompt=False,
+                additional_source_urls=additional_source_urls,
             )
         except Exception as error:
             _record_stage_failure(
@@ -587,6 +608,7 @@ def create_article(
             research_prompt,
             source_url,
             approved_domains=normalized_domains,
+            additional_source_urls=additional_source_urls,
         )
 
     # Stage 2: Recover or write the article.
