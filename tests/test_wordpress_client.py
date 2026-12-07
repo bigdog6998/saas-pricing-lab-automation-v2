@@ -3,6 +3,7 @@ import pytest
 from src.wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
+    WordPressResponseError,
     WordPressUncertainResult,
 )
 
