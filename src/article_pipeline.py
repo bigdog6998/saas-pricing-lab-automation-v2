@@ -577,7 +577,10 @@ def create_article(
             raise ValueError("Saved pipeline inputs have an invalid format.")
 
         research_changed = any(
-            previous_inputs.get(key) != current_inputs[key]
+            previous_inputs.get(
+                key,
+                [] if key == "additional_source_urls" else None,
+            ) != current_inputs[key]
             for key in research_input_keys
         )
 
