@@ -268,6 +268,8 @@ def test_invalid_input_types_fail(article, keyword):
 
 def test_publication_check_returns_all_fact_check_fields(monkeypatch):
     fact_result = make_fact_result(
+        passed=False,
+        errors=["Research is missing required evidence sections."],
         missing_evidence_sections=["Pricing and Plans"],
     )
 
@@ -344,6 +346,7 @@ def test_missing_evidence_sections_block_publication(
     monkeypatch,
 ):
     fact_result = make_fact_result(
+        passed=False,
         errors=["Research is missing required evidence sections."],
         missing_evidence_sections=["Pricing and Plans"],
     )
