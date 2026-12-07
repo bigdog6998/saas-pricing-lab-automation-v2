@@ -51,4 +51,15 @@ def test_non_true_values_do_not_enable_permissions(monkeypatch):
     assert config.ALLOW_AUTOUPDATE is False
     assert config.ALLOW_OUTREACH is False
 
+def test_workflow_requires_explicit_initialization_when_progress_is_missing():
+    from pathlib import Path
 
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github" / "workflows" / "main.yml"
+    ).read_text(encoding="utf-8")
+
+    assert 'initialize_state:' in workflow
+    assert 'INITIALIZE_STATE: ${{ inputs.initialize_state }}' in workflow
+    assert 'No previous progress artifact was found' in workflow
+    assert 'Refusing to initialize empty state automatically' in workflow
