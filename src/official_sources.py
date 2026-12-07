@@ -310,8 +310,13 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
     if not text:
         raise ValueError("No readable page text was found.")
 
+    if len(text) > 30000:
+        raise ValueError(
+            "The readable source text exceeds the 30000-character evidence limit."
+        )
+
     return {
         "source_url": final_url,
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "content": text[:30000],
+        "content": text,
     }
