@@ -11,6 +11,7 @@ from .wordpress_publisher import create_wordpress_draft
 
 MAX_JOB_JSON_BYTES = 20_000
 MAX_APPROVED_DOMAINS = 10
+MAX_FAILURE_ATTEMPTS = 3
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -164,6 +165,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     progress = load_progress(progress_path)
 
     selected_job = None
+    exhausted_topics = []
     for job in jobs:
         saved = progress["topics"].get(job["topic_id"])
         if not isinstance(saved, dict):
@@ -177,11 +179,33 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
 
         if status == "published":
             continue
+        if status == "failed":
+            failure = checkpoint.get("failure", {})
+            attempts = (
+                failure.get("attempt_count", 0)
+                if isinstance(failure, dict) else 0
+            )
+            if (
+                isinstance(attempts, int)
+                and not isinstance(attempts, bool)
+                and attempts >= MAX_FAILURE_ATTEMPTS
+            ):
+                exhausted_topics.append(job["topic_id"])
+                continue
         if status == "completed":
             if not config.ALLOW_WORDPRESS_DRAFTS:
                 continue
+            saved_draft = checkpoint.get("wordpress_draft")
+            has_verified_draft = (
+                isinstance(saved_draft, dict)
+                and isinstance(saved_draft.get("post_id"), int)
+                and not isinstance(saved_draft.get("post_id"), bool)
+                and saved_draft.get("post_id") > 0
+                and saved_draft.get("slug") == "spl-" + job["topic_id"]
+                and saved_draft.get("status") == "draft"
+            )
             if (
-                isinstance(checkpoint.get("wordpress_draft"), dict)
+                has_verified_draft
                 and checkpoint.get("wordpress_draft_uncertain") is None
             ):
                 continue
@@ -192,7 +216,8 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     if selected_job is None:
         return {
             "topic_id": None,
-            "status": "queue_empty",
+            "status": "queue_needs_review" if exhausted_topics else "queue_empty",
+            "exhausted_topics": exhausted_topics,
             "draft_created": False,
             "published": False,
         }
