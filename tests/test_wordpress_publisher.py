@@ -2,6 +2,7 @@ import pytest
 
 from src import wordpress_publisher
 from src.progress_store import get_topic_progress, save_progress
+from src.wordpress_client import WordPressConflictError
 
 
 class DraftClient:
@@ -89,7 +90,6 @@ def test_saves_verified_draft_id_without_marking_article_published(
     ]
     assert saved["status"] == "completed"
     assert saved["checkpoint_data"]["wordpress_draft"]["post_id"] == 321
-    assert saved["article_id"] if "article_id" in saved else True
 
 
 def test_refuses_to_overwrite_different_saved_draft_id(monkeypatch, tmp_path):
@@ -108,7 +108,7 @@ def test_refuses_to_overwrite_different_saved_draft_id(monkeypatch, tmp_path):
         },
         path=path,
     )
-    with pytest.raises(Exception, match="different WordPress draft ID"):
+    with pytest.raises(WordPressConflictError, match="different WordPress draft ID"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", reviewed_article(), progress_path=path,
             client=DraftClient(),
@@ -123,7 +123,7 @@ def test_refuses_to_draft_a_topic_already_recorded_as_published(monkeypatch, tmp
     save_progress("crm-pricing", [], path=path)
     mark_published("crm-pricing", 999, path=path)
     client = DraftClient()
-    with pytest.raises(Exception, match="publicly published"):
+    with pytest.raises(WordPressConflictError, match="publicly published"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", reviewed_article(), progress_path=path, client=client
         )
