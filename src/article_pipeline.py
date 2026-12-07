@@ -205,9 +205,9 @@ def validate_research_checkpoint(
                     item.get("source_url"),
                     normalize_approved_domains(approved_domains or []),
                 )
-            rebuilt_evidence = "\\n\\n".join(
-                f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\\n"
-                f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+            rebuilt_evidence = "\n\n".join(
+                f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+                f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
                 for index, item in enumerate(source_records)
             )
             if rebuilt_evidence != source_content:
