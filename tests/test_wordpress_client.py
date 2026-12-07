@@ -237,3 +237,18 @@ def test_failed_readback_after_successful_create_is_recorded_as_uncertain():
         )
 
     assert calls == {"get": 2, "post": 1}
+
+
+
+def test_existing_published_post_is_never_treated_as_a_verified_draft():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    fake.posts[0]["status"] = "publish"
+
+    with pytest.raises(WordPressConflictError, match="different content"):
+        client.create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+        )
+
+    assert fake.post_calls == 1
