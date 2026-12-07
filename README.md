@@ -54,7 +54,7 @@ separate guarded handoff in `src/wordpress_publisher.py`.
   `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOBS_JSON` array (up to 100 jobs).
   A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run. If neither
   variable is set, the runner uses the maintained `config/article_jobs.json` queue.
-  The initial queue contains 17 vendor-specific pricing guides with official vendor
+  The initial queue contains 19 vendor-specific pricing guides with official vendor
   pricing pages as their evidence sources.
 - The default runner also discovers six curated cross-vendor comparison topics from
   the approved vendor catalog (CRM, project management, email marketing, support,
