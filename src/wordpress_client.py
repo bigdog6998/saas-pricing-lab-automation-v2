@@ -194,25 +194,33 @@ class WordPressDraftClient:
             and content_raw == content
         )
 
-    def create_draft(self, topic_id, title, content):
-        """Create a draft once, or recover an identical existing draft."""
+    def find_verified_draft(self, topic_id, title, content):
+        """Read-only lookup used to resolve previously ambiguous create attempts."""
         slug = self._validate_article(topic_id, title, content)
-
         existing = self._lookup(slug)
         if len(existing) > 1:
             raise WordPressConflictError(
                 "Multiple WordPress posts use this topic marker."
             )
-        if existing:
-            post = existing[0]
-            if not self._matches(post, slug, title, content):
-                raise WordPressConflictError(
-                    "A WordPress post already uses this topic marker with different content."
-                )
-            return {
-                "post_id": post["id"], "slug": slug,
-                "status": post.get("status"), "recovered": True,
-            }
+        if not existing:
+            return None
+        post = existing[0]
+        if not self._matches(post, slug, title, content):
+            raise WordPressConflictError(
+                "A WordPress post already uses this topic marker with different content."
+            )
+        return {
+            "post_id": post["id"], "slug": slug,
+            "status": post.get("status"), "recovered": True,
+        }
+
+    def create_draft(self, topic_id, title, content):
+        """Create a draft once, or recover an identical existing draft."""
+        slug = self._validate_article(topic_id, title, content)
+
+        existing = self.find_verified_draft(topic_id, title, content)
+        if existing is not None:
+            return existing
 
         payload = {
             "title": title,
