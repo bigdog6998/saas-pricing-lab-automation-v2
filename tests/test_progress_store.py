@@ -581,3 +581,30 @@ def test_rejects_new_progress_that_would_exceed_file_size_limit(
     assert len(result["topics"]) == 5
 
 
+
+
+
+def _save_progress_from_worker(args):
+    """Worker helper used by the concurrent progress-write regression test."""
+    topic_id, path = args
+    save_progress(topic_id, ["research"], path=path)
+
+
+def test_concurrent_progress_writes_preserve_every_topic(tmp_path):
+    from concurrent.futures import ProcessPoolExecutor
+
+    path = tmp_path / "progress.json"
+    topic_ids = [f"topic-{index}" for index in range(8)]
+
+    with ProcessPoolExecutor(max_workers=8) as executor:
+        list(executor.map(
+            _save_progress_from_worker,
+            [(topic_id, path) for topic_id in topic_ids],
+        ))
+
+    saved = load_progress(path)
+    assert set(saved["topics"]) == set(topic_ids)
+    assert all(
+        saved["topics"][topic_id]["completed_steps"] == ["research"]
+        for topic_id in topic_ids
+    )
