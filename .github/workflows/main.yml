@@ -82,6 +82,15 @@ jobs:
             fi
           fi
 
+      - name: Restore newest Dropbox snapshot when connected
+        if: github.event_name != 'pull_request'
+        env:
+          DROPBOX_BACKUP_ACTION: restore
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
       - name: Prepare content storage
         if: github.event_name != 'pull_request'
         run: |
@@ -93,6 +102,15 @@ jobs:
 
       - name: Run safe starter
         run: python -m src.main
+
+      - name: Upload and independently verify Dropbox snapshot when connected
+        if: github.event_name != 'pull_request'
+        env:
+          DROPBOX_BACKUP_ACTION: upload
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
 
       - name: Save progress
         if: github.event_name != 'pull_request'
@@ -118,4 +136,6 @@ jobs:
             echo "- Trigger: ${GITHUB_EVENT_NAME}"
             echo "- Website publishing: not performed by this workflow"
             echo "- Website updating: not performed by this workflow"
+            echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured"
+            echo "- Remote backup deletion: never performed"
           } >> "$GITHUB_STEP_SUMMARY"
