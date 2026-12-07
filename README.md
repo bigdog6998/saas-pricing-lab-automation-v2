@@ -39,10 +39,13 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
 - Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.\n- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
-- The article runner processes at most one configured job per invocation. It requires
-  `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOB_JSON` object.
-- A job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
+- The article runner processes at most one unfinished job per invocation. It requires
+  `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOBS_JSON` array (up to 100 jobs).
+  A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run.
+- Each job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
   `approved_domains`, and `primary_keyword`; `word_target` is optional.
+- Completed and published topics are skipped. In-progress and failed work can resume
+  from saved checkpoints. When all jobs are complete, the runner exits without new work.
 - Public auto-publishing is deliberately not implemented. If
   `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
 - The normal GitHub Actions workflow does not schedule or automatically invoke article
