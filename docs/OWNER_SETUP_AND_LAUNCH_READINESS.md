@@ -12,7 +12,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest follow-up validation: GitHub Actions run [48030355703](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48030355703) completed successfully with **356 tests passing**. Diagnostics were healthy; automation and all website-facing actions were disabled. The pull-request run correctly skipped live Dropbox restore/upload and did not perform website actions.
+- Latest follow-up validation: GitHub Actions run [48167106640](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48167106640) completed successfully with **357 tests passing**. The new staging-host acceptance test passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
 - The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tests Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. It does not test restoration of actual project data.
 
 ## What the owner will eventually need to provide or approve
@@ -23,7 +23,7 @@ Do these only when asked, one step at a time. Never paste passwords, application
 
 - Confirm the WordPress site address is exactly `https://saaspricinglab.com`.
 - WordPress administrator access has already been confirmed by the owner.
-- The owner confirmed there is only one live WordPress site and no separate staging site. Before any authenticated connection, check whether the hosting provider can create a staging copy. If that is not available, require separate explicit approval for a single draft-only test on the live site.
+- A separate staging WordPress copy now exists at `https://staging.saaspricinglab.com`. Use staging for the first authenticated integration test; do not connect to the live site.
 - Do not create or share an application password until the code review and test plan are approved.
 
 ### 2. Prepare protected credentials (later)
@@ -128,7 +128,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 
 ## Next owner action when the project is ready
 
-WordPress dashboard access is already confirmed. The next owner step will be to check whether the hosting provider can create a staging copy of the live site. If staging is unavailable, no live-site draft test will occur without separate explicit approval. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with the exact hosting, GitHub, or WordPress screen labels.
+Staging is now created and the dedicated Contributor account/application password are prepared. The next owner step will be to add the three staging-only WordPress values as protected GitHub Actions secrets after the integration wiring is reviewed. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with exact GitHub screen labels.
 
 
 ### One-time Dropbox OAuth setup workflow (draft branch)
