@@ -12,7 +12,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest follow-up validation: GitHub Actions run [48167106640](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48167106640) completed successfully with **357 tests passing**. The new staging-host acceptance test passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
+- Latest follow-up validation: GitHub Actions run [48169260995](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48169260995) completed successfully with **362 tests passing**. The staging URL and read-only Contributor identity checks passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
 - The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tests Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. It does not test restoration of actual project data.
 
 ## What the owner will eventually need to provide or approve
@@ -128,7 +128,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 
 ## Next owner action when the project is ready
 
-Staging is now created and the dedicated Contributor account/application password are prepared. The next owner step will be to add the three staging-only WordPress values as protected GitHub Actions secrets after the integration wiring is reviewed. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with exact GitHub screen labels.
+Staging is now created and the dedicated Contributor account/application password are prepared. The next owner step is to review and approve merging the draft pull request; that will make the manual read-only staging check available. Only then will you add the two staging credentials as protected GitHub Actions secrets. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with exact GitHub screen labels.
 
 
 ### One-time Dropbox OAuth setup workflow (draft branch)
