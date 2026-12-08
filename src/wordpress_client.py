@@ -114,6 +114,40 @@ class WordPressDraftClient:
         self.transport = transport or _default_transport
         self.timeout = timeout
 
+    def verify_current_user(self):
+        """Read-only authentication check for the configured WordPress account.
+
+        This method performs exactly one GET request and never creates or
+        modifies WordPress content.
+        """
+        query = urlencode({"context": "edit"})
+        result = self._request(
+            "GET", self.api_root.replace("/wp/v2", "/wp/v2") +
+            "/users/me?" + query
+        )
+        if not isinstance(result, dict):
+            raise WordPressError("WordPress returned an invalid current-user response.")
+        user_id = result.get("id")
+        username = result.get("username")
+        roles = result.get("roles")
+        if (
+            not isinstance(user_id, int)
+            or isinstance(user_id, bool)
+            or user_id <= 0
+            or username != self.username
+            or not isinstance(roles, list)
+            or "contributor" not in roles
+        ):
+            raise WordPressError(
+                "The authenticated WordPress account did not match the expected Contributor account."
+            )
+        return {
+            "user_id": user_id,
+            "username": username,
+            "roles": ["contributor"],
+            "read_only": True,
+        }
+
     @staticmethod
     def _validate_article(topic_id, title, content):
         if (
