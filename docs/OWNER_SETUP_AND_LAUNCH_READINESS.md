@@ -12,7 +12,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest PR validation before this follow-up fix: GitHub Actions run [48011623385](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48011623385) completed successfully with **355 tests passing**. Diagnostics were healthy; automation and all website-facing actions were disabled. The pull-request run correctly skipped Dropbox restore/upload and did not perform website actions.
+- Latest follow-up validation: GitHub Actions run [48030355703](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48030355703) completed successfully with **356 tests passing**. Diagnostics were healthy; automation and all website-facing actions were disabled. The pull-request run correctly skipped live Dropbox restore/upload and did not perform website actions.
 - The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tests Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. It does not test restoration of actual project data.
 
 ## What the owner will eventually need to provide or approve
@@ -116,7 +116,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - [x] Dropbox workflow orchestration, mocked restore/upload verification, and updated workflow integration tests passed in GitHub Actions run [47909209302](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47909209302) for commit `8fcfee5042af78955627f89f55589a07f810d58c` (**355 tests passed**). The PR workflow correctly skipped live Dropbox operations because it is a pull-request check.
 - [x] Dropbox OAuth connection and synthetic upload/download/restore verification completed successfully (owner-confirmed green GitHub Actions result).
 - [ ] A full project-data snapshot and restore drill is completed and independently checked.
-- [ ] Confirm that synthetic verification ZIPs are excluded from normal backup discovery before merging this follow-up fix.
+- [x] Synthetic verification ZIPs are excluded from normal project-backup discovery; a dedicated regression test passed in GitHub Actions run [48030355703](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48030355703).
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
