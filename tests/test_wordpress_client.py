@@ -56,6 +56,13 @@ def make_client(fake):
     )
 
 
+def test_staging_site_url_is_approved():
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com", "user", "password"
+    )
+    assert client.api_root == "https://staging.saaspricinglab.com/wp-json/wp/v2"
+
+
 def test_creates_and_verifies_a_draft():
     fake = FakeWordPress()
     result = make_client(fake).create_draft(
