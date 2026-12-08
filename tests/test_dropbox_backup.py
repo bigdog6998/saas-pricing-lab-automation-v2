@@ -131,8 +131,8 @@ def test_dropbox_lists_only_zip_snapshot_metadata(monkeypatch):
         "entries": [
             {
                 ".tag": "file",
-                "name": "snapshot.zip",
-                "path_display": "/snapshots/snapshot.zip",
+                "name": "saas-pricing-lab-12345-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
                 "size": 123,
                 "rev": "rev-1",
                 "server_modified": "2026-12-07T00:00:00Z",
@@ -152,6 +152,40 @@ def test_dropbox_lists_only_zip_snapshot_metadata(monkeypatch):
     assert len(result) == 1
     assert result[0]["path"] == "/snapshots/snapshot.zip"
     assert result[0]["size"] == 123
+
+
+def test_dropbox_listing_excludes_synthetic_verification_archives(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-verification-99999-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-verification-99999-1.zip",
+                "size": 123,
+                "server_modified": "2026-12-08T03:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "unrelated.zip",
+                "path_display": "/snapshots/unrelated.zip",
+                "size": 123,
+                "server_modified": "2026-12-08T03:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-88888-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-88888-1.zip",
+                "size": 456,
+                "server_modified": "2026-12-07T03:00:00Z",
+            },
+        ],
+        "has_more": False,
+    })
+
+    result = client.list_backups()
+
+    assert [item["name"] for item in result] == ["saas-pricing-lab-88888-1.zip"]
 
 
 def test_dropbox_storage_usage_reports_available_capacity(monkeypatch):
@@ -189,8 +223,8 @@ def test_dropbox_lists_all_pages_of_snapshots(monkeypatch):
             return {
                 "entries": [{
                     ".tag": "file",
-                    "name": "new.zip",
-                    "path_display": "/snapshots/new.zip",
+                    "name": "saas-pricing-lab-22222-1.zip",
+                    "path_display": "/snapshots/saas-pricing-lab-22222-1.zip",
                     "size": 200,
                     "server_modified": "2026-12-07T02:00:00Z",
                 }],
@@ -202,8 +236,8 @@ def test_dropbox_lists_all_pages_of_snapshots(monkeypatch):
         return {
             "entries": [{
                 ".tag": "file",
-                "name": "old.zip",
-                "path_display": "/snapshots/old.zip",
+                "name": "saas-pricing-lab-11111-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-11111-1.zip",
                 "size": 100,
                 "server_modified": "2026-12-06T02:00:00Z",
             }],
@@ -213,7 +247,7 @@ def test_dropbox_lists_all_pages_of_snapshots(monkeypatch):
     monkeypatch.setattr(client, "_api_json", fake_api)
     result = client.list_backups()
 
-    assert [item["name"] for item in result] == ["new.zip", "old.zip"]
+    assert [item["name"] for item in result] == ["saas-pricing-lab-22222-1.zip", "saas-pricing-lab-11111-1.zip"]
     assert len(calls) == 2
 
 
@@ -264,7 +298,7 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
         captured.update({"url": url, "data": data, "headers": headers})
         return json.dumps({
             "path_lower": "/snapshots/snapshot.zip",
-            "path_display": "/snapshots/snapshot.zip",
+            "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
             "size": len(data),
             "rev": "rev-1",
         }).encode()
