@@ -122,8 +122,7 @@ class WordPressDraftClient:
         """
         query = urlencode({"context": "edit"})
         result = self._request(
-            "GET", self.api_root.replace("/wp/v2", "/wp/v2") +
-            "/users/me?" + query
+            "GET", self.api_root + "/users/me?" + query
         )
         if not isinstance(result, dict):
             raise WordPressError("WordPress returned an invalid current-user response.")
