@@ -259,3 +259,57 @@ def test_existing_published_post_is_never_treated_as_a_verified_draft():
         )
 
     assert fake.post_calls == 1
+
+
+
+def test_read_only_identity_verification_accepts_expected_contributor():
+    calls = []
+
+    def transport(method, url, payload, headers, timeout):
+        calls.append((method, url, payload))
+        return {"id": 7, "username": "site-user", "roles": ["contributor"]}
+
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com", "site-user",
+        "application-password", transport=transport,
+    )
+    result = client.verify_current_user()
+
+    assert result == {
+        "user_id": 7,
+        "username": "site-user",
+        "roles": ["contributor"],
+        "read_only": True,
+    }
+    assert len(calls) == 1
+    assert calls[0][0] == "GET"
+    assert calls[0][1].endswith("/users/me?context=edit")
+    assert calls[0][2] is None
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"id": 7, "username": "different-user", "roles": ["contributor"]},
+        {"id": 7, "username": "site-user", "roles": ["administrator"]},
+        {"id": 0, "username": "site-user", "roles": ["contributor"]},
+        {"id": 7, "username": "site-user", "roles": "contributor"},
+    ],
+)
+def test_read_only_identity_verification_rejects_unexpected_account(response):
+    from src.wordpress_client import WordPressError
+
+    calls = []
+
+    def transport(method, url, payload, headers, timeout):
+        calls.append(method)
+        return response
+
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com", "site-user",
+        "application-password", transport=transport,
+    )
+    with pytest.raises(WordPressError, match="did not match"):
+        client.verify_current_user()
+
+    assert calls == ["GET"]
