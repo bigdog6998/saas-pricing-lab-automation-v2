@@ -360,7 +360,7 @@ class DropboxClient:
                     isinstance(entry, dict)
                     and entry.get(".tag") == "file"
                     and isinstance(entry.get("name"), str)
-                    and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\\.zip", entry["name"])
+                    and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\.zip", entry["name"])
                     and isinstance(entry.get("path_display"), str)
                     and isinstance(entry.get("size"), int)
                     and not isinstance(entry.get("size"), bool)
