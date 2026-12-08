@@ -127,3 +127,12 @@ The Dropbox integration is coded in the draft branch but is **not connected to t
 ## Next owner action when the project is ready
 
 WordPress dashboard access is already confirmed. The next owner step will be to check whether the hosting provider can create a staging copy of the live site. If staging is unavailable, no live-site draft test will occur without separate explicit approval. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with the exact hosting, GitHub, or WordPress screen labels.
+
+
+### One-time Dropbox OAuth setup workflow (draft branch)
+
+- Added `.github/workflows/dropbox-oauth-setup.yml` to exchange the Dropbox authorization code for an offline refresh token and store that refresh token directly as the protected `DROPBOX_REFRESH_TOKEN` repository secret.
+- The workflow uses GitHub's repository-secret public key and LibSodium encryption. It does not print the Dropbox refresh token or authorization code.
+- To authorize the workflow to create the secret, the owner will need a short-lived GitHub fine-grained personal access token limited to this one repository, with **Secrets: Read and write** permission. It is supplied only as the temporary Actions secret `GH_SECRETS_WRITE_TOKEN`; the workflow is designed to delete that secret and `DROPBOX_AUTH_CODE_TEMP` after the attempt.
+- This workflow is currently only on the draft PR branch. GitHub requires a `workflow_dispatch` workflow to exist on the default branch before it can be manually dispatched. Therefore, do not generate another Dropbox authorization code or create the temporary GitHub token until the owner has reviewed and explicitly approved merging the setup workflow.
+- The one-time setup workflow has not yet been run or independently tested against Dropbox. The refresh token is not yet available, and Dropbox backup remains disconnected.
