@@ -86,7 +86,7 @@ Do not invent an owner's identity, address, contact details, legal status, or pr
 
 Dropbox Basic currently includes 2 GB of free storage. That is enough to begin with compact progress snapshots, but it is a strict capacity limit and may become insufficient as the research/article archive grows. Storage usage must be monitored; the automation must stop and alert rather than silently skip a backup when space is exhausted. [Dropbox plan details](https://www.dropbox.com/basic).
 
-Dropbox supports background access using OAuth 2.0 refresh tokens. The planned integration should use a Dropbox **App folder** (not full Dropbox access) and only the minimum file-content read/write scopes needed to upload and restore backups. Refresh tokens and app credentials must be stored only as protected GitHub Actions secrets. [Dropbox OAuth guidance](https://docs.dropboxapi.com/dropbox-api/docs/oauth) · [Dropbox API app setup and scopes](https://docs.dropboxapi.com/dropbox-api/docs/get-started/quick-start).
+Dropbox supports background access using OAuth 2.0 refresh tokens. The configured integration uses a Dropbox **App folder** (not full Dropbox access) and the minimum file-content read/write scopes needed to upload and restore backups. Refresh tokens and app credentials must be stored only as protected GitHub Actions secrets. [Dropbox OAuth guidance](https://docs.dropboxapi.com/dropbox-api/docs/oauth) · [Dropbox API app setup and scopes](https://docs.dropboxapi.com/dropbox-api/docs/get-started/quick-start).
 
 ### Implemented Dropbox workflow behavior (draft branch only)
 
@@ -108,8 +108,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - The backup code is wired into the draft Actions workflow, and the separate manual synthetic Dropbox verification has been confirmed successful by the owner.
 - A full project-data snapshot and restore drill is still outstanding. The synthetic test archive is not a substitute for a real project snapshot.
 - No automatic remote-backup deletion is implemented. Old remote snapshots must not be removed until a newer snapshot has been uploaded, downloaded, and verified.
-- The OAuth refresh token must be obtained through the Dropbox authorization-code flow with offline access. The console's one-click generated access token is not a substitute for a durable refresh token. Never paste app secrets, access tokens, or refresh tokens into chat or commit them to the repository.
-- The Dropbox app key is an identifier, not a password. The app secret and refresh token remain private and will eventually be stored as protected GitHub Actions secrets after the owner explicitly approves the connection.
+- The Dropbox authorization-code flow with offline access has been completed. The resulting refresh token, app key, and app secret are stored only as protected GitHub Actions secrets. Never paste app secrets, access tokens, or refresh tokens into chat or commit them to the repository.
 
 ## Required checks before any activation
 
@@ -117,6 +116,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - [x] Dropbox workflow orchestration, mocked restore/upload verification, and updated workflow integration tests passed in GitHub Actions run [47909209302](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47909209302) for commit `8fcfee5042af78955627f89f55589a07f810d58c` (**355 tests passed**). The PR workflow correctly skipped live Dropbox operations because it is a pull-request check.
 - [x] Dropbox OAuth connection and synthetic upload/download/restore verification completed successfully (owner-confirmed green GitHub Actions result).
 - [ ] A full project-data snapshot and restore drill is completed and independently checked.
+- [ ] Confirm that synthetic verification ZIPs are excluded from normal backup discovery before merging this follow-up fix.
 - [ ] Independent durable backup and a tested restore procedure exist.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
