@@ -46,12 +46,17 @@ def make_research_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "research": (
-            "The Basic plan costs $10 per month. "
-            "The Pro plan costs $20 per month. "
-            "Both plans include customer support."
+            "## Source-Based Findings\nVerified pricing facts.\n"
+            "## Pricing and Plans\nThe Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month.\n"
+            "## Features and Limitations\nThe plans include customer support.\n"
+            "## Missing Information\nNo additional details stated.\n"
+            "## Conflicting Information\nNo conflicts found.\n"
+            "## General Observations\nCompare plans before choosing."
         ),
         "model": "test-model",
-        "source_content_length": 500,
+        "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
     }
 
 
@@ -173,6 +178,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
         },
     )
 
+    progress_path = tmp_path / "progress.json"
     result = article_pipeline.create_article(
         topic_id="crm-pricing",
         title="CRM Software Pricing Guide",
@@ -180,9 +186,11 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
-        progress_path=tmp_path / "progress.json",
+        progress_path=progress_path,
     )
 
+    from src.progress_store import get_topic_progress
+    assert get_topic_progress("crm-pricing", progress_path)["status"] == "needs_review"
     assert result["approved_for_review"] is False
     assert result["published"] is False
     assert "500" in result["quality"]["unsupported_numbers"]
@@ -831,6 +839,19 @@ def test_quality_result_rejects_contradictory_pass():
         )
 
 
+def test_quality_result_rejects_pass_with_missing_evidence_sections():
+    with pytest.raises(ValueError, match="inconsistent"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": True,
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+                "missing_evidence_sections": ["Pricing and Plans"],
+            }
+        )
+
+
 def test_quality_result_rejects_non_boolean_pass():
     with pytest.raises(ValueError, match="invalid results"):
         article_pipeline.validate_quality_result(
@@ -870,3 +891,275 @@ def test_registration_rejects_missing_topic_id():
 
 
 
+
+
+def test_research_failure_is_recorded_without_error_message_or_secrets(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+
+    def fail_research(**kwargs):
+        raise RuntimeError("sensitive provider detail must not be stored")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fail_research,
+    )
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="sensitive provider detail"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "research"
+    assert progress["checkpoint_data"]["failure"]["error_type"] == "RuntimeError"
+    assert "sensitive provider detail" not in str(progress)
+    assert progress["checkpoint_data"]["pipeline_inputs"]["title"] == (
+        "CRM Software Pricing Guide"
+    )
+
+
+def test_draft_failure_preserves_completed_research_checkpoint(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    research_record = make_research_record()
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+
+    def fail_writer(**kwargs):
+        raise RuntimeError("draft provider failed")
+
+    monkeypatch.setattr(article_pipeline, "write_article", fail_writer)
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="draft provider failed"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "draft"
+    assert progress["checkpoint_data"]["research"] == research_record
+
+
+
+def test_failure_checkpoint_increments_safe_attempt_count(tmp_path):
+    from src.progress_store import get_topic_progress
+
+    path = tmp_path / "progress.json"
+    article_pipeline._record_stage_failure(
+        "crm-pricing",
+        "research",
+        RuntimeError("private provider error details"),
+        {"failure": {"attempt_count": 1}, "safe_checkpoint": True},
+        {"title": "CRM Pricing Guide"},
+        path,
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    failure = saved["checkpoint_data"]["failure"]
+    assert saved["status"] == "failed"
+    assert failure["attempt_count"] == 2
+    assert failure["stage"] == "research"
+    assert "private provider error details" not in repr(saved)
+
+
+
+def test_article_pipeline_passes_and_preserves_multiple_official_sources(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    primary_url = "https://example.com/pricing"
+    secondary_url = "https://example.com/features"
+    source_records = [
+        {
+            "requested_source_url": primary_url,
+            "source_url": primary_url,
+            "checked_at": "2026-12-05T12:00:00+00:00",
+            "content": research_record["source_content"],
+        },
+        {
+            "requested_source_url": secondary_url,
+            "source_url": secondary_url,
+            "checked_at": "2026-12-05T12:05:00+00:00",
+            "content": "Official feature comparison details.",
+        },
+    ]
+    research_record["requested_source_urls"] = [primary_url, secondary_url]
+    research_record["source_urls"] = [primary_url, secondary_url]
+    research_record["sources"] = source_records
+    research_record["source_content"] = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(source_records)
+    )
+    research_record["source_content_length"] = len(research_record["source_content"])
+
+    calls = {"additional_source_urls": None}
+    configure_new_topic(monkeypatch)
+
+    def fake_research(**kwargs):
+        calls["additional_source_urls"] = kwargs.get("additional_source_urls")
+        return research_record
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": make_article(),
+            "model": "test-model",
+            "source_url": primary_url,
+            "source_urls": [primary_url, secondary_url],
+            "word_count": len(make_article().split()),
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url=primary_url,
+        additional_source_urls=[secondary_url],
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["additional_source_urls"] == [secondary_url]
+    assert result["approved_for_review"] is True
+    assert result["article"]["source_urls"] == [primary_url, secondary_url]
+
+
+def test_changing_additional_sources_invalidates_saved_research(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+    research_calls = []
+
+    def fake_research(**kwargs):
+        requested = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
+        research_calls.append(requested)
+        records = [
+            {
+                "requested_source_url": url,
+                "source_url": url,
+                "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
+                "content": f"Official evidence for source {index + 1}.",
+            }
+            for index, url in enumerate(requested)
+        ]
+        evidence = "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            for index, item in enumerate(records)
+        )
+        return {
+            "topic_id": "crm-pricing",
+            "prompt": "Research official CRM pricing.",
+            "requested_source_url": requested[0],
+            "requested_source_urls": requested,
+            "source_url": records[0]["source_url"],
+            "source_urls": [item["source_url"] for item in records],
+            "sources": records,
+            "approved_domains": ["example.com"],
+            "checked_at": records[-1]["checked_at"],
+            "research": (
+                "## Source-Based Findings\nVerified facts.\n"
+                "## Pricing and Plans\nPublished pricing.\n"
+                "## Features and Limitations\nPublished features.\n"
+                "## Missing Information\nNot stated.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nCompare requirements."
+            ),
+            "model": "test-model",
+            "source_content": evidence,
+            "source_content_length": len(evidence),
+        }
+
+    article_text = make_article()
+
+    def fake_writer(**kwargs):
+        source_urls = kwargs["research_record"]["source_urls"]
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": source_urls[0],
+            "source_urls": source_urls,
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
+
+    path = tmp_path / "progress.json"
+    common = {
+        "topic_id": "crm-pricing",
+        "title": "CRM Software Pricing Guide",
+        "research_prompt": "Research official CRM pricing.",
+        "source_url": "https://example.com/pricing",
+        "approved_domains": ["example.com"],
+        "primary_keyword": "CRM software",
+        "progress_path": path,
+    }
+
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=["https://example.com/features"],
+    )
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=["https://example.com/limits"],
+    )
+
+    assert research_calls == [
+        [
+            "https://example.com/pricing",
+            "https://example.com/features",
+        ],
+        [
+            "https://example.com/pricing",
+            "https://example.com/limits",
+        ],
+    ]
+    saved = get_topic_progress("crm-pricing", path)
+    assert saved["checkpoint_data"]["research"]["requested_source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/limits",
+    ]

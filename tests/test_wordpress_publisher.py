@@ -1,0 +1,213 @@
+import pytest
+
+from src import wordpress_publisher
+from src.progress_store import get_topic_progress, save_progress
+from src.wordpress_client import WordPressConflictError
+
+
+class DraftClient:
+    def __init__(self, result=None):
+        self.result = result or {
+            "post_id": 321,
+            "slug": "spl-crm-pricing",
+            "status": "draft",
+            "recovered": False,
+        }
+        self.calls = []
+
+    def create_draft(self, topic_id, title, content):
+        self.calls.append((topic_id, title, content))
+        return self.result
+
+
+def reviewed_article():
+    text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
+    return {
+        "title": "CRM Pricing Guide",
+        "article": {
+            "title": "CRM Pricing Guide",
+            "article": text,
+        },
+        "quality": {"passed": True},
+        "approved_for_review": True,
+        "published": False,
+    }
+
+
+def test_draft_creation_is_disabled_by_default(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    with pytest.raises(PermissionError, match="disabled"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), client=DraftClient()
+        )
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {**reviewed_article(), "approved_for_review": False},
+        {**reviewed_article(), "quality": {"passed": False}},
+        {**reviewed_article(), "published": True},
+    ],
+)
+def test_only_unpublished_passing_review_can_be_drafted(monkeypatch, result):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    with pytest.raises(ValueError, match="passed review"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=DraftClient()
+        )
+
+
+def test_requires_protected_wordpress_secrets_when_no_client_injected(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    monkeypatch.delenv("WP_URL", raising=False)
+    monkeypatch.delenv("WP_USER", raising=False)
+    monkeypatch.delenv("WP_APP_PASSWORD", raising=False)
+    with pytest.raises(ValueError, match="protected secrets"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article()
+        )
+
+
+def test_saves_verified_draft_id_without_marking_article_published(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing", ["quality_check"], status="completed", path=path
+    )
+    client = DraftClient()
+
+    result = wordpress_publisher.create_wordpress_draft(
+        "crm-pricing", reviewed_article(), progress_path=path, client=client
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    assert result["post_id"] == 321
+    assert client.calls[0][:2] == ("crm-pricing", "CRM Pricing Guide")
+    assert "<h1>CRM Pricing Guide</h1>" in client.calls[0][2]
+    assert "<p>Verified content.</p>" in client.calls[0][2]
+    assert saved["status"] == "completed"
+    assert saved["checkpoint_data"]["wordpress_draft"]["post_id"] == 321
+
+
+def test_refuses_to_overwrite_different_saved_draft_id(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        [],
+        status="completed",
+        checkpoint_data={
+            "wordpress_draft": {
+                "post_id": 123,
+                "slug": "spl-crm-pricing",
+                "status": "draft",
+            }
+        },
+        path=path,
+    )
+    with pytest.raises(WordPressConflictError, match="different WordPress draft ID"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=DraftClient(),
+        )
+
+
+def test_refuses_to_draft_a_topic_already_recorded_as_published(monkeypatch, tmp_path):
+    from src.progress_store import mark_published
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], path=path)
+    mark_published("crm-pricing", 999, path=path)
+    client = DraftClient()
+    with pytest.raises(WordPressConflictError, match="publicly published"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+    assert client.calls == []
+
+
+def test_rejects_a_wordpress_draft_with_the_wrong_topic_marker(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], path=path)
+    client = DraftClient({
+        "post_id": 321,
+        "slug": "spl-another-topic",
+        "status": "draft",
+        "recovered": False,
+    })
+    with pytest.raises(WordPressConflictError, match="verified draft record"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+    saved = get_topic_progress("crm-pricing", path)
+    assert "wordpress_draft" not in saved.get("checkpoint_data", {})
+
+
+def test_markdown_is_rendered_to_wordpress_html_and_sanitized():
+    rendered = wordpress_publisher.render_markdown_for_wordpress(
+        "# Pricing Guide\n\nThis is **important**.\n\n"
+        "[Official source](https://example.com/pricing)"
+    )
+    assert "<h1>Pricing Guide</h1>" in rendered
+    assert "<strong>important</strong>" in rendered
+    assert '<a href="https://example.com/pricing">' in rendered
+
+
+def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
+    rendered = wordpress_publisher.render_markdown_for_wordpress(
+        '<script>alert(1)</script>\n\n'
+        '<a href="javascript:alert(1)" onclick="steal()">bad link</a>'
+    )
+    assert "<script" not in rendered.lower()
+    assert "javascript:" not in rendered.lower()
+    assert "onclick=" not in rendered.lower()
+
+
+
+def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
+    monkeypatch, tmp_path
+):
+    from src.wordpress_client import WordPressUncertainResult
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+
+    class UncertainClient:
+        def __init__(self):
+            self.create_calls = 0
+            self.lookup_calls = 0
+
+        def create_draft(self, topic_id, title, content):
+            self.create_calls += 1
+            raise WordPressUncertainResult("verification could not be completed")
+
+        def find_verified_draft(self, topic_id, title, content):
+            self.lookup_calls += 1
+            return None
+
+    client = UncertainClient()
+    with pytest.raises(WordPressUncertainResult):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+
+    saved = get_topic_progress("crm-pricing", path)
+    marker = saved["checkpoint_data"]["wordpress_draft_uncertain"]
+    assert marker["slug"] == "spl-crm-pricing"
+    assert len(marker["title_sha256"]) == 64
+    assert len(marker["content_sha256"]) == 64
+    assert client.create_calls == 1
+
+    with pytest.raises(WordPressUncertainResult, match="manual verification"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+
+    assert client.create_calls == 1
+    assert client.lookup_calls == 1

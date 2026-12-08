@@ -44,6 +44,8 @@ def valid_research_record():
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-05T12:00:00+00:00",
+        "source_content": "Official CRM pricing details from the vendor website.",
+        "source_content_length": len("Official CRM pricing details from the vendor website."),
     }
 
 
@@ -80,6 +82,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-3.8-flash"
+    assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
 
 
@@ -238,3 +241,34 @@ def test_article_writer_closes_client_when_generation_fails(monkeypatch):
     assert fake_client.closed is True
 
 
+
+
+
+def test_article_writer_lists_every_verified_official_source(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    record["sources"] = [
+        {
+            "source_url": "https://example.com/pricing",
+            "checked_at": "2026-12-05T12:00:00+00:00",
+            "content": "Official pricing page.",
+        },
+        {
+            "source_url": "https://example.com/features",
+            "checked_at": "2026-12-05T12:05:00+00:00",
+            "content": "Official feature comparison page.",
+        },
+    ]
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert result["source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/features",
+    ]
+    assert "https://example.com/pricing" in fake_client.models.contents
+    assert "https://example.com/features" in fake_client.models.contents

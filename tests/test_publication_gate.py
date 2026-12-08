@@ -43,11 +43,25 @@ def valid_research_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "research": (
+            "## Source-Based Findings\nVerified pricing facts.\n"
+            "## Pricing and Plans\nThe Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month.\n"
+            "## Features and Limitations\nThe plans include customer support.\n"
+            "## Missing Information\nNo additional details stated.\n"
+            "## Conflicting Information\nNo conflicts found.\n"
+            "## General Observations\nCompare plans before choosing."
+        ),
+        "model": "test-model",
+        "source_content": (
             "The Basic plan costs $10 per month. "
             "The Pro plan costs $20 per month. "
             "The plans include customer support."
         ),
-        "model": "test-model",
+        "source_content_length": len(
+            "The Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month. "
+            "The plans include customer support."
+        ),
     }
 
 

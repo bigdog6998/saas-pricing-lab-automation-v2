@@ -1,3 +1,4 @@
+import fcntl
 import json
 import os
 import re
@@ -14,6 +15,7 @@ VALID_TOPIC_STATUSES = {
     "new",
     "in_progress",
     "completed",
+    "needs_review",
     "failed",
     "published",
 }
@@ -204,32 +206,42 @@ def _write_topics(data, path):
 
 
 def register_topic(title: str, path=TOPICS_PATH) -> dict:
-    """Register a new topic, refusing duplicate titles."""
+    """Register a new topic atomically, including across concurrent runs."""
 
     if not isinstance(title, str) or not title.strip():
         raise ValueError("Topic text must be non-empty.")
 
     path = Path(path)
-    data = load_topics(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.with_name(path.name + ".lock")
 
-    if find_duplicate_topic(title, data):
-        raise ValueError("This topic has already been registered.")
+    # GitHub Actions and the target WordPress hosting environment are Linux.
+    # Hold the lock across read/check/write so simultaneous workers cannot
+    # both approve the same title or overwrite one another's registry update.
+    with lock_path.open("a", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            data = load_topics(path)
 
-    topic_id = make_topic_id(title)
+            if find_duplicate_topic(title, data):
+                raise ValueError("This topic has already been registered.")
 
-    record = {
-        "title": title.strip(),
-        "status": "new",
-    }
+            topic_id = make_topic_id(title)
 
-    data["topics"][topic_id] = record
+            record = {
+                "title": title.strip(),
+                "status": "new",
+            }
 
-    _write_topics(data, path)
+            data["topics"][topic_id] = record
+            _write_topics(data, path)
 
-    return {
-        "topic_id": topic_id,
-        **record,
-    }
+            return {
+                "topic_id": topic_id,
+                **record,
+            }
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
 

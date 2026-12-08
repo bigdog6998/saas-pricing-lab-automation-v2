@@ -2,7 +2,15 @@ name: Safety check
 
 on:
   workflow_dispatch:
+    inputs:
+      initialize_state:
+        description: "Initialize progress only for the first controlled run"
+        required: false
+        type: boolean
+        default: false
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
 
 permissions:
@@ -10,7 +18,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: saas-pricing-lab-progress
+  group: saas-pricing-lab-progress-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -19,10 +27,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -32,36 +40,62 @@ jobs:
           pip install -r requirements.txt
 
       - name: Restore previous progress
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          INITIALIZE_STATE: ${{ inputs.initialize_state }}
         run: |
           mkdir -p data
 
           PREVIOUS_RUN_ID=$(gh run list \
             --workflow main.yml \
+            --branch "$GITHUB_REF_NAME" \
             --status success \
-            --limit 1 \
-            --json databaseId \
-            --jq '.[0].databaseId // empty')
+            --limit 100 \
+            --json databaseId,event \
+            --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty')
 
           if [ -n "$PREVIOUS_RUN_ID" ]; then
             echo "Looking for saved progress from run $PREVIOUS_RUN_ID"
 
-            if gh run download "$PREVIOUS_RUN_ID" \
+            if ! gh run download "$PREVIOUS_RUN_ID" \
               --name progress-state \
               --dir data; then
-              echo "Previous progress restored."
-            else
-              echo "No previous progress artifact found."
+              echo "::error::A previous successful run exists, but its progress artifact could not be restored. Refusing to start with empty state."
+              exit 1
             fi
+
+            if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
+              echo "::error::The restored progress artifact is incomplete. Refusing to start with partial state."
+              exit 1
+            fi
+
+            echo "Previous progress restored and both state files verified."
           else
-            echo "No previous successful run found."
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_STATE" = "true" ]; then
+              echo "Explicit first-run initialization approved."
+              printf '{"version": 1, "topics": {}}\n' > data/progress.json
+              printf '{"version": 1, "topics": {}}\n' > data/topics.json
+            else
+              echo "::error::No previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
+              exit 1
+            fi
           fi
 
-          if [ ! -f data/progress.json ]; then
-            printf '{"version": 1, "topics": {}}\n' \
-              > data/progress.json
-          fi
+      - name: Restore newest Dropbox snapshot when connected
+        if: github.event_name != 'pull_request'
+        env:
+          DROPBOX_BACKUP_ACTION: restore
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
+      - name: Prepare content storage
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p data/content
+          touch data/content/.keep
 
       - name: Run safety tests
         run: python -m pytest -q
@@ -69,10 +103,39 @@ jobs:
       - name: Run safe starter
         run: python -m src.main
 
+      - name: Upload and independently verify Dropbox snapshot when connected
+        if: github.event_name != 'pull_request'
+        env:
+          DROPBOX_BACKUP_ACTION: upload
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
       - name: Save progress
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: progress-state
-          path: data/progress.json
+          path: |
+            data/progress.json
+            data/topics.json
+            data/content/
           retention-days: 90
           if-no-files-found: error
+
+      - name: Write safe run summary
+        if: always()
+        env:
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## SaaS Pricing Lab safety check"
+            echo "- Result: ${JOB_RESULT}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            echo "- Website publishing: not performed by this workflow"
+            echo "- Website updating: not performed by this workflow"
+            echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured"
+            echo "- Remote backup deletion: never performed"
+          } >> "$GITHUB_STEP_SUMMARY"

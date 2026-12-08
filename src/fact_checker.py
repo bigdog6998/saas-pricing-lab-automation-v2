@@ -25,6 +25,7 @@ def verify_research_record(research_record: dict) -> dict:
     source_url = research_record.get("source_url")
     checked_at = research_record.get("checked_at")
     model = research_record.get("model")
+    source_content = research_record.get("source_content")
 
     if not isinstance(research, str) or not research.strip():
         errors.append("Research content is missing.")
@@ -33,6 +34,14 @@ def verify_research_record(research_record: dict) -> dict:
             errors.append("Research content exceeds the allowed size.")
         elif len(research) < MIN_RESEARCH_LENGTH:
             warnings.append("Research content is unusually short.")
+
+    if (
+        not isinstance(source_content, str)
+        or not source_content.strip()
+        or len(source_content) > MAX_RESEARCH_LENGTH
+        or research_record.get("source_content_length") != len(source_content)
+    ):
+        errors.append("Original official source evidence is missing or invalid.")
 
     if not isinstance(source_url, str) or not source_url.strip():
         errors.append("Source URL is missing.")
@@ -200,20 +209,24 @@ def check_article_against_research(
             "missing_evidence_sections": [],
         }
 
-    research = research_record["research"]
+    # Screen factual claims against the fetched official page, not only
+    # the AI-generated summary of that page. Validate the required
+    # research structure against Gemini's structured research output.
+    source_content = research_record["source_content"]
+    research_summary = research_record["research"]
 
     unsupported_numbers = find_unsupported_numeric_claims(
         article,
-        research,
+        source_content,
     )
 
     unsupported_claim_phrases = find_unsupported_claim_phrases(
         article,
-        research,
+        source_content,
     )
 
     missing_evidence_sections = find_missing_evidence_sections(
-        research,
+        research_summary,
     )
 
     errors = []
@@ -232,8 +245,8 @@ def check_article_against_research(
         )
 
     if missing_evidence_sections:
-        warnings.append(
-            "Research is missing expected evidence sections: "
+        errors.append(
+            "Research is missing required evidence sections: "
             + ", ".join(missing_evidence_sections)
         )
 

@@ -77,6 +77,9 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
     assert first["approved_domains"] == ["example.com"]
+    assert "Official pricing information." in first["source_content"]
+    assert "OFFICIAL SOURCE 1: https://example.com/pricing" in first["source_content"]
+    assert first["source_content_length"] == len(first["source_content"])
 
 
 def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
@@ -557,3 +560,186 @@ def test_invalid_requested_source_url_is_rejected(
         )
 
 
+
+
+def test_oversized_official_source_is_rejected_without_truncation_or_research(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    def oversized_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "x" * (research_pipeline.MAX_SOURCE_CONTENT + 1),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        oversized_fetch,
+    )
+
+    with pytest.raises(ValueError, match="exceeds the allowed evidence limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+    assert not (cache_dir / "example-topic.json").exists()
+
+
+def test_cache_with_nonstandard_json_constant_stops_safely(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        '{"version": NaN}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache is invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_cache_reader_enforces_limit_while_reading(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / "example-topic.json"
+    cache_file.write_bytes(b" " * (research_pipeline.MAX_CACHE_BYTES + 1))
+
+    with pytest.raises(ValueError, match="cache exceeds the size limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+
+def test_multiple_official_sources_are_fetched_and_cached(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Compare the official pricing and feature limitations.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+    assert len(result["sources"]) == 2
+    assert result["requested_source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/features",
+    ]
+    assert "OFFICIAL SOURCE 1:" in result["source_content"]
+    assert "OFFICIAL SOURCE 2:" in result["source_content"]
+    assert result["source_content_length"] == len(result["source_content"])
+
+    cached = research_pipeline.research_official_source(
+        "example-topic",
+        "Compare the official pricing and feature limitations.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+    assert cached == result
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+
+
+def test_changing_additional_sources_invalidates_research_cache(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/limits"],
+    )
+
+    assert len(fetch_calls) == 4
+    assert len(research_calls) == 2
+
+
+def test_unapproved_additional_source_is_rejected_before_fetch(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="approved-domain list"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+            additional_source_urls=["https://evil.example.net/pricing"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_duplicate_additional_source_urls_are_rejected(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="Additional official source URLs"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+            additional_source_urls=["https://example.com/pricing"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []

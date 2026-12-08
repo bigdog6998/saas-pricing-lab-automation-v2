@@ -148,14 +148,71 @@ def check_article(article: str, primary_keyword: str) -> dict:
     }
 
 
+
+def find_duplicate_articles(article: str, existing_articles: list) -> list:
+    """Find exact or near-duplicate articles using word-shingle similarity."""
+    if not isinstance(article, str):
+        raise ValueError("Article must be text.")
+    try:
+        existing_iterator = iter(existing_articles)
+    except TypeError as error:
+        raise ValueError("Existing articles must be iterable.") from error
+
+    def shingles(value):
+        words = re.findall(r"[a-z0-9]+", value.casefold())
+        if len(words) < 8:
+            return {tuple(words)} if words else set()
+        return {
+            tuple(words[index:index + 8])
+            for index in range(len(words) - 7)
+        }
+
+    current = shingles(article)
+    if not current:
+        return []
+
+    duplicates = []
+    for record in existing_iterator:
+        if not isinstance(record, dict):
+            continue
+        topic_id = record.get("topic_id")
+        saved_article = record.get("article")
+        if (
+            not isinstance(topic_id, str)
+            or not topic_id.strip()
+            or not isinstance(saved_article, str)
+            or not saved_article.strip()
+        ):
+            continue
+        saved = shingles(saved_article)
+        if not saved:
+            continue
+        similarity = len(current & saved) / len(current | saved)
+        if similarity >= 0.90:
+            duplicates.append(topic_id)
+
+    return sorted(set(duplicates))
+
 def check_article_for_publication(
     article: str,
     primary_keyword: str,
     research_record: dict,
+    existing_articles: list = None,
 ) -> dict:
     """Require editorial and source-grounding checks to pass."""
 
     quality_result = check_article(article, primary_keyword)
+    duplicate_article_ids = find_duplicate_articles(
+        article,
+        existing_articles or [],
+    )
+
+    if duplicate_article_ids:
+        quality_result["errors"].append(
+            "Article is too similar to existing content: "
+            + ", ".join(duplicate_article_ids)
+        )
+        quality_result["passed"] = False
 
     fact_result = check_article_against_research(
         article,
@@ -189,6 +246,7 @@ def check_article_for_publication(
         "unsupported_numbers": unsupported_numbers,
         "unsupported_claim_phrases": unsupported_claim_phrases,
         "missing_evidence_sections": missing_evidence_sections,
+        "duplicate_article_ids": duplicate_article_ids,
     }
 
 

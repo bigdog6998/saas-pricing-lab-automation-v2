@@ -4,10 +4,13 @@ A safe starter repository for the SaaS Pricing Lab website automation project.
 
 ## Current status
 
-This is a starter scaffold only. It does not publish, update, email, or change the website.
+The repository now contains a guarded one-article runner, research and quality pipeline,
+and a draft-only WordPress handoff. The normal workflow remains a safe starter because
+all automation permissions are disabled by default. It does not run a scheduled publisher
+or make public website changes.
 
-All automation permissions are disabled by default. Keep them disabled until the research,
-quality checks, backups, monitoring, and WordPress integration have been implemented and tested.
+Keep every permission disabled until site configuration, credentials, backups, monitoring,
+and the live WordPress environment have been reviewed and approved.
 
 ## Repository layout
 
@@ -23,3 +26,70 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 python -m src.main
 ```
+
+## Long-term checkpoint storage
+
+Large research records and article drafts are stored in separate, content-addressed
+files under `data/content/`; the main progress file keeps compact references and
+status metadata. Each content file is size-bounded, written atomically, and verified
+against its SHA-256 digest when read. The GitHub Actions progress artifact includes
+the content directory, and diagnostics fail closed if a referenced content file is
+missing or has been changed. Duplicate checks stream saved article content one topic
+at a time rather than loading the entire archive into memory.
+
+A change to the requested official-source set invalidates the saved research and article
+checkpoints so an article cannot silently reuse evidence gathered from a different source
+list. Older single-source checkpoints that predate the optional source-list field
+remain compatible.
+
+GitHub Actions keeps progress artifacts for up to 90 days. The workflow refuses to start
+with empty state when an expected artifact is missing. A first state must be initialized
+explicitly through a manual workflow run; this prevents an expired or unavailable backup
+from silently resetting duplicate protection. For a long pause in operation, export and
+retain a separate backup before the artifact expires. Artifact storage is not a permanent
+archive or a substitute for an independently retained backup.
+
+## WordPress draft safety component
+
+A draft-only WordPress client is available in `src/wordpress_client.py`, with a
+separate guarded handoff in `src/wordpress_publisher.py`.
+
+- Draft creation is disabled unless `ALLOW_WORDPRESS_DRAFTS=true` is explicitly set.
+- WordPress credentials must be supplied through protected environment secrets:
+  `WP_URL`, `WP_USER`, and `WP_APP_PASSWORD`.
+- The client only sends posts with WordPress status `draft`; it has no public-publish operation.
+- A deterministic topic slug is checked before creation. Existing content must match exactly.
+- If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
+- Generated Markdown is converted to HTML and sanitized with an allowlist before it is sent to WordPress.
+- A returned WordPress post ID is accepted only after a remote read-back verifies the ID, slug, title, and content.
+- The article runner processes at most one unfinished job per invocation. It requires
+  `AUTOMATION_ENABLED=true` and a bounded `ARTICLE_JOBS_JSON` array (up to 100 jobs).
+  A single `ARTICLE_JOB_JSON` object is also accepted for a one-off run. If neither
+  variable is set, the runner uses the maintained `config/article_jobs.json` queue.
+  The initial queue contains 19 vendor-specific pricing guides with official vendor
+  pricing pages as their evidence sources.
+- The default runner also discovers six curated cross-vendor comparison topics from
+  the approved vendor catalog (CRM, project management, email marketing, support,
+  and accounting). These comparison jobs are generated deterministically and checked
+  against existing queue titles and IDs before being added to the in-memory queue.
+- Comparison jobs fetch two separate official vendor pricing pages. Every requested
+  URL must use HTTPS and match an approved vendor domain. Research stores each page,
+  its final URL, and its own verification timestamp; combined evidence is size-bounded
+  and checked before Gemini uses it. Generated articles list every verified source.
+- This discovery layer uses a curated vendor catalog; it does not claim search-volume,
+  ranking, or keyword-difficulty data. Future topic prioritization can incorporate
+  real Search Console performance data when that connection is configured.
+- Each job must provide `topic_id`, `title`, `research_prompt`, `source_url`,
+  `approved_domains`, and `primary_keyword`; `word_target` is optional.
+- Completed and published topics are skipped. In-progress and failed work can resume
+  from saved checkpoints. A repeatedly failing topic is retried up to three times before
+  being held for manual review, so one bad topic cannot block the rest of the queue.
+  When all jobs are complete, the runner exits without new work.
+- Public auto-publishing is deliberately not implemented. If
+  `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
+- The normal GitHub Actions workflow does not schedule or automatically invoke article
+  generation. The website remains untouched unless a future reviewed workflow is
+  explicitly activated.
+
+The WordPress component is tested with simulated responses; no live WordPress credentials
+or website requests are used by the test suite.

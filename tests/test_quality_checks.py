@@ -268,6 +268,8 @@ def test_invalid_input_types_fail(article, keyword):
 
 def test_publication_check_returns_all_fact_check_fields(monkeypatch):
     fact_result = make_fact_result(
+        passed=False,
+        errors=["Research is missing required evidence sections."],
         missing_evidence_sections=["Pricing and Plans"],
     )
 
@@ -283,12 +285,13 @@ def test_publication_check_returns_all_fact_check_fields(monkeypatch):
         {"research": "Verified research"},
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["unsupported_numbers"] == []
     assert result["unsupported_claim_phrases"] == []
     assert result["missing_evidence_sections"] == [
         "Pricing and Plans"
     ]
+    assert any("required evidence sections" in error for error in result["errors"])
 
 
 def test_unsupported_claim_phrases_block_publication(monkeypatch):
@@ -339,11 +342,12 @@ def test_unsupported_numbers_block_publication(monkeypatch):
     assert result["errors"]
 
 
-def test_missing_evidence_sections_are_warnings_not_blockers(
+def test_missing_evidence_sections_block_publication(
     monkeypatch,
 ):
     fact_result = make_fact_result(
-        warnings=["Research is missing expected evidence sections."],
+        passed=False,
+        errors=["Research is missing required evidence sections."],
         missing_evidence_sections=["Pricing and Plans"],
     )
 
@@ -359,11 +363,11 @@ def test_missing_evidence_sections_are_warnings_not_blockers(
         {"research": "Verified research"},
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["missing_evidence_sections"] == [
         "Pricing and Plans"
     ]
-    assert result["warnings"]
+    assert result["errors"]
 
 
 def test_editorial_failure_still_blocks_publication(monkeypatch):
@@ -384,3 +388,49 @@ def test_editorial_failure_still_blocks_publication(monkeypatch):
     assert result["passed"] is False
     assert result["errors"]
 
+
+
+
+def test_exact_duplicate_article_is_detected():
+    article = make_valid_article()
+    duplicates = quality_checks.find_duplicate_articles(
+        article,
+        [{"topic_id": "older-crm-guide", "article": article}],
+    )
+    assert duplicates == ["older-crm-guide"]
+
+
+def test_substantially_different_article_is_not_flagged_as_duplicate():
+    article = make_valid_article()
+    other = (
+        "# Accounting Software\n\n"
+        + ("Accounting teams need workflows for invoices and reconciliations. " * 120)
+    )
+    duplicates = quality_checks.find_duplicate_articles(
+        article,
+        [{"topic_id": "accounting-guide", "article": other}],
+    )
+    assert duplicates == []
+
+
+def test_duplicate_content_blocks_publication(monkeypatch):
+    fact_result = make_fact_result()
+    monkeypatch.setattr(
+        quality_checks,
+        "check_article_against_research",
+        lambda article, research_record: fact_result,
+    )
+    article = make_valid_article()
+
+    result = quality_checks.check_article_for_publication(
+        article,
+        "CRM software",
+        {"research": "Verified research"},
+        existing_articles=[
+            {"topic_id": "older-crm-guide", "article": article}
+        ],
+    )
+
+    assert result["passed"] is False
+    assert result["duplicate_article_ids"] == ["older-crm-guide"]
+    assert any("too similar to existing content" in error for error in result["errors"])

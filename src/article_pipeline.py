@@ -1,12 +1,15 @@
 
 import copy
 
+from datetime import datetime, timezone
+
 from .research_pipeline import (
     research_official_source,
     validate_topic_id,
     valid_https_url,
     valid_timestamp,
     MAX_RESEARCH_CONTENT,
+    MAX_SOURCE_CONTENT,
 )
 from .official_sources import (
     normalize_approved_domains,
@@ -22,6 +25,8 @@ from .topic_manager import (
 from .progress_store import (
     DEFAULT_PATH,
     get_topic_progress,
+    load_progress,
+    load_topic_content,
     save_progress,
 )
 
@@ -37,6 +42,7 @@ REQUIRED_QUALITY_FIELDS = (
 OPTIONAL_QUALITY_FIELDS = (
     "unsupported_claim_phrases",
     "missing_evidence_sections",
+    "duplicate_article_ids",
 )
 
 
@@ -47,6 +53,7 @@ def validate_research_checkpoint(
     source_url: str,
     approved_domains: list[str] = None,
     check_prompt: bool = True,
+    additional_source_urls: list[str] = None,
 ) -> None:
     """Validate saved research before allowing it to be reused."""
 
@@ -59,6 +66,7 @@ def validate_research_checkpoint(
         "source_url",
         "checked_at",
         "research",
+        "source_content",
         "model",
     )
 
@@ -92,6 +100,12 @@ def validate_research_checkpoint(
     if requested_url != source_url:
         raise ValueError(
             "Saved research checkpoint does not match the requested source."
+        )
+
+    expected_source_urls = [source_url] + list(additional_source_urls or [])
+    if research_record.get("requested_source_urls", [requested_url]) != expected_source_urls:
+        raise ValueError(
+            "Saved research checkpoint does not match the requested source set."
         )
 
     saved_source_url = research_record["source_url"]
@@ -152,6 +166,56 @@ def validate_research_checkpoint(
         raise ValueError(
             "Saved research checkpoint contains invalid research content."
         )
+
+    source_content = research_record["source_content"]
+
+    if (
+        not isinstance(source_content, str)
+        or not source_content.strip()
+        or len(source_content) > MAX_SOURCE_CONTENT
+        or research_record.get("source_content_length") != len(source_content)
+    ):
+        raise ValueError(
+            "Saved research checkpoint contains invalid official source evidence."
+        )
+
+    if additional_source_urls:
+        source_records = research_record.get("sources")
+        if (
+            not isinstance(source_records, list)
+            or len(source_records) != len(expected_source_urls)
+            or research_record.get("source_urls")
+            != [item.get("source_url") for item in source_records if isinstance(item, dict)]
+        ):
+            raise ValueError(
+                "Saved research checkpoint has an invalid multi-source record."
+            )
+        try:
+            for index, item in enumerate(source_records):
+                if (
+                    not isinstance(item, dict)
+                    or item.get("requested_source_url") != expected_source_urls[index]
+                    or not isinstance(item.get("content"), str)
+                    or not item["content"].strip()
+                    or len(item["content"]) > MAX_SOURCE_CONTENT
+                    or not valid_timestamp(item.get("checked_at"))
+                ):
+                    raise ValueError("Invalid source evidence.")
+                validate_source_url(
+                    item.get("source_url"),
+                    normalize_approved_domains(approved_domains or []),
+                )
+            rebuilt_evidence = "\n\n".join(
+                f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+                f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+                for index, item in enumerate(source_records)
+            )
+            if rebuilt_evidence != source_content:
+                raise ValueError("Source evidence does not match its records.")
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "Saved research checkpoint contains invalid additional source evidence."
+            ) from error
 
     model = research_record["model"]
 
@@ -246,6 +310,14 @@ def validate_article_checkpoint(
             raise ValueError(
                 "Saved article checkpoint does not match the research source."
             )
+        expected_source_urls = research_record.get(
+            "source_urls",
+            [research_url],
+        )
+        if article_record.get("source_urls", [source_url]) != expected_source_urls:
+            raise ValueError(
+                "Saved article checkpoint source list does not match research."
+            )
 
     word_count = article_record.get("word_count")
 
@@ -324,6 +396,8 @@ def validate_quality_result(quality_result: dict) -> None:
         "errors",
         "unsupported_numbers",
         "unsupported_claim_phrases",
+        "missing_evidence_sections",
+        "duplicate_article_ids",
     )
 
     if quality_result["passed"] and any(
@@ -354,6 +428,43 @@ def validate_registration(registration: dict, title: str) -> None:
         )
 
 
+def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
+    """Persist a minimal, secret-safe failure marker without losing checkpoints."""
+
+    failure_checkpoint = copy.deepcopy(checkpoint)
+    failure_checkpoint["pipeline_inputs"] = inputs
+    previous_failure = failure_checkpoint.get("failure", {})
+    previous_attempts = (
+        previous_failure.get("attempt_count", 0)
+        if isinstance(previous_failure, dict) else 0
+    )
+    if (
+        not isinstance(previous_attempts, int)
+        or isinstance(previous_attempts, bool)
+        or previous_attempts < 0
+    ):
+        previous_attempts = 0
+    failure_checkpoint["failure"] = {
+        "stage": stage,
+        "error_type": type(error).__name__[:100],
+        "occurred_at": datetime.now(timezone.utc).isoformat(),
+        "attempt_count": previous_attempts + 1,
+    }
+
+    try:
+        save_progress(
+            topic_id,
+            [],
+            status="failed",
+            checkpoint_data=failure_checkpoint,
+            replace_checkpoint=True,
+            path=path,
+        )
+    except Exception:
+        # Preserve the original pipeline exception if progress cannot be saved.
+        print("Warning: the pipeline failure marker could not be saved.")
+
+
 def create_article(
     topic_id: str,
     title: str,
@@ -363,6 +474,7 @@ def create_article(
     primary_keyword: str,
     word_target: int = 1800,
     progress_path=DEFAULT_PATH,
+    additional_source_urls: list[str] = None,
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
@@ -390,14 +502,25 @@ def create_article(
     ):
         raise ValueError("Approved source domains are required.")
 
+    if additional_source_urls is None:
+        additional_source_urls = []
+    if (
+        not isinstance(additional_source_urls, list)
+        or len(additional_source_urls) > 4
+        or any(not valid_https_url(url) for url in additional_source_urls)
+        or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
+    ):
+        raise ValueError("Additional official source URLs are invalid.")
+
     try:
         normalized_domains = sorted(
             normalize_approved_domains(approved_domains)
         )
-        validate_source_url(source_url, set(normalized_domains))
+        for requested_url in [source_url] + additional_source_urls:
+            validate_source_url(requested_url, set(normalized_domains))
     except (TypeError, ValueError) as error:
         raise ValueError(
-            "The requested source URL is not on the approved-domain list."
+            "A requested source URL is not on the approved-domain list."
         ) from error
 
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
@@ -414,6 +537,7 @@ def create_article(
         "title": title,
         "research_prompt": research_prompt,
         "source_url": source_url,
+        "additional_source_urls": additional_source_urls,
         "approved_domains": normalized_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
@@ -422,6 +546,7 @@ def create_article(
     research_input_keys = (
         "research_prompt",
         "source_url",
+        "additional_source_urls",
         "approved_domains",
     )
 
@@ -452,7 +577,10 @@ def create_article(
             raise ValueError("Saved pipeline inputs have an invalid format.")
 
         research_changed = any(
-            previous_inputs.get(key) != current_inputs[key]
+            previous_inputs.get(
+                key,
+                [] if key == "additional_source_urls" else None,
+            ) != current_inputs[key]
             for key in research_input_keys
         )
 
@@ -469,6 +597,7 @@ def create_article(
                 "registration",
             ):
                 checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
 
         elif article_changed:
             for key in (
@@ -477,6 +606,7 @@ def create_article(
                 "registration",
             ):
                 checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
 
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
@@ -486,24 +616,33 @@ def create_article(
     research_record = checkpoint.get("research")
 
     if research_record is None:
-        research_record = research_official_source(
-            topic_id=topic_id,
-            prompt=research_prompt,
-            source_url=source_url,
-            approved_domains=normalized_domains,
-        )
+        checkpoint["pipeline_inputs"] = current_inputs
+        try:
+            research_record = research_official_source(
+                topic_id=topic_id,
+                prompt=research_prompt,
+                source_url=source_url,
+                approved_domains=normalized_domains,
+                additional_source_urls=additional_source_urls,
+            )
 
-        validate_research_checkpoint(
-            research_record,
-            topic_id,
-            research_prompt,
-            source_url,
-            approved_domains=normalized_domains,
-            check_prompt=False,
-        )
+            validate_research_checkpoint(
+                research_record,
+                topic_id,
+                research_prompt,
+                source_url,
+                approved_domains=normalized_domains,
+                check_prompt=False,
+                additional_source_urls=additional_source_urls,
+            )
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "research", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
         checkpoint["research"] = research_record
-        checkpoint["pipeline_inputs"] = current_inputs
 
         save_progress(
             topic_id,
@@ -520,25 +659,33 @@ def create_article(
             research_prompt,
             source_url,
             approved_domains=normalized_domains,
+            additional_source_urls=additional_source_urls,
         )
 
     # Stage 2: Recover or write the article.
     article_record = checkpoint.get("article")
 
     if article_record is None:
-        article_record = write_article(
-            title=title,
-            research_record=research_record,
-            primary_keyword=primary_keyword,
-            word_target=word_target,
-        )
+        try:
+            article_record = write_article(
+                title=title,
+                research_record=research_record,
+                primary_keyword=primary_keyword,
+                word_target=word_target,
+            )
 
-        validate_article_checkpoint(
-            article_record,
-            title,
-            primary_keyword,
-            research_record,
-        )
+            validate_article_checkpoint(
+                article_record,
+                title,
+                primary_keyword,
+                research_record,
+            )
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "draft", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
         checkpoint["article"] = article_record
         checkpoint["pipeline_inputs"] = current_inputs
@@ -560,13 +707,48 @@ def create_article(
         )
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
-    quality_result = check_article_for_publication(
-        article=article_record["article"],
-        primary_keyword=primary_keyword,
-        research_record=research_record,
-    )
+    try:
+        saved_progress = load_progress(
+            progress_path,
+            include_content=False,
+        )
 
-    validate_quality_result(quality_result)
+        def iter_existing_articles():
+            for saved_topic_id, saved_record in saved_progress["topics"].items():
+                if saved_topic_id == topic_id:
+                    continue
+                saved_content = load_topic_content(
+                    saved_topic_id,
+                    progress_path,
+                    saved_record,
+                )
+                saved_article = saved_content.get("article", {})
+                saved_text = (
+                    saved_article.get("article")
+                    if isinstance(saved_article, dict) else None
+                )
+                if isinstance(saved_text, str) and saved_text.strip():
+                    yield {
+                        "topic_id": saved_topic_id,
+                        "article": saved_text,
+                    }
+
+        existing_articles = iter_existing_articles()
+
+        quality_result = check_article_for_publication(
+            article=article_record["article"],
+            primary_keyword=primary_keyword,
+            research_record=research_record,
+            existing_articles=existing_articles,
+        )
+
+        validate_quality_result(quality_result)
+    except Exception as error:
+        _record_stage_failure(
+            topic_id, "quality_check", error, checkpoint,
+            current_inputs, progress_path,
+        )
+        raise
 
     # Stage 4: Recover an existing registration or create one only after
     # the article passes all blocking quality checks.
@@ -576,12 +758,19 @@ def create_article(
         validate_registration(registration, title)
 
     if quality_result["passed"] and registration is None:
-        registration = get_registered_topic(title)
+        try:
+            registration = get_registered_topic(title)
 
-        if registration is None:
-            registration = register_topic(title)
+            if registration is None:
+                registration = register_topic(title)
 
-        validate_registration(registration, title)
+            validate_registration(registration, title)
+        except Exception as error:
+            _record_stage_failure(
+                topic_id, "registration", error, checkpoint,
+                current_inputs, progress_path,
+            )
+            raise
 
     # Stage 5: Save final review and recovery information.
     final_checkpoint = {
@@ -592,6 +781,8 @@ def create_article(
         "pipeline_inputs": current_inputs,
     }
 
+    final_checkpoint.pop("failure", None)
+
     if registration is not None:
         final_checkpoint["registration"] = registration
     else:
@@ -601,7 +792,7 @@ def create_article(
         final_status = "published"
     else:
         final_status = (
-            "completed" if quality_result["passed"] else "in_progress"
+            "completed" if quality_result["passed"] else "needs_review"
         )
 
     save_progress(

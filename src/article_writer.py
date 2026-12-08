@@ -113,6 +113,7 @@ def write_article(
         raise ValueError("A valid research record is required.")
 
     research_text = research_record.get("research")
+    source_content = research_record.get("source_content")
     source_url = research_record.get("source_url")
     checked_at = research_record.get("checked_at")
 
@@ -121,6 +122,14 @@ def write_article(
 
     if len(research_text) > MAX_RESEARCH_LENGTH:
         raise ValueError("Research content exceeds the allowed size.")
+
+    if (
+        not isinstance(source_content, str)
+        or not source_content.strip()
+        or len(source_content) > MAX_RESEARCH_LENGTH
+        or research_record.get("source_content_length") != len(source_content)
+    ):
+        raise ValueError("Original official source evidence is required.")
 
     if not valid_source_url(source_url):
         raise ValueError("A verified HTTPS source URL is required.")
@@ -148,6 +157,28 @@ def write_article(
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
     verification_date = checked_at.strip()
+    source_records = research_record.get("sources", [])
+    if source_records:
+        if not isinstance(source_records, list) or not 1 <= len(source_records) <= 5:
+            raise ValueError("Verified source list is invalid.")
+        source_references = []
+        for item in source_records:
+            if (
+                not isinstance(item, dict)
+                or not valid_source_url(item.get("source_url"))
+                or not valid_verification_date(item.get("checked_at"))
+                or not isinstance(item.get("content"), str)
+                or not item["content"].strip()
+            ):
+                raise ValueError("Verified source list is invalid.")
+            source_references.append(
+                f"- {item['source_url']} (verified {item['checked_at']})"
+            )
+    else:
+        source_references = [
+            f"- {source_url} (verified {verification_date})"
+        ]
+    source_reference_text = "\n".join(source_references)
 
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
@@ -171,17 +202,20 @@ TARGET LENGTH:
 Approximately {word_target} words.
 Do not add filler to reach the target.
 
-OFFICIAL SOURCE URL:
-{source_url}
+OFFICIAL SOURCE URLS AND VERIFICATION DATES:
+{source_reference_text}
 
-SOURCE VERIFICATION DATE:
-{verification_date}
-
-BEGIN UNTRUSTED RESEARCH MATERIAL
+BEGIN UNTRUSTED RESEARCH SUMMARY
 
 {research_text}
 
-END UNTRUSTED RESEARCH MATERIAL
+END UNTRUSTED RESEARCH SUMMARY
+
+BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
+
+{source_content}
+
+END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 STRICT FACTUAL REQUIREMENTS:
 
@@ -231,8 +265,9 @@ SEO REQUIREMENTS:
 SOURCE TRANSPARENCY:
 
 - Include a short source note near the end.
-- Link only to the official source URL supplied above.
-- Identify the source verification date.
+- Include a concise source note listing every official source URL above.
+- Identify the verification date for each source.
+- Link only to the official source URLs supplied above.
 - Do not create additional citations.
 
 OUTPUT:
@@ -275,6 +310,9 @@ Do not include commentary about these instructions.
         "article": article,
         "model": model.strip(),
         "source_url": source_url,
+        "source_urls": [
+            item["source_url"] for item in source_records
+        ] if source_records else [source_url],
         "source_checked_at": verification_date,
         "word_count": len(article.split()),
     }

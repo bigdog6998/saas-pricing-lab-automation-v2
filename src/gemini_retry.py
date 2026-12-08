@@ -9,10 +9,36 @@ T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
-RETRYABLE_NETWORK_ERRORS = (
-    TimeoutError,
-    socket.timeout,
-    ConnectionError,
+# google-genai uses httpx2 by default in current releases, while older
+# releases and user configurations may use httpx. Keep both optional so
+# this retry helper also works with older supported SDK versions.
+_HTTP_TRANSPORT_ERRORS = []
+
+try:
+    import httpx2
+
+    # Catch the transport-error base class so transient read, write,
+    # protocol, and network failures are covered as well as connect/timeouts.
+    _HTTP_TRANSPORT_ERRORS.append(httpx2.TransportError)
+except ImportError:
+    pass
+
+try:
+    import httpx
+
+    _HTTP_TRANSPORT_ERRORS.append(httpx.TransportError)
+except ImportError:
+    pass
+
+RETRYABLE_NETWORK_ERRORS = tuple(
+    dict.fromkeys(
+        [
+            TimeoutError,
+            socket.timeout,
+            ConnectionError,
+            *_HTTP_TRANSPORT_ERRORS,
+        ]
+    )
 )
 
 

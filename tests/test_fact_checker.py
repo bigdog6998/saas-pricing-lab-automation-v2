@@ -12,13 +12,19 @@ def valid_record():
         "topic_id": "crm-pricing",
         "prompt": "Research official CRM pricing.",
         "research": (
-            "The Basic plan costs $10 per month. "
-            "The Pro plan costs $20 per month. "
-            "Both plans include customer support."
+            "## Source-Based Findings\\nVerified pricing facts.\\n"
+            "## Pricing and Plans\\nThe Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month.\\n"
+            "## Features and Limitations\\nBoth plans include customer support.\\n"
+            "## Missing Information\\nNo additional details stated.\\n"
+            "## Conflicting Information\\nNo conflicts found.\\n"
+            "## General Observations\\nCompare plans before choosing."
         ),
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "model": "test-model",
+        "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
     }
 
 
@@ -226,4 +232,90 @@ def test_research_with_only_whitespace_fails():
     assert result["passed"] is False
     assert "Research content is missing." in result["errors"]
 
+
+
+
+def test_missing_original_source_evidence_fails_closed():
+    record = valid_record()
+    record.pop("source_content")
+    record.pop("source_content_length")
+
+    result = check_article_against_research(
+        "The plan costs $10 per month.",
+        record,
+    )
+
+    assert result["passed"] is False
+    assert "Original official source evidence is missing or invalid." in result["errors"]
+
+
+def test_numeric_claims_are_checked_against_original_source_not_summary():
+    record = valid_record()
+    record["research"] += " The plan supports 500 users."
+    article = "The plan supports 500 users."
+
+    result = check_article_against_research(article, record)
+
+    assert result["passed"] is False
+    assert "500" in result["unsupported_numbers"]
+
+
+def test_evidence_sections_are_checked_in_structured_research_not_source_page():
+    record = valid_record()
+    record["source_content"] = (
+        "The Basic plan costs $10 per month."
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = """## Source-Based Findings
+Verified findings.
+
+## Pricing and Plans
+Plan information.
+
+## Features and Limitations
+Feature information.
+
+## Missing Information
+Not stated.
+
+## Conflicting Information
+None found.
+
+## General Observations
+General context.
+"""
+
+    result = check_article_against_research(
+        "The plan is available to teams.",
+        record,
+    )
+
+    assert result["missing_evidence_sections"] == []
+    assert result["passed"] is True
+
+
+def test_missing_research_sections_are_reported_from_research_summary():
+    record = valid_record()
+    record["source_content"] = (
+        "## Source-Based Findings\n"
+        "## Pricing and Plans\n"
+        "## Features and Limitations\n"
+        "## Missing Information\n"
+        "## Conflicting Information\n"
+        "## General Observations"
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = "A short unstructured summary without required sections."
+
+    result = check_article_against_research(
+        "The plan is available to teams.",
+        record,
+    )
+
+    assert "Pricing and Plans" in result["missing_evidence_sections"]
+    assert result["passed"] is False
+    assert any(
+        "required evidence sections" in error
+        for error in result["errors"]
+    )
 
