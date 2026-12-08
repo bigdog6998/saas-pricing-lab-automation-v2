@@ -150,7 +150,7 @@ def test_dropbox_lists_only_zip_snapshot_metadata(monkeypatch):
     result = client.list_backups()
 
     assert len(result) == 1
-    assert result[0]["path"] == "/snapshots/snapshot.zip"
+    assert result[0]["path"] == "/snapshots/saas-pricing-lab-12345-1.zip"
     assert result[0]["size"] == 123
 
 
