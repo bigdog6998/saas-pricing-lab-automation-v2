@@ -10,6 +10,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import tempfile
 import urllib.error
 import urllib.parse
@@ -359,7 +360,7 @@ class DropboxClient:
                     isinstance(entry, dict)
                     and entry.get(".tag") == "file"
                     and isinstance(entry.get("name"), str)
-                    and entry["name"].endswith(".zip")
+                    and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\\.zip", entry["name"])
                     and isinstance(entry.get("path_display"), str)
                     and isinstance(entry.get("size"), int)
                     and not isinstance(entry.get("size"), bool)
