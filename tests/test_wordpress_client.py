@@ -22,11 +22,17 @@ class FakeWordPress:
         assert headers["Authorization"].startswith("Basic ")
         assert timeout == 15
         if method == "GET":
-            slug = parse_qs(urlsplit(url).query)["slug"][0]
-            return [
-                post for post in self.posts
-                if post["slug"] == slug
-            ]
+            query = parse_qs(urlsplit(url).query)
+            if "slug" in query:
+                slug = query["slug"][0]
+                return [post for post in self.posts if post["slug"] == slug]
+            if "search" in query:
+                term = query["search"][0]
+                return [
+                    post for post in self.posts
+                    if post["title"].get("raw") == term
+                ]
+            raise AssertionError("Unexpected read-only post query")
 
         assert method == "POST"
         self.post_calls += 1
@@ -342,3 +348,21 @@ def test_read_only_diagnostic_exposes_only_safe_mismatch_flags():
     assert "content" not in result
     assert fake.post_calls == 1
 
+
+
+def test_read_only_diagnostic_finds_exact_title_when_wordpress_slug_differs():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Verified content</p>")
+    fake.posts[0]["slug"] = "test-only-saas-pricing-lab-staging-draft-verification"
+    result = client.inspect_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Verified content</p>"
+    )
+    assert result["count"] == 1
+    assert result["lookup_method"] == "exact_title_fallback"
+    assert result["actual_slug"] == "test-only-saas-pricing-lab-staging-draft-verification"
+    assert result["slug_matches"] is False
+    assert result["title_matches"] is True
+    assert result["content_matches"] is True
+    assert result["matches"] is False
+    assert fake.post_calls == 1
