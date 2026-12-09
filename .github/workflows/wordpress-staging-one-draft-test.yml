@@ -1,0 +1,43 @@
+name: WordPress staging one-draft test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_create_one_draft:
+        description: "I approve creating one clearly labeled unpublished test draft on staging.saaspricinglab.com only."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-staging-one-draft-test
+  cancel-in-progress: false
+
+jobs:
+  create-one-staging-draft:
+    if: ${{ inputs.confirm_create_one_draft == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create and verify exactly one staging test draft
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          CONFIRM_STAGING_DRAFT_TEST: ${{ inputs.confirm_create_one_draft }}
+        run: python -m src.wordpress_staging_draft_test
