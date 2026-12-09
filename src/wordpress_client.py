@@ -248,6 +248,35 @@ class WordPressDraftClient:
             "status": post.get("status"), "recovered": True,
         }
 
+    def inspect_draft(self, topic_id, title, content):
+        """Read-only, sanitized diagnostics for an existing draft marker."""
+        slug = self._validate_article(topic_id, title, content)
+        posts = self._lookup(slug)
+        if len(posts) != 1:
+            return {
+                "count": len(posts),
+                "matches": False,
+                "reason": "no matching marker" if not posts else "multiple marker records",
+            }
+        post = posts[0]
+        post_title = post.get("title")
+        post_content = post.get("content")
+        title_raw = post_title.get("raw") if isinstance(post_title, dict) else post_title
+        content_raw = post_content.get("raw") if isinstance(post_content, dict) else post_content
+        return {
+            "count": 1,
+            "post_id": post.get("id"),
+            "slug_matches": post.get("slug") == slug,
+            "status": post.get("status"),
+            "title_matches": title_raw == title,
+            "content_matches": content_raw == content,
+            "title_value_type": type(title_raw).__name__,
+            "content_value_type": type(content_raw).__name__,
+            "content_length": len(content_raw) if isinstance(content_raw, str) else None,
+            "content_raw_available": isinstance(content_raw, str),
+            "matches": self._matches(post, slug, title, content),
+        }
+
     def create_draft(self, topic_id, title, content):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
