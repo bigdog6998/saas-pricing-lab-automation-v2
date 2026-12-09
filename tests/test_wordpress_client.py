@@ -313,3 +313,32 @@ def test_read_only_identity_verification_rejects_unexpected_account(response):
         client.verify_current_user()
 
     assert calls == ["GET"]
+
+def test_read_only_diagnostic_reports_exact_match_without_writing():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Verified content</p>")
+    result = client.inspect_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Verified content</p>"
+    )
+    assert result["count"] == 1
+    assert result["slug_matches"] is True
+    assert result["status"] == "draft"
+    assert result["title_matches"] is True
+    assert result["content_matches"] is True
+    assert result["matches"] is True
+    assert fake.post_calls == 1
+
+
+def test_read_only_diagnostic_exposes_only_safe_mismatch_flags():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Original</p>")
+    result = client.inspect_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Expected different content</p>"
+    )
+    assert result["title_matches"] is True
+    assert result["content_matches"] is False
+    assert "content" not in result
+    assert fake.post_calls == 1
+
