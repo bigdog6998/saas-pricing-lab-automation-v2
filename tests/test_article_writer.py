@@ -322,3 +322,41 @@ def test_production_article_stops_after_one_failed_expansion(monkeypatch):
         )
 
     assert fake_client.closed is True
+
+
+def test_bounded_500_word_article_gets_one_expansion_attempt(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    expanded = (
+        "# HubSpot Pricing\n\n"
+        "## Introduction\n\n"
+        + ("Buyers should review documented plan details and compare their requirements carefully. " * 75)
+        + "\n\n## Pricing Considerations\n\n"
+        + ("Review the official billing terms and confirm which limits apply. " * 15)
+        + "\n\n## Conclusion\n\n"
+        + "Use the verified vendor information to guide the final decision."
+    )
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        calls.append(prompt)
+        if len(calls) == 1:
+            return FakeResponse(), primary_model
+        return type("Response", (), {"text": expanded})(), primary_model
+
+    monkeypatch.setattr(
+        article_writer,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    result = article_writer.write_article(
+        title="HubSpot Pricing",
+        research_record=valid_research_record(),
+        primary_keyword="HubSpot pricing",
+        word_target=500,
+    )
+
+    assert len(calls) == 2
+    assert "at least 500" in calls[1]
+    assert result["word_count"] >= 500
+    assert fake_client.closed is True
