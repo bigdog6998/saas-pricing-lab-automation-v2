@@ -330,8 +330,14 @@ IMPORTANT:
 ORIGINAL DRAFT:
 {article}
 
-ORIGINAL VERIFIED RESEARCH AND SOURCE MATERIAL:
+ORIGINAL VERIFIED RESEARCH SUMMARY:
 {research_text}
+
+ORIGINAL OFFICIAL SOURCE EVIDENCE:
+{source_content}
+
+OFFICIAL SOURCE URLS AND VERIFICATION DATES:
+{source_reference_text}
 
 Return only the complete revised article in Markdown.
 """
