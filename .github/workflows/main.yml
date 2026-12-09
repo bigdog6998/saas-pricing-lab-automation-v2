@@ -65,12 +65,7 @@ jobs:
               exit 1
             fi
 
-            if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
-              echo "::error::The restored progress artifact is incomplete. Refusing to start with partial state."
-              exit 1
-            fi
-
-            echo "Previous progress restored and both state files verified."
+            echo "Previous GitHub progress artifact downloaded; Dropbox may contain a newer complete snapshot."
           else
             if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_STATE" = "true" ]; then
               echo "Explicit first-run initialization approved."
@@ -90,6 +85,15 @@ jobs:
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: python -m src.dropbox_backup_workflow
+
+      - name: Verify complete restored state
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
+            echo "::error::Neither the saved GitHub artifact nor the Dropbox snapshot supplied all required state files. Refusing to start with partial or empty history."
+            exit 1
+          fi
+          echo "Complete progress and topic state verified after recovery sources."
 
       - name: Prepare content storage
         if: github.event_name != 'pull_request'
