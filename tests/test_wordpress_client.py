@@ -366,3 +366,54 @@ def test_read_only_diagnostic_finds_exact_title_when_wordpress_slug_differs():
     assert result["content_matches"] is True
     assert result["matches"] is False
     assert fake.post_calls == 1
+
+
+def test_read_only_post_id_lookup_returns_safe_metadata_without_content():
+    calls = []
+
+    def transport(method, url, payload, headers, timeout):
+        from urllib.parse import urlsplit, parse_qs
+        calls.append((method, url, payload))
+        assert method == "GET"
+        assert payload is None
+        if "/users/me?" in url:
+            return {"id": 7, "username": "site-user", "roles": ["contributor"]}
+        parsed = urlsplit(url)
+        assert parsed.path.endswith("/posts/15")
+        assert parse_qs(parsed.query) == {
+            "context": ["edit"], "_fields": ["id,slug,status,title"]
+        }
+        return {
+            "id": 15,
+            "slug": "test-only-staging-draft",
+            "status": "draft",
+            "title": {"raw": "TEST ONLY — SaaS Pricing Lab staging draft verification (DO NOT PUBLISH)"},
+        }
+
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com", "site-user",
+        "application-password", transport=transport,
+    )
+    identity = client.verify_current_user()
+    result = client.inspect_post_by_id(
+        15,
+        "TEST ONLY — SaaS Pricing Lab staging draft verification (DO NOT PUBLISH)",
+    )
+
+    assert identity["read_only"] is True
+    assert result["post_id"] == 15
+    assert result["id_matches"] is True
+    assert result["status"] == "draft"
+    assert result["title_matches"] is True
+    assert "content" not in result
+    assert len(calls) == 2
+    assert all(call[0] == "GET" for call in calls)
+
+
+@pytest.mark.parametrize("post_id", [0, -1, True, "15"])
+def test_read_only_post_id_lookup_rejects_invalid_ids(post_id):
+    fake = FakeWordPress()
+    client = make_client(fake)
+    with pytest.raises(ValueError, match="positive integer"):
+        client.inspect_post_by_id(post_id, "A test title")
+    assert fake.post_calls == 0
