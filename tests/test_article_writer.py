@@ -327,12 +327,12 @@ def test_production_article_stops_after_one_failed_expansion(monkeypatch):
 def test_bounded_500_word_article_gets_one_expansion_attempt(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     expanded = (
-        "# HubSpot Pricing\\n\\n"
-        "## Introduction\\n\\n"
+        "# HubSpot Pricing\n\n"
+        "## Introduction\n\n"
         + ("Buyers should review documented plan details and compare their requirements carefully. " * 75)
-        + "\\n\\n## Pricing Considerations\\n\\n"
+        + "\n\n## Pricing Considerations\n\n"
         + ("Review the official billing terms and confirm which limits apply. " * 15)
-        + "\\n\\n## Conclusion\\n\\n"
+        + "\n\n## Conclusion\n\n"
         + "Use the verified vendor information to guide the final decision."
     )
     calls = []
