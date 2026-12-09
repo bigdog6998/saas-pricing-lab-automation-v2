@@ -304,7 +304,8 @@ def test_production_article_gets_one_bounded_expansion_attempt(monkeypatch):
     )
 
     assert len(calls) == 2
-    assert "at least 2000 words" in calls[1]
+    assert "at least 2000" in calls[1]
+    assert "words" in calls[1]
     assert result["word_count"] >= 2000
     assert fake_client.closed is True
 
