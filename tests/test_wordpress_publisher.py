@@ -6,7 +6,8 @@ from src.wordpress_client import WordPressConflictError
 
 
 class DraftClient:
-    def __init__(self, result=None):
+    def __init__(self, result=None, api_root="https://staging.saaspricinglab.com/wp-json/wp/v2"):
+        self.api_root = api_root
         self.result = result or {
             "post_id": 321,
             "slug": "spl-crm-pricing",
@@ -67,6 +68,21 @@ def test_requires_protected_wordpress_secrets_when_no_client_injected(monkeypatc
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", reviewed_article()
         )
+
+
+
+def test_refuses_live_wordpress_target_before_any_draft_request(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    client = DraftClient(
+        api_root="https://saaspricinglab.com/wp-json/wp/v2"
+    )
+
+    with pytest.raises(PermissionError, match="restricted to the staging site"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), client=client
+        )
+
+    assert client.calls == []
 
 
 def test_saves_verified_draft_id_without_marking_article_published(
@@ -179,6 +195,8 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
     save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
 
     class UncertainClient:
+        api_root = "https://staging.saaspricinglab.com/wp-json/wp/v2"
+
         def __init__(self):
             self.create_calls = 0
             self.lookup_calls = 0

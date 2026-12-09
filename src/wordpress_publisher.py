@@ -2,6 +2,7 @@
 import hashlib
 import os
 import re
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 
 import bleach
@@ -103,6 +104,22 @@ def create_wordpress_draft(
             raise ValueError("WordPress credentials must be configured as protected secrets.")
         client = WordPressDraftClient(
             site_url, username, application_password
+        )
+
+    # Automated article handoff is staging-only. Keep this check here, above
+    # every possible POST or recovery lookup, so injected clients and secret
+    # misconfiguration cannot route drafts to the live site.
+    api_root = getattr(client, "api_root", "")
+    target = urlsplit(api_root)
+    if (
+        target.scheme != "https"
+        or target.hostname != "staging.saaspricinglab.com"
+        or target.port not in (None, 443)
+        or target.username is not None
+        or target.password is not None
+    ):
+        raise PermissionError(
+            "Automated WordPress drafts are restricted to the staging site."
         )
 
     progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
