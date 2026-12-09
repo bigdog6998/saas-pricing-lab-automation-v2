@@ -21,9 +21,11 @@ def main():
     result = client.inspect_draft(TEST_TOPIC_ID, TEST_TITLE, TEST_CONTENT)
     print("Read-only staging draft diagnostic")
     print(f"Target: {STAGING_SITE_URL}")
-    print(f"Matching marker records: {result.get('count')}")
+    print(f"Matching draft records: {result.get('count')}")
+    print(f"Lookup method: {result.get('lookup_method', 'slug')}")
     if result.get("count") == 1:
         print(f"Draft ID: {result.get('post_id')}")
+        print(f"Actual WordPress slug: {result.get('actual_slug')}")
         print(f"Slug matches: {result.get('slug_matches')}")
         print(f"Status: {result.get('status')}")
         print(f"Title matches exactly: {result.get('title_matches')}")
