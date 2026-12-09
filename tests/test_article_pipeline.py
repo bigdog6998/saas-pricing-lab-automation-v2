@@ -1176,10 +1176,29 @@ def test_production_quality_gate_independently_requires_2000_words(
         "research_official_source",
         lambda **kwargs: research_record,
     )
+    short_text = (
+        "# CRM Software Pricing Guide\\n\\n"
+        "## Introduction\\n\\n"
+        + ("Businesses should compare CRM software features and pricing terms. " * 12)
+        + "\\n\\n## Pricing Details\\n\\n"
+        "The Basic plan costs $10 per month. The Pro plan costs $20 per month.\\n\\n"
+        "## Features\\n\\n"
+        + ("Review supported features and service limitations before choosing. " * 12)
+        + "\\n\\n## Conclusion\\n\\n"
+        "Compare official vendor information before making a decision."
+    )
+    short_record = {
+        "title": "CRM Software Pricing Guide",
+        "primary_keyword": "CRM software",
+        "article": short_text,
+        "model": "test-model",
+        "source_url": "https://example.com/pricing",
+        "word_count": len(short_text.split()),
+    }
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
-        lambda **kwargs: make_article_record(),
+        lambda **kwargs: short_record,
     )
 
     result = article_pipeline.create_article(
