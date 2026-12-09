@@ -84,8 +84,8 @@ def find_unsupported_numeric_claims(
     # Remove only Markdown structural numbering at the start of a line.
     # Numeric claims later in the same line (for example, "1. Includes 50
     # users") remain in the text and are still checked against evidence.
-    article_without_markers = "\\n".join(
-        re.sub(r"^\\s*(?:#{1,6}\\s*)?\\d+[.)]\\s+", "", line)
+    article_without_markers = "\n".join(
+        re.sub(r"^\s*(?:#{1,6}\s*)?\d+[.)]\s+", "", line)
         for line in article.splitlines()
     )
     article_numbers = set(
