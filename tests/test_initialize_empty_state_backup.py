@@ -117,3 +117,30 @@ def test_main_fails_if_dropbox_does_not_confirm_verified_upload(monkeypatch, tmp
 
     with pytest.raises(BackupError, match="not confirmed"):
         baseline.main()
+
+
+def test_symbolic_link_state_is_rejected_without_modifying_target(tmp_path):
+    data = tmp_path / "data"
+    outside = tmp_path / "outside.json"
+    data.mkdir()
+    original = '{"version":1,"topics":{}}'
+    outside.write_text(original, encoding="utf-8")
+    (data / "progress.json").symlink_to(outside)
+
+    with pytest.raises(BackupError, match="symbolic links"):
+        baseline.initialize_empty_state(data)
+
+    assert outside.read_text(encoding="utf-8") == original
+    assert not (data / "topics.json").exists()
+
+
+def test_symbolic_link_data_directory_is_rejected(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = tmp_path / "data"
+    link.symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(BackupError, match="data path"):
+        baseline.initialize_empty_state(link)
+
+    assert list(outside.iterdir()) == []
