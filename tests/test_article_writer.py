@@ -277,10 +277,10 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
 def test_production_article_gets_one_bounded_expansion_attempt(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     expanded = (
-        "# Best CRM Software\\n\\n"
-        "## Introduction\\n\\n"
-        + ("CRM software buyers should compare supported pricing details and practical requirements. " * 350)
-        + "\\n\\n## Conclusion\\n\\nReview verified vendor information before deciding."
+        "# Best CRM Software\n\n"
+        "## Introduction\n\n"
+        + ("CRM software buyers should compare supported pricing details and practical requirements. " * 220)
+        + "\n\n## Conclusion\n\nReview verified vendor information before deciding."
     )
     calls = []
 
