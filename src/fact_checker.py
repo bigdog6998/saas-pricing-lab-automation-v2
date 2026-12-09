@@ -89,8 +89,6 @@ def find_unsupported_numeric_claims(
     for match in re.finditer(number_pattern, article):
         line_start = article.rfind("\\n", 0, match.start()) + 1
         line_prefix = article[line_start:match.start()]
-        line = article[line_start:article.find("\\n", match.start()) if "\\n" in article[match.start():] else len(article)]
-
         is_numbered_list_marker = bool(
             re.match(r"^\\s*\\d+[.)]\\s+$", line_prefix)
         )
