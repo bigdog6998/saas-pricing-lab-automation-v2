@@ -111,6 +111,52 @@ def test_unsupported_numbers_are_flagged():
     assert "50" in result
 
 
+def test_numbered_list_markers_are_not_treated_as_factual_numbers():
+    article = """# CRM Guide
+
+## Steps to compare plans
+
+1. Review the official pricing page.
+2. Compare the listed features.
+3. Check the billing terms.
+
+## Conclusion
+
+Choose based on documented needs.
+"""
+    research = "The vendor publishes pricing and feature information."
+
+    result = find_unsupported_numeric_claims(article, research)
+
+    assert result == []
+
+
+def test_numbered_heading_marker_is_not_treated_as_factual_number():
+    article = """# CRM Guide
+
+## 2. Pricing overview
+
+Compare the documented plans and billing terms.
+"""
+    research = "The vendor publishes pricing and billing terms."
+
+    result = find_unsupported_numeric_claims(article, research)
+
+    assert result == []
+
+
+def test_factual_number_inside_numbered_list_still_requires_evidence():
+    article = """# CRM Guide
+
+1. The plan includes 50 users.
+"""
+    research = "The vendor publishes pricing and feature information."
+
+    result = find_unsupported_numeric_claims(article, research)
+
+    assert "50" in result
+
+
 def test_unsupported_decimal_is_flagged():
     article = "The product has a 99.9% uptime guarantee."
     research = "The product has a 99% uptime guarantee."
