@@ -50,3 +50,13 @@ def test_output_explicitly_confirms_no_wordpress_activity():
     assert result["wordpress_requests"] == 0
     assert result["wordpress_writes"] == 0
     assert result["published"] is False
+
+
+def test_privacy_plan_requires_explicit_adsense_and_consent_details():
+    result = build_legal_page_plan({})
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    assert "adsense_enabled" in privacy["missing_fields"]
+    assert "adsense_data_use_and_cookies" in privacy["missing_fields"]
+    assert "personalized_ads_controls" in privacy["missing_fields"]
+    assert "consent_management_platform" in privacy["missing_fields"]
+    assert "Google AdSense and advertising disclosures" in privacy["content"]
