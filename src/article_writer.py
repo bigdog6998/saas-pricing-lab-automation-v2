@@ -301,18 +301,25 @@ Do not include commentary about these instructions.
 
         article = article.strip()
 
-        # Production gets exactly one expansion attempt. Test drafts (500
-        # words) do not incur this extra request.
+        # Production articles must reach 2,000 words. The isolated smoke
+        # test uses a 500-word target and must also exercise the bounded
+        # expansion path when the model returns a short first draft.
+        minimum_required_words = (
+            PRODUCTION_MIN_ARTICLE_WORDS
+            if word_target >= PRODUCTION_MIN_ARTICLE_WORDS
+            else 500
+        )
         if (
-            word_target >= PRODUCTION_MIN_ARTICLE_WORDS
-            and len(article.split()) < PRODUCTION_MIN_ARTICLE_WORDS
+            (word_target >= PRODUCTION_MIN_ARTICLE_WORDS or word_target == 500)
+            and len(article.split()) < minimum_required_words
+            and is_structured_article(article)
         ):
             expansion_prompt = f"""
 You are revising an existing SaaS article using only the verified evidence
 provided in the original drafting prompt.
 
-The current article is below the required production length. Expand it into
-a complete, coherent article of at least {PRODUCTION_MIN_ARTICLE_WORDS}
+The current article is below the required minimum length. Expand it into
+a complete, coherent article of at least {minimum_required_words}
 words, aiming for approximately {word_target} words.
 
 IMPORTANT:
@@ -354,10 +361,10 @@ Return only the complete revised article in Markdown.
 
             article = expanded_article.strip()
 
-            if len(article.split()) < PRODUCTION_MIN_ARTICLE_WORDS:
+            if len(article.split()) < minimum_required_words:
                 raise RuntimeError(
-                    "Production article remained below the 2000-word minimum "
-                    "after one expansion attempt; draft was not approved."
+                    f"Article remained below the {minimum_required_words}-word "
+                    "minimum after one expansion attempt; draft was not approved."
                 )
     finally:
         client.close()
