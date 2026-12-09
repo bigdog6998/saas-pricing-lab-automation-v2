@@ -36,8 +36,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run safety tests
-        run: python -m pytest -q
+      - name: Run safety tests in an isolated temporary directory
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          test_dir="$(mktemp -d)"
+          cd "$test_dir"
+          python -m pytest -q "$GITHUB_WORKSPACE/tests"
 
       - name: Initialize empty state and upload verified Dropbox backup
         env:
