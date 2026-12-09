@@ -205,6 +205,19 @@ class WordPressDraftClient:
             raise WordPressError("WordPress returned an invalid post lookup.")
         return result
 
+    def _get_post_by_id(self, post_id):
+        """Read one post directly by the ID returned from WordPress create."""
+        query = urlencode({
+            "context": "edit",
+            "_fields": "id,slug,status,title,content",
+        })
+        result = self._request(
+            "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
+        )
+        if not isinstance(result, dict):
+            raise WordPressError("WordPress returned an invalid post-by-ID response.")
+        return result
+
     @staticmethod
     def _matches(post, slug, title, content):
         if not isinstance(post, dict):
@@ -391,27 +404,26 @@ class WordPressDraftClient:
             )
 
         try:
-            verified = self._lookup(slug)
+            # Verify the exact resource identified by the POST response. Some
+            # WordPress installations omit a newly created draft from collection
+            # queries for Contributor accounts, even when the post is readable
+            # directly by ID. A direct GET avoids treating that collection
+            # filtering behavior as a failed create.
+            post = self._get_post_by_id(created["id"])
         except WordPressError as error:
-            # The create response was received, but the remote read-back failed.
-            # Persist this as uncertain at the handoff layer so later runs stay
-            # read-only until the exact draft can be confirmed.
             raise WordPressUncertainResult(
-                "WordPress returned a draft ID, but remote verification failed. "
+                "WordPress returned a draft ID, but direct post verification failed. "
                 "No second create request was sent."
             ) from error
 
-        matches = [
-            post for post in verified
-            if self._matches(post, slug, title, content)
-            and post.get("id") == created["id"]
-        ]
-        if len(matches) != 1:
+        if (
+            not self._matches(post, slug, title, content)
+            or post.get("id") != created["id"]
+        ):
             raise WordPressUncertainResult(
-                "The created draft could not be verified exactly. "
+                "The created draft could not be verified exactly by its returned ID. "
                 "No second create request was sent."
             )
-        post = matches[0]
         return {
             "post_id": post["id"], "slug": slug,
             "status": post.get("status"), "recovered": False,
