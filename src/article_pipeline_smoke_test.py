@@ -104,6 +104,42 @@ def main() -> int:
         if not result.get("approved_for_review"):
             print("Article pipeline smoke test: quality review did not pass.")
             print("Research and drafting ran; no website action was performed.")
+
+            # Report concise checker output only. Never print the generated
+            # article, source page, research summary, credentials, or checkpoint.
+            quality = result.get("quality", {})
+            if not isinstance(quality, dict):
+                quality = {}
+
+            print("Quality diagnostics (limited, text-only):")
+            print(f"- Word count: {quality.get('word_count', 'not reported')}")
+            for field in (
+                "errors",
+                "warnings",
+                "unsupported_numbers",
+                "unsupported_claim_phrases",
+                "missing_evidence_sections",
+                "duplicate_article_ids",
+            ):
+                values = quality.get(field, [])
+                if not isinstance(values, list):
+                    print(f"- {field}: unavailable (invalid diagnostic format)")
+                    continue
+                print(f"- {field.replace('_', ' ').capitalize()}:")
+                if not values:
+                    print("  none")
+                    continue
+                for value in values[:10]:
+                    # Strip control characters and cap each diagnostic line.
+                    safe_value = "".join(
+                        char for char in str(value)
+                        if char.isprintable()
+                    )[:300]
+                    print(f"  - {safe_value}")
+                if len(values) > 10:
+                    print(f"  - ... {len(values) - 10} additional item(s) omitted")
+            print("Generated article and research content: not displayed")
+            print("Temporary test workspace: discarded when the run ends")
             return 1
 
         # Confirm the run wrote only inside this disposable directory.
