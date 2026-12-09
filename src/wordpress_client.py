@@ -303,6 +303,43 @@ class WordPressDraftClient:
             "matches": self._matches(post, slug, title, content),
         }
 
+    def inspect_post_by_id(self, post_id, expected_title):
+        """Read-only lookup of one known post ID; never retrieves post content."""
+        if (
+            not isinstance(post_id, int)
+            or isinstance(post_id, bool)
+            or post_id <= 0
+        ):
+            raise ValueError("WordPress post ID must be a positive integer.")
+        if not isinstance(expected_title, str) or not expected_title.strip():
+            raise ValueError("Expected post title is required.")
+
+        query = urlencode({
+            "context": "edit",
+            "_fields": "id,slug,status,title",
+        })
+        result = self._request(
+            "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
+        )
+        if not isinstance(result, dict):
+            raise WordPressError("WordPress returned an invalid post-by-ID response.")
+
+        title_value = result.get("title")
+        title_raw = (
+            title_value.get("raw") if isinstance(title_value, dict)
+            else title_value
+        )
+        returned_id = result.get("id")
+        return {
+            "post_id": returned_id if isinstance(returned_id, int) else None,
+            "id_matches": returned_id == post_id,
+            "actual_slug": result.get("slug") if isinstance(result.get("slug"), str) else None,
+            "status": result.get("status") if isinstance(result.get("status"), str) else None,
+            "title_matches": title_raw == expected_title,
+            "title_value_type": type(title_raw).__name__,
+            "title_raw_available": isinstance(title_raw, str),
+        }
+
     def create_draft(self, topic_id, title, content):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
