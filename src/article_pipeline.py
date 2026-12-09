@@ -245,6 +245,7 @@ def validate_article_checkpoint(
     title: str = None,
     primary_keyword: str = None,
     research_record: dict = None,
+    minimum_word_count: int = None,
 ) -> None:
     """Validate saved article content and its relationship to the job."""
 
@@ -329,6 +330,16 @@ def validate_article_checkpoint(
     ):
         raise ValueError(
             "Saved article checkpoint contains an invalid word count."
+        )
+
+    if minimum_word_count is not None and (
+        not isinstance(minimum_word_count, int)
+        or isinstance(minimum_word_count, bool)
+        or word_count < minimum_word_count
+    ):
+        raise ValueError(
+            f"Saved article checkpoint is below the required "
+            f"{minimum_word_count}-word minimum."
         )
 
 
@@ -473,6 +484,7 @@ def create_article(
     approved_domains: list[str],
     primary_keyword: str,
     word_target: int = 1800,
+    minimum_word_count: int = None,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
 ) -> dict:
@@ -533,6 +545,13 @@ def create_article(
     ):
         raise ValueError("Word target must be between 500 and 3000.")
 
+    if minimum_word_count is not None and (
+        not isinstance(minimum_word_count, int)
+        or isinstance(minimum_word_count, bool)
+        or not 500 <= minimum_word_count <= 3000
+    ):
+        raise ValueError("Minimum article word count must be between 500 and 3000.")
+
     current_inputs = {
         "title": title,
         "research_prompt": research_prompt,
@@ -541,6 +560,7 @@ def create_article(
         "approved_domains": normalized_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
+        "minimum_word_count": minimum_word_count,
     }
 
     research_input_keys = (
@@ -554,6 +574,7 @@ def create_article(
         "title",
         "primary_keyword",
         "word_target",
+        "minimum_word_count",
     )
 
     progress = get_topic_progress(topic_id, progress_path)
@@ -672,6 +693,7 @@ def create_article(
                 research_record=research_record,
                 primary_keyword=primary_keyword,
                 word_target=word_target,
+                minimum_word_count=minimum_word_count,
             )
 
             validate_article_checkpoint(
@@ -679,6 +701,7 @@ def create_article(
                 title,
                 primary_keyword,
                 research_record,
+                minimum_word_count,
             )
         except Exception as error:
             _record_stage_failure(
@@ -704,6 +727,7 @@ def create_article(
             title,
             primary_keyword,
             research_record,
+            minimum_word_count,
         )
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
