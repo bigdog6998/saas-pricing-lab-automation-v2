@@ -248,15 +248,39 @@ class WordPressDraftClient:
             "status": post.get("status"), "recovered": True,
         }
 
+    def _search_by_title(self, title):
+        """Read-only WordPress search fallback for a draft with a changed slug."""
+        query = urlencode({
+            "search": title,
+            "context": "edit",
+            "per_page": 20,
+            "_fields": "id,slug,status,title,content",
+        })
+        result = self._request("GET", self.api_root + "/posts?" + query)
+        if not isinstance(result, list):
+            raise WordPressError("WordPress returned an invalid title search.")
+        return result
+
     def inspect_draft(self, topic_id, title, content):
-        """Read-only, sanitized diagnostics for an existing draft marker."""
+        """Read-only, sanitized diagnostics using both marker slug and exact title."""
         slug = self._validate_article(topic_id, title, content)
         posts = self._lookup(slug)
+        lookup_method = "slug"
+        if not posts:
+            posts = [
+                post for post in self._search_by_title(title)
+                if isinstance(post, dict)
+                and isinstance(post.get("title"), dict)
+                and post["title"].get("raw") == title
+            ]
+            lookup_method = "exact_title_fallback"
+
         if len(posts) != 1:
             return {
                 "count": len(posts),
+                "lookup_method": lookup_method,
                 "matches": False,
-                "reason": "no matching marker" if not posts else "multiple marker records",
+                "reason": "no matching marker or exact title" if not posts else "multiple exact-title records",
             }
         post = posts[0]
         post_title = post.get("title")
@@ -265,7 +289,9 @@ class WordPressDraftClient:
         content_raw = post_content.get("raw") if isinstance(post_content, dict) else post_content
         return {
             "count": 1,
+            "lookup_method": lookup_method,
             "post_id": post.get("id"),
+            "actual_slug": post.get("slug") if isinstance(post.get("slug"), str) else None,
             "slug_matches": post.get("slug") == slug,
             "status": post.get("status"),
             "title_matches": title_raw == title,
