@@ -21,11 +21,18 @@ STATE_FILES = ("progress.json", "topics.json")
 def initialize_empty_state(data_dir: str | Path = "data") -> Path:
     """Create or validate an empty baseline without replacing existing files."""
     root = Path(data_dir)
+    if root.is_symlink():
+        raise BackupError("The project data path must not be a symbolic link.")
     if root.exists() and not root.is_dir():
         raise BackupError("The project data path is not a directory.")
     root.mkdir(parents=True, exist_ok=True)
 
-    present = {name: (root / name).exists() for name in STATE_FILES}
+    state_paths = {name: root / name for name in STATE_FILES}
+    if any(path.is_symlink() for path in state_paths.values()):
+        raise BackupError("Tracking state must not use symbolic links.")
+    if any(path.exists() and not path.is_file() for path in state_paths.values()):
+        raise BackupError("Tracking state paths must be regular files.")
+    present = {name: path.exists() for name, path in state_paths.items()}
     if any(present.values()) and not all(present.values()):
         raise BackupError("Only part of the state exists; refusing to initialize.")
 
