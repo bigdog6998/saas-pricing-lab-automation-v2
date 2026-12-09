@@ -28,9 +28,13 @@ the final wording, and separately authorize any later WordPress action.
 
 The page-specific field names are defined in `src/legal_page_planner.py`.
 They cover the site's identity and purpose, contact details, jurisdiction,
-data collected and used, cookies/storage, analytics, advertising (including
-AdSense and related vendors where applicable), third-party services, editorial
-research/review practices, automation/AI use, corrections, and update process.
+data collected and used, cookies/storage, analytics, explicit AdSense status
+and data/cookie disclosures, personalized-ad controls, consent-management
+tools, third-party services, data retention, privacy-rights handling, children's
+privacy, international transfers, editorial research/review practices,
+automation/AI use, corrections, and update process. The planner requires
+these details to be supplied and verified; it does not assume which services
+or advertising settings the site actually uses.
 
 Do not put passwords, API keys, WordPress application passwords, or other
 secrets in this profile. Only factual public-facing business/site information
