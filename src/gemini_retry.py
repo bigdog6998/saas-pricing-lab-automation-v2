@@ -104,6 +104,7 @@ def generate_content_with_fallback(
     prompt: str,
     primary_model: str,
     fallback_model: str,
+    sleep: Callable[[float], None] = time.sleep,
 ):
     """Generate with the primary model, then fail over only on transient errors."""
     primary_model = primary_model.strip()
@@ -114,7 +115,8 @@ def generate_content_with_fallback(
             lambda: client.models.generate_content(
                 model=primary_model,
                 contents=prompt,
-            )
+            ),
+            sleep=sleep,
         )
         return response, primary_model
     except Exception as error:
@@ -134,5 +136,6 @@ def generate_content_with_fallback(
         max_attempts=2,
         base_delay=5,
         max_delay=10,
+        sleep=sleep,
     )
     return response, fallback_model
