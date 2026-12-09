@@ -1163,3 +1163,38 @@ def test_changing_additional_sources_invalidates_saved_research(
         "https://example.com/pricing",
         "https://example.com/limits",
     ]
+
+
+def test_production_quality_gate_independently_requires_2000_words(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: make_article_record(),
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        word_target=2000,
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["approved_for_review"] is False
+    assert any(
+        "2000-word minimum" in error
+        for error in result["quality"]["errors"]
+    )
