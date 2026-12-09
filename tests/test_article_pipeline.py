@@ -1163,3 +1163,57 @@ def test_changing_additional_sources_invalidates_saved_research(
         "https://example.com/pricing",
         "https://example.com/limits",
     ]
+
+
+def test_production_quality_gate_independently_requires_2000_words(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    short_text = (
+        "# CRM Software Pricing Guide\\n\\n"
+        "## Introduction\\n\\n"
+        + ("Businesses should compare CRM software features and pricing terms. " * 12)
+        + "\\n\\n## Pricing Details\\n\\n"
+        "The Basic plan costs $10 per month. The Pro plan costs $20 per month.\\n\\n"
+        "## Features\\n\\n"
+        + ("Review supported features and service limitations before choosing. " * 12)
+        + "\\n\\n## Conclusion\\n\\n"
+        "Compare official vendor information before making a decision."
+    )
+    short_record = {
+        "title": "CRM Software Pricing Guide",
+        "primary_keyword": "CRM software",
+        "article": short_text,
+        "model": "test-model",
+        "source_url": "https://example.com/pricing",
+        "word_count": len(short_text.split()),
+    }
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: short_record,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        word_target=2000,
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["approved_for_review"] is False
+    assert any(
+        "2000-word minimum" in error
+        for error in result["quality"]["errors"]
+    )

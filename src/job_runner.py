@@ -78,7 +78,7 @@ def validate_article_job(job):
     ):
         raise ValueError("Article job approved domains are invalid.")
 
-    word_target = job.get("word_target", 1800)
+    word_target = job.get("word_target", 2200)
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)

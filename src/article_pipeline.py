@@ -742,6 +742,15 @@ def create_article(
             existing_articles=existing_articles,
         )
 
+        # Independent production gate: never rely only on Gemini's prompt
+        # or the writer's expansion check to enforce the minimum.
+        if word_target >= 2000 and quality_result.get("word_count", 0) < 2000:
+            quality_result["errors"].append(
+                "Production article is below the 2000-word minimum: "
+                f"{quality_result.get('word_count', 0)} words."
+            )
+            quality_result["passed"] = False
+
         validate_quality_result(quality_result)
     except Exception as error:
         _record_stage_failure(

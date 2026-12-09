@@ -511,3 +511,22 @@ def test_default_runner_adds_discovered_comparison_candidates(
 
     assert result["topic_id"] == "discovered-comparison"
     assert calls[0]["additional_source_urls"] == ["https://example.com/features"]
+
+
+def test_default_production_word_target_is_2200():
+    job = valid_job()
+    job.pop("word_target")
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 2200
+
+
+def test_curated_production_queue_uses_2200_word_targets():
+    jobs = job_runner.load_article_jobs(
+        json.dumps([
+            {
+                **valid_job(),
+                "word_target": 2200,
+            }
+        ])
+    )
+    assert jobs[0]["word_target"] == 2200
