@@ -100,7 +100,7 @@ def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1800,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -181,6 +181,12 @@ def write_article(
             f"- {source_url} (verified {verification_date})"
         ]
     source_reference_text = "\n".join(source_references)
+    production_length_instruction = (
+        f"Production minimum: the complete article must contain at least "
+        f"{PRODUCTION_MIN_ARTICLE_WORDS} words."
+        if word_target >= PRODUCTION_MIN_ARTICLE_WORDS
+        else "This is a bounded test or non-production draft; the production word minimum does not apply."
+    )
 
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
@@ -203,7 +209,7 @@ PRIMARY KEYWORD:
 TARGET LENGTH:
 Approximately {word_target} words.
 Do not add filler to reach the target.
-{f'PRODUCTION MINIMUM: The completed article must contain at least {PRODUCTION_MIN_ARTICLE_WORDS} words.' if word_target >= PRODUCTION_MIN_ARTICLE_WORDS else 'This is a bounded test or non-production draft; do not apply the production word minimum.'}
+{production_length_instruction}
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}
