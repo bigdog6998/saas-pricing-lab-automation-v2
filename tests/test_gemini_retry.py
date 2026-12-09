@@ -44,7 +44,7 @@ def test_retries_temporary_error_then_succeeds():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
 
 
 def test_retries_status_code_error():
@@ -63,7 +63,7 @@ def test_retries_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
 
 
 def test_retries_response_status_code_error():
@@ -82,7 +82,7 @@ def test_retries_response_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
 
 
 def test_does_not_retry_permanent_error():
@@ -98,7 +98,7 @@ def test_does_not_retry_permanent_error():
     assert len(attempts) == 1
 
 
-def test_stops_after_four_failed_attempts():
+def test_stops_after_five_failed_attempts():
     attempts = []
     waits = []
 
@@ -109,8 +109,8 @@ def test_stops_after_four_failed_attempts():
     with pytest.raises(FakeAPIError):
         run_with_retry(operation, sleep=waits.append)
 
-    assert len(attempts) == 4
-    assert waits == [2, 4, 8]
+    assert len(attempts) == 5
+    assert waits == [5, 10, 20, 30]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -160,7 +160,7 @@ def test_retries_temporary_connection_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
 
 
 @pytest.mark.parametrize(
@@ -199,7 +199,7 @@ def test_retries_google_genai_http_transport_errors(error_name):
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
 
 
 
@@ -220,4 +220,73 @@ def test_retries_http_transport_base_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [2]
+    assert waits == [5]
+
+
+
+def test_falls_back_to_secondary_model_after_primary_503():
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def __init__(self):
+            self.models_called = []
+
+        def generate_content(self, model, contents):
+            self.models_called.append(model)
+            if model == "primary-model":
+                raise FakeAPIError(503)
+            return type("Response", (), {"text": "fallback response"})()
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    waits = []
+    response, used_model = generate_content_with_fallback(
+        client,
+        "test prompt",
+        "primary-model",
+        "fallback-model",
+        sleep=waits.append,
+    )
+
+    assert response.text == "fallback response"
+    assert used_model == "fallback-model"
+    assert client.models.models_called == [
+        "primary-model",
+        "primary-model",
+        "primary-model",
+        "primary-model",
+        "primary-model",
+        "fallback-model",
+    ]
+    assert waits == [5, 10, 20, 30]
+
+
+def test_does_not_fall_back_for_permanent_primary_error():
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def __init__(self):
+            self.models_called = []
+
+        def generate_content(self, model, contents):
+            self.models_called.append(model)
+            raise FakeAPIError(401)
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    with pytest.raises(FakeAPIError):
+        generate_content_with_fallback(
+            client,
+            "test prompt",
+            "primary-model",
+            "fallback-model",
+            sleep=lambda delay: None,
+        )
+
+    assert client.models.models_called == ["primary-model"]
