@@ -23,6 +23,8 @@ class FakeWordPress:
         assert timeout == 15
         if method == "GET":
             query = parse_qs(urlsplit(url).query)
+            if urlsplit(url).path.rstrip("/").endswith("/posts/101"):
+                return next((post for post in self.posts if post["id"] == 101), {})
             if "slug" in query:
                 slug = query["slug"][0]
                 return [post for post in self.posts if post["slug"] == slug]
@@ -132,6 +134,33 @@ def test_unverifiable_created_post_is_not_reported_as_success():
         make_client(fake).create_draft(
             "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
         )
+    assert fake.post_calls == 1
+
+
+def test_created_draft_is_verified_by_returned_id_not_collection_listing():
+    fake = FakeWordPress()
+    client = make_client(fake)
+
+    # Simulate a WordPress role/installation where the collection endpoint
+    # hides drafts, but the post returned by POST is readable directly by ID.
+    original_transport = fake.transport
+
+    def filtered_transport(method, url, payload, headers, timeout):
+        from urllib.parse import urlsplit, parse_qs
+        if method == "GET" and urlsplit(url).path.endswith("/posts"):
+            query = parse_qs(urlsplit(url).query)
+            if "slug" in query:
+                return []
+        return original_transport(method, url, payload, headers, timeout)
+
+    client.transport = filtered_transport
+    result = client.create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+    )
+
+    assert result["post_id"] == 101
+    assert result["status"] == "draft"
+    assert result["recovered"] is False
     assert fake.post_calls == 1
 
 
