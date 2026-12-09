@@ -81,25 +81,16 @@ def find_unsupported_numeric_claims(
 
     number_pattern = r"\b\d+(?:[.,]\d+)?%?(?!\w)"
 
-    # Ignore numbers that are only Markdown structure (for example,
-    # "1. First step" or "## 2. Pricing"). Keep numbers in the actual
-    # sentence/list content so unsupported prices, percentages, dates,
-    # limits, and quantities remain subject to evidence checks.
-    article_numbers = set()
-    for match in re.finditer(number_pattern, article):
-        line_start = article.rfind("\\n", 0, match.start()) + 1
-        line_prefix = article[line_start:match.start()]
-        is_numbered_list_marker = bool(
-            re.match(r"^\\s*\\d+[.)]\\s+$", line_prefix)
-        )
-        is_numbered_heading_marker = bool(
-            re.match(r"^\\s*#{1,6}\\s+\\d+[.)]?\\s+$", line_prefix)
-        )
-
-        if is_numbered_list_marker or is_numbered_heading_marker:
-            continue
-
-        article_numbers.add(match.group(0))
+    # Remove only Markdown structural numbering at the start of a line.
+    # Numeric claims later in the same line (for example, "1. Includes 50
+    # users") remain in the text and are still checked against evidence.
+    article_without_markers = "\\n".join(
+        re.sub(r"^\\s*(?:#{1,6}\\s*)?\\d+[.)]\\s+", "", line)
+        for line in article.splitlines()
+    )
+    article_numbers = set(
+        re.findall(number_pattern, article_without_markers)
+    )
 
     research_numbers = set(re.findall(number_pattern, research))
 
