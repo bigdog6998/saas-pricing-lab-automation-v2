@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 from google import genai
 
-from .gemini_retry import run_with_retry
+from .gemini_retry import generate_content_with_fallback
 
 
 MAX_RESEARCH_LENGTH = 30000
@@ -152,6 +152,7 @@ def write_article(
         raise RuntimeError("GEMINI_API_KEY is not configured.")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
     if not isinstance(model, str) or not model.strip():
         raise RuntimeError("GEMINI_MODEL is invalid.")
@@ -279,11 +280,11 @@ Do not include commentary about these instructions.
     client = genai.Client(api_key=api_key)
 
     try:
-        response = run_with_retry(
-            lambda: client.models.generate_content(
-                model=model.strip(),
-                contents=prompt,
-            )
+        response, model = generate_content_with_fallback(
+            client,
+            prompt,
+            model,
+            fallback_model,
         )
     finally:
         client.close()
