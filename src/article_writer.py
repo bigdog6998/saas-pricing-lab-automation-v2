@@ -338,12 +338,16 @@ BEGIN CURRENT DRAFT
 {article}
 END CURRENT DRAFT
 """
-        response, model = generate_content_with_fallback(
-            client,
-            expansion_prompt,
-            model,
-            fallback_model,
-        )
+        expansion_client = genai.Client(api_key=api_key)
+        try:
+            response, model = generate_content_with_fallback(
+                expansion_client,
+                expansion_prompt,
+                model,
+                fallback_model,
+            )
+        finally:
+            expansion_client.close()
         expanded = getattr(response, "text", None)
         if not isinstance(expanded, str) or not expanded.strip():
             raise RuntimeError("Gemini returned an empty expanded article.")
