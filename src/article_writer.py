@@ -100,6 +100,7 @@ def write_article(
     research_record: dict,
     primary_keyword: str,
     word_target: int = 1800,
+    minimum_word_count: int = None,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -145,6 +146,15 @@ def write_article(
         or not 500 <= word_target <= 3000
     ):
         raise ValueError("Word target must be between 500 and 3000.")
+
+    if minimum_word_count is not None and (
+        not isinstance(minimum_word_count, int)
+        or isinstance(minimum_word_count, bool)
+        or not 500 <= minimum_word_count <= 3000
+    ):
+        raise ValueError("Minimum article word count must be between 500 and 3000.")
+
+    required_words = minimum_word_count
 
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -201,6 +211,7 @@ PRIMARY KEYWORD:
 
 TARGET LENGTH:
 Approximately {word_target} words.
+{f"PRODUCTION MINIMUM: The complete article must contain at least {required_words} words. Aim for approximately {max(word_target, required_words) + 150} words so the final draft safely clears the minimum." if required_words is not None else ""}
 Do not add filler to reach the target.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
@@ -304,6 +315,48 @@ Do not include commentary about these instructions.
             "Gemini returned content that does not meet the minimum "
             "article structure requirements."
         )
+
+    # Production articles get one bounded expansion attempt. Never loop or
+    # keep requesting revisions: if the draft remains short, fail closed.
+    if required_words is not None and len(article.split()) < required_words:
+        expansion_prompt = f"""
+The article below is a draft based only on the verified research and official
+source evidence already supplied in the previous request.
+
+It currently contains {len(article.split())} words. Expand it to at least
+{required_words} words by adding genuinely useful explanation, buyer guidance,
+trade-offs, and clearly labeled limitations that are supported by that same
+evidence. Aim for approximately {required_words + 150} words.
+
+Do not invent prices, plan details, statistics, features, integrations,
+quotations, testimonials, or company claims. Do not add filler or repeat ideas.
+If the evidence does not support a longer factual discussion, explain the
+limits clearly rather than guessing. Preserve the existing source URLs and
+verification dates. Return the complete revised article in Markdown only.
+
+BEGIN CURRENT DRAFT
+{article}
+END CURRENT DRAFT
+"""
+        response, model = generate_content_with_fallback(
+            client,
+            expansion_prompt,
+            model,
+            fallback_model,
+        )
+        expanded = getattr(response, "text", None)
+        if not isinstance(expanded, str) or not expanded.strip():
+            raise RuntimeError("Gemini returned an empty expanded article.")
+        article = expanded.strip()
+        if len(article) > MAX_ARTICLE_LENGTH:
+            raise ValueError("The expanded article exceeds the allowed size.")
+        if not is_structured_article(article):
+            raise RuntimeError("Gemini returned an invalid expanded article.")
+        if len(article.split()) < required_words:
+            raise ValueError(
+                f"Article is below the required {required_words}-word minimum "
+                "after one expansion attempt; it was not approved."
+            )
 
     return {
         "title": title.strip(),
