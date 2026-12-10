@@ -130,3 +130,44 @@ def test_inventory_has_no_write_methods():
     assert not hasattr(client, "create_post")
     assert not hasattr(client, "update_post")
     assert not hasattr(client, "delete_post")
+
+
+def test_live_inventory_duplicate_blocks_before_research(monkeypatch, tmp_path):
+    from src import article_pipeline
+
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setenv("WP_URL", "https://saaspricinglab.com")
+    monkeypatch.setattr(
+        article_pipeline.WordPressPublicInventory,
+        "fetch",
+        lambda self: [{
+            "id": 44,
+            "type": "post",
+            "title": "Inventory Test SaaS Pricing",
+            "content_text": "Previously published content.",
+        }],
+    )
+    research_called = {"value": False}
+
+    def unexpected_research(**kwargs):
+        research_called["value"] = True
+        raise AssertionError("Research must not run for a duplicate.")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_research,
+    )
+
+    with pytest.raises(ValueError, match="already exists in the published WordPress inventory"):
+        article_pipeline.create_article(
+            topic_id="inventory-test-saas-pricing",
+            title="Inventory Test SaaS Pricing",
+            research_prompt="Research official SaaS pricing details.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="SaaS pricing",
+            progress_path=tmp_path / "progress.json",
+        )
+
+    assert research_called["value"] is False
