@@ -798,13 +798,27 @@ def create_article(
 
         existing_articles = iter_existing_articles()
 
-        # Independent claim-by-claim evidence audit runs after drafting and before\n        # registration. Any unsupported, uncertain, or uncited sentence blocks.\n        evidence_audit = audit_article_claims(\n            article_record["article"], research_record\n        )\n\n        quality_result = check_article_for_publication(\n            article=article_record["article"],
+        # Independent claim-by-claim evidence audit runs after drafting and before
+        # registration. Any unsupported, uncertain, or uncited sentence blocks.
+        evidence_audit = audit_article_claims(
+            article_record["article"], research_record
+        )
+
+        quality_result = check_article_for_publication(
+n            article=article_record["article"],
             primary_keyword=primary_keyword,
             research_record=research_record,
             existing_articles=existing_articles,
         )
 
-        quality_result["evidence_audit"] = evidence_audit\n        if not evidence_audit.get("passed"):\n            quality_result["errors"].append(\n                "Independent evidence audit rejected one or more article claims."\n            )\n            quality_result["passed"] = False\n\n        validate_quality_result(quality_result)
+        quality_result["evidence_audit"] = evidence_audit
+        if not evidence_audit.get("passed"):
+            quality_result["errors"].append(
+                "Independent evidence audit rejected one or more article claims."
+            )
+            quality_result["passed"] = False
+
+        validate_quality_result(quality_result)
     except Exception as error:
         _record_stage_failure(
             topic_id, "quality_check", error, checkpoint,
