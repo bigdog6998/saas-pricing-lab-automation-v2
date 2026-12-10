@@ -76,7 +76,10 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 
 - Draft creation is disabled unless `ALLOW_WORDPRESS_DRAFTS=true` is explicitly set.
 - WordPress credentials must be supplied through protected environment secrets:
-  `WP_URL`, `WP_USER`, and `WP_APP_PASSWORD`.
+  `WP_URL`, `WP_USER`, and `WP_APP_PASSWORD`. `WP_URL` is restricted to the staging draft destination.
+- Public duplicate detection uses the separate read-only `WP_INVENTORY_URL`, defaulting to
+  `https://saaspricinglab.com`; changing the draft destination cannot make the pipeline
+  inspect staging instead of the live public site.
 - The client only sends posts with WordPress status `draft`; it has no public-publish operation.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
