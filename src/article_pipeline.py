@@ -635,8 +635,14 @@ def create_article(
     # only; private drafts are not visible through the public WordPress API.
     wordpress_inventory = []
     if config.AUTOMATION_ENABLED:
-        site_url = os.getenv("WP_URL", "").strip() or "https://saaspricinglab.com"
-        wordpress_inventory = WordPressPublicInventory(site_url).fetch()
+        # Keep production duplicate detection independent from the staging-only
+        # WP_URL used by the draft publisher. Never let a staging destination
+        # silently narrow the public inventory used to prevent live-site duplicates.
+        inventory_url = (
+            os.getenv("WP_INVENTORY_URL", "https://saaspricinglab.com").strip()
+            or "https://saaspricinglab.com"
+        )
+        wordpress_inventory = WordPressPublicInventory(inventory_url).fetch()
         remote_topics = {
             "version": 1,
             "topics": {
