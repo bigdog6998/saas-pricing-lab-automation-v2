@@ -2,6 +2,7 @@ import pytest
 
 
 from src import article_pipeline
+from src.evidence_assistant import article_sentences
 
 
 @pytest.fixture(autouse=True)
@@ -20,7 +21,7 @@ def _stub_independent_evidence_audit(monkeypatch):
             "model": "test-auditor",
             "checked_at": "2026-12-10T00:00:00+00:00",
             "sentences": [{
-                "text": article.splitlines()[1].strip() if len(article.splitlines()) > 1 else "Editorial overview.",
+                "text": article_sentences(article)[0],
                 "verdict": "supported",
                 "source_url": research_record["source_url"],
                 "quote": research_record["source_content"][:500],
