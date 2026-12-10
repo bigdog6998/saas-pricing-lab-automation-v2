@@ -19,6 +19,7 @@ from .article_writer import write_article
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
     find_duplicate_topic,
+    find_topic_overlaps,
     get_registered_topic,
     register_topic,
 )
@@ -613,6 +614,18 @@ def create_article(
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
             raise ValueError("This topic has already been registered.")
+
+    # Flag likely subject overlap before any research or model request.
+    # Exclude this topic ID so interrupted work can safely resume.
+    overlapping_topic_ids = find_topic_overlaps(
+        title,
+        exclude_topic_id=topic_id,
+    )
+    if overlapping_topic_ids:
+        raise ValueError(
+            "This topic may overlap existing content and requires review: "
+            + ", ".join(overlapping_topic_ids)
+        )
 
     # Stage 1: Recover or perform research.
     research_record = checkpoint.get("research")
