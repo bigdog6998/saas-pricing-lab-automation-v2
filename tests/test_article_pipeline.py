@@ -19,7 +19,12 @@ def _stub_independent_evidence_audit(monkeypatch):
             "non_factual_count": 0,
             "model": "test-auditor",
             "checked_at": "2026-12-10T00:00:00+00:00",
-            "sentences": [],
+            "sentences": [{
+                "text": article.splitlines()[1].strip() if len(article.splitlines()) > 1 else "Editorial overview.",
+                "verdict": "supported",
+                "source_url": research_record["source_url"],
+                "quote": research_record["source_content"][:500],
+            }],
         },
     )
 from src.progress_store import get_topic_progress, save_progress
