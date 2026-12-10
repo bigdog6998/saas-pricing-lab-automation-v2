@@ -316,14 +316,27 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
 
 
 def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
     root = _source(tmp_path)
     archive = tmp_path / "snapshot.zip"
     create_backup_archive(root, archive)
     payload = archive.read_bytes()
     client = DropboxClient("key", "secret", "refresh")
     monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
-    monkeypatch.setattr(client, "_request", lambda url, data, headers: payload)
 
+    class FakeResponse:
+        def __init__(self, data):
+            self.data = data
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, size=-1):
+            chunk, self.data = self.data[:size], self.data[size:]
+            return chunk
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(payload))
     destination = tmp_path / "downloaded.zip"
     destination.write_bytes(b"previous-known-good")
     result = client.download("/snapshots/snapshot.zip", destination)
@@ -331,10 +344,43 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
     assert result["size"] == len(payload)
     assert verify_backup_archive(destination)["format_version"] == 1
 
-    monkeypatch.setattr(client, "_request", lambda url, data, headers: b"not a zip")
+    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(b"not a zip"))
     with pytest.raises(BackupError):
         client.download("/snapshots/bad.zip", destination)
     assert verify_backup_archive(destination)["format_version"] == 1
+
+
+def test_dropbox_download_stops_at_size_limit_without_buffering_full_response(tmp_path, monkeypatch):
+    from src.dropbox_backup import MAX_ARCHIVE_BYTES
+
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+
+    class OversizedResponse:
+        def __init__(self):
+            self.bytes_returned = 0
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, size=-1):
+            assert 0 < size <= 1024 * 1024 + 1
+            if self.bytes_returned > MAX_ARCHIVE_BYTES:
+                return b""
+            amount = min(size, MAX_ARCHIVE_BYTES + 1 - self.bytes_returned)
+            self.bytes_returned += amount
+            return b"x" * amount
+
+    response = OversizedResponse()
+    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: response)
+    destination = tmp_path / "oversized-download.zip"
+
+    with pytest.raises(BackupError, match="allowed size"):
+        client.download("/snapshots/oversized.zip", destination)
+
+    assert response.bytes_returned == MAX_ARCHIVE_BYTES + 1
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".download-*"))
 
 
 
