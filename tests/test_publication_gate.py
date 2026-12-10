@@ -107,7 +107,7 @@ def test_missing_source_blocks_publication():
     assert "Source URL is missing." in result["errors"]
 
 
-def test_short_article_blocks_publication():
+def test_short_unstructured_article_blocks_publication():
     result = check_article_for_publication(
         "# CRM Software\n\nA short article.",
         "CRM software",
@@ -116,7 +116,7 @@ def test_short_article_blocks_publication():
 
     assert result["passed"] is False
     assert any(
-        "too short" in error.lower()
+        "section headings" in error.lower()
         for error in result["errors"]
     )
 
