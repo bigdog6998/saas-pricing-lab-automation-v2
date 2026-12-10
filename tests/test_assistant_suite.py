@@ -177,3 +177,15 @@ def test_editorial_warnings_are_advisory_not_a_factual_rejection():
     assert result["assistants"]["editorial"]["warnings"]
     assert result["passed"] is True
     assert "editorial" in result["advisory_assistants"]
+
+
+
+def test_compliance_does_not_borrow_support_from_another_sentence():
+    result = compliance_assistant(
+        "The service is SOC 2 certified. The company provides a certification overview.",
+        {"sentences": [
+            {"text": "The company provides a certification overview.", "verdict": "supported"}
+        ]},
+    )
+    assert result["status"] == "review"
+    assert result["unsupported_high_risk_phrases"]

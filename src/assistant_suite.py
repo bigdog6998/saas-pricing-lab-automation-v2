@@ -191,12 +191,17 @@ def compliance_assistant(article, evidence_audit):
     risky = RISKY_COMPLIANCE_TERMS.findall(article)
     # High-risk assertions are not automatically declared false. They are
     # held for explicit claim-level evidence and human review.
-    supported_text = " ".join(
-        item.get("text", "")
+    supported_sentences = {
+        re.sub(r"\\s+", " ", _text(item.get("text"))).strip().casefold()
         for item in evidence_audit.get("sentences", [])
         if isinstance(item, dict) and item.get("verdict") == "supported"
-    )
-    unsupported = [term for term in risky if term.casefold() not in supported_text.casefold()]
+    }
+    unsupported = []
+    for sentence in _sentences(article):
+        if not RISKY_COMPLIANCE_TERMS.search(sentence):
+            continue
+        if re.sub(r"\\s+", " ", sentence).strip().casefold() not in supported_sentences:
+            unsupported.extend(RISKY_COMPLIANCE_TERMS.findall(sentence))
     return {
         "status": "review" if unsupported else "pass",
         "high_risk_phrases": sorted(set(risky), key=str.casefold),
