@@ -136,6 +136,36 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     return sorted(article_claims, key=str.casefold)
 
 
+
+def _claim_contexts(article: str, claims: list, *, case_insensitive: bool = False) -> list:
+    """Return short, line-numbered excerpts for flagged claims only."""
+    contexts = []
+    seen = set()
+    flags = re.IGNORECASE if case_insensitive else 0
+    patterns = [re.compile(re.escape(str(claim)), flags) for claim in claims]
+    for line_number, original_line in enumerate(article.splitlines(), start=1):
+        if re.match(r"^\s{0,3}#{1,6}\s+", original_line):
+            continue
+        line = re.sub(r"^\s*\d+[.)]\s+", "", original_line)
+        line = re.sub(r"https?://\S+", "[URL omitted]", line)
+        for pattern in patterns:
+            match = pattern.search(line)
+            if not match:
+                continue
+            excerpt = "".join(ch for ch in line if ch.isprintable()).strip()
+            if len(excerpt) > 180:
+                start = max(0, match.start() - 65)
+                excerpt = ("…" if start else "") + excerpt[start:match.end() + 90]
+                excerpt = excerpt[:180] + ("…" if len(line) > start + 180 else "")
+            item = f"line {line_number}: {excerpt}"
+            if item not in seen:
+                contexts.append(item)
+                seen.add(item)
+            break
+        if len(contexts) >= 10:
+            break
+    return contexts
+
 def check_article_against_research(article: str, research_record: dict) -> dict:
     """Run basic evidence and consistency checks against supplied research."""
     source_check = verify_research_record(research_record)
@@ -175,6 +205,10 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
     unsupported_numbers = find_unsupported_numeric_claims(article, source_content)
     unsupported_claim_phrases = find_unsupported_claim_phrases(article, source_content)
     missing_evidence_sections = find_missing_evidence_sections(research_summary)
+    unsupported_number_contexts = _claim_contexts(article, unsupported_numbers)
+    unsupported_claim_contexts = _claim_contexts(
+        article, unsupported_claim_phrases, case_insensitive=True
+    )
 
     errors = []
     warnings = list(source_check["warnings"])
@@ -197,5 +231,7 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
         "warnings": warnings,
         "unsupported_numbers": unsupported_numbers,
         "unsupported_claim_phrases": unsupported_claim_phrases,
+        "unsupported_number_contexts": unsupported_number_contexts,
+        "unsupported_claim_contexts": unsupported_claim_contexts,
         "missing_evidence_sections": missing_evidence_sections,
     }
