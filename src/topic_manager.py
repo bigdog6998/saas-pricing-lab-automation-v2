@@ -157,6 +157,70 @@ def find_duplicate_topic(title: str, topics: dict | None = None) -> bool:
     return False
 
 
+_TOPIC_OVERLAP_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "best", "by", "for", "from",
+    "how", "in", "into", "is", "of", "on", "or", "the", "to", "what",
+    "when", "with", "your", "guide", "explained", "review", "reviews",
+    "comparison", "compare", "choosing", "choose",
+}
+
+
+def find_topic_overlaps(
+    title: str,
+    topics: dict | None = None,
+    exclude_topic_id: str | None = None,
+    minimum_shared_terms: int = 2,
+    minimum_similarity: float = 0.50,
+) -> list[str]:
+    """Return saved topic IDs with substantial title-term overlap.
+
+    This is a conservative review screen, not proof that two articles are
+    duplicates. Generic editorial words are ignored; likely overlaps are
+    surfaced before research so they can be reviewed without spending API
+    credits or producing another article.
+    """
+    normalized = normalize_text(title)
+    candidate_terms = {
+        term for term in normalized.split()
+        if term not in _TOPIC_OVERLAP_STOPWORDS
+    }
+    if not candidate_terms:
+        return []
+
+    if (
+        not isinstance(minimum_shared_terms, int)
+        or isinstance(minimum_shared_terms, bool)
+        or minimum_shared_terms < 1
+        or not isinstance(minimum_similarity, (int, float))
+        or isinstance(minimum_similarity, bool)
+        or not 0 < minimum_similarity <= 1
+    ):
+        raise ValueError("Topic overlap thresholds are invalid.")
+
+    if topics is None:
+        topics = load_topics()
+    _validate_topics_data(topics)
+
+    overlaps = []
+    for saved_id, record in topics["topics"].items():
+        if saved_id == exclude_topic_id:
+            continue
+        saved_terms = {
+            term for term in normalize_text(record["title"]).split()
+            if term not in _TOPIC_OVERLAP_STOPWORDS
+        }
+        shared = candidate_terms & saved_terms
+        union = candidate_terms | saved_terms
+        similarity = len(shared) / len(union) if union else 0.0
+        if (
+            len(shared) >= minimum_shared_terms
+            and similarity >= minimum_similarity
+        ):
+            overlaps.append(saved_id)
+
+    return sorted(overlaps)
+
+
 def get_registered_topic(title: str, path=TOPICS_PATH) -> dict | None:
     """Return an existing registration matching a title, if present."""
 
