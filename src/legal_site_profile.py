@@ -19,29 +19,15 @@ SAAS_PRICING_LAB_PROFILE = {
         "businesses understand software pricing, compare SaaS plans, evaluate "
         "features, and make informed software purchasing decisions."
     ),
-    "jurisdiction": (
-        "The operator is based in Illinois, United States. The site is intended "
-        "for a worldwide audience, primarily serving readers in the United States. "
-        "Have the governing-law wording reviewed before publication."
-    ),
+    "jurisdiction": "",
     "content_scope": (
         "General information about SaaS and software products, plan prices, "
         "features, availability, billing terms, and regional differences. "
         "Vendor details can change and should be verified directly before purchase."
     ),
-    "contact_response_expectations": (
-        "We aim to respond within 3–5 business days; this is a target, not a guarantee."
-    ),
-    "data_collected": (
-        "The hosting environment and WordPress may process IP addresses, browser "
-        "details, request/device information, and security logs for operation and "
-        "security. Other collection methods must be verified before publication."
-    ),
-    "data_use": (
-        "Operate and secure the website, respond to inquiries, maintain relevant "
-        "business records, comply with legal obligations, and support any verified "
-        "analytics or advertising services only after those services are activated."
-    ),
+    "contact_response_expectations": "",
+    "data_collected": "",
+    "data_use": "",
     "cookies_and_storage": "",
     "analytics_services": (
         "Google Analytics is not installed or active to the owner's knowledge. "
@@ -57,34 +43,19 @@ SAAS_PRICING_LAB_PROFILE = {
     "adsense_data_use_and_cookies": "",
     "personalized_ads_controls": "",
     "consent_management_platform": (
-        "No cookie consent banner is currently present. The consent-management "
-        "platform, regional consent behavior, and any provider-required consent "
-        "controls have not yet been verified."
+        "No cookie banner was present when last discussed. The current consent "
+        "platform, regional behavior, and provider-required controls remain unverified."
     ),
     "third_party_services": "",
-    "data_retention": (
-        "Email inquiries are intended to be retained only as long as reasonably "
-        "necessary to respond, maintain relevant business records, or meet legal "
-        "obligations. Technical log and provider retention periods must be verified."
-    ),
-    "privacy_rights_process": (
-        "People may submit access, correction, or deletion requests to "
-        "contact@saaspricinglab.com. Appropriate identity verification will be "
-        "used; requests will be handled where legally permitted, documented, and "
-        "escalated when identity or legal requirements are uncertain."
-    ),
+    "data_retention": "",
+    "privacy_rights_process": "",
     "children_privacy": (
         "The site is intended for a general audience and is not directed toward "
         "children under 13. Actual age-related collection and applicable legal "
         "requirements must be reviewed before publication."
     ),
     "international_data_transfers": "",
-    "contact_form_and_comments": (
-        "The WordPress setting 'Allow people to submit comments on new posts' was "
-        "unchecked when reviewed. Individual posts may override that setting. "
-        "No dedicated contact-form plugin was identified in the reviewed plugin "
-        "list, but custom forms or other collection paths have not been ruled out."
-    ),
+    "contact_form_and_comments": "",
     "privacy_effective_date": "",
     "editorial_research_process": (
         "Research topics and search intent; prioritize primary vendor documentation "
