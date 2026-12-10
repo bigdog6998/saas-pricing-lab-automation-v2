@@ -75,9 +75,9 @@ def test_article_sentence_extraction_ignores_headings_and_code():
 
 The Basic plan costs $10 per month. Compare the plans before choosing.
 
-\`\`\`text
+```text
 This is a code example, not article prose.
-\`\`\`
+```
 """
     assert evidence_assistant.article_sentences(article) == [
         "The Basic plan costs $10 per month.",
