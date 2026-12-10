@@ -598,6 +598,11 @@ def create_article(
         )
 
         if research_changed:
+            # Retain the previous verified source snapshot so the pricing and
+            # product monitor can compare it with newly fetched evidence.
+            prior_research = checkpoint.get("research")
+            if isinstance(prior_research, dict):
+                checkpoint["previous_research"] = copy.deepcopy(prior_research)
             for key in (
                 "research",
                 "article",
