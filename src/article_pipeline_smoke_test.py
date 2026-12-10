@@ -118,6 +118,8 @@ def main() -> int:
                 "warnings",
                 "unsupported_numbers",
                 "unsupported_claim_phrases",
+                "unsupported_number_contexts",
+                "unsupported_claim_contexts",
                 "missing_evidence_sections",
                 "duplicate_article_ids",
             ):
