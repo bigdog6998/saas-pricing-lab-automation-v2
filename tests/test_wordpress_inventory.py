@@ -55,7 +55,7 @@ def test_fetches_published_posts_and_pages_without_credentials():
         ("post", 1, "Hello world!"),
     ]
     assert inventory[0]["content_text"] == "Example text."
-    assert len(fake.calls) == 4
+    assert len(fake.calls) == 2
     assert all(call[0] == "GET" for call in fake.calls)
 
 
