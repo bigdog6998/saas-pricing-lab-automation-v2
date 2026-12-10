@@ -12,6 +12,8 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
+from .research_guardrails import citation_integrity_assistant, confidence_score
+
 
 MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_RECORDS = 5
@@ -278,6 +280,12 @@ def run_assistant_suite(
     if not isinstance(evidence_audit, dict) or not isinstance(evidence_audit.get("passed"), bool):
         raise ValueError("Assistant suite requires a completed independent evidence audit.")
     sources = source_monitor_assistant(research_record, previous_research)
+    citation_report = citation_integrity_assistant(evidence_audit, research_record)
+    source_report = research_record.get("source_quality_audit")
+    if not isinstance(source_report, dict):
+        from .research_guardrails import evaluate_research_sources
+        source_report = evaluate_research_sources(research_record)
+    confidence = confidence_score(source_report, citation_report, evidence_audit)
     reports = {
         "fact_checker": {
             "status": "pass" if evidence_audit["passed"] else "blocked",
@@ -297,6 +305,10 @@ def run_assistant_suite(
         name for name, report in reports.items()
         if report.get("status") == "blocked"
     ]
+    if citation_report.get("status") == "blocked":
+        blocking.append("citation_integrity")
+    if confidence.get("passed_threshold") is not True:
+        blocking.append("confidence_score")
     review = [
         name for name, report in reports.items()
         if report.get("status") == "review"
@@ -318,4 +330,7 @@ def run_assistant_suite(
         "advisory_assistants": advisory,
         "assistants": reports,
         "performance_data_connected": reports["performance"]["status"] == "pass",
+        "confidence": confidence,
+        "citation_integrity": citation_report,
+        "source_quality_audit": source_report,
     }
