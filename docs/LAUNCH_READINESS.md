@@ -31,11 +31,11 @@ site update, or outreach is authorized by this document.
 
 ## Current validation result
 
-For the latest PR head, commit `21339559cc906a38fd2ebadd8c5873d7b346e7df`:
+For the latest PR head, commit `3e4cab50cc6088da4067755b530da755a9a7345d`:
 
-- Automated tests: passed.
-- Safety check: passed.
-- Combined quality/recovery validation: passed.
+- Automated tests (run 48663527912): passed.
+- Safety check (run 48663527930): passed.
+- Combined quality/recovery validation (run 48663527747): passed.
 - The isolated Gemini job was skipped for pull-request events; no live Gemini request was made by these checks.
 
 These results validate the current automated checks only. They do not prove live Gemini availability,
