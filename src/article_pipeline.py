@@ -725,11 +725,11 @@ def create_article(
 
     # Re-verify even recovered research before any article-writing request.
     from .research_guardrails import evaluate_research_sources
-    source_quality_audit = research_record.get("source_quality_audit")
-    if not isinstance(source_quality_audit, dict):
-        source_quality_audit = evaluate_research_sources(research_record)
+    source_quality_audit = evaluate_research_sources(research_record)
     if source_quality_audit.get("status") != "pass":
-        raise ValueError("Research source audit requires review; article drafting is stopped.")
+        error = ValueError("Research source audit requires review; article drafting is stopped.")
+        _record_stage_failure(topic_id, "source_verification", error, checkpoint, current_inputs, progress_path)
+        raise error
     research_record["source_quality_audit"] = source_quality_audit
 
     # Stage 2: Recover or write the article.
