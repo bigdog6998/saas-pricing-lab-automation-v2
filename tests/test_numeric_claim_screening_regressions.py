@@ -1,4 +1,8 @@
-from src.fact_checker import find_unsupported_numeric_claims
+from src.fact_checker import (
+    _claim_contexts,
+    find_unsupported_numeric_claims,
+    find_unsupported_claim_phrases,
+)
 
 
 def test_number_in_descriptive_heading_is_not_mistaken_for_vendor_fact():
@@ -53,3 +57,29 @@ See https://example.com/plans/10 for current plan details.
     research = "The vendor publishes current plan details."
 
     assert find_unsupported_numeric_claims(article, research) == []
+
+
+
+def test_numeric_diagnostic_reports_line_and_short_context():
+    article = "# Pricing\n\nThe plan includes 10 user seats."
+    contexts = _claim_contexts(article, ["10"])
+    assert len(contexts) == 1
+    assert contexts[0].startswith("line 3:")
+    assert "10 user seats" in contexts[0]
+
+
+def test_claim_diagnostic_reports_unsupported_phrase_context_case_insensitively():
+    article = "# Features\n\nThis tier includes API Access for every user."
+    claims = find_unsupported_claim_phrases(article, "The tier includes reports.")
+    contexts = _claim_contexts(article, claims, case_insensitive=True)
+    assert len(contexts) == 1
+    assert contexts[0].startswith("line 3:")
+    assert "API Access" in contexts[0]
+
+
+def test_claim_contexts_skip_headings_and_cap_excerpt_length():
+    article = "## 10 features\n\n" + ("A" * 220) + " 10 users."
+    contexts = _claim_contexts(article, ["10"])
+    assert len(contexts) == 1
+    assert contexts[0].startswith("line 3:")
+    assert len(contexts[0]) <= 205
