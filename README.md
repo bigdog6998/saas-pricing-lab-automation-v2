@@ -27,6 +27,21 @@ python -m pytest -q
 python -m src.main
 ```
 
+## People-first article length
+
+The article writer uses each job's `word_target` as a planning estimate, not a
+required output length. There is no fixed production word-count minimum or maximum
+used as an SEO or publication gate. Google's guidance does not prescribe a target
+word count; articles should be only as long as needed to satisfy the reader's intent
+with accurate, useful, well-supported information.
+
+The writer does not automatically expand a complete draft just because it is shorter
+than its estimate. Quality checks continue to evaluate structure, headings, keyword
+relevance, readability, factual support, originality/duplication, and required evidence.
+A short article can still fail those checks if it is incomplete or unsupported; a long
+article can still fail if it contains errors, filler, or duplication. A technical
+content-size limit remains as a resource-safety control, not an SEO requirement.
+
 ## Long-term checkpoint storage
 
 Large research records and article drafts are stored in separate, content-addressed

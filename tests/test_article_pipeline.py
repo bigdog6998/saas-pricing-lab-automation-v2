@@ -1165,10 +1165,19 @@ def test_changing_additional_sources_invalidates_saved_research(
     ]
 
 
-def test_production_quality_gate_independently_requires_2000_words(
+def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
     monkeypatch, tmp_path
 ):
     research_record = make_research_record()
+    repeated_paragraph = (
+        "Businesses should compare software features, pricing terms, "
+        "support options, integrations, and practical requirements "
+        "before choosing a product for their teams. "
+    ) * 35
+    article_text = make_article().replace(
+        repeated_paragraph,
+        repeated_paragraph[:len(repeated_paragraph) // 7],
+    )
     configure_new_topic(monkeypatch)
 
     monkeypatch.setattr(
@@ -1176,29 +1185,17 @@ def test_production_quality_gate_independently_requires_2000_words(
         "research_official_source",
         lambda **kwargs: research_record,
     )
-    short_text = (
-        "# CRM Software Pricing Guide\\n\\n"
-        "## Introduction\\n\\n"
-        + ("Businesses should compare CRM software features and pricing terms. " * 12)
-        + "\\n\\n## Pricing Details\\n\\n"
-        "The Basic plan costs $10 per month. The Pro plan costs $20 per month.\\n\\n"
-        "## Features\\n\\n"
-        + ("Review supported features and service limitations before choosing. " * 12)
-        + "\\n\\n## Conclusion\\n\\n"
-        "Compare official vendor information before making a decision."
-    )
-    short_record = {
-        "title": "CRM Software Pricing Guide",
-        "primary_keyword": "CRM software",
-        "article": short_text,
-        "model": "test-model",
-        "source_url": "https://example.com/pricing",
-        "word_count": len(short_text.split()),
-    }
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
-        lambda **kwargs: short_record,
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": "https://example.com/pricing",
+            "word_count": len(article_text.split()),
+        },
     )
 
     result = article_pipeline.create_article(
@@ -1208,12 +1205,10 @@ def test_production_quality_gate_independently_requires_2000_words(
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
-        word_target=2000,
+        word_target=2200,
         progress_path=tmp_path / "progress.json",
     )
 
-    assert result["approved_for_review"] is False
-    assert any(
-        "2000-word minimum" in error
-        for error in result["quality"]["errors"]
-    )
+    assert result["article"]["word_count"] < 2000
+    assert result["approved_for_review"] is True
+    assert not any("word minimum" in error for error in result["quality"]["errors"])
