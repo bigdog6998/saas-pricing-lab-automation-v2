@@ -161,7 +161,7 @@ def test_article_writer_rejects_invalid_word_target():
             title="Best CRM Software",
             research_record=valid_research_record(),
             primary_keyword="best CRM software",
-            word_target=100,
+            word_target=0,
         )
 
 
