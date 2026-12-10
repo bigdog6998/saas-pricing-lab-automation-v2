@@ -691,6 +691,8 @@ def test_changed_research_prompt_refreshes_research_and_article(
 
     assert calls["research"] == 1
     assert calls["writing"] == 1
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert saved["checkpoint_data"]["previous_research"] == old_research
     assert result["approved_for_review"] is True
 
 
