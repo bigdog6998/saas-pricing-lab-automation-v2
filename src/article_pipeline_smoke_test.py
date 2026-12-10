@@ -122,6 +122,7 @@ def main() -> int:
                 "unsupported_claim_contexts",
                 "missing_evidence_sections",
                 "duplicate_article_ids",
+                "evidence_audit",
             ):
                 values = quality.get(field, [])
                 if not isinstance(values, list):
