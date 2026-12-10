@@ -204,3 +204,5 @@ assistants use deterministic local checks; only the existing evidence reviewer u
 Gemini. The suite does not fetch external URLs, connect to Search Console, or make
 WordPress requests. It is a layered control, not a guarantee that source content is
 true or that all SEO/compliance risks can be detected.
+
+The compliance assistant requires exact sentence-level support; evidence attached to one sentence cannot be reused to approve a different high-risk claim.
