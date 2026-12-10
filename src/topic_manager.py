@@ -171,7 +171,7 @@ def find_topic_overlaps(
     topics: dict | None = None,
     exclude_topic_id: str | None = None,
     minimum_shared_terms: int = 2,
-    minimum_similarity: float = 0.35,
+    minimum_similarity: float = 0.28,
 ) -> list[str]:
     """Return saved topic IDs with substantial title-term overlap.
 
