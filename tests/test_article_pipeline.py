@@ -22,7 +22,7 @@ def _stub_independent_evidence_audit(monkeypatch):
             "sentences": [],
         },
     )
-from src.progress_store import save_progress
+from src.progress_store import get_topic_progress, save_progress
 
 
 def make_article():
