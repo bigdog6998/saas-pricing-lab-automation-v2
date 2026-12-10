@@ -61,7 +61,7 @@ def article_sentences(article):
             continue
         # Keep source URLs out of sentence splitting and verification.
         line = re.sub(r"https?://\S+", "[source link]", line)
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])", line)
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“\"'])", line)
         for part in parts:
             sentence = part.strip()
             if sentence and re.search(r"[A-Za-z0-9]", sentence):
