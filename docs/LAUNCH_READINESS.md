@@ -66,3 +66,19 @@ The intended safe defaults remain:
 - `ALLOW_OUTREACH=false`
 
 Do not change these defaults or add a live schedule as part of routine code review.
+
+
+## Evidence-first research gate (under test)
+
+A new independent sentence-level evidence audit is being added before topic
+registration. It requires exact quotations that appear in the fetched source
+text, verifies source identity and complete sentence coverage, and blocks
+unsupported or uncertain claims. This adds a Gemini verification request and
+therefore increases API usage per article. The auditor is mocked in CI; a live
+Gemini verification run requires separate approval.
+
+This safeguard is not a truth guarantee: source pages can be inaccurate or
+outdated, and semantic interpretation still involves model judgment. No article
+is approved merely because the model says it is supported; local checks verify
+the quotation and URL. The feature remains unmerged and does not change the
+publishing, updating, outreach, or scheduling permissions.
