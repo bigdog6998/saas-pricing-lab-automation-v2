@@ -43,6 +43,10 @@ def get_status_code(error: Exception):
     for value in candidates:
         if isinstance(value, int) and not isinstance(value, bool):
             return value
+        if isinstance(value, str) and value.isdigit():
+            parsed = int(value)
+            if 100 <= parsed <= 599:
+                return parsed
     return None
 
 
@@ -52,6 +56,13 @@ def is_retryable_error(error: Exception) -> bool:
         get_status_code(error) in RETRYABLE_STATUS_CODES
         or isinstance(error, RETRYABLE_NETWORK_ERRORS)
     )
+
+
+def _safe_error_label(error: Exception) -> str:
+    """Return diagnostic metadata without printing exception text or secrets."""
+    status = get_status_code(error)
+    label = type(error).__name__[:80]
+    return f"{label}, HTTP {status}" if status is not None else label
 
 
 def validate_delay(name: str, value: float) -> None:
@@ -91,7 +102,8 @@ def run_with_retry(
                 raise
             delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
             print(
-                "Temporary Gemini API/network error. "
+                "Temporary Gemini API/network error "
+                f"({_safe_error_label(error)}). "
                 f"Retrying in {delay} seconds "
                 f"(attempt {attempt + 1} of {max_attempts})."
             )
@@ -124,18 +136,27 @@ def generate_content_with_fallback(
             raise
 
         print(
-            f"Primary Gemini model temporarily unavailable after retries. "
+            "Primary Gemini model temporarily unavailable after retries "
+            f"({_safe_error_label(error)}). "
             f"Trying fallback model: {fallback_model}."
         )
 
-    response = run_with_retry(
-        lambda: client.models.generate_content(
-            model=fallback_model,
-            contents=prompt,
-        ),
-        max_attempts=2,
-        base_delay=5,
-        max_delay=10,
-        sleep=sleep,
-    )
+    try:
+        response = run_with_retry(
+            lambda: client.models.generate_content(
+                model=fallback_model,
+                contents=prompt,
+            ),
+            max_attempts=2,
+            base_delay=5,
+            max_delay=10,
+            sleep=sleep,
+        )
+    except Exception as error:
+        if is_retryable_error(error):
+            print(
+                "Fallback Gemini model also unavailable after bounded retries "
+                f"({_safe_error_label(error)})."
+            )
+        raise
     return response, fallback_model
