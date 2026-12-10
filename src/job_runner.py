@@ -82,9 +82,9 @@ def validate_article_job(job):
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or not 500 <= word_target <= 3_000
+        or not 250 <= word_target <= 3_000
     ):
-        raise ValueError("Article job word target must be between 500 and 3000.")
+        raise ValueError("Article job word target must be between 250 and 3000.")
 
     additional_source_urls = job.get("additional_source_urls", [])
     if (
