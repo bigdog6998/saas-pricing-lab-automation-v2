@@ -163,3 +163,17 @@ def test_changed_pricing_source_requires_review_even_when_claim_audit_passes():
     assert result["passed"] is False
     assert result["disposition"] == "review"
     assert "pricing_monitor" in result["review_assistants"]
+
+
+
+def test_editorial_warnings_are_advisory_not_a_factual_rejection():
+    result = run_assistant_suite(
+        "## Overview\n\n" + ("A long but factual paragraph about documented plans and features. " * 40),
+        "CRM pricing guide",
+        "CRM pricing",
+        record(),
+        {"passed": True, "supported_count": 1, "sentence_count": 1, "errors": [], "sentences": []},
+    )
+    assert result["assistants"]["editorial"]["warnings"]
+    assert result["passed"] is True
+    assert "editorial" in result["advisory_assistants"]

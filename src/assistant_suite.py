@@ -298,12 +298,19 @@ def run_assistant_suite(
     ]
     # The suite does not turn warnings into factual failures, but source changes
     # and high-risk assertions require review before an article can be approved.
-    review_required = bool(review)
+    # Editorial observations are advisory: they guide a later human/editorial
+    # pass but do not independently invalidate factual approval. SEO, source
+    # freshness/change, compliance and other specialist review states remain
+    # blocking until the underlying issue is resolved.
+    advisory = [name for name in review if name == "editorial"]
+    required_review = [name for name in review if name not in advisory]
+    review_required = bool(required_review)
     return {
         "passed": not blocking and not review_required,
         "disposition": "blocked" if blocking else ("review" if review_required else "pass"),
         "blocking_assistants": blocking,
-        "review_assistants": review,
+        "review_assistants": required_review,
+        "advisory_assistants": advisory,
         "assistants": reports,
         "performance_data_connected": reports["performance"]["status"] == "pass",
     }
