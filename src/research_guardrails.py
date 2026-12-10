@@ -17,7 +17,13 @@ PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly
 
 def _records(record):
     rows = record.get("sources")
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 5:
+    if not isinstance(rows, list) or not rows:
+        rows = [{
+            "source_url": record.get("source_url"),
+            "content": record.get("source_content"),
+            "checked_at": record.get("checked_at"),
+        }]
+    if not 1 <= len(rows) <= 5:
         raise ValueError("Source review requires one to five source records.")
     for item in rows:
         if not isinstance(item, dict):
@@ -100,7 +106,12 @@ def citation_integrity_assistant(audit, research_record):
     """Recheck every supported sentence's URL and non-trivial exact quotation."""
     sentences = audit.get("sentences") if isinstance(audit, dict) else None
     sources = research_record.get("sources") if isinstance(research_record, dict) else None
-    if not isinstance(sentences, list) or not isinstance(sources, list) or not sentences:
+    if not isinstance(sources, list) or not sources:
+        sources = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }] if isinstance(research_record, dict) else []
+    if not isinstance(sentences, list) or not sources or not sentences:
         return {"status": "blocked", "citation_coverage": 0.0, "errors": ["Citation ledger or source inventory is missing."]}
     source_map = {item.get("source_url"): item.get("content", "") for item in sources if isinstance(item, dict)}
     supported = [item for item in sentences if isinstance(item, dict) and item.get("verdict") == "supported"]
