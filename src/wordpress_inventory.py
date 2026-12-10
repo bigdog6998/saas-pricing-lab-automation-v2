@@ -71,7 +71,7 @@ def _content_to_text(value):
             "WordPress returned content in an unexpected format."
         )
     without_active_content = re.sub(
-        r"(?is)<(script|style)\\b.*?</\\1\\s*>",
+        r"(?is)<(script|style)\b.*?</\1\s*>",
         " ",
         value,
     )
