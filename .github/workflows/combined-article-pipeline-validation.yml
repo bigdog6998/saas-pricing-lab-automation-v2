@@ -10,7 +10,6 @@ on:
       - "tests/test_wordpress_inventory.py"
       - "tests/test_legal_page_audit.py"
       - "tests/test_legal_site_facts.py"
-      - "tests/test_legal_site_facts.py"
       - "tests/test_numeric_claim_screening_regressions.py"
       - "tests/test_gemini_retry.py"
       - "tests/test_gemini_retry_diagnostics.py"
