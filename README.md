@@ -108,3 +108,26 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 
 The WordPress component is tested with simulated responses; no live WordPress credentials
 or website requests are used by the test suite.
+
+## Legal-page inventory and maintenance safety
+
+The legal-page audit in `src/legal_page_audit.py` is a read-only comparison between
+publicly published WordPress pages and the site's required legal-page registry.
+It reports whether each required page is published, missing and needing human
+review, or already known to exist as a draft and therefore must not be recreated.
+
+The required registry covers About, Privacy Policy, Terms of Use, General Disclaimer,
+Contact, Editorial Policy, and Corrections Policy. Cookie disclosures belong in the
+Privacy Policy unless a separate page is later shown to be necessary. Author information
+is a supporting page to evaluate, not a page to create automatically.
+
+Private drafts are not visible through the unauthenticated public WordPress API. Any
+known draft must be supplied from a human dashboard review; the existing Privacy Policy
+draft is explicitly treated as a do-not-recreate hold. The audit never creates, edits,
+publishes, or deletes pages. Missing pages require site-specific fact verification and
+human approval before any future draft is prepared.
+
+Legal content must not claim that AdSense, analytics, cookies, newsletter forms, or
+third-party embeds are active unless their actual configuration has been verified.
+The policy text should distinguish current practices from planned services, identify
+unknowns for review, and be checked again before AdSense approval or activation.
