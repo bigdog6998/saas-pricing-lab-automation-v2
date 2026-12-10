@@ -160,37 +160,38 @@ def test_missing_keyword_argument_fails():
     assert "A primary keyword is required." in result["errors"]
 
 
-def test_article_below_minimum_word_count_fails():
+def test_short_complete_article_can_pass_without_a_word_count_threshold():
     article = """# CRM Software
 
 ## Introduction
 
-A short introduction.
+A short introduction to CRM software.
 
 ## Pricing
 
-Some pricing details.
+Compare the published pricing details.
 
 ## Conclusion
 
-A short conclusion.
+Choose based on your needs.
 """
 
     result = check_article(article, "CRM software")
 
-    assert result["passed"] is False
-    assert any("Article is too short" in error for error in result["errors"])
+    assert result["passed"] is True
+    assert result["word_count"] < 500
+    assert result["errors"] == []
 
 
-def test_article_above_maximum_word_count_fails():
+def test_long_article_is_not_rejected_only_for_its_word_count():
     article = make_valid_article() + (
         "\n\nAdditional useful information about software. " * 500
     )
 
     result = check_article(article, "CRM software")
 
-    assert result["passed"] is False
-    assert any("Article is too long" in error for error in result["errors"])
+    assert result["passed"] is True
+    assert not any("too long" in error for error in result["errors"])
 
 
 def test_excessive_keyword_repetition_creates_warning():
