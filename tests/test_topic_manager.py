@@ -160,3 +160,81 @@ def test_concurrent_registration_cannot_create_duplicate_topics(tmp_path):
     assert len(failures) == 1
     assert "already been registered" in failures[0]
     assert len(saved["topics"]) == 1
+
+
+
+def test_topic_overlap_finds_same_vendor_subject_with_different_wording():
+    topics = {
+        "version": 1,
+        "topics": {
+            "hubspot-pricing-guide": {
+                "title": "HubSpot Pricing: Plans, Costs, and Included Features",
+                "status": "completed",
+            }
+        },
+    }
+
+    overlaps = topic_manager.find_topic_overlaps(
+        "HubSpot Pricing Plans and Feature Differences",
+        topics,
+    )
+
+    assert overlaps == ["hubspot-pricing-guide"]
+
+
+def test_topic_overlap_does_not_flag_different_vendor():
+    topics = {
+        "version": 1,
+        "topics": {
+            "hubspot-pricing-guide": {
+                "title": "HubSpot Pricing: Plans, Costs, and Included Features",
+                "status": "completed",
+            }
+        },
+    }
+
+    overlaps = topic_manager.find_topic_overlaps(
+        "Salesforce Sales Cloud Pricing and Feature Differences",
+        topics,
+    )
+
+    assert overlaps == []
+
+
+def test_topic_overlap_can_exclude_current_topic_during_recovery():
+    topics = {
+        "version": 1,
+        "topics": {
+            "hubspot-pricing-guide": {
+                "title": "HubSpot Pricing: Plans, Costs, and Included Features",
+                "status": "in_progress",
+            }
+        },
+    }
+
+    overlaps = topic_manager.find_topic_overlaps(
+        "HubSpot Pricing Plans and Feature Differences",
+        topics,
+        exclude_topic_id="hubspot-pricing-guide",
+    )
+
+    assert overlaps == []
+
+
+def test_topic_overlap_ignores_generic_editorial_words():
+    topics = {
+        "version": 1,
+        "topics": {
+            "old-guide": {
+                "title": "How to Choose the Best Software",
+                "status": "completed",
+            }
+        },
+    }
+
+    overlaps = topic_manager.find_topic_overlaps(
+        "A Guide to Comparing Software",
+        topics,
+    )
+
+    assert overlaps == []
