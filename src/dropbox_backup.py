@@ -403,16 +403,15 @@ class DropboxClient:
         if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
             raise BackupError("Dropbox backup path is invalid.")
         token = self.access_token()
-        raw = self._request(
+        request = urllib.request.Request(
             f"{DROPBOX_CONTENT}/files/download",
-            b"",
-            {
+            data=b"",
+            headers={
                 "Authorization": f"Bearer {token}",
                 "Dropbox-API-Arg": json.dumps({"path": remote_path}),
             },
+            method="POST",
         )
-        if len(raw) > MAX_ARCHIVE_BYTES:
-            raise BackupError("Downloaded backup exceeds the allowed size.")
         target = Path(destination)
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
@@ -421,7 +420,22 @@ class DropboxClient:
                 dir=target.parent, prefix=".download-", delete=False
             ) as handle:
                 temporary = Path(handle.name)
-                handle.write(raw)
+                total = 0
+                try:
+                    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                        while True:
+                            # Read at most one bounded chunk beyond the limit.
+                            chunk = response.read(min(1024 * 1024, MAX_ARCHIVE_BYTES - total + 1))
+                            if not chunk:
+                                break
+                            total += len(chunk)
+                            if total > MAX_ARCHIVE_BYTES:
+                                raise BackupError("Downloaded backup exceeds the allowed size.")
+                            handle.write(chunk)
+                except urllib.error.HTTPError as error:
+                    raise BackupError("Dropbox rejected a backup download.") from error
+                except (urllib.error.URLError, TimeoutError, OSError) as error:
+                    raise BackupError("Dropbox backup download was interrupted.") from error
             verify_backup_archive(temporary)
             os.replace(temporary, target)
         finally:
