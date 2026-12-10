@@ -81,3 +81,12 @@ prior checkpoint when one is supplied; it is not a background crawler. Performan
 analysis remains unconfigured until verified Search Console data is connected. The
 SEO reviewer deliberately does not manufacture search-volume or ranking metrics.
 These checks are mostly deterministic Python and do not add separate Gemini calls.
+
+
+## Pre-draft evidence gate and operational controls
+
+Before Gemini receives fetched source text, deterministic preflight checks HTTPS provenance, timestamps, domain diversity, likely instruction-injection text, pricing freshness, and obvious conflicting price statements for the same plan/currency/billing period. Injection indicators block the source; stale pricing and detected contradictions require review before research and drafting. Authority labels and distinct hostnames are heuristics, not proof of independent ownership or truth.
+
+After the sentence-level audit, citation integrity rechecks each supported sentence's source URL and non-trivial exact quotation. A transparent confidence score combines supported-sentence coverage, source-authority heuristic, domain diversity, and citation coverage. It is a triage score, not a probability of truth.
+
+Every Gemini request attempt, including retries and fallback calls, reserves against an atomic UTC daily/monthly request and input-character budget. Defaults: 12 attempts / 200,000 input characters daily and 100 attempts / 1,000,000 input characters monthly. These are usage ceilings, not USD estimates. Emergency stop: EMERGENCY_STOP=true or STOP_AUTOMATION marker file.
