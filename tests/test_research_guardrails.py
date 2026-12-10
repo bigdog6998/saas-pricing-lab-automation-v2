@@ -77,3 +77,11 @@ def test_gemini_budget_counts_each_attempt_and_enforces_daily_cap(monkeypatch, t
         reserve_gemini_request("fake-model", "second")
     ledger = json.loads((tmp_path / "usage.json").read_text())
     assert sum(item["requests"] for item in ledger["days"].values()) == 1
+
+def test_conflicting_product_versions_require_review():
+    result = evaluate_research_sources(record(
+        source(content="Current product version 1.4 is documented."),
+        source("https://vendor.example/releases", "Current product version 2.0 is documented."),
+    ))
+    assert result["status"] == "review"
+    assert result["product_version_verification"]["conflict_detected"]
