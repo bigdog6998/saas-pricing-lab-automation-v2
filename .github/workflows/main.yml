@@ -39,42 +39,64 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Restore previous progress
+      - name: Restore newest valid progress artifact
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           INITIALIZE_STATE: ${{ inputs.initialize_state }}
         run: |
+          set -euo pipefail
           mkdir -p data
 
-          PREVIOUS_RUN_ID=$(gh run list \
+          # Include completed failed runs: a failed article attempt may still
+          # contain the newest valid checkpoint artifact. Exclude PR runs.
+          RUN_IDS=$(gh run list \
             --workflow main.yml \
             --branch "$GITHUB_REF_NAME" \
-            --status success \
+            --status completed \
             --limit 100 \
             --json databaseId,event \
-            --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty')
+            --jq '[.[] | select(.event != "pull_request") | .databaseId] | .[]')
 
+          RESTORE_DIR=$(mktemp -d)
+          PREVIOUS_RUN_ID=""
+
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r CANDIDATE_RUN_ID; do
+              [ -n "$CANDIDATE_RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              echo "Trying saved progress from completed run $CANDIDATE_RUN_ID"
+
+              if gh run download "$CANDIDATE_RUN_ID" \
+                --name progress-state \
+                --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/progress.json" ] && [ -f "$RESTORE_DIR/topics.json" ] && \
+                  python -c 'import sys; from src.diagnostics import run_diagnostics; result=run_diagnostics(sys.argv[1], sys.argv[2]); sys.exit(0 if result["healthy"] else 1)' \
+                    "$RESTORE_DIR/progress.json" "$RESTORE_DIR/topics.json"; then
+                  cp -a "$RESTORE_DIR/." data/
+                  PREVIOUS_RUN_ID="$CANDIDATE_RUN_ID"
+                  echo "Restored the newest complete, diagnostically valid progress artifact."
+                  break
+                fi
+              fi
+
+              echo "::warning::Run $CANDIDATE_RUN_ID had no usable progress artifact; trying an older completed run."
+            done <<< "$RUN_IDS"
+          fi
+
+          rm -rf "$RESTORE_DIR"
           echo "DROPBOX_RESTORE_MIN_RUN_ID=${PREVIOUS_RUN_ID:-0}" >> "$GITHUB_ENV"
 
           if [ -n "$PREVIOUS_RUN_ID" ]; then
-            echo "Looking for saved progress from run $PREVIOUS_RUN_ID"
-
-            if ! gh run download "$PREVIOUS_RUN_ID" \
-              --name progress-state \
-              --dir data; then
-              echo "::error::A previous successful run exists, but its progress artifact could not be restored. Refusing to start with empty state."
-              exit 1
-            fi
-
-            echo "Previous GitHub progress artifact downloaded; Dropbox may contain a newer complete snapshot."
+            echo "GitHub progress restored from run $PREVIOUS_RUN_ID; Dropbox may contain a newer complete snapshot."
           else
             if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_STATE" = "true" ]; then
               echo "Explicit first-run initialization approved."
               printf '{"version": 1, "topics": {}}\n' > data/progress.json
               printf '{"version": 1, "topics": {}}\n' > data/topics.json
             else
-              echo "::error::No previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
+              echo "::error::No valid previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
               exit 1
             fi
           fi
@@ -89,13 +111,24 @@ jobs:
         run: python -m src.dropbox_backup_workflow
 
       - name: Verify complete restored state
+        id: verify_state
         if: github.event_name != 'pull_request'
         run: |
+          set -euo pipefail
           if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
             echo "::error::Neither the saved GitHub artifact nor the Dropbox snapshot supplied all required state files. Refusing to start with partial or empty history."
             exit 1
           fi
-          echo "Complete progress and topic state verified after recovery sources."
+
+          python - <<'PY'
+          from src.diagnostics import run_diagnostics
+          result = run_diagnostics()
+          if not result["healthy"]:
+              raise SystemExit("Restored progress failed diagnostics; refusing to continue.")
+          print("Restored progress and topic registry passed diagnostics.")
+          PY
+
+          echo "state_ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Prepare content storage
         if: github.event_name != 'pull_request'
@@ -110,7 +143,7 @@ jobs:
         run: python -m src.main
 
       - name: Upload and independently verify Dropbox snapshot when connected
-        if: github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
         env:
           DROPBOX_BACKUP_ACTION: upload
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -118,8 +151,8 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: python -m src.dropbox_backup_workflow
 
-      - name: Save progress
-        if: github.event_name != 'pull_request'
+      - name: Save progress even when article processing fails
+        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: progress-state
@@ -142,6 +175,7 @@ jobs:
             echo "- Trigger: ${GITHUB_EVENT_NAME}"
             echo "- Website publishing: not performed by this workflow"
             echo "- Website updating: not performed by this workflow"
-            echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured"
+            echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured and restored state passed diagnostics"
+            echo "- Progress artifact: saved after a verified restore even when article processing fails"
             echo "- Remote backup deletion: never performed"
           } >> "$GITHUB_STEP_SUMMARY"
