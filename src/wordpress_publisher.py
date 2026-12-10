@@ -1,4 +1,6 @@
 """Explicitly gated, draft-only handoff from reviewed articles to WordPress."""
+from .ai_controls import assert_not_stopped
+
 import hashlib
 import os
 import re
@@ -56,6 +58,7 @@ def render_markdown_for_wordpress(article_markdown):
 
 
 def create_wordpress_draft(
+    assert_not_stopped()
     topic_id,
     article_result,
     progress_path=None,
