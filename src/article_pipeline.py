@@ -20,6 +20,7 @@ from .official_sources import (
 )
 from .article_writer import write_article
 from .evidence_assistant import audit_article_claims
+from .assistant_suite import run_assistant_suite
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
     find_duplicate_topic,
@@ -815,6 +816,24 @@ def create_article(
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
+            )
+            quality_result["passed"] = False
+
+        # Run the coordinated specialist assistants after independent factual
+        # verification and before topic registration. Review/blocked results
+        # prevent approval; the assistants make no network or WordPress calls.
+        assistant_report = run_assistant_suite(
+            article=article_record["article"],
+            title=article_record["title"],
+            primary_keyword=primary_keyword,
+            research_record=research_record,
+            evidence_audit=evidence_audit,
+            previous_research=checkpoint.get("previous_research"),
+        )
+        quality_result["assistant_suite"] = assistant_report
+        if not assistant_report.get("passed"):
+            quality_result["errors"].append(
+                "Specialist assistant suite requires review or blocked the article."
             )
             quality_result["passed"] = False
 

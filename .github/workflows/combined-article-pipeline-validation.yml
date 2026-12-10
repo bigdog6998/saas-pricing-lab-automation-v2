@@ -6,6 +6,8 @@ on:
       - ".github/workflows/combined-article-pipeline-validation.yml"
       - "src/article_pipeline_smoke_test.py"
       - "src/evidence_assistant.py"
+      - "src/assistant_suite.py"
+      - "tests/test_assistant_suite.py"
       - "tests/test_evidence_assistant.py"
       - "tests/test_article_pipeline.py"
       - "tests/test_quality_checks.py"
@@ -86,7 +88,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Test quality and evidence rejection rules
-        run: python -m pytest -q tests/test_quality_checks.py tests/test_topic_manager.py tests/test_wordpress_inventory.py tests/test_legal_page_audit.py tests/test_legal_site_facts.py tests/test_legal_site_profile.py tests/test_legal_page_planner.py tests/test_fact_checker.py tests/test_numeric_claim_screening_regressions.py tests/test_evidence_assistant.py tests/test_article_pipeline.py
+        run: python -m pytest -q tests/test_quality_checks.py tests/test_topic_manager.py tests/test_wordpress_inventory.py tests/test_legal_page_audit.py tests/test_legal_site_facts.py tests/test_legal_site_profile.py tests/test_legal_page_planner.py tests/test_fact_checker.py tests/test_numeric_claim_screening_regressions.py tests/test_evidence_assistant.py tests/test_assistant_suite.py tests/test_article_pipeline.py
 
   recovery:
     name: 3 - Temporary-error recovery and fail-safe behavior

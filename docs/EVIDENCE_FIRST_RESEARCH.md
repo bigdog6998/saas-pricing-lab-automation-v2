@@ -65,3 +65,19 @@ the auditor with deterministic mocked responses.
 The feature is under test in a pull request. It is not enabled on the production
 schedule, does not publish to WordPress, and must pass repository CI and human
 review before any release decision.
+
+
+## Coordinated specialist review
+
+After the independent sentence-level evidence audit, a central coordinator runs
+specialist checks for source freshness/change detection, pricing-change review,
+editorial readability, basic SEO structure, compliance-risk language, credential
+leak patterns, and optional search-performance metrics. The report is attached to
+the article's quality checkpoint. A blocked or review result prevents approval and
+topic registration.
+
+The source/pricing monitor compares evidence already fetched by the pipeline with a
+prior checkpoint when one is supplied; it is not a background crawler. Performance
+analysis remains unconfigured until verified Search Console data is connected. The
+SEO reviewer deliberately does not manufacture search-volume or ranking metrics.
+These checks are mostly deterministic Python and do not add separate Gemini calls.

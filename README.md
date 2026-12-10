@@ -174,3 +174,33 @@ See [Evidence-first research and article verification](docs/EVIDENCE_FIRST_RESEA
 for the workflow, safeguards, cost impact, and limitations. This is a stronger
 control, not a guarantee that an external source is itself correct. The feature
 must pass CI and review before release; it does not enable publishing or scheduling.
+
+
+## Coordinated specialist assistant suite
+
+Before an article can be approved for review or registered, the pipeline now runs
+a coordinated set of bounded specialist checks in `src/assistant_suite.py`:
+
+- **Independent fact checker:** consumes the existing sentence-by-sentence Gemini
+  evidence audit; it does not treat a model's unsupported verdict as proof.
+- **Source and freshness monitor:** validates source records, verification timestamps,
+  and content hashes; old or changed evidence is sent for review.
+- **Pricing and product change monitor:** compares current source hashes with an
+  explicitly supplied prior checkpoint and flags changes for re-review. It does not
+  crawl sites or claim to monitor vendors continuously in the background.
+- **Editorial reviewer:** checks length, sentence complexity, and paragraph shape.
+- **SEO/search-intent reviewer:** checks basic keyword presence, repetition, and
+  headings. It does not invent search volume, rankings, or difficulty metrics.
+- **Compliance reviewer:** flags high-risk certification, guarantee, and compliance
+  language unless the independent evidence audit supports the sentence.
+- **Security reviewer:** detects credential-like patterns in article text and validates
+  source transport. It never prints or exports secret values.
+- **Performance analyst:** validates an optional Search Console-style metrics snapshot.
+  Until a real data connection is configured, metrics remain explicitly unavailable.
+
+The central coordinator stores each assistant's bounded report in the quality checkpoint.
+Any blocked or review disposition prevents approval and topic registration. These
+assistants use deterministic local checks; only the existing evidence reviewer uses
+Gemini. The suite does not fetch external URLs, connect to Search Console, or make
+WordPress requests. It is a layered control, not a guarantee that source content is
+true or that all SEO/compliance risks can be detected.
