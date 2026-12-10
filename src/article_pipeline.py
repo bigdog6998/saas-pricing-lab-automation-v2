@@ -1,8 +1,11 @@
 
 import copy
+import os
 
 from datetime import datetime, timezone
 
+from . import config
+from .wordpress_inventory import WordPressPublicInventory
 from .research_pipeline import (
     research_official_source,
     validate_topic_id,
@@ -623,9 +626,37 @@ def create_article(
     )
     if overlapping_topic_ids:
         raise ValueError(
-            "This topic may overlap existing content and requires review: "
+            "This topic may overlap existing registered content and requires review: "
             + ", ".join(overlapping_topic_ids)
         )
+
+    # When the automation is enabled, inspect the live site's public content
+    # before any Gemini request. This client uses unauthenticated GET requests
+    # only; private drafts are not visible through the public WordPress API.
+    wordpress_inventory = []
+    if config.AUTOMATION_ENABLED:
+        site_url = os.getenv("WP_URL", "").strip() or "https://saaspricinglab.com"
+        wordpress_inventory = WordPressPublicInventory(site_url).fetch()
+        remote_topics = {
+            "version": 1,
+            "topics": {
+                f"wordpress-{item['type']}-{item['id']}": {
+                    "title": item["title"],
+                    "status": "published",
+                }
+                for item in wordpress_inventory
+            },
+        }
+        if find_duplicate_topic(title, remote_topics):
+            raise ValueError(
+                "This topic already exists in the published WordPress inventory."
+            )
+        remote_overlaps = find_topic_overlaps(title, remote_topics)
+        if remote_overlaps:
+            raise ValueError(
+                "This topic may overlap published WordPress content and requires review: "
+                + ", ".join(remote_overlaps)
+            )
 
     # Stage 1: Recover or perform research.
     research_record = checkpoint.get("research")
@@ -746,6 +777,16 @@ def create_article(
                     yield {
                         "topic_id": saved_topic_id,
                         "article": saved_text,
+                    }
+
+            for remote_item in wordpress_inventory:
+                remote_text = remote_item.get("content_text")
+                if isinstance(remote_text, str) and remote_text.strip():
+                    yield {
+                        "topic_id": (
+                            f"wordpress-{remote_item['type']}-{remote_item['id']}"
+                        ),
+                        "article": remote_text,
                     }
 
         existing_articles = iter_existing_articles()
