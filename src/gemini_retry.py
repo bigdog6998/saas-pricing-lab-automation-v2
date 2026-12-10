@@ -4,6 +4,8 @@ import time
 
 from typing import Callable, TypeVar
 
+from .ai_controls import assert_not_stopped, reserve_gemini_request
+
 
 T = TypeVar("T")
 
@@ -111,6 +113,12 @@ def run_with_retry(
     raise RuntimeError("Retry process ended unexpectedly.")
 
 
+def _budgeted_generate(client, model, prompt):
+    assert_not_stopped()
+    reserve_gemini_request(model, prompt)
+    return client.models.generate_content(model=model, contents=prompt)
+
+
 def generate_content_with_fallback(
     client,
     prompt: str,
@@ -124,10 +132,7 @@ def generate_content_with_fallback(
 
     try:
         response = run_with_retry(
-            lambda: client.models.generate_content(
-                model=primary_model,
-                contents=prompt,
-            ),
+            lambda: _budgeted_generate(client, primary_model, prompt),
             sleep=sleep,
         )
         return response, primary_model
@@ -143,10 +148,7 @@ def generate_content_with_fallback(
 
     try:
         response = run_with_retry(
-            lambda: client.models.generate_content(
-                model=fallback_model,
-                contents=prompt,
-            ),
+            lambda: _budgeted_generate(client, fallback_model, prompt),
             max_attempts=2,
             base_delay=5,
             max_delay=10,
