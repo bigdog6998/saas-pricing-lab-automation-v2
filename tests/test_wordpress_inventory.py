@@ -1,0 +1,132 @@
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+
+from src.wordpress_inventory import (
+    PER_PAGE,
+    WordPressInventoryError,
+    WordPressPublicInventory,
+)
+
+
+def make_item(item_id, title, content, item_type="post"):
+    return {
+        "id": item_id,
+        "slug": f"item-{item_id}",
+        "date": "2026-12-10T00:00:00",
+        "status": "publish",
+        "type": item_type,
+        "title": {"rendered": title},
+        "content": {"rendered": content},
+    }
+
+
+class FakePublicWordPress:
+    def __init__(self):
+        self.calls = []
+
+    def transport(self, method, url, headers, timeout):
+        self.calls.append((method, url, headers, timeout))
+        assert method == "GET"
+        assert "Authorization" not in headers
+        parsed = urlsplit(url)
+        query = parse_qs(parsed.query)
+        page = int(query["page"][0])
+        if parsed.path.endswith("/posts"):
+            if page == 1:
+                return [make_item(1, "Hello world!", "<p>Welcome.</p>")]
+            return []
+        if parsed.path.endswith("/pages"):
+            if page == 1:
+                return [make_item(2, "Sample Page", "<p>Example text.</p>", "page")]
+            return []
+        raise AssertionError("Unexpected WordPress endpoint")
+
+
+def test_fetches_published_posts_and_pages_without_credentials():
+    fake = FakePublicWordPress()
+    inventory = WordPressPublicInventory(
+        "https://saaspricinglab.com",
+        transport=fake.transport,
+    ).fetch()
+
+    assert [(item["type"], item["id"], item["title"]) for item in inventory] == [
+        ("page", 2, "Sample Page"),
+        ("post", 1, "Hello world!"),
+    ]
+    assert inventory[0]["content_text"] == "Example text."
+    assert len(fake.calls) == 4
+    assert all(call[0] == "GET" for call in fake.calls)
+
+
+def test_paginates_until_a_short_page_is_returned():
+    calls = []
+
+    def transport(method, url, headers, timeout):
+        parsed = urlsplit(url)
+        query = parse_qs(parsed.query)
+        page = int(query["page"][0])
+        calls.append(page)
+        if parsed.path.endswith("/posts") and page == 1:
+            return [
+                make_item(index + 1, f"Article {index + 1}", "<p>Content</p>")
+                for index in range(PER_PAGE)
+            ]
+        if parsed.path.endswith("/posts") and page == 2:
+            return [make_item(999, "Last article", "<p>Last content</p>")]
+        return []
+
+    result = WordPressPublicInventory(
+        "https://saaspricinglab.com",
+        transport=transport,
+    )._fetch_collection("posts")
+
+    assert len(result) == PER_PAGE + 1
+    assert calls == [1, 2]
+
+
+def test_rejects_non_published_records_in_public_inventory():
+    def transport(method, url, headers, timeout):
+        if urlsplit(url).path.endswith("/posts"):
+            item = make_item(1, "Private draft", "<p>Draft</p>")
+            item["status"] = "draft"
+            return [item]
+        return []
+
+    client = WordPressPublicInventory(
+        "https://saaspricinglab.com",
+        transport=transport,
+    )
+    with pytest.raises(WordPressInventoryError, match="non-published"):
+        client.fetch()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://saaspricinglab.com",
+        "https://evil.example",
+        "https://user:password@saaspricinglab.com",
+        "https://saaspricinglab.com:444",
+        "https://saaspricinglab.com/?redirect=evil.example",
+    ],
+)
+def test_rejects_unapproved_site_urls(url):
+    with pytest.raises(ValueError, match="approved HTTPS"):
+        WordPressPublicInventory(url)
+
+
+def test_rejects_redirects():
+    from src.wordpress_inventory import _NoRedirectHandler
+
+    handler = _NoRedirectHandler()
+    assert handler.redirect_request(
+        None, None, 302, "Found", {}, "https://attacker.example/collect"
+    ) is None
+
+
+def test_inventory_has_no_write_methods():
+    client = WordPressPublicInventory("https://saaspricinglab.com")
+    assert not hasattr(client, "create_post")
+    assert not hasattr(client, "update_post")
+    assert not hasattr(client, "delete_post")
