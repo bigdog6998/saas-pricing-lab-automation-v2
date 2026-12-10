@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -30,8 +31,16 @@ def _credentials_configured() -> bool:
     return all(values)
 
 
-def restore_latest(data_dir: str | Path = "data") -> dict:
-    """Restore newest verified remote snapshot, or leave artifact state untouched."""
+def restore_latest(
+    data_dir: str | Path = "data",
+    minimum_run_id: int | str | None = None,
+) -> dict:
+    """Restore only a verified snapshot at least as recent as the GitHub artifact.
+
+    The workflow supplies the run ID of the artifact it just restored. Older
+    Dropbox snapshots are ignored so a failed/late upload cannot roll progress
+    backward. A standalone first initialization defaults to zero.
+    """
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
@@ -39,12 +48,27 @@ def restore_latest(data_dir: str | Path = "data") -> dict:
     if not target.is_dir():
         raise BackupError("Existing progress directory is unavailable.")
 
+    if minimum_run_id is None:
+        minimum_run_id = os.getenv("DROPBOX_RESTORE_MIN_RUN_ID", "0")
+    if isinstance(minimum_run_id, bool) or not str(minimum_run_id).isdigit():
+        raise BackupError("Dropbox restore comparison run ID is invalid.")
+    minimum_run_id = int(minimum_run_id)
+
     client = client_from_environment()
     snapshots = client.list_backups()
     if not snapshots:
         return {"status": "no_remote_snapshot"}
 
-    latest = snapshots[0]
+    eligible = []
+    for snapshot in snapshots:
+        name = snapshot.get("name") if isinstance(snapshot, dict) else None
+        match = re.fullmatch(r"saas-pricing-lab-(\\d+)-(\\d+)\\.zip", name or "")
+        if match and int(match.group(1)) >= minimum_run_id:
+            eligible.append(snapshot)
+    if not eligible:
+        return {"status": "no_newer_remote_snapshot"}
+
+    latest = eligible[0]
     with tempfile.TemporaryDirectory(
         prefix="saas-pricing-dropbox-restore-", dir=target.parent
     ) as temporary:
