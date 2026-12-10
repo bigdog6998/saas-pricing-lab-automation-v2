@@ -66,7 +66,7 @@ def _page_body(slug, facts):
         ],
         "privacy": [
             ("Who is responsible", f"This policy describes privacy practices for {v('site_name')} ({v('site_url')}), operated by {v('owner_identity')}."),
-            ("Information that may be processed", f"Site operation and security may involve technical information such as IP addresses, browser details, device/request information, and security logs. Other information collected through forms, comments, or direct messages is: {v('contact_form_and_comments')}."),
+            ("Information that may be processed", f"Categories of information collected by this site and its providers: {v('data_collected')}. Site operation and security may involve technical information such as IP addresses, browser details, device/request information, and security logs. Other information collected through forms, comments, or direct messages is: {v('contact_form_and_comments')}."),
             ("How information is used", f"Information is used for site operation, security, responding to inquiries, and the additional purposes described here: {v('data_use')}."),
             ("Cookies and similar technologies", f"Cookies, local storage, and similar technologies used by this site or its providers: {v('cookies_and_storage')}."),
             ("Analytics", f"Analytics services and their current status: {v('analytics_services')}."),
