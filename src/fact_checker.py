@@ -54,27 +54,52 @@ def verify_research_record(research_record: dict) -> dict:
     return {"passed": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 
-def find_unsupported_numeric_claims(article: str, research: str) -> list:
-    """Screen numeric claims in article prose against original source evidence.
+def find_unsupported_numeric_claims(
+    article: str,
+    research: str,
+    trusted_verification_dates: list = None,
+) -> list:
+    """Screen article numbers against source evidence and verified metadata.
 
-    Markdown headings and list ordinals are structural labels, not factual
-    claims by themselves. Numbers in prose (including prices, percentages,
-    limits, dates, and statistics) remain subject to evidence checking.
+    Only an exact date on an explicitly labeled Verification Date line may
+    be exempted, and only when that date is independently present in the
+    research record's verification metadata. Other dates and numbers remain
+    subject to the normal evidence check.
     """
     if not isinstance(article, str) or not isinstance(research, str):
         raise ValueError("Article and research must be text.")
+
+    if trusted_verification_dates is None:
+        trusted_verification_dates = []
+    if not isinstance(trusted_verification_dates, (list, tuple, set)):
+        raise ValueError("Trusted verification dates must be a collection.")
+
+    trusted_dates = {
+        value[:10]
+        for value in trusted_verification_dates
+        if isinstance(value, str)
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:T.*)?", value.strip())
+    }
 
     number_pattern = r"\b\d+(?:[.,]\d+)?%?(?!\w)"
     prose_lines = []
 
     for line in article.splitlines():
-        # A heading such as "10 things to know" is a label, not evidence of
-        # a vendor fact. Any numeric claim in the body still gets checked.
         if re.match(r"^\s{0,3}#{1,6}\s+", line):
             continue
 
-        # Remove Markdown numbered-list ordinals, but retain factual numbers
-        # later in the same line (for example, "1. Includes 50 users").
+        # Exempt only a whole, explicitly labeled metadata line whose exact
+        # date matches the research record. Numeric claims remain screened.
+        date_match = re.fullmatch(
+            r"\s*(?:[-*+]\s*)?(?:\*\*)?Verification Date"
+            r"(?:\*\*)?:\s*(?:\*\*)?(\d{4}-\d{2}-\d{2})"
+            r"(?:\*\*)?\s*",
+            line,
+            flags=re.IGNORECASE,
+        )
+        if date_match and date_match.group(1) in trusted_dates:
+            continue
+
         line = re.sub(r"^\s*\d+[.)]\s+", "", line)
         prose_lines.append(line)
 
@@ -208,7 +233,19 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
 
     source_content = research_record["source_content"]
     research_summary = research_record["research"]
-    unsupported_numbers = find_unsupported_numeric_claims(article, source_content)
+    trusted_verification_dates = [research_record.get("checked_at")]
+    source_records = research_record.get("sources", [])
+    if isinstance(source_records, list):
+        trusted_verification_dates.extend(
+            item.get("checked_at")
+            for item in source_records
+            if isinstance(item, dict)
+        )
+    unsupported_numbers = find_unsupported_numeric_claims(
+        article,
+        source_content,
+        trusted_verification_dates=trusted_verification_dates,
+    )
     unsupported_claim_phrases = find_unsupported_claim_phrases(article, source_content)
     missing_evidence_sections = find_missing_evidence_sections(research_summary)
     unsupported_number_contexts = _claim_contexts(article, unsupported_numbers)
