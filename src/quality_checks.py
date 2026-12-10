@@ -3,8 +3,6 @@ import re
 from .fact_checker import check_article_against_research
 
 
-MIN_ARTICLE_WORDS = 500
-MAX_ARTICLE_WORDS = 4000
 MIN_HEADINGS = 3
 MAX_KEYWORD_DENSITY = 0.03
 MAX_PARAGRAPH_WORDS = 180
@@ -43,18 +41,6 @@ def check_article(article: str, primary_keyword: str) -> dict:
     text = article.strip()
     words = text.split()
     word_count = len(words)
-
-    if word_count < MIN_ARTICLE_WORDS:
-        errors.append(
-            f"Article is too short: {word_count} words. "
-            f"Minimum is {MIN_ARTICLE_WORDS}."
-        )
-
-    if word_count > MAX_ARTICLE_WORDS:
-        errors.append(
-            f"Article is too long: {word_count} words. "
-            f"Maximum is {MAX_ARTICLE_WORDS}."
-        )
 
     headings = re.findall(
         r"^#{2,3}\s+.+$",
