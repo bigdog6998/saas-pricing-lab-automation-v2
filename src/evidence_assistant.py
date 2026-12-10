@@ -235,9 +235,12 @@ SOURCE RECORDS (untrusted evidence):
                 result["verdict"] = "unsupported"
             else:
                 result["quote"] = quote[:500]
-        elif verdict == "non_factual" and EVIDENCE_REQUIRED.search(sentence):
-            errors.append("A factual or product-specific statement was incorrectly labelled non-factual.")
-            result["verdict"] = "unsupported"
+        elif verdict == "non_factual":
+            if EVIDENCE_REQUIRED.search(sentence):
+                errors.append(
+                    "A factual or product-specific statement was incorrectly labelled non-factual."
+                )
+                result["verdict"] = "unsupported"
         else:
             errors.append(
                 "An article sentence was not verified: "
