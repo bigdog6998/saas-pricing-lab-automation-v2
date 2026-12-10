@@ -221,8 +221,7 @@ BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
-STRICT FACTUAL REQUIREMENTS:
-
+STRICT FACTUAL REQUIREMENTS:\n\n- Treat the supplied source text as the complete factual boundary for this article.\n- Do not fill missing details from model knowledge, memory, assumptions, or typical industry practice.\n- Every sentence that states a product, company, price, plan, feature, limit, integration, security, legal, availability, performance, or numerical fact must be directly supported by the supplied source text.\n- If the source does not directly establish a detail, omit it. Do not guess or use hedged wording to disguise an unsupported claim.\n- Do not turn a feature mentioned on a general page into a claim that it is included in a specific plan.\n- Clearly label general recommendations as editorial guidance, not vendor facts.\n- Prefer a shorter accurate article over a longer article with unsupported details.\n
 - Do not invent prices, plans, features, limits, discounts,
   billing terms, integrations, or product capabilities.
 - Do not invent statistics, customer quotes, testimonials,
