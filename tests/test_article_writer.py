@@ -274,21 +274,17 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-def test_production_article_gets_one_bounded_expansion_attempt(monkeypatch):
+@pytest.mark.parametrize("word_target", [500, 2200])
+def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
+    monkeypatch,
+    word_target,
+):
     fake_client = setup_fake_client(monkeypatch)
-    expanded = (
-        "# Best CRM Software\n\n"
-        "## Introduction\n\n"
-        + ("CRM software buyers should compare supported pricing details and practical requirements. " * 220)
-        + "\n\n## Conclusion\n\nReview verified vendor information before deciding."
-    )
     calls = []
 
     def fake_generate(client, prompt, primary_model, fallback_model):
         calls.append(prompt)
-        if len(calls) == 1:
-            return FakeResponse(), primary_model
-        return type("Response", (), {"text": expanded})(), primary_model
+        return FakeResponse(), primary_model
 
     monkeypatch.setattr(
         article_writer,
@@ -300,63 +296,11 @@ def test_production_article_gets_one_bounded_expansion_attempt(monkeypatch):
         title="Best CRM Software",
         research_record=valid_research_record(),
         primary_keyword="best CRM software",
-        word_target=2200,
+        word_target=word_target,
     )
 
-    assert len(calls) == 2
-    assert "at least 2000" in calls[1]
-    assert "words" in calls[1]
-    assert result["word_count"] >= 2000
-    assert fake_client.closed is True
-
-
-def test_production_article_stops_after_one_failed_expansion(monkeypatch):
-    fake_client = setup_fake_client(monkeypatch)
-
-    with pytest.raises(RuntimeError, match="after one expansion attempt"):
-        article_writer.write_article(
-            title="Best CRM Software",
-            research_record=valid_research_record(),
-            primary_keyword="best CRM software",
-            word_target=2200,
-        )
-
-    assert fake_client.closed is True
-
-
-def test_bounded_500_word_article_gets_one_expansion_attempt(monkeypatch):
-    fake_client = setup_fake_client(monkeypatch)
-    expanded = (
-        "# HubSpot Pricing\n\n"
-        "## Introduction\n\n"
-        + ("Buyers should review documented plan details and compare their requirements carefully. " * 75)
-        + "\n\n## Pricing Considerations\n\n"
-        + ("Review the official billing terms and confirm which limits apply. " * 15)
-        + "\n\n## Conclusion\n\n"
-        + "Use the verified vendor information to guide the final decision."
-    )
-    calls = []
-
-    def fake_generate(client, prompt, primary_model, fallback_model):
-        calls.append(prompt)
-        if len(calls) == 1:
-            return FakeResponse(), primary_model
-        return type("Response", (), {"text": expanded})(), primary_model
-
-    monkeypatch.setattr(
-        article_writer,
-        "generate_content_with_fallback",
-        fake_generate,
-    )
-
-    result = article_writer.write_article(
-        title="HubSpot Pricing",
-        research_record=valid_research_record(),
-        primary_keyword="HubSpot pricing",
-        word_target=500,
-    )
-
-    assert len(calls) == 2
-    assert "at least 500" in calls[1]
-    assert result["word_count"] >= 500
+    assert len(calls) == 1
+    assert "There is no SEO-required minimum or maximum word count" in calls[0]
+    assert "Do not pad" in calls[0]
+    assert result["word_count"] < 500
     assert fake_client.closed is True
