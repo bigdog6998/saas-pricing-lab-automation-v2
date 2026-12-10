@@ -9,7 +9,7 @@ The pull request must remain unmerged until the owner reviews and approves it.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
-## Fifteen safeguards reviewed
+## Seventeen safeguards reviewed
 
 | # | Safeguard | Current state |
 |---:|---|---|
@@ -27,7 +27,7 @@ site update, or outreach is authorized by this document.
 | 12 | Large progress records use content-addressed files with SHA-256 verification and atomic writes. | Implemented; integrity checks are part of diagnostics. |
 | 13 | GitHub progress artifacts are restored before work; missing expected state does not silently initialize an empty history. | Implemented in the current safety workflow. |
 | 14 | Dropbox backups are compressed, bounded, manifest-checked, hash-verified, and restored only after verification. | Implemented; isolated restore and streaming-download tests pass. |
-| 15 | Dropbox snapshots older than the restored GitHub artifact are ignored to prevent recovery rollback. | Implemented in PR #24; regression tests added and current GitHub checks pass. |
+| 15 | Dropbox snapshots older than the restored GitHub artifact are ignored to prevent recovery rollback. | Implemented in PR #24; regression tests added and current GitHub checks pass. |\n| 16 | Production duplicate inventory is independent of the staging WordPress draft destination. | Implemented with `WP_INVENTORY_URL` defaulting to production; staging/production separation test passes. |\n| 17 | Failed article runs preserve valid checkpoints in Dropbox and GitHub artifacts, and recovery falls back to older valid artifacts. | Implemented in the safety workflow; static regression tests and current GitHub checks pass. |
 
 ## Current validation result
 
