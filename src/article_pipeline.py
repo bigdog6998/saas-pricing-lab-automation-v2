@@ -21,6 +21,7 @@ from .official_sources import (
 from .article_writer import write_article
 from .evidence_assistant import audit_article_claims
 from .assistant_suite import run_assistant_suite
+from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
     find_duplicate_topic,
@@ -486,6 +487,7 @@ def create_article(
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
+    assert_not_stopped()
     try:
         validate_topic_id(topic_id)
     except (TypeError, ValueError) as error:
