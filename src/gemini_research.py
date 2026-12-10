@@ -79,10 +79,18 @@ RESEARCH REQUIREMENTS:
 10. Do not claim that information is current beyond what the
     supplied source establishes.
 11. Separate verified source facts from general observations.
-12. For every factual finding, include the exact supporting excerpt copied from the supplied source and identify the source URL it came from.\n13. Keep the quoted excerpt separate from the paraphrased claim; never alter the wording inside a quotation.\n14. If no supporting excerpt exists, do not present the claim as verified.\n15. Do not silently resolve contradictions in the source.\n    Identify conflicting statements and quote the relevant
-    excerpts.
-15. Do not treat promotional language as proof of a specific
-    feature, price, or performance claim.
+12. For every factual finding, include the exact supporting excerpt copied from
+    the supplied source and identify the source URL it came from.
+13. Keep the quoted excerpt separate from the paraphrased claim; never alter
+    the wording inside a quotation.
+14. If no supporting excerpt exists, do not present the claim as verified.
+15. Do not silently resolve contradictions in the source. Identify conflicting
+    statements and quote the relevant excerpts.
+16. Do not treat promotional language as proof of a specific feature, price,
+    or performance claim.
+17. Do not use general model knowledge to fill gaps in the supplied evidence.
+18. When a feature is mentioned without plan-level availability, state that
+    plan-level availability is not established by the supplied source.
 
 OUTPUT FORMAT:
 
