@@ -142,9 +142,9 @@ def write_article(
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or not 250 <= word_target <= 3000
+        or not 100 <= word_target <= 3000
     ):
-        raise ValueError("Word target must be between 250 and 3000.")
+        raise ValueError("Word target must be between 100 and 3000.")
 
     api_key = os.getenv("GEMINI_API_KEY")
 
