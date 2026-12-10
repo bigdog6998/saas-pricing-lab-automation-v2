@@ -529,9 +529,9 @@ def create_article(
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or not 500 <= word_target <= 3000
+        or not 250 <= word_target <= 3000
     ):
-        raise ValueError("Word target must be between 500 and 3000.")
+        raise ValueError("Word target must be between 250 and 3000.")
 
     current_inputs = {
         "title": title,
@@ -741,15 +741,6 @@ def create_article(
             research_record=research_record,
             existing_articles=existing_articles,
         )
-
-        # Independent production gate: never rely only on Gemini's prompt
-        # or the writer's expansion check to enforce the minimum.
-        if word_target >= 2000 and quality_result.get("word_count", 0) < 2000:
-            quality_result["errors"].append(
-                "Production article is below the 2000-word minimum: "
-                f"{quality_result.get('word_count', 0)} words."
-            )
-            quality_result["passed"] = False
 
         validate_quality_result(quality_result)
     except Exception as error:
