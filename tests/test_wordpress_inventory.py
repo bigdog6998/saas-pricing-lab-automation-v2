@@ -136,16 +136,24 @@ def test_live_inventory_duplicate_blocks_before_research(monkeypatch, tmp_path):
     from src import article_pipeline
 
     monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", True)
-    monkeypatch.setenv("WP_URL", "https://saaspricinglab.com")
-    monkeypatch.setattr(
-        article_pipeline.WordPressPublicInventory,
-        "fetch",
-        lambda self: [{
+    # The draft destination may be staging, but duplicate detection must still
+    # inspect the production site unless a separate inventory URL is approved.
+    monkeypatch.setenv("WP_URL", "https://staging.saaspricinglab.com")
+    monkeypatch.setenv("WP_INVENTORY_URL", "https://saaspricinglab.com")
+
+    def fake_inventory(self):
+        assert self.api_root == "https://saaspricinglab.com/wp-json/wp/v2"
+        return [{
             "id": 44,
             "type": "post",
             "title": "Inventory Test SaaS Pricing",
             "content_text": "Previously published content.",
-        }],
+        }]
+
+    monkeypatch.setattr(
+        article_pipeline.WordPressPublicInventory,
+        "fetch",
+        fake_inventory,
     )
     research_called = {"value": False}
 
