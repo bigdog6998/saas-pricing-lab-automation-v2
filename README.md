@@ -217,3 +217,24 @@ After drafting, citation integrity rechecks supported sentences against source U
 Gemini calls use a persistent atomic UTC usage ledger. Defaults: 12 attempted requests / 200,000 input characters per day and 100 requests / 1,000,000 input characters per month. Every retry and fallback consumes a reservation. These are request/input-size ceilings, not dollar estimates. Limits use GEMINI_MAX_REQUESTS_PER_DAY, GEMINI_MAX_REQUESTS_PER_MONTH, GEMINI_MAX_INPUT_CHARS_PER_DAY, and GEMINI_MAX_INPUT_CHARS_PER_MONTH.
 
 Emergency stop: set the EMERGENCY_STOP environment variable to true, or place a STOP_AUTOMATION marker file in the workspace. It is checked before article work and before every Gemini request.
+
+
+## Consolidated management and engineering agent team
+
+The proposed 15 roles are represented by five low-cost execution pools in
+`src/agent_team.py`: executive, content intelligence, content production,
+platform reliability, and growth/compliance. This reuses the existing local
+specialist suite and report data instead of creating 15 separate AI services.
+The operations brief and engineering handoff are deterministic Python and add
+zero Gemini calls.
+
+The CEO-style operations brief prioritizes supplied diagnostics, content-quality
+reports, backup status, and connected analytics. It does not invent missing
+traffic, revenue, AdSense, or policy metrics. The engineer/debugger creates a
+bounded, redacted handoff from local diagnostics; it does not access secrets,
+fetch GitHub logs, change repository state, merge, deploy, or modify WordPress.
+
+The full role map, cost controls, limitations, and human-approval boundaries
+are documented in [Consolidated agent team architecture](docs/AGENT_TEAM_ARCHITECTURE.md).
+All additions are offline/advisory by default. No extra model calls, live Gemini
+requests, WordPress writes, publishing, or schedule activation are introduced.
