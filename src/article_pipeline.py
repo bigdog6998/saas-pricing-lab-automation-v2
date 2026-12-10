@@ -730,7 +730,10 @@ def create_article(
         error = ValueError("Research source audit requires review; article drafting is stopped.")
         _record_stage_failure(topic_id, "source_verification", error, checkpoint, current_inputs, progress_path)
         raise error
-    research_record["source_quality_audit"] = source_quality_audit
+    assistant_research_record = {
+        **research_record,
+        "source_quality_audit": source_quality_audit,
+    }
 
     # Stage 2: Recover or write the article.
     article_record = checkpoint.get("article")
@@ -842,7 +845,7 @@ def create_article(
             article=article_record["article"],
             title=article_record["title"],
             primary_keyword=primary_keyword,
-            research_record=research_record,
+            research_record=assistant_research_record,
             evidence_audit=evidence_audit,
             previous_research=checkpoint.get("previous_research"),
         )
@@ -887,6 +890,7 @@ def create_article(
     final_checkpoint = {
         **checkpoint,
         "research": research_record,
+        "source_quality_audit": source_quality_audit,
         "article": article_record,
         "quality": quality_result,
         "evidence_audit": evidence_audit,
