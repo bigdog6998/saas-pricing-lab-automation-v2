@@ -122,7 +122,6 @@ def main() -> int:
                 "unsupported_claim_contexts",
                 "missing_evidence_sections",
                 "duplicate_article_ids",
-                "evidence_audit",
             ):
                 values = quality.get(field, [])
                 if not isinstance(values, list):
@@ -141,6 +140,20 @@ def main() -> int:
                     print(f"  - {safe_value}")
                 if len(values) > 10:
                     print(f"  - ... {len(values) - 10} additional item(s) omitted")
+            audit = quality.get("evidence_audit", {})
+            if isinstance(audit, dict):
+                print("- Independent evidence audit:")
+                print(f"  passed: {audit.get('passed', 'not reported')}")
+                print(
+                    f"  reviewed sentences: "
+                    f"{audit.get('reviewed_count', 'not reported')}/"
+                    f"{audit.get('sentence_count', 'not reported')}"
+                )
+                for message in audit.get("errors", [])[:10]:
+                    safe_message = "".join(
+                        char for char in str(message) if char.isprintable()
+                    )[:300]
+                    print(f"  - {safe_message}")
             print("Generated article and research content: not displayed")
             print("Temporary test workspace: discarded when the run ends")
             return 1
