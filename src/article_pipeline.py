@@ -43,6 +43,8 @@ OPTIONAL_QUALITY_FIELDS = (
     "unsupported_claim_phrases",
     "missing_evidence_sections",
     "duplicate_article_ids",
+    "unsupported_number_contexts",
+    "unsupported_claim_contexts",
 )
 
 
