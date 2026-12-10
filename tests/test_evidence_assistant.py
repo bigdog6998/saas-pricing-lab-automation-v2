@@ -69,7 +69,7 @@ def configure_auditor(monkeypatch, payload):
 
 
 def test_article_sentence_extraction_ignores_headings_and_code():
-    article = """# Pricing
+    article = r"""# Pricing
 
 ## Plans
 
