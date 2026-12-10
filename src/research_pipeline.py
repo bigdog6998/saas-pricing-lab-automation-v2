@@ -290,7 +290,6 @@ def research_official_source(
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
                 raise ValueError("Saved research evidence requires review before drafting.")
-            cached["source_quality_audit"] = report
             return cached
 
     # Fetch and validate every official source before asking Gemini.
@@ -381,7 +380,6 @@ def research_official_source(
         "source_content": source_content,
         "model": result["model"],
         "source_content_length": len(source_content),
-        "source_quality_audit": source_quality_audit,
     }
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
