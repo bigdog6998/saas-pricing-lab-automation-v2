@@ -160,3 +160,17 @@ feature is actually enabled. In particular, comment cookies, Gravatar, spam serv
 analytics, advertising cookies, and embedded-content tracking must be verified against
 the live configuration before the Privacy Policy is finalized. Recheck the register
 before AdSense approval or activation.
+
+
+## Evidence-first research and factual review
+
+The research and writing pipeline now has an independent claim-level evidence
+audit in the feature branch. It reviews every prose sentence against the original
+fetched source text, requires exact quotations for supported claims, and rejects
+unsupported, uncertain, malformed, uncited, or incomplete results. The auditor's
+output is independently checked by Python before topic registration.
+
+See [Evidence-first research and article verification](docs/EVIDENCE_FIRST_RESEARCH.md)
+for the workflow, safeguards, cost impact, and limitations. This is a stronger
+control, not a guarantee that an external source is itself correct. The feature
+must pass CI and review before release; it does not enable publishing or scheduling.
