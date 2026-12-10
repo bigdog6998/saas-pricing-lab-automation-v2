@@ -12,6 +12,7 @@ INJECTION_PATTERNS = {
 }
 PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
+VERSION_PATTERN = re.compile(r"(?i)\\b(?:version|release)\\s*v?(\\d+(?:\\.\\d+){1,3})\\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
 
 def _records(record):
