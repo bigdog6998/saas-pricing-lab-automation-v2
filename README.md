@@ -57,13 +57,20 @@ checkpoints so an article cannot silently reuse evidence gathered from a differe
 list. Older single-source checkpoints that predate the optional source-list field
 remain compatible.
 
-GitHub Actions keeps progress artifacts for up to 90 days. The workflow refuses to start
-with empty state when an expected artifact is missing. A first state must be initialized
-explicitly through a manual workflow run; this prevents an expired or unavailable backup
-from silently resetting duplicate protection. When both sources are available, Dropbox recovery compares the snapshot's GitHub run ID
-with the run ID of the restored GitHub artifact. A remote snapshot older than that
-artifact is ignored, leaving the newer artifact state in place. This prevents a delayed
-or failed Dropbox upload from rolling saved progress backward.
+GitHub Actions keeps progress artifacts for up to 90 days. At recovery, the workflow
+checks completed non-PR runs newest first, including failed runs that may still contain a
+checkpoint artifact. It downloads each candidate into a temporary directory, verifies
+the required state files and diagnostics, and falls back to an older valid artifact if a
+newer run has no usable artifact. It refuses to initialize empty state automatically;
+first-run initialization still requires an explicit manual workflow choice.
+
+After article processing starts from a verified state, Dropbox backup and GitHub
+progress-artifact upload are attempted even if the article job fails. This preserves a
+failure checkpoint for the next run. The GitHub artifact upload is still attempted if
+Dropbox backup fails. When both sources are available, Dropbox recovery compares the
+snapshot's GitHub run ID with the run ID of the restored GitHub artifact. A remote
+snapshot older than that artifact is ignored, leaving the newer artifact state in place.
+This prevents a delayed or failed Dropbox upload from rolling saved progress backward.
 
 For a long pause in operation, export and
 retain a separate backup before the artifact expires. Artifact storage is not a permanent
