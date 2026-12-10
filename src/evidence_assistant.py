@@ -107,8 +107,8 @@ def _parse_json_response(value):
         raise ValueError("Evidence reviewer returned an empty response.")
     value = value.strip()
     if value.startswith("```"):
-        value = re.sub(r"^\`\`\`(?:json)?\s*", "", value, flags=re.IGNORECASE)
-        value = re.sub(r"\s*\`\`\`$", "", value)
+        value = re.sub(r"^```(?:json)?\s*", "", value, flags=re.IGNORECASE)
+        value = re.sub(r"\s*```$", "", value)
     try:
         parsed = json.loads(value)
     except (TypeError, ValueError, json.JSONDecodeError) as error:
