@@ -131,3 +131,17 @@ Legal content must not claim that AdSense, analytics, cookies, newsletter forms,
 third-party embeds are active unless their actual configuration has been verified.
 The policy text should distinguish current practices from planned services, identify
 unknowns for review, and be checked again before AdSense approval or activation.
+
+## Site-specific legal drafting facts
+
+`config/legal_site_facts.json` is a drafting-control register, not publishable
+policy text. It separates facts confirmed by the site owner from statements that
+remain unverified and lists the checks required before legal pages can be approved.
+The automated tests ensure that unknown analytics, embeds, comments, and advertising
+details are not silently promoted into confirmed facts.
+
+Do not copy WordPress starter privacy text without checking whether each described
+feature is actually enabled. In particular, comment cookies, Gravatar, spam services,
+analytics, advertising cookies, and embedded-content tracking must be verified against
+the live configuration before the Privacy Policy is finalized. Recheck the register
+before AdSense approval or activation.
