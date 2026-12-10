@@ -1,6 +1,6 @@
 # SaaS Pricing Lab legal-page profile
 
-The module src/legal_site_profile.py contains only non-secret facts the owner has confirmed for SaaS Pricing Lab. It is separate from runtime publishing configuration and contains no credentials.
+The module src/legal_site_profile.py contains non-secret site facts and clearly labelled owner-reported details. Unknown operational or legal details are left blank so the planner exposes them as required owner input. It is separate from runtime publishing configuration and contains no credentials.
 
 The function build_saas_pricing_lab_legal_drafts() in src/saas_pricing_lab_legal_drafts.py passes that profile to the offline planner and returns the seven review drafts.
 
@@ -8,10 +8,12 @@ The function build_saas_pricing_lab_legal_drafts() in src/saas_pricing_lab_legal
 
 - Public identity: SaaS Pricing Lab; personally operated, with no LLC or corporation represented and no personal name displayed publicly.
 - Website and contact: https://saaspricinglab.com and contact@saaspricinglab.com.
-- Purpose, audience, Illinois operator location, worldwide audience with US focus, editorial process, AI assistance disclosure, and planned AdSense-only monetization.
+- Site purpose, general audience, worldwide audience with US focus, editorial process, AI assistance disclosure, and planned AdSense-only monetization.
+- Operator jurisdiction, governing law, data collection/use, retention, privacy-request handling, contact response targets, and contact/comment collection details remain blank until confirmed.
 - AdSense is explicitly recorded as not approved or active.
 - Google Analytics is recorded as not installed/active to the owner's knowledge, with a required live-site verification caveat.
-- The WordPress new-post comments setting was off when checked; individual posts may override it. No dedicated contact-form plugin was identified, but custom collection paths have not been ruled out.
+- Google Analytics is recorded only as not known to be installed; live-site verification remains required.
+- The previously reported absence of a cookie banner is time-qualified; current consent tooling and regional behavior remain unverified.
 - Planned correction, review, privacy-request, and retention practices are labelled as plans rather than falsely described as active systems.
 
 ## Intentionally unresolved
