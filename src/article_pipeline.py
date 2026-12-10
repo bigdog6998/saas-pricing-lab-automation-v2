@@ -805,7 +805,7 @@ def create_article(
         )
 
         quality_result = check_article_for_publication(
-n            article=article_record["article"],
+            article=article_record["article"],
             primary_keyword=primary_keyword,
             research_record=research_record,
             existing_articles=existing_articles,
