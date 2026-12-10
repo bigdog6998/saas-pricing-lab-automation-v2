@@ -1169,7 +1169,15 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
     monkeypatch, tmp_path
 ):
     research_record = make_research_record()
-    article_text = make_article()
+    repeated_paragraph = (
+        "Businesses should compare software features, pricing terms, "
+        "support options, integrations, and practical requirements "
+        "before choosing a product for their teams. "
+    ) * 35
+    article_text = make_article().replace(
+        repeated_paragraph,
+        repeated_paragraph[:len(repeated_paragraph) // 7],
+    )
     configure_new_topic(monkeypatch)
 
     monkeypatch.setattr(
