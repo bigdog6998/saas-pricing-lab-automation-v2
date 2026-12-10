@@ -157,7 +157,9 @@ def test_changed_pricing_source_requires_review_even_when_claim_audit_passes():
         "Pricing guide",
         "pricing",
         record("The Basic plan costs $10 per month."),
-        {"passed": True, "supported_count": 1, "sentence_count": 1, "errors": [], "sentences": []},
+        {"passed": True, "supported_count": 1, "sentence_count": 1, "errors": [], "sentences": [
+            {"text": "The Basic plan costs $10 per month.", "verdict": "supported", "source_url": URL, "quote": "The Basic plan costs $10 per month"}
+        ]},
         previous_research=old,
     )
     assert result["passed"] is False
@@ -172,7 +174,9 @@ def test_editorial_warnings_are_advisory_not_a_factual_rejection():
         "CRM pricing guide",
         "CRM pricing",
         record(),
-        {"passed": True, "supported_count": 1, "sentence_count": 1, "errors": [], "sentences": []},
+        {"passed": True, "supported_count": 1, "sentence_count": 1, "errors": [], "sentences": [
+            {"text": "A long but factual paragraph about documented plans and features.", "verdict": "supported", "source_url": URL, "quote": TEXT}
+        ]},
     )
     assert result["assistants"]["editorial"]["warnings"]
     assert result["passed"] is True
