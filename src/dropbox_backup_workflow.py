@@ -62,7 +62,7 @@ def restore_latest(
     eligible = []
     for snapshot in snapshots:
         name = snapshot.get("name") if isinstance(snapshot, dict) else None
-        match = re.fullmatch(r"saas-pricing-lab-(\\d+)-(\\d+)\\.zip", name or "")
+        match = re.fullmatch(r"saas-pricing-lab-(\d+)-(\d+)\.zip", name or "")
         if match and int(match.group(1)) >= minimum_run_id:
             eligible.append(snapshot)
     if not eligible:
