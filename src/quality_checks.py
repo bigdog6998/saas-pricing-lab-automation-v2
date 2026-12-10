@@ -231,10 +231,13 @@ def check_article_for_publication(
         "word_count": quality_result["word_count"],
         "unsupported_numbers": unsupported_numbers,
         "unsupported_claim_phrases": unsupported_claim_phrases,
-        "unsupported_number_contexts": fact_result.get("unsupported_number_contexts", []),
-        "unsupported_claim_contexts": fact_result.get("unsupported_claim_contexts", []),
+        # Older or test-double fact-checker results may omit optional context.
+        "unsupported_number_contexts": fact_result.get(
+            "unsupported_number_contexts", []
+        ),
+        "unsupported_claim_contexts": fact_result.get(
+            "unsupported_claim_contexts", []
+        ),
         "missing_evidence_sections": missing_evidence_sections,
         "duplicate_article_ids": duplicate_article_ids,
     }
-
-
