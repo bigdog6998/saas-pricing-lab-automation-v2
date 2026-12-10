@@ -161,7 +161,8 @@ _TOPIC_OVERLAP_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "best", "by", "for", "from",
     "how", "in", "into", "is", "of", "on", "or", "the", "to", "what",
     "when", "with", "your", "guide", "explained", "review", "reviews",
-    "comparison", "compare", "choosing", "choose", "crm", "software",\n    "saas", "pricing",
+    "comparison", "compare", "choosing", "choose", "crm", "software",
+    "saas", "pricing",
 }
 
 
