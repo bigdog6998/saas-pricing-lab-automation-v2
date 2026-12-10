@@ -38,7 +38,7 @@ def evaluate_research_sources(record):
     """Inspect sources before Gemini research; never fetch additional URLs."""
     rows = _records(record)
     now = datetime.now(timezone.utc)
-    domains, authority, injections, freshness, price_facts = set(), [], [], [], []
+    domains, authority, injections, freshness, price_facts, versions = set(), [], [], [], [], set()
     for item in rows:
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
@@ -48,6 +48,7 @@ def evaluate_research_sources(record):
         for category, pattern in INJECTION_PATTERNS.items():
             if pattern.search(content):
                 injections.append({"source_url": url, "category": category})
+        versions.update(VERSION_PATTERN.findall(content))
         checked = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
         age = max(0, (now - checked).days)
         has_pricing = bool(PRICING_PATTERN.search(content))
@@ -76,7 +77,8 @@ def evaluate_research_sources(record):
     authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
     stale = [item["source_url"] for item in freshness if item["pricing_content"] and not item["pricing_fresh"]]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
-    status = "blocked" if injections else ("review" if contradictions or stale else "pass")
+    version_conflict = len(versions) > 1
+    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict else "pass")
     return {
         "status": status,
         "source_count": len(rows),
@@ -87,6 +89,7 @@ def evaluate_research_sources(record):
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {"stale_pricing_sources": stale, "checks": freshness},
         "contradictions": contradictions,
+        "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
         "limitations": ["Authority labels are heuristic, not proof of accuracy.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
