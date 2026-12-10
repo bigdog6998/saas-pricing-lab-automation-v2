@@ -10,16 +10,11 @@ MAX_ARTICLE_LENGTH = 100000
 
 def verify_research_record(research_record: dict) -> dict:
     """Check that research is linked to a valid official HTTPS source."""
-
     errors = []
     warnings = []
 
     if not isinstance(research_record, dict):
-        return {
-            "passed": False,
-            "errors": ["Research record must be a dictionary."],
-            "warnings": [],
-        }
+        return {"passed": False, "errors": ["Research record must be a dictionary."], "warnings": []}
 
     research = research_record.get("research")
     source_url = research_record.get("source_url")
@@ -29,11 +24,10 @@ def verify_research_record(research_record: dict) -> dict:
 
     if not isinstance(research, str) or not research.strip():
         errors.append("Research content is missing.")
-    else:
-        if len(research) > MAX_RESEARCH_LENGTH:
-            errors.append("Research content exceeds the allowed size.")
-        elif len(research) < MIN_RESEARCH_LENGTH:
-            warnings.append("Research content is unusually short.")
+    elif len(research) > MAX_RESEARCH_LENGTH:
+        errors.append("Research content exceeds the allowed size.")
+    elif len(research) < MIN_RESEARCH_LENGTH:
+        warnings.append("Research content is unusually short.")
 
     if (
         not isinstance(source_content, str)
@@ -50,48 +44,43 @@ def verify_research_record(research_record: dict) -> dict:
 
     if isinstance(checked_at, str) and not checked_at.strip():
         warnings.append("Source verification date is missing.")
-    elif not isinstance(checked_at, str):
-        errors.append("Source verification date is invalid.")
-        warnings.append("Source verification date could not be validated.")
-    elif not valid_timestamp(checked_at):
+    elif not isinstance(checked_at, str) or not valid_timestamp(checked_at):
         errors.append("Source verification date is invalid.")
         warnings.append("Source verification date could not be validated.")
 
     if not isinstance(model, str) or not model.strip():
         warnings.append("Research model information is missing.")
 
-    return {
-        "passed": len(errors) == 0,
-        "errors": errors,
-        "warnings": warnings,
-    }
+    return {"passed": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 
-def find_unsupported_numeric_claims(
-    article: str,
-    research: str,
-) -> list:
-    """Find article numbers absent from supplied research.
+def find_unsupported_numeric_claims(article: str, research: str) -> list:
+    """Screen numeric claims in article prose against original source evidence.
 
-    This is a basic screening check, not proof of factual accuracy.
+    Markdown headings and list ordinals are structural labels, not factual
+    claims by themselves. Numbers in prose (including prices, percentages,
+    limits, dates, and statistics) remain subject to evidence checking.
     """
-
     if not isinstance(article, str) or not isinstance(research, str):
         raise ValueError("Article and research must be text.")
 
     number_pattern = r"\b\d+(?:[.,]\d+)?%?(?!\w)"
+    prose_lines = []
 
-    # Remove only Markdown structural numbering at the start of a line.
-    # Numeric claims later in the same line (for example, "1. Includes 50
-    # users") remain in the text and are still checked against evidence.
-    article_without_markers = "\n".join(
-        re.sub(r"^\s*(?:#{1,6}\s*)?\d+[.)]\s+", "", line)
-        for line in article.splitlines()
-    )
-    article_numbers = set(
-        re.findall(number_pattern, article_without_markers)
-    )
+    for line in article.splitlines():
+        # A heading such as "10 things to know" is a label, not evidence of
+        # a vendor fact. Any numeric claim in the body still gets checked.
+        if re.match(r"^\s{0,3}#{1,6}\s+", line):
+            continue
 
+        # Remove Markdown numbered-list ordinals, but retain factual numbers
+        # later in the same line (for example, "1. Includes 50 users").
+        line = re.sub(r"^\s*\d+[.)]\s+", "", line)
+        prose_lines.append(line)
+
+    article_prose = "\n".join(prose_lines)
+    article_prose = re.sub(r"https?://\S+", " ", article_prose)
+    article_numbers = set(re.findall(number_pattern, article_prose))
     research_numbers = set(re.findall(number_pattern, research))
 
     return sorted(article_numbers - research_numbers)
@@ -99,7 +88,6 @@ def find_unsupported_numeric_claims(
 
 def find_missing_evidence_sections(research: str) -> list:
     """Check whether the research contains its expected evidence sections."""
-
     if not isinstance(research, str):
         raise ValueError("Research must be text.")
 
@@ -111,36 +99,16 @@ def find_missing_evidence_sections(research: str) -> list:
         "Conflicting Information",
         "General Observations",
     ]
-
     missing = []
-
     for section in required_sections:
-        pattern = (
-            r"^\s*#{1,6}\s*"
-            + re.escape(section)
-            + r"\s*$"
-        )
-
-        if not re.search(
-            pattern,
-            research,
-            flags=re.IGNORECASE | re.MULTILINE,
-        ):
+        pattern = r"^\s*#{1,6}\s*" + re.escape(section) + r"\s*$"
+        if not re.search(pattern, research, flags=re.IGNORECASE | re.MULTILINE):
             missing.append(section)
-
     return missing
 
 
-def find_unsupported_claim_phrases(
-    article: str,
-    research: str,
-) -> list:
-    """Flag selected factual claim phrases absent from the research.
-
-    This is a conservative text screening check. It does not establish
-    that a claim is true or false.
-    """
-
+def find_unsupported_claim_phrases(article: str, research: str) -> list:
+    """Flag selected factual claim phrases absent from the research."""
     if not isinstance(article, str) or not isinstance(research, str):
         raise ValueError("Article and research must be text.")
 
@@ -158,30 +126,18 @@ def find_unsupported_claim_phrases(
         r"\b24\s*/\s*7\b",
         r"\bround[- ]the[- ]clock\b",
     ]
-
     article_claims = set()
     research_lower = research.casefold()
-
     for pattern in claim_patterns:
-        for match in re.finditer(
-            pattern,
-            article,
-            flags=re.IGNORECASE,
-        ):
+        for match in re.finditer(pattern, article, flags=re.IGNORECASE):
             phrase = match.group(0)
-
             if phrase.casefold() not in research_lower:
                 article_claims.add(phrase)
-
     return sorted(article_claims, key=str.casefold)
 
 
-def check_article_against_research(
-    article: str,
-    research_record: dict,
-) -> dict:
+def check_article_against_research(article: str, research_record: dict) -> dict:
     """Run basic evidence and consistency checks against supplied research."""
-
     source_check = verify_research_record(research_record)
 
     if not isinstance(article, str) or not article.strip():
@@ -214,41 +170,21 @@ def check_article_against_research(
             "missing_evidence_sections": [],
         }
 
-    # Screen factual claims against the fetched official page, not only
-    # the AI-generated summary of that page. Validate the required
-    # research structure against Gemini's structured research output.
     source_content = research_record["source_content"]
     research_summary = research_record["research"]
-
-    unsupported_numbers = find_unsupported_numeric_claims(
-        article,
-        source_content,
-    )
-
-    unsupported_claim_phrases = find_unsupported_claim_phrases(
-        article,
-        source_content,
-    )
-
-    missing_evidence_sections = find_missing_evidence_sections(
-        research_summary,
-    )
+    unsupported_numbers = find_unsupported_numeric_claims(article, source_content)
+    unsupported_claim_phrases = find_unsupported_claim_phrases(article, source_content)
+    missing_evidence_sections = find_missing_evidence_sections(research_summary)
 
     errors = []
     warnings = list(source_check["warnings"])
-
     if unsupported_numbers:
-        errors.append(
-            "Unverified numbers require review: "
-            + ", ".join(unsupported_numbers)
-        )
-
+        errors.append("Unverified numbers require review: " + ", ".join(unsupported_numbers))
     if unsupported_claim_phrases:
         errors.append(
             "Potentially unsupported factual claims require review: "
             + ", ".join(unsupported_claim_phrases)
         )
-
     if missing_evidence_sections:
         errors.append(
             "Research is missing required evidence sections: "
@@ -263,8 +199,3 @@ def check_article_against_research(
         "unsupported_claim_phrases": unsupported_claim_phrases,
         "missing_evidence_sections": missing_evidence_sections,
     }
-
-
-
-
-
