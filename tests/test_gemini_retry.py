@@ -2,6 +2,11 @@ import socket
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(tmp_path / "gemini_usage.json"))
+
 from src.gemini_retry import run_with_retry
 
 
