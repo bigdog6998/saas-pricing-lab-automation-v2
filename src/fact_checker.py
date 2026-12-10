@@ -177,6 +177,8 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
             "warnings": source_check["warnings"],
             "unsupported_numbers": [],
             "unsupported_claim_phrases": [],
+            "unsupported_number_contexts": [],
+            "unsupported_claim_contexts": [],
             "missing_evidence_sections": [],
         }
 
@@ -187,6 +189,8 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
             "warnings": source_check["warnings"],
             "unsupported_numbers": [],
             "unsupported_claim_phrases": [],
+            "unsupported_number_contexts": [],
+            "unsupported_claim_contexts": [],
             "missing_evidence_sections": [],
         }
 
@@ -197,6 +201,8 @@ def check_article_against_research(article: str, research_record: dict) -> dict:
             "warnings": source_check["warnings"],
             "unsupported_numbers": [],
             "unsupported_claim_phrases": [],
+            "unsupported_number_contexts": [],
+            "unsupported_claim_contexts": [],
             "missing_evidence_sections": [],
         }
 
