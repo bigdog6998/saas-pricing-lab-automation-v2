@@ -83,3 +83,48 @@ def test_claim_contexts_skip_headings_and_cap_excerpt_length():
     assert len(contexts) == 1
     assert contexts[0].startswith("line 3:")
     assert len(contexts[0]) <= 205
+
+
+
+def test_exact_recorded_verification_date_is_not_mistaken_for_vendor_fact():
+    article = """# Pricing
+
+* **Verification Date:** 2026-12-10
+
+The plan includes 10 user seats.
+"""
+    research = "The plan includes 10 user seats."
+
+    assert find_unsupported_numeric_claims(
+        article,
+        research,
+        trusted_verification_dates=["2026-12-10T11:00:00+00:00"],
+    ) == []
+
+
+def test_unrecorded_verification_date_still_requires_evidence():
+    article = """# Pricing
+
+* **Verification Date:** 2026-12-11
+"""
+    research = "The vendor publishes plan terms."
+
+    assert find_unsupported_numeric_claims(
+        article,
+        research,
+        trusted_verification_dates=["2026-12-10T11:00:00+00:00"],
+    ) == ["11", "12", "2026"]
+
+
+def test_extra_claim_on_verification_date_line_is_not_exempted():
+    article = """# Pricing
+
+* **Verification Date:** 2026-12-10; includes 500 seats
+"""
+    research = "The vendor publishes plan terms."
+
+    assert find_unsupported_numeric_claims(
+        article,
+        research,
+        trusted_verification_dates=["2026-12-10T11:00:00+00:00"],
+    ) == ["10", "12", "2026", "500"]
