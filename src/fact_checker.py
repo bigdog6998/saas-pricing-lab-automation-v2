@@ -91,8 +91,8 @@ def find_unsupported_numeric_claims(
         # Exempt only a whole, explicitly labeled metadata line whose exact
         # date matches the research record. Numeric claims remain screened.
         date_match = re.fullmatch(
-            r"\s*(?:[-*+]\s*)?(?:\*\*)?Verification Date"
-            r"(?:\*\*)?:\s*(?:\*\*)?(\d{4}-\d{2}-\d{2})"
+            r"\s*(?:[-*+]\s*)?(?:\*\*)?Verification Date:"
+            r"(?:\*\*)?\s*(?:\*\*)?(\d{4}-\d{2}-\d{2})"
             r"(?:\*\*)?\s*",
             line,
             flags=re.IGNORECASE,
