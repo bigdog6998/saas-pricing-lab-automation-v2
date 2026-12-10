@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from google import genai
 
 from .gemini_retry import generate_content_with_fallback
+from .research_pipeline import valid_https_url
 
 
 MAX_ARTICLE_CHARS = 100_000
@@ -92,7 +93,7 @@ def _source_records(research_record):
         content = record.get("content")
         if (
             not isinstance(url, str)
-            or not url.startswith("https://")
+            or not valid_https_url(url)
             or not isinstance(content, str)
             or not content.strip()
             or len(content) > MAX_SOURCE_CHARS
