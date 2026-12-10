@@ -1,6 +1,27 @@
 import pytest
 
+
 from src import article_pipeline
+
+
+@pytest.fixture(autouse=True)
+def _stub_independent_evidence_audit(monkeypatch):
+    """Keep pipeline unit tests offline; the auditor has its own focused tests."""
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims",
+        lambda article, research_record: {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [],
+        },
+    )
 from src.progress_store import save_progress
 
 
