@@ -58,7 +58,6 @@ def render_markdown_for_wordpress(article_markdown):
 
 
 def create_wordpress_draft(
-    assert_not_stopped()
     topic_id,
     article_result,
     progress_path=None,
@@ -69,6 +68,7 @@ def create_wordpress_draft(
     This function is not called by the starter workflow. It requires the
     separate ALLOW_WORDPRESS_DRAFTS opt-in and never creates public posts.
     """
+    assert_not_stopped()
     if not config.ALLOW_WORDPRESS_DRAFTS:
         raise PermissionError("WordPress draft creation is disabled.")
     if not isinstance(topic_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id):
