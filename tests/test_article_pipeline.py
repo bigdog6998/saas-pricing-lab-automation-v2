@@ -24,7 +24,7 @@ def _stub_independent_evidence_audit(monkeypatch):
                 "text": article_sentences(article)[0],
                 "verdict": "supported",
                 "source_url": research_record["source_url"],
-                "quote": research_record["sources"][0]["content"][:500],
+                "quote": (research_record.get("sources") or [{"content": research_record["source_content"]}])[0]["content"][:500],
             }],
         },
     )
