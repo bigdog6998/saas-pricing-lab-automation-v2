@@ -206,3 +206,14 @@ WordPress requests. It is a layered control, not a guarantee that source content
 true or that all SEO/compliance risks can be detected.
 
 The compliance assistant requires exact sentence-level support; evidence attached to one sentence cannot be reused to approve a different high-risk claim.
+
+
+## Research guardrails, API budget, and emergency stop
+
+A deterministic source audit runs before Gemini research and article writing. It records source-authority heuristics, distinct-domain corroboration, source hashes, prompt-injection indicators, pricing freshness, and obvious same-plan price conflicts. Injection indicators block the source; stale pricing and detected conflicts require review before research or drafting. Distinct hostnames do not prove independent ownership or corroboration.
+
+After drafting, citation integrity rechecks supported sentences against source URLs and non-trivial exact quotations. A transparent 0-to-1 confidence score combines supported-sentence coverage, authority heuristics, domain diversity, and citation coverage. It is a triage score, not a probability of truth. The bounded report is saved with the quality checkpoint.
+
+Gemini calls use a persistent atomic UTC usage ledger. Defaults: 12 attempted requests / 200,000 input characters per day and 100 requests / 1,000,000 input characters per month. Every retry and fallback consumes a reservation. These are request/input-size ceilings, not dollar estimates. Limits use GEMINI_MAX_REQUESTS_PER_DAY, GEMINI_MAX_REQUESTS_PER_MONTH, GEMINI_MAX_INPUT_CHARS_PER_DAY, and GEMINI_MAX_INPUT_CHARS_PER_MONTH.
+
+Emergency stop: set the EMERGENCY_STOP environment variable to true, or place a STOP_AUTOMATION marker file in the workspace. It is checked before article work and before every Gemini request.
