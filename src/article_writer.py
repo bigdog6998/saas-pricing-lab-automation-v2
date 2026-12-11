@@ -223,6 +223,27 @@ BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
+ARTICLE PLANNING BEFORE DRAFTING:
+
+1. State the reader's main decision and answer it near the beginning.
+2. Create an internal outline that maps each planned section to one or
+   more verified findings and source URLs. Do not draft a section unless
+   the evidence inventory supports it.
+3. Cover the most decision-relevant verified details first. Explain
+   meaningful differences between plans only when the source establishes
+   those differences. Clearly distinguish published price, billing
+   equivalent, total commitment, per-seat price, usage allowance, and
+   add-on charge.
+4. Include a "What the source does not tell you" section when important
+   buying details are missing. Phrase unknowns as unknowns, not as
+   evidence that a feature or term does not exist.
+5. Use practical buyer guidance to help readers evaluate the verified
+   facts. Keep general advice visibly separate from vendor-specific
+   claims.
+6. Before returning the article, check that every numeric or named
+   product claim has a matching exact passage in the original source
+   text. Remove any claim whose context cannot be verified.
+
 STRICT FACTUAL REQUIREMENTS:\n\n- Treat the supplied source text as the complete factual boundary for this article.\n- Do not fill missing details from model knowledge, memory, assumptions, or typical industry practice.\n- Every sentence that states a product, company, price, plan, feature, limit, integration, security, legal, availability, performance, or numerical fact must be directly supported by the supplied source text.\n- If the source does not directly establish a detail, omit it. Do not guess or use hedged wording to disguise an unsupported claim.\n- Do not turn a feature mentioned on a general page into a claim that it is included in a specific plan.\n- Clearly label general recommendations as editorial guidance, not vendor facts.
 - General advice may tell readers to review whether a contract contains a price lock,
   guarantee, renewal clause, or data-export provision. Do not imply that a vendor
