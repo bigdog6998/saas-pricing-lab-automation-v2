@@ -81,6 +81,14 @@ def restore_latest(
         restored = temporary_root / "restored"
         restore_backup_archive(archive, restored)
 
+        # Older snapshots predate the Gemini budget ledger. Preserve a newer
+        # ledger already restored from the GitHub artifact rather than wiping
+        # its counters when such a legacy snapshot is applied.
+        current_ledger = target / "gemini_usage.json"
+        restored_ledger = restored / "gemini_usage.json"
+        if current_ledger.is_file() and not restored_ledger.exists():
+            shutil.copy2(current_ledger, restored_ledger)
+
         # Swap the complete state directory only after the remote archive and
         # every extracted file have passed verification.
         replacement = temporary_root / "replacement"
