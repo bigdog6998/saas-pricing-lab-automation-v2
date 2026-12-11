@@ -149,6 +149,9 @@ def main() -> int:
                     f"{audit.get('reviewed_count', 'not reported')}/"
                     f"{audit.get('sentence_count', 'not reported')}"
                 )
+                print(f"  supported: {audit.get('supported_count', 'not reported')}")
+                print(f"  editorial advice classified: {audit.get('advisory_count', 0)}")
+                print(f"  non-factual guidance: {audit.get('non_factual_count', 'not reported')}")
                 for message in audit.get("errors", [])[:10]:
                     safe_message = "".join(
                         char for char in str(message) if char.isprintable()
