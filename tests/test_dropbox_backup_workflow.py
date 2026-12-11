@@ -109,12 +109,49 @@ def test_upload_checks_capacity_and_download_verifies(monkeypatch, tmp_path):
             shutil.copyfile(self.remote, destination)
             return {"path": str(destination)}
 
+        def list_backups(self):
+            return [{
+                "name": "saas-pricing-lab-12345-1.zip",
+                "path": self.remote_path,
+                "server_modified": "2026-12-11T12:00:00Z",
+            }]
+
     client = FakeClient()
     monkeypatch.setattr(workflow, "client_from_environment", lambda: client)
     result = workflow.upload_verified_snapshot(data, run_id="12345", run_attempt="1")
 
     assert result["status"] == "uploaded_and_verified"
     assert result["path"] == "/snapshots/saas-pricing-lab-12345-1.zip"
+    assert result["retention"]["status"] == "planned"
+    assert result["retention"]["listed_count"] == 1
+    assert result["retention"]["deletion_performed"] is False
+
+
+
+def test_retention_listing_failure_does_not_undo_verified_upload(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+
+    class FakeClient:
+        def storage_usage(self):
+            return {"available_bytes": 10_000_000}
+
+        def upload(self, local_path, remote_path):
+            self.remote = tmp_path / "remote-retention-failure.zip"
+            shutil.copyfile(local_path, self.remote)
+            return {"path": remote_path}
+
+        def download(self, remote_path, destination):
+            shutil.copyfile(self.remote, destination)
+
+        def list_backups(self):
+            raise BackupError("simulated listing failure")
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.upload_verified_snapshot(data, run_id="12346", run_attempt="1")
+    assert result["status"] == "uploaded_and_verified"
+    assert result["retention"]["status"] == "unavailable"
+    assert result["retention"]["deletion_performed"] is False
 
 
 def test_upload_stops_when_dropbox_is_full(monkeypatch, tmp_path):
