@@ -87,7 +87,13 @@ def test_unknown_or_naive_timestamps_are_preserved():
 def test_latest_verified_backup_is_always_kept_even_outside_windows():
     now = datetime(2026, 12, 11, tzinfo=timezone.utc)
     backups = [_backup(i + 1, now - timedelta(days=i)) for i in range(500)]
-    verified_path = backups[-1]["path"]
-    result = plan_backup_retention(backups, verified_paths=[backups[0]["path"], verified_path], now=now, daily_limit=5, monthly_limit=2)
-    assert verified_path in result["keep_paths"]
-    assert verified_path not in result["eligible_for_future_review"]
+    newest_verified_path = backups[0]["path"]
+    result = plan_backup_retention(
+        backups,
+        verified_paths=[newest_verified_path, backups[-1]["path"]],
+        now=now,
+        daily_limit=5,
+        monthly_limit=2,
+    )
+    assert newest_verified_path in result["keep_paths"]
+    assert newest_verified_path not in result["eligible_for_future_review"]
