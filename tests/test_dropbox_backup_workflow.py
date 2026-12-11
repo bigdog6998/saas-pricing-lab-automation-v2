@@ -19,6 +19,9 @@ def _state(root):
 def _set_credentials(monkeypatch):
     for name, value in zip(workflow.SECRET_NAMES, ("key", "secret", "refresh")):
         monkeypatch.setenv(name, value)
+    # The workflow sets this to protect real restores from older snapshots.
+    # Unit tests use synthetic run IDs, so isolate them from the runner's value.
+    monkeypatch.delenv("DROPBOX_RESTORE_MIN_RUN_ID", raising=False)
 
 
 def test_restore_skips_when_no_credentials(monkeypatch, tmp_path):
