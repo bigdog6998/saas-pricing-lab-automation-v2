@@ -152,6 +152,20 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     ]
     article_claims = set()
     research_lower = research.casefold()
+    advice_opening = re.compile(
+        r"^(?:(?:before|prior to)\\s+(?:signing|buying|choosing|selecting|committing),?\\s*)?"
+        r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
+        r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
+        r"pay attention to)\\b|"
+        r"^you should\\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\\b",
+        re.IGNORECASE,
+    )
+    asserted_fact = re.compile(
+        r"\\b(?:vendor|provider|company|plan|service|product)\\b"
+        r"[^.!?\\n]{0,80}\\b(?:costs?|charges?|includes?|offers?|provides?|"
+        r"supports?|allows?|requires?|guarantees?|is|are|has|have)\\b",
+        re.IGNORECASE,
+    )
     # The word "guarantee" can be a subject of editorial advice ("review
     # price-lock guarantees") rather than a claim that a vendor makes one.
     # Flag it only in a sentence that asserts a vendor/product promise.
@@ -163,15 +177,20 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
         re.IGNORECASE,
     )
     for line in article.splitlines():
+        # A clear instruction to the reader is editorial guidance, unless it
+        # also asserts a vendor/product predicate that needs direct evidence.
+        is_advice = bool(advice_opening.search(line.strip()))
+        if is_advice and not asserted_fact.search(line):
+            continue
         for match in guarantee_assertions.finditer(line):
             phrase = next((group for group in match.groups() if group), match.group(0))
             if phrase.casefold() not in research_lower:
                 article_claims.add(phrase)
-    for pattern in claim_patterns:
-        for match in re.finditer(pattern, article, flags=re.IGNORECASE):
-            phrase = match.group(0)
-            if phrase.casefold() not in research_lower:
-                article_claims.add(phrase)
+        for pattern in claim_patterns:
+            for match in re.finditer(pattern, line, flags=re.IGNORECASE):
+                phrase = match.group(0)
+                if phrase.casefold() not in research_lower:
+                    article_claims.add(phrase)
     return sorted(article_claims, key=str.casefold)
 
 
