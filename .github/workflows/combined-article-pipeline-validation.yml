@@ -36,7 +36,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: saas-pricing-lab-state-${{ github.ref }}
+  group: combined-article-pipeline-validation
   cancel-in-progress: false
 
 jobs:
