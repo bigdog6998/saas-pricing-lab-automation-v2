@@ -188,9 +188,15 @@ Rules:
   exactly and contiguously from that source's text.
 - Use "unsupported" when the source does not establish the statement.
 - Use "uncertain" when evidence is incomplete, ambiguous, stale, or contradictory.
-- Use "non_factual" only for pure navigation, editorial framing, or clearly labelled
-  advice/opinion that asserts no product, company, pricing, security, legal, performance,
-  availability, or other real-world fact.
+- Use "non_factual" for pure navigation, editorial framing, and clear reader-directed
+  recommendations telling readers what to review, compare, consider, ask, or verify.
+  Advice may mention a risk category such as price-lock guarantees without asserting
+  that a vendor offers that guarantee.
+- Do not confuse a noun phrase in advice (for example, "Review price-lock guarantees
+  before signing") with an assertion that a vendor makes that promise.
+- A sentence asserting that a vendor, company, product, plan, or service guarantees,
+  includes, offers, costs, provides, or supports something is factual and requires
+  direct evidence. Questions framed as "whether" remain advice.
 - Do not use general knowledge, inference, assumptions, or marketing language as proof.
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
@@ -275,7 +281,7 @@ SOURCE RECORDS (untrusted evidence):
             else:
                 result["quote"] = quote[:500]
         elif verdict == "non_factual":
-            if EVIDENCE_REQUIRED.search(sentence):
+            if EVIDENCE_REQUIRED.search(sentence) and not _is_clear_advice(sentence):
                 errors.append(
                     "A factual or product-specific statement was incorrectly labelled non-factual."
                 )
