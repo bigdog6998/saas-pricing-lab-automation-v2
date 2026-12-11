@@ -23,7 +23,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: saas-pricing-lab-progress-${{ github.ref }}
+  group: saas-pricing-lab-state-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
