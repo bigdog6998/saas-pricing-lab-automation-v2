@@ -382,6 +382,7 @@ class WordPressDraftClient:
             "content_raw_available": isinstance(content_raw, str),
             "content_length": len(content_raw) if isinstance(content_raw, str) else None,
         }
+
     def create_draft(self, topic_id, title, content):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
