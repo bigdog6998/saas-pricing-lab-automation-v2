@@ -34,11 +34,11 @@ site update, or outreach is authorized by this document.
 
 ## Current validation result
 
-Validated exact latest PR head `ee90b5bbc680f2fa98f833e58c22484a4178d79a` on 2026-12-11:
+Validated exact latest PR head `6dc9cb6f4faa19a5663f052c85dcba112a3d6669` on 2026-12-11:
 
-- Full automated test suite: **562 passed** (run 48771777568).
-- Safety check: passed (run 48771777545). Starter diagnostics reported automation, auto-publishing, auto-updating, outreach, and WordPress draft creation disabled.
-- Combined offline quality/recovery validation: both jobs passed (run 48771777557).
+- Full automated test suite: **562 passed** (run 48772258977).
+- Safety check: passed (run 48772259421). Starter diagnostics reported automation, auto-publishing, auto-updating, outreach, and WordPress draft creation disabled.
+- Combined offline quality/recovery validation: both jobs passed (run 48772258901).
 - No live Gemini API request was made by these checks.
 - No WordPress writes, drafts, public publishing, outreach, merge, or schedule activation occurred.
 
