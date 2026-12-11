@@ -232,3 +232,24 @@ def test_restore_rejects_invalid_minimum_run_id(monkeypatch, tmp_path):
     _set_credentials(monkeypatch)
     with pytest.raises(BackupError, match="comparison run ID is invalid"):
         workflow.restore_latest(tmp_path, minimum_run_id="12x")
+
+
+def test_legacy_dropbox_restore_preserves_existing_gemini_usage_ledger(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    ledger = '{"version":1,"days":{"2026-12-11":{"requests":3,"input_chars":75}},"months":{}}'
+    (data / "gemini_usage.json").write_text(ledger, encoding="utf-8")
+    source = _state(tmp_path / "legacy-remote-state")
+    archive = tmp_path / "legacy-remote.zip"
+    create_backup_archive(source, archive)
+
+    class FakeClient:
+        def list_backups(self):
+            return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
+        def download(self, remote_path, destination):
+            shutil.copyfile(archive, destination)
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(data)
+    assert result["status"] == "restored"
+    assert (data / "gemini_usage.json").read_text(encoding="utf-8") == ledger
