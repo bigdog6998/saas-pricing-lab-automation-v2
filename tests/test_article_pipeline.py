@@ -36,7 +36,7 @@ def make_article():
         "Businesses should compare software features, pricing terms, "
         "support options, integrations, and practical requirements "
         "before choosing a product for their teams. "
-    ) * 35
+    ) * 10
 
     return f"""# CRM Software Pricing Guide
 
@@ -1271,7 +1271,7 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
     monkeypatch.setattr(
         article_pipeline,
         "audit_article_claims",
-        lambda article, research_record: {
+        lambda article, research_record, preflight_report=None: {
             "passed": False,
             "errors": ["An article sentence was not verified: uncertain"],
             "sentence_count": 12,
