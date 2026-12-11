@@ -116,6 +116,8 @@ def _retention_dry_run(client, verified_path: str) -> dict:
         return {"status": "unavailable", "deletion_performed": False}
     return {
         "status": "planned",
+        "daily_limit": plan["daily_limit"],
+        "monthly_limit": plan["monthly_limit"],
         "listed_count": plan["listed_count"],
         "keep_count": len(plan["keep_paths"]),
         "eligible_for_future_review_count": len(plan["eligible_for_future_review"]),
@@ -186,6 +188,17 @@ def main() -> None:
         print(f"Verified backup path: {result['path']}")
     if result.get("reason"):
         print(f"Reason: {result['reason']}")
+    retention = result.get("retention")
+    if isinstance(retention, dict):
+        print(
+            "Dropbox retention plan: "
+            f"status={retention.get('status', 'unknown')}, "
+            f"daily={retention.get('daily_limit', 'n/a')}, "
+            f"monthly={retention.get('monthly_limit', 'n/a')}, "
+            f"kept={retention.get('keep_count', 'n/a')}, "
+            f"review_candidates={retention.get('eligible_for_future_review_count', 'n/a')}, "
+            f"deletion_performed={retention.get('deletion_performed', False)}"
+        )
 
 
 if __name__ == "__main__":
