@@ -28,7 +28,7 @@ def test_preflight_blocks_articles_above_maximum():
 
 
 def test_preflight_does_not_certify_factual_claims():
-    article = ("The Pro plan includes SSO. " * 220)
+    article = ("The Pro plan includes SSO. " * 120)
     report = analyze_article_draft(article)
     assert report["status"] == "pass"
     assert report["candidate_counts"]["factual_claims"] > 0
