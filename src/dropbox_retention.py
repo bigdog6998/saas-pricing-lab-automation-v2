@@ -76,7 +76,20 @@ def plan_backup_retention(
         keep.add(record["path"])
         reasons.setdefault(record["path"], []).append(reason)
 
-    for record in dated[:daily_limit]:
+    # The cadence is six-hourly, so retain one newest snapshot per UTC date
+    # rather than allowing several same-day snapshots to consume the daily
+    # allowance. Monthly representatives below add older coverage.
+    daily_representatives = []
+    seen_days = set()
+    for record in dated:
+        day = record["timestamp"].date()
+        if day in seen_days:
+            continue
+        seen_days.add(day)
+        daily_representatives.append(record)
+        if len(daily_representatives) >= daily_limit:
+            break
+    for record in daily_representatives:
         retain(record, "daily_window")
 
     month_representatives = []
