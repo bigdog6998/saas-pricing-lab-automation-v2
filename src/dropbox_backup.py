@@ -20,6 +20,7 @@ from pathlib import Path, PurePosixPath
 
 MANIFEST_NAME = "backup-manifest.json"
 REQUIRED_FILES = ("progress.json", "topics.json")
+OPTIONAL_STATE_FILES = ("gemini_usage.json",)
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
 DROPBOX_API = "https://api.dropboxapi.com/2"
@@ -64,6 +65,15 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
         if not path.is_file() or path.is_symlink():
             raise BackupError("Backup is incomplete; required state is missing.")
         selected.append(path)
+
+    # Preserve the Gemini request/input budget ledger when present. It is
+    # optional for legacy snapshots so older verified backups remain readable.
+    for optional in OPTIONAL_STATE_FILES:
+        path = root / optional
+        if path.exists():
+            if not path.is_file() or path.is_symlink():
+                raise BackupError("Backup optional state file is invalid.")
+            selected.append(path)
 
     content_dir = root / "content"
     if content_dir.exists():
