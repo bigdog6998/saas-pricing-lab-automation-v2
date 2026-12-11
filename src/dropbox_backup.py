@@ -89,32 +89,51 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
         "files": files,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = None
+    temporary_paths = []
+    compression_methods = (
+        (zipfile.ZIP_DEFLATED, 9),
+        (zipfile.ZIP_LZMA, 6),
+    )
+    chosen_compression = None
     try:
-        with tempfile.NamedTemporaryFile(
-            dir=output.parent, prefix=".backup-", suffix=".tmp", delete=False
-        ) as handle:
-            temporary = Path(handle.name)
-        with zipfile.ZipFile(
-            temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
-        ) as archive:
-            archive.writestr(
-                MANIFEST_NAME,
-                json.dumps(manifest, sort_keys=True, separators=(",", ":")),
-            )
-            for path, entry in zip(selected, files):
-                archive.write(path, entry["path"])
-        if temporary.stat().st_size > MAX_ARCHIVE_BYTES:
+        # Build candidates on disk (not in memory) and keep the smallest valid
+        # archive. DEFLATE level 9 is fast and widely compatible; ZIP_LZMA can
+        # shrink text-heavy state further but may take longer. No source files
+        # are omitted, and the manifest remains identical across candidates.
+        for compression, level in compression_methods:
+            with tempfile.NamedTemporaryFile(
+                dir=output.parent, prefix=".backup-", suffix=".tmp", delete=False
+            ) as handle:
+                candidate = Path(handle.name)
+            temporary_paths.append(candidate)
+            with zipfile.ZipFile(
+                candidate, "w", compression=compression, compresslevel=level
+            ) as archive:
+                archive.writestr(
+                    MANIFEST_NAME,
+                    json.dumps(manifest, sort_keys=True, separators=(",", ":")),
+                )
+                for path, entry in zip(selected, files):
+                    archive.write(path, entry["path"])
+        best = min(temporary_paths, key=lambda candidate: candidate.stat().st_size)
+        if best.stat().st_size > MAX_ARCHIVE_BYTES:
             raise BackupError("Compressed backup exceeds the allowed upload size.")
-        os.replace(temporary, output)
+        # Verify the selected candidate before replacing any previous local
+        # snapshot. ZIP readers support both methods; file hashes protect data.
+        verify_backup_archive(best)
+        with zipfile.ZipFile(best, "r") as archive:
+            chosen_compression = archive.getinfo(MANIFEST_NAME).compress_type
+        os.replace(best, output)
     finally:
-        if temporary is not None and temporary.exists():
-            temporary.unlink()
+        for candidate in temporary_paths:
+            if candidate.exists():
+                candidate.unlink()
 
     return {
         "archive": str(output),
         "archive_bytes": output.stat().st_size,
         "file_count": len(files),
+        "compression": "lzma" if chosen_compression == zipfile.ZIP_LZMA else "deflate",
         "manifest_sha256": hashlib.sha256(
             json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),
