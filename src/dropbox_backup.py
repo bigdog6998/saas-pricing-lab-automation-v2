@@ -23,6 +23,8 @@ REQUIRED_FILES = ("progress.json", "topics.json")
 OPTIONAL_STATE_FILES = ("gemini_usage.json",)
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
+MAX_ARCHIVE_ENTRIES = 10_001  # Includes the manifest entry.
+MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 DROPBOX_API = "https://api.dropboxapi.com/2"
 DROPBOX_CONTENT = "https://content.dropboxapi.com/2"
 
@@ -157,9 +159,14 @@ def verify_backup_archive(archive_path: str | Path) -> dict:
             raise BackupError("Backup archive exceeds the allowed compressed size.")
         with zipfile.ZipFile(archive_path, "r") as archive:
             infos = archive.infolist()
+            if len(infos) > MAX_ARCHIVE_ENTRIES:
+                raise BackupError("Backup archive contains too many entries.")
             names = [info.filename for info in infos]
             if len(names) != len(set(names)) or MANIFEST_NAME not in names:
                 raise BackupError("Backup archive has duplicate or missing entries.")
+            manifest_info = archive.getinfo(MANIFEST_NAME)
+            if manifest_info.file_size > MAX_MANIFEST_BYTES:
+                raise BackupError("Backup manifest exceeds its size limit.")
             if sum(info.file_size for info in infos) > MAX_UNPACKED_BYTES:
                 raise BackupError("Backup archive exceeds the restore size limit.")
             for info in infos:
