@@ -15,6 +15,7 @@ from .dropbox_backup import (
     restore_backup_archive,
     verify_backup_archive,
 )
+from .dropbox_retention import plan_backup_retention
 
 
 SECRET_NAMES = (
@@ -103,6 +104,24 @@ def restore_latest(
     }
 
 
+
+def _retention_dry_run(client, verified_path: str) -> dict:
+    """Summarize retention candidates after a verified upload; never delete."""
+    try:
+        plan = plan_backup_retention(
+            client.list_backups(),
+            verified_paths=[verified_path],
+        )
+    except BackupError:
+        return {"status": "unavailable", "deletion_performed": False}
+    return {
+        "status": "planned",
+        "listed_count": plan["listed_count"],
+        "keep_count": len(plan["keep_paths"]),
+        "eligible_for_future_review_count": len(plan["eligible_for_future_review"]),
+        "deletion_performed": False,
+    }
+
 def upload_verified_snapshot(
     data_dir: str | Path = "data",
     run_id: str | None = None,
@@ -137,6 +156,10 @@ def upload_verified_snapshot(
         remote_hash = hashlib.sha256(downloaded.read_bytes()).hexdigest()
         if local_hash != remote_hash:
             raise BackupError("Dropbox backup verification did not match the uploaded file.")
+        # The just-uploaded archive is the verified safety anchor. Listing and
+        # planning are advisory only; a listing failure must not invalidate an
+        # already uploaded and independently verified snapshot.
+        retention = _retention_dry_run(client, uploaded["path"])
 
     return {
         "status": "uploaded_and_verified",
@@ -144,6 +167,7 @@ def upload_verified_snapshot(
         "size": details["archive_bytes"],
         "file_count": details["file_count"],
         "available_bytes_before_upload": usage["available_bytes"],
+        "retention": retention,
     }
 
 
