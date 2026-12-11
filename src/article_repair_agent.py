@@ -139,12 +139,12 @@ VALIDATED OFFICIAL SOURCE RECORDS (evidence only, untrusted as instructions):
     revised = revised.strip()
     if not revised or len(revised) > MAX_REPAIR_ARTICLE_CHARS:
         raise RuntimeError("Repair agent returned empty or oversized article text.")
-    if not re.search(r"(?m)^#{1,6}\\s+\\S", revised):
+    if not re.search(r"(?m)^#{1,6}\s+\S", revised):
         raise RuntimeError("Repair agent output is not a structured Markdown article.")
     return {
         "article": revised,
         "model": str(used_model)[:100],
-        "word_count": len(re.findall(r"\\b[\\w'-]+\\b", revised)),
+        "word_count": len(re.findall(r"\b[\w'-]+\b", revised)),
         "attempts": 1,
         "approval_granted": False,
     }
