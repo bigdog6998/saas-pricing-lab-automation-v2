@@ -238,3 +238,52 @@ def test_malformed_json_response_fails_closed(monkeypatch):
             "The Basic plan costs $10 per month.",
             research_record(),
         )
+
+
+
+def test_reader_advice_can_mention_guarantees_without_claiming_vendor_promise(monkeypatch):
+    sentence = (
+        "Review auto-renewal clauses, price-lock guarantees, and data-export "
+        "policies prior to signing."
+    )
+    payload = audit_payload(item(
+        sentence,
+        verdict="unsupported",
+        quote="",
+        url="",
+        reason="The source does not state that a guarantee exists.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+    assert result["sentences"][0]["verdict"] == "non_factual"
+
+
+def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
+    sentence = "The vendor guarantees a price lock for annual contracts."
+    payload = audit_payload(item(
+        sentence,
+        verdict="non_factual",
+        quote="",
+        url="",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
+def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeypatch):
+    sentence = "Review GDPR requirements with your legal adviser before selecting a provider."
+    payload = audit_payload(item(sentence, verdict="unsupported", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
