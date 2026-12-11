@@ -7,7 +7,11 @@ already been independently verified. Missing/invalid metadata is preserved.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 from typing import Iterable
+
+
+_BACKUP_NAME = re.compile(r"saas-pricing-lab-[0-9]+-[0-9]+\\.zip\\Z")
 
 
 def _parse_timestamp(value: object) -> datetime | None:
@@ -58,11 +62,21 @@ def plan_backup_retention(
         if not isinstance(item, dict):
             continue
         path = item.get("path")
-        if not isinstance(path, str) or not path.startswith("/") or path in seen_paths:
+        name = item.get("name")
+        # Only exact backup files in the dedicated snapshots folder are
+        # eligible for retention analysis. Never consider arbitrary Dropbox
+        # files, nested paths, traversal-like paths, or mismatched metadata.
+        if (
+            not isinstance(path, str)
+            or not isinstance(name, str)
+            or not _BACKUP_NAME.fullmatch(name)
+            or path != f"/snapshots/{name}"
+            or path in seen_paths
+        ):
             continue
         seen_paths.add(path)
         stamp = _parse_timestamp(item.get("server_modified"))
-        records.append({"path": path, "timestamp": stamp, "name": item.get("name")})
+        records.append({"path": path, "timestamp": stamp, "name": name})
 
     dated = sorted(
         (record for record in records if record["timestamp"] is not None),
