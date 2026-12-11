@@ -75,12 +75,20 @@ def test_unknown_or_naive_timestamps_are_preserved():
     now = datetime(2026, 12, 11, tzinfo=timezone.utc)
     backups = [
         _backup(1, now),
-        {"path": "/snapshots/unknown.zip", "server_modified": None},
-        {"path": "/snapshots/naive.zip", "server_modified": "2026-01-01T00:00:00"},
+        {
+            "name": "saas-pricing-lab-2-1.zip",
+            "path": "/snapshots/saas-pricing-lab-2-1.zip",
+            "server_modified": None,
+        },
+        {
+            "name": "saas-pricing-lab-3-1.zip",
+            "path": "/snapshots/saas-pricing-lab-3-1.zip",
+            "server_modified": "2026-01-01T00:00:00",
+        },
     ]
     result = plan_backup_retention(backups, verified_paths=[backups[0]["path"]], now=now, daily_limit=1, monthly_limit=1)
-    assert "/snapshots/unknown.zip" in result["keep_paths"]
-    assert "/snapshots/naive.zip" in result["keep_paths"]
+    assert "/snapshots/saas-pricing-lab-2-1.zip" in result["keep_paths"]
+    assert "/snapshots/saas-pricing-lab-3-1.zip" in result["keep_paths"]
     assert result["eligible_for_future_review"] == []
 
 
@@ -97,3 +105,33 @@ def test_latest_verified_backup_is_always_kept_even_outside_windows():
     )
     assert newest_verified_path in result["keep_paths"]
     assert newest_verified_path not in result["eligible_for_future_review"]
+
+
+
+def test_retention_ignores_non_snapshot_and_mismatched_paths():
+    now = datetime(2026, 12, 11, tzinfo=timezone.utc)
+    valid = _backup(1, now)
+    arbitrary = {
+        "name": "saas-pricing-lab-2-1.zip",
+        "path": "/documents/important.zip",
+        "server_modified": (now - timedelta(days=500)).isoformat(),
+    }
+    mismatched = {
+        "name": "saas-pricing-lab-3-1.zip",
+        "path": "/snapshots/saas-pricing-lab-4-1.zip",
+        "server_modified": (now - timedelta(days=500)).isoformat(),
+    }
+    traversal = {
+        "name": "saas-pricing-lab-5-1.zip",
+        "path": "/snapshots/../saas-pricing-lab-5-1.zip",
+        "server_modified": (now - timedelta(days=500)).isoformat(),
+    }
+    result = plan_backup_retention(
+        [valid, arbitrary, mismatched, traversal],
+        verified_paths=[valid["path"]],
+        now=now,
+        daily_limit=1,
+        monthly_limit=1,
+    )
+    assert result["listed_count"] == 1
+    assert result["eligible_for_future_review"] == []
