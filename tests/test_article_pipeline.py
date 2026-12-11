@@ -11,7 +11,7 @@ def _stub_independent_evidence_audit(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "audit_article_claims",
-        lambda article, research_record: {
+        lambda article, research_record, preflight_report=None: {
             "passed": True,
             "errors": [],
             "sentence_count": 1,
