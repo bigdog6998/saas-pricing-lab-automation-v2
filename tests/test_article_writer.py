@@ -1,5 +1,12 @@
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    ledger = tmp_path / "gemini_usage.json"
+    ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
+
 from src import article_writer
 
 
@@ -300,7 +307,9 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     )
 
     assert len(calls) == 1
-    assert "There is no SEO-required minimum or maximum word count" in calls[0]
+    assert "600 to 1,000 words" in calls[0]
+    assert "600 is the minimum" in calls[0]
+    assert "1,000 is the upper limit" in calls[0]
     assert "Never pad" in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True

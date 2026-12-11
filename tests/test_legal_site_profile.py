@@ -47,3 +47,25 @@ def test_planned_automation_is_not_described_as_already_active():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     corrections = next(page for page in result["pages"] if page["slug"] == "corrections")
     assert "planned capability, not a claim" in corrections["content"]
+
+
+def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    terms = next(page for page in result["pages"] if page["slug"] == "terms")
+    contact = next(page for page in result["pages"] if page["slug"] == "contact")
+
+    for field in (
+        "data_collected",
+        "data_use",
+        "data_retention",
+        "privacy_rights_process",
+        "contact_form_and_comments",
+    ):
+        assert field in privacy["missing_fields"]
+        assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
+
+    assert "jurisdiction" in terms["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: jurisdiction]" in terms["content"]
+    assert "contact_response_expectations" in contact["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: contact_response_expectations]" in contact["content"]

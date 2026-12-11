@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .gemini_research import research
+from .research_guardrails import evaluate_research_sources
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
@@ -286,6 +287,9 @@ def research_official_source(
             normalized_domains,
             additional_source_urls,
         ):
+            report = evaluate_research_sources(cached)
+            if report["status"] != "pass":
+                raise ValueError("Saved research evidence requires review before drafting.")
             return cached
 
     # Fetch and validate every official source before asking Gemini.
@@ -330,6 +334,10 @@ def research_official_source(
             "checked_at": source["checked_at"],
             "content": source["content"],
         })
+
+    source_quality_audit = evaluate_research_sources({"sources": source_records})
+    if source_quality_audit["status"] != "pass":
+        raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
 
     source_content = "\n\n".join(
         f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"

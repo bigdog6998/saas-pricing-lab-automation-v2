@@ -1,7 +1,45 @@
 import pytest
 
+
 from src import article_pipeline
-from src.progress_store import save_progress
+from src.evidence_assistant import article_sentences
+
+
+@pytest.fixture(autouse=True)
+def _stub_independent_evidence_audit(monkeypatch):
+    """Keep pipeline unit tests offline; the auditor has its own focused tests."""
+    monkeypatch.setattr(
+        article_pipeline,
+        "repair_article",
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=800: {
+            "article": article,
+            "model": "test-repair-agent",
+            "word_count": len(article.split()),
+            "attempts": 1,
+            "approval_granted": False,
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims",
+        lambda article, research_record, preflight_report=None: {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [{
+                "text": article_sentences(article)[0],
+                "verdict": "supported",
+                "source_url": research_record["source_url"],
+                "quote": (research_record.get("sources") or [{"content": research_record["source_content"]}])[0]["content"][:500],
+            }],
+        },
+    )
+from src.progress_store import get_topic_progress, save_progress
 
 
 def make_article():
@@ -9,7 +47,7 @@ def make_article():
         "Businesses should compare software features, pricing terms, "
         "support options, integrations, and practical requirements "
         "before choosing a product for their teams. "
-    ) * 35
+    ) * 10
 
     return f"""# CRM Software Pricing Guide
 
@@ -670,6 +708,8 @@ def test_changed_research_prompt_refreshes_research_and_article(
 
     assert calls["research"] == 1
     assert calls["writing"] == 1
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert saved["checkpoint_data"]["previous_research"] == old_research
     assert result["approved_for_review"] is True
 
 
@@ -1212,3 +1252,61 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
     assert result["article"]["word_count"] < 2000
     assert result["approved_for_review"] is True
     assert not any("word minimum" in error for error in result["quality"]["errors"])
+
+
+def test_independent_evidence_audit_failure_prevents_topic_registration(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims",
+        lambda article, research_record, preflight_report=None: {
+            "passed": False,
+            "errors": ["An article sentence was not verified: uncertain"],
+            "sentence_count": 12,
+            "reviewed_count": 12,
+            "supported_count": 11,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [],
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert result["quality"]["evidence_audit"]["passed"] is False
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None

@@ -1,0 +1,40 @@
+import pytest
+
+from src.article_preflight_agent import analyze_article_draft
+
+
+def test_preflight_flags_mixed_advice_with_vendor_claim_language():
+    article = (
+        "Review the vendor's plan and confirm whether the product includes SSO. "
+        "Compare contract terms before choosing a service. "
+    ) * 45
+    report = analyze_article_draft(article)
+    assert report["status"] == "pass"
+    assert report["candidate_counts"]["mixed_advice_and_fact"] > 0
+    assert report["candidate_counts"]["reader_advice"] > 0
+
+
+def test_preflight_blocks_articles_below_minimum():
+    report = analyze_article_draft("Short article. " * 20)
+    assert report["status"] == "blocked"
+    assert report["word_count"] < 600
+    assert "600-1000" in report["errors"][0]
+
+
+def test_preflight_blocks_articles_above_maximum():
+    report = analyze_article_draft("Long article. " * 600)
+    assert report["status"] == "blocked"
+    assert report["word_count"] > 1000
+
+
+def test_preflight_does_not_certify_factual_claims():
+    article = ("The Pro plan includes SSO. " * 120)
+    report = analyze_article_draft(article)
+    assert report["status"] == "pass"
+    assert report["candidate_counts"]["factual_claims"] > 0
+    assert any("not proof" in item for item in report["limitations"])
+
+
+def test_preflight_rejects_invalid_input():
+    with pytest.raises(ValueError):
+        analyze_article_draft("")

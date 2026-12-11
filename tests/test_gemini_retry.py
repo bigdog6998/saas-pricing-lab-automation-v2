@@ -2,6 +2,13 @@ import socket
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    ledger = tmp_path / "gemini_usage.json"
+    ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
+
 from src.gemini_retry import run_with_retry
 
 
@@ -290,3 +297,22 @@ def test_does_not_fall_back_for_permanent_primary_error():
         )
 
     assert client.models.models_called == ["primary-model"]
+
+
+
+def test_missing_gemini_usage_ledger_fails_closed(monkeypatch, tmp_path):
+    from src.ai_controls import GeminiBudgetExceeded, reserve_gemini_request
+
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(tmp_path / "missing.json"))
+    with pytest.raises(GeminiBudgetExceeded, match="ledger is missing"):
+        reserve_gemini_request("test-model", "test prompt")
+
+
+def test_empty_gemini_usage_ledger_fails_closed(monkeypatch, tmp_path):
+    from src.ai_controls import GeminiBudgetExceeded, reserve_gemini_request
+
+    ledger = tmp_path / "empty.json"
+    ledger.write_text("", encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
+    with pytest.raises(GeminiBudgetExceeded, match="ledger is empty"):
+        reserve_gemini_request("test-model", "test prompt")

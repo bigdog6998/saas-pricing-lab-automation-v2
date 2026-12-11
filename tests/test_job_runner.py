@@ -14,7 +14,7 @@ def valid_job():
         "source_url": "https://example.com/pricing",
         "approved_domains": ["example.com"],
         "primary_keyword": "CRM pricing",
-        "word_target": 1800,
+        "word_target": 800,
     }
 
 
@@ -66,7 +66,7 @@ def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
 
 def test_job_json_rejects_nonstandard_nan_value():
     raw = json.dumps(valid_job()).replace(
-        '"word_target": 1800',
+        '"word_target": 800',
         '"word_target": NaN',
     )
     with pytest.raises(ValueError, match="not valid JSON"):
@@ -517,22 +517,35 @@ def test_default_word_target_is_only_an_editorial_estimate():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 800
 
 
-def test_job_accepts_a_short_topic_specific_editorial_target():
-    job = {**valid_job(), "word_target": 300}
+def test_job_accepts_a_topic_specific_editorial_target():
+    job = {**valid_job(), "word_target": 900}
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 300
+    assert validated["word_target"] == 900
 
 
-def test_curated_production_queue_uses_2200_word_targets():
+def test_curated_production_queue_uses_editorial_word_targets():
     jobs = job_runner.load_article_jobs(
         json.dumps([
             {
                 **valid_job(),
-                "word_target": 2200,
+                "word_target": 800,
             }
         ])
     )
-    assert jobs[0]["word_target"] == 2200
+    assert jobs[0]["word_target"] == 800
+
+
+def test_custom_job_word_target_must_match_editorial_range():
+    for target in (599, 1001):
+        with pytest.raises(ValueError, match="between 600 and 1000"):
+            job_runner.validate_article_job({**valid_job(), "word_target": target})
+
+
+def test_custom_job_word_target_defaults_to_eight_hundred():
+    job = valid_job()
+    job.pop("word_target")
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 800

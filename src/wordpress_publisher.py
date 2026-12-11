@@ -1,4 +1,6 @@
 """Explicitly gated, draft-only handoff from reviewed articles to WordPress."""
+from .ai_controls import assert_not_stopped
+
 import hashlib
 import os
 import re
@@ -66,6 +68,7 @@ def create_wordpress_draft(
     This function is not called by the starter workflow. It requires the
     separate ALLOW_WORDPRESS_DRAFTS opt-in and never creates public posts.
     """
+    assert_not_stopped()
     if not config.ALLOW_WORDPRESS_DRAFTS:
         raise PermissionError("WordPress draft creation is disabled.")
     if not isinstance(topic_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id):
@@ -120,6 +123,19 @@ def create_wordpress_draft(
     ):
         raise PermissionError(
             "Automated WordPress drafts are restricted to the staging site."
+        )
+
+    # Verify the authenticated account's identity and least-privilege role
+    # before any create or recovery lookup. This is a read-only GET request.
+    identity = client.verify_current_user()
+    if (
+        not isinstance(identity, dict)
+        or identity.get("read_only") is not True
+        or identity.get("username") != getattr(client, "username", None)
+        or identity.get("roles") != ["contributor"]
+    ):
+        raise PermissionError(
+            "WordPress account verification failed; a matching Contributor account is required."
         )
 
     progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)

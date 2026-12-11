@@ -23,6 +23,8 @@ class FakeWordPress:
         assert timeout == 15
         if method == "GET":
             query = parse_qs(urlsplit(url).query)
+            if urlsplit(url).path.rstrip("/").endswith("/users/me"):
+                return {"id": 9, "username": "site-user", "roles": ["contributor"]}
             if urlsplit(url).path.rstrip("/").endswith("/posts/101"):
                 return next((post for post in self.posts if post["id"] == 101), {})
             if "slug" in query:
@@ -446,3 +448,29 @@ def test_read_only_post_id_lookup_rejects_invalid_ids(post_id):
     with pytest.raises(ValueError, match="positive integer"):
         client.inspect_post_by_id(post_id, "A test title")
     assert fake.post_calls == 0
+
+
+def test_verify_current_user_requires_matching_contributor_identity():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    result = client.verify_current_user()
+    assert result == {
+        "user_id": 9,
+        "username": "site-user",
+        "roles": ["contributor"],
+        "read_only": True,
+    }
+
+
+def test_verify_current_user_rejects_admin_role():
+    fake = FakeWordPress()
+    original = fake.transport
+    def admin_transport(method, url, payload, headers, timeout):
+        if method == "GET" and urlsplit(url).path.rstrip("/").endswith("/users/me"):
+            return {"id": 9, "username": "site-user", "roles": ["administrator"]}
+        return original(method, url, payload, headers, timeout)
+    from urllib.parse import urlsplit
+    client = make_client(fake)
+    client.transport = admin_transport
+    with pytest.raises(Exception, match="Contributor account"):
+        client.verify_current_user()

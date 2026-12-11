@@ -1,8 +1,11 @@
 
 import copy
+import os
 
 from datetime import datetime, timezone
 
+from . import config
+from .wordpress_inventory import WordPressPublicInventory
 from .research_pipeline import (
     research_official_source,
     validate_topic_id,
@@ -16,9 +19,15 @@ from .official_sources import (
     validate_source_url,
 )
 from .article_writer import write_article
+from .evidence_assistant import audit_article_claims
+from .article_preflight_agent import analyze_article_draft
+from .article_repair_agent import repair_article
+from .assistant_suite import run_assistant_suite
+from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
     find_duplicate_topic,
+    find_topic_overlaps,
     get_registered_topic,
     register_topic,
 )
@@ -43,6 +52,8 @@ OPTIONAL_QUALITY_FIELDS = (
     "unsupported_claim_phrases",
     "missing_evidence_sections",
     "duplicate_article_ids",
+    "unsupported_number_contexts",
+    "unsupported_claim_contexts",
 )
 
 
@@ -472,12 +483,13 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 1800,
+    word_target: int = 800,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
+    assert_not_stopped()
     try:
         validate_topic_id(topic_id)
     except (TypeError, ValueError) as error:
@@ -590,6 +602,11 @@ def create_article(
         )
 
         if research_changed:
+            # Retain the previous verified source snapshot so the pricing and
+            # product monitor can compare it with newly fetched evidence.
+            prior_research = checkpoint.get("research")
+            if isinstance(prior_research, dict):
+                checkpoint["previous_research"] = copy.deepcopy(prior_research)
             for key in (
                 "research",
                 "article",
@@ -611,6 +628,52 @@ def create_article(
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
             raise ValueError("This topic has already been registered.")
+
+    # Flag likely subject overlap before any research or model request.
+    # Exclude this topic ID so interrupted work can safely resume.
+    overlapping_topic_ids = find_topic_overlaps(
+        title,
+        exclude_topic_id=topic_id,
+    )
+    if overlapping_topic_ids:
+        raise ValueError(
+            "This topic may overlap existing registered content and requires review: "
+            + ", ".join(overlapping_topic_ids)
+        )
+
+    # When the automation is enabled, inspect the live site's public content
+    # before any Gemini request. This client uses unauthenticated GET requests
+    # only; private drafts are not visible through the public WordPress API.
+    wordpress_inventory = []
+    if config.AUTOMATION_ENABLED:
+        # Keep production duplicate detection independent from the staging-only
+        # WP_URL used by the draft publisher. Never let a staging destination
+        # silently narrow the public inventory used to prevent live-site duplicates.
+        inventory_url = (
+            os.getenv("WP_INVENTORY_URL", "https://saaspricinglab.com").strip()
+            or "https://saaspricinglab.com"
+        )
+        wordpress_inventory = WordPressPublicInventory(inventory_url).fetch()
+        remote_topics = {
+            "version": 1,
+            "topics": {
+                f"wordpress-{item['type']}-{item['id']}": {
+                    "title": item["title"],
+                    "status": "published",
+                }
+                for item in wordpress_inventory
+            },
+        }
+        if find_duplicate_topic(title, remote_topics):
+            raise ValueError(
+                "This topic already exists in the published WordPress inventory."
+            )
+        remote_overlaps = find_topic_overlaps(title, remote_topics)
+        if remote_overlaps:
+            raise ValueError(
+                "This topic may overlap published WordPress content and requires review: "
+                + ", ".join(remote_overlaps)
+            )
 
     # Stage 1: Recover or perform research.
     research_record = checkpoint.get("research")
@@ -661,6 +724,18 @@ def create_article(
             approved_domains=normalized_domains,
             additional_source_urls=additional_source_urls,
         )
+
+    # Re-verify even recovered research before any article-writing request.
+    from .research_guardrails import evaluate_research_sources
+    source_quality_audit = evaluate_research_sources(research_record)
+    if source_quality_audit.get("status") != "pass":
+        error = ValueError("Research source audit requires review; article drafting is stopped.")
+        _record_stage_failure(topic_id, "source_verification", error, checkpoint, current_inputs, progress_path)
+        raise error
+    assistant_research_record = {
+        **research_record,
+        "source_quality_audit": source_quality_audit,
+    }
 
     # Stage 2: Recover or write the article.
     article_record = checkpoint.get("article")
@@ -733,7 +808,28 @@ def create_article(
                         "article": saved_text,
                     }
 
-        existing_articles = iter_existing_articles()
+            for remote_item in wordpress_inventory:
+                remote_text = remote_item.get("content_text")
+                if isinstance(remote_text, str) and remote_text.strip():
+                    yield {
+                        "topic_id": (
+                            f"wordpress-{remote_item['type']}-{remote_item['id']}"
+                        ),
+                        "article": remote_text,
+                    }
+
+        existing_articles = list(iter_existing_articles())
+
+        # Pre-review agent runs before the model-backed evidence audit. It
+        # flags mixed advice/factual language and enforces the 600-1,000 word
+        # production range, but never certifies or waives factual claims.
+        preflight_report = analyze_article_draft(article_record["article"])
+        # Independent claim-by-claim evidence audit remains authoritative.
+        evidence_audit = audit_article_claims(
+            article_record["article"],
+            research_record,
+            preflight_report=preflight_report,
+        )
 
         quality_result = check_article_for_publication(
             article=article_record["article"],
@@ -741,6 +837,108 @@ def create_article(
             research_record=research_record,
             existing_articles=existing_articles,
         )
+
+        quality_result["article_preflight"] = preflight_report
+        if preflight_report.get("status") != "pass":
+            quality_result["errors"].extend(preflight_report.get("errors", []))
+            quality_result["passed"] = False
+        quality_result["evidence_audit"] = evidence_audit
+        if not evidence_audit.get("passed"):
+            quality_result["errors"].append(
+                "Independent evidence audit rejected one or more article claims."
+            )
+            quality_result["passed"] = False
+
+        # Run the coordinated specialist assistants after independent factual
+        # verification and before topic registration. Review/blocked results
+        # prevent approval; the assistants make no network or WordPress calls.
+        assistant_report = run_assistant_suite(
+            article=article_record["article"],
+            title=article_record["title"],
+            primary_keyword=primary_keyword,
+            research_record=assistant_research_record,
+            evidence_audit=evidence_audit,
+            previous_research=checkpoint.get("previous_research"),
+        )
+        quality_result["assistant_suite"] = assistant_report
+        if not assistant_report.get("passed"):
+            quality_result["errors"].append(
+                "Specialist assistant suite requires review or blocked the article."
+            )
+            quality_result["passed"] = False
+
+        # One bounded repair pass when any reviewer blocks the draft. The
+        # repair agent uses only the already fetched and validated official
+        # source records; it cannot approve itself or publish anything.
+        if not quality_result["passed"]:
+            repair_report = repair_article(
+                article=article_record["article"],
+                research_record=research_record,
+                diagnostics={
+                    "quality": quality_result,
+                    "evidence_audit": evidence_audit,
+                    "assistant_suite": assistant_report,
+                    "preflight": preflight_report,
+                },
+                title=article_record["title"],
+                primary_keyword=primary_keyword,
+                word_target=word_target,
+            )
+            repaired_text = repair_report["article"]
+            repaired_count = len(repaired_text.split())
+            article_record = {
+                **article_record,
+                "article": repaired_text,
+                "word_count": repaired_count,
+                "repair": {
+                    "agent": "article_repair",
+                    "model": repair_report["model"],
+                    "attempts": repair_report["attempts"],
+                    "approval_granted": False,
+                },
+            }
+            validate_article_checkpoint(
+                article_record, title, primary_keyword, research_record
+            )
+
+            # Re-run every blocking check against the revised draft. The
+            # repair agent's own assessment is never used as a pass signal.
+            preflight_report = analyze_article_draft(repaired_text)
+            evidence_audit = audit_article_claims(
+                repaired_text, research_record,
+                preflight_report=preflight_report,
+            )
+            quality_result = check_article_for_publication(
+                article=repaired_text,
+                primary_keyword=primary_keyword,
+                research_record=research_record,
+                existing_articles=existing_articles,
+            )
+            quality_result["article_preflight"] = preflight_report
+            if preflight_report.get("status") != "pass":
+                quality_result["errors"].extend(preflight_report.get("errors", []))
+                quality_result["passed"] = False
+            quality_result["evidence_audit"] = evidence_audit
+            if not evidence_audit.get("passed"):
+                quality_result["errors"].append(
+                    "Independent evidence audit rejected one or more repaired article claims."
+                )
+                quality_result["passed"] = False
+            assistant_report = run_assistant_suite(
+                article=repaired_text,
+                title=article_record["title"],
+                primary_keyword=primary_keyword,
+                research_record=assistant_research_record,
+                evidence_audit=evidence_audit,
+                previous_research=checkpoint.get("previous_research"),
+            )
+            quality_result["assistant_suite"] = assistant_report
+            if not assistant_report.get("passed"):
+                quality_result["errors"].append(
+                    "Specialist assistant suite requires review or blocked the repaired article."
+                )
+                quality_result["passed"] = False
+            quality_result["repair_agent"] = repair_report
 
         validate_quality_result(quality_result)
     except Exception as error:
@@ -776,8 +974,10 @@ def create_article(
     final_checkpoint = {
         **checkpoint,
         "research": research_record,
+        "source_quality_audit": source_quality_audit,
         "article": article_record,
         "quality": quality_result,
+        "evidence_audit": evidence_audit,
         "pipeline_inputs": current_inputs,
     }
 

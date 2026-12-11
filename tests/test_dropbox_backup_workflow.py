@@ -57,7 +57,7 @@ def test_restore_uses_newest_verified_snapshot_and_swaps_complete_state(
 
     class FakeClient:
         def list_backups(self):
-            return [{"name": "latest.zip", "path": "/snapshots/latest.zip"}]
+            return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
 
         def download(self, remote_path, destination):
             shutil.copyfile(archive, destination)
@@ -68,7 +68,7 @@ def test_restore_uses_newest_verified_snapshot_and_swaps_complete_state(
     result = workflow.restore_latest(data)
 
     assert result["status"] == "restored"
-    assert result["snapshot"] == "latest.zip"
+    assert result["snapshot"] == "saas-pricing-lab-12345-1.zip"
     assert '"restored"' in (data / "progress.json").read_text(encoding="utf-8")
     assert (data / "content" / "sample.json").exists()
     assert not data.with_name("data.pre-dropbox").exists()
@@ -109,12 +109,49 @@ def test_upload_checks_capacity_and_download_verifies(monkeypatch, tmp_path):
             shutil.copyfile(self.remote, destination)
             return {"path": str(destination)}
 
+        def list_backups(self):
+            return [{
+                "name": "saas-pricing-lab-12345-1.zip",
+                "path": self.remote_path,
+                "server_modified": "2026-12-11T12:00:00Z",
+            }]
+
     client = FakeClient()
     monkeypatch.setattr(workflow, "client_from_environment", lambda: client)
     result = workflow.upload_verified_snapshot(data, run_id="12345", run_attempt="1")
 
     assert result["status"] == "uploaded_and_verified"
     assert result["path"] == "/snapshots/saas-pricing-lab-12345-1.zip"
+    assert result["retention"]["status"] == "planned"
+    assert result["retention"]["listed_count"] == 1
+    assert result["retention"]["deletion_performed"] is False
+
+
+
+def test_retention_listing_failure_does_not_undo_verified_upload(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+
+    class FakeClient:
+        def storage_usage(self):
+            return {"available_bytes": 10_000_000}
+
+        def upload(self, local_path, remote_path):
+            self.remote = tmp_path / "remote-retention-failure.zip"
+            shutil.copyfile(local_path, self.remote)
+            return {"path": remote_path}
+
+        def download(self, remote_path, destination):
+            shutil.copyfile(self.remote, destination)
+
+        def list_backups(self):
+            raise BackupError("simulated listing failure")
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.upload_verified_snapshot(data, run_id="12346", run_attempt="1")
+    assert result["status"] == "uploaded_and_verified"
+    assert result["retention"]["status"] == "unavailable"
+    assert result["retention"]["deletion_performed"] is False
 
 
 def test_upload_stops_when_dropbox_is_full(monkeypatch, tmp_path):
@@ -132,3 +169,111 @@ def test_upload_stops_when_dropbox_is_full(monkeypatch, tmp_path):
 
     with pytest.raises(BackupError, match="not have enough free space"):
         workflow.upload_verified_snapshot(data, run_id="12345", run_attempt="1")
+
+
+def test_restore_ignores_older_dropbox_snapshot_than_restored_artifact(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    before = {
+        path.relative_to(data).as_posix(): path.read_bytes()
+        for path in data.rglob("*") if path.is_file()
+    }
+
+    class FakeClient:
+        def list_backups(self):
+            return [
+                {"name": "saas-pricing-lab-12000-1.zip", "path": "/snapshots/old.zip"}
+            ]
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(data, minimum_run_id=12345)
+
+    assert result["status"] == "no_newer_remote_snapshot"
+    after = {
+        path.relative_to(data).as_posix(): path.read_bytes()
+        for path in data.rglob("*") if path.is_file()
+    }
+    assert after == before
+
+
+def test_restore_accepts_snapshot_at_same_run_id_as_artifact(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    source = _state(tmp_path / "remote-state")
+    (source / "progress.json").write_text(
+        '{"version":1,"topics":{"same-run":{"status":"in_progress","completed_steps":[]}}}',
+        encoding="utf-8",
+    )
+    archive = tmp_path / "remote.zip"
+    create_backup_archive(source, archive)
+
+    class FakeClient:
+        def list_backups(self):
+            return [{
+                "name": "saas-pricing-lab-12345-2.zip",
+                "path": "/snapshots/saas-pricing-lab-12345-2.zip",
+            }]
+
+        def download(self, remote_path, destination):
+            shutil.copyfile(archive, destination)
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(data, minimum_run_id=12345)
+
+    assert result["status"] == "restored"
+    assert '"same-run"' in (data / "progress.json").read_text(encoding="utf-8")
+
+
+def test_restore_rejects_invalid_minimum_run_id(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    with pytest.raises(BackupError, match="comparison run ID is invalid"):
+        workflow.restore_latest(tmp_path, minimum_run_id="12x")
+
+
+def test_legacy_dropbox_restore_preserves_existing_gemini_usage_ledger(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    ledger = '{"version":1,"days":{"2026-12-11":{"requests":3,"input_chars":75}},"months":{}}'
+    (data / "gemini_usage.json").write_text(ledger, encoding="utf-8")
+    source = _state(tmp_path / "legacy-remote-state")
+    archive = tmp_path / "legacy-remote.zip"
+    create_backup_archive(source, archive)
+
+    class FakeClient:
+        def list_backups(self):
+            return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
+        def download(self, remote_path, destination):
+            shutil.copyfile(archive, destination)
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(data)
+    assert result["status"] == "restored"
+    assert (data / "gemini_usage.json").read_text(encoding="utf-8") == ledger
+
+def test_restore_recovers_original_directory_after_interrupted_first_swap(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    target = tmp_path / "data"
+    previous = tmp_path / "data.pre-dropbox"
+    _state(previous)
+    (previous / "progress.json").write_text(
+        '{"version":1,"topics":{"original":{"status":"safe"}}}',
+        encoding="utf-8",
+    )
+
+    class FakeClient:
+        def list_backups(self):
+            return []
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(target)
+
+    assert result["status"] == "no_remote_snapshot"
+    assert target.is_dir()
+    assert '"original"' in (target / "progress.json").read_text(encoding="utf-8")
+    assert not previous.exists()

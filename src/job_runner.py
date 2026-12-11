@@ -78,13 +78,13 @@ def validate_article_job(job):
     ):
         raise ValueError("Article job approved domains are invalid.")
 
-    word_target = job.get("word_target", 2200)
+    word_target = job.get("word_target", 800)
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or not 100 <= word_target <= 3_000
+        or not 600 <= word_target <= 1_000
     ):
-        raise ValueError("Article job word target must be between 100 and 3000.")
+        raise ValueError("Article job word target must be between 600 and 1000.")
 
     additional_source_urls = job.get("additional_source_urls", [])
     if (

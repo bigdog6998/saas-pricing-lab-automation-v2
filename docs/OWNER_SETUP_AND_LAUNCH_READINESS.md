@@ -7,13 +7,13 @@ This document is a preparation guide. It does not authorize merging, enabling au
 - Work is being prepared on the draft pull request branch, not the live `main` branch.
 - Automation and all website-facing permissions remain disabled by default.
 - The current workflow is a safety check; it has no six-hour publishing schedule.
-- WordPress integration is draft-only and has only been tested with simulated responses; no connection to the live site has been attempted.
-- The owner confirmed there is only one WordPress site (the live site) and can sign in to its dashboard. Therefore, no staging environment is available at present.
-- Because there is no staging site, the first real WordPress test—if separately approved—must be narrowly limited to one unpublished draft on the live site, followed by remote verification and a manual stop. It must not edit existing pages, publish, update, or schedule content.
+- WordPress integration is draft-only. Automated tests use simulated responses; no authenticated WordPress connection or draft creation has yet been verified against the actual site.
+- A separate staging copy is available at `https://staging.saaspricinglab.com`; the production site is `https://saaspricinglab.com`.
+- Any first real WordPress integration test must use staging only, and only after separate approval. It must be limited to one clearly labeled unpublished draft, followed by remote read-back verification and a manual stop. It must not edit existing pages, publish, update, or schedule content. Never use the production site for the initial write test.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
 - Latest follow-up validation: GitHub Actions run [48169260995](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48169260995) completed successfully with **362 tests passing**. The staging URL and read-only Contributor identity checks passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
-- The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tests Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. It does not test restoration of actual project data.
+- The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tested Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. A later baseline backup contained only two small automation-state files (528 bytes) and passed an isolated restore drill. This verifies the current small baseline only; it is not a full website backup and does not include the WordPress database, media library, or a populated article archive.
 
 ## What the owner will eventually need to provide or approve
 
@@ -106,7 +106,7 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - Added `src/dropbox_backup.py` with compressed full-snapshot creation, a SHA-256 manifest, strict archive/path/size validation, restore into a new or empty directory, and a minimal Dropbox API client that obtains short-lived access tokens from an OAuth refresh token.
 - Added `tests/test_dropbox_backup.py` for archive creation, integrity verification, path-traversal rejection, missing-state rejection, safe restore behavior, and credential validation.
 - The backup code is wired into the draft Actions workflow, and the separate manual synthetic Dropbox verification has been confirmed successful by the owner.
-- A full project-data snapshot and restore drill is still outstanding. The synthetic test archive is not a substitute for a real project snapshot.
+- A small real automation-state baseline snapshot and isolated restore drill have passed. A populated-archive restore rehearsal remains outstanding because the current archive contains only two small state files; this is not a full website backup.
 - No automatic remote-backup deletion is implemented. Old remote snapshots must not be removed until a newer snapshot has been uploaded, downloaded, and verified.
 - The Dropbox authorization-code flow with offline access has been completed. The resulting refresh token, app key, and app secret are stored only as protected GitHub Actions secrets. Never paste app secrets, access tokens, or refresh tokens into chat or commit them to the repository.
 
@@ -115,13 +115,13 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - [x] Dropbox archive, integrity, listing, capacity, and mocked API tests passed in GitHub Actions run [47905335464](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47905335464) (**348 tests passed** at that commit).
 - [x] Dropbox workflow orchestration, mocked restore/upload verification, and updated workflow integration tests passed in GitHub Actions run [47909209302](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/47909209302) for commit `8fcfee5042af78955627f89f55589a07f810d58c` (**355 tests passed**). The PR workflow correctly skipped live Dropbox operations because it is a pull-request check.
 - [x] Dropbox OAuth connection and synthetic upload/download/restore verification completed successfully (owner-confirmed green GitHub Actions result).
-- [ ] A full project-data snapshot and restore drill is completed and independently checked.
+- [ ] A populated automation archive snapshot and restore drill is completed and independently checked; the current two-file baseline drill is not sufficient for that stronger test.
 - [x] Synthetic verification ZIPs are excluded from normal project-backup discovery; a dedicated regression test passed in GitHub Actions run [48030355703](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48030355703).
-- [ ] Independent durable backup and a tested restore procedure exist.
+- [ ] An independently retained durable backup and a tested long-term restore procedure exist; Dropbox Basic's 2 GB app-folder backup is a limited recovery copy, not a complete website backup.
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
 - [ ] Gemini credentials are stored as protected secrets and a small research test is reviewed.
-- [ ] Preferably, a WordPress staging draft is created and remotely verified; no public publishing occurs. If staging is unavailable, obtain separate explicit approval for one unpublished draft on the live site, verify it remotely, and stop for owner review.
+- [ ] After separate approval, create exactly one clearly labeled unpublished test draft on `staging.saaspricinglab.com`, verify it by remote read-back, and stop for owner review. Do not use production for this first write test.
 - [ ] Site policy pages and consent requirements are reviewed against actual site practices.
 - [ ] You review and explicitly approve the proposed operating schedule and limits.
 - [ ] You explicitly approve any merge or activation as a separate decision.

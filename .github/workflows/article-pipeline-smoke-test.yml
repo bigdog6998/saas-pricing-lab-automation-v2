@@ -8,9 +8,15 @@ on:
         required: true
         type: boolean
         default: false
+      initialize_gemini_budget:
+        description: "Initialize usage history only for a deliberate first test"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: isolated-article-pipeline-smoke-test
@@ -43,5 +49,57 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Restore prior Gemini usage ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh run list --workflow article-pipeline-smoke-test.yml --branch "$GITHUB_REF_NAME" --status completed --limit 50 --json databaseId,event --jq '[.[] | select(.event == "workflow_dispatch") | .databaseId] | .[]')
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ]; then
+                  cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                  echo "Restored Gemini usage counters from run $RUN_ID."
+                  break
+                fi
+              fi
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ ! -f data/gemini_usage.json ]; then
+            if [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
+              echo "Explicit first-test usage ledger initialization approved."
+            else
+              echo "::error::No prior Gemini usage ledger found. Refusing to reset usage history; deliberately initialize it only for a first test."
+              exit 1
+            fi
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          ledger = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
+          if (not isinstance(ledger, dict) or ledger.get("version") != 1
+                  or not isinstance(ledger.get("days"), dict)
+                  or not isinstance(ledger.get("months"), dict)):
+              raise SystemExit("Gemini usage ledger is invalid; refusing to run.")
+          PY
+
       - name: Run isolated article pipeline test
         run: python -m src.article_pipeline_smoke_test
+
+      - name: Save Gemini usage ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
+          retention-days: 90
+          if-no-files-found: ignore

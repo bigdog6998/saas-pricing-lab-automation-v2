@@ -1,5 +1,12 @@
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    ledger = tmp_path / "gemini_usage.json"
+    ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
+
 from src import gemini_research
 
 

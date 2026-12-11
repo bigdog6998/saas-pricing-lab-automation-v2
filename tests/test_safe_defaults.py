@@ -61,5 +61,5 @@ def test_workflow_requires_explicit_initialization_when_progress_is_missing():
 
     assert 'initialize_state:' in workflow
     assert 'INITIALIZE_STATE: ${{ inputs.initialize_state }}' in workflow
-    assert 'No previous progress artifact was found' in workflow
+    assert 'No valid previous progress artifact was found' in workflow
     assert 'Refusing to initialize empty state automatically' in workflow

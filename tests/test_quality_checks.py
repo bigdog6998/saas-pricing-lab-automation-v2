@@ -60,6 +60,8 @@ def make_fact_result(
         "warnings": warnings or [],
         "unsupported_numbers": unsupported_numbers or [],
         "unsupported_claim_phrases": unsupported_claim_phrases or [],
+        "unsupported_number_contexts": [],
+        "unsupported_claim_contexts": [],
         "missing_evidence_sections": missing_evidence_sections or [],
     }
 

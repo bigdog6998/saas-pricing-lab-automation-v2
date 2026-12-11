@@ -57,10 +57,22 @@ checkpoints so an article cannot silently reuse evidence gathered from a differe
 list. Older single-source checkpoints that predate the optional source-list field
 remain compatible.
 
-GitHub Actions keeps progress artifacts for up to 90 days. The workflow refuses to start
-with empty state when an expected artifact is missing. A first state must be initialized
-explicitly through a manual workflow run; this prevents an expired or unavailable backup
-from silently resetting duplicate protection. For a long pause in operation, export and
+GitHub Actions keeps progress artifacts for up to 90 days. At recovery, the workflow
+checks completed non-PR runs newest first, including failed runs that may still contain a
+checkpoint artifact. It downloads each candidate into a temporary directory, verifies
+the required state files and diagnostics, and falls back to an older valid artifact if a
+newer run has no usable artifact. It refuses to initialize empty state automatically;
+first-run initialization still requires an explicit manual workflow choice.
+
+After article processing starts from a verified state, Dropbox backup and GitHub
+progress-artifact upload are attempted even if the article job fails. This preserves a
+failure checkpoint for the next run. The GitHub artifact upload is still attempted if
+Dropbox backup fails. When both sources are available, Dropbox recovery compares the
+snapshot's GitHub run ID with the run ID of the restored GitHub artifact. A remote
+snapshot older than that artifact is ignored, leaving the newer artifact state in place.
+This prevents a delayed or failed Dropbox upload from rolling saved progress backward.
+
+For a long pause in operation, export and
 retain a separate backup before the artifact expires. Artifact storage is not a permanent
 archive or a substitute for an independently retained backup.
 
@@ -71,7 +83,10 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 
 - Draft creation is disabled unless `ALLOW_WORDPRESS_DRAFTS=true` is explicitly set.
 - WordPress credentials must be supplied through protected environment secrets:
-  `WP_URL`, `WP_USER`, and `WP_APP_PASSWORD`.
+  `WP_URL`, `WP_USER`, and `WP_APP_PASSWORD`. `WP_URL` is restricted to the staging draft destination.
+- Public duplicate detection uses the separate read-only `WP_INVENTORY_URL`, defaulting to
+  `https://saaspricinglab.com`; changing the draft destination cannot make the pipeline
+  inspect staging instead of the live public site.
 - The client only sends posts with WordPress status `draft`; it has no public-publish operation.
 - A deterministic topic slug is checked before creation. Existing content must match exactly.
 - If a create request times out or returns an ambiguous server result, the client checks WordPress before taking any further action and never blindly repeats the create request.
@@ -108,3 +123,118 @@ separate guarded handoff in `src/wordpress_publisher.py`.
 
 The WordPress component is tested with simulated responses; no live WordPress credentials
 or website requests are used by the test suite.
+
+## Legal-page inventory and maintenance safety
+
+The legal-page audit in `src/legal_page_audit.py` is a read-only comparison between
+publicly published WordPress pages and the site's required legal-page registry.
+It reports whether each required page is published, missing and needing human
+review, or already known to exist as a draft and therefore must not be recreated.
+
+The required registry covers About, Privacy Policy, Terms of Use, General Disclaimer,
+Contact, Editorial Policy, and Corrections Policy. Cookie disclosures belong in the
+Privacy Policy unless a separate page is later shown to be necessary. Author information
+is a supporting page to evaluate, not a page to create automatically.
+
+Private drafts are not visible through the unauthenticated public WordPress API. Any
+known draft must be supplied from a human dashboard review; the existing Privacy Policy
+draft is explicitly treated as a do-not-recreate hold. The audit never creates, edits,
+publishes, or deletes pages. Missing pages require site-specific fact verification and
+human approval before any future draft is prepared.
+
+Legal content must not claim that AdSense, analytics, cookies, newsletter forms, or
+third-party embeds are active unless their actual configuration has been verified.
+The policy text should distinguish current practices from planned services, identify
+unknowns for review, and be checked again before AdSense approval or activation.
+
+## Site-specific legal drafting facts
+
+`config/legal_site_facts.json` is a drafting-control register, not publishable
+policy text. It separates facts confirmed by the site owner from statements that
+remain unverified and lists the checks required before legal pages can be approved.
+The automated tests ensure that unknown analytics, embeds, comments, and advertising
+details are not silently promoted into confirmed facts.
+
+Do not copy WordPress starter privacy text without checking whether each described
+feature is actually enabled. In particular, comment cookies, Gravatar, spam services,
+analytics, advertising cookies, and embedded-content tracking must be verified against
+the live configuration before the Privacy Policy is finalized. Recheck the register
+before AdSense approval or activation.
+
+
+## Evidence-first research and factual review
+
+The research and writing pipeline now has an independent claim-level evidence
+audit in the feature branch. It reviews every prose sentence against the original
+fetched source text, requires exact quotations for supported claims, and rejects
+unsupported, uncertain, malformed, uncited, or incomplete results. The auditor's
+output is independently checked by Python before topic registration.
+
+See [Evidence-first research and article verification](docs/EVIDENCE_FIRST_RESEARCH.md)
+for the workflow, safeguards, cost impact, and limitations. This is a stronger
+control, not a guarantee that an external source is itself correct. The feature
+must pass CI and review before release; it does not enable publishing or scheduling.
+
+
+## Coordinated specialist assistant suite
+
+Before an article can be approved for review or registered, the pipeline now runs
+a coordinated set of bounded specialist checks in `src/assistant_suite.py`:
+
+- **Independent fact checker:** consumes the existing sentence-by-sentence Gemini
+  evidence audit; it does not treat a model's unsupported verdict as proof.
+- **Source and freshness monitor:** validates source records, verification timestamps,
+  and content hashes; old or changed evidence is sent for review.
+- **Pricing and product change monitor:** compares current source hashes with an
+  explicitly supplied prior checkpoint and flags changes for re-review. It does not
+  crawl sites or claim to monitor vendors continuously in the background.
+- **Editorial reviewer:** checks length, sentence complexity, and paragraph shape.
+- **SEO/search-intent reviewer:** checks basic keyword presence, repetition, and
+  headings. It does not invent search volume, rankings, or difficulty metrics.
+- **Compliance reviewer:** flags high-risk certification, guarantee, and compliance
+  language unless the independent evidence audit supports the sentence.
+- **Security reviewer:** detects credential-like patterns in article text and validates
+  source transport. It never prints or exports secret values.
+- **Performance analyst:** validates an optional Search Console-style metrics snapshot.
+  Until a real data connection is configured, metrics remain explicitly unavailable.
+
+The central coordinator stores each assistant's bounded report in the quality checkpoint.
+Any blocked or review disposition prevents approval and topic registration. These
+assistants use deterministic local checks; only the existing evidence reviewer uses
+Gemini. The suite does not fetch external URLs, connect to Search Console, or make
+WordPress requests. It is a layered control, not a guarantee that source content is
+true or that all SEO/compliance risks can be detected.
+
+The compliance assistant requires exact sentence-level support; evidence attached to one sentence cannot be reused to approve a different high-risk claim.
+
+
+## Research guardrails, API budget, and emergency stop
+
+A deterministic source audit runs before Gemini research and article writing. It records source-authority heuristics, distinct-domain corroboration, source hashes, prompt-injection indicators, pricing freshness, and obvious same-plan price conflicts. Injection indicators block the source; stale pricing and detected conflicts require review before research or drafting. Distinct hostnames do not prove independent ownership or corroboration.
+
+After drafting, citation integrity rechecks supported sentences against source URLs and non-trivial exact quotations. A transparent 0-to-1 confidence score combines supported-sentence coverage, authority heuristics, domain diversity, and citation coverage. It is a triage score, not a probability of truth. The bounded report is saved with the quality checkpoint.
+
+Gemini calls use a persistent atomic UTC usage ledger. Defaults: 12 attempted requests / 200,000 input characters per day and 100 requests / 1,000,000 input characters per month. Every retry and fallback consumes a reservation. These are request/input-size ceilings, not dollar estimates. Limits use GEMINI_MAX_REQUESTS_PER_DAY, GEMINI_MAX_REQUESTS_PER_MONTH, GEMINI_MAX_INPUT_CHARS_PER_DAY, and GEMINI_MAX_INPUT_CHARS_PER_MONTH. The ledger is required and missing/empty history fails closed. At present, the isolated Gemini smoke-test workflow is the only workflow configured with the Gemini API key; the ledger is serialized and restored within that workflow's artifact history. This is not yet a shared site-wide production budget service, and no scheduled publisher is enabled.
+
+Emergency stop: set the EMERGENCY_STOP environment variable to true, or place a STOP_AUTOMATION marker file in the workspace. It is checked before article work and before every Gemini request.
+
+
+## Consolidated management and engineering agent team
+
+The proposed 15 roles are represented by five low-cost execution pools in
+`src/agent_team.py`: executive, content intelligence, content production,
+platform reliability, and growth/compliance. This reuses the existing local
+specialist suite and report data instead of creating 15 separate AI services.
+The operations brief and engineering handoff are deterministic Python and add
+zero Gemini calls.
+
+The CEO-style operations brief prioritizes supplied diagnostics, content-quality
+reports, backup status, and connected analytics. It does not invent missing
+traffic, revenue, AdSense, or policy metrics. The engineer/debugger creates a
+bounded, redacted handoff from local diagnostics; it does not access secrets,
+fetch GitHub logs, change repository state, merge, deploy, or modify WordPress.
+
+The full role map, cost controls, limitations, and human-approval boundaries
+are documented in [Consolidated agent team architecture](docs/AGENT_TEAM_ARCHITECTURE.md).
+All additions are offline/advisory by default. No extra model calls, live Gemini
+requests, WordPress writes, publishing, or schedule activation are introduced.

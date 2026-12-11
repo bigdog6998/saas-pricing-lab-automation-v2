@@ -99,7 +99,7 @@ def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 1800,
+    word_target: int = 800,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -199,12 +199,14 @@ PRIMARY KEYWORD:
 {primary_keyword}
 
 EDITORIAL LENGTH GUIDANCE:
-Use approximately {word_target} words as a planning estimate only.
-There is no SEO-required minimum or maximum word count. Choose the
-length that fully satisfies the reader's search intent and the depth
-of the verified evidence. A focused answer may be substantially shorter;
-a complex guide may need more detail. Never pad, repeat, or omit useful
-information merely to hit a word target.
+Aim for approximately {word_target} words. The required article range is
+600 to 1,000 words: 600 is the minimum that the quality test will accept,
+and 1,000 is the upper limit for this article format. Plan for roughly
+800 words so there is room on either side. Cover the reader's search intent
+with useful, specific detail. Never pad, repeat, or invent facts to
+reach the minimum. If the verified evidence cannot support a complete
+600-word article, do not add unsupported claims; let the quality review
+reject it for human review.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}
@@ -221,8 +223,31 @@ BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
-STRICT FACTUAL REQUIREMENTS:
+ARTICLE PLANNING BEFORE DRAFTING:
 
+1. State the reader's main decision and answer it near the beginning.
+2. Create an internal outline that maps each planned section to one or
+   more verified findings and source URLs. Do not draft a section unless
+   the evidence inventory supports it.
+3. Cover the most decision-relevant verified details first. Explain
+   meaningful differences between plans only when the source establishes
+   those differences. Clearly distinguish published price, billing
+   equivalent, total commitment, per-seat price, usage allowance, and
+   add-on charge.
+4. Include a "What the source does not tell you" section when important
+   buying details are missing. Phrase unknowns as unknowns, not as
+   evidence that a feature or term does not exist.
+5. Use practical buyer guidance to help readers evaluate the verified
+   facts. Keep general advice visibly separate from vendor-specific
+   claims.
+6. Before returning the article, check that every numeric or named
+   product claim has a matching exact passage in the original source
+   text. Remove any claim whose context cannot be verified.
+
+STRICT FACTUAL REQUIREMENTS:\n\n- Treat the supplied source text as the complete factual boundary for this article.\n- Do not fill missing details from model knowledge, memory, assumptions, or typical industry practice.\n- Every sentence that states a product, company, price, plan, feature, limit, integration, security, legal, availability, performance, or numerical fact must be directly supported by the supplied source text.\n- If the source does not directly establish a detail, omit it. Do not guess or use hedged wording to disguise an unsupported claim.\n- Do not turn a feature mentioned on a general page into a claim that it is included in a specific plan.\n- Clearly label general recommendations as editorial guidance, not vendor facts.
+- General advice may tell readers to review whether a contract contains a price lock,
+  guarantee, renewal clause, or data-export provision. Do not imply that a vendor
+  actually offers or promises any such term unless the supplied source says so.\n- Prefer a shorter accurate article over a longer article with unsupported details.\n
 - Do not invent prices, plans, features, limits, discounts,
   billing terms, integrations, or product capabilities.
 - Do not invent statistics, customer quotes, testimonials,
@@ -239,6 +264,17 @@ STRICT FACTUAL REQUIREMENTS:
 - Do not imply that multiple sources were consulted when
   only one source is supplied.
 - Never state that a feature exists unless the research supports it.
+
+HUMAN EDITORIAL VOICE:
+- Write like a skilled human editor at a trustworthy specialist publication.
+- Use natural, varied sentence lengths, precise wording, and smooth transitions.
+- Sound knowledgeable and approachable, not robotic, promotional, or overly polished.
+- Avoid generic AI-sounding openings, canned transitions, repetitive summaries,
+  formulaic conclusions, and filler phrases.
+- Do not repeat an idea merely to increase word count.
+- Use plain English and explain specialist terms when needed.
+- Never invent personal experience, first-hand product testing, anecdotes, or quotes.
+- Prioritize original insight grounded in the supplied evidence, not detector evasion.
 
 EDITORIAL REQUIREMENTS:
 
