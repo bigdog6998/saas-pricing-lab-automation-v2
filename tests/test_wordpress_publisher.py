@@ -210,6 +210,16 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
             self.create_calls = 0
             self.lookup_calls = 0
 
+        username = "staging-editor"
+
+        def verify_current_user(self):
+            return {
+                "user_id": 7,
+                "username": self.username,
+                "roles": ["contributor"],
+                "read_only": True,
+            }
+
         def create_draft(self, topic_id, title, content):
             self.create_calls += 1
             raise WordPressUncertainResult("verification could not be completed")
