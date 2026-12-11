@@ -7,7 +7,7 @@ from .wordpress_staging_draft_test import (
 )
 
 # These are the three known test drafts created during earlier verification.
-# Inspecting by ID is read-only and does not retrieve or expose post content.
+# Inspecting by ID is read-only. Content is compared locally and never printed.
 KNOWN_STAGING_TEST_DRAFT_IDS = (15, 16, 17)
 
 
@@ -42,10 +42,10 @@ def main():
     else:
         print(f"Lookup result: {result.get('reason')}")
 
-    print("Known test draft ID inventory (metadata only)")
+    print("Known test draft ID inventory (content compared; content not displayed)")
     for post_id in KNOWN_STAGING_TEST_DRAFT_IDS:
         try:
-            item = client.inspect_post_by_id(post_id, TEST_TITLE)
+            item = client.inspect_post_content_by_id(post_id, TEST_TITLE, TEST_CONTENT)
         except Exception as error:
             print(f"Draft ID {post_id}: inspection failed ({type(error).__name__})")
             continue
@@ -54,7 +54,9 @@ def main():
             f"ID matches={item.get('id_matches')}, "
             f"status={item.get('status')}, "
             f"slug={item.get('actual_slug')}, "
-            f"title matches={item.get('title_matches')}"
+            f"title matches={item.get('title_matches')}, "
+            f"content matches={item.get('content_matches')}, "
+            f"content length={item.get('content_length')}"
         )
 
     print("WordPress writes performed: 0")
