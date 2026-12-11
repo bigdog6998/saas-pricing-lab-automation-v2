@@ -391,3 +391,20 @@ def test_verified_vendor_guarantee_phrase_is_not_flagged():
     article = "The vendor guarantees a price lock for annual contracts."
     research = "The vendor guarantees a price lock for annual contracts."
     assert find_unsupported_claim_phrases(article, research) == []
+
+
+def test_reader_advice_about_security_and_compliance_terms_is_not_a_vendor_claim():
+    from src.fact_checker import find_unsupported_claim_phrases
+
+    article = (
+        "Review GDPR requirements and ask vendors about SSO before choosing "
+        "a provider."
+    )
+    assert find_unsupported_claim_phrases(article, "The vendor publishes product documentation.") == []
+
+
+def test_vendor_feature_assertion_inside_advice_line_is_still_screened():
+    from src.fact_checker import find_unsupported_claim_phrases
+
+    article = "Review this carefully: the vendor includes SSO on every plan."
+    assert find_unsupported_claim_phrases(article, "The vendor publishes product documentation.") == ["SSO"]
