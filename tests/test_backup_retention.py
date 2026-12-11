@@ -33,6 +33,44 @@ def test_never_marks_backup_for_review_without_a_newer_verified_copy():
     assert len(result["keep_paths"]) == len(backups)
 
 
+
+def test_daily_window_keeps_one_newest_snapshot_per_utc_day():
+    now = datetime(2026, 12, 11, 12, tzinfo=timezone.utc)
+    backups = []
+    for day in range(40):
+        stamp = now - timedelta(days=day)
+        backups.append(_backup(day * 10 + 1, stamp))
+        backups.append(_backup(day * 10 + 2, stamp.replace(hour=6)))
+    result = plan_backup_retention(
+        backups,
+        verified_paths=[backups[0]["path"]],
+        now=now,
+        daily_limit=30,
+        monthly_limit=12,
+    )
+    daily_kept = [
+        path for path, reasons in result["keep_reasons"].items()
+        if "daily_window" in reasons
+    ]
+    assert len(daily_kept) == 30
+    assert backups[0]["path"] in daily_kept
+    assert backups[1]["path"] not in daily_kept
+
+
+def test_candidate_is_not_proposed_until_a_strictly_newer_copy_is_verified():
+    now = datetime(2026, 12, 11, tzinfo=timezone.utc)
+    backups = [_backup(i + 1, now - timedelta(days=i)) for i in range(100)]
+    oldest = backups[-1]["path"]
+    no_verified = plan_backup_retention(backups, verified_paths=[], now=now)
+    assert oldest not in no_verified["eligible_for_future_review"]
+
+    verified_newest = plan_backup_retention(
+        backups, verified_paths=[backups[0]["path"]], now=now
+    )
+    assert oldest in verified_newest["eligible_for_future_review"]
+    assert backups[0]["path"] in verified_newest["keep_paths"]
+    assert verified_newest["deletion_performed"] is False
+
 def test_unknown_or_naive_timestamps_are_preserved():
     now = datetime(2026, 12, 11, tzinfo=timezone.utc)
     backups = [
