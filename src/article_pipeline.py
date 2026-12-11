@@ -481,7 +481,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 1800,
+    word_target: int = 800,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
 ) -> dict:
