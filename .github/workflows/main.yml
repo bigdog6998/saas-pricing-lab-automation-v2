@@ -128,7 +128,7 @@ jobs:
           if [ ! -f data/gemini_usage.json ]; then
             if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.initialize_gemini_budget }}" = "true" ]; then
               echo "Explicit Gemini budget-ledger initialization approved."
-              printf '{"version":1,"days":{},"months":{}}\\n' > data/gemini_usage.json
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
             else
               echo "::error::Gemini usage history is missing. Refusing to reset request/input counters. Use the manual Gemini budget initialization option only when intentionally starting a new usage history."
               exit 1
