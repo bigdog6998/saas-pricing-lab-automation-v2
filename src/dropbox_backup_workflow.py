@@ -46,6 +46,12 @@ def restore_latest(
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
     target = Path(data_dir).resolve()
+    previous = target.with_name(target.name + ".pre-dropbox")
+
+    # If the process stopped immediately after moving the live directory aside,
+    # restore the original directory before attempting any new recovery.
+    if not target.exists() and previous.is_dir():
+        os.replace(previous, target)
     if not target.is_dir():
         raise BackupError("Existing progress directory is unavailable.")
 
@@ -94,7 +100,6 @@ def restore_latest(
         replacement = temporary_root / "replacement"
         replacement.mkdir()
         shutil.copytree(restored, replacement, dirs_exist_ok=True)
-        previous = target.with_name(target.name + ".pre-dropbox")
         if previous.exists():
             raise BackupError("A previous recovery directory needs manual review.")
         os.replace(target, previous)
