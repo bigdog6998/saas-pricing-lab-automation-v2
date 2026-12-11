@@ -253,3 +253,27 @@ def test_legacy_dropbox_restore_preserves_existing_gemini_usage_ledger(monkeypat
     result = workflow.restore_latest(data)
     assert result["status"] == "restored"
     assert (data / "gemini_usage.json").read_text(encoding="utf-8") == ledger
+
+def test_restore_recovers_original_directory_after_interrupted_first_swap(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    target = tmp_path / "data"
+    previous = tmp_path / "data.pre-dropbox"
+    _state(previous)
+    (previous / "progress.json").write_text(
+        '{"version":1,"topics":{"original":{"status":"safe"}}}',
+        encoding="utf-8",
+    )
+
+    class FakeClient:
+        def list_backups(self):
+            return []
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    result = workflow.restore_latest(target)
+
+    assert result["status"] == "no_remote_snapshot"
+    assert target.is_dir()
+    assert '"original"' in (target / "progress.json").read_text(encoding="utf-8")
+    assert not previous.exists()
