@@ -28,7 +28,8 @@ site update, or outreach is authorized by this document.
 | 13 | GitHub progress artifacts are restored before work; missing expected state does not silently initialize an empty history. | Implemented in the current safety workflow. |
 | 14 | Dropbox backups are compressed, bounded, manifest-checked, hash-verified, and restored only after verification. | Implemented; isolated restore and streaming-download tests pass. |
 | 15 | Dropbox snapshots older than the restored GitHub artifact are ignored to prevent recovery rollback. | Implemented in PR #24; regression tests added and current GitHub checks pass. |
-| 16 | Production duplicate inventory is independent of the staging WordPress draft destination. | Implemented with `WP_INVENTORY_URL` defaulting to production; staging/production separation test passes. |\n| 17 | Failed article runs preserve valid checkpoints in Dropbox and GitHub artifacts, and recovery falls back to older valid artifacts. | Implemented in the safety workflow; static regression tests and current GitHub checks pass. |
+| 16 | Production duplicate inventory is independent of the staging WordPress draft destination. | Implemented with `WP_INVENTORY_URL` defaulting to production; staging/production separation test passes. |
+| 17 | Failed article runs preserve valid checkpoints in Dropbox and GitHub artifacts, and recovery falls back to older valid artifacts. | Implemented in the safety workflow; static regression tests and current GitHub checks pass. |
 | 18 | Gemini usage history is required before a request; missing or empty ledgers fail closed. | Implemented and unit-tested. The smoke-test workflow is the only current workflow configured with the Gemini API key; this is not yet a shared production-wide budget service. |
 
 ## Current validation result
