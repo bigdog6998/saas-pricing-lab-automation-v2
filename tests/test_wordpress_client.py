@@ -474,3 +474,30 @@ def test_verify_current_user_rejects_admin_role():
     client.transport = admin_transport
     with pytest.raises(Exception, match="Contributor account"):
         client.verify_current_user()
+
+
+def test_draft_collection_lookups_explicitly_request_draft_status():
+    from urllib.parse import parse_qs, urlsplit
+
+    queries = []
+
+    def transport(method, url, payload, headers, timeout):
+        assert method == "GET"
+        query = parse_qs(urlsplit(url).query)
+        queries.append(query)
+        return []
+
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com",
+        "site-user",
+        "application-password",
+        transport=transport,
+    )
+    result = client.inspect_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
+    )
+
+    assert result["count"] == 0
+    assert len(queries) == 2
+    assert queries[0]["status"] == ["draft"]
+    assert queries[1]["status"] == ["draft"]
