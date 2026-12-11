@@ -90,3 +90,20 @@ Before Gemini receives fetched source text, deterministic preflight checks HTTPS
 After the sentence-level audit, citation integrity rechecks each supported sentence's source URL and non-trivial exact quotation. A transparent confidence score combines supported-sentence coverage, source-authority heuristic, domain diversity, and citation coverage. It is a triage score, not a probability of truth.
 
 Every Gemini request attempt, including retries and fallback calls, reserves against an atomic UTC daily/monthly request and input-character budget. Defaults: 12 attempts / 200,000 input characters daily and 100 attempts / 1,000,000 input characters monthly. These are usage ceilings, not USD estimates. Emergency stop: EMERGENCY_STOP=true or STOP_AUTOMATION marker file.
+
+
+## Editorial advice versus vendor claims
+
+The claim-review layer distinguishes reader-directed recommendations from assertions
+about a specific company or product. For example, "Review auto-renewal clauses,
+price-lock guarantees, and data-export policies before signing" is editorial advice;
+it does not assert that a vendor actually offers a price-lock guarantee. By contrast,
+"The vendor guarantees a price lock for annual contracts" is a factual vendor claim
+and must be supported by a supplied source.
+
+The independent reviewer may classify clear imperative recommendations as
+non-factual guidance. A narrow deterministic check recognizes common recommendation
+openings, while a separate vendor-predicate check prevents an imperative wrapper
+from exempting an actual claim. Numbers, prices, plan entitlements, security and
+compliance assertions, and vendor-specific guarantees remain evidence-gated.
+This is a false-positive reduction, not a relaxation of factual verification.
