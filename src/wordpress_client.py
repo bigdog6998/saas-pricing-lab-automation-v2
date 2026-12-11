@@ -355,6 +355,33 @@ class WordPressDraftClient:
             "title_raw_available": isinstance(title_raw, str),
         }
 
+    def inspect_post_content_by_id(self, post_id, expected_title, expected_content):
+        """Read-only exact-content check by ID; returns flags, never content."""
+        if not isinstance(post_id, int) or isinstance(post_id, bool) or post_id <= 0:
+            raise ValueError("WordPress post ID must be a positive integer.")
+        if not isinstance(expected_title, str) or not expected_title.strip():
+            raise ValueError("Expected post title is required.")
+        if not isinstance(expected_content, str) or not expected_content:
+            raise ValueError("Expected post content is required.")
+        query = urlencode({"context": "edit", "_fields": "id,slug,status,title,content"})
+        result = self._request("GET", self.api_root + "/posts/" + str(post_id) + "?" + query)
+        if not isinstance(result, dict):
+            raise WordPressError("WordPress returned an invalid post-by-ID response.")
+        title_value = result.get("title")
+        content_value = result.get("content")
+        title_raw = title_value.get("raw") if isinstance(title_value, dict) else title_value
+        content_raw = content_value.get("raw") if isinstance(content_value, dict) else content_value
+        returned_id = result.get("id")
+        return {
+            "post_id": returned_id if isinstance(returned_id, int) else None,
+            "id_matches": returned_id == post_id,
+            "actual_slug": result.get("slug") if isinstance(result.get("slug"), str) else None,
+            "status": result.get("status") if isinstance(result.get("status"), str) else None,
+            "title_matches": title_raw == expected_title,
+            "content_matches": content_raw == expected_content,
+            "content_raw_available": isinstance(content_raw, str),
+            "content_length": len(content_raw) if isinstance(content_raw, str) else None,
+        }
     def create_draft(self, topic_id, title, content):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
