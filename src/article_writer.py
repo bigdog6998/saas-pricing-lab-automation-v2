@@ -244,6 +244,17 @@ STRICT FACTUAL REQUIREMENTS:\n\n- Treat the supplied source text as the complete
   only one source is supplied.
 - Never state that a feature exists unless the research supports it.
 
+HUMAN EDITORIAL VOICE:
+- Write like a skilled human editor at a trustworthy specialist publication.
+- Use natural, varied sentence lengths, precise wording, and smooth transitions.
+- Sound knowledgeable and approachable, not robotic, promotional, or overly polished.
+- Avoid generic AI-sounding openings, canned transitions, repetitive summaries,
+  formulaic conclusions, and filler phrases.
+- Do not repeat an idea merely to increase word count.
+- Use plain English and explain specialist terms when needed.
+- Never invent personal experience, first-hand product testing, anecdotes, or quotes.
+- Prioritize original insight grounded in the supplied evidence, not detector evasion.
+
 EDITORIAL REQUIREMENTS:
 
 - Write for people evaluating SaaS software.
