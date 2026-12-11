@@ -13,19 +13,19 @@ MAX_CANDIDATES = 25
 MAX_SENTENCE_CHARS = 240
 
 _ADVICE_START = re.compile(
-    r"^(?:(?:before|prior to)\\s+(?:signing|buying|choosing|selecting|committing),?\\s*)?"
+    r"^(?:(?:before|prior to)\s+(?:signing|buying|choosing|selecting|committing),?\s*)?"
     r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
     r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
-    r"pay attention to)\\b|^you should\\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\\b",
+    r"pay attention to)\b|^you should\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\b",
     re.IGNORECASE,
 )
 _PRODUCT_SUBJECT = re.compile(
-    r"\\b(?:vendor|provider|company|plan|service|product|platform|software)\\b",
+    r"\b(?:vendor|provider|company|plan|service|product|platform|software)\b",
     re.IGNORECASE,
 )
 _FACT_PREDICATE = re.compile(
-    r"\\b(?:costs?|charges?|includes?|offers?|provides?|supports?|allows?|requires?|"
-    r"guarantees?|integrates?|is|are|has|have|starts at|is available)\\b",
+    r"\b(?:costs?|charges?|includes?|offers?|provides?|supports?|allows?|requires?|"
+    r"guarantees?|integrates?|is|are|has|have|starts at|is available)\b",
     re.IGNORECASE,
 )
 
@@ -37,14 +37,14 @@ def _sentences(article):
         if line.strip().startswith("```"):
             in_code = not in_code
             continue
-        if in_code or re.match(r"^\\s{0,3}#{1,6}\\s+", line):
+        if in_code or re.match(r"^\s{0,3}#{1,6}\s+", line):
             continue
-        line = re.sub(r"^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)", "", line).strip()
+        line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", line).strip()
         if not line:
             continue
         prose.extend(
             part.strip()
-            for part in re.split(r"(?<=[.!?])\\s+(?=[A-Z0-9“\"'])", line)
+            for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])", line)
             if part.strip() and re.search(r"[A-Za-z0-9]", part)
         )
     return prose
@@ -60,7 +60,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
             or minimum_words < 1 or maximum_words < minimum_words):
         raise ValueError("Pre-review word-count limits are invalid.")
 
-    words = re.findall(r"\\b[\\w'-]+\\b", article)
+    words = re.findall(r"\b[\w'-]+\b", article)
     sentences = _sentences(article)
     advice, mixed, factual = [], [], []
     for sentence in sentences:
