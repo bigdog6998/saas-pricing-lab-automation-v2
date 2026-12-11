@@ -162,7 +162,8 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     )
     asserted_fact = re.compile(
         r"\b(?:vendor|provider|company|plan|service|product)\b"
-        r"[^.!?\n]{0,80}\b(?:costs?|charges?|includes?|offers?|provides?|"
+        r"(?:\s+(?:currently|also|only|actually|officially|publicly|always|never|now|still))*"
+        r"\s+\b(?:costs?|charges?|includes?|offers?|provides?|"
         r"supports?|allows?|requires?|guarantees?|is|are|has|have)\b",
         re.IGNORECASE,
     )
@@ -171,7 +172,8 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     # Flag it only in a sentence that asserts a vendor/product promise.
     guarantee_assertions = re.compile(
         r"\b(?:vendor|provider|company|plan|service|product|contract|agreement)\b"
-        r"[^.!?\n]{0,100}\b(guarantees?)\b|"
+        r"(?:\s+(?:currently|also|only|actually|officially|publicly|always|never|now|still))*"
+        r"\s+\b(guarantees?)\b|"
         r"\b(?:is|are|was|were|will be)\s+(guaranteed)\b|"
         r"\b(guaranteed)\s+(?:results?|uptime|availability|refund|price|security|performance|savings)\b",
         re.IGNORECASE,
