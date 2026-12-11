@@ -1,0 +1,111 @@
+"""Deterministic pre-review agent for article drafts.
+
+This agent runs before the independent evidence auditor. It highlights likely
+reader advice versus factual product claims, checks the configured editorial
+length window, and supplies bounded context to the auditor. It never certifies
+claims or overrides evidence requirements.
+"""
+import re
+
+MIN_ARTICLE_WORDS = 600
+MAX_ARTICLE_WORDS = 1000
+MAX_CANDIDATES = 25
+MAX_SENTENCE_CHARS = 240
+
+_ADVICE_START = re.compile(
+    r"^(?:(?:before|prior to)\\s+(?:signing|buying|choosing|selecting|committing),?\\s*)?"
+    r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
+    r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
+    r"pay attention to)\\b|^you should\\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\\b",
+    re.IGNORECASE,
+)
+_PRODUCT_SUBJECT = re.compile(
+    r"\\b(?:vendor|provider|company|plan|service|product|platform|software)\\b",
+    re.IGNORECASE,
+)
+_FACT_PREDICATE = re.compile(
+    r"\\b(?:costs?|charges?|includes?|offers?|provides?|supports?|allows?|requires?|"
+    r"guarantees?|integrates?|is|are|has|have|starts at|is available)\\b",
+    re.IGNORECASE,
+)
+
+
+def _sentences(article):
+    prose = []
+    in_code = False
+    for line in article.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or re.match(r"^\\s{0,3}#{1,6}\\s+", line):
+            continue
+        line = re.sub(r"^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)", "", line).strip()
+        if not line:
+            continue
+        prose.extend(
+            part.strip()
+            for part in re.split(r"(?<=[.!?])\\s+(?=[A-Z0-9“\"'])", line)
+            if part.strip() and re.search(r"[A-Za-z0-9]", part)
+        )
+    return prose
+
+
+def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
+                          maximum_words=MAX_ARTICLE_WORDS):
+    """Return a bounded preflight report; never approves factual claims."""
+    if not isinstance(article, str) or not article.strip():
+        raise ValueError("Pre-review agent requires non-empty article text.")
+    if (not isinstance(minimum_words, int) or isinstance(minimum_words, bool)
+            or not isinstance(maximum_words, int) or isinstance(maximum_words, bool)
+            or minimum_words < 1 or maximum_words < minimum_words):
+        raise ValueError("Pre-review word-count limits are invalid.")
+
+    words = re.findall(r"\\b[\\w'-]+\\b", article)
+    sentences = _sentences(article)
+    advice, mixed, factual = [], [], []
+    for sentence in sentences:
+        is_advice = bool(_ADVICE_START.search(sentence))
+        has_product_subject = bool(_PRODUCT_SUBJECT.search(sentence))
+        has_fact_predicate = bool(_FACT_PREDICATE.search(sentence))
+        candidate = sentence[:MAX_SENTENCE_CHARS]
+        if is_advice and has_product_subject and has_fact_predicate:
+            mixed.append(candidate)
+        elif is_advice:
+            advice.append(candidate)
+        elif has_product_subject and has_fact_predicate:
+            factual.append(candidate)
+
+    in_range = minimum_words <= len(words) <= maximum_words
+    errors = [] if in_range else [
+        f"Article has {len(words)} words; required range is {minimum_words}-{maximum_words}."
+    ]
+    warnings = []
+    if mixed:
+        warnings.append(
+            "Some advice sentences also contain product/vendor claim language; the evidence auditor must verify the factual portion."
+        )
+    if not sentences:
+        errors.append("No auditable article prose was found.")
+
+    return {
+        "agent": "article_preflight",
+        "status": "pass" if not errors else "blocked",
+        "word_count": len(words),
+        "minimum_words": minimum_words,
+        "maximum_words": maximum_words,
+        "sentence_count": len(sentences),
+        "reader_advice_candidates": advice[:MAX_CANDIDATES],
+        "mixed_advice_and_fact_candidates": mixed[:MAX_CANDIDATES],
+        "factual_claim_candidates": factual[:MAX_CANDIDATES],
+        "candidate_counts": {
+            "reader_advice": len(advice),
+            "mixed_advice_and_fact": len(mixed),
+            "factual_claims": len(factual),
+        },
+        "errors": errors,
+        "warnings": warnings,
+        "limitations": [
+            "This deterministic pre-review is a triage aid, not proof of factual accuracy.",
+            "Every factual or product-specific claim still requires independent source evidence.",
+        ],
+    }
