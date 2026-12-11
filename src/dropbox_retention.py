@@ -11,7 +11,7 @@ import re
 from typing import Iterable
 
 
-_BACKUP_NAME = re.compile(r"saas-pricing-lab-[0-9]+-[0-9]+\\.zip\\Z")
+_BACKUP_NAME = re.compile(r"saas-pricing-lab-[0-9]+-[0-9]+\.zip\Z")
 
 
 def _parse_timestamp(value: object) -> datetime | None:
