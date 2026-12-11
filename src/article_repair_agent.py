@@ -76,6 +76,19 @@ TITLE: {title}
 PRIMARY KEYWORD: {primary_keyword}
 TARGET: approximately {word_target} words; hard acceptable range 600-1,000.
 
+HUMAN EDITORIAL VOICE:
+- Write like a skilled human editor at a trustworthy specialist publication.
+- Use natural, varied sentence lengths and transitions; avoid repetitive rhythms.
+- Be direct, warm, precise, and conversational without being casual or salesy.
+- Explain technical ideas in plain English and use concrete details only when sourced.
+- Avoid generic AI-sounding openings, formulaic "in today's world" phrasing,
+  repetitive recap paragraphs, canned conclusions, and unnecessary signposting.
+- Do not repeat the same point in multiple sections or pad for word count.
+- Do not use fake personal anecdotes, invented first-hand testing, fake quotes,
+  fabricated expertise, or claims about having personally used a product.
+- Do not write to evade AI detectors; prioritize originality, clarity, accuracy,
+  and usefulness for the reader.
+
 REPAIR REQUIREMENTS:
 - Correct every flagged issue that can be corrected from the supplied sources.
 - For every factual/product-specific claim, ensure the source directly supports
@@ -88,6 +101,7 @@ REPAIR REQUIREMENTS:
   statistics, guarantees, integrations, or plan entitlements.
 - Do not invent new research or cite URLs absent from the supplied records.
 - Preserve useful supported detail. Improve clarity and remove repetition.
+- Retain a natural human editorial voice throughout; do not make the article sound like a checklist or chatbot response.
 - Fix sentence-boundary and sentence-coverage issues by using clear, complete
   prose sentences. Do not hide claims in headings, lists, FAQs, or footnotes.
 - Aim for 800 words and remain within 600-1,000 words. Never pad with generic
