@@ -8,6 +8,7 @@ from src.wordpress_client import WordPressConflictError
 class DraftClient:
     def __init__(self, result=None, api_root="https://staging.saaspricinglab.com/wp-json/wp/v2"):
         self.api_root = api_root
+        self.username = "staging-editor"
         self.result = result or {
             "post_id": 321,
             "slug": "spl-crm-pricing",
@@ -15,6 +16,14 @@ class DraftClient:
             "recovered": False,
         }
         self.calls = []
+
+    def verify_current_user(self):
+        return {
+            "user_id": 7,
+            "username": self.username,
+            "roles": ["contributor"],
+            "read_only": True,
+        }
 
     def create_draft(self, topic_id, title, content):
         self.calls.append((topic_id, title, content))
@@ -229,3 +238,39 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
 
     assert client.create_calls == 1
     assert client.lookup_calls == 1
+
+
+def test_refuses_wordpress_draft_when_account_is_not_verified_contributor(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    class WrongRoleClient(DraftClient):
+        def verify_current_user(self):
+            return {
+                "user_id": 7,
+                "username": self.username,
+                "roles": ["administrator"],
+                "read_only": True,
+            }
+    client = WrongRoleClient()
+    with pytest.raises(PermissionError, match="account verification failed"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json", client=client
+        )
+    assert client.calls == []
+
+
+def test_refuses_wordpress_draft_when_account_identity_does_not_match(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    class WrongIdentityClient(DraftClient):
+        def verify_current_user(self):
+            return {
+                "user_id": 7,
+                "username": "different-account",
+                "roles": ["contributor"],
+                "read_only": True,
+            }
+    client = WrongIdentityClient()
+    with pytest.raises(PermissionError, match="account verification failed"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json", client=client
+        )
+    assert client.calls == []
