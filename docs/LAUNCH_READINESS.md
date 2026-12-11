@@ -1,6 +1,6 @@
 # SaaS Pricing Lab — launch-readiness review
 
-Last reviewed: 2026-12-10  
+Last reviewed: 2026-12-11  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
 Working pull request: [#24](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/24)
 
@@ -9,7 +9,7 @@ The pull request must remain unmerged until the owner reviews and approves it.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
-## Seventeen safeguards reviewed
+## Eighteen safeguards reviewed
 
 | # | Safeguard | Current state |
 |---:|---|---|
@@ -27,19 +27,21 @@ site update, or outreach is authorized by this document.
 | 12 | Large progress records use content-addressed files with SHA-256 verification and atomic writes. | Implemented; integrity checks are part of diagnostics. |
 | 13 | GitHub progress artifacts are restored before work; missing expected state does not silently initialize an empty history. | Implemented in the current safety workflow. |
 | 14 | Dropbox backups are compressed, bounded, manifest-checked, hash-verified, and restored only after verification. | Implemented; isolated restore and streaming-download tests pass. |
-| 15 | Dropbox snapshots older than the restored GitHub artifact are ignored to prevent recovery rollback. | Implemented in PR #24; regression tests added and current GitHub checks pass. |\n| 16 | Production duplicate inventory is independent of the staging WordPress draft destination. | Implemented with `WP_INVENTORY_URL` defaulting to production; staging/production separation test passes. |\n| 17 | Failed article runs preserve valid checkpoints in Dropbox and GitHub artifacts, and recovery falls back to older valid artifacts. | Implemented in the safety workflow; static regression tests and current GitHub checks pass. |
+| 15 | Dropbox snapshots older than the restored GitHub artifact are ignored to prevent recovery rollback. | Implemented in PR #24; regression tests added and current GitHub checks pass. |
+| 16 | Production duplicate inventory is independent of the staging WordPress draft destination. | Implemented with `WP_INVENTORY_URL` defaulting to production; staging/production separation test passes. |\n| 17 | Failed article runs preserve valid checkpoints in Dropbox and GitHub artifacts, and recovery falls back to older valid artifacts. | Implemented in the safety workflow; static regression tests and current GitHub checks pass. |
+| 18 | Gemini usage history is required before a request; missing or empty ledgers fail closed. | Implemented and unit-tested. The smoke-test workflow is the only current workflow configured with the Gemini API key; this is not yet a shared production-wide budget service. |
 
 ## Current validation result
 
-For the latest PR head, commit `3e4cab50cc6088da4067755b530da755a9a7345d`:
+Validated exact latest PR head `ee90b5bbc680f2fa98f833e58c22484a4178d79a` on 2026-12-11:
 
-- Automated tests (run 48663527912): passed.
-- Safety check (run 48663527930): passed.
-- Combined quality/recovery validation (run 48663527747): passed.
-- The isolated Gemini job was skipped for pull-request events; no live Gemini request was made by these checks.
+- Full automated test suite: **562 passed** (run 48771777568).
+- Safety check: passed (run 48771777545). Starter diagnostics reported automation, auto-publishing, auto-updating, outreach, and WordPress draft creation disabled.
+- Combined offline quality/recovery validation: both jobs passed (run 48771777557).
+- No live Gemini API request was made by these checks.
+- No WordPress writes, drafts, public publishing, outreach, merge, or schedule activation occurred.
 
-These results validate the current automated checks only. They do not prove live Gemini availability,
-AdSense eligibility, legal compliance, WordPress publishing readiness, or six-hour production operation.
+These results validate the automated tests and safety workflows only. They do not prove live Gemini availability, full WordPress integration, AdSense eligibility, legal compliance, or production readiness.
 
 ## Remaining launch gates
 
