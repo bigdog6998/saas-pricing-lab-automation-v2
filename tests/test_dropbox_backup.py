@@ -407,3 +407,16 @@ def test_dropbox_creates_snapshot_folder_on_first_use(monkeypatch):
         "files/create_folder_v2",
         "files/list_folder",
     ]
+
+
+def test_backup_includes_gemini_usage_ledger_when_present(tmp_path):
+    source = _source(tmp_path)
+    ledger = '{"version":1,"days":{"2026-12-11":{"requests":2,"input_chars":50}},"months":{}}'
+    (source / "gemini_usage.json").write_text(ledger, encoding="utf-8")
+    archive = tmp_path / "with-usage.zip"
+    create_backup_archive(source, archive)
+    manifest = verify_backup_archive(archive)
+    assert "gemini_usage.json" in {item["path"] for item in manifest["files"]}
+    restored = tmp_path / "restored-usage"
+    restore_backup_archive(archive, restored)
+    assert (restored / "gemini_usage.json").read_text(encoding="utf-8") == ledger
