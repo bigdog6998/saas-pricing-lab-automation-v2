@@ -20,6 +20,7 @@ from .official_sources import (
 )
 from .article_writer import write_article
 from .evidence_assistant import audit_article_claims
+from .article_preflight_agent import analyze_article_draft
 from .assistant_suite import run_assistant_suite
 from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
@@ -818,10 +819,15 @@ def create_article(
 
         existing_articles = iter_existing_articles()
 
-        # Independent claim-by-claim evidence audit runs after drafting and before
-        # registration. Any unsupported, uncertain, or uncited sentence blocks.
+        # Pre-review agent runs before the model-backed evidence audit. It
+        # flags mixed advice/factual language and enforces the 600-1,000 word
+        # production range, but never certifies or waives factual claims.
+        preflight_report = analyze_article_draft(article_record["article"])
+        # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
-            article_record["article"], research_record
+            article_record["article"],
+            research_record,
+            preflight_report=preflight_report,
         )
 
         quality_result = check_article_for_publication(
@@ -831,6 +837,10 @@ def create_article(
             existing_articles=existing_articles,
         )
 
+        quality_result["article_preflight"] = preflight_report
+        if preflight_report.get("status") != "pass":
+            quality_result["errors"].extend(preflight_report.get("errors", []))
+            quality_result["passed"] = False
         quality_result["evidence_audit"] = evidence_audit
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
