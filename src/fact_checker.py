@@ -138,7 +138,6 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
         raise ValueError("Article and research must be text.")
 
     claim_patterns = [
-        r"\bguarantees?\b",
         r"\bfree\s+(?:plan|trial|forever)\b",
         r"\bunlimited\b",
         r"\bno\s+(?:limits|restrictions|fees)\b",
@@ -153,6 +152,21 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     ]
     article_claims = set()
     research_lower = research.casefold()
+    # The word "guarantee" can be a subject of editorial advice ("review
+    # price-lock guarantees") rather than a claim that a vendor makes one.
+    # Flag it only in a sentence that asserts a vendor/product promise.
+    guarantee_assertions = re.compile(
+        r"\\b(?:vendor|provider|company|plan|service|product|contract|agreement)\\b"
+        r"[^.!?\\n]{0,100}\\b(guarantees?)\\b|"
+        r"\\b(?:is|are|was|were|will be)\\s+(guaranteed)\\b|"
+        r"\\b(guaranteed)\\s+(?:results?|uptime|availability|refund|price|security|performance|savings)\\b",
+        re.IGNORECASE,
+    )
+    for line in article.splitlines():
+        for match in guarantee_assertions.finditer(line):
+            phrase = next((group for group in match.groups() if group), match.group(0))
+            if phrase.casefold() not in research_lower:
+                article_claims.add(phrase)
     for pattern in claim_patterns:
         for match in re.finditer(pattern, article, flags=re.IGNORECASE):
             phrase = match.group(0)
