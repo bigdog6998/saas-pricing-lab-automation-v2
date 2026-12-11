@@ -156,10 +156,10 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     # price-lock guarantees") rather than a claim that a vendor makes one.
     # Flag it only in a sentence that asserts a vendor/product promise.
     guarantee_assertions = re.compile(
-        r"\\b(?:vendor|provider|company|plan|service|product|contract|agreement)\\b"
-        r"[^.!?\\n]{0,100}\\b(guarantees?)\\b|"
-        r"\\b(?:is|are|was|were|will be)\\s+(guaranteed)\\b|"
-        r"\\b(guaranteed)\\s+(?:results?|uptime|availability|refund|price|security|performance|savings)\\b",
+        r"\b(?:vendor|provider|company|plan|service|product|contract|agreement)\b"
+        r"[^.!?\n]{0,100}\b(guarantees?)\b|"
+        r"\b(?:is|are|was|were|will be)\s+(guaranteed)\b|"
+        r"\b(guaranteed)\s+(?:results?|uptime|availability|refund|price|security|performance|savings)\b",
         re.IGNORECASE,
     )
     for line in article.splitlines():
