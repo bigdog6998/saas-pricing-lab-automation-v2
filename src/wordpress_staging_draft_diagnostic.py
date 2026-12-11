@@ -1,10 +1,14 @@
-"""Read-only diagnosis of the existing staging integration test draft."""
+"""Read-only diagnosis of existing staging integration test drafts."""
 import os
 
 from .wordpress_client import WordPressDraftClient
 from .wordpress_staging_draft_test import (
     EXPECTED_USERNAME, STAGING_SITE_URL, TEST_CONTENT, TEST_TITLE, TEST_TOPIC_ID,
 )
+
+# These are the three known test drafts created during earlier verification.
+# Inspecting by ID is read-only and does not retrieve or expose post content.
+KNOWN_STAGING_TEST_DRAFT_IDS = (15, 16, 17)
 
 
 def main():
@@ -21,10 +25,10 @@ def main():
     result = client.inspect_draft(TEST_TOPIC_ID, TEST_TITLE, TEST_CONTENT)
     print("Read-only staging draft diagnostic")
     print(f"Target: {STAGING_SITE_URL}")
-    print(f"Matching draft records: {result.get('count')}")
+    print(f"Matching marker-slug draft records: {result.get('count')}")
     print(f"Lookup method: {result.get('lookup_method', 'slug')}")
     if result.get("count") == 1:
-        print(f"Draft ID: {result.get('post_id')}")
+        print(f"Marker draft ID: {result.get('post_id')}")
         print(f"Actual WordPress slug: {result.get('actual_slug')}")
         print(f"Slug matches: {result.get('slug_matches')}")
         print(f"Status: {result.get('status')}")
@@ -37,6 +41,22 @@ def main():
         print(f"All exact checks pass: {result.get('matches')}")
     else:
         print(f"Lookup result: {result.get('reason')}")
+
+    print("Known test draft ID inventory (metadata only)")
+    for post_id in KNOWN_STAGING_TEST_DRAFT_IDS:
+        try:
+            item = client.inspect_post_by_id(post_id, TEST_TITLE)
+        except Exception as error:
+            print(f"Draft ID {post_id}: inspection failed ({type(error).__name__})")
+            continue
+        print(
+            f"Draft ID {post_id}: returned ID={item.get('post_id')}, "
+            f"ID matches={item.get('id_matches')}, "
+            f"status={item.get('status')}, "
+            f"slug={item.get('actual_slug')}, "
+            f"title matches={item.get('title_matches')}"
+        )
+
     print("WordPress writes performed: 0")
     print("Public publishing performed: 0")
     print("Live website requests performed: 0")
