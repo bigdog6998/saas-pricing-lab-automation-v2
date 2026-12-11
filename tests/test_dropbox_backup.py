@@ -420,3 +420,26 @@ def test_backup_includes_gemini_usage_ledger_when_present(tmp_path):
     restored = tmp_path / "restored-usage"
     restore_backup_archive(archive, restored)
     assert (restored / "gemini_usage.json").read_text(encoding="utf-8") == ledger
+
+def test_verify_rejects_archive_with_too_many_entries(tmp_path, monkeypatch):
+    import src.dropbox_backup as backup_module
+
+    root = _source(tmp_path)
+    archive = tmp_path / "too-many-entries.zip"
+    create_backup_archive(root, archive)
+    monkeypatch.setattr(backup_module, "MAX_ARCHIVE_ENTRIES", 3)
+
+    with pytest.raises(BackupError, match="too many entries"):
+        verify_backup_archive(archive)
+
+
+def test_verify_rejects_oversized_manifest_before_reading_it(tmp_path, monkeypatch):
+    import src.dropbox_backup as backup_module
+
+    root = _source(tmp_path)
+    archive = tmp_path / "oversized-manifest.zip"
+    create_backup_archive(root, archive)
+    monkeypatch.setattr(backup_module, "MAX_MANIFEST_BYTES", 1)
+
+    with pytest.raises(BackupError, match="manifest exceeds its size limit"):
+        verify_backup_archive(archive)
