@@ -10,6 +10,17 @@ def _stub_independent_evidence_audit(monkeypatch):
     """Keep pipeline unit tests offline; the auditor has its own focused tests."""
     monkeypatch.setattr(
         article_pipeline,
+        "repair_article",
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=800: {
+            "article": article,
+            "model": "test-repair-agent",
+            "word_count": len(article.split()),
+            "attempts": 1,
+            "approval_granted": False,
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
         "audit_article_claims",
         lambda article, research_record, preflight_report=None: {
             "passed": True,
