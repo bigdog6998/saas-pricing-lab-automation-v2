@@ -48,13 +48,18 @@ def reserve_gemini_request(model, prompt):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(path.suffix + ".lock").open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        with path.open("a+", encoding="utf-8") as handle:
-            handle.seek(0)
+        if not path.is_file():
+            raise GeminiBudgetExceeded(
+                "Gemini usage ledger is missing; refusing API calls until its history is restored or explicitly initialized."
+            )
+        with path.open("r+", encoding="utf-8") as handle:
             raw = handle.read(MAX_LEDGER_BYTES + 1)
             if len(raw) > MAX_LEDGER_BYTES:
                 raise GeminiBudgetExceeded("Gemini usage ledger exceeds its size limit.")
+            if not raw.strip():
+                raise GeminiBudgetExceeded("Gemini usage ledger is empty; refusing API calls.")
             try:
-                data = json.loads(raw) if raw else {"version": 1, "days": {}, "months": {}}
+                data = json.loads(raw)
             except (ValueError, UnicodeDecodeError) as error:
                 raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.") from error
             if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("days"), dict) or not isinstance(data.get("months"), dict):
