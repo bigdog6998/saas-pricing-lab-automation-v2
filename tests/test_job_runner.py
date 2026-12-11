@@ -517,25 +517,25 @@ def test_default_word_target_is_only_an_editorial_estimate():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 800
 
 
-def test_job_accepts_a_short_topic_specific_editorial_target():
-    job = {**valid_job(), "word_target": 300}
+def test_job_accepts_a_topic_specific_editorial_target():
+    job = {**valid_job(), "word_target": 900}
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 300
+    assert validated["word_target"] == 900
 
 
-def test_curated_production_queue_uses_2200_word_targets():
+def test_curated_production_queue_uses_editorial_word_targets():
     jobs = job_runner.load_article_jobs(
         json.dumps([
             {
                 **valid_job(),
-                "word_target": 2200,
+                "word_target": 800,
             }
         ])
     )
-    assert jobs[0]["word_target"] == 2200
+    assert jobs[0]["word_target"] == 800
 
 
 def test_custom_job_word_target_must_match_editorial_range():
