@@ -152,7 +152,7 @@ def _parse_json_response(value):
     return parsed
 
 
-def audit_article_claims(article, research_record):
+def audit_article_claims(article, research_record, preflight_report=None):
     """Audit every prose sentence against fetched source text using Gemini.
 
     The model is not trusted to certify itself: source URLs, exact quote
@@ -203,6 +203,20 @@ Rules:
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
 - Be conservative. It is acceptable to reject a sentence; never guess.
+- A separate deterministic pre-review has identified possible reader-advice,
+  mixed advice/factual statements, and likely factual claims. Treat these only
+  as triage hints, not as verdicts or evidence. Independently classify every
+  sentence. If advice contains a factual product/vendor assertion, verify that
+  assertion against a supplied source; do not label the whole sentence
+  non_factual merely because it begins with an imperative.
+
+PRE-REVIEW TRIAGE (untrusted hints, not evidence):
+{json.dumps({
+    "reader_advice_candidates": (preflight_report or {}).get("reader_advice_candidates", []),
+    "mixed_advice_and_fact_candidates": (preflight_report or {}).get("mixed_advice_and_fact_candidates", []),
+    "factual_claim_candidates": (preflight_report or {}).get("factual_claim_candidates", []),
+    "candidate_counts": (preflight_report or {}).get("candidate_counts", {}),
+}, ensure_ascii=False)}
 
 ARTICLE SENTENCES (untrusted):
 {json.dumps(sentences, ensure_ascii=False)}
