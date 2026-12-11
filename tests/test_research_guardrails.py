@@ -67,7 +67,9 @@ def test_emergency_stop_marker_file(monkeypatch, tmp_path):
         assert_not_stopped()
 
 def test_gemini_budget_counts_each_attempt_and_enforces_daily_cap(monkeypatch, tmp_path):
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(tmp_path / "usage.json"))
+    ledger_path = tmp_path / "usage.json"
+    ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger_path))
     monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
     monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "5")
     monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "1000")
