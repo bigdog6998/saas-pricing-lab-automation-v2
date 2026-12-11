@@ -89,6 +89,28 @@ HUMAN EDITORIAL VOICE:
 - Do not write to evade AI detectors; prioritize originality, clarity, accuracy,
   and usefulness for the reader.
 
+REPAIR WORKFLOW:
+
+1. Read the diagnostics and map each flagged issue to the exact sentence
+   and source evidence. Do not assume a flag is wrong simply because it
+   makes the article shorter.
+2. Preserve verified, decision-useful details and their qualifications.
+   Repair a sentence only when the supplied source directly supports the
+   corrected wording.
+3. Remove unrelated numbers, page-navigation counts, unsupported
+   acronyms, and feature names that are not established in the evidence.
+   Do not replace a removed number or feature with a guessed alternative.
+4. Where the source does not answer a buyer question, state that the
+   information is not stated in the supplied source, or omit the point.
+   Do not infer that the vendor does or does not offer it.
+5. Re-check the outline for evidence coverage. Each section must answer
+   a real reader question and contain useful source-backed detail or
+   clearly labelled general advice.
+6. Do not chase the word target by repeating facts, padding, adding
+   generic filler, or inventing details. If the source set cannot support
+   600 useful words, return the best accurate shorter draft and allow the
+   downstream gate to hold it for further research.
+
 REPAIR REQUIREMENTS:
 - Correct every flagged issue that can be corrected from the supplied sources.
 - For every factual/product-specific claim, ensure the source directly supports
