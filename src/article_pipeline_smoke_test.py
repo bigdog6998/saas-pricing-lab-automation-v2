@@ -9,6 +9,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 
+MIN_ARTICLE_WORDS = 600
+MAX_ARTICLE_WORDS = 1000
+SMOKE_WORD_TARGET = 800
+
+
 def main() -> int:
     # Fail closed: this test must never inherit permissions to write to a site.
     forbidden_flags = (
@@ -52,9 +57,9 @@ def main() -> int:
         "source_url": "https://www.hubspot.com/pricing",
         "approved_domains": ["hubspot.com"],
         "primary_keyword": "HubSpot pricing",
-        # 500 is the pipeline's minimum accepted target; keep this one test
-        # bounded rather than generating a full production-length article.
-        "word_target": 500,
+        # Aim for 800 words and require the final article to fall within
+        # the agreed 600–1,000-word range.
+        "word_target": SMOKE_WORD_TARGET,
     }
 
     with tempfile.TemporaryDirectory(prefix="spl-article-smoke-") as temp:
@@ -100,6 +105,25 @@ def main() -> int:
                 word_target=job["word_target"],
                 progress_path=progress_path,
             )
+
+        # Enforce the same explicit length range in the live smoke test.
+        quality = result.get("quality", {})
+        if not isinstance(quality, dict):
+            quality = {}
+            result["quality"] = quality
+        word_count = quality.get("word_count", 0)
+        if not isinstance(word_count, int) or isinstance(word_count, bool):
+            word_count = 0
+        if word_count < MIN_ARTICLE_WORDS:
+            quality.setdefault("errors", []).append(
+                f"Article is below the {MIN_ARTICLE_WORDS}-word minimum."
+            )
+            result["approved_for_review"] = False
+        elif word_count > MAX_ARTICLE_WORDS:
+            quality.setdefault("errors", []).append(
+                f"Article exceeds the {MAX_ARTICLE_WORDS}-word maximum."
+            )
+            result["approved_for_review"] = False
 
         if not result.get("approved_for_review"):
             print("Article pipeline smoke test: quality review did not pass.")
