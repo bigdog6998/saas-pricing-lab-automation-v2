@@ -14,7 +14,7 @@ def valid_job():
         "source_url": "https://example.com/pricing",
         "approved_domains": ["example.com"],
         "primary_keyword": "CRM pricing",
-        "word_target": 1800,
+        "word_target": 800,
     }
 
 
@@ -66,7 +66,7 @@ def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
 
 def test_job_json_rejects_nonstandard_nan_value():
     raw = json.dumps(valid_job()).replace(
-        '"word_target": 1800',
+        '"word_target": 800',
         '"word_target": NaN',
     )
     with pytest.raises(ValueError, match="not valid JSON"):
@@ -536,3 +536,16 @@ def test_curated_production_queue_uses_2200_word_targets():
         ])
     )
     assert jobs[0]["word_target"] == 2200
+
+
+def test_custom_job_word_target_must_match_editorial_range():
+    for target in (599, 1001):
+        with pytest.raises(ValueError, match="between 600 and 1000"):
+            job_runner.validate_article_job({**valid_job(), "word_target": target})
+
+
+def test_custom_job_word_target_defaults_to_eight_hundred():
+    job = valid_job()
+    job.pop("word_target")
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 800
