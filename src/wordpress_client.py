@@ -197,6 +197,7 @@ class WordPressDraftClient:
     def _lookup(self, slug):
         query = urlencode({
             "slug": slug,
+            "status": "draft",
             "context": "edit",
             "_fields": "id,slug,status,title,content",
         })
@@ -265,6 +266,7 @@ class WordPressDraftClient:
         """Read-only WordPress search fallback for a draft with a changed slug."""
         query = urlencode({
             "search": title,
+            "status": "draft",
             "context": "edit",
             "per_page": 20,
             "_fields": "id,slug,status,title,content",
