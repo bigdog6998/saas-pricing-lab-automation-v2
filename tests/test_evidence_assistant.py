@@ -287,3 +287,24 @@ def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeyp
 
     assert result["passed"] is True
     assert result["advisory_count"] == 1
+
+
+
+def test_coverage_diagnostics_count_rewritten_and_duplicate_sentences(monkeypatch):
+    expected_one = "The Basic plan costs $10 per month."
+    expected_two = "The vendor lists customer support as an included service."
+    payload = audit_payload(
+        item(expected_one, quote="The Basic plan costs $10 per month."),
+        item(expected_one, quote="The Basic plan costs $10 per month."),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        expected_one + " " + expected_two,
+        research_record(),
+    )
+
+    assert result["passed"] is False
+    assert result["coverage_missing_count"] == 1
+    assert result["coverage_unexpected_count"] == 1
+    assert result["coverage_duplicate_count"] == 1
