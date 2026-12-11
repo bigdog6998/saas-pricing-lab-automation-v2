@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: false
+      initialize_gemini_budget:
+        description: "Initialize the Gemini usage ledger only when intentionally starting its history"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [ main ]
   pull_request:
@@ -120,6 +125,27 @@ jobs:
             exit 1
           fi
 
+          if [ ! -f data/gemini_usage.json ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.initialize_gemini_budget }}" = "true" ]; then
+              echo "Explicit Gemini budget-ledger initialization approved."
+              printf '{"version":1,"days":{},"months":{}}\\n' > data/gemini_usage.json
+            else
+              echo "::error::Gemini usage history is missing. Refusing to reset request/input counters. Use the manual Gemini budget initialization option only when intentionally starting a new usage history."
+              exit 1
+            fi
+          fi
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          ledger = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
+          if (not isinstance(ledger, dict) or ledger.get("version") != 1
+                  or not isinstance(ledger.get("days"), dict)
+                  or not isinstance(ledger.get("months"), dict)):
+              raise SystemExit("Gemini usage ledger is invalid; refusing to continue.")
+          print("Gemini usage ledger is present and structurally valid.")
+          PY
+
           python - <<'PY'
           from src.diagnostics import run_diagnostics
           result = run_diagnostics()
@@ -159,6 +185,7 @@ jobs:
           path: |
             data/progress.json
             data/topics.json
+            data/gemini_usage.json
             data/content/
           retention-days: 90
           if-no-files-found: error
