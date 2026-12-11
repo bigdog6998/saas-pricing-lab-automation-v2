@@ -28,7 +28,8 @@ EVIDENCE_REQUIRED = re.compile(
     r"includes?|offers?|provides?|supports?|allows?|requires?|"
     r"costs?|charges?|starts\s+at|available\s+on|only\s+on)\b|"
     r"\b(?:vendor|provider|company|plan|service|product|contract|agreement)\b"
-    r"[^.!?\n]{0,100}\bguarantees?\b|"
+    r"(?:\s+(?:currently|also|only|actually|officially|publicly|always|never|now|still))*"
+    r"\s+\bguarantees?\b|"
     r"\b(?:is|are|was|were|will be)\s+guaranteed\b",
     re.IGNORECASE,
 )
