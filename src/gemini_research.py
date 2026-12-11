@@ -61,6 +61,47 @@ END UNTRUSTED OFFICIAL SOURCE CONTENT.
 
 RESEARCH REQUIREMENTS:
 
+RESEARCH WORKFLOW — COMPLETE EACH STAGE IN ORDER:
+
+A. Understand the reader's decision. Identify the exact questions a buyer
+needs answered for this topic. Separate pricing facts, plan entitlements,
+usage limits, billing conditions, add-ons, exclusions, and practical
+decision factors. Do not assume every category applies.
+
+B. Build an evidence inventory before writing findings. For each supplied
+official source, identify its URL, verification timestamp, page purpose,
+relevant sections, and the specific questions it can answer. Treat each
+source independently; never imply that one page confirms information
+found only on another page.
+
+C. Build a claim ledger. For every material fact, record: (1) a concise
+claim, (2) exact supporting quotation, (3) exact source URL, (4) any
+conditions or qualifications, and (5) whether the evidence is direct,
+ambiguous, conflicting, or absent. Numeric claims must preserve the
+complete context (currency, billing period, unit, seat basis, limits,
+date, and conditions where applicable). Do not extract navigation
+numbers, unrelated counts, or page chrome as article facts.
+
+D. Assess coverage. Mark each reader question as VERIFIED, NOT STATED,
+CONFLICTING, or NOT COVERED. "Not covered" means the supplied pages do
+not answer it; it does not mean the vendor lacks the feature or term.
+Do not fill gaps with general model knowledge. Do not turn an absence
+of evidence into a negative product claim.
+
+E. Research quality decision. If important reader questions are not
+covered, say so explicitly in Missing Information and explain what
+additional official evidence would be needed. Do not invent or guess
+URLs, pretend to have searched the web, or claim that more research was
+performed than the supplied source material supports. Only supplied,
+successfully fetched, approved-domain pages count as sources. If the
+evidence is too thin for a useful guide, recommend HOLD / MORE SOURCE
+RESEARCH rather than stretching the findings.
+
+F. Produce a concise, useful research brief. Prioritize decision-relevant
+facts over exhaustive lists. Include a clear evidence map that a writer
+can follow without reinterpreting the source.
+
+
 1. Use only facts supported by the supplied source content.
 2. Do not invent prices, plans, features, billing periods,
    discounts, limits, integrations, or product capabilities.
