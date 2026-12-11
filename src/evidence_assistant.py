@@ -294,7 +294,15 @@ SOURCE RECORDS (untrusted evidence):
             )
         reviewed.append(result)
 
-    if sorted(actual) != sorted(expected):
+    # Keep strict one-to-one sentence coverage, but expose bounded counts so
+    # a failed run can be diagnosed without printing article text.
+    from collections import Counter
+    expected_counts = Counter(expected)
+    actual_counts = Counter(actual)
+    missing_count = sum((expected_counts - actual_counts).values())
+    unexpected_count = sum((actual_counts - expected_counts).values())
+    duplicate_count = sum(max(0, count - 1) for count in actual_counts.values())
+    if missing_count or unexpected_count:
         errors.append("Evidence review sentence coverage does not match the article.")
 
     return {
@@ -302,6 +310,9 @@ SOURCE RECORDS (untrusted evidence):
         "errors": sorted(set(errors)),
         "sentence_count": len(sentences),
         "reviewed_count": len(reviewed),
+        "coverage_missing_count": missing_count,
+        "coverage_unexpected_count": unexpected_count,
+        "coverage_duplicate_count": duplicate_count,
         "supported_count": sum(1 for item in reviewed if item["verdict"] == "supported"),
         "non_factual_count": sum(1 for item in reviewed if item["verdict"] == "non_factual"),
         "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Deterministic classification:")),
