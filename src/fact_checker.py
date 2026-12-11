@@ -153,17 +153,17 @@ def find_unsupported_claim_phrases(article: str, research: str) -> list:
     article_claims = set()
     research_lower = research.casefold()
     advice_opening = re.compile(
-        r"^(?:(?:before|prior to)\\s+(?:signing|buying|choosing|selecting|committing),?\\s*)?"
+        r"^(?:(?:before|prior to)\s+(?:signing|buying|choosing|selecting|committing),?\s*)?"
         r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
         r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
-        r"pay attention to)\\b|"
-        r"^you should\\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\\b",
+        r"pay attention to)\b|"
+        r"^you should\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\b",
         re.IGNORECASE,
     )
     asserted_fact = re.compile(
-        r"\\b(?:vendor|provider|company|plan|service|product)\\b"
-        r"[^.!?\\n]{0,80}\\b(?:costs?|charges?|includes?|offers?|provides?|"
-        r"supports?|allows?|requires?|guarantees?|is|are|has|have)\\b",
+        r"\b(?:vendor|provider|company|plan|service|product)\b"
+        r"[^.!?\n]{0,80}\b(?:costs?|charges?|includes?|offers?|provides?|"
+        r"supports?|allows?|requires?|guarantees?|is|are|has|have)\b",
         re.IGNORECASE,
     )
     # The word "guarantee" can be a subject of editorial advice ("review
