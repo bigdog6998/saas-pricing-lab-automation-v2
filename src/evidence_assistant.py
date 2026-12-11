@@ -28,26 +28,26 @@ EVIDENCE_REQUIRED = re.compile(
     r"includes?|offers?|provides?|supports?|allows?|requires?|"
     r"costs?|charges?|starts\s+at|available\s+on|only\s+on)\b|"
     r"\b(?:vendor|provider|company|plan|service|product|contract|agreement)\b"
-    r"[^.!?\\n]{0,100}\bguarantees?\b|"
-    r"\b(?:is|are|was|were|will be)\\s+guaranteed\\b",
+    r"[^.!?\n]{0,100}\bguarantees?\b|"
+    r"\b(?:is|are|was|were|will be)\s+guaranteed\b",
     re.IGNORECASE,
 )
 
 
 ADVICE_OPENING = re.compile(
-    r"^(?:(?:before|prior to)\\s+(?:signing|buying|choosing|selecting|committing),?\\s*)?"
+    r"^(?:(?:before|prior to)\s+(?:signing|buying|choosing|selecting|committing),?\s*)?"
     r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
     r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
-    r"pay attention to)\\b|"
-    r"^you should\\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\\b",
+    r"pay attention to)\b|"
+    r"^you should\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\b",
     re.IGNORECASE,
 )
 
 
 ASSERTED_VENDOR_FACT = re.compile(
-    r"\\b(?:vendor|provider|company|plan|service|product)\\b"
-    r"[^.!?\\n]{0,80}\\b(?:costs?|charges?|includes?|offers?|provides?|"
-    r"supports?|allows?|requires?|guarantees?|is|are|has|have)\\b",
+    r"\b(?:vendor|provider|company|plan|service|product)\b"
+    r"[^.!?\n]{0,80}\b(?:costs?|charges?|includes?|offers?|provides?|"
+    r"supports?|allows?|requires?|guarantees?|is|are|has|have)\b",
     re.IGNORECASE,
 )
 
@@ -57,7 +57,7 @@ def _is_clear_advice(sentence):
     if not ADVICE_OPENING.search(sentence.strip()):
         return False
     if ASSERTED_VENDOR_FACT.search(sentence) and not re.search(
-        r"\\b(?:whether|if)\\b", sentence, re.IGNORECASE
+        r"\b(?:whether|if)\b", sentence, re.IGNORECASE
     ):
         return False
     return True
