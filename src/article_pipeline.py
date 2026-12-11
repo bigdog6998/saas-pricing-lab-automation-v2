@@ -21,6 +21,7 @@ from .official_sources import (
 from .article_writer import write_article
 from .evidence_assistant import audit_article_claims
 from .article_preflight_agent import analyze_article_draft
+from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
 from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
@@ -817,7 +818,7 @@ def create_article(
                         "article": remote_text,
                     }
 
-        existing_articles = iter_existing_articles()
+        existing_articles = list(iter_existing_articles())
 
         # Pre-review agent runs before the model-backed evidence audit. It
         # flags mixed advice/factual language and enforces the 600-1,000 word
@@ -865,6 +866,79 @@ def create_article(
                 "Specialist assistant suite requires review or blocked the article."
             )
             quality_result["passed"] = False
+
+        # One bounded repair pass when any reviewer blocks the draft. The
+        # repair agent uses only the already fetched and validated official
+        # source records; it cannot approve itself or publish anything.
+        if not quality_result["passed"]:
+            repair_report = repair_article(
+                article=article_record["article"],
+                research_record=research_record,
+                diagnostics={
+                    "quality": quality_result,
+                    "evidence_audit": evidence_audit,
+                    "assistant_suite": assistant_report,
+                    "preflight": preflight_report,
+                },
+                title=article_record["title"],
+                primary_keyword=primary_keyword,
+                word_target=word_target,
+            )
+            repaired_text = repair_report["article"]
+            repaired_count = len(repaired_text.split())
+            article_record = {
+                **article_record,
+                "article": repaired_text,
+                "word_count": repaired_count,
+                "repair": {
+                    "agent": "article_repair",
+                    "model": repair_report["model"],
+                    "attempts": repair_report["attempts"],
+                    "approval_granted": False,
+                },
+            }
+            validate_article_checkpoint(
+                article_record, title, primary_keyword, research_record
+            )
+
+            # Re-run every blocking check against the revised draft. The
+            # repair agent's own assessment is never used as a pass signal.
+            preflight_report = analyze_article_draft(repaired_text)
+            evidence_audit = audit_article_claims(
+                repaired_text, research_record,
+                preflight_report=preflight_report,
+            )
+            quality_result = check_article_for_publication(
+                article=repaired_text,
+                primary_keyword=primary_keyword,
+                research_record=research_record,
+                existing_articles=existing_articles,
+            )
+            quality_result["article_preflight"] = preflight_report
+            if preflight_report.get("status") != "pass":
+                quality_result["errors"].extend(preflight_report.get("errors", []))
+                quality_result["passed"] = False
+            quality_result["evidence_audit"] = evidence_audit
+            if not evidence_audit.get("passed"):
+                quality_result["errors"].append(
+                    "Independent evidence audit rejected one or more repaired article claims."
+                )
+                quality_result["passed"] = False
+            assistant_report = run_assistant_suite(
+                article=repaired_text,
+                title=article_record["title"],
+                primary_keyword=primary_keyword,
+                research_record=assistant_research_record,
+                evidence_audit=evidence_audit,
+                previous_research=checkpoint.get("previous_research"),
+            )
+            quality_result["assistant_suite"] = assistant_report
+            if not assistant_report.get("passed"):
+                quality_result["errors"].append(
+                    "Specialist assistant suite requires review or blocked the repaired article."
+                )
+                quality_result["passed"] = False
+            quality_result["repair_agent"] = repair_report
 
         validate_quality_result(quality_result)
     except Exception as error:
