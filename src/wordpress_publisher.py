@@ -125,6 +125,19 @@ def create_wordpress_draft(
             "Automated WordPress drafts are restricted to the staging site."
         )
 
+    # Verify the authenticated account's identity and least-privilege role
+    # before any create or recovery lookup. This is a read-only GET request.
+    identity = client.verify_current_user()
+    if (
+        not isinstance(identity, dict)
+        or identity.get("read_only") is not True
+        or identity.get("username") != getattr(client, "username", None)
+        or identity.get("roles") != ["contributor"]
+    ):
+        raise PermissionError(
+            "WordPress account verification failed; a matching Contributor account is required."
+        )
+
     progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
     if progress and progress.get("status") == "published":
         raise WordPressConflictError(
