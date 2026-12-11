@@ -203,7 +203,7 @@ Aim for approximately {word_target} words. The required article range is
 600 to 1,000 words: 600 is the minimum that the quality test will accept,
 and 1,000 is the upper limit for this article format. Plan for roughly
 800 words so there is room on either side. Cover the reader's search intent
-with useful, specific detail, but never pad, repeat, or invent facts to
+with useful, specific detail. Never pad, repeat, or invent facts to
 reach the minimum. If the verified evidence cannot support a complete
 600-word article, do not add unsupported claims; let the quality review
 reject it for human review.
