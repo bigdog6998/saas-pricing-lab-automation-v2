@@ -365,3 +365,29 @@ def test_missing_research_sections_are_reported_from_research_summary():
         for error in result["errors"]
     )
 
+
+
+
+def test_editorial_reference_to_price_lock_guarantees_is_not_a_vendor_claim():
+    from src.fact_checker import find_unsupported_claim_phrases
+
+    article = (
+        "Review auto-renewal clauses, price-lock guarantees, and data-export "
+        "policies prior to signing."
+    )
+    assert find_unsupported_claim_phrases(article, "The vendor publishes its pricing terms.") == []
+
+
+def test_asserted_vendor_guarantee_still_requires_research_evidence():
+    from src.fact_checker import find_unsupported_claim_phrases
+
+    article = "The vendor guarantees a price lock for annual contracts."
+    assert find_unsupported_claim_phrases(article, "The vendor publishes annual plans.") == ["guarantees"]
+
+
+def test_verified_vendor_guarantee_phrase_is_not_flagged():
+    from src.fact_checker import find_unsupported_claim_phrases
+
+    article = "The vendor guarantees a price lock for annual contracts."
+    research = "The vendor guarantees a price lock for annual contracts."
+    assert find_unsupported_claim_phrases(article, research) == []
