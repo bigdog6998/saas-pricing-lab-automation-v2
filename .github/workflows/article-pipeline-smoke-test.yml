@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: isolated-article-pipeline-smoke-test
+  group: saas-pricing-lab-state-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
