@@ -152,11 +152,33 @@ def main() -> int:
                 print(f"  supported: {audit.get('supported_count', 'not reported')}")
                 print(f"  editorial advice classified: {audit.get('advisory_count', 0)}")
                 print(f"  non-factual guidance: {audit.get('non_factual_count', 'not reported')}")
+                print(
+                    "  sentence coverage differences: "
+                    f"missing={audit.get('coverage_missing_count', 'not reported')}, "
+                    f"unexpected={audit.get('coverage_unexpected_count', 'not reported')}, "
+                    f"duplicates={audit.get('coverage_duplicate_count', 'not reported')}"
+                )
                 for message in audit.get("errors", [])[:10]:
                     safe_message = "".join(
                         char for char in str(message) if char.isprintable()
                     )[:300]
                     print(f"  - {safe_message}")
+            assistants = quality.get("assistant_suite", {})
+            if isinstance(assistants, dict):
+                print("- Specialist assistant diagnostics:")
+                print(f"  disposition: {assistants.get('disposition', 'not reported')}")
+                for label in ("blocking_assistants", "review_assistants", "advisory_assistants"):
+                    values = assistants.get(label, [])
+                    if isinstance(values, list):
+                        print(f"  {label.replace('_', ' ')}: {', '.join(str(v)[:60] for v in values[:8]) or 'none'}")
+                reports = assistants.get("assistants", {})
+                if isinstance(reports, dict):
+                    for name, report in list(reports.items())[:8]:
+                        if isinstance(report, dict):
+                            print(
+                                f"  {str(name)[:40]}: "
+                                f"{str(report.get('status', 'not reported'))[:30]}"
+                            )
             print("Generated article and research content: not displayed")
             print("Temporary test workspace: discarded when the run ends")
             return 1
