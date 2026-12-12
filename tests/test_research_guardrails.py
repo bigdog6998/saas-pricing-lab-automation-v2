@@ -53,6 +53,42 @@ def test_confidence_score_is_bounded_and_explained():
     assert result["passed_threshold"]
     assert "not a probability" in result["warning"]
 
+
+@pytest.mark.parametrize(
+    "source_authority, corroboration, citation_coverage, total, supported",
+    [
+        (float("nan"), 0.8, 1.0, 10, 10),
+        (0.9, float("inf"), 1.0, 10, 10),
+        (0.9, 0.8, 1.01, 10, 10),
+        ("0.9", 0.8, 1.0, 10, 10),
+        (0.9, 0.8, 1.0, True, 1),
+        (0.9, 0.8, 1.0, 10, 11),
+        (0.9, 0.8, 1.0, 0, 0),
+    ],
+)
+def test_confidence_score_fails_closed_on_malformed_metrics(
+    source_authority, corroboration, citation_coverage, total, supported
+):
+    result = confidence_score(
+        {
+            "average_authority_score": source_authority,
+            "corroboration": {"score": corroboration},
+        },
+        {"citation_coverage": citation_coverage},
+        {"sentence_count": total, "supported_count": supported},
+    )
+    assert result["score"] == 0.0
+    assert result["passed_threshold"] is False
+    assert result["errors"]
+
+
+def test_confidence_score_rejects_malformed_report_objects():
+    result = confidence_score(None, [], "not-an-audit")
+    assert result["score"] == 0.0
+    assert result["passed_threshold"] is False
+    assert len(result["errors"]) >= 3
+
+
 def test_emergency_stop_environment_variable(monkeypatch):
     monkeypatch.setenv("EMERGENCY_STOP", "true")
     with pytest.raises(EmergencyStopError):
