@@ -1227,18 +1227,18 @@ def test_changing_additional_sources_invalidates_saved_research(
             "approved_domains": ["example.com"],
             "checked_at": records[-1]["checked_at"],
             "research": (
-                "## Claim-Level Evidence Map\\n"
-                f"Claim: {records[0]['content']}\\n"
-                f"Source URL: {records[0]['source_url']}\\n"
-                f"Exact quotation: {records[0]['content']}\\n"
-                "Qualification: Source text as supplied.\\n"
-                "Evidence status: DIRECT\\n"
-                "## Source-Based Findings\\nVerified facts.\\n"
-                "## Pricing and Plans\\nPublished pricing.\\n"
-                "## Features and Limitations\\nPublished features.\\n"
-                "## Missing Information\\nNot stated.\\n"
-                "## Conflicting Information\\nNo conflicts.\\n"
-                "## General Observations\\nCompare requirements."
+                "## Claim-Level Evidence Map\n"
+                f"Claim: {records[0]['content']}\n"
+                f"Source URL: {records[0]['source_url']}\n"
+                f"Exact quotation: {records[0]['content']}\n"
+                "Qualification: Source text as supplied.\n"
+                "Evidence status: DIRECT\n"
+                "## Source-Based Findings\nVerified facts.\n"
+                "## Pricing and Plans\nPublished pricing.\n"
+                "## Features and Limitations\nPublished features.\n"
+                "## Missing Information\nNot stated.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nCompare requirements."
             ),
             "claim_evidence_map": [{
                 "claim": records[0]["content"],
