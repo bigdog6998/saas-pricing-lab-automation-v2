@@ -160,6 +160,19 @@ OUTPUT FORMAT:
 
 Use these headings:
 
+## Claim-Level Evidence Map
+Before narrative findings, list one entry for every material factual claim.
+Use exactly these fields, one per line, and separate entries with a blank line:
+Claim: concise factual claim
+Source URL: exact supplied source URL
+Exact quotation: exact contiguous wording copied from that source
+Qualification: conditions, scope, date, or "none stated"
+Evidence status: DIRECT, AMBIGUOUS, CONFLICTING, or ABSENT
+For DIRECT entries, the quotation must appear verbatim in the named source.
+For other statuses, explain uncertainty in Qualification. Never invent a URL
+or quotation. A READY brief must contain at least one DIRECT entry; otherwise
+choose HOLD.
+
 ## Source-Based Findings
 List the verified facts and their supporting source excerpts.
 
