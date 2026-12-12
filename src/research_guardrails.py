@@ -21,6 +21,39 @@ MAX_RESEARCH_SOURCES = 10
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
 
+def source_content_is_duplicate(content, existing_contents, threshold=0.90):
+    """Detect exact or near-identical page text using bounded token shingles."""
+    if not isinstance(content, str) or not content.strip():
+        return True
+    tokens = re.findall(r"[a-z0-9]+", content.casefold())
+    if len(tokens) < 5:
+        candidate = set(tokens)
+    else:
+        candidate = {
+            " ".join(tokens[index:index + 5])
+            for index in range(len(tokens) - 4)
+        }
+    if not candidate:
+        return True
+    for existing in existing_contents:
+        if not isinstance(existing, str) or not existing.strip():
+            continue
+        other_tokens = re.findall(r"[a-z0-9]+", existing.casefold())
+        if len(other_tokens) < 5:
+            other = set(other_tokens)
+        else:
+            other = {
+                " ".join(other_tokens[index:index + 5])
+                for index in range(len(other_tokens) - 4)
+            }
+        if not other:
+            continue
+        similarity = len(candidate & other) / len(candidate | other)
+        if similarity >= threshold:
+            return True
+    return False
+
+
 def _records(record):
     rows = record.get("sources")
     if not isinstance(rows, list) or not rows:
@@ -36,6 +69,7 @@ def _records(record):
         )
     seen_urls = set()
     seen_content_hashes = set()
+    seen_contents = []
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
@@ -49,10 +83,15 @@ def _records(record):
             fragment="",
         ).geturl().rstrip("/")
         content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
-        if canonical_url in seen_urls or content_hash in seen_content_hashes:
+        if (
+            canonical_url in seen_urls
+            or content_hash in seen_content_hashes
+            or source_content_is_duplicate(item["content"], seen_contents)
+        ):
             raise ValueError("Source review rejects duplicate pages or repeated source content.")
         seen_urls.add(canonical_url)
         seen_content_hashes.add(content_hash)
+        seen_contents.append(item["content"])
         try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
             if stamp.tzinfo is None or stamp.utcoffset() is None:
