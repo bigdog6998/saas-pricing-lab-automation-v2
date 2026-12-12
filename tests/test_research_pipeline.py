@@ -24,13 +24,19 @@ def setup_research_mocks(tmp_path, monkeypatch):
         return {
             "source_url": url,
             "checked_at": datetime.now(timezone.utc).isoformat(),
-            "content": "Official pricing information.",
+            "content": "Official pricing information. The Starter plan costs $20 per month.",
         }
 
     def fake_research(prompt, source_content=""):
         research_calls.append(prompt)
         return {
             "research": (
+                "## Claim-Level Evidence Map\\n"
+                "Claim: The Starter plan costs $20 per month.\\n"
+                "Source URL: https://example.com/pricing\\n"
+                "Exact quotation: The Starter plan costs $20 per month.\\n"
+                "Qualification: Monthly price as stated.\\n"
+                "Evidence status: DIRECT\\n"
                 "## Source-Based Findings\nVerified official information.\n"
                 "## Pricing and Plans\nVerified pricing details.\n"
                 "## Features and Limitations\nVerified features and limits.\n"
@@ -799,3 +805,29 @@ def test_research_readiness_rejects_unresolved_critical_gaps():
     )
     with pytest.raises(ValueError, match="critical evidence gaps"):
         research_pipeline.validate_research_readiness(brief)
+
+
+def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
+    source = [{"source_url": "https://example.com/pricing", "content": "The Starter plan costs $20 per month."}]
+    brief = (
+        "## Claim-Level Evidence Map\\nClaim: Starter costs $20 monthly.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan costs $20 per month.\\n"
+        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+    )
+    assert research_pipeline.validate_claim_evidence_map(brief, source)[0]["evidence_status"] == "DIRECT"
+    with pytest.raises(ValueError, match="does not match"):
+        research_pipeline.validate_claim_evidence_map(brief.replace("$20", "$25"), source)
+    with pytest.raises(ValueError, match="not fetched"):
+        research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
+
+
+def test_claim_evidence_map_requires_direct_evidence():
+    brief = (
+        "## Claim-Level Evidence Map\\nClaim: Billing is unclear.\\n"
+        "Source URL: https://example.com/pricing\\nExact quotation: none\\n"
+        "Qualification: Not stated.\\nEvidence status: ABSENT\\n"
+    )
+    source = [{"source_url": "https://example.com/pricing", "content": "Official pricing information."}]
+    with pytest.raises(ValueError, match="no directly verified"):
+        research_pipeline.validate_claim_evidence_map(brief, source)
