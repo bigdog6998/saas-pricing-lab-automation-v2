@@ -32,6 +32,7 @@ from .topic_manager import (
     find_duplicate_topic,
     find_topic_overlaps,
     get_registered_topic,
+    normalize_text,
     register_topic,
 )
 from .progress_store import (
@@ -398,7 +399,6 @@ def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
 
     return False
 
-
 def validate_quality_result(quality_result: dict) -> None:
     """Reject malformed or contradictory quality-check results."""
 
@@ -467,6 +467,52 @@ def validate_registration(registration: dict, title: str) -> None:
         raise ValueError(
             "Topic registration contains an invalid topic ID."
         )
+
+
+def find_duplicate_progress_titles(title, current_topic_id, progress_path):
+    """Find the same normalized title under another saved progress record.
+
+    The topic registry intentionally records topics only after a successful
+    quality review. Progress checkpoints also contain attempted topics, so
+    consult them before spending more research or model requests. The current
+    topic ID is excluded to allow a failed run to resume safely.
+    """
+    normalized_title = normalize_text(title)
+    saved_progress = load_progress(
+        progress_path,
+        include_content=False,
+    )
+    duplicate_ids = []
+
+    for saved_topic_id, record in saved_progress["topics"].items():
+        if saved_topic_id == current_topic_id:
+            continue
+
+        checkpoint = record.get("checkpoint_data", {})
+        if not isinstance(checkpoint, dict):
+            continue
+
+        pipeline_inputs = checkpoint.get("pipeline_inputs", {})
+        saved_title = (
+            pipeline_inputs.get("title")
+            if isinstance(pipeline_inputs, dict) else None
+        )
+
+        if not isinstance(saved_title, str) or not saved_title.strip():
+            saved_article = checkpoint.get("article", {})
+            saved_title = (
+                saved_article.get("title")
+                if isinstance(saved_article, dict) else None
+            )
+
+        if isinstance(saved_title, str) and saved_title.strip():
+            try:
+                if normalize_text(saved_title) == normalized_title:
+                    duplicate_ids.append(saved_topic_id)
+            except ValueError:
+                continue
+
+    return sorted(set(duplicate_ids))
 
 
 def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
@@ -602,6 +648,18 @@ def create_article(
 
     if progress is not None and not isinstance(progress, dict):
         raise ValueError("Saved topic progress has an invalid format.")
+
+    duplicate_progress_ids = find_duplicate_progress_titles(
+        title,
+        topic_id,
+        progress_path,
+    )
+    if duplicate_progress_ids:
+        raise ValueError(
+            "This topic was already attempted under another saved progress "
+            "record and requires review: "
+            + ", ".join(duplicate_progress_ids)
+        )
 
     checkpoint = (
         copy.deepcopy(progress.get("checkpoint_data", {}))
@@ -798,7 +856,6 @@ def create_article(
         **research_record,
         "source_quality_audit": source_quality_audit,
     }
-
     # Stage 2: Recover or write the article. Old article checkpoints that
     # do not retain the complete five-source inventory are regenerated.
     article_record = checkpoint.get("article")
@@ -1121,7 +1178,6 @@ def create_article(
         "registration": registration,
         "published": False,
     }
-
 
 
 
