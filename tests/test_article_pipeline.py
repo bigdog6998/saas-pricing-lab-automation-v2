@@ -189,6 +189,81 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["quality"]["passed"] is True
 
 
+
+def test_article_pipeline_stops_after_two_independently_rejected_repairs(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
+    repair_calls = []
+    audit_calls = []
+
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline, "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        },
+    )
+
+    def reject_audit(article, research_record, preflight_report=None):
+        audit_calls.append(article)
+        return {
+            "passed": False,
+            "errors": ["An article sentence was not verified: unsupported"],
+            "sentence_count": 12,
+            "reviewed_count": 12,
+            "supported_count": 11,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [],
+        }
+
+    def repair_once_per_call(article, research_record, diagnostics, title,
+                             primary_keyword, word_target=800):
+        repair_calls.append(diagnostics)
+        return {
+            "article": article,
+            "model": "test-repair-agent",
+            "word_count": len(article.split()),
+            "attempts": len(repair_calls),
+            "approval_granted": False,
+        }
+
+    monkeypatch.setattr(article_pipeline, "audit_article_claims", reject_audit)
+    monkeypatch.setattr(article_pipeline, "repair_article", repair_once_per_call)
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(repair_calls) == 2
+    assert len(audit_calls) == 3  # initial draft plus a fresh audit after each repair
+    assert result["article"]["repair"]["attempts"] == 2
+    assert len(result["article"]["repair"]["history"]) == 2
+    assert result["article"]["repair"]["approval_granted"] is False
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None
+
+
 def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
     research_record = make_research_record()
     article_text = make_article().replace(
