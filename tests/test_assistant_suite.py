@@ -261,3 +261,28 @@ def test_compliance_does_not_borrow_support_from_another_sentence():
     )
     assert result["status"] == "review"
     assert result["unsupported_high_risk_phrases"]
+
+
+def test_fact_checker_exposes_bounded_evidence_failure_counts():
+    result = run_assistant_suite(
+        "A vendor offers a feature.\\n\\n## Overview\\nUseful guidance.",
+        "CRM pricing guide",
+        "CRM pricing",
+        record(),
+        {
+            "passed": False,
+            "supported_count": 0,
+            "sentence_count": 2,
+            "errors": ["unsupported claim"],
+            "failure_issue_counts": {
+                "unsupported_claim": 1,
+                "factual_claim_mislabeled_non_factual": 1,
+                "unsafe_unrecognized_code": 99,
+            },
+        },
+    )
+    fact_checker = result["assistants"]["fact_checker"]
+    assert fact_checker["failure_issue_counts"] == {
+        "unsupported_claim": 1,
+        "factual_claim_mislabeled_non_factual": 1,
+    }
