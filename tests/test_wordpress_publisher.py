@@ -25,8 +25,8 @@ class DraftClient:
             "read_only": True,
         }
 
-    def create_draft(self, topic_id, title, content):
-        self.calls.append((topic_id, title, content))
+    def create_draft(self, topic_id, title, content, excerpt=None):
+        self.calls.append((topic_id, title, content, excerpt))
         return self.result
 
 
@@ -220,11 +220,11 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
                 "read_only": True,
             }
 
-        def create_draft(self, topic_id, title, content):
+        def create_draft(self, topic_id, title, content, excerpt=None):
             self.create_calls += 1
             raise WordPressUncertainResult("verification could not be completed")
 
-        def find_verified_draft(self, topic_id, title, content):
+        def find_verified_draft(self, topic_id, title, content, excerpt=None):
             self.lookup_calls += 1
             return None
 
@@ -284,3 +284,20 @@ def test_refuses_wordpress_draft_when_account_identity_does_not_match(monkeypatc
             "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json", client=client
         )
     assert client.calls == []
+
+
+
+def test_wordpress_excerpt_is_plain_text_and_bounded():
+    excerpt = wordpress_publisher.build_wordpress_excerpt(
+        "# CRM Pricing Guide\n\nCompare **plans** and [official pricing](https://example.com)."
+    )
+    assert "<" not in excerpt and ">" not in excerpt
+    assert "CRM Pricing Guide" in excerpt
+    assert "Compare plans" in excerpt
+    assert "https://example.com" not in excerpt
+
+
+def test_wordpress_excerpt_truncates_long_content():
+    excerpt = wordpress_publisher.build_wordpress_excerpt("A useful sentence. " * 100, max_length=100)
+    assert len(excerpt) <= 101
+    assert excerpt.endswith("…")
