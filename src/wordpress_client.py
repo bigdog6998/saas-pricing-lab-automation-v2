@@ -200,7 +200,7 @@ class WordPressDraftClient:
             "slug": slug,
             "status": "draft",
             "context": "edit",
-            "_fields": "id,slug,status,title,content,excerpt",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media",
         })
         result = self._request("GET", self.api_root + "/posts?" + query)
         if not isinstance(result, list):
@@ -211,7 +211,7 @@ class WordPressDraftClient:
         """Read one post directly by the ID returned from WordPress create."""
         query = urlencode({
             "context": "edit",
-            "_fields": "id,slug,status,title,content,excerpt",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media",
         })
         result = self._request(
             "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
@@ -221,7 +221,7 @@ class WordPressDraftClient:
         return result
 
     @staticmethod
-    def _matches(post, slug, title, content, excerpt=None):
+    def _matches(post, slug, title, content, excerpt=None, featured_media=None):
         if not isinstance(post, dict):
             return False
         post_title = post.get("title")
@@ -240,6 +240,7 @@ class WordPressDraftClient:
         )
         return (
             (excerpt is None or excerpt_raw == excerpt)
+            and (featured_media is None or post.get("featured_media") == featured_media)
             and post.get("slug") == slug
             and post.get("status") == "draft"
             and isinstance(post.get("id"), int)
@@ -249,7 +250,7 @@ class WordPressDraftClient:
             and content_raw == content
         )
 
-    def find_verified_draft(self, topic_id, title, content, excerpt=None):
+    def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
         """Read-only lookup used to resolve previously ambiguous create attempts."""
         slug = self._validate_article(topic_id, title, content)
         existing = self._lookup(slug)
@@ -260,7 +261,7 @@ class WordPressDraftClient:
         if not existing:
             return None
         post = existing[0]
-        if not self._matches(post, slug, title, content, excerpt):
+        if not self._matches(post, slug, title, content, excerpt, featured_media):
             raise WordPressConflictError(
                 "A WordPress post already uses this topic marker with different content."
             )
@@ -276,7 +277,7 @@ class WordPressDraftClient:
             "status": "draft",
             "context": "edit",
             "per_page": 20,
-            "_fields": "id,slug,status,title,content,excerpt",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media",
         })
         result = self._request("GET", self.api_root + "/posts?" + query)
         if not isinstance(result, list):
@@ -505,7 +506,7 @@ class WordPressDraftClient:
             "source_url": verified.get("source_url"), "recovered": False,
         }
 
-    def create_draft(self, topic_id, title, content, excerpt=None):
+    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
         if excerpt is not None and (
@@ -513,7 +514,11 @@ class WordPressDraftClient:
         ):
             raise ValueError("WordPress excerpt must be text no longer than 5000 characters.")
 
-        existing = self.find_verified_draft(topic_id, title, content, excerpt)
+        if featured_media is not None and (
+            not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0
+        ):
+            raise ValueError("Featured media ID must be a positive integer.")
+        existing = self.find_verified_draft(topic_id, title, content, excerpt, featured_media)
         if existing is not None:
             return existing
 
@@ -525,6 +530,8 @@ class WordPressDraftClient:
         }
         if excerpt is not None:
             payload["excerpt"] = excerpt
+        if featured_media is not None:
+            payload["featured_media"] = featured_media
         try:
             created = self._request("POST", self.api_root + "/posts", payload)
         except WordPressTransportError as error:
@@ -538,7 +545,7 @@ class WordPressDraftClient:
                 ) from verify_error
             if (
                 len(recovered) == 1
-                and self._matches(recovered[0], slug, title, content, excerpt)
+                and self._matches(recovered[0], slug, title, content, excerpt, featured_media)
             ):
                 post = recovered[0]
                 return {
@@ -575,7 +582,7 @@ class WordPressDraftClient:
             ) from error
 
         if (
-            not self._matches(post, slug, title, content, excerpt)
+            not self._matches(post, slug, title, content, excerpt, featured_media)
             or post.get("id") != created["id"]
         ):
             raise WordPressUncertainResult(
