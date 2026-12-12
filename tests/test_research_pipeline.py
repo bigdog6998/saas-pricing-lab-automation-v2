@@ -24,6 +24,13 @@ def setup_research_mocks(tmp_path, monkeypatch):
         return {
             "source_url": url,
             "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [{
+                "signal_type": "page_modified_metadata",
+                "value": "2026-11-20T10:00:00Z",
+                "source": "html_meta:article:modified_time",
+                "verification_status": "unverified",
+            }],
+            "publisher_date_signals_verified": False,
             "content": "Official pricing information. The Starter plan costs $20 per month.",
         }
 
@@ -96,6 +103,8 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
     assert "Official pricing information." in first["source_content"]
     assert "OFFICIAL SOURCE 1: https://example.com/pricing" in first["source_content"]
     assert first["source_content_length"] == len(first["source_content"])
+    assert first["sources"][0]["publisher_date_signals"][0]["value"] == "2026-11-20T10:00:00Z"
+    assert first["sources"][0]["publisher_date_signals_verified"] is False
 
 
 def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
@@ -879,3 +888,42 @@ def test_research_record_uses_chronologically_latest_source_timestamp(
     assert result["checked_at"].endswith("+00:00")
     assert len(fetch_calls) == 2
     assert len(research_calls) == 1
+
+
+
+def test_cache_rejects_publisher_date_signal_marked_verified(tmp_path, monkeypatch):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["sources"][0]["publisher_date_signals_verified"] = True
+
+    assert research_pipeline.validate_cache_record(
+        first,
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    ) is False
+
+
+def test_cache_rejects_malformed_publisher_date_signal(tmp_path, monkeypatch):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["sources"][0]["publisher_date_signals"][0]["verification_status"] = "verified"
+
+    assert research_pipeline.validate_cache_record(
+        first,
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    ) is False
