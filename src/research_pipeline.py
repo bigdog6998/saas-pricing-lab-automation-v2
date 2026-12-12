@@ -17,6 +17,8 @@ from .official_sources import (
 
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
@@ -175,6 +177,8 @@ def validate_cache_record(
 
     source_records = cached.get("sources")
     if not isinstance(source_records, list) or not source_records:
+        return False
+    if not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES:
         return False
     if len(source_records) != len(expected_source_urls):
         return False
@@ -346,13 +350,17 @@ def research_official_source(
         additional_source_urls = []
     if (
         not isinstance(additional_source_urls, list)
-        or len(additional_source_urls) > 4
+        or len(additional_source_urls) > MAX_RESEARCH_SOURCES - 1
         or any(not valid_https_url(url) for url in additional_source_urls)
         or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
     ):
         raise ValueError("Additional official source URLs are invalid.")
 
     requested_source_urls = [source_url] + additional_source_urls
+    if not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Research requires at least {MIN_RESEARCH_SOURCES} distinct source URLs."
+        )
     if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
         raise ValueError("Official source URLs are invalid.")
 
@@ -417,6 +425,7 @@ def research_official_source(
 
     # Fetch and validate every official source before asking Gemini.
     source_records = []
+    seen_content_hashes = set()
     for requested_url in requested_source_urls:
         source = fetch_official_page(requested_url, approved_domains)
         if (
@@ -445,11 +454,21 @@ def research_official_source(
                 "An official source returned invalid content."
             ) from error
 
-        if any(
-            item["source_url"].rstrip("/") == source["source_url"].rstrip("/")
-            for item in source_records
+        canonical_url = source["source_url"].split("#", 1)[0].rstrip("/")
+        content_hash = __import__("hashlib").sha256(
+            source["content"].encode("utf-8")
+        ).hexdigest()
+        if (
+            any(
+                item["source_url"].split("#", 1)[0].rstrip("/") == canonical_url
+                for item in source_records
+            )
+            or content_hash in seen_content_hashes
         ):
-            raise ValueError("Multiple requested sources resolved to the same page.")
+            raise ValueError(
+                "Multiple requested sources resolved to the same page or repeated content."
+            )
+        seen_content_hashes.add(content_hash)
 
         source_records.append({
             "requested_source_url": requested_url,
