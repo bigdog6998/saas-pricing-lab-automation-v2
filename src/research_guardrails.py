@@ -140,15 +140,31 @@ def evaluate_research_sources(record):
                 continue
             context = match.group("context").lower()
             period = "annual" if re.search(r"\b(?:annual|annually|year|yearly)\b", context) else ("monthly" if re.search(r"\b(?:monthly|month)\b", context) else "unspecified")
-            price_facts.append((match.group("plan").lower(), money.group("currency"), period, amount, url))
+            parsed_source = urlparse(url)
+            host = (parsed_source.hostname or "").lower().removeprefix("www.")
+            path_parts = [part for part in parsed_source.path.split("/") if part]
+            # HubSpot's standalone Hub price pages intentionally show different
+            # Professional/Enterprise prices. Keep those product scopes apart;
+            # for other publishers, compare same-named plans across the domain.
+            product_scope = host
+            if host.endswith("hubspot.com") and len(path_parts) >= 2 and path_parts[0] == "pricing":
+                product_scope = f"{host}/{path_parts[1]}"
+            price_facts.append((
+                match.group("plan").lower(),
+                money.group("currency"),
+                period,
+                amount,
+                url,
+                product_scope,
+            ))
     grouped = {}
-    for plan, currency, period, amount, url in price_facts:
-        grouped.setdefault((plan, currency, period), []).append((amount, url))
+    for plan, currency, period, amount, url, product_scope in price_facts:
+        grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url))
     contradictions = []
-    for (plan, currency, period), values in grouped.items():
+    for (plan, currency, period, product_scope), values in grouped.items():
         amounts = sorted({value[0] for value in values})
         if len(amounts) > 1:
-            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
+            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "product_scope": product_scope, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
     domain_count = len(domains)
     corroboration = 0.55 if domain_count == 1 else (0.82 if domain_count == 2 else 1.0)
     authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
