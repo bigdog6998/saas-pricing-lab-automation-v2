@@ -3,6 +3,7 @@ import fcntl
 import json
 import os
 import re
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -91,7 +92,7 @@ def reserve_gemini_request(model, prompt):
     assert_not_stopped()
     if not isinstance(model, str) or not model.strip() or not isinstance(prompt, str):
         raise ValueError("Gemini request metadata is invalid.")
-    site_id = os.getenv("GEMINI_SITE_ID", DEFAULT_SITE_ID).strip().lower()
+    site_id = os.getenv("GEMINI_SITE_ID", DEFAULT_SITE_ID).strip()
     if not SITE_ID_PATTERN.fullmatch(site_id):
         raise GeminiBudgetExceeded("GEMINI_SITE_ID must be a short lowercase identifier.")
     now = datetime.now(timezone.utc)
@@ -111,48 +112,63 @@ def reserve_gemini_request(model, prompt):
             raise GeminiBudgetExceeded(
                 "Gemini usage ledger is missing; refusing API calls until its history is restored or explicitly initialized."
             )
-        with path.open("r+", encoding="utf-8") as handle:
+        with path.open("r", encoding="utf-8") as handle:
             raw = handle.read(MAX_LEDGER_BYTES + 1)
-            if len(raw.encode("utf-8")) > MAX_LEDGER_BYTES:
-                raise GeminiBudgetExceeded("Gemini usage ledger exceeds its size limit.")
-            if not raw.strip():
-                raise GeminiBudgetExceeded("Gemini usage ledger is empty; refusing API calls.")
+        if len(raw.encode("utf-8")) > MAX_LEDGER_BYTES:
+            raise GeminiBudgetExceeded("Gemini usage ledger exceeds its size limit.")
+        if not raw.strip():
+            raise GeminiBudgetExceeded("Gemini usage ledger is empty; refusing API calls.")
+        try:
+            data = _normalize_ledger(json.loads(raw))
+        except (ValueError, UnicodeDecodeError) as error:
+            raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.") from error
+
+        daily = data["days"].get(day, _empty_bucket())
+        monthly = data["months"].get(month, _empty_bucket())
+        site = data["sites"].setdefault(site_id, {"days": {}, "months": {}})
+        site_daily = site["days"].get(day, _empty_bucket())
+        site_monthly = site["months"].get(month, _empty_bucket())
+        size = len(prompt)
+        if daily["requests"] + 1 > caps[0] or daily["input_chars"] + size > caps[2]:
+            raise GeminiBudgetExceeded("Daily Gemini usage budget reached.")
+        if monthly["requests"] + 1 > caps[1] or monthly["input_chars"] + size > caps[3]:
+            raise GeminiBudgetExceeded("Monthly Gemini usage budget reached.")
+
+        for bucket in (daily, monthly, site_daily, site_monthly):
+            bucket["requests"] += 1
+            bucket["input_chars"] += size
+        data["days"][day] = daily
+        data["months"][month] = monthly
+        site["days"][day] = site_daily
+        site["months"][month] = site_monthly
+        data["days"] = dict(sorted(data["days"].items())[-45:])
+        data["months"] = dict(sorted(data["months"].items())[-15:])
+        for site_record in data["sites"].values():
+            site_record["days"] = dict(sorted(site_record["days"].items())[-45:])
+            site_record["months"] = dict(sorted(site_record["months"].items())[-15:])
+        payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
+        if len(payload.encode("utf-8")) > MAX_LEDGER_BYTES:
+            raise GeminiBudgetExceeded("Gemini usage ledger would exceed its size limit.")
+
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=path.parent,
+                prefix=f".{path.name}.", suffix=".tmp", delete=False
+            ) as handle:
+                temporary_path = Path(handle.name)
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary_path, path)
+            directory_fd = os.open(path.parent, os.O_RDONLY)
             try:
-                data = _normalize_ledger(json.loads(raw))
-            except (ValueError, UnicodeDecodeError) as error:
-                raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.") from error
-
-            daily = data["days"].get(day, _empty_bucket())
-            monthly = data["months"].get(month, _empty_bucket())
-            site = data["sites"].setdefault(site_id, {"days": {}, "months": {}})
-            site_daily = site["days"].get(day, _empty_bucket())
-            site_monthly = site["months"].get(month, _empty_bucket())
-            size = len(prompt)
-            if daily["requests"] + 1 > caps[0] or daily["input_chars"] + size > caps[2]:
-                raise GeminiBudgetExceeded("Daily Gemini usage budget reached.")
-            if monthly["requests"] + 1 > caps[1] or monthly["input_chars"] + size > caps[3]:
-                raise GeminiBudgetExceeded("Monthly Gemini usage budget reached.")
-
-            for bucket in (daily, monthly, site_daily, site_monthly):
-                bucket["requests"] += 1
-                bucket["input_chars"] += size
-            data["days"][day] = daily
-            data["months"][month] = monthly
-            site["days"][day] = site_daily
-            site["months"][month] = site_monthly
-            data["days"] = dict(sorted(data["days"].items())[-45:])
-            data["months"] = dict(sorted(data["months"].items())[-15:])
-            for site_record in data["sites"].values():
-                site_record["days"] = dict(sorted(site_record["days"].items())[-45:])
-                site_record["months"] = dict(sorted(site_record["months"].items())[-15:])
-            payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
-            if len(payload.encode("utf-8")) > MAX_LEDGER_BYTES:
-                raise GeminiBudgetExceeded("Gemini usage ledger would exceed its size limit.")
-            handle.seek(0)
-            handle.truncate()
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
         fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
     return {
         "day": day,
