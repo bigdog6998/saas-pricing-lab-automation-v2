@@ -55,6 +55,19 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "reason": item.get("reason", "")[:MAX_REASON_CHARS]
                 if isinstance(item.get("reason"), str) else "",
         }
+        finding["issue_type"] = {
+            "supported": "verified_fact",
+            "unsupported": "unsupported_fact",
+            "uncertain": "insufficient_or_ambiguous_evidence",
+            "non_factual": "editorial_advice",
+        }[verdict]
+        finding["repair_action"] = {
+            "supported": "preserve",
+            "unsupported": "remove_or_rewrite_from_direct_evidence",
+            "uncertain": "verify_or_remove",
+            "non_factual": "retain_only_without_vendor_assertion",
+        }[verdict]
+
         if verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
         elif verdict == "non_factual":
@@ -144,6 +157,8 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "unsupported": sum(item["verdict"] == "unsupported" for item in findings),
             "uncertain": sum(item["verdict"] == "uncertain" for item in findings),
             "general_advice": sum(item["verdict"] == "non_factual" for item in findings),
+            "unsupported_facts": sum(item["issue_type"] == "unsupported_fact" for item in findings),
+            "insufficient_evidence": sum(item["issue_type"] == "insufficient_or_ambiguous_evidence" for item in findings),
             "coverage_missing": missing,
             "coverage_unexpected": unexpected,
             "article_duplicate_sentences": article_duplicates,
