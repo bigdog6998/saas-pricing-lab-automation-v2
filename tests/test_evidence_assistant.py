@@ -360,3 +360,53 @@ def test_duplicate_article_sentences_are_reported_separately_from_audit_duplicat
     assert result["coverage_unexpected_count"] == 0
     assert result["article_duplicate_sentence_count"] == 1
     assert result["audit_duplicate_sentence_count"] == 1
+
+
+
+def test_audit_returns_bounded_failure_codes_without_sentence_text(monkeypatch):
+    unsupported = "The plan includes SSO."
+    missing_quote = "The Basic plan costs $10 per month."
+    payload = audit_payload(
+        item(
+            unsupported,
+            verdict="unsupported",
+            quote="",
+            url="",
+            reason="Private model explanation must not enter diagnostic output.",
+        ),
+        item(
+            missing_quote,
+            quote="The Basic plan costs $99 per month.",
+        ),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        unsupported + " " + missing_quote,
+        research_record(),
+    )
+
+    assert result["passed"] is False
+    assert result["failure_diagnostics"] == [
+        {"sentence_index": 1, "issue_code": "unsupported_claim"},
+        {"sentence_index": 2, "issue_code": "quote_not_found_in_source"},
+    ]
+    assert result["failure_issue_counts"] == {
+        "quote_not_found_in_source": 1,
+        "unsupported_claim": 1,
+    }
+    assert "text" not in result["failure_diagnostics"][0]
+    assert "reason" not in result["failure_diagnostics"][0]
+
+
+def test_mislabeled_non_factual_claim_has_specific_failure_code(monkeypatch):
+    sentence = "This plan includes SSO."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": 1,
+        "issue_code": "factual_claim_mislabeled_non_factual",
+    }]
