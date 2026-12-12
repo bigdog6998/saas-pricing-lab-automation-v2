@@ -32,6 +32,11 @@ def _serialize_fact_check_report(report):
     return serialized
 
 
+def _normalise_quote(value):
+    """Normalize whitespace consistently when matching a quote to source text."""
+    return re.sub(r"\s+", " ", value).strip().casefold()
+
+
 def _source_records(research_record):
     records = research_record.get("sources")
     if not isinstance(records, list) or not records:
@@ -84,7 +89,6 @@ def repair_article(article, research_record, diagnostics, title,
     if not isinstance(claim_ledger, list) or not claim_ledger:
         raise ValueError("Repair agent requires the validated claim-level evidence map.")
     source_text_by_url = {item["source_url"]: item["content"] for item in sources}
-    normalize_quote = lambda value: re.sub(r"\\s+", " ", value).strip().casefold()
     safe_claim_ledger = []
     for item in claim_ledger:
         if (
@@ -101,7 +105,7 @@ def repair_article(article, research_record, diagnostics, title,
             if (
                 not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
-                or normalize_quote(item["quote"]) not in normalize_quote(source_text)
+                or _normalise_quote(item["quote"]) not in _normalise_quote(source_text)
             ):
                 raise ValueError("Repair agent received a direct claim without matching source evidence.")
         safe_claim_ledger.append({
