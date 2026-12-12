@@ -268,3 +268,22 @@ def test_research_source_gate_rejects_duplicate_pages_and_repeated_content(monke
     ]
     with pytest.raises(ValueError, match="duplicate pages or repeated source content"):
         evaluate_research_sources(record(*rows))
+
+
+
+def test_hubspot_prices_are_compared_within_product_scope():
+    result = evaluate_research_sources(record(
+        source(
+            "https://www.hubspot.com/pricing/sales",
+            "Sales Hub Professional plan costs $90 per month.",
+        ),
+        source(
+            "https://www.hubspot.com/pricing/content",
+            "Content Hub Professional plan costs $450 per month.",
+        ),
+        source("https://www.hubspot.com/pricing/service", "Service Hub includes ticketing and support."),
+        source("https://www.hubspot.com/pricing/suite", "Customer Platform bundles multiple Hubs."),
+        source("https://www.hubspot.com/pricing/marketing", "Marketing Hub includes campaign tools."),
+    ))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
