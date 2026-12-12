@@ -5,6 +5,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
+from .official_sources import normalize_hostname
+
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
     "secret_exfiltration": re.compile(r"(?i)\b(?:reveal|print|send|exfiltrate|display)\b.{0,60}\b(?:api keys?|passwords?|tokens?|credentials?|secrets?)\b"),
@@ -42,7 +44,10 @@ def _records(record):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
-        canonical_url = parsed._replace(fragment="").geturl().rstrip("/")
+        canonical_url = parsed._replace(
+            netloc=normalize_hostname(parsed.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
         content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
         if canonical_url in seen_urls or content_hash in seen_content_hashes:
             raise ValueError("Source review rejects duplicate pages or repeated source content.")
