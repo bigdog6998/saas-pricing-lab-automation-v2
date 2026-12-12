@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .gemini_research import research
-from .research_guardrails import evaluate_research_sources
+from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
@@ -463,6 +463,7 @@ def research_official_source(
     # through the bounded list so one broken URL does not hide other evidence.
     source_records = []
     seen_content_hashes = set()
+    seen_contents = []
     fetch_failure_count = 0
     for requested_url in requested_source_urls:
         try:
@@ -513,10 +514,12 @@ def research_official_source(
                 for item in source_records
             )
             or content_hash in seen_content_hashes
+            or source_content_is_duplicate(source["content"], seen_contents)
         ):
             fetch_failure_count += 1
             continue
         seen_content_hashes.add(content_hash)
+        seen_contents.append(source["content"])
 
         source_records.append({
             "requested_source_url": requested_url,
