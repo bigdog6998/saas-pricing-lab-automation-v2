@@ -308,3 +308,26 @@ def test_coverage_diagnostics_count_rewritten_and_duplicate_sentences(monkeypatc
     assert result["coverage_missing_count"] == 1
     assert result["coverage_unexpected_count"] == 1
     assert result["coverage_duplicate_count"] == 1
+    assert result["article_duplicate_sentence_count"] == 0
+    assert result["audit_duplicate_sentence_count"] == 1
+
+
+
+def test_duplicate_article_sentences_are_reported_separately_from_audit_duplicates(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    payload = audit_payload(
+        item(sentence, quote="The Basic plan costs $10 per month."),
+        item(sentence, quote="The Basic plan costs $10 per month."),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        sentence + " " + sentence,
+        research_record(),
+    )
+
+    assert result["passed"] is True
+    assert result["coverage_missing_count"] == 0
+    assert result["coverage_unexpected_count"] == 0
+    assert result["article_duplicate_sentence_count"] == 1
+    assert result["audit_duplicate_sentence_count"] == 1
