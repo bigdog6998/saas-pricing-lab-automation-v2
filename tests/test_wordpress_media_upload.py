@@ -6,6 +6,7 @@ from src.wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
     WordPressTransportError,
+    WordPressUncertainResult,
 )
 
 
@@ -115,7 +116,7 @@ def test_uncertain_upload_rejects_recovery_record_with_wrong_media_type():
         return result
 
     fake.upload_transport = upload_with_wrong_type
-    with pytest.raises(Exception, match="outcome is uncertain"):
+    with pytest.raises(WordPressUncertainResult, match="outcome is uncertain"):
         make_client(fake).upload_image(
             "pricing-chart.png", PNG, "Pricing comparison chart", "image/png"
         )
