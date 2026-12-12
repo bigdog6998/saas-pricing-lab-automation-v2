@@ -99,7 +99,16 @@ def evaluate_research_sources(record):
         "average_authority_score": authority_score,
         "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct hostnames do not prove independent ownership or corroboration."},
         "prompt_injection": {"detected": bool(injections), "findings": injections},
-        "pricing_verification": {"stale_pricing_sources": stale, "checks": freshness},
+        "pricing_verification": {
+            "stale_pricing_sources": stale,
+            "checks": freshness,
+            "timestamp_meaning": (
+                "checked_at records when this system retrieved the page; "
+                "it does not establish when the publisher last changed or "
+                "verified the pricing content."
+            ),
+            "content_publication_date_verified": False,
+        },
         "contradictions": contradictions,
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
