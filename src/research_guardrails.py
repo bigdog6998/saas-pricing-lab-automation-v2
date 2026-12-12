@@ -196,6 +196,16 @@ def citation_integrity_assistant(audit, research_record):
             "source_url": research_record.get("source_url"),
             "content": research_record.get("source_content"),
         }] if isinstance(research_record, dict) else []
+    if (
+        not isinstance(sources, list)
+        or not MIN_RESEARCH_SOURCES <= len(sources) <= MAX_RESEARCH_SOURCES
+    ):
+        return {
+            "status": "blocked", "citation_coverage": 0.0,
+            "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
+            "issue_codes": ["insufficient_research_sources"],
+            "errors": ["At least five verified source records are required."],
+        }
     if not isinstance(sentences, list) or not sources or not sentences:
         return {
             "status": "blocked", "citation_coverage": 0.0,
