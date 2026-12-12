@@ -233,6 +233,8 @@ After drafting, citation integrity rechecks supported sentences against source U
 
 Gemini calls use a shared, site-attributed UTC usage ledger. Defaults: 160 attempted requests / 200,000 input characters per day and 3,200 requests / 1,000,000 input characters per month. Every retry and fallback consumes a reservation. These are request/input-size ceilings, not dollar estimates. Limits use GEMINI_MAX_REQUESTS_PER_DAY, GEMINI_MAX_REQUESTS_PER_MONTH, GEMINI_MAX_INPUT_CHARS_PER_DAY, and GEMINI_MAX_INPUT_CHARS_PER_MONTH. The version-2 ledger retains global totals and attributes daily/monthly usage to GEMINI_SITE_ID. The manual article smoke-test workflow restores and saves the common gemini-usage-state artifact and uses the repository-wide gemini-global-usage-ledger concurrency group. Every future Gemini-enabled workflow in this repository must use that same concurrency group and artifact contract. This is repository-scoped only: independent repositories do not share GitHub Actions artifacts or concurrency. Cross-repository sites require a central transactional budget service. Missing/expired history fails closed; no scheduled publisher is enabled. See [Shared Gemini budget and multi-site operating model](docs/SHARED_GEMINI_BUDGET.md).
 
+The initial multi-site registry is `config/sites.json`; it contains SaaS Pricing Lab only, and all site/automation/publishing activation flags are false. `src/site_registry.py` validates future site entries without enabling them.
+
 Emergency stop: set the EMERGENCY_STOP environment variable to true, or place a STOP_AUTOMATION marker file in the workspace. It is checked before article work and before every Gemini request.
 
 
