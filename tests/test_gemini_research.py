@@ -72,7 +72,7 @@ def test_research_rejects_oversized_source(monkeypatch):
     with pytest.raises(ValueError, match="exceeds"):
         gemini_research.research(
             "Research pricing",
-            "x" * 30001,
+            "x" * (gemini_research.MAX_SOURCE_CONTENT_LENGTH + 1),
         )
 
 
