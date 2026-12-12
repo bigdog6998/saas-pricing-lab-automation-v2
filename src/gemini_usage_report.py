@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .ai_controls import DEFAULT_SITE_ID, MAX_LEDGER_BYTES
+from .ai_controls import MAX_LEDGER_BYTES
 
 
 def build_report(path=None, now=None):
@@ -24,6 +24,8 @@ def build_report(path=None, now=None):
     day, month = moment.strftime("%Y-%m-%d"), moment.strftime("%Y-%m")
     global_day = data["days"].get(day, {})
     global_month = data["months"].get(month, {})
+    if not isinstance(global_day, dict) or not isinstance(global_month, dict):
+        raise ValueError("Gemini aggregate usage bucket is invalid.")
     sites = data.get("sites", {}) if data.get("version") == 2 else {}
     if not isinstance(sites, dict):
         raise ValueError("Gemini per-site usage ledger is invalid.")
@@ -36,12 +38,16 @@ def build_report(path=None, now=None):
         site_months = site_data.get("months", {})
         if not isinstance(site_days, dict) or not isinstance(site_months, dict):
             raise ValueError("Gemini per-site counters are invalid.")
+        site_day = site_days.get(day, {})
+        site_month = site_months.get(month, {})
+        if not isinstance(site_day, dict) or not isinstance(site_month, dict):
+            raise ValueError("Gemini per-site usage bucket is invalid.")
         rows.append({
             "site_id": site_id,
-            "daily_requests": site_days.get(day, {}).get("requests", 0),
-            "daily_input_chars": site_days.get(day, {}).get("input_chars", 0),
-            "monthly_requests": site_months.get(month, {}).get("requests", 0),
-            "monthly_input_chars": site_months.get(month, {}).get("input_chars", 0),
+            "daily_requests": site_day.get("requests", 0),
+            "daily_input_chars": site_day.get("input_chars", 0),
+            "monthly_requests": site_month.get("requests", 0),
+            "monthly_input_chars": site_month.get("input_chars", 0),
         })
 
     return {
