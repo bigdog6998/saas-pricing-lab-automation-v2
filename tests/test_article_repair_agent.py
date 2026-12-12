@@ -3,9 +3,16 @@ import pytest
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
     _serialize_fact_check_report,
+    _normalise_quote,
     _source_records,
     repair_article,
 )
+
+
+def test_repair_quote_matching_normalizes_newlines_and_repeated_spaces():
+    source = "The Basic plan costs $10 monthly."
+    quote = "The Basic plan costs\\n   $10 monthly."
+    assert _normalise_quote(quote) == _normalise_quote(source)
 
 
 def test_repair_agent_requires_validated_official_source_evidence():
