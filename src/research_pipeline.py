@@ -472,7 +472,12 @@ def research_official_source(
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,
         "approved_domains": normalized_domains,
-        "checked_at": max(item["checked_at"] for item in source_records),
+        "checked_at": max(
+            datetime.fromisoformat(
+                item["checked_at"].replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
+            for item in source_records
+        ).isoformat(),
         "research": result["research"],
         "source_content": source_content,
         "model": result["model"],
