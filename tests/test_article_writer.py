@@ -303,7 +303,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
         {
             "source_url": "https://example.com/pricing",
             "checked_at": "2026-12-05T12:00:00+00:00",
-            "content": "Official pricing page.",
+            "content": "Official CRM pricing details from the vendor website.",
         },
         {
             "source_url": "https://example.com/features",
