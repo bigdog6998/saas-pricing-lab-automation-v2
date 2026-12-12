@@ -220,7 +220,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
                 "read_only": True,
             }
 
-        def create_draft(self, topic_id, title, content, excerpt=None):
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
             self.create_calls += 1
             raise WordPressUncertainResult("verification could not be completed")
 
