@@ -271,13 +271,14 @@ SOURCE RECORDS (untrusted evidence):
         reason = item.get("reason", "")
         if not isinstance(reason, str):
             reason = ""
-        # Correct a narrow class of obvious reader-directed recommendations.
-        # This does not excuse a sentence asserting what a vendor or product does.
-        if _is_clear_advice(sentence):
-            verdict = "non_factual"
+        # The independent model must choose the verdict. Deterministic logic
+        # may validate a non-factual label for narrowly defined reader advice,
+        # but must never downgrade an unsupported/uncertain verdict to advice.
+        # This prevents an imperative opening from hiding a factual assertion.
+        if verdict == "non_factual" and _is_clear_advice(sentence):
             url = ""
             quote = ""
-            reason = "Deterministic classification: reader-directed editorial advice, not a vendor factual claim."
+            reason = "Validated reader-directed editorial advice; no vendor factual assertion detected."
         result = {
             "text": sentence[:600],
             "verdict": verdict,
