@@ -150,6 +150,59 @@ def test_coordinator_aggregates_all_assistants_and_blocks_unsupported_claims():
     }
 
 
+
+@pytest.mark.parametrize(
+    "source_quality, supported_count, sentence_count",
+    [
+        (
+            {
+                "average_authority_score": float("nan"),
+                "corroboration": {"score": 0.82},
+            },
+            1,
+            1,
+        ),
+        (
+            {
+                "average_authority_score": 0.88,
+                "corroboration": {"score": 0.82},
+            },
+            2,
+            1,
+        ),
+    ],
+)
+def test_coordinator_blocks_when_confidence_inputs_are_malformed(
+    source_quality, supported_count, sentence_count
+):
+    sentence = "The Basic plan costs $10 per month."
+    research = record()
+    research["source_quality_audit"] = source_quality
+    result = run_assistant_suite(
+        sentence + "\n\n## Pricing\nCompare documented plans.",
+        "CRM pricing guide",
+        "CRM pricing",
+        research,
+        {
+            "passed": True,
+            "supported_count": supported_count,
+            "sentence_count": sentence_count,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": URL,
+                "quote": "The Basic plan costs $10 per month",
+            }],
+        },
+    )
+    assert result["passed"] is False
+    assert result["disposition"] == "blocked"
+    assert "confidence_score" in result["blocking_assistants"]
+    assert result["confidence"]["passed_threshold"] is False
+    assert result["confidence"]["errors"]
+
+
 def test_changed_pricing_source_requires_review_even_when_claim_audit_passes():
     old = record("The Basic plan costs $9 per month.")
     result = run_assistant_suite(
