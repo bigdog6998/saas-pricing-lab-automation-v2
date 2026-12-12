@@ -237,6 +237,21 @@ def test_editorial_warnings_are_advisory_not_a_factual_rejection():
 
 
 
+
+def test_compliance_normalizes_whitespace_when_matching_audited_claim():
+    sentence = "The service is SOC 2 certified."
+    result = compliance_assistant(
+        sentence,
+        {"sentences": [{
+            "text": "The service is SOC 2   certified.",
+            "verdict": "supported",
+        }]},
+    )
+    assert result["status"] == "pass"
+    assert result["unsupported_high_risk_phrases"] == []
+
+
+
 def test_compliance_does_not_borrow_support_from_another_sentence():
     result = compliance_assistant(
         "The service is SOC 2 certified. The company provides a certification overview.",
