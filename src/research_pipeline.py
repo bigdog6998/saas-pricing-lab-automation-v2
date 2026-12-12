@@ -492,14 +492,12 @@ def research_official_source(
                 raise ValueError(
                     "An official source exceeds the allowed evidence limit."
                 )
-            fetch_failure_count += 1
-            continue
+            raise ValueError("An official source returned invalid content.")
 
         try:
             validate_source_url(source["source_url"], set(normalized_domains))
-        except ValueError:
-            fetch_failure_count += 1
-            continue
+        except ValueError as error:
+            raise ValueError("An official source returned invalid content.") from error
 
         parsed_source_url = urlparse(source["source_url"])
         canonical_url = parsed_source_url._replace(
