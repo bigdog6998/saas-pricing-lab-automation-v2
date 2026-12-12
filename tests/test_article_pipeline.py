@@ -1385,3 +1385,51 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
     assert result["quality"]["evidence_audit"]["passed"] is False
     assert registration_calls["registration"] == 0
     assert result["registration"] is None
+
+
+def test_overlap_check_excludes_existing_registration_for_same_article(
+    monkeypatch, tmp_path
+):
+    observed = {}
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    monkeypatch.setattr(
+        article_pipeline, "find_duplicate_topic", lambda title: True
+    )
+    monkeypatch.setattr(
+        article_pipeline, "get_registered_topic", lambda title: registration
+    )
+
+    def capture_overlap(title, exclude_topic_id=None):
+        observed["title"] = title
+        observed["exclude_topic_id"] = exclude_topic_id
+        return []
+
+    monkeypatch.setattr(article_pipeline, "find_topic_overlaps", capture_overlap)
+
+    def stop_before_research(**kwargs):
+        raise RuntimeError("test stopped after overlap gate")
+
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source", stop_before_research
+    )
+
+    with pytest.raises(RuntimeError, match="stopped after overlap gate"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software pricing",
+            progress_path=tmp_path / "progress.json",
+        )
+
+    assert observed == {
+        "title": "CRM Software Pricing Guide",
+        "exclude_topic_id": "crm-software-pricing-guide",
+    }
