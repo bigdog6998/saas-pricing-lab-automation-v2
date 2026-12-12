@@ -311,19 +311,22 @@ def test_allows_redirects_to_approved_domains():
 
 
 class FakeHeaders:
-    def __init__(self, content_type):
+    def __init__(self, content_type, last_modified=""):
         self.content_type = content_type
+        self.last_modified = last_modified
 
     def get(self, name, default=""):
         if name == "Content-Type":
             return self.content_type
+        if name == "Last-Modified":
+            return self.last_modified or default
         return default
 
 
 class FakeResponse:
-    def __init__(self, body, content_type="text/html"):
+    def __init__(self, body, content_type="text/html", last_modified=""):
         self.body = body
-        self.headers = FakeHeaders(content_type)
+        self.headers = FakeHeaders(content_type, last_modified)
 
     def __enter__(self):
         return self
@@ -338,7 +341,7 @@ class FakeResponse:
         return self.body[:size]
 
 
-def install_fake_fetch(monkeypatch, body, content_type="text/html"):
+def install_fake_fetch(monkeypatch, body, content_type="text/html", last_modified=""):
     monkeypatch.setattr(
         official_sources,
         "build_opener",
@@ -349,6 +352,7 @@ def install_fake_fetch(monkeypatch, body, content_type="text/html"):
                 "open": lambda self, request, timeout: FakeResponse(
                     body,
                     content_type,
+                    last_modified,
                 )
             },
         )(),
@@ -440,3 +444,62 @@ def test_rejects_readable_source_text_over_evidence_limit(monkeypatch):
             "https://example.com/pricing",
             ["example.com"],
         )
+
+
+
+def test_extracts_unverified_publisher_date_metadata_and_http_header(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"""
+        <html>
+          <head>
+            <meta property="article:modified_time" content="2026-11-20T10:00:00Z">
+            <meta name="datePublished" content="2025-01-02">
+            <meta name="description" content="not a date">
+          </head>
+          <body><h1>Pricing</h1><p>Plans and prices.</p></body>
+        </html>
+        """,
+        last_modified="Wed, 19 Nov 2026 10:00:00 GMT",
+    )
+
+    result = fetch_official_page(
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    signals = result["publisher_date_signals"]
+    assert {
+        "signal_type": "page_modified_metadata",
+        "value": "2026-11-20T10:00:00Z",
+        "source": "html_meta:article:modified_time",
+        "verification_status": "unverified",
+    } in signals
+    assert {
+        "signal_type": "page_published_metadata",
+        "value": "2025-01-02",
+        "source": "html_meta:datepublished",
+        "verification_status": "unverified",
+    } in signals
+    assert {
+        "signal_type": "http_last_modified",
+        "value": "Wed, 19 Nov 2026 10:00:00 GMT",
+        "source": "http_header:Last-Modified",
+        "verification_status": "unverified",
+    } in signals
+    assert result["publisher_date_signals_verified"] is False
+
+
+def test_does_not_infer_publisher_dates_when_signals_are_absent(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"<html><body><h1>Pricing</h1><p>Plans and prices.</p></body></html>",
+    )
+
+    result = fetch_official_page(
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert result["publisher_date_signals"] == []
+    assert result["publisher_date_signals_verified"] is False
