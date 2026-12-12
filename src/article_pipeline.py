@@ -872,10 +872,15 @@ def create_article(
             )
             quality_result["passed"] = False
 
-        # One bounded repair pass when any reviewer blocks the draft. The
-        # repair agent uses only the already fetched and validated official
-        # source records; it cannot approve itself or publish anything.
-        if not quality_result["passed"]:
+        # Allow at most two evidence-bounded repair attempts. Each attempt
+        # receives the latest independent diagnostics and is followed by a
+        # completely fresh preflight, evidence audit, fact-check report, and
+        # specialist review. The repair agent never approves its own output.
+        repair_history = []
+        for repair_attempt in range(1, 3):
+            if quality_result["passed"]:
+                break
+
             repair_report = repair_article(
                 article=article_record["article"],
                 research_record=research_record,
@@ -892,6 +897,12 @@ def create_article(
             )
             repaired_text = repair_report["article"]
             repaired_count = len(repaired_text.split())
+            repair_history.append({
+                "attempt": repair_attempt,
+                "model": repair_report["model"],
+                "word_count": repair_report["word_count"],
+                "approval_granted": False,
+            })
             article_record = {
                 **article_record,
                 "article": repaired_text,
@@ -899,7 +910,8 @@ def create_article(
                 "repair": {
                     "agent": "article_repair",
                     "model": repair_report["model"],
-                    "attempts": repair_report["attempts"],
+                    "attempts": repair_attempt,
+                    "history": repair_history,
                     "approval_granted": False,
                 },
             }
@@ -907,8 +919,7 @@ def create_article(
                 article_record, title, primary_keyword, research_record
             )
 
-            # Re-run every blocking check against the revised draft. The
-            # repair agent's own assessment is never used as a pass signal.
+            # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(repaired_text)
             evidence_audit = audit_article_claims(
                 repaired_text, research_record,
@@ -948,7 +959,12 @@ def create_article(
                     "Specialist assistant suite requires review or blocked the repaired article."
                 )
                 quality_result["passed"] = False
-            quality_result["repair_agent"] = repair_report
+            quality_result["repair_agent"] = {
+                "agent": "article_repair",
+                "attempts": repair_attempt,
+                "history": repair_history,
+                "approval_granted": False,
+            }
 
         validate_quality_result(quality_result)
     except Exception as error:
