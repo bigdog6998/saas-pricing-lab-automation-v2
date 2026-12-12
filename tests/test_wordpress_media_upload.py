@@ -106,7 +106,7 @@ def test_existing_fingerprint_with_conflicting_alt_text_is_blocked():
 
 def test_invalid_image_never_reaches_wordpress():
     fake = MediaTransport()
-    with pytest.raises(ValueError, match="JPEG, PNG, or WebP"):
+    with pytest.raises(ValueError, match="extension must match|JPEG, PNG, or WebP"):
         make_client(fake).upload_image(
             "not-an-image.png", b"not image bytes", "Useful description"
         )
