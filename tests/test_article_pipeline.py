@@ -1221,14 +1221,21 @@ def test_changing_additional_sources_invalidates_saved_research(
     research_calls = []
 
     def fake_research(**kwargs):
-        requested = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
-        research_calls.append(requested)
+        seeds = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
+        research_calls.append(seeds)
+        requested = seeds + [
+            "https://example.com/discovered-features",
+            "https://example.com/discovered-limits",
+            "https://example.com/discovered-billing",
+        ][: max(0, 5 - len(seeds))]
         records = [
             {
                 "requested_source_url": url,
                 "source_url": url,
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
-                "content": f"Official evidence for source {index + 1}.",
+                "publisher_date_signals": [],
+                "publisher_date_signals_verified": False,
+                "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
         ]
@@ -1240,8 +1247,9 @@ def test_changing_additional_sources_invalidates_saved_research(
         return {
             "topic_id": "crm-pricing",
             "prompt": "Research official CRM pricing.",
-            "requested_source_url": requested[0],
+            "requested_source_url": seeds[0],
             "requested_source_urls": requested,
+            "seed_source_urls": seeds,
             "source_url": records[0]["source_url"],
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
@@ -1303,28 +1311,27 @@ def test_changing_additional_sources_invalidates_saved_research(
 
     article_pipeline.create_article(
         **common,
-        additional_source_urls=["https://example.com/features"],
+        additional_source_urls=[
+            "https://example.com/features",
+        ],
     )
     article_pipeline.create_article(
         **common,
-        additional_source_urls=["https://example.com/limits"],
+        additional_source_urls=[
+            "https://example.com/limits",
+        ],
     )
 
     assert research_calls == [
-        [
-            "https://example.com/pricing",
-            "https://example.com/features",
-        ],
-        [
-            "https://example.com/pricing",
-            "https://example.com/limits",
-        ],
+        ["https://example.com/pricing", "https://example.com/features"],
+        ["https://example.com/pricing", "https://example.com/limits"],
     ]
     saved = get_topic_progress("crm-pricing", path)
-    assert saved["checkpoint_data"]["research"]["requested_source_urls"] == [
+    assert saved["checkpoint_data"]["research"]["seed_source_urls"] == [
         "https://example.com/pricing",
         "https://example.com/limits",
     ]
+    assert len(saved["checkpoint_data"]["research"]["requested_source_urls"]) == 5
 
 
 def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
