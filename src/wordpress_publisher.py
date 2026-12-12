@@ -79,6 +79,7 @@ def create_wordpress_draft(
     article_result,
     progress_path=None,
     client=None,
+    featured_image=None,
 ):
     """Create a verified WordPress draft only after a passing review.
 
@@ -156,6 +157,23 @@ def create_wordpress_draft(
             "WordPress account verification failed; a matching Contributor account is required."
         )
 
+    featured_media = None
+    featured_image_record = None
+    if featured_image is not None:
+        if not isinstance(featured_image, dict) or not all(
+            key in featured_image for key in ("filename", "image_bytes", "alt_text")
+        ):
+            raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
+        if not callable(getattr(client, "upload_image", None)):
+            raise ValueError("The configured WordPress client does not support safe media uploads.")
+        featured_image_record = client.upload_image(
+            featured_image["filename"], featured_image["image_bytes"],
+            featured_image["alt_text"], featured_image.get("content_type"),
+        )
+        featured_media = featured_image_record.get("media_id")
+        if not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0:
+            raise WordPressConflictError("WordPress did not return a verified featured image ID.")
+
     progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
     if progress and progress.get("status") == "published":
         raise WordPressConflictError(
@@ -172,7 +190,7 @@ def create_wordpress_draft(
     if uncertain_marker is not None:
         # Once a POST outcome is ambiguous, later runs are read-only until
         # the exact remote draft can be confirmed. Never auto-POST again.
-        draft = client.find_verified_draft(topic_id, title, content, excerpt)
+        draft = client.find_verified_draft(topic_id, title, content, excerpt, featured_media)
         if draft is None:
             raise WordPressUncertainResult(
                 "A previous WordPress create attempt is still unconfirmed. "
@@ -180,7 +198,10 @@ def create_wordpress_draft(
             )
     else:
         try:
-            draft = client.create_draft(topic_id, title, content, excerpt=excerpt)
+            draft = client.create_draft(
+                topic_id, title, content, excerpt=excerpt,
+                featured_media=featured_media,
+            )
         except WordPressUncertainResult:
             marker = {
                 "slug": "spl-" + topic_id,
@@ -236,6 +257,7 @@ def create_wordpress_draft(
         "checkpoint_data": {
             **{key: value for key, value in previous_checkpoint.items() if key != "wordpress_draft_uncertain"},
             "wordpress_draft": draft,
+            **({"wordpress_featured_image": featured_image_record} if featured_image_record else {}),
         },
         "replace_checkpoint": True,
     }
