@@ -388,8 +388,8 @@ def test_audit_returns_bounded_failure_codes_without_sentence_text(monkeypatch):
 
     assert result["passed"] is False
     assert result["failure_diagnostics"] == [
-        {"sentence_index": 1, "issue_code": "unsupported_claim"},
-        {"sentence_index": 2, "issue_code": "quote_not_found_in_source"},
+        {"sentence_index": 1, "audit_record_index": 1, "issue_code": "unsupported_claim"},
+        {"sentence_index": 2, "audit_record_index": 2, "issue_code": "quote_not_found_in_source"},
     ]
     assert result["failure_issue_counts"] == {
         "quote_not_found_in_source": 1,
@@ -408,5 +408,56 @@ def test_mislabeled_non_factual_claim_has_specific_failure_code(monkeypatch):
 
     assert result["failure_diagnostics"] == [{
         "sentence_index": 1,
+        "audit_record_index": 1,
         "issue_code": "factual_claim_mislabeled_non_factual",
+    }]
+
+
+
+def test_failure_diagnostics_map_reordered_audit_rows_to_article_sentence_indexes(monkeypatch):
+    first = "The Basic plan costs $10 per month."
+    second = "The vendor lists customer support as an included service."
+    payload = audit_payload(
+        item(
+            second,
+            verdict="unsupported",
+            quote="",
+            url="",
+        ),
+        item(
+            first,
+            quote="The Basic plan costs $10 per month.",
+        ),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        first + " " + second,
+        research_record(),
+    )
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": 2,
+        "audit_record_index": 1,
+        "issue_code": "unsupported_claim",
+    }]
+
+
+def test_failure_diagnostic_marks_rewritten_audit_sentence_as_unmatched(monkeypatch):
+    original = "The plan includes SSO."
+    rewritten = "The subscription provides single sign-on."
+    payload = audit_payload(item(
+        rewritten,
+        verdict="unsupported",
+        quote="",
+        url="",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(original, research_record())
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": None,
+        "audit_record_index": 1,
+        "issue_code": "unsupported_claim",
     }]

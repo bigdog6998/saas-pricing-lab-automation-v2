@@ -206,20 +206,31 @@ def main() -> int:
                             print(f"    {code}: {count}")
                 failure_items = audit.get("failure_diagnostics", [])
                 if isinstance(failure_items, list) and failure_items:
-                    print("  failed sentence indexes (no article text shown):")
+                    print("  evidence failure locations (no article text shown):")
                     for item in failure_items[:20]:
                         if not isinstance(item, dict):
                             continue
-                        index = item.get("sentence_index")
+                        article_index = item.get("sentence_index")
+                        audit_index = item.get("audit_record_index")
                         code = item.get("issue_code")
                         if (
-                            isinstance(index, int)
-                            and not isinstance(index, bool)
-                            and 1 <= index <= 300
+                            (article_index is None or (
+                                isinstance(article_index, int)
+                                and not isinstance(article_index, bool)
+                                and 1 <= article_index <= 300
+                            ))
+                            and isinstance(audit_index, int)
+                            and not isinstance(audit_index, bool)
+                            and 1 <= audit_index <= 300
                             and isinstance(code, str)
                             and code.replace("_", "").isalnum()
                         ):
-                            print(f"    sentence {index}: {code}")
+                            location = (
+                                f"article sentence {article_index}"
+                                if article_index is not None
+                                else "unmatched audit sentence"
+                            )
+                            print(f"    {location} (audit record {audit_index}): {code}")
                 for message in audit.get("errors", [])[:10]:
                     safe_message = "".join(
                         char for char in str(message) if char.isprintable()
