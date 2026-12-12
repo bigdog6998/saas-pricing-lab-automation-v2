@@ -25,8 +25,8 @@ class DraftClient:
             "read_only": True,
         }
 
-    def create_draft(self, topic_id, title, content, excerpt=None):
-        self.calls.append((topic_id, title, content, excerpt))
+    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        self.calls.append((topic_id, title, content, excerpt, featured_media))
         return self.result
 
 
@@ -224,7 +224,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
             self.create_calls += 1
             raise WordPressUncertainResult("verification could not be completed")
 
-        def find_verified_draft(self, topic_id, title, content, excerpt=None):
+        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
             self.lookup_calls += 1
             return None
 
