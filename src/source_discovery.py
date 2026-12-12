@@ -10,7 +10,7 @@ from google import genai
 from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
-from .official_sources import normalize_approved_domains, validate_source_url
+from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
 
 
 MAX_DISCOVERY_CANDIDATES = 20
@@ -39,7 +39,11 @@ def discover_official_source_urls(
     seen = set()
     for url in seed_urls:
         validate_source_url(url, approved)
-        canonical = url.split("#", 1)[0].rstrip("/")
+        parsed = urlparse(url)
+        canonical = parsed._replace(
+            netloc=normalize_hostname(parsed.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
         if canonical not in seen:
             selected.append(url)
             seen.add(canonical)
@@ -107,7 +111,10 @@ fetch each page. Search snippets do not count as research evidence.
                 parsed = validate_source_url(uri, approved)
             except (TypeError, ValueError):
                 continue
-            canonical = parsed._replace(fragment="").geturl().rstrip("/")
+            canonical = parsed._replace(
+                netloc=normalize_hostname(parsed.hostname),
+                fragment="",
+            ).geturl().rstrip("/")
             if canonical in seen:
                 continue
             seen.add(canonical)
