@@ -803,7 +803,8 @@ def create_article(
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
-    if research_record is None:        checkpoint["pipeline_inputs"] = current_inputs
+    if research_record is None:
+        checkpoint["pipeline_inputs"] = current_inputs
         try:
             research_record = research_official_source(
                 topic_id=topic_id,
@@ -1183,7 +1184,6 @@ def create_article(
         "registration": registration,
         "published": False,
     }
-
 
 
 
