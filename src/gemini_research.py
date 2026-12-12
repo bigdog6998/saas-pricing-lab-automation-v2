@@ -97,10 +97,17 @@ relevant sections, and the specific questions it can answer. Treat each
 source independently; never imply that one page confirms information
 found only on another page.
 
-C. Build a claim ledger. For every material fact, record: (1) a concise
-claim, (2) exact supporting quotation, (3) exact source URL, (4) any
-conditions or qualifications, and (5) whether the evidence is direct,
-ambiguous, conflicting, or absent. Numeric claims must preserve the
+C. Build a claim ledger. For every material fact, record: (1) one
+narrow, atomic factual proposition, (2) exact supporting quotation, (3)
+exact source URL, (4) every condition or qualification, and (5) whether
+the evidence is direct, ambiguous, conflicting, or absent. One entry
+must represent one proposition; do not combine several claims into a
+broad summary. The proposition must be no broader than the quotation
+actually establishes. Preserve plan, product, date, region, currency,
+billing period, unit, usage, eligibility, and other scope restrictions.
+If a quotation merely mentions a capability but does not establish
+availability, entitlement, or plan inclusion, the claim must say so
+and must not imply that entitlement. Numeric claims must preserve the
 complete context (currency, billing period, unit, seat basis, limits,
 date, and conditions where applicable). Do not extract navigation
 numbers, unrelated counts, or page chrome as article facts.
