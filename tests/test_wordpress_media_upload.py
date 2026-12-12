@@ -5,7 +5,7 @@ import pytest
 from src.wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
-    WordPressUncertainResult,
+    WordPressTransportError,
 )
 
 
@@ -45,7 +45,7 @@ class MediaTransport:
         }
         self.items.append(item)
         if self.fail_after_upload:
-            raise TimeoutError("response lost after server accepted upload")
+            raise WordPressTransportError("response lost after server accepted upload")
         return {"id": 55}
 
 
