@@ -248,10 +248,10 @@ def test_reader_advice_can_mention_guarantees_without_claiming_vendor_promise(mo
     )
     payload = audit_payload(item(
         sentence,
-        verdict="unsupported",
+        verdict="non_factual",
         quote="",
         url="",
-        reason="The source does not state that a guarantee exists.",
+        reason="Reader-directed recommendation, not a vendor promise.",
     ))
     configure_auditor(monkeypatch, payload)
 
