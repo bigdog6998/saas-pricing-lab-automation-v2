@@ -11,7 +11,7 @@ from src.article_repair_agent import (
 
 def test_repair_quote_matching_normalizes_newlines_and_repeated_spaces():
     source = "The Basic plan costs $10 monthly."
-    quote = "The Basic plan costs\\n   $10 monthly."
+    quote = "The Basic plan costs\n   $10 monthly."
     assert _normalise_quote(quote) == _normalise_quote(source)
 
 
