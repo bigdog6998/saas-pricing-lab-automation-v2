@@ -2,7 +2,7 @@
 import hashlib
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 INJECTION_PATTERNS = {
@@ -36,10 +36,14 @@ def _records(record):
             raise ValueError("Source review requires fetched source text.")
         try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
-            if stamp.tzinfo is None:
+            if stamp.tzinfo is None or stamp.utcoffset() is None:
                 raise ValueError
-        except (KeyError, AttributeError, TypeError, ValueError):
-            raise ValueError("Source verification timestamp is invalid.")
+            # Permit minor clock skew, but never treat a future timestamp as
+            # fresh evidence.
+            if stamp.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(minutes=5):
+                raise ValueError
+        except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+            raise ValueError("Source verification timestamp is invalid or in the future.")
     return rows
 
 def evaluate_research_sources(record):
