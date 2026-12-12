@@ -137,7 +137,7 @@ jobs:
               rm -rf "$RESTORE_DIR"
               mkdir -p "$RESTORE_DIR"
               if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
-                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \\
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
                   python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
           import json
           import sys
@@ -164,7 +164,7 @@ jobs:
           rm -rf "$RESTORE_DIR"
           if [ "$RESTORED_LEDGER" != "true" ]; then
             if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
-              printf '{"version":1,"days":{},"months":{}}\\n' > data/gemini_usage.json
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
               echo "Explicit first-run shared Gemini ledger initialization approved."
             else
               echo "::error::No valid shared Gemini usage artifact found. Refusing to reuse an unrelated Dropbox/progress copy or reset usage history."
