@@ -247,10 +247,21 @@ SOURCE RECORDS (untrusted evidence):
     payload = _parse_json_response(response_text)
     returned = payload["sentences"]
     expected = [_normalise(item) for item in sentences]
+    expected_positions = {}
+    for article_index, normalized in enumerate(expected, start=1):
+        expected_positions.setdefault(normalized, []).append(article_index)
+    matched_occurrences = {}
     actual = []
     errors = []
     reviewed = []
     failure_diagnostics = []
+
+    def add_failure_diagnostic(audit_record_index, article_sentence_index, issue_code):
+        failure_diagnostics.append({
+            "sentence_index": article_sentence_index,
+            "audit_record_index": audit_record_index,
+            "issue_code": issue_code,
+        })
 
     if len(returned) != len(sentences):
         errors.append("Evidence review did not account for every article sentence.")
@@ -269,12 +280,16 @@ SOURCE RECORDS (untrusted evidence):
             continue
         normalized_sentence = _normalise(sentence)
         actual.append(normalized_sentence)
+        positions = expected_positions.get(normalized_sentence, [])
+        occurrence = matched_occurrences.get(normalized_sentence, 0)
+        article_sentence_index = (
+            positions[occurrence] if occurrence < len(positions) else None
+        )
+        matched_occurrences[normalized_sentence] = occurrence + 1
+
         if verdict not in {"supported", "unsupported", "uncertain", "non_factual"}:
             errors.append("Evidence review contains an unknown verdict.")
-            failure_diagnostics.append({
-                "sentence_index": sentence_index,
-                "issue_code": "unknown_verdict",
-            })
+            add_failure_diagnostic(sentence_index, article_sentence_index, "unknown_verdict")
             continue
 
         reason = item.get("reason", "")
@@ -300,17 +315,11 @@ SOURCE RECORDS (untrusted evidence):
             if not isinstance(quote, str) or not quote.strip() or source_text is None:
                 errors.append("A supported claim is missing its source or quotation.")
                 result["verdict"] = "unsupported"
-                failure_diagnostics.append({
-                    "sentence_index": sentence_index,
-                    "issue_code": "supported_missing_source_or_quote",
-                })
+                add_failure_diagnostic(sentence_index, article_sentence_index, "supported_missing_source_or_quote")
             elif _normalise(quote) not in _normalise(source_text):
                 errors.append("A cited quotation does not appear in the fetched source.")
                 result["verdict"] = "unsupported"
-                failure_diagnostics.append({
-                    "sentence_index": sentence_index,
-                    "issue_code": "quote_not_found_in_source",
-                })
+                add_failure_diagnostic(sentence_index, article_sentence_index, "quote_not_found_in_source")
             else:
                 result["quote"] = quote[:500]
         elif verdict == "non_factual":
@@ -319,22 +328,17 @@ SOURCE RECORDS (untrusted evidence):
                     "A factual or product-specific statement was incorrectly labelled non-factual."
                 )
                 result["verdict"] = "unsupported"
-                failure_diagnostics.append({
-                    "sentence_index": sentence_index,
-                    "issue_code": "factual_claim_mislabeled_non_factual",
-                })
+                add_failure_diagnostic(sentence_index, article_sentence_index, "factual_claim_mislabeled_non_factual")
         else:
             errors.append(
                 "An article sentence was not verified: "
                 + verdict
             )
-            failure_diagnostics.append({
-                "sentence_index": sentence_index,
-                "issue_code": (
-                    "unsupported_claim" if verdict == "unsupported"
-                    else "uncertain_claim"
-                ),
-            })
+            add_failure_diagnostic(
+                sentence_index,
+                article_sentence_index,
+                "unsupported_claim" if verdict == "unsupported" else "uncertain_claim",
+            )
         reviewed.append(result)
 
     # Keep strict one-to-one sentence coverage, but expose bounded counts so
