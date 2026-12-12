@@ -48,3 +48,8 @@ def test_same_image_has_stable_deduplication_fingerprint():
     second = prepare_image_upload("cover.png", PNG, "Pricing chart", "image/png")
     assert first["sha256"] == second["sha256"]
     assert first["slug"] == second["slug"]
+
+
+def test_rejects_filename_extension_that_disagrees_with_image_signature():
+    with pytest.raises(ValueError, match="extension must match"):
+        prepare_image_upload("cover.jpg", PNG, "Pricing chart", "image/png")
