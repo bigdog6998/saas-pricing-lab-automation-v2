@@ -64,7 +64,14 @@ def evaluate_research_sources(record):
         checked = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
         age = max(0, (now - checked).days)
         has_pricing = bool(PRICING_PATTERN.search(content))
-        freshness.append({"source_url": url, "age_days": age, "pricing_content": has_pricing, "pricing_fresh": age <= 30})
+        freshness.append({
+            "source_url": url,
+            "retrieval_age_days": age,
+            "pricing_content": has_pricing,
+            "retrieval_recent": age <= 30,
+            "pricing_freshness_verified": False,
+            "publisher_update_date": None,
+        })
         for match in PLAN_PATTERN.finditer(content):
             money = MONEY_PATTERN.search(match.group("context"))
             if not money:
@@ -87,7 +94,11 @@ def evaluate_research_sources(record):
     domain_count = len(domains)
     corroboration = 0.55 if domain_count == 1 else (0.82 if domain_count == 2 else 1.0)
     authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
-    stale = [item["source_url"] for item in freshness if item["pricing_content"] and not item["pricing_fresh"]]
+    stale = [
+        item["source_url"]
+        for item in freshness
+        if item["pricing_content"] and not item["retrieval_recent"]
+    ]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
     version_conflict = len(versions) > 1
     status = "blocked" if injections else ("review" if contradictions or stale or version_conflict else "pass")
@@ -100,7 +111,9 @@ def evaluate_research_sources(record):
         "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct hostnames do not prove independent ownership or corroboration."},
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {
-            "stale_pricing_sources": stale,
+            "stale_retrieval_sources": stale,
+            "pricing_freshness_verified": False,
+            "freshness_basis": "retrieval_age_only; publisher update dates are not currently collected",
             "checks": freshness,
             "timestamp_meaning": (
                 "checked_at records when this system retrieved the page; "
