@@ -20,7 +20,7 @@ from .official_sources import (
 
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
-MAX_COMBINED_SOURCE_CONTENT = 60000
+MAX_COMBINED_SOURCE_CONTENT = 100000
 MIN_RESEARCH_SOURCES = 5
 MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
@@ -447,6 +447,7 @@ def research_official_source(
     # If the job has fewer than five seed URLs, use Google Search grounding
     # to discover candidates on approved domains. Search results never count
     # as evidence: every selected page must still pass the safe page fetcher.
+    seed_source_count = len(requested_source_urls)
     discovery_candidate_count = 0
     if len(requested_source_urls) < MIN_RESEARCH_SOURCES:
         from .source_discovery import discover_official_source_urls
@@ -532,6 +533,11 @@ def research_official_source(
             "publisher_date_signals_verified": False,
             "content": source["content"],
         })
+        # With discovered candidates, stop once the minimum is met to keep
+        # the research payload bounded. Explicitly configured seed pages are
+        # all fetched; discovery candidates are only a bounded reserve.
+        if seed_source_count < MIN_RESEARCH_SOURCES and len(source_records) >= MIN_RESEARCH_SOURCES:
+            break
 
     if len(source_records) < MIN_RESEARCH_SOURCES:
         raise ValueError(
