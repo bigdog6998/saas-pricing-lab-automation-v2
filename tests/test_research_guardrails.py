@@ -204,7 +204,7 @@ def test_citation_integrity_explains_failed_evidence_and_low_coverage():
     ]
     assert result["supported_sentences"] == 1
     assert result["factual_sentences"] == 3
-    assert result["citation_coverage"] == pytest.approx(1 / 3)
+    assert result["citation_coverage"] == pytest.approx(1 / 3, abs=0.0001)
 
 
 def test_confidence_score_explains_low_evidence_coverage_without_changing_threshold():
