@@ -147,11 +147,6 @@ def write_article(
     ):
         raise ValueError("Word target must be between 100 and 3000.")
 
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured.")
-
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
@@ -409,6 +404,10 @@ OUTPUT:
 Return the complete article in Markdown.
 Do not include commentary about these instructions.
 """
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
 
     client = genai.Client(api_key=api_key)
 
