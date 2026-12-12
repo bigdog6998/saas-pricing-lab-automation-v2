@@ -630,11 +630,25 @@ def create_article(
         if not progress or not checkpoint_matches_title(checkpoint, title):
             raise ValueError("This topic has already been registered.")
 
+    # A successful earlier run registers topics by normalized title, which
+    # may differ from the job's configured topic_id. Exclude that exact
+    # existing registration when resuming or reprocessing the same article;
+    # otherwise the article can incorrectly flag itself as an overlap.
+    existing_registration = get_registered_topic(title)
+    overlap_exclusion_id = topic_id
+    if (
+        isinstance(existing_registration, dict)
+        and existing_registration.get("title") == title
+        and isinstance(existing_registration.get("topic_id"), str)
+    ):
+        overlap_exclusion_id = existing_registration["topic_id"]
+
     # Flag likely subject overlap before any research or model request.
-    # Exclude this topic ID so interrupted work can safely resume.
+    # Exclude only this exact registered topic; other similar topics remain
+    # subject to the normal review gate.
     overlapping_topic_ids = find_topic_overlaps(
         title,
-        exclude_topic_id=topic_id,
+        exclude_topic_id=overlap_exclusion_id,
     )
     if overlapping_topic_ids:
         raise ValueError(
