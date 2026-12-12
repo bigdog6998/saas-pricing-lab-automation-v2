@@ -956,3 +956,89 @@ def test_research_hold_error_bounds_and_sanitizes_critical_gaps():
     message = str(error.value)
     assert len(message) < 600
     assert "\nunsafe" not in message
+
+
+
+def test_one_seed_discovers_and_fetches_five_pages_before_research(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: urls,
+    )
+
+    def unique_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "The Starter plan costs $20 per month. "
+                f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+            ),
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", unique_fetch)
+    result = research_pipeline.research_official_source(
+        "five-source-topic",
+        "Research official pricing.",
+        urls[0],
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 5
+    assert len(research_calls) == 1
+    assert len(result["sources"]) == 5
+    assert result["source_discovery"]["used_google_search"] is True
+    assert result["source_discovery"]["additional_candidates_selected"] == 4
+    assert len(result["requested_source_urls"]) == 5
+    assert (cache_dir / "five-source-topic.json").exists()
+
+
+@pytest.mark.parametrize("successful_pages", [1, 2, 3, 4])
+def test_fewer_than_five_successful_fetches_stop_before_research(
+    tmp_path, monkeypatch, successful_pages
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: urls,
+    )
+
+    def partial_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        index = urls.index(url)
+        if index >= successful_pages:
+            raise OSError("source unavailable")
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": f"Unique official page evidence {index}.",
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
+    with pytest.raises(ValueError, match="distinct approved pages were successfully fetched"):
+        research_pipeline.research_official_source(
+            "insufficient-topic",
+            "Research official pricing.",
+            urls[0],
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 5
+    assert research_calls == []
