@@ -116,10 +116,16 @@ def validate_research_checkpoint(
         )
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
-    if research_record.get("requested_source_urls", [requested_url]) != expected_source_urls:
+    if research_record.get("seed_source_urls") != expected_source_urls:
         raise ValueError(
-            "Saved research checkpoint does not match the requested source set."
+            "Saved research checkpoint does not match the configured source seeds."
         )
+    requested_source_urls = research_record.get("requested_source_urls")
+    if (
+        not isinstance(requested_source_urls, list)
+        or not 5 <= len(requested_source_urls) <= 10
+    ):
+        raise ValueError("Saved research checkpoint does not contain five verified sources.")
 
     saved_source_url = research_record["source_url"]
 
@@ -185,21 +191,21 @@ def validate_research_checkpoint(
     if (
         not isinstance(source_content, str)
         or not source_content.strip()
-        or len(source_content) > MAX_SOURCE_CONTENT
+        or len(source_content) > 60000
         or research_record.get("source_content_length") != len(source_content)
     ):
         raise ValueError(
             "Saved research checkpoint contains invalid official source evidence."
         )
 
-    if additional_source_urls:
-        source_records = research_record.get("sources")
-        if (
-            not isinstance(source_records, list)
-            or len(source_records) != len(expected_source_urls)
-            or research_record.get("source_urls")
-            != [item.get("source_url") for item in source_records if isinstance(item, dict)]
-        ):
+    source_records = research_record.get("sources")
+    if (
+        not isinstance(source_records, list)
+        or not 5 <= len(source_records) <= 10
+        or len(source_records) != len(requested_source_urls)
+        or research_record.get("source_urls")
+        != [item.get("source_url") for item in source_records if isinstance(item, dict)]
+    ):
             raise ValueError(
                 "Saved research checkpoint has an invalid multi-source record."
             )
@@ -207,7 +213,7 @@ def validate_research_checkpoint(
             for index, item in enumerate(source_records):
                 if (
                     not isinstance(item, dict)
-                    or item.get("requested_source_url") != expected_source_urls[index]
+                    or item.get("requested_source_url") != requested_source_urls[index]
                     or not isinstance(item.get("content"), str)
                     or not item["content"].strip()
                     or len(item["content"]) > MAX_SOURCE_CONTENT
@@ -545,9 +551,6 @@ def create_article(
     ):
         raise ValueError("Additional official source URLs are invalid.")
 
-    if len([source_url] + additional_source_urls) < 5:
-        raise ValueError("Article research requires at least five distinct source URLs.")
-
     try:
         normalized_domains = sorted(
             normalize_approved_domains(approved_domains)
@@ -725,6 +728,7 @@ def create_article(
                 source_url=source_url,
                 approved_domains=normalized_domains,
                 additional_source_urls=additional_source_urls,
+                title=title,
             )
 
             validate_research_checkpoint(
