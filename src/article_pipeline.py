@@ -213,31 +213,31 @@ def validate_research_checkpoint(
             "Saved research checkpoint has an invalid multi-source record."
         )
     try:
-            for index, item in enumerate(source_records):
-                if (
-                    not isinstance(item, dict)
-                    or item.get("requested_source_url") != requested_source_urls[index]
-                    or not isinstance(item.get("content"), str)
-                    or not item["content"].strip()
-                    or len(item["content"]) > MAX_SOURCE_CONTENT
-                    or not valid_timestamp(item.get("checked_at"))
-                ):
-                    raise ValueError("Invalid source evidence.")
-                validate_source_url(
-                    item.get("source_url"),
-                    normalize_approved_domains(approved_domains or []),
-                )
-            rebuilt_evidence = "\n\n".join(
-                f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
-                f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
-                for index, item in enumerate(source_records)
+        for index, item in enumerate(source_records):
+            if (
+                not isinstance(item, dict)
+                or item.get("requested_source_url") != requested_source_urls[index]
+                or not isinstance(item.get("content"), str)
+                or not item["content"].strip()
+                or len(item["content"]) > MAX_SOURCE_CONTENT
+                or not valid_timestamp(item.get("checked_at"))
+            ):
+                raise ValueError("Invalid source evidence.")
+            validate_source_url(
+                item.get("source_url"),
+                normalize_approved_domains(approved_domains or []),
             )
-            if rebuilt_evidence != source_content:
-                raise ValueError("Source evidence does not match its records.")
-        except (TypeError, ValueError) as error:
-            raise ValueError(
-                "Saved research checkpoint contains invalid additional source evidence."
-            ) from error
+        rebuilt_evidence = "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            for index, item in enumerate(source_records)
+        )
+        if rebuilt_evidence != source_content:
+            raise ValueError("Source evidence does not match its records.")
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "Saved research checkpoint contains invalid additional source evidence."
+        ) from error
 
     model = research_record["model"]
 
