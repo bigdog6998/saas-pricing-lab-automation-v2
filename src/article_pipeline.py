@@ -398,7 +398,6 @@ def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
             return True
 
     return False
-
 def validate_quality_result(quality_result: dict) -> None:
     """Reject malformed or contradictory quality-check results."""
 
@@ -499,7 +498,14 @@ def find_duplicate_progress_titles(title, current_topic_id, progress_path):
         )
 
         if not isinstance(saved_title, str) or not saved_title.strip():
-            saved_article = checkpoint.get("article", {})
+            # Large article records are externalized by progress_store. Load
+            # only this topic's content rather than assuming it remains inline.
+            saved_content = load_topic_content(
+                saved_topic_id,
+                progress_path,
+                record,
+            )
+            saved_article = saved_content.get("article", {})
             saved_title = (
                 saved_article.get("title")
                 if isinstance(saved_article, dict) else None
@@ -797,8 +803,7 @@ def create_article(
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
-    if research_record is None:
-        checkpoint["pipeline_inputs"] = current_inputs
+    if research_record is None:        checkpoint["pipeline_inputs"] = current_inputs
         try:
             research_record = research_official_source(
                 topic_id=topic_id,
@@ -1178,7 +1183,6 @@ def create_article(
         "registration": registration,
         "published": False,
     }
-
 
 
 
