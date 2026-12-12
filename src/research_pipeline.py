@@ -77,6 +77,31 @@ def valid_timestamp(value: str) -> bool:
         return False
 
 
+def valid_publisher_date_signals(signals) -> bool:
+    """Accept only bounded, explicitly unverified publisher date signals."""
+    allowed_types = {
+        "page_modified_metadata",
+        "page_published_metadata",
+        "http_last_modified",
+    }
+    if not isinstance(signals, list) or len(signals) > 20:
+        return False
+    for signal in signals:
+        if (
+            not isinstance(signal, dict)
+            or signal.get("signal_type") not in allowed_types
+            or not isinstance(signal.get("value"), str)
+            or not signal["value"].strip()
+            or len(signal["value"]) > 128
+            or not isinstance(signal.get("source"), str)
+            or not signal["source"].startswith(("html_meta:", "http_header:"))
+            or len(signal["source"]) > 64
+            or signal.get("verification_status") != "unverified"
+        ):
+            return False
+    return True
+
+
 def cache_is_fresh(checked_at: str) -> bool:
     """Return whether a cached research record is less than 24 hours old."""
 
@@ -161,6 +186,8 @@ def validate_cache_record(
         or not item["content"].strip()
         or len(item["content"]) > MAX_SOURCE_CONTENT
         or not valid_timestamp(item.get("checked_at"))
+        or not valid_publisher_date_signals(item.get("publisher_date_signals"))
+        or item.get("publisher_date_signals_verified") is not False
         for index, item in enumerate(source_records)
     ):
         return False
@@ -424,6 +451,8 @@ def research_official_source(
             "requested_source_url": requested_url,
             "source_url": source["source_url"],
             "checked_at": source["checked_at"],
+            "publisher_date_signals": source.get("publisher_date_signals", []),
+            "publisher_date_signals_verified": False,
             "content": source["content"],
         })
 

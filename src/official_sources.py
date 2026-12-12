@@ -23,13 +23,46 @@ SKIPPED_HTML_TAGS = {"script", "style", "noscript", "svg"}
 
 
 class PageTextExtractor(HTMLParser):
+    DATE_META_KEYS = {
+        "datemodified": "page_modified_metadata",
+        "article:modified_time": "page_modified_metadata",
+        "datepublished": "page_published_metadata",
+        "article:published_time": "page_published_metadata",
+        "pubdate": "page_published_metadata",
+    }
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.skip_stack = []
+        self.date_signals = []
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
+        attributes = {
+            str(key).lower(): str(value).strip()
+            for key, value in attrs
+            if key and value is not None
+        }
+
+        if tag == "meta":
+            meta_key = (
+                attributes.get("property", "").lower()
+                or attributes.get("name", "").lower()
+                or attributes.get("itemprop", "").lower()
+            )
+            signal_type = self.DATE_META_KEYS.get(meta_key)
+            value = attributes.get("content", "")[:128]
+
+            if signal_type and value:
+                signal = {
+                    "signal_type": signal_type,
+                    "value": value,
+                    "source": f"html_meta:{meta_key}",
+                    "verification_status": "unverified",
+                }
+                if signal not in self.date_signals:
+                    self.date_signals.append(signal)
 
         if tag in SKIPPED_HTML_TAGS:
             self.skip_stack.append(tag)
@@ -272,6 +305,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
     with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
         final_url = response.geturl()
+        last_modified = response.headers.get("Last-Modified", "").strip()[:128]
 
         validate_source_url(final_url, approved)
 
@@ -307,6 +341,15 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
     text = " ".join(page.parts)
 
+    date_signals = list(page.date_signals)
+    if last_modified:
+        date_signals.append({
+            "signal_type": "http_last_modified",
+            "value": last_modified,
+            "source": "http_header:Last-Modified",
+            "verification_status": "unverified",
+        })
+
     if not text:
         raise ValueError("No readable page text was found.")
 
@@ -318,5 +361,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
     return {
         "source_url": final_url,
         "checked_at": datetime.now(timezone.utc).isoformat(),
+        "publisher_date_signals": date_signals,
+        "publisher_date_signals_verified": False,
         "content": text,
     }
