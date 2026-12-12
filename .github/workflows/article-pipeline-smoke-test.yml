@@ -18,17 +18,20 @@ permissions:
   contents: read
   actions: read
 
+# Every workflow that can call Gemini must use this exact repository-wide
+# concurrency group and the shared gemini-usage-state artifact.
 concurrency:
-  group: isolated-article-pipeline-smoke-test
+  group: gemini-global-usage-ledger
   cancel-in-progress: false
 
 jobs:
   smoke-test:
-    if: inputs.confirm_article_pipeline_test == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_article_pipeline_test == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_SITE_ID: saas-pricing-lab
       AUTOMATION_ENABLED: "false"
       ALLOW_WORDPRESS_DRAFTS: "false"
       ALLOW_AUTOPUBLISH: "false"
@@ -57,7 +60,9 @@ jobs:
           set -euo pipefail
           mkdir -p data
           RESTORE_DIR=$(mktemp -d)
-          RUN_IDS=$(gh run list --workflow article-pipeline-smoke-test.yml --branch "$GITHUB_REF_NAME" --status completed --limit 50 --json databaseId,event --jq '[.[] | select(.event == "workflow_dispatch") | .databaseId] | .[]')
+          # Search all completed manual runs on main, not just this workflow. Every
+          # Gemini-enabled workflow must upload the same artifact name.
+          RUN_IDS=$(gh run list --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event == "workflow_dispatch") | .databaseId] | .[]')
           if [ -n "$RUN_IDS" ]; then
             while IFS= read -r RUN_ID; do
               [ -n "$RUN_ID" ] || continue
@@ -86,9 +91,10 @@ jobs:
           import json
           from pathlib import Path
           ledger = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
-          if (not isinstance(ledger, dict) or ledger.get("version") != 1
+          if (not isinstance(ledger, dict) or ledger.get("version") not in (1, 2)
                   or not isinstance(ledger.get("days"), dict)
-                  or not isinstance(ledger.get("months"), dict)):
+                  or not isinstance(ledger.get("months"), dict)
+                  or (ledger.get("version") == 2 and not isinstance(ledger.get("sites"), dict))):
               raise SystemExit("Gemini usage ledger is invalid; refusing to run.")
           PY
 
