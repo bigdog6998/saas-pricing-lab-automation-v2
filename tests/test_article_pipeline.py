@@ -84,6 +84,12 @@ def make_research_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "research": (
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 per month.\n"
+            "Source URL: https://example.com/pricing\n"
+            "Exact quotation: The Basic plan costs $10 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n"
             "## Source-Based Findings\nVerified pricing facts.\n"
             "## Pricing and Plans\nThe Basic plan costs $10 per month. "
             "The Pro plan costs $20 per month.\n"
@@ -95,6 +101,13 @@ def make_research_record():
         "model": "test-model",
         "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
         "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 per month.",
+            "source_url": "https://example.com/pricing",
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }],
     }
 
 
