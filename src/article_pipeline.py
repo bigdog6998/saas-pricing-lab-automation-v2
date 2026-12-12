@@ -20,6 +20,7 @@ from .official_sources import (
 )
 from .article_writer import write_article
 from .evidence_assistant import audit_article_claims
+from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
@@ -830,6 +831,9 @@ def create_article(
             research_record,
             preflight_report=preflight_report,
         )
+        fact_check_report = build_fact_check_report(
+            article_record["article"], evidence_audit, research_record
+        )
 
         quality_result = check_article_for_publication(
             article=article_record["article"],
@@ -843,6 +847,7 @@ def create_article(
             quality_result["errors"].extend(preflight_report.get("errors", []))
             quality_result["passed"] = False
         quality_result["evidence_audit"] = evidence_audit
+        quality_result["fact_check_report"] = fact_check_report
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
@@ -877,6 +882,7 @@ def create_article(
                 diagnostics={
                     "quality": quality_result,
                     "evidence_audit": evidence_audit,
+                    "fact_check_report": fact_check_report,
                     "assistant_suite": assistant_report,
                     "preflight": preflight_report,
                 },
@@ -908,6 +914,9 @@ def create_article(
                 repaired_text, research_record,
                 preflight_report=preflight_report,
             )
+            fact_check_report = build_fact_check_report(
+                repaired_text, evidence_audit, research_record
+            )
             quality_result = check_article_for_publication(
                 article=repaired_text,
                 primary_keyword=primary_keyword,
@@ -919,6 +928,7 @@ def create_article(
                 quality_result["errors"].extend(preflight_report.get("errors", []))
                 quality_result["passed"] = False
             quality_result["evidence_audit"] = evidence_audit
+            quality_result["fact_check_report"] = fact_check_report
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
