@@ -13,6 +13,7 @@ from .research_pipeline import (
     valid_timestamp,
     MAX_RESEARCH_CONTENT,
     MAX_SOURCE_CONTENT,
+    validate_claim_evidence_map,
 )
 from .official_sources import (
     normalize_approved_domains,
@@ -250,6 +251,25 @@ def validate_research_checkpoint(
             raise ValueError(
                 "Saved research checkpoint contains invalid approved domains."
             )
+
+    # Saved progress checkpoints must retain the same validated claim ledger
+    # that was produced from the original fetched source records.
+    source_records = research_record.get("sources")
+    if not isinstance(source_records, list) or not source_records:
+        source_records = [{
+            "source_url": saved_source_url,
+            "content": source_content,
+        }]
+    try:
+        parsed_claim_map = validate_claim_evidence_map(research, source_records)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "Saved research checkpoint has an invalid claim-level evidence map."
+        ) from error
+    if research_record.get("claim_evidence_map") != parsed_claim_map:
+        raise ValueError(
+            "Saved research checkpoint claim-level evidence map is missing or inconsistent."
+        )
 
 
 def validate_article_checkpoint(
