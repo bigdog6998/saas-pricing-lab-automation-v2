@@ -799,8 +799,21 @@ def create_article(
         "source_quality_audit": source_quality_audit,
     }
 
-    # Stage 2: Recover or write the article.
+    # Stage 2: Recover or write the article. Old article checkpoints that
+    # do not retain the complete five-source inventory are regenerated.
     article_record = checkpoint.get("article")
+    if article_record is not None:
+        try:
+            validate_article_checkpoint(
+                article_record,
+                title,
+                primary_keyword,
+                research_record,
+            )
+        except (TypeError, ValueError):
+            article_record = None
+            for key in ("article", "quality", "registration"):
+                checkpoint.pop(key, None)
 
     if article_record is None:
         try:
@@ -810,6 +823,12 @@ def create_article(
                 primary_keyword=primary_keyword,
                 word_target=word_target,
             )
+            if (
+                isinstance(article_record, dict)
+                and "source_urls" not in article_record
+                and isinstance(research_record.get("source_urls"), list)
+            ):
+                article_record["source_urls"] = list(research_record["source_urls"])
 
             validate_article_checkpoint(
                 article_record,
