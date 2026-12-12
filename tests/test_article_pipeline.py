@@ -160,6 +160,7 @@ def make_article_record():
         "article": article_text,
         "model": "test-model",
         "source_url": "https://example.com/pricing",
+        "source_urls": make_research_record()["source_urls"],
         "word_count": len(article_text.split()),
     }
 
