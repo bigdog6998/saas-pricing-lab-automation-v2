@@ -53,6 +53,13 @@ def valid_research_record():
         "checked_at": "2026-12-05T12:00:00+00:00",
         "source_content": "Official CRM pricing details from the vendor website.",
         "source_content_length": len("Official CRM pricing details from the vendor website."),
+        "claim_evidence_map": [{
+            "claim": "Official CRM pricing details are available.",
+            "source_url": "https://example.com/pricing",
+            "quote": "Official CRM pricing details from the vendor website.",
+            "qualification": "The source does not specify individual prices.",
+            "evidence_status": "DIRECT",
+        }],
     }
 
 
@@ -91,6 +98,44 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["model"] == "gemini-3.8-flash"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
+
+
+
+def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+    prompt = fake_client.models.contents
+    assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
+    assert "LEDGER-FIRST DRAFTING RULES" in prompt
+    assert "Official CRM pricing details are available." in prompt
+    assert "AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence" in prompt
+    assert result["article"] == FakeResponse.text
+
+
+def test_article_writer_rejects_missing_claim_ledger(monkeypatch):
+    record = valid_research_record()
+    record.pop("claim_evidence_map")
+    with pytest.raises(ValueError, match="claim-level evidence map"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+
+def test_article_writer_rejects_direct_claim_quote_not_in_source(monkeypatch):
+    record = valid_research_record()
+    record["claim_evidence_map"][0]["quote"] = "The Pro plan costs $999."
+    with pytest.raises(ValueError, match="does not match its fetched source"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
 
 def test_article_writer_rejects_missing_research():
