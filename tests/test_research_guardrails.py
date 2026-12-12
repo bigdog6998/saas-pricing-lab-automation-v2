@@ -124,3 +124,25 @@ def test_conflicting_product_versions_require_review():
     ))
     assert result["status"] == "review"
     assert result["product_version_verification"]["conflict_detected"]
+
+
+def test_future_source_verification_timestamp_is_rejected():
+    from datetime import datetime, timedelta, timezone
+
+    future = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    with pytest.raises(ValueError, match="future"):
+        evaluate_research_sources(record(source(checked=future)))
+
+
+def test_small_source_clock_skew_is_tolerated():
+    from datetime import datetime, timedelta, timezone
+
+    slightly_future = (datetime.now(timezone.utc) + timedelta(minutes=2)).isoformat()
+    result = evaluate_research_sources(record(source(checked=slightly_future)))
+    assert result["status"] == "pass"
+    assert result["pricing_verification"]["checks"][0]["age_days"] == 0
+
+
+def test_naive_source_verification_timestamp_is_rejected():
+    with pytest.raises(ValueError, match="timestamp"):
+        evaluate_research_sources(record(source(checked="2026-12-12T12:00:00")))
