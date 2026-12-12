@@ -104,6 +104,24 @@ def test_existing_fingerprint_with_conflicting_alt_text_is_blocked():
     assert fake.upload_calls == 1
 
 
+def test_uncertain_upload_rejects_recovery_record_with_wrong_media_type():
+    fake = MediaTransport()
+    fake.fail_after_upload = True
+    original_upload = fake.upload_transport
+
+    def upload_with_wrong_type(method, url, body, headers, timeout):
+        result = original_upload(method, url, body, headers, timeout)
+        fake.items[0]["media_type"] = "video"
+        return result
+
+    fake.upload_transport = upload_with_wrong_type
+    with pytest.raises(Exception, match="outcome is uncertain"):
+        make_client(fake).upload_image(
+            "pricing-chart.png", PNG, "Pricing comparison chart", "image/png"
+        )
+    assert fake.upload_calls == 1
+
+
 def test_invalid_image_never_reaches_wordpress():
     fake = MediaTransport()
     with pytest.raises(ValueError, match="extension must match|JPEG, PNG, or WebP"):
