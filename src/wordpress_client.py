@@ -79,7 +79,7 @@ class WordPressDraftClient:
 
     def __init__(
         self, site_url, username, application_password,
-        transport=None, timeout=15,
+        transport=None, timeout=15, media_transport=None,
     ):
         if not all(
             isinstance(value, str) and value.strip()
@@ -112,6 +112,7 @@ class WordPressDraftClient:
         self.username = username.strip()
         self.application_password = application_password.strip()
         self.transport = transport or _default_transport
+        self.media_transport = media_transport or self._default_media_transport
         self.timeout = timeout
 
     def verify_current_user(self):
@@ -387,6 +388,121 @@ class WordPressDraftClient:
             "content_matches": content_raw == expected_content,
             "content_raw_available": isinstance(content_raw, str),
             "content_length": len(content_raw) if isinstance(content_raw, str) else None,
+        }
+
+
+    @staticmethod
+    def _default_media_transport(method, url, body, headers, timeout):
+        request = Request(url, data=body, headers=headers, method=method)
+        try:
+            opener = build_opener(_NoRedirectHandler())
+            with opener.open(request, timeout=timeout) as response:
+                raw = response.read(MAX_RESPONSE_BYTES + 1)
+        except HTTPError as error:
+            if error.code >= 500:
+                raise WordPressTransportError("WordPress media server error.") from error
+            raise WordPressResponseError("WordPress rejected the media request.") from error
+        except (URLError, TimeoutError, OSError) as error:
+            raise WordPressTransportError("WordPress media connection failed.") from error
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise WordPressTransportError("WordPress media response exceeded the safe size limit.")
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise WordPressTransportError("WordPress media response was unreadable.") from error
+
+    def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+        """Upload a validated image once and recover by its content fingerprint."""
+        from .wordpress_media import prepare_image_upload
+
+        prepared = prepare_image_upload(filename, image_bytes, alt_text, content_type)
+        slug = prepared["slug"]
+        query = urlencode({
+            "slug": slug,
+            "context": "edit",
+            "_fields": "id,slug,media_type,mime_type,alt_text,source_url",
+        })
+        existing = self._request("GET", self.api_root + "/media?" + query)
+        if not isinstance(existing, list):
+            raise WordPressError("WordPress returned an invalid media lookup.")
+        if len(existing) > 1:
+            raise WordPressConflictError("Multiple media items use this image fingerprint.")
+        if existing:
+            item = existing[0]
+            if (
+                item.get("slug") != slug
+                or item.get("media_type") != "image"
+                or item.get("mime_type") != prepared["mime_type"]
+                or item.get("alt_text") != prepared["alt_text"]
+                or not isinstance(item.get("id"), int)
+                or isinstance(item.get("id"), bool)
+                or item["id"] <= 0
+            ):
+                raise WordPressConflictError("An existing image fingerprint has conflicting metadata.")
+            return {
+                "media_id": item["id"], "slug": slug,
+                "source_url": item.get("source_url"), "recovered": True,
+            }
+
+        headers = self._headers()
+        headers.update(prepared["headers"])
+        try:
+            created = self.media_transport(
+                "POST", self.api_root + "/media", prepared["body"], headers, self.timeout
+            )
+        except WordPressTransportError as error:
+            try:
+                recovered = self._request("GET", self.api_root + "/media?" + query)
+            except WordPressError as verify_error:
+                raise WordPressUncertainResult(
+                    "Image upload may have succeeded, but verification failed; no second upload was sent."
+                ) from verify_error
+            if (
+                isinstance(recovered, list) and len(recovered) == 1
+                and recovered[0].get("slug") == slug
+                and recovered[0].get("mime_type") == prepared["mime_type"]
+                and recovered[0].get("alt_text") == prepared["alt_text"]
+                and isinstance(recovered[0].get("id"), int)
+            ):
+                item = recovered[0]
+                return {
+                    "media_id": item["id"], "slug": slug,
+                    "source_url": item.get("source_url"), "recovered": True,
+                }
+            raise WordPressUncertainResult(
+                "Image upload outcome is uncertain; no second upload was sent."
+            ) from error
+
+        if (
+            not isinstance(created, dict)
+            or not isinstance(created.get("id"), int)
+            or isinstance(created.get("id"), bool)
+            or created["id"] <= 0
+        ):
+            raise WordPressUncertainResult(
+                "WordPress did not confirm a valid media ID; no second upload was sent."
+            )
+        verify_query = urlencode({
+            "context": "edit",
+            "_fields": "id,slug,media_type,mime_type,alt_text,source_url",
+        })
+        verified = self._request(
+            "GET", self.api_root + "/media/" + str(created["id"]) + "?" + verify_query
+        )
+        if (
+            not isinstance(verified, dict)
+            or verified.get("id") != created["id"]
+            or verified.get("slug") != slug
+            or verified.get("media_type") != "image"
+            or verified.get("mime_type") != prepared["mime_type"]
+            or verified.get("alt_text") != prepared["alt_text"]
+        ):
+            raise WordPressUncertainResult(
+                "Uploaded image could not be verified exactly; no second upload was sent."
+            )
+        return {
+            "media_id": verified["id"], "slug": slug,
+            "source_url": verified.get("source_url"), "recovered": False,
         }
 
     def create_draft(self, topic_id, title, content, excerpt=None):
