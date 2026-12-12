@@ -301,3 +301,52 @@ def test_wordpress_excerpt_truncates_long_content():
     excerpt = wordpress_publisher.build_wordpress_excerpt("A useful sentence. " * 100, max_length=100)
     assert len(excerpt) <= 101
     assert excerpt.endswith("…")
+
+
+
+def test_featured_image_is_uploaded_and_attached_to_the_staging_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+
+    class FeaturedImageClient(DraftClient):
+        def __init__(self):
+            super().__init__()
+            self.upload_calls = []
+
+        def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.upload_calls.append((filename, image_bytes, alt_text, content_type))
+            return {
+                "media_id": 55,
+                "slug": "spl-img-test",
+                "source_url": "https://staging.saaspricinglab.com/chart.png",
+                "recovered": False,
+            }
+
+    client = FeaturedImageClient()
+    result = wordpress_publisher.create_wordpress_draft(
+        "crm-pricing", reviewed_article(), progress_path=path, client=client,
+        featured_image={
+            "filename": "chart.png",
+            "image_bytes": b"image-bytes",
+            "alt_text": "CRM pricing comparison chart",
+            "content_type": "image/png",
+        },
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    assert result["post_id"] == 321
+    assert len(client.upload_calls) == 1
+    assert client.calls[0][4] == 55
+    assert saved["checkpoint_data"]["wordpress_featured_image"]["media_id"] == 55
+
+
+def test_featured_image_requires_complete_input_before_wordpress_create(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    client = DraftClient()
+    with pytest.raises(ValueError, match="filename, image_bytes, and alt_text"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json",
+            client=client, featured_image={"filename": "chart.png"},
+        )
+    assert client.calls == []
