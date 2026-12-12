@@ -131,7 +131,7 @@ def test_article_writer_normalizes_whitespace_in_direct_evidence_quotes(monkeypa
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["claim_evidence_map"][0]["quote"] = (
-        "Official CRM pricing\\n details from the vendor website."
+        "Official CRM pricing\n details from the vendor website."
     )
     result = article_writer.write_article(
         title="Best CRM Software",
