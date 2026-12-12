@@ -113,3 +113,25 @@ def test_fact_checker_rejects_incomplete_audit(bad_audit):
             bad_audit,
             {"source_url": "https://vendor.example/pricing"},
         )
+
+
+def test_fact_checker_always_passes_audit_errors_to_the_rewriter():
+    report = build_fact_check_report(
+        "First sentence. Second sentence.",
+        {
+            "passed": False,
+            "errors": ["A quotation did not match the fetched source."],
+            "sentences": [
+                {"text": "First sentence.", "verdict": "non_factual"},
+                {"text": "Unexpected sentence.", "verdict": "unsupported"},
+            ],
+        },
+        {"sources": []},
+    )
+
+    issue_types = {item["type"] for item in report["audit_issues"]}
+    assert "sentence_coverage_mismatch" in issue_types
+    assert "evidence_audit_errors" in issue_types
+    assert report["audit_issues"][-1]["errors"] == [
+        "A quotation did not match the fetched source."
+    ]
