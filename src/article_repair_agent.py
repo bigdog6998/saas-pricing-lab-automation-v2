@@ -15,6 +15,21 @@ from .gemini_retry import generate_content_with_fallback
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
 MAX_REPAIR_SOURCE_CHARS = 30000
+# A full 300-sentence ledger can exceed the old 24 KB cap. Never truncate it;
+# accept a bounded complete report or fail closed before calling the model.
+MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 400000
+
+
+def _serialize_fact_check_report(report):
+    """Serialize the complete correction brief or reject it without truncation."""
+    if not isinstance(report, dict):
+        raise ValueError("Repair agent requires a structured fact-check report.")
+    serialized = json.dumps(
+        report, ensure_ascii=False, default=str, separators=(",", ":")
+    )
+    if len(serialized) > MAX_REPAIR_FACT_CHECK_REPORT_CHARS:
+        raise ValueError("Fact-checker correction report exceeds the repair limit.")
+    return serialized
 
 
 def _source_records(research_record):
@@ -76,9 +91,7 @@ def repair_article(article, research_record, diagnostics, title,
 
     # Keep the correction brief separate and intact. General diagnostics are
     # lower priority and may be shortened, but fact-check instructions may not.
-    fact_check_text = json.dumps(fact_check_report, ensure_ascii=False, default=str)
-    if len(fact_check_text) > 24000:
-        raise ValueError("Fact-checker correction report exceeds the repair limit.")
+    fact_check_text = _serialize_fact_check_report(fact_check_report)
     other_diagnostics = {
         key: value for key, value in diagnostics.items()
         if key != "fact_check_report"
