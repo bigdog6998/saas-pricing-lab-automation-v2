@@ -350,3 +350,27 @@ def test_featured_image_requires_complete_input_before_wordpress_create(monkeypa
             client=client, featured_image={"filename": "chart.png"},
         )
     assert client.calls == []
+
+
+def test_published_topic_is_blocked_before_featured_image_upload(monkeypatch, tmp_path):
+    from src.progress_store import mark_published
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], path=path)
+    mark_published("crm-pricing", 999, path=path)
+    client = DraftClient()
+    upload_calls = []
+    client.upload_image = lambda *args, **kwargs: upload_calls.append(args)
+
+    with pytest.raises(WordPressConflictError, match="publicly published"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client,
+            featured_image={
+                "filename": "chart.png", "image_bytes": b"image-bytes",
+                "alt_text": "Pricing chart",
+            },
+        )
+
+    assert upload_calls == []
+    assert client.calls == []
