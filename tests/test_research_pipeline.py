@@ -831,3 +831,51 @@ def test_claim_evidence_map_requires_direct_evidence():
     source = [{"source_url": "https://example.com/pricing", "content": "Official pricing information."}]
     with pytest.raises(ValueError, match="no directly verified"):
         research_pipeline.validate_claim_evidence_map(brief, source)
+
+
+def test_research_record_uses_chronologically_latest_source_timestamp(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+    timestamps = {
+        "https://example.com/pricing": "2026-12-11T23:30:00-06:00",
+        "https://example.com/features": "2026-12-12T00:00:00+00:00",
+    }
+
+    def fetch_with_different_offsets(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": timestamps[url],
+            "content": "Official pricing information. The Starter plan costs $20 per month.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fetch_with_different_offsets,
+    )
+
+    result = research_pipeline.research_official_source(
+        "timezone-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+
+    expected_latest = datetime(
+        2026, 12, 12, 5, 30, tzinfo=timezone.utc
+    )
+    actual_latest = datetime.fromisoformat(
+        result["checked_at"].replace("Z", "+00:00")
+    )
+
+    assert actual_latest == expected_latest
+    assert result["checked_at"].endswith("+00:00")
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
