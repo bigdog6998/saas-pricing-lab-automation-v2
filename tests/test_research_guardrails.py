@@ -146,3 +146,12 @@ def test_small_source_clock_skew_is_tolerated():
 def test_naive_source_verification_timestamp_is_rejected():
     with pytest.raises(ValueError, match="timestamp"):
         evaluate_research_sources(record(source(checked="2026-12-12T12:00:00")))
+
+
+def test_pricing_recency_report_does_not_claim_page_content_is_current():
+    result = evaluate_research_sources(record(source()))
+    verification = result["pricing_verification"]
+    assert verification["content_publication_date_verified"] is False
+    assert "does not establish when the publisher last changed" in verification[
+        "timestamp_meaning"
+    ]
