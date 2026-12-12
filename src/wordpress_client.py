@@ -199,7 +199,7 @@ class WordPressDraftClient:
             "slug": slug,
             "status": "draft",
             "context": "edit",
-            "_fields": "id,slug,status,title,content",
+            "_fields": "id,slug,status,title,content,excerpt",
         })
         result = self._request("GET", self.api_root + "/posts?" + query)
         if not isinstance(result, list):
@@ -210,7 +210,7 @@ class WordPressDraftClient:
         """Read one post directly by the ID returned from WordPress create."""
         query = urlencode({
             "context": "edit",
-            "_fields": "id,slug,status,title,content",
+            "_fields": "id,slug,status,title,content,excerpt",
         })
         result = self._request(
             "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
@@ -220,7 +220,7 @@ class WordPressDraftClient:
         return result
 
     @staticmethod
-    def _matches(post, slug, title, content):
+    def _matches(post, slug, title, content, excerpt=None):
         if not isinstance(post, dict):
             return False
         post_title = post.get("title")
@@ -232,8 +232,14 @@ class WordPressDraftClient:
             post_content.get("raw")
             if isinstance(post_content, dict) else post_content
         )
+        post_excerpt = post.get("excerpt")
+        excerpt_raw = (
+            post_excerpt.get("raw") if isinstance(post_excerpt, dict)
+            else post_excerpt
+        )
         return (
-            post.get("slug") == slug
+            (excerpt is None or excerpt_raw == excerpt)
+            and post.get("slug") == slug
             and post.get("status") == "draft"
             and isinstance(post.get("id"), int)
             and not isinstance(post.get("id"), bool)
@@ -242,7 +248,7 @@ class WordPressDraftClient:
             and content_raw == content
         )
 
-    def find_verified_draft(self, topic_id, title, content):
+    def find_verified_draft(self, topic_id, title, content, excerpt=None):
         """Read-only lookup used to resolve previously ambiguous create attempts."""
         slug = self._validate_article(topic_id, title, content)
         existing = self._lookup(slug)
@@ -253,7 +259,7 @@ class WordPressDraftClient:
         if not existing:
             return None
         post = existing[0]
-        if not self._matches(post, slug, title, content):
+        if not self._matches(post, slug, title, content, excerpt):
             raise WordPressConflictError(
                 "A WordPress post already uses this topic marker with different content."
             )
@@ -269,7 +275,7 @@ class WordPressDraftClient:
             "status": "draft",
             "context": "edit",
             "per_page": 20,
-            "_fields": "id,slug,status,title,content",
+            "_fields": "id,slug,status,title,content,excerpt",
         })
         result = self._request("GET", self.api_root + "/posts?" + query)
         if not isinstance(result, list):
@@ -315,7 +321,7 @@ class WordPressDraftClient:
             "content_value_type": type(content_raw).__name__,
             "content_length": len(content_raw) if isinstance(content_raw, str) else None,
             "content_raw_available": isinstance(content_raw, str),
-            "matches": self._matches(post, slug, title, content),
+            "matches": self._matches(post, slug, title, content, excerpt),
         }
 
     def inspect_post_by_id(self, post_id, expected_title):
@@ -383,11 +389,15 @@ class WordPressDraftClient:
             "content_length": len(content_raw) if isinstance(content_raw, str) else None,
         }
 
-    def create_draft(self, topic_id, title, content):
+    def create_draft(self, topic_id, title, content, excerpt=None):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
+        if excerpt is not None and (
+            not isinstance(excerpt, str) or len(excerpt) > 5000
+        ):
+            raise ValueError("WordPress excerpt must be text no longer than 5000 characters.")
 
-        existing = self.find_verified_draft(topic_id, title, content)
+        existing = self.find_verified_draft(topic_id, title, content, excerpt)
         if existing is not None:
             return existing
 
@@ -397,6 +407,8 @@ class WordPressDraftClient:
             "slug": slug,
             "status": "draft",
         }
+        if excerpt is not None:
+            payload["excerpt"] = excerpt
         try:
             created = self._request("POST", self.api_root + "/posts", payload)
         except WordPressTransportError as error:
@@ -410,7 +422,7 @@ class WordPressDraftClient:
                 ) from verify_error
             if (
                 len(recovered) == 1
-                and self._matches(recovered[0], slug, title, content)
+                and self._matches(recovered[0], slug, title, content, excerpt)
             ):
                 post = recovered[0]
                 return {
