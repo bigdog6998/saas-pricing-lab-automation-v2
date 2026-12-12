@@ -155,3 +155,30 @@ def test_pricing_recency_report_does_not_claim_page_content_is_current():
     assert "does not establish when the publisher last changed" in verification[
         "timestamp_meaning"
     ]
+
+
+def test_recent_retrieval_is_not_mislabeled_as_fresh_pricing():
+    result = evaluate_research_sources(record(source(
+        checked="2026-12-12T12:00:00+00:00"
+    )))
+    verification = result["pricing_verification"]
+    check = verification["checks"][0]
+    assert check["retrieval_recent"] is True
+    assert check["pricing_freshness_verified"] is False
+    assert check["publisher_update_date"] is None
+    assert verification["pricing_freshness_verified"] is False
+    assert verification["freshness_basis"].startswith("retrieval_age_only")
+    assert "stale_pricing_sources" not in verification
+    assert verification["stale_retrieval_sources"] == []
+
+
+def test_old_retrieval_is_reported_as_stale_retrieval_not_stale_pricing():
+    result = evaluate_research_sources(record(source(
+        checked="2020-01-01T00:00:00+00:00"
+    )))
+    verification = result["pricing_verification"]
+    assert verification["stale_retrieval_sources"] == [
+        "https://vendor.example/pricing"
+    ]
+    assert verification["checks"][0]["pricing_freshness_verified"] is False
+    assert result["status"] == "review"
