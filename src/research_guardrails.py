@@ -162,8 +162,9 @@ def confidence_score(source_report, citation_report, evidence_audit):
         if (
             not isinstance(value, (int, float))
             or isinstance(value, bool)
-            or not math.isfinite(value)
-            or not 0.0 <= value <= 1.0
+            or value < 0.0
+            or value > 1.0
+            or (isinstance(value, float) and not math.isfinite(value))
         ):
             errors.append(f"{label} must be a finite number between 0 and 1.")
             return 0.0
