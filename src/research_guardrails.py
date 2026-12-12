@@ -139,7 +139,12 @@ def citation_integrity_assistant(audit, research_record):
             "content": research_record.get("source_content"),
         }] if isinstance(research_record, dict) else []
     if not isinstance(sentences, list) or not sources or not sentences:
-        return {"status": "blocked", "citation_coverage": 0.0, "errors": ["Citation ledger or source inventory is missing."]}
+        return {
+            "status": "blocked", "citation_coverage": 0.0,
+            "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
+            "issue_codes": ["missing_citation_ledger_or_sources"],
+            "errors": ["Citation ledger or source inventory is missing."],
+        }
     source_map = {item.get("source_url"): item.get("content", "") for item in sources if isinstance(item, dict)}
     supported = [item for item in sentences if isinstance(item, dict) and item.get("verdict") == "supported"]
     valid, errors = 0, []
@@ -152,7 +157,23 @@ def citation_integrity_assistant(audit, research_record):
     factual = sum(1 for item in sentences if isinstance(item, dict) and item.get("verdict") in {"supported", "unsupported", "uncertain"})
     coverage = round(valid / max(factual, 1), 4)
     passed = bool(audit.get("passed")) and not errors and valid == len(supported)
-    return {"status": "pass" if passed else "blocked", "valid_citations": valid, "supported_sentences": len(supported), "factual_sentences": factual, "citation_coverage": coverage, "source_count": len(source_map), "errors": errors}
+    issue_codes = []
+    if not audit.get("passed"):
+        issue_codes.append("independent_evidence_audit_failed")
+    if errors:
+        issue_codes.append("supported_citation_missing_or_invalid")
+    if factual and coverage < 0.70:
+        issue_codes.append("citation_coverage_below_0_70")
+    return {
+        "status": "pass" if passed else "blocked",
+        "valid_citations": valid,
+        "supported_sentences": len(supported),
+        "factual_sentences": factual,
+        "citation_coverage": coverage,
+        "source_count": len(source_map),
+        "issue_codes": issue_codes,
+        "errors": errors,
+    }
 
 def confidence_score(source_report, citation_report, evidence_audit):
     """Return a bounded triage score, failing closed on malformed inputs."""
@@ -213,8 +234,19 @@ def confidence_score(source_report, citation_report, evidence_audit):
         + 0.30 * citations,
         3,
     )
+    issue_codes = []
+    if errors:
+        issue_codes.append("malformed_confidence_input")
+    else:
+        if ratio < 0.70:
+            issue_codes.append("supported_sentence_ratio_below_0_70")
+        if citations < 0.70:
+            issue_codes.append("citation_coverage_below_0_70")
+        if score < 0.70:
+            issue_codes.append("weighted_confidence_below_0_70")
     return {
         "score": score,
+        "issue_codes": issue_codes,
         "scale": "0.000-1.000",
         "components": {
             "supported_sentence_ratio": round(ratio, 3),
