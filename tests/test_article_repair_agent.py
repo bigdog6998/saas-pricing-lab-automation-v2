@@ -4,6 +4,7 @@ from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
     _serialize_fact_check_report,
     _source_records,
+    repair_article,
 )
 
 
@@ -65,3 +66,46 @@ def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
         _serialize_fact_check_report({
             "findings": [{"sentence": "x" * (MAX_REPAIR_FACT_CHECK_REPORT_CHARS + 1)}]
         })
+
+
+def _repair_inputs():
+    return {
+        "sources": [{
+            "source_url": "https://vendor.example/pricing",
+            "checked_at": "2026-12-10T00:00:00Z",
+            "content": "The Basic plan costs $10 monthly.",
+        }],
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 monthly.",
+            "source_url": "https://vendor.example/pricing",
+            "quote": "The Basic plan costs $10 monthly.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+
+
+def test_repair_agent_requires_claim_level_evidence_map():
+    record = _repair_inputs()
+    record.pop("claim_evidence_map")
+    with pytest.raises(ValueError, match="claim-level evidence map"):
+        repair_article(
+            article="# Draft\\n\\nA short draft.",
+            research_record=record,
+            diagnostics={},
+            title="Pricing Guide",
+            primary_keyword="pricing",
+        )
+
+
+def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
+    record = _repair_inputs()
+    record["claim_evidence_map"][0]["quote"] = "The Enterprise plan is free."
+    with pytest.raises(ValueError, match="without matching source evidence"):
+        repair_article(
+            article="# Draft\\n\\nA short draft.",
+            research_record=record,
+            diagnostics={},
+            title="Pricing Guide",
+            primary_keyword="pricing",
+        )

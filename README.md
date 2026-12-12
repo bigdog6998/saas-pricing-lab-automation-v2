@@ -176,6 +176,23 @@ control, not a guarantee that an external source is itself correct. The feature
 must pass CI and review before release; it does not enable publishing or scheduling.
 
 
+### Claim-ledger propagation into drafting and repair
+
+A validated claim-level evidence map is now a required input to both the first
+article draft and any evidence-based repair attempt. Before either model call,
+the application rechecks every DIRECT ledger quotation against the exact
+fetched source record. The writer and repair agent receive a bounded structured
+ledger and are instructed to use DIRECT entries only for vendor-specific
+facts, preserve qualifications, and treat AMBIGUOUS, CONFLICTING, and ABSENT
+entries as non-evidence. Raw source text remains available for context but is
+not permission to introduce claims omitted from the ledger.
+
+Saved research checkpoints are also re-parsed against their original source
+records. A missing, altered, or inconsistent ledger prevents checkpoint reuse.
+This is a traceability improvement, not proof that a quotation semantically
+entails a claim. The independent sentence-by-sentence evidence audit and all
+existing quality gates remain authoritative; no thresholds are relaxed.
+
 ## Coordinated specialist assistant suite
 
 Before an article can be approved for review or registered, the pipeline now runs

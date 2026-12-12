@@ -84,6 +84,12 @@ def make_research_record():
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-04T12:00:00Z",
         "research": (
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 per month.\n"
+            "Source URL: https://example.com/pricing\n"
+            "Exact quotation: The Basic plan costs $10 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n"
             "## Source-Based Findings\nVerified pricing facts.\n"
             "## Pricing and Plans\nThe Basic plan costs $10 per month. "
             "The Pro plan costs $20 per month.\n"
@@ -95,6 +101,13 @@ def make_research_record():
         "model": "test-model",
         "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
         "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 per month.",
+            "source_url": "https://example.com/pricing",
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }],
     }
 
 
@@ -1214,6 +1227,12 @@ def test_changing_additional_sources_invalidates_saved_research(
             "approved_domains": ["example.com"],
             "checked_at": records[-1]["checked_at"],
             "research": (
+                "## Claim-Level Evidence Map\n"
+                f"Claim: {records[0]['content']}\n"
+                f"Source URL: {records[0]['source_url']}\n"
+                f"Exact quotation: {records[0]['content']}\n"
+                "Qualification: Source text as supplied.\n"
+                "Evidence status: DIRECT\n"
                 "## Source-Based Findings\nVerified facts.\n"
                 "## Pricing and Plans\nPublished pricing.\n"
                 "## Features and Limitations\nPublished features.\n"
@@ -1221,6 +1240,13 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "## Conflicting Information\nNo conflicts.\n"
                 "## General Observations\nCompare requirements."
             ),
+            "claim_evidence_map": [{
+                "claim": records[0]["content"],
+                "source_url": records[0]["source_url"],
+                "quote": records[0]["content"],
+                "qualification": "Source text as supplied.",
+                "evidence_status": "DIRECT",
+            }],
             "model": "test-model",
             "source_content": evidence,
             "source_content_length": len(evidence),
