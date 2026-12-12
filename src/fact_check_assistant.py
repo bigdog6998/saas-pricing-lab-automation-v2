@@ -11,7 +11,9 @@ from .evidence_assistant import article_sentences
 
 MAX_FINDINGS = 300
 MAX_SENTENCE_CHARS = 600
-MAX_QUOTE_CHARS = 500
+MAX_QUOTE_CHARS = 300
+MAX_SOURCE_URL_CHARS = 512
+MAX_REASON_CHARS = 200
 
 
 def _normalise(sentence):
@@ -47,10 +49,10 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "sentence_number": index,
             "sentence": sentence[:MAX_SENTENCE_CHARS],
             "verdict": verdict,
-            "source_url": item.get("source_url", "") if isinstance(item.get("source_url"), str) else "",
+            "source_url": item.get("source_url", "")[:MAX_SOURCE_URL_CHARS] if isinstance(item.get("source_url"), str) else "",
             "evidence_quote": item.get("quote", "")[:MAX_QUOTE_CHARS]
                 if isinstance(item.get("quote"), str) else "",
-            "reason": item.get("reason", "")[:300]
+            "reason": item.get("reason", "")[:MAX_REASON_CHARS]
                 if isinstance(item.get("reason"), str) else "",
         }
         if verdict == "supported":
@@ -111,7 +113,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 "only accidental repetition. Preserve distinct explanations and supported facts."
             ),
         })
-    if audit_errors and not audit_issues:
+    if audit_errors:
         audit_issues.append({
             "type": "evidence_audit_errors",
             "errors": audit_errors,
