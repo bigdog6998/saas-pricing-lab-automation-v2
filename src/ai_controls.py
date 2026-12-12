@@ -39,8 +39,8 @@ def reserve_gemini_request(model, prompt):
     now = datetime.now(timezone.utc)
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
     caps = (
-        _limit("GEMINI_MAX_REQUESTS_PER_DAY", 12, 500),
-        _limit("GEMINI_MAX_REQUESTS_PER_MONTH", 100, 5000),
+        _limit("GEMINI_MAX_REQUESTS_PER_DAY", 160, 500),
+        _limit("GEMINI_MAX_REQUESTS_PER_MONTH", 3200, 5000),
         _limit("GEMINI_MAX_INPUT_CHARS_PER_DAY", 200000, 5000000),
         _limit("GEMINI_MAX_INPUT_CHARS_PER_MONTH", 1000000, 50000000),
     )
