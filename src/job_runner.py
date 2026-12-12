@@ -101,9 +101,6 @@ def validate_article_job(job):
     ):
         raise ValueError("Article job additional source URLs are invalid.")
 
-    if len([job["source_url"]] + additional_source_urls) < 5:
-        raise ValueError("Article jobs must configure at least five distinct source URLs.")
-
     try:
         approved = normalize_approved_domains(domains)
         for source_url in [job["source_url"]] + additional_source_urls:
