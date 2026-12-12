@@ -2,7 +2,14 @@ import json
 import pytest
 
 from src.ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped, reserve_gemini_request
+from src import research_guardrails
 from src.research_guardrails import evaluate_research_sources, citation_integrity_assistant, confidence_score
+
+@pytest.fixture(autouse=True)
+def legacy_single_source_cases(monkeypatch):
+    # Existing focused tests verify individual guardrails; new tests below
+    # explicitly exercise the production five-source minimum.
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
 
 def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
     return {"source_url": url, "content": content, "checked_at": checked}
@@ -219,3 +226,45 @@ def test_confidence_score_explains_low_evidence_coverage_without_changing_thresh
     assert "supported_sentence_ratio_below_0_70" in result["issue_codes"]
     assert "citation_coverage_below_0_70" in result["issue_codes"]
     assert "weighted_confidence_below_0_70" in result["issue_codes"]
+
+
+
+def test_research_source_gate_rejects_one_through_four_sources(monkeypatch):
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    for count in range(1, 5):
+        rows = [
+            source(
+                f"https://vendor.example/page-{index}",
+                f"Distinct official page evidence number {index}.",
+            )
+            for index in range(count)
+        ]
+        with pytest.raises(ValueError, match="requires 5 to 10"):
+            evaluate_research_sources(record(*rows))
+
+
+def test_research_source_gate_accepts_five_distinct_sources(monkeypatch):
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    rows = [
+        source(
+            f"https://vendor.example/page-{index}",
+            f"Distinct official page evidence number {index}.",
+        )
+        for index in range(5)
+    ]
+    report = evaluate_research_sources(record(*rows))
+    assert report["status"] == "pass"
+    assert report["source_count"] == 5
+
+
+def test_research_source_gate_rejects_duplicate_pages_and_repeated_content(monkeypatch):
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    rows = [
+        source(
+            f"https://vendor.example/page-{index}",
+            "Repeated identical page content." if index > 0 else "Unique page content.",
+        )
+        for index in range(5)
+    ]
+    with pytest.raises(ValueError, match="duplicate pages or repeated source content"):
+        evaluate_research_sources(record(*rows))
