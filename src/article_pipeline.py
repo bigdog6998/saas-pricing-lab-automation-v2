@@ -206,10 +206,10 @@ def validate_research_checkpoint(
         or research_record.get("source_urls")
         != [item.get("source_url") for item in source_records if isinstance(item, dict)]
     ):
-            raise ValueError(
-                "Saved research checkpoint has an invalid multi-source record."
-            )
-        try:
+        raise ValueError(
+            "Saved research checkpoint has an invalid multi-source record."
+        )
+    try:
             for index, item in enumerate(source_records):
                 if (
                     not isinstance(item, dict)
