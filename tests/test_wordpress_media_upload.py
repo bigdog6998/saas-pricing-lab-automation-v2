@@ -108,14 +108,15 @@ def test_existing_fingerprint_with_conflicting_alt_text_is_blocked():
 def test_uncertain_upload_rejects_recovery_record_with_wrong_media_type():
     fake = MediaTransport()
     fake.fail_after_upload = True
-    original_upload = fake.upload_transport
+    original_json = fake.json_transport
 
-    def upload_with_wrong_type(method, url, body, headers, timeout):
-        result = original_upload(method, url, body, headers, timeout)
-        fake.items[0]["media_type"] = "video"
+    def lookup_with_wrong_type(method, url, payload, headers, timeout):
+        result = original_json(method, url, payload, headers, timeout)
+        if urlsplit(url).path.endswith("/media") and result:
+            result[0]["media_type"] = "video"
         return result
 
-    fake.upload_transport = upload_with_wrong_type
+    fake.json_transport = lookup_with_wrong_type
     with pytest.raises(WordPressUncertainResult, match="outcome is uncertain"):
         make_client(fake).upload_image(
             "pricing-chart.png", PNG, "Pricing comparison chart", "image/png"
