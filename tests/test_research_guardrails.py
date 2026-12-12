@@ -287,3 +287,22 @@ def test_hubspot_prices_are_compared_within_product_scope():
     ))
     assert result["status"] == "pass"
     assert result["contradictions"] == []
+
+
+def test_default_gemini_request_budgets_are_80_daily_and_1600_monthly(monkeypatch, tmp_path):
+    ledger_path = tmp_path / "default-budget.json"
+    ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger_path))
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_MONTH", raising=False)
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
+
+    for index in range(80):
+        reserve_gemini_request("fake-model", f"request {index}")
+
+    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
+        reserve_gemini_request("fake-model", "daily request 81")
+
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert sum(item["requests"] for item in ledger["days"].values()) == 80
