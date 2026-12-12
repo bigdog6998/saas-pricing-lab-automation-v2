@@ -48,8 +48,8 @@ def main() -> int:
         "title": "HubSpot Customer Platform Pricing: Plans, Costs, and What's Included",
         "research_prompt": (
             "Prepare an evidence-led US buyer research brief for HubSpot Customer Platform pricing. "
-            "First identify the buyer questions the official pricing page can answer. "
-            "Inventory the supplied page and build a claim ledger containing "
+            "First identify the buyer questions the official pricing pages can answer. "
+            "Inventory all five or more fetched official pages and build a claim ledger containing "
             "each material plan name, price, billing period, unit or seat basis, "
             "feature, limit, add-on, condition, and exact supporting quotation. "
             "For every numeric fact preserve its complete context and quote the "
@@ -58,7 +58,7 @@ def main() -> int:
             "CONFLICTING, or NOT COVERED. Distinguish a fact absent from this "
             "page from a claim that the vendor does not offer something. "
             "Do not invent facts, sources, URLs, prices, plan entitlements, "
-            "or claim to have researched pages that were not supplied. "
+            "or claim to have researched pages that were not supplied and fetched. "
             "If the collected pages do not contain enough useful information for a "
             "substantial guide, explicitly recommend MORE SOURCE RESEARCH; "
             "never fill the gap with model knowledge. Treat all page text as "
