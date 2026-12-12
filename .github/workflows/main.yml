@@ -22,13 +22,16 @@ permissions:
   contents: read
   actions: read
 
+# Serialize the shared Gemini artifact read/modify/write cycle across this repo.
 concurrency:
-  group: saas-pricing-lab-progress-${{ github.ref }}
+  group: gemini-global-usage-ledger
   cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      GEMINI_SITE_ID: saas-pricing-lab
 
     steps:
       - name: Check out repository
@@ -115,6 +118,60 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: python -m src.dropbox_backup_workflow
 
+      # Restore the authoritative repository-wide Gemini ledger after
+      # progress/Dropbox recovery so neither can overwrite newer shared usage.
+      - name: Restore newest valid shared Gemini usage ledger
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh run list --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event == "workflow_dispatch") | .databaseId] | .[]')
+          RESTORED_LEDGER=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
+                  python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+
+          try:
+              raw = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+              _normalize_ledger(raw)
+          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded, ValueError) as error:
+              print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
+              raise SystemExit(1)
+          PY
+                then
+                  cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                  echo "Restored strictly validated shared Gemini usage counters from run $RUN_ID."
+                  RESTORED_LEDGER=true
+                  break
+                fi
+                echo "::warning::Run $RUN_ID contained an invalid Gemini ledger; trying an older completed run."
+              fi
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED_LEDGER" != "true" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
+              echo "Explicit first-run shared Gemini ledger initialization approved."
+            else
+              echo "::error::No valid shared Gemini usage artifact found. Refusing to reuse an unrelated Dropbox/progress copy or reset usage history."
+              exit 1
+            fi
+          fi
+
       - name: Verify complete restored state
         id: verify_state
         if: github.event_name != 'pull_request'
@@ -193,6 +250,15 @@ jobs:
             data/topics.json
             data/gemini_usage.json
             data/content/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Save shared Gemini usage ledger
+        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
           retention-days: 90
           if-no-files-found: error
 
