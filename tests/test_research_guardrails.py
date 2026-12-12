@@ -32,7 +32,7 @@ def test_conflicting_same_plan_price_requires_review():
 def test_stale_pricing_requires_review():
     result = evaluate_research_sources(record(source(checked="2020-01-01T00:00:00+00:00")))
     assert result["status"] == "review"
-    assert result["pricing_verification"]["stale_pricing_sources"]
+    assert result["pricing_verification"]["stale_retrieval_sources"]
 
 def test_citation_integrity_rechecks_exact_quote():
     data = record(source())
@@ -140,7 +140,7 @@ def test_small_source_clock_skew_is_tolerated():
     slightly_future = (datetime.now(timezone.utc) + timedelta(minutes=2)).isoformat()
     result = evaluate_research_sources(record(source(checked=slightly_future)))
     assert result["status"] == "pass"
-    assert result["pricing_verification"]["checks"][0]["age_days"] == 0
+    assert result["pricing_verification"]["checks"][0]["retrieval_age_days"] == 0
 
 
 def test_naive_source_verification_timestamp_is_rejected():
@@ -158,9 +158,10 @@ def test_pricing_recency_report_does_not_claim_page_content_is_current():
 
 
 def test_recent_retrieval_is_not_mislabeled_as_fresh_pricing():
-    result = evaluate_research_sources(record(source(
-        checked="2026-12-12T12:00:00+00:00"
-    )))
+    from datetime import datetime, timezone
+
+    recent = datetime.now(timezone.utc).isoformat()
+    result = evaluate_research_sources(record(source(checked=recent)))
     verification = result["pricing_verification"]
     check = verification["checks"][0]
     assert check["retrieval_recent"] is True
