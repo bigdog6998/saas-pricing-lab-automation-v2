@@ -46,10 +46,16 @@ ADVICE_OPENING = re.compile(
 
 
 ASSERTED_VENDOR_FACT = re.compile(
-    r"\b(?:vendor|provider|company|plan|service|product)\b"
+    r"\b(?:vendor|provider|company|plan|service|product|platform|application|"
+    r"software|tool|suite|system|subscription|account|API)\b"
     r"[^.!?\n]{0,80}\b(?:costs?|charges?|includes?|offers?|provides?|"
     r"supports?|allows?|requires?|guarantees?|is|are|has|have)\b",
     re.IGNORECASE,
+)
+NAMED_ENTITY_FACT = re.compile(
+    r"\b[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}"
+    r"\s+(?:costs?|charges?|includes?|offers?|provides?|supports?|"
+    r"allows?|requires?|guarantees?)\b"
 )
 
 
@@ -57,9 +63,7 @@ def _is_clear_advice(sentence):
     """Recognize narrow imperative recommendations without excusing vendor facts."""
     if not ADVICE_OPENING.search(sentence.strip()):
         return False
-    if ASSERTED_VENDOR_FACT.search(sentence) and not re.search(
-        r"\b(?:whether|if)\b", sentence, re.IGNORECASE
-    ):
+    if ASSERTED_VENDOR_FACT.search(sentence) or NAMED_ENTITY_FACT.search(sentence):
         return False
     return True
 
