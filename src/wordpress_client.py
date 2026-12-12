@@ -460,10 +460,14 @@ class WordPressDraftClient:
                 ) from verify_error
             if (
                 isinstance(recovered, list) and len(recovered) == 1
+                and isinstance(recovered[0], dict)
                 and recovered[0].get("slug") == slug
+                and recovered[0].get("media_type") == "image"
                 and recovered[0].get("mime_type") == prepared["mime_type"]
                 and recovered[0].get("alt_text") == prepared["alt_text"]
                 and isinstance(recovered[0].get("id"), int)
+                and not isinstance(recovered[0].get("id"), bool)
+                and recovered[0]["id"] > 0
             ):
                 item = recovered[0]
                 return {
