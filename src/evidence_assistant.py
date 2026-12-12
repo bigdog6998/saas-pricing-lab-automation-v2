@@ -169,18 +169,43 @@ def audit_article_claims(article, research_record, preflight_report=None):
         for item in sources
     ]
     claim_ledger = research_record.get("claim_evidence_map", [])
-    if not isinstance(claim_ledger, list):
-        claim_ledger = []
+    if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
+        raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
+    source_text_by_url = {item["source_url"]: item["content"] for item in sources}
     safe_claim_ledger = []
-    for entry in claim_ledger[:300]:
+    allowed_ledger_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
+    for entry in claim_ledger:
         if not isinstance(entry, dict):
-            continue
+            raise ValueError("Claim-level evidence ledger contains an invalid entry.")
+        claim = entry.get("claim")
+        source_url = entry.get("source_url")
+        quote = entry.get("quote")
+        qualification = entry.get("qualification")
+        evidence_status = entry.get("evidence_status")
+        if (
+            not isinstance(claim, str) or not claim.strip() or len(claim) > 1000
+            or not isinstance(source_url, str) or len(source_url) > 2048
+            or not isinstance(quote, str) or len(quote) > 1000
+            or not isinstance(qualification, str) or len(qualification) > 1000
+            or evidence_status not in allowed_ledger_statuses
+        ):
+            raise ValueError("Claim-level evidence ledger contains an invalid entry.")
+        if evidence_status == "DIRECT":
+            source_text = source_text_by_url.get(source_url)
+            if (
+                source_text is None
+                or len(quote.strip()) < 8
+                or _normalise(quote) not in _normalise(source_text)
+            ):
+                raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
+        elif source_url and source_url.lower() not in {"none", "n/a", "not applicable"} and source_url not in source_text_by_url:
+            raise ValueError("A non-direct claim-ledger entry cites an unknown source.")
         safe_claim_ledger.append({
-            "claim": str(entry.get("claim", ""))[:1000],
-            "source_url": str(entry.get("source_url", ""))[:2048],
-            "exact_quote": str(entry.get("quote", ""))[:1000],
-            "qualification": str(entry.get("qualification", ""))[:1000],
-            "evidence_status": str(entry.get("evidence_status", ""))[:32],
+            "claim": claim,
+            "source_url": source_url,
+            "exact_quote": quote,
+            "qualification": qualification,
+            "evidence_status": evidence_status,
         })
     prompt = f"""
 You are a strict independent factual-accuracy auditor for a published article.
