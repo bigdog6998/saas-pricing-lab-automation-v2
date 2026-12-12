@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .gemini_research import research
+from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .official_sources import (
     fetch_official_page,
@@ -468,6 +469,8 @@ def research_official_source(
     for requested_url in requested_source_urls:
         try:
             source = fetch_official_page(requested_url, approved_domains)
+        except EmergencyStopError:
+            raise
         except Exception:
             fetch_failure_count += 1
             continue
