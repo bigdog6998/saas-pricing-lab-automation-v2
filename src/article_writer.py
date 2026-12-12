@@ -192,7 +192,7 @@ def write_article(
 
     safe_claim_ledger = []
     allowed_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
-    normalize_quote = lambda value: re.sub(r"\\s+", " ", value).strip().casefold()
+    normalize_quote = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
     for item in claim_ledger:
         if (
             not isinstance(item, dict)
