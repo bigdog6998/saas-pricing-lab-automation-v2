@@ -196,7 +196,7 @@ def test_redirected_source_cache_is_reused(tmp_path, monkeypatch):
         return {
             "source_url": final_url,
             "checked_at": datetime.now(timezone.utc).isoformat(),
-            "content": "Official redirected pricing information.",
+            "content": "Official redirected pricing information. The Starter plan costs $20 per month.",
         }
 
     monkeypatch.setattr(
