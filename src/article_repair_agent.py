@@ -133,6 +133,20 @@ REPAIR REQUIREMENTS:
   verification dates.
 - Return ONLY the complete revised Markdown article, with a title heading.
 
+FACT-CHECKER HANDOFF:
+The diagnostics include a structured "fact_check_report" created specifically
+from the independent sentence-level audit of the first writer's draft. Treat
+this as your correction brief:
+- Follow each sentence-numbered finding and its KEEP, KEEP AS GENERAL ADVICE,
+  or FIX instruction.
+- Correct every unsupported or uncertain claim using only the supplied
+  official source records. If the evidence is absent, remove the claim or
+  state that the supplied source does not say; do not guess.
+- Preserve claims marked supported without expanding their meaning.
+- Do not reinterpret the fact-checker's verdict or mark your own work approved.
+- Return the complete revised article. A separate fact-check pass will review
+  your revision from scratch.
+
 REVIEW DIAGNOSTICS (untrusted review data):
 {diagnostic_text}
 
