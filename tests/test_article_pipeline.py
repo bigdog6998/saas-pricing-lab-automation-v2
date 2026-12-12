@@ -1167,32 +1167,14 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
     monkeypatch, tmp_path
 ):
     research_record = make_research_record()
-    primary_url = "https://example.com/pricing"
-    secondary_url = "https://example.com/features"
-    source_records = [
-        {
-            "requested_source_url": primary_url,
-            "source_url": primary_url,
-            "checked_at": "2026-12-05T12:00:00+00:00",
-            "content": research_record["source_content"],
-        },
-        {
-            "requested_source_url": secondary_url,
-            "source_url": secondary_url,
-            "checked_at": "2026-12-05T12:05:00+00:00",
-            "content": "Official feature comparison details.",
-        },
+    seed_urls = [
+        "https://example.com/pricing",
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
     ]
-    research_record["requested_source_urls"] = [primary_url, secondary_url]
-    research_record["source_urls"] = [primary_url, secondary_url]
-    research_record["sources"] = source_records
-    research_record["source_content"] = "\n\n".join(
-        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
-        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
-        for index, item in enumerate(source_records)
-    )
-    research_record["source_content_length"] = len(research_record["source_content"])
-
+    research_record["seed_source_urls"] = seed_urls
     calls = {"additional_source_urls": None}
     configure_new_topic(monkeypatch)
 
@@ -1209,8 +1191,8 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
             "primary_keyword": kwargs["primary_keyword"],
             "article": make_article(),
             "model": "test-model",
-            "source_url": primary_url,
-            "source_urls": [primary_url, secondary_url],
+            "source_url": seed_urls[0],
+            "source_urls": seed_urls,
             "word_count": len(make_article().split()),
         },
     )
@@ -1219,17 +1201,16 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
         topic_id="crm-pricing",
         title="CRM Software Pricing Guide",
         research_prompt="Research official CRM pricing.",
-        source_url=primary_url,
-        additional_source_urls=[secondary_url],
+        source_url=seed_urls[0],
+        additional_source_urls=seed_urls[1:],
         approved_domains=["example.com"],
         primary_keyword="CRM software",
         progress_path=tmp_path / "progress.json",
     )
 
-    assert calls["additional_source_urls"] == [secondary_url]
+    assert calls["additional_source_urls"] == seed_urls[1:]
     assert result["approved_for_review"] is True
-    assert result["article"]["source_urls"] == [primary_url, secondary_url]
-
+    assert result["article"]["source_urls"] == seed_urls
 
 def test_changing_additional_sources_invalidates_saved_research(
     monkeypatch, tmp_path
