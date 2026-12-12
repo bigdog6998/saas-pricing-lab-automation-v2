@@ -256,25 +256,25 @@ def validate_research_readiness(research_text: str) -> dict:
 
 def validate_claim_evidence_map(research_text: str, source_records: list) -> list:
     """Validate declared direct claims against the fetched official source text."""
-    section = re.search(r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)", research_text or "")
+    section = re.search(r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)", research_text or "")
     if not section or not isinstance(source_records, list):
         raise ValueError("Research brief is missing its Claim-Level Evidence Map.")
     sources = {x.get("source_url"): x.get("content", "") for x in source_records if isinstance(x, dict) and isinstance(x.get("source_url"), str) and isinstance(x.get("content"), str)}
-    entries = re.split(r"(?im)^\\s*Claim\\s*:\\s*", section.group(1))
+    entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
     result = []
     for entry in entries[1:]:
         claim = entry.strip().splitlines()[0].strip()
-        url = re.search(r"(?im)^\\s*Source URL\\s*:\\s*(\\S+)\\s*$", entry)
-        quote = re.search(r"(?im)^\\s*Exact quotation\\s*:\\s*(.*?)\\s*$", entry)
-        status = re.search(r"(?im)^\\s*Evidence status\\s*:\\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$", entry)
-        qualification = re.search(r"(?im)^\\s*Qualification\\s*:\\s*(.*?)\\s*$", entry)
+        url = re.search(r"(?im)^\s*Source URL\s*:\s*(\S+)\s*$", entry)
+        quote = re.search(r"(?im)^\s*Exact quotation\s*:\s*(.*?)\s*$", entry)
+        status = re.search(r"(?im)^\s*Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$", entry)
+        qualification = re.search(r"(?im)^\s*Qualification\s*:\s*(.*?)\s*$", entry)
         if not claim or not all((url, quote, status, qualification)):
             raise ValueError("A claim evidence entry is missing a required field.")
         source_url, excerpt, verdict = url.group(1), quote.group(1).strip().strip('"“”'), status.group(1)
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
-            norm = lambda value: re.sub(r"\\s+", " ", value).strip().casefold()
+            norm = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
             if len(excerpt) < 8 or norm(excerpt) not in norm(sources[source_url]):
                 raise ValueError("A direct research claim quotation does not match its fetched official source.")
         elif source_url not in sources and source_url.lower() not in {"none", "n/a", "not applicable"}:
