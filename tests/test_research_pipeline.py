@@ -8,6 +8,11 @@ from src import research_pipeline
 
 
 def setup_research_mocks(tmp_path, monkeypatch):
+    # Legacy focused unit cases exercise cache/fetch mechanics with one seed.
+    # Dedicated minimum-source tests below restore the production threshold.
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 1)
+    from src import research_guardrails
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     cache_dir = tmp_path / "research"
 
     monkeypatch.setattr(
