@@ -13,6 +13,9 @@ INJECTION_PATTERNS = {
 }
 PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
+
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
 
@@ -24,8 +27,13 @@ def _records(record):
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
-    if not 1 <= len(rows) <= 5:
-        raise ValueError("Source review requires one to five source records.")
+    if not MIN_RESEARCH_SOURCES <= len(rows) <= MAX_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Source review requires {MIN_RESEARCH_SOURCES} to "
+            f"{MAX_RESEARCH_SOURCES} successfully fetched source records."
+        )
+    seen_urls = set()
+    seen_content_hashes = set()
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
@@ -34,6 +42,12 @@ def _records(record):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
+        canonical_url = parsed._replace(fragment="").geturl().rstrip("/")
+        content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
+        if canonical_url in seen_urls or content_hash in seen_content_hashes:
+            raise ValueError("Source review rejects duplicate pages or repeated source content.")
+        seen_urls.add(canonical_url)
+        seen_content_hashes.add(content_hash)
         try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
             if stamp.tzinfo is None or stamp.utcoffset() is None:
