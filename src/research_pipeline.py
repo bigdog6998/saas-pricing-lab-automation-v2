@@ -207,6 +207,52 @@ def validate_cache_record(
     return cache_is_fresh(cached["checked_at"])
 
 
+
+def validate_research_readiness(research_text: str) -> dict:
+    """Require an explicit evidence-based READY decision before drafting."""
+    if not isinstance(research_text, str) or not research_text.strip():
+        raise ValueError("Research brief is empty.")
+
+    section = re.search(
+        r"(?ims)^##\s+Research Readiness\s*$([\s\S]*?)(?=^##\s+|\Z)",
+        research_text,
+    )
+    if not section:
+        raise ValueError(
+            "Research brief is missing its required Research Readiness decision."
+        )
+
+    body = section.group(1)
+    decision = re.search(r"(?im)^\s*Decision\s*:\s*(READY|HOLD)\s*$", body)
+    if not decision:
+        raise ValueError(
+            "Research brief has no valid READY or HOLD decision."
+        )
+
+    core = re.search(r"(?im)^\s*Core questions covered\s*:\s*(.+)$", body)
+    gaps = re.search(r"(?im)^\s*Critical gaps\s*:\s*(.+)$", body)
+    if not core or not gaps:
+        raise ValueError(
+            "Research readiness report is missing core coverage or critical gaps."
+        )
+
+    result = {
+        "decision": decision.group(1).upper(),
+        "core_questions_covered": core.group(1).strip()[:1000],
+        "critical_gaps": gaps.group(1).strip()[:1000],
+    }
+    if result["decision"] != "READY":
+        raise ValueError(
+            "Research recommends HOLD; additional official evidence is needed before drafting."
+        )
+    if not result["core_questions_covered"] or result["core_questions_covered"].lower() in {"none", "n/a", "not assessed"}:
+        raise ValueError("Research does not identify any covered core questions.")
+    if result["critical_gaps"].lower() not in {"none", "none identified", "n/a"}:
+        raise ValueError(
+            "Research identifies critical evidence gaps; article drafting is stopped."
+        )
+    return result
+
 def research_official_source(
     topic_id: str,
     prompt: str,
@@ -290,7 +336,13 @@ def research_official_source(
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
                 raise ValueError("Saved research evidence requires review before drafting.")
-            return cached
+            try:
+                validate_research_readiness(cached["research"])
+            except ValueError:
+                # Older or incomplete briefs are refreshed rather than reused.
+                pass
+            else:
+                return cached
 
     # Fetch and validate every official source before asking Gemini.
     source_records = []
@@ -366,7 +418,10 @@ def research_official_source(
             "The research provider returned an invalid result."
         )
 
+    research_readiness = validate_research_readiness(result["research"])
+
     record = {
+        "research_readiness": research_readiness,
         "topic_id": topic_id,
         "prompt": prompt,
         "requested_source_url": source_url,
