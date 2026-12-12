@@ -2,6 +2,7 @@
 from .ai_controls import assert_not_stopped
 
 import hashlib
+import html
 import os
 import re
 from urllib.parse import urlsplit
@@ -57,6 +58,22 @@ def render_markdown_for_wordpress(article_markdown):
     return sanitized
 
 
+def build_wordpress_excerpt(article_markdown, max_length=300):
+    """Build a plain-text, bounded WordPress excerpt from reviewed Markdown."""
+    if not isinstance(article_markdown, str) or not article_markdown.strip():
+        raise ValueError("Article Markdown is required to build an excerpt.")
+    if not isinstance(max_length, int) or isinstance(max_length, bool) or not 80 <= max_length <= 5000:
+        raise ValueError("Excerpt length must be between 80 and 5000 characters.")
+    rendered = markdown.markdown(article_markdown, extensions=["extra", "sane_lists"])
+    plain = re.sub(r"<[^>]*>", " ", rendered)
+    plain = html.unescape(plain)
+    plain = " ".join(plain.split())
+    if len(plain) > max_length:
+        shortened = plain[:max_length].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        plain = (shortened or plain[:max_length]).rstrip() + "…"
+    return plain
+
+
 def create_wordpress_draft(
     topic_id,
     article_result,
@@ -98,6 +115,7 @@ def create_wordpress_draft(
     ):
         raise ValueError("Reviewed article content is invalid.")
     content = render_markdown_for_wordpress(content_markdown)
+    excerpt = build_wordpress_excerpt(content_markdown)
 
     if client is None:
         site_url = os.getenv("WP_URL", "").strip()
@@ -154,7 +172,7 @@ def create_wordpress_draft(
     if uncertain_marker is not None:
         # Once a POST outcome is ambiguous, later runs are read-only until
         # the exact remote draft can be confirmed. Never auto-POST again.
-        draft = client.find_verified_draft(topic_id, title, content)
+        draft = client.find_verified_draft(topic_id, title, content, excerpt)
         if draft is None:
             raise WordPressUncertainResult(
                 "A previous WordPress create attempt is still unconfirmed. "
@@ -162,7 +180,7 @@ def create_wordpress_draft(
             )
     else:
         try:
-            draft = client.create_draft(topic_id, title, content)
+            draft = client.create_draft(topic_id, title, content, excerpt=excerpt)
         except WordPressUncertainResult:
             marker = {
                 "slug": "spl-" + topic_id,
