@@ -10,6 +10,7 @@
 - Repository-wide workflow serialization through the concurrency group `gemini-global-usage-ledger`.
 - Retry attempts and model fallbacks are counted before each network request.
 - A read-only usage report that never reads or prints API credentials.
+- A validated, secret-free site registry with SaaS Pricing Lab as the only entry and all activation permissions disabled.
 
 ## Critical integration contract
 
@@ -25,6 +26,8 @@ Every GitHub Actions workflow that can make a Gemini request in this repository 
 The concurrency group is the serialization mechanism for the artifact read/modify/write cycle. The local file lock protects reservations made by processes on the same runner. A workflow that omits the shared concurrency group or artifact restore/save contract is outside the global budget guarantee.
 
 ## Multi-site use
+
+The starting registry is `config/sites.json`; it currently contains only SaaS Pricing Lab, with `enabled`, `automation_enabled`, and `publishing_enabled` all false. The validator rejects duplicate site IDs/domains, unsafe URLs, and permission combinations that would activate a disabled site. Adding a registry entry does not itself activate a site.
 
 For multiple sites operated from this same GitHub repository, assign each site a distinct `GEMINI_SITE_ID`, such as `saas-pricing-lab`, `site-two`, or `site-three`. All sites share the same global daily/monthly ceiling, while the version-2 ledger separately records each site's daily and monthly request and input-character totals.
 
