@@ -7,6 +7,7 @@ MAX_IMAGE_BYTES = 10_000_000
 _ALLOWED = {
     "image/jpeg": (b"\xff\xd8\xff", ".jpg"),
     "image/png": (b"\x89PNG\r\n\x1a\n", ".png"),
+    "image/webp": (b"RIFF", ".webp"),
 }
 
 
@@ -27,6 +28,9 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
         mime_type, extension = "image/png", ".png"
     elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
         mime_type, extension = "image/webp", ".webp"
+    expected_extension = _ALLOWED[mime_type][1] if mime_type in _ALLOWED else ".webp"
+    if mime_type is None or not filename.lower().endswith(expected_extension):
+        raise ValueError("Image filename extension must match its image bytes.")
     if mime_type is None or (content_type is not None and content_type != mime_type):
         raise ValueError("Image bytes must match JPEG, PNG, or WebP content.")
     digest = hashlib.sha256(image_bytes).hexdigest()
