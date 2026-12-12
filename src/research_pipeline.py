@@ -259,7 +259,13 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
     section = re.search(r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)", research_text or "")
     if not section or not isinstance(source_records, list):
         raise ValueError("Research brief is missing its Claim-Level Evidence Map.")
-    sources = {x.get("source_url"): x.get("content", "") for x in source_records if isinstance(x, dict) and isinstance(x.get("source_url"), str) and isinstance(x.get("content"), str)}
+    sources = {}
+    for item in source_records:
+        if not isinstance(item, dict) or not isinstance(item.get("content"), str):
+            continue
+        for source_key in (item.get("source_url"), item.get("requested_source_url")):
+            if isinstance(source_key, str) and source_key.strip():
+                sources[source_key] = item["content"]
     entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
     result = []
     for entry in entries[1:]:
