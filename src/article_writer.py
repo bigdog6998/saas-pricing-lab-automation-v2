@@ -1,4 +1,5 @@
 import ipaddress
+import json
 import os
 import re
 
@@ -180,6 +181,51 @@ def write_article(
             f"- {source_url} (verified {verification_date})"
         ]
     source_reference_text = "\n".join(source_references)
+
+    # The structured research ledger is the writer's factual contract.
+    # Recheck it against the original fetched text before sending it to Gemini.
+    claim_ledger = research_record.get("claim_evidence_map")
+    if not isinstance(claim_ledger, list) or not claim_ledger:
+        raise ValueError("A validated claim-level evidence map is required for article drafting.")
+
+    source_text_by_url = {}
+    if source_records:
+        for item in source_records:
+            source_text_by_url[item["source_url"]] = item["content"]
+    else:
+        source_text_by_url[source_url] = source_content
+
+    safe_claim_ledger = []
+    allowed_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
+    normalize_quote = lambda value: re.sub(r"\\s+", " ", value).strip().casefold()
+    for item in claim_ledger:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("claim"), str) or not item["claim"].strip()
+            or item.get("evidence_status") not in allowed_statuses
+            or not isinstance(item.get("source_url"), str)
+            or not isinstance(item.get("quote"), str)
+            or not isinstance(item.get("qualification"), str)
+        ):
+            raise ValueError("The claim-level evidence map contains an invalid entry.")
+        if item["evidence_status"] == "DIRECT":
+            source_text = source_text_by_url.get(item["source_url"])
+            if (
+                not isinstance(source_text, str)
+                or len(item["quote"].strip()) < 8
+                or normalize_quote(item["quote"]) not in normalize_quote(source_text)
+            ):
+                raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
+        safe_claim_ledger.append({
+            "claim": item["claim"][:1000],
+            "source_url": item["source_url"][:2048],
+            "exact_quote": item["quote"][:1000],
+            "qualification": item["qualification"][:1000],
+            "evidence_status": item["evidence_status"],
+        })
+    if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
+        raise ValueError("The claim-level evidence map contains no directly supported claims.")
+    claim_ledger_text = json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":"))
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
 
@@ -240,6 +286,30 @@ BEGIN UNTRUSTED RESEARCH SUMMARY
 {research_text}
 
 END UNTRUSTED RESEARCH SUMMARY
+
+BEGIN UNTRUSTED VALIDATED CLAIM-LEVEL EVIDENCE LEDGER
+
+{claim_ledger_text}
+
+END UNTRUSTED VALIDATED CLAIM-LEVEL EVIDENCE LEDGER
+
+LEDGER-FIRST DRAFTING RULES:
+- Treat the validated claim ledger as the index of permitted vendor-specific facts.
+- Use only entries marked DIRECT for factual assertions about the vendor, product,
+  plans, pricing, features, limits, policies, availability, or performance.
+- Preserve each DIRECT claim's scope and every qualification exactly. Do not
+  broaden a claim, remove a condition, combine unrelated claims, or infer a
+  plan entitlement from a general feature statement.
+- AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
+  them as facts; explain the uncertainty only where useful to the reader.
+- Every vendor-specific factual sentence must be traceable to one or more DIRECT
+  ledger entries and the exact source quotation they identify.
+- Do not turn a quotation's existence into proof of a broader interpretation.
+  If the quotation does not directly establish the proposed wording, narrow
+  the wording or omit the claim.
+- The raw source text is available for context, but it does not authorize facts
+  outside the validated ledger. Do not mine it for extra claims omitted from
+  the ledger.
 
 BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
