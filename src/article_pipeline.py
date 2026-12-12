@@ -719,8 +719,25 @@ def create_article(
                 + ", ".join(remote_overlaps)
             )
 
-    # Stage 1: Recover or perform research.
+    # Stage 1: Recover or perform research. Legacy or malformed research
+    # checkpoints are discarded and re-researched; they cannot bypass the
+    # five-resource gate after an upgrade.
     research_record = checkpoint.get("research")
+    if research_record is not None:
+        try:
+            validate_research_checkpoint(
+                research_record,
+                topic_id,
+                research_prompt,
+                source_url,
+                approved_domains=normalized_domains,
+                additional_source_urls=additional_source_urls,
+            )
+        except (TypeError, ValueError):
+            research_record = None
+            for key in ("research", "article", "quality", "registration"):
+                checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
 
     if research_record is None:
         checkpoint["pipeline_inputs"] = current_inputs
