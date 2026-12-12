@@ -38,6 +38,9 @@ def test_fact_checker_builds_actionable_sentence_level_rewriter_feedback():
     assert report["summary"]["unsupported"] == 1
     assert report["findings"][0]["instruction"].startswith("KEEP")
     assert report["findings"][1]["instruction"].startswith("FIX")
+    assert report["findings"][1]["issue_type"] == "unsupported_fact"
+    assert report["findings"][1]["repair_action"] == "remove_or_rewrite_from_direct_evidence"
+    assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["rewriter_instructions"][-1]
 
 
@@ -61,6 +64,8 @@ def test_fact_checker_does_not_upgrade_an_unsupported_claim():
     assert report["passed"] is False
     assert report["findings"][0]["verdict"] == "uncertain"
     assert report["findings"][0]["instruction"].startswith("FIX")
+    assert report["findings"][0]["issue_type"] == "insufficient_or_ambiguous_evidence"
+    assert report["summary"]["insufficient_evidence"] == 1
 
 
 def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
