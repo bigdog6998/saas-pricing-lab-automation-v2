@@ -25,8 +25,8 @@ class DraftClient:
             "read_only": True,
         }
 
-    def create_draft(self, topic_id, title, content):
-        self.calls.append((topic_id, title, content))
+    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        self.calls.append((topic_id, title, content, excerpt, featured_media))
         return self.result
 
 
@@ -220,11 +220,11 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
                 "read_only": True,
             }
 
-        def create_draft(self, topic_id, title, content):
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
             self.create_calls += 1
             raise WordPressUncertainResult("verification could not be completed")
 
-        def find_verified_draft(self, topic_id, title, content):
+        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
             self.lookup_calls += 1
             return None
 
@@ -283,4 +283,94 @@ def test_refuses_wordpress_draft_when_account_identity_does_not_match(monkeypatc
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json", client=client
         )
+    assert client.calls == []
+
+
+
+def test_wordpress_excerpt_is_plain_text_and_bounded():
+    excerpt = wordpress_publisher.build_wordpress_excerpt(
+        "# CRM Pricing Guide\n\nCompare **plans** and [official pricing](https://example.com)."
+    )
+    assert "<" not in excerpt and ">" not in excerpt
+    assert "CRM Pricing Guide" in excerpt
+    assert "Compare plans" in excerpt
+    assert "https://example.com" not in excerpt
+
+
+def test_wordpress_excerpt_truncates_long_content():
+    excerpt = wordpress_publisher.build_wordpress_excerpt("A useful sentence. " * 100, max_length=100)
+    assert len(excerpt) <= 101
+    assert excerpt.endswith("…")
+
+
+
+def test_featured_image_is_uploaded_and_attached_to_the_staging_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", ["quality_check"], status="completed", path=path)
+
+    class FeaturedImageClient(DraftClient):
+        def __init__(self):
+            super().__init__()
+            self.upload_calls = []
+
+        def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.upload_calls.append((filename, image_bytes, alt_text, content_type))
+            return {
+                "media_id": 55,
+                "slug": "spl-img-test",
+                "source_url": "https://staging.saaspricinglab.com/chart.png",
+                "recovered": False,
+            }
+
+    client = FeaturedImageClient()
+    result = wordpress_publisher.create_wordpress_draft(
+        "crm-pricing", reviewed_article(), progress_path=path, client=client,
+        featured_image={
+            "filename": "chart.png",
+            "image_bytes": b"image-bytes",
+            "alt_text": "CRM pricing comparison chart",
+            "content_type": "image/png",
+        },
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    assert result["post_id"] == 321
+    assert len(client.upload_calls) == 1
+    assert client.calls[0][4] == 55
+    assert saved["checkpoint_data"]["wordpress_featured_image"]["media_id"] == 55
+
+
+def test_featured_image_requires_complete_input_before_wordpress_create(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    client = DraftClient()
+    with pytest.raises(ValueError, match="filename, image_bytes, and alt_text"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=tmp_path / "progress.json",
+            client=client, featured_image={"filename": "chart.png"},
+        )
+    assert client.calls == []
+
+
+def test_published_topic_is_blocked_before_featured_image_upload(monkeypatch, tmp_path):
+    from src.progress_store import mark_published
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], path=path)
+    mark_published("crm-pricing", 999, path=path)
+    client = DraftClient()
+    upload_calls = []
+    client.upload_image = lambda *args, **kwargs: upload_calls.append(args)
+
+    with pytest.raises(WordPressConflictError, match="publicly published"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client,
+            featured_image={
+                "filename": "chart.png", "image_bytes": b"image-bytes",
+                "alt_text": "Pricing chart",
+            },
+        )
+
+    assert upload_calls == []
     assert client.calls == []

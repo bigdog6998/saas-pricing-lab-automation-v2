@@ -2,6 +2,7 @@
 from .ai_controls import assert_not_stopped
 
 import hashlib
+import html
 import os
 import re
 from urllib.parse import urlsplit
@@ -57,11 +58,28 @@ def render_markdown_for_wordpress(article_markdown):
     return sanitized
 
 
+def build_wordpress_excerpt(article_markdown, max_length=300):
+    """Build a plain-text, bounded WordPress excerpt from reviewed Markdown."""
+    if not isinstance(article_markdown, str) or not article_markdown.strip():
+        raise ValueError("Article Markdown is required to build an excerpt.")
+    if not isinstance(max_length, int) or isinstance(max_length, bool) or not 80 <= max_length <= 5000:
+        raise ValueError("Excerpt length must be between 80 and 5000 characters.")
+    rendered = markdown.markdown(article_markdown, extensions=["extra", "sane_lists"])
+    plain = re.sub(r"<[^>]*>", " ", rendered)
+    plain = html.unescape(plain)
+    plain = " ".join(plain.split())
+    if len(plain) > max_length:
+        shortened = plain[:max_length].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        plain = (shortened or plain[:max_length]).rstrip() + "…"
+    return plain
+
+
 def create_wordpress_draft(
     topic_id,
     article_result,
     progress_path=None,
     client=None,
+    featured_image=None,
 ):
     """Create a verified WordPress draft only after a passing review.
 
@@ -98,6 +116,7 @@ def create_wordpress_draft(
     ):
         raise ValueError("Reviewed article content is invalid.")
     content = render_markdown_for_wordpress(content_markdown)
+    excerpt = build_wordpress_excerpt(content_markdown)
 
     if client is None:
         site_url = os.getenv("WP_URL", "").strip()
@@ -150,11 +169,32 @@ def create_wordpress_draft(
     if not isinstance(previous_checkpoint, dict):
         raise WordPressConflictError("The saved article checkpoint is invalid.")
 
+    previous_draft = previous_checkpoint.get("wordpress_draft")
+    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
+        raise WordPressConflictError("The saved WordPress draft checkpoint is invalid.")
+
+    featured_media = None
+    featured_image_record = None
+    if featured_image is not None:
+        if not isinstance(featured_image, dict) or not all(
+            key in featured_image for key in ("filename", "image_bytes", "alt_text")
+        ):
+            raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
+        if not callable(getattr(client, "upload_image", None)):
+            raise ValueError("The configured WordPress client does not support safe media uploads.")
+        featured_image_record = client.upload_image(
+            featured_image["filename"], featured_image["image_bytes"],
+            featured_image["alt_text"], featured_image.get("content_type"),
+        )
+        featured_media = featured_image_record.get("media_id")
+        if not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0:
+            raise WordPressConflictError("WordPress did not return a verified featured image ID.")
+
     uncertain_marker = previous_checkpoint.get("wordpress_draft_uncertain")
     if uncertain_marker is not None:
         # Once a POST outcome is ambiguous, later runs are read-only until
         # the exact remote draft can be confirmed. Never auto-POST again.
-        draft = client.find_verified_draft(topic_id, title, content)
+        draft = client.find_verified_draft(topic_id, title, content, excerpt, featured_media)
         if draft is None:
             raise WordPressUncertainResult(
                 "A previous WordPress create attempt is still unconfirmed. "
@@ -162,7 +202,10 @@ def create_wordpress_draft(
             )
     else:
         try:
-            draft = client.create_draft(topic_id, title, content)
+            draft = client.create_draft(
+                topic_id, title, content, excerpt=excerpt,
+                featured_media=featured_media,
+            )
         except WordPressUncertainResult:
             marker = {
                 "slug": "spl-" + topic_id,
@@ -196,11 +239,6 @@ def create_wordpress_draft(
             "WordPress did not confirm a verified draft record."
         )
 
-    previous_draft = previous_checkpoint.get("wordpress_draft")
-    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
-        raise WordPressConflictError(
-            "The saved WordPress draft checkpoint is invalid."
-        )
     if isinstance(previous_draft, dict):
         if (
             previous_draft.get("post_id") != draft["post_id"]
@@ -218,6 +256,7 @@ def create_wordpress_draft(
         "checkpoint_data": {
             **{key: value for key, value in previous_checkpoint.items() if key != "wordpress_draft_uncertain"},
             "wordpress_draft": draft,
+            **({"wordpress_featured_image": featured_image_record} if featured_image_record else {}),
         },
         "replace_checkpoint": True,
     }

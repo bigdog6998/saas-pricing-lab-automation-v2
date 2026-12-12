@@ -48,6 +48,8 @@ class FakeWordPress:
             "status": payload["status"],
             "title": {"raw": payload["title"]},
             "content": {"raw": payload["content"]},
+            **({"excerpt": {"raw": payload["excerpt"]}} if "excerpt" in payload else {}),
+            **({"featured_media": payload["featured_media"]} if "featured_media" in payload else {}),
         }
         self.posts.append(post)
         if self.fail_after_create:
@@ -501,3 +503,59 @@ def test_draft_collection_lookups_explicitly_request_draft_status():
     assert len(queries) == 2
     assert queries[0]["status"] == ["draft"]
     assert queries[1]["status"] == ["draft"]
+
+
+
+def test_excerpt_is_sent_and_verified_as_part_of_draft_content():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    excerpt = "A concise pricing summary."
+    result = client.create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>", excerpt=excerpt
+    )
+    assert result["post_id"] == 101
+    assert fake.posts[0]["excerpt"]["raw"] == excerpt
+    assert fake.post_calls == 1
+
+
+def test_invalid_excerpt_is_rejected_before_wordpress_write():
+    fake = FakeWordPress()
+    with pytest.raises(ValueError, match="excerpt"):
+        make_client(fake).create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>", excerpt=123
+        )
+    assert fake.post_calls == 0
+
+
+def test_different_existing_excerpt_is_a_conflict():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>", excerpt="Original excerpt"
+    )
+    with pytest.raises(WordPressConflictError, match="different content"):
+        client.create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>", excerpt="Changed excerpt"
+        )
+    assert fake.post_calls == 1
+
+
+def test_featured_media_is_attached_and_verified_on_the_draft():
+    fake = FakeWordPress()
+    result = make_client(fake).create_draft(
+        "crm-pricing", "CRM Pricing Guide", "<p>Content</p>",
+        featured_media=55,
+    )
+    assert result["post_id"] == 101
+    assert fake.posts[0]["featured_media"] == 55
+    assert fake.post_calls == 1
+
+
+def test_invalid_featured_media_id_is_rejected_before_wordpress_write():
+    fake = FakeWordPress()
+    with pytest.raises(ValueError, match="Featured media ID"):
+        make_client(fake).create_draft(
+            "crm-pricing", "CRM Pricing Guide", "<p>Content</p>",
+            featured_media=True,
+        )
+    assert fake.post_calls == 0
