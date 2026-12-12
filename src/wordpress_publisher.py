@@ -157,6 +157,22 @@ def create_wordpress_draft(
             "WordPress account verification failed; a matching Contributor account is required."
         )
 
+    progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
+    if progress and progress.get("status") == "published":
+        raise WordPressConflictError(
+            "This topic is already recorded as publicly published."
+        )
+
+    previous_checkpoint = (
+        progress.get("checkpoint_data", {}) if isinstance(progress, dict) else {}
+    )
+    if not isinstance(previous_checkpoint, dict):
+        raise WordPressConflictError("The saved article checkpoint is invalid.")
+
+    previous_draft = previous_checkpoint.get("wordpress_draft")
+    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
+        raise WordPressConflictError("The saved WordPress draft checkpoint is invalid.")
+
     featured_media = None
     featured_image_record = None
     if featured_image is not None:
@@ -173,18 +189,6 @@ def create_wordpress_draft(
         featured_media = featured_image_record.get("media_id")
         if not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0:
             raise WordPressConflictError("WordPress did not return a verified featured image ID.")
-
-    progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
-    if progress and progress.get("status") == "published":
-        raise WordPressConflictError(
-            "This topic is already recorded as publicly published."
-        )
-
-    previous_checkpoint = (
-        progress.get("checkpoint_data", {}) if isinstance(progress, dict) else {}
-    )
-    if not isinstance(previous_checkpoint, dict):
-        raise WordPressConflictError("The saved article checkpoint is invalid.")
 
     uncertain_marker = previous_checkpoint.get("wordpress_draft_uncertain")
     if uncertain_marker is not None:
@@ -235,11 +239,6 @@ def create_wordpress_draft(
             "WordPress did not confirm a verified draft record."
         )
 
-    previous_draft = previous_checkpoint.get("wordpress_draft")
-    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
-        raise WordPressConflictError(
-            "The saved WordPress draft checkpoint is invalid."
-        )
     if isinstance(previous_draft, dict):
         if (
             previous_draft.get("post_id") != draft["post_id"]
