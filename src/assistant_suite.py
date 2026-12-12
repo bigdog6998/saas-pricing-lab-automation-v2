@@ -291,6 +291,24 @@ def run_assistant_suite(
             "status": "pass" if evidence_audit["passed"] else "blocked",
             "supported_count": evidence_audit.get("supported_count", 0),
             "sentence_count": evidence_audit.get("sentence_count", 0),
+            "non_factual_count": evidence_audit.get("non_factual_count", 0),
+            "failure_issue_counts": {
+                code: count
+                for code, count in (
+                    evidence_audit.get("failure_issue_counts", {}).items()
+                    if isinstance(evidence_audit.get("failure_issue_counts"), dict)
+                    else []
+                )
+                if code in {
+                    "unknown_verdict",
+                    "supported_missing_source_or_quote",
+                    "quote_not_found_in_source",
+                    "factual_claim_mislabeled_non_factual",
+                    "unsupported_claim",
+                    "uncertain_claim",
+                }
+                and isinstance(count, int) and not isinstance(count, bool) and 0 <= count <= 300
+            },
             "errors": evidence_audit.get("errors", []),
         },
         "source_monitor": sources,
