@@ -183,3 +183,39 @@ def test_old_retrieval_is_reported_as_stale_retrieval_not_stale_pricing():
     ]
     assert verification["checks"][0]["pricing_freshness_verified"] is False
     assert result["status"] == "review"
+
+
+def test_citation_integrity_explains_failed_evidence_and_low_coverage():
+    data = record(source())
+    audit = {
+        "passed": False,
+        "sentences": [
+            {"verdict": "supported", "source_url": "https://vendor.example/pricing",
+             "quote": "Pro plan costs $20"},
+            {"verdict": "unsupported", "source_url": "", "quote": ""},
+            {"verdict": "uncertain", "source_url": "", "quote": ""},
+        ],
+    }
+    result = citation_integrity_assistant(audit, data)
+    assert result["status"] == "blocked"
+    assert result["issue_codes"] == [
+        "independent_evidence_audit_failed",
+        "citation_coverage_below_0_70",
+    ]
+    assert result["supported_sentences"] == 1
+    assert result["factual_sentences"] == 3
+    assert result["citation_coverage"] == pytest.approx(1 / 3, abs=0.0001)
+
+
+def test_confidence_score_explains_low_evidence_coverage_without_changing_threshold():
+    source_report = evaluate_research_sources(record(source()))
+    result = confidence_score(
+        source_report,
+        {"citation_coverage": 0.04},
+        {"sentence_count": 50, "supported_count": 2},
+    )
+    assert result["threshold"] == 0.70
+    assert result["passed_threshold"] is False
+    assert "supported_sentence_ratio_below_0_70" in result["issue_codes"]
+    assert "citation_coverage_below_0_70" in result["issue_codes"]
+    assert "weighted_confidence_below_0_70" in result["issue_codes"]
