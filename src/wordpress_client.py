@@ -321,7 +321,7 @@ class WordPressDraftClient:
             "content_value_type": type(content_raw).__name__,
             "content_length": len(content_raw) if isinstance(content_raw, str) else None,
             "content_raw_available": isinstance(content_raw, str),
-            "matches": self._matches(post, slug, title, content, excerpt),
+            "matches": self._matches(post, slug, title, content),
         }
 
     def inspect_post_by_id(self, post_id, expected_title):
@@ -459,7 +459,7 @@ class WordPressDraftClient:
             ) from error
 
         if (
-            not self._matches(post, slug, title, content)
+            not self._matches(post, slug, title, content, excerpt)
             or post.get("id") != created["id"]
         ):
             raise WordPressUncertainResult(
