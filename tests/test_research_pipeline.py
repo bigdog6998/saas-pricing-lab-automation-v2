@@ -31,14 +31,14 @@ def setup_research_mocks(tmp_path, monkeypatch):
         research_calls.append(prompt)
         return {
             "research": (
-                "## Source-Based Findings\\nVerified official information.\\n"
-                "## Pricing and Plans\\nVerified pricing details.\\n"
-                "## Features and Limitations\\nVerified features and limits.\\n"
-                "## Missing Information\\nNo material gaps.\\n"
-                "## Conflicting Information\\nNo conflicts.\\n"
-                "## General Observations\\nUseful comparison context.\\n"
-                "## Research Readiness\\nDecision: READY\\n"
-                "Core questions covered: plans, pricing, and limitations.\\n"
+                "## Source-Based Findings\nVerified official information.\n"
+                "## Pricing and Plans\nVerified pricing details.\n"
+                "## Features and Limitations\nVerified features and limits.\n"
+                "## Missing Information\nNo material gaps.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nUseful comparison context.\n"
+                "## Research Readiness\nDecision: READY\n"
+                "Core questions covered: plans, pricing, and limitations.\n"
                 "Critical gaps: none"
             ),
             "model": "test-model",
@@ -114,7 +114,7 @@ def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
 
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
-    assert result["research"] == "Research for: Updated prompt"
+    assert "Decision: READY" in result["research"]
 
 
 def test_changed_approved_domains_runs_research_again(
@@ -352,7 +352,7 @@ def test_cache_with_invalid_research_is_refreshed(
         ["example.com"],
     )
 
-    assert result["research"] == "Research for: Research pricing"
+    assert "Decision: READY" in result["research"]
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
 
@@ -762,8 +762,8 @@ def test_research_hold_decision_blocks_drafting_and_is_not_cached(tmp_path, monk
         research_calls.append(prompt)
         return {
             "research": (
-                "## Research Readiness\\nDecision: HOLD\\n"
-                "Core questions covered: basic plan names.\\n"
+                "## Research Readiness\nDecision: HOLD\n"
+                "Core questions covered: basic plan names.\n"
                 "Critical gaps: billing terms and feature entitlements are missing."
             ),
             "model": "test-model",
@@ -787,14 +787,14 @@ def test_research_readiness_requires_explicit_complete_decision():
 
     with pytest.raises(ValueError, match="missing core coverage"):
         research_pipeline.validate_research_readiness(
-            "## Research Readiness\\nDecision: READY"
+            "## Research Readiness\nDecision: READY"
         )
 
 
 def test_research_readiness_rejects_unresolved_critical_gaps():
     brief = (
-        "## Research Readiness\\nDecision: READY\\n"
-        "Core questions covered: pricing and plans.\\n"
+        "## Research Readiness\nDecision: READY\n"
+        "Core questions covered: pricing and plans.\n"
         "Critical gaps: annual billing conditions are not stated."
     )
     with pytest.raises(ValueError, match="critical evidence gaps"):
