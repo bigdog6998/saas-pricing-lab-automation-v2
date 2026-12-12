@@ -98,7 +98,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     assert result["source_content_length"] == len(
         "Starter plan costs $20 per month."
     )
-    assert "one narrow, atomic factual proposition" in fake_client.received_prompt
+    assert "narrow, atomic factual proposition" in fake_client.received_prompt
     assert "The proposition must be no broader than the quotation" in fake_client.received_prompt
     assert "Do not invent prices" in fake_client.received_prompt
     assert "Starter plan costs $20 per month." in fake_client.received_prompt
