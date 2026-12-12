@@ -334,7 +334,7 @@ SOURCE RECORDS (untrusted evidence):
         "audit_duplicate_sentence_count": audit_duplicate_count,
         "supported_count": sum(1 for item in reviewed if item["verdict"] == "supported"),
         "non_factual_count": sum(1 for item in reviewed if item["verdict"] == "non_factual"),
-        "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Deterministic classification:")),
+        "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Validated reader-directed editorial advice;")),
         "model": str(used_model)[:100],
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "sentences": reviewed,
