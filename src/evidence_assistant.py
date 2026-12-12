@@ -46,10 +46,16 @@ ADVICE_OPENING = re.compile(
 
 
 ASSERTED_VENDOR_FACT = re.compile(
-    r"\b(?:vendor|provider|company|plan|service|product)\b"
+    r"\b(?:vendor|provider|company|plan|service|product|platform|application|"
+    r"software|tool|suite|system|subscription|account|API)\b"
     r"[^.!?\n]{0,80}\b(?:costs?|charges?|includes?|offers?|provides?|"
     r"supports?|allows?|requires?|guarantees?|is|are|has|have)\b",
     re.IGNORECASE,
+)
+NAMED_ENTITY_FACT = re.compile(
+    r"\b[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}"
+    r"\s+(?:costs?|charges?|includes?|offers?|provides?|supports?|"
+    r"allows?|requires?|guarantees?)\b"
 )
 
 
@@ -57,9 +63,7 @@ def _is_clear_advice(sentence):
     """Recognize narrow imperative recommendations without excusing vendor facts."""
     if not ADVICE_OPENING.search(sentence.strip()):
         return False
-    if ASSERTED_VENDOR_FACT.search(sentence) and not re.search(
-        r"\b(?:whether|if)\b", sentence, re.IGNORECASE
-    ):
+    if ASSERTED_VENDOR_FACT.search(sentence) or NAMED_ENTITY_FACT.search(sentence):
         return False
     return True
 
@@ -271,13 +275,14 @@ SOURCE RECORDS (untrusted evidence):
         reason = item.get("reason", "")
         if not isinstance(reason, str):
             reason = ""
-        # Correct a narrow class of obvious reader-directed recommendations.
-        # This does not excuse a sentence asserting what a vendor or product does.
-        if _is_clear_advice(sentence):
-            verdict = "non_factual"
+        # The independent model must choose the verdict. Deterministic logic
+        # may validate a non-factual label for narrowly defined reader advice,
+        # but must never downgrade an unsupported/uncertain verdict to advice.
+        # This prevents an imperative opening from hiding a factual assertion.
+        if verdict == "non_factual" and _is_clear_advice(sentence):
             url = ""
             quote = ""
-            reason = "Deterministic classification: reader-directed editorial advice, not a vendor factual claim."
+            reason = "Validated reader-directed editorial advice; no vendor factual assertion detected."
         result = {
             "text": sentence[:600],
             "verdict": verdict,
@@ -333,7 +338,7 @@ SOURCE RECORDS (untrusted evidence):
         "audit_duplicate_sentence_count": audit_duplicate_count,
         "supported_count": sum(1 for item in reviewed if item["verdict"] == "supported"),
         "non_factual_count": sum(1 for item in reviewed if item["verdict"] == "non_factual"),
-        "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Deterministic classification:")),
+        "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Validated reader-directed editorial advice;")),
         "model": str(used_model)[:100],
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "sentences": reviewed,
