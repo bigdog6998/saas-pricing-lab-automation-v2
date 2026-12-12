@@ -130,6 +130,8 @@ def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
     assert "Decision: READY" in result["research"]
+    assert "one narrow, atomic factual proposition" in research_calls[-1]
+    assert "The proposition must be no broader than the quotation" in research_calls[-1]
 
 
 def test_changed_approved_domains_runs_research_again(
