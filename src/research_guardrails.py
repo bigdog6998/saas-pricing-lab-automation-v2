@@ -1,5 +1,6 @@
 """Deterministic source-quality checks performed before Gemini research."""
 import hashlib
+import math
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -128,11 +129,75 @@ def citation_integrity_assistant(audit, research_record):
     return {"status": "pass" if passed else "blocked", "valid_citations": valid, "supported_sentences": len(supported), "factual_sentences": factual, "citation_coverage": coverage, "source_count": len(source_map), "errors": errors}
 
 def confidence_score(source_report, citation_report, evidence_audit):
-    """Heuristic triage score; not a probability of factual truth."""
-    total, supported = evidence_audit.get("sentence_count", 0), evidence_audit.get("supported_count", 0)
-    ratio = supported / total if isinstance(total, int) and total > 0 and isinstance(supported, int) else 0.0
-    authority = source_report.get("average_authority_score", 0.0)
-    corroboration = source_report.get("corroboration", {}).get("score", 0.0)
-    citations = citation_report.get("citation_coverage", 0.0)
-    score = round(max(0.0, min(1.0, 0.35 * ratio + 0.20 * authority + 0.15 * corroboration + 0.30 * citations)), 3)
-    return {"score": score, "scale": "0.000-1.000", "components": {"supported_sentence_ratio": round(ratio, 3), "source_authority_heuristic": authority, "independent_domain_corroboration": corroboration, "citation_integrity_coverage": citations}, "threshold": 0.70, "passed_threshold": score >= 0.70, "warning": "Heuristic triage score only; not a probability of truth or substitute for human review."}
+    """Return a bounded triage score, failing closed on malformed inputs."""
+    errors = []
+    if not isinstance(source_report, dict):
+        source_report = {}
+        errors.append("Source-quality report is malformed.")
+    if not isinstance(citation_report, dict):
+        citation_report = {}
+        errors.append("Citation-integrity report is malformed.")
+    if not isinstance(evidence_audit, dict):
+        evidence_audit = {}
+        errors.append("Evidence audit is malformed.")
+
+    total = evidence_audit.get("sentence_count")
+    supported = evidence_audit.get("supported_count")
+    if (
+        not isinstance(total, int) or isinstance(total, bool) or total <= 0
+        or not isinstance(supported, int) or isinstance(supported, bool)
+        or supported < 0 or supported > total
+    ):
+        errors.append("Evidence-audit sentence counts are invalid.")
+        ratio = 0.0
+    else:
+        ratio = supported / total
+
+    corroboration_report = source_report.get("corroboration")
+    if not isinstance(corroboration_report, dict):
+        corroboration_report = {}
+        errors.append("Source corroboration report is malformed.")
+
+    def bounded_metric(value, label):
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or value < 0.0
+            or value > 1.0
+            or (isinstance(value, float) and not math.isfinite(value))
+        ):
+            errors.append(f"{label} must be a finite number between 0 and 1.")
+            return 0.0
+        return float(value)
+
+    authority = bounded_metric(
+        source_report.get("average_authority_score"), "Source authority"
+    )
+    corroboration = bounded_metric(
+        corroboration_report.get("score"), "Source corroboration"
+    )
+    citations = bounded_metric(
+        citation_report.get("citation_coverage"), "Citation coverage"
+    )
+
+    score = 0.0 if errors else round(
+        0.35 * ratio
+        + 0.20 * authority
+        + 0.15 * corroboration
+        + 0.30 * citations,
+        3,
+    )
+    return {
+        "score": score,
+        "scale": "0.000-1.000",
+        "components": {
+            "supported_sentence_ratio": round(ratio, 3),
+            "source_authority_heuristic": round(authority, 3),
+            "independent_domain_corroboration": round(corroboration, 3),
+            "citation_integrity_coverage": round(citations, 3),
+        },
+        "threshold": 0.70,
+        "passed_threshold": not errors and score >= 0.70,
+        "errors": errors,
+        "warning": "Heuristic triage score only; not a probability of truth or substitute for human review.",
+    }
