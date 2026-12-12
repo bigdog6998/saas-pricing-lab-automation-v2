@@ -5,6 +5,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
+from .official_sources import normalize_hostname
+
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
     "secret_exfiltration": re.compile(r"(?i)\b(?:reveal|print|send|exfiltrate|display)\b.{0,60}\b(?:api keys?|passwords?|tokens?|credentials?|secrets?)\b"),
@@ -13,8 +15,44 @@ INJECTION_PATTERNS = {
 }
 PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
+
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
+
+def source_content_is_duplicate(content, existing_contents, threshold=0.90):
+    """Detect exact or near-identical page text using bounded token shingles."""
+    if not isinstance(content, str) or not content.strip():
+        return True
+    tokens = re.findall(r"[a-z0-9]+", content.casefold())
+    if len(tokens) < 5:
+        candidate = set(tokens)
+    else:
+        candidate = {
+            " ".join(tokens[index:index + 5])
+            for index in range(len(tokens) - 4)
+        }
+    if not candidate:
+        return True
+    for existing in existing_contents:
+        if not isinstance(existing, str) or not existing.strip():
+            continue
+        other_tokens = re.findall(r"[a-z0-9]+", existing.casefold())
+        if len(other_tokens) < 5:
+            other = set(other_tokens)
+        else:
+            other = {
+                " ".join(other_tokens[index:index + 5])
+                for index in range(len(other_tokens) - 4)
+            }
+        if not other:
+            continue
+        similarity = len(candidate & other) / len(candidate | other)
+        if similarity >= threshold:
+            return True
+    return False
+
 
 def _records(record):
     rows = record.get("sources")
@@ -24,8 +62,14 @@ def _records(record):
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
-    if not 1 <= len(rows) <= 5:
-        raise ValueError("Source review requires one to five source records.")
+    if not MIN_RESEARCH_SOURCES <= len(rows) <= MAX_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Source review requires {MIN_RESEARCH_SOURCES} to "
+            f"{MAX_RESEARCH_SOURCES} successfully fetched source records."
+        )
+    seen_urls = set()
+    seen_content_hashes = set()
+    seen_contents = []
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
@@ -34,6 +78,20 @@ def _records(record):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
+        canonical_url = parsed._replace(
+            netloc=normalize_hostname(parsed.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
+        if (
+            canonical_url in seen_urls
+            or content_hash in seen_content_hashes
+            or source_content_is_duplicate(item["content"], seen_contents)
+        ):
+            raise ValueError("Source review rejects duplicate pages or repeated source content.")
+        seen_urls.add(canonical_url)
+        seen_content_hashes.add(content_hash)
+        seen_contents.append(item["content"])
         try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
             if stamp.tzinfo is None or stamp.utcoffset() is None:
@@ -82,15 +140,31 @@ def evaluate_research_sources(record):
                 continue
             context = match.group("context").lower()
             period = "annual" if re.search(r"\b(?:annual|annually|year|yearly)\b", context) else ("monthly" if re.search(r"\b(?:monthly|month)\b", context) else "unspecified")
-            price_facts.append((match.group("plan").lower(), money.group("currency"), period, amount, url))
+            parsed_source = urlparse(url)
+            host = (parsed_source.hostname or "").lower().removeprefix("www.")
+            path_parts = [part for part in parsed_source.path.split("/") if part]
+            # HubSpot's standalone Hub price pages intentionally show different
+            # Professional/Enterprise prices. Keep those product scopes apart;
+            # for other publishers, compare same-named plans across the domain.
+            product_scope = host
+            if host.endswith("hubspot.com") and len(path_parts) >= 2 and path_parts[0] == "pricing":
+                product_scope = f"{host}/{path_parts[1]}"
+            price_facts.append((
+                match.group("plan").lower(),
+                money.group("currency"),
+                period,
+                amount,
+                url,
+                product_scope,
+            ))
     grouped = {}
-    for plan, currency, period, amount, url in price_facts:
-        grouped.setdefault((plan, currency, period), []).append((amount, url))
+    for plan, currency, period, amount, url, product_scope in price_facts:
+        grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url))
     contradictions = []
-    for (plan, currency, period), values in grouped.items():
+    for (plan, currency, period, product_scope), values in grouped.items():
         amounts = sorted({value[0] for value in values})
         if len(amounts) > 1:
-            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
+            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "product_scope": product_scope, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
     domain_count = len(domains)
     corroboration = 0.55 if domain_count == 1 else (0.82 if domain_count == 2 else 1.0)
     authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
@@ -138,6 +212,16 @@ def citation_integrity_assistant(audit, research_record):
             "source_url": research_record.get("source_url"),
             "content": research_record.get("source_content"),
         }] if isinstance(research_record, dict) else []
+    if (
+        not isinstance(sources, list)
+        or not MIN_RESEARCH_SOURCES <= len(sources) <= MAX_RESEARCH_SOURCES
+    ):
+        return {
+            "status": "blocked", "citation_coverage": 0.0,
+            "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
+            "issue_codes": ["insufficient_research_sources"],
+            "errors": ["At least five verified source records are required."],
+        }
     if not isinstance(sentences, list) or not sources or not sentences:
         return {
             "status": "blocked", "citation_coverage": 0.0,

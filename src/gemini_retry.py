@@ -113,10 +113,13 @@ def run_with_retry(
     raise RuntimeError("Retry process ended unexpectedly.")
 
 
-def _budgeted_generate(client, model, prompt):
+def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     reserve_gemini_request(model, prompt)
-    return client.models.generate_content(model=model, contents=prompt)
+    kwargs = {"model": model, "contents": prompt}
+    if config is not None:
+        kwargs["config"] = config
+    return client.models.generate_content(**kwargs)
 
 
 def generate_content_with_fallback(
@@ -125,6 +128,7 @@ def generate_content_with_fallback(
     primary_model: str,
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
+    config=None,
 ):
     """Generate with the primary model, then fail over only on transient errors."""
     primary_model = primary_model.strip()
@@ -132,7 +136,7 @@ def generate_content_with_fallback(
 
     try:
         response = run_with_retry(
-            lambda: _budgeted_generate(client, primary_model, prompt),
+            lambda: _budgeted_generate(client, primary_model, prompt, config=config),
             sleep=sleep,
         )
         return response, primary_model
@@ -148,7 +152,7 @@ def generate_content_with_fallback(
 
     try:
         response = run_with_retry(
-            lambda: _budgeted_generate(client, fallback_model, prompt),
+            lambda: _budgeted_generate(client, fallback_model, prompt, config=config),
             max_attempts=2,
             base_delay=5,
             max_delay=10,

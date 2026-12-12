@@ -5,7 +5,7 @@ from google import genai
 from .gemini_retry import generate_content_with_fallback
 
 
-MAX_SOURCE_CONTENT_LENGTH = 30000
+MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_RESEARCH_LENGTH = 30000
 
 

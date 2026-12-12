@@ -1,4 +1,5 @@
 import json
+import hashlib
 import re
 import tempfile
 
@@ -7,16 +8,21 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .gemini_research import research
-from .research_guardrails import evaluate_research_sources
+from .ai_controls import EmergencyStopError
+from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
+    normalize_hostname,
     validate_source_url,
 )
 
 
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
+MAX_COMBINED_SOURCE_CONTENT = 100000
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
@@ -170,17 +176,24 @@ def validate_cache_record(
         return False
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
-    if cached.get("requested_source_urls", [cached.get("requested_source_url", cached.get("source_url"))]) != expected_source_urls:
+    requested_source_urls = cached.get("requested_source_urls")
+    if (
+        cached.get("seed_source_urls") != expected_source_urls
+        or not isinstance(requested_source_urls, list)
+        or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
+    ):
         return False
 
     source_records = cached.get("sources")
     if not isinstance(source_records, list) or not source_records:
         return False
-    if len(source_records) != len(expected_source_urls):
+    if not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES:
+        return False
+    if len(source_records) != len(requested_source_urls):
         return False
     if any(
         not isinstance(item, dict)
-        or item.get("requested_source_url") != expected_source_urls[index]
+        or item.get("requested_source_url") != requested_source_urls[index]
         or not isinstance(item.get("source_url"), str)
         or not isinstance(item.get("content"), str)
         or not item["content"].strip()
@@ -192,6 +205,19 @@ def validate_cache_record(
     ):
         return False
     if cached.get("source_url") != source_records[0]["source_url"]:
+        return False
+    canonical_urls = {
+        urlparse(item["source_url"])._replace(
+            netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        for item in source_records
+    }
+    content_hashes = {
+        hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
+        for item in source_records
+    }
+    if len(canonical_urls) != len(source_records) or len(content_hashes) != len(source_records):
         return False
     if cached.get("source_urls") != [item["source_url"] for item in source_records]:
         return False
@@ -215,7 +241,7 @@ def validate_cache_record(
     if (
         not isinstance(cached["source_content"], str)
         or not cached["source_content"].strip()
-        or len(cached["source_content"]) > MAX_SOURCE_CONTENT
+        or len(cached["source_content"]) > MAX_COMBINED_SOURCE_CONTENT
         or cached.get("source_content_length") != len(cached["source_content"])
         or cached["source_content"] != "\n\n".join(
             f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
@@ -327,8 +353,9 @@ def research_official_source(
     source_url: str,
     approved_domains: list[str],
     additional_source_urls: list[str] = None,
+    title: str = "",
 ) -> dict:
-    """Fetch multiple approved official sources and safely cache their evidence."""
+    """Discover, fetch, and verify multiple approved official resources."""
 
     topic_id = validate_topic_id(topic_id)
 
@@ -346,13 +373,15 @@ def research_official_source(
         additional_source_urls = []
     if (
         not isinstance(additional_source_urls, list)
-        or len(additional_source_urls) > 4
+        or len(additional_source_urls) > MAX_RESEARCH_SOURCES - 1
         or any(not valid_https_url(url) for url in additional_source_urls)
         or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
     ):
         raise ValueError("Additional official source URLs are invalid.")
 
     requested_source_urls = [source_url] + additional_source_urls
+    if len(requested_source_urls) > MAX_RESEARCH_SOURCES:
+        raise ValueError("The configured source seed list exceeds the source limit.")
     if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
         raise ValueError("Official source URLs are invalid.")
 
@@ -415,10 +444,37 @@ def research_official_source(
             else:
                 return cached
 
-    # Fetch and validate every official source before asking Gemini.
+    # If the job has fewer than five seed URLs, use Google Search grounding
+    # to discover candidates on approved domains. Search results never count
+    # as evidence: every selected page must still pass the safe page fetcher.
+    seed_source_count = len(requested_source_urls)
+    discovery_candidate_count = 0
+    if len(requested_source_urls) < MIN_RESEARCH_SOURCES:
+        from .source_discovery import discover_official_source_urls
+        requested_source_urls = discover_official_source_urls(
+            topic_id=topic_id,
+            title=title or topic_id.replace("-", " "),
+            research_prompt=prompt,
+            seed_urls=requested_source_urls,
+            approved_domains=normalized_domains,
+            max_sources=MAX_RESEARCH_SOURCES,
+        )
+        discovery_candidate_count = max(0, len(requested_source_urls) - len([source_url] + additional_source_urls))
+
+    # Fetch candidate pages; a failed candidate is not counted. Continue
+    # through the bounded list so one broken URL does not hide other evidence.
     source_records = []
+    seen_content_hashes = set()
+    seen_contents = []
+    fetch_failure_count = 0
     for requested_url in requested_source_urls:
-        source = fetch_official_page(requested_url, approved_domains)
+        try:
+            source = fetch_official_page(requested_url, approved_domains)
+        except EmergencyStopError:
+            raise
+        except Exception:
+            fetch_failure_count += 1
+            continue
         if (
             not isinstance(source, dict)
             or not isinstance(source.get("content"), str)
@@ -441,15 +497,31 @@ def research_official_source(
         try:
             validate_source_url(source["source_url"], set(normalized_domains))
         except ValueError as error:
-            raise ValueError(
-                "An official source returned invalid content."
-            ) from error
+            raise ValueError("An official source returned invalid content.") from error
 
-        if any(
-            item["source_url"].rstrip("/") == source["source_url"].rstrip("/")
-            for item in source_records
+        parsed_source_url = urlparse(source["source_url"])
+        canonical_url = parsed_source_url._replace(
+            netloc=normalize_hostname(parsed_source_url.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        content_hash = hashlib.sha256(
+            source["content"].encode("utf-8")
+        ).hexdigest()
+        if (
+            any(
+                urlparse(item["source_url"])._replace(
+                    netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+                    fragment="",
+                ).geturl().rstrip("/") == canonical_url
+                for item in source_records
+            )
+            or content_hash in seen_content_hashes
+            or source_content_is_duplicate(source["content"], seen_contents)
         ):
-            raise ValueError("Multiple requested sources resolved to the same page.")
+            fetch_failure_count += 1
+            continue
+        seen_content_hashes.add(content_hash)
+        seen_contents.append(source["content"])
 
         source_records.append({
             "requested_source_url": requested_url,
@@ -459,6 +531,17 @@ def research_official_source(
             "publisher_date_signals_verified": False,
             "content": source["content"],
         })
+        # With discovered candidates, stop once the minimum is met to keep
+        # the research payload bounded. Explicitly configured seed pages are
+        # all fetched; discovery candidates are only a bounded reserve.
+        if seed_source_count < MIN_RESEARCH_SOURCES and len(source_records) >= MIN_RESEARCH_SOURCES:
+            break
+
+    if len(source_records) < MIN_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Only {len(source_records)} distinct approved pages were successfully fetched; "
+            f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting."
+        )
 
     source_quality_audit = evaluate_research_sources({"sources": source_records})
     if source_quality_audit["status"] != "pass":
@@ -469,7 +552,7 @@ def research_official_source(
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(source_records)
     )
-    if len(source_content) > MAX_SOURCE_CONTENT:
+    if len(source_content) > MAX_COMBINED_SOURCE_CONTENT:
         raise ValueError(
             "Combined official source evidence exceeds the allowed size."
         )
@@ -500,7 +583,13 @@ def research_official_source(
         "topic_id": topic_id,
         "prompt": prompt,
         "requested_source_url": source_url,
-        "requested_source_urls": requested_source_urls,
+        "requested_source_urls": [item["requested_source_url"] for item in source_records],
+        "seed_source_urls": [source_url] + additional_source_urls,
+        "source_discovery": {
+            "used_google_search": discovery_candidate_count > 0,
+            "additional_candidates_selected": discovery_candidate_count,
+            "failed_or_duplicate_candidates": fetch_failure_count,
+        },
         "source_url": source_records[0]["source_url"],
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,

@@ -78,11 +78,49 @@ Review official pricing information before choosing a plan.
 
 
 def make_research_record():
+    primary_url = "https://example.com/pricing"
+    urls = [
+        primary_url,
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
+    ]
+    contents = [
+        "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "Official feature comparison details for CRM plans.",
+        "Official usage limits and account restrictions for CRM plans.",
+        "Official billing terms and renewal conditions for CRM plans.",
+        "Official credit and add-on terms for CRM plans.",
+    ]
+    checked = "2026-12-04T12:00:00+00:00"
+    sources = [
+        {
+            "requested_source_url": url,
+            "source_url": url,
+            "checked_at": checked,
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": content,
+        }
+        for url, content in zip(urls, contents)
+    ]
+    source_content = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(sources)
+    )
     return {
         "topic_id": "crm-pricing",
         "prompt": "Research official CRM pricing.",
-        "source_url": "https://example.com/pricing",
-        "checked_at": "2026-12-04T12:00:00Z",
+        "requested_source_url": primary_url,
+        "requested_source_urls": urls,
+        "seed_source_urls": [primary_url],
+        "source_url": primary_url,
+        "source_urls": urls,
+        "sources": sources,
+        "approved_domains": ["example.com"],
+        "checked_at": checked,
         "research": (
             "## Claim-Level Evidence Map\n"
             "Claim: The Basic plan costs $10 per month.\n"
@@ -96,20 +134,22 @@ def make_research_record():
             "## Features and Limitations\nThe plans include customer support.\n"
             "## Missing Information\nNo additional details stated.\n"
             "## Conflicting Information\nNo conflicts found.\n"
-            "## General Observations\nCompare plans before choosing."
+            "## General Observations\nCompare plans before choosing.\n"
+            "## Research Readiness\nDecision: READY\n"
+            "Core questions covered: pricing, plan features, limits, billing.\n"
+            "Critical gaps: none"
         ),
         "model": "test-model",
-        "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
-        "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
+        "source_content": source_content,
+        "source_content_length": len(source_content),
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
-            "source_url": "https://example.com/pricing",
+            "source_url": primary_url,
             "quote": "The Basic plan costs $10 per month.",
             "qualification": "Monthly price as stated.",
             "evidence_status": "DIRECT",
         }],
     }
-
 
 def make_article_record():
     article_text = make_article()
@@ -120,6 +160,7 @@ def make_article_record():
         "article": article_text,
         "model": "test-model",
         "source_url": "https://example.com/pricing",
+        "source_urls": make_research_record()["source_urls"],
         "word_count": len(article_text.split()),
     }
 
@@ -1127,32 +1168,14 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
     monkeypatch, tmp_path
 ):
     research_record = make_research_record()
-    primary_url = "https://example.com/pricing"
-    secondary_url = "https://example.com/features"
-    source_records = [
-        {
-            "requested_source_url": primary_url,
-            "source_url": primary_url,
-            "checked_at": "2026-12-05T12:00:00+00:00",
-            "content": research_record["source_content"],
-        },
-        {
-            "requested_source_url": secondary_url,
-            "source_url": secondary_url,
-            "checked_at": "2026-12-05T12:05:00+00:00",
-            "content": "Official feature comparison details.",
-        },
+    seed_urls = [
+        "https://example.com/pricing",
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
     ]
-    research_record["requested_source_urls"] = [primary_url, secondary_url]
-    research_record["source_urls"] = [primary_url, secondary_url]
-    research_record["sources"] = source_records
-    research_record["source_content"] = "\n\n".join(
-        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
-        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
-        for index, item in enumerate(source_records)
-    )
-    research_record["source_content_length"] = len(research_record["source_content"])
-
+    research_record["seed_source_urls"] = seed_urls
     calls = {"additional_source_urls": None}
     configure_new_topic(monkeypatch)
 
@@ -1169,8 +1192,8 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
             "primary_keyword": kwargs["primary_keyword"],
             "article": make_article(),
             "model": "test-model",
-            "source_url": primary_url,
-            "source_urls": [primary_url, secondary_url],
+            "source_url": seed_urls[0],
+            "source_urls": seed_urls,
             "word_count": len(make_article().split()),
         },
     )
@@ -1179,17 +1202,16 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
         topic_id="crm-pricing",
         title="CRM Software Pricing Guide",
         research_prompt="Research official CRM pricing.",
-        source_url=primary_url,
-        additional_source_urls=[secondary_url],
+        source_url=seed_urls[0],
+        additional_source_urls=seed_urls[1:],
         approved_domains=["example.com"],
         primary_keyword="CRM software",
         progress_path=tmp_path / "progress.json",
     )
 
-    assert calls["additional_source_urls"] == [secondary_url]
+    assert calls["additional_source_urls"] == seed_urls[1:]
     assert result["approved_for_review"] is True
-    assert result["article"]["source_urls"] == [primary_url, secondary_url]
-
+    assert result["article"]["source_urls"] == seed_urls
 
 def test_changing_additional_sources_invalidates_saved_research(
     monkeypatch, tmp_path
@@ -1200,14 +1222,21 @@ def test_changing_additional_sources_invalidates_saved_research(
     research_calls = []
 
     def fake_research(**kwargs):
-        requested = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
-        research_calls.append(requested)
+        seeds = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
+        research_calls.append(seeds)
+        requested = seeds + [
+            "https://example.com/discovered-features",
+            "https://example.com/discovered-limits",
+            "https://example.com/discovered-billing",
+        ][: max(0, 5 - len(seeds))]
         records = [
             {
                 "requested_source_url": url,
                 "source_url": url,
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
-                "content": f"Official evidence for source {index + 1}.",
+                "publisher_date_signals": [],
+                "publisher_date_signals_verified": False,
+                "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
         ]
@@ -1219,8 +1248,9 @@ def test_changing_additional_sources_invalidates_saved_research(
         return {
             "topic_id": "crm-pricing",
             "prompt": "Research official CRM pricing.",
-            "requested_source_url": requested[0],
+            "requested_source_url": seeds[0],
             "requested_source_urls": requested,
+            "seed_source_urls": seeds,
             "source_url": records[0]["source_url"],
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
@@ -1282,28 +1312,27 @@ def test_changing_additional_sources_invalidates_saved_research(
 
     article_pipeline.create_article(
         **common,
-        additional_source_urls=["https://example.com/features"],
+        additional_source_urls=[
+            "https://example.com/features",
+        ],
     )
     article_pipeline.create_article(
         **common,
-        additional_source_urls=["https://example.com/limits"],
+        additional_source_urls=[
+            "https://example.com/limits",
+        ],
     )
 
     assert research_calls == [
-        [
-            "https://example.com/pricing",
-            "https://example.com/features",
-        ],
-        [
-            "https://example.com/pricing",
-            "https://example.com/limits",
-        ],
+        ["https://example.com/pricing", "https://example.com/features"],
+        ["https://example.com/pricing", "https://example.com/limits"],
     ]
     saved = get_topic_progress("crm-pricing", path)
-    assert saved["checkpoint_data"]["research"]["requested_source_urls"] == [
+    assert saved["checkpoint_data"]["research"]["seed_source_urls"] == [
         "https://example.com/pricing",
         "https://example.com/limits",
     ]
+    assert len(saved["checkpoint_data"]["research"]["requested_source_urls"]) == 5
 
 
 def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(

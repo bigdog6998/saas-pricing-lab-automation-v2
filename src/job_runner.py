@@ -89,7 +89,7 @@ def validate_article_job(job):
     additional_source_urls = job.get("additional_source_urls", [])
     if (
         not isinstance(additional_source_urls, list)
-        or len(additional_source_urls) > 4
+        or len(additional_source_urls) > 9
         or any(
             not isinstance(url, str)
             or not url.strip()

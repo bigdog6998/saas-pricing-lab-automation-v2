@@ -1,5 +1,11 @@
 import pytest
 
+from src import research_guardrails
+
+@pytest.fixture(autouse=True)
+def legacy_single_source_assistant_tests(monkeypatch):
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
+
 from src.assistant_suite import (
     editorial_assistant,
     seo_assistant,
