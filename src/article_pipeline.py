@@ -13,6 +13,7 @@ from .research_pipeline import (
     valid_timestamp,
     MAX_RESEARCH_CONTENT,
     MAX_SOURCE_CONTENT,
+    MAX_COMBINED_SOURCE_CONTENT,
     validate_claim_evidence_map,
 )
 from .official_sources import (
@@ -43,6 +44,8 @@ from .progress_store import (
 
 
 MAX_ARTICLE_CONTENT = 100_000
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -123,7 +126,7 @@ def validate_research_checkpoint(
     requested_source_urls = research_record.get("requested_source_urls")
     if (
         not isinstance(requested_source_urls, list)
-        or not 5 <= len(requested_source_urls) <= 10
+        or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
     ):
         raise ValueError("Saved research checkpoint does not contain five verified sources.")
 
@@ -191,7 +194,7 @@ def validate_research_checkpoint(
     if (
         not isinstance(source_content, str)
         or not source_content.strip()
-        or len(source_content) > 60000
+        or len(source_content) > MAX_COMBINED_SOURCE_CONTENT
         or research_record.get("source_content_length") != len(source_content)
     ):
         raise ValueError(
@@ -201,7 +204,7 @@ def validate_research_checkpoint(
     source_records = research_record.get("sources")
     if (
         not isinstance(source_records, list)
-        or not 5 <= len(source_records) <= 10
+        or not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES
         or len(source_records) != len(requested_source_urls)
         or research_record.get("source_urls")
         != [item.get("source_url") for item in source_records if isinstance(item, dict)]
