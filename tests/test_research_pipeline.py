@@ -927,3 +927,27 @@ def test_cache_rejects_malformed_publisher_date_signal(tmp_path, monkeypatch):
         "https://example.com/pricing",
         ["example.com"],
     ) is False
+
+
+def test_research_hold_error_reports_bounded_critical_gaps():
+    brief = (
+        "## Research Readiness\nDecision: HOLD\n"
+        "Core questions covered: plan names.\n"
+        "Critical gaps: Billing terms and plan entitlements are not established.\n"
+    )
+    with pytest.raises(ValueError, match="Critical gaps: Billing terms and plan entitlements"):
+        research_pipeline.validate_research_readiness(brief)
+
+
+def test_research_hold_error_bounds_and_sanitizes_critical_gaps():
+    gaps = "Missing terms " + ("x" * 1000) + "\nunsafe"
+    brief = (
+        "## Research Readiness\nDecision: HOLD\n"
+        "Core questions covered: plan names.\n"
+        f"Critical gaps: {gaps}\n"
+    )
+    with pytest.raises(ValueError) as error:
+        research_pipeline.validate_research_readiness(brief)
+    message = str(error.value)
+    assert len(message) < 600
+    assert "\nunsafe" not in message
