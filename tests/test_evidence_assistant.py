@@ -127,6 +127,38 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert client.closed is True
 
 
+def test_invalid_direct_claim_ledger_quote_blocks_audit_before_model_call(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    record = research_record()
+    record["claim_evidence_map"][0]["quote"] = "A different unsupported quotation."
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda **kwargs: pytest.fail("Model client must not be created."),
+    )
+    with pytest.raises(ValueError, match="direct claim-ledger quotation"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
+
+
+def test_unknown_non_direct_claim_ledger_source_blocks_audit(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    record = research_record()
+    record["claim_evidence_map"][1]["source_url"] = "https://unknown.example/page"
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda **kwargs: pytest.fail("Model client must not be created."),
+    )
+    with pytest.raises(ValueError, match="non-direct claim-ledger entry"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
+
+
 def test_claim_with_quote_not_found_in_source_fails(monkeypatch):
     sentence = "The Basic plan costs $10 per month."
     payload = audit_payload(item(sentence, quote="The Basic plan costs $99 per month."))
