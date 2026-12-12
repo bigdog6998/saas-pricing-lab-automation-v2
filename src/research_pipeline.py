@@ -12,6 +12,7 @@ from .research_guardrails import evaluate_research_sources
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
+    normalize_hostname,
     validate_source_url,
 )
 
@@ -205,7 +206,10 @@ def validate_cache_record(
     if cached.get("source_url") != source_records[0]["source_url"]:
         return False
     canonical_urls = {
-        item["source_url"].split("#", 1)[0].rstrip("/")
+        urlparse(item["source_url"])._replace(
+            netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+            fragment="",
+        ).geturl().rstrip("/")
         for item in source_records
     }
     content_hashes = {
@@ -492,13 +496,20 @@ def research_official_source(
             fetch_failure_count += 1
             continue
 
-        canonical_url = source["source_url"].split("#", 1)[0].rstrip("/")
+        parsed_source_url = urlparse(source["source_url"])
+        canonical_url = parsed_source_url._replace(
+            netloc=normalize_hostname(parsed_source_url.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
         content_hash = hashlib.sha256(
             source["content"].encode("utf-8")
         ).hexdigest()
         if (
             any(
-                item["source_url"].split("#", 1)[0].rstrip("/") == canonical_url
+                urlparse(item["source_url"])._replace(
+                    netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+                    fragment="",
+                ).geturl().rstrip("/") == canonical_url
                 for item in source_records
             )
             or content_hash in seen_content_hashes
