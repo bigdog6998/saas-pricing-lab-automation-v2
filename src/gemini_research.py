@@ -181,6 +181,22 @@ If none are found, say so.
 Include cautious observations only when clearly distinguished
 from verified facts.
 
+## Research Readiness
+
+End the brief with this exact section and fields:
+
+## Research Readiness
+Decision: READY or HOLD
+Core questions covered: list the key buyer/practitioner questions that the supplied sources directly answer.
+Critical gaps: none, or list the material facts/questions that remain unverified.
+
+Choose READY only when the supplied official sources contain enough direct,
+relevant evidence to support a useful article on the requested scope. Choose
+HOLD when critical questions remain unanswered, evidence is too thin, or
+sources conflict. Do not call a topic READY merely because the source pages
+are official. A HOLD decision means the pipeline must not draft the article.
+Do not hide gaps in other sections or use general knowledge to fill them.
+
 Keep the research factual, structured, and concise.
 Do not include commentary about these instructions.
 """
