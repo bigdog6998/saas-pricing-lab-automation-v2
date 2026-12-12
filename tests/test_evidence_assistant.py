@@ -30,6 +30,19 @@ def research_record():
         "source_url": SOURCE_URL,
         "checked_at": "2026-12-10T12:00:00+00:00",
         "source_content": SOURCE_TEXT,
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 per month.",
+            "source_url": SOURCE_URL,
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }, {
+            "claim": "The plan includes SSO.",
+            "source_url": SOURCE_URL,
+            "quote": "",
+            "qualification": "Not established by the source.",
+            "evidence_status": "ABSENT",
+        }],
         "sources": [{
             "source_url": SOURCE_URL,
             "checked_at": "2026-12-10T12:00:00+00:00",
@@ -60,11 +73,16 @@ def configure_auditor(monkeypatch, payload):
         "Client",
         lambda api_key: client,
     )
+    captured = {}
+    def fake_generate(*args):
+        captured["prompt"] = args[1]
+        return FakeResponse(payload), "test-auditor"
     monkeypatch.setattr(
         evidence_assistant,
         "generate_content_with_fallback",
-        lambda *args: (FakeResponse(payload), "test-auditor"),
+        fake_generate,
     )
+    client.captured = captured
     return client
 
 
@@ -100,6 +118,9 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     )
 
     assert result["passed"] is True
+    assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
+    assert "The Basic plan costs $10 per month." in client.captured["prompt"]
+    assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
     assert result["sentence_count"] == 2
     assert result["supported_count"] == 1
     assert result["non_factual_count"] == 1
