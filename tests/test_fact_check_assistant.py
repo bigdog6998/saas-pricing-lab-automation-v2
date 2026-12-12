@@ -63,6 +63,48 @@ def test_fact_checker_does_not_upgrade_an_unsupported_claim():
     assert report["findings"][0]["instruction"].startswith("FIX")
 
 
+def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
+    article = "First sentence. Second sentence. Second sentence."
+    audit = {
+        "passed": False,
+        "errors": ["Evidence review sentence coverage does not match the article."],
+        "sentences": [
+            {"text": "First sentence.", "verdict": "non_factual"},
+            {"text": "Unexpected sentence.", "verdict": "unsupported"},
+            {"text": "Unexpected sentence.", "verdict": "unsupported"},
+        ],
+    }
+
+    report = build_fact_check_report(article, audit, {"sources": []})
+
+    assert report["summary"]["coverage_missing"] == 2
+    assert report["summary"]["coverage_unexpected"] == 2
+    assert report["summary"]["article_duplicate_sentences"] == 1
+    assert report["summary"]["audit_duplicate_records"] == 1
+    assert {item["type"] for item in report["audit_issues"]} == {
+        "sentence_coverage_mismatch",
+        "duplicate_audit_records",
+        "duplicate_article_sentences",
+    }
+    assert any("audit_issues" in item for item in report["rewriter_instructions"])
+
+
+def test_fact_checker_supports_the_evidence_auditors_full_sentence_limit():
+    sentences = [f"Sentence number {index}." for index in range(1, 151)]
+    article = " ".join(sentences)
+    audit = {
+        "passed": True,
+        "sentences": [
+            {"text": sentence, "verdict": "non_factual"} for sentence in sentences
+        ],
+    }
+
+    report = build_fact_check_report(article, audit, {"sources": []})
+
+    assert report["summary"]["article_sentences"] == 150
+    assert report["summary"]["reviewed_sentences"] == 150
+
+
 @pytest.mark.parametrize("bad_audit", [None, {}, {"passed": "yes"}])
 def test_fact_checker_rejects_incomplete_audit(bad_audit):
     with pytest.raises(ValueError):
