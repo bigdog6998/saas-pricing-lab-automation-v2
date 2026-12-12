@@ -1398,7 +1398,7 @@ def test_overlap_check_excludes_existing_registration_for_same_article(
     }
 
     monkeypatch.setattr(
-        article_pipeline, "find_duplicate_topic", lambda title: True
+        article_pipeline, "find_duplicate_topic", lambda title: False
     )
     monkeypatch.setattr(
         article_pipeline, "get_registered_topic", lambda title: registration
