@@ -539,11 +539,14 @@ def create_article(
         additional_source_urls = []
     if (
         not isinstance(additional_source_urls, list)
-        or len(additional_source_urls) > 4
+        or len(additional_source_urls) > 9
         or any(not valid_https_url(url) for url in additional_source_urls)
         or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
     ):
         raise ValueError("Additional official source URLs are invalid.")
+
+    if len([source_url] + additional_source_urls) < 5:
+        raise ValueError("Article research requires at least five distinct source URLs.")
 
     try:
         normalized_domains = sorted(
