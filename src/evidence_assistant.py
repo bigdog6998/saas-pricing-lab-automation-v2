@@ -250,12 +250,13 @@ SOURCE RECORDS (untrusted evidence):
     actual = []
     errors = []
     reviewed = []
+    failure_diagnostics = []
 
     if len(returned) != len(sentences):
         errors.append("Evidence review did not account for every article sentence.")
 
     source_by_url = {item["source_url"]: item["content"] for item in sources}
-    for item in returned:
+    for sentence_index, item in enumerate(returned, start=1):
         if not isinstance(item, dict):
             errors.append("Evidence review contains a malformed sentence record.")
             continue
@@ -270,6 +271,10 @@ SOURCE RECORDS (untrusted evidence):
         actual.append(normalized_sentence)
         if verdict not in {"supported", "unsupported", "uncertain", "non_factual"}:
             errors.append("Evidence review contains an unknown verdict.")
+            failure_diagnostics.append({
+                "sentence_index": sentence_index,
+                "issue_code": "unknown_verdict",
+            })
             continue
 
         reason = item.get("reason", "")
@@ -295,9 +300,17 @@ SOURCE RECORDS (untrusted evidence):
             if not isinstance(quote, str) or not quote.strip() or source_text is None:
                 errors.append("A supported claim is missing its source or quotation.")
                 result["verdict"] = "unsupported"
+                failure_diagnostics.append({
+                    "sentence_index": sentence_index,
+                    "issue_code": "supported_missing_source_or_quote",
+                })
             elif _normalise(quote) not in _normalise(source_text):
                 errors.append("A cited quotation does not appear in the fetched source.")
                 result["verdict"] = "unsupported"
+                failure_diagnostics.append({
+                    "sentence_index": sentence_index,
+                    "issue_code": "quote_not_found_in_source",
+                })
             else:
                 result["quote"] = quote[:500]
         elif verdict == "non_factual":
@@ -306,11 +319,22 @@ SOURCE RECORDS (untrusted evidence):
                     "A factual or product-specific statement was incorrectly labelled non-factual."
                 )
                 result["verdict"] = "unsupported"
+                failure_diagnostics.append({
+                    "sentence_index": sentence_index,
+                    "issue_code": "factual_claim_mislabeled_non_factual",
+                })
         else:
             errors.append(
                 "An article sentence was not verified: "
                 + verdict
             )
+            failure_diagnostics.append({
+                "sentence_index": sentence_index,
+                "issue_code": (
+                    "unsupported_claim" if verdict == "unsupported"
+                    else "uncertain_claim"
+                ),
+            })
         reviewed.append(result)
 
     # Keep strict one-to-one sentence coverage, but expose bounded counts so
@@ -336,6 +360,18 @@ SOURCE RECORDS (untrusted evidence):
         "coverage_duplicate_count": audit_duplicate_count,
         "article_duplicate_sentence_count": article_duplicate_count,
         "audit_duplicate_sentence_count": audit_duplicate_count,
+        # Bounded diagnostics identify where and how the audit failed without
+        # exposing article text, source quotations, or model-generated reasons.
+        "failure_diagnostics": failure_diagnostics[:MAX_SENTENCES],
+        "failure_issue_counts": {
+            code: sum(
+                1 for item in failure_diagnostics
+                if item["issue_code"] == code
+            )
+            for code in sorted({
+                item["issue_code"] for item in failure_diagnostics
+            })
+        },
         "supported_count": sum(1 for item in reviewed if item["verdict"] == "supported"),
         "non_factual_count": sum(1 for item in reviewed if item["verdict"] == "non_factual"),
         "advisory_count": sum(1 for item in reviewed if item["verdict"] == "non_factual" and item["reason"].startswith("Validated reader-directed editorial advice;")),

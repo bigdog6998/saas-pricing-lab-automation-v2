@@ -192,6 +192,34 @@ def main() -> int:
                     f"unexpected={audit.get('coverage_unexpected_count', 'not reported')}, "
                     f"duplicates={audit.get('coverage_duplicate_count', 'not reported')}"
                 )
+                issue_counts = audit.get("failure_issue_counts", {})
+                if isinstance(issue_counts, dict):
+                    print("  failure issue counts:")
+                    for code, count in list(issue_counts.items())[:8]:
+                        if (
+                            isinstance(code, str)
+                            and code.replace("_", "").isalnum()
+                            and isinstance(count, int)
+                            and not isinstance(count, bool)
+                            and count >= 0
+                        ):
+                            print(f"    {code}: {count}")
+                failure_items = audit.get("failure_diagnostics", [])
+                if isinstance(failure_items, list) and failure_items:
+                    print("  failed sentence indexes (no article text shown):")
+                    for item in failure_items[:20]:
+                        if not isinstance(item, dict):
+                            continue
+                        index = item.get("sentence_index")
+                        code = item.get("issue_code")
+                        if (
+                            isinstance(index, int)
+                            and not isinstance(index, bool)
+                            and 1 <= index <= 300
+                            and isinstance(code, str)
+                            and code.replace("_", "").isalnum()
+                        ):
+                            print(f"    sentence {index}: {code}")
                 for message in audit.get("errors", [])[:10]:
                     safe_message = "".join(
                         char for char in str(message) if char.isprintable()
