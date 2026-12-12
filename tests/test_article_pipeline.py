@@ -78,11 +78,49 @@ Review official pricing information before choosing a plan.
 
 
 def make_research_record():
+    primary_url = "https://example.com/pricing"
+    urls = [
+        primary_url,
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
+    ]
+    contents = [
+        "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "Official feature comparison details for CRM plans.",
+        "Official usage limits and account restrictions for CRM plans.",
+        "Official billing terms and renewal conditions for CRM plans.",
+        "Official credit and add-on terms for CRM plans.",
+    ]
+    checked = "2026-12-04T12:00:00+00:00"
+    sources = [
+        {
+            "requested_source_url": url,
+            "source_url": url,
+            "checked_at": checked,
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": content,
+        }
+        for url, content in zip(urls, contents)
+    ]
+    source_content = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(sources)
+    )
     return {
         "topic_id": "crm-pricing",
         "prompt": "Research official CRM pricing.",
-        "source_url": "https://example.com/pricing",
-        "checked_at": "2026-12-04T12:00:00Z",
+        "requested_source_url": primary_url,
+        "requested_source_urls": urls,
+        "seed_source_urls": [primary_url],
+        "source_url": primary_url,
+        "source_urls": urls,
+        "sources": sources,
+        "approved_domains": ["example.com"],
+        "checked_at": checked,
         "research": (
             "## Claim-Level Evidence Map\n"
             "Claim: The Basic plan costs $10 per month.\n"
@@ -96,20 +134,22 @@ def make_research_record():
             "## Features and Limitations\nThe plans include customer support.\n"
             "## Missing Information\nNo additional details stated.\n"
             "## Conflicting Information\nNo conflicts found.\n"
-            "## General Observations\nCompare plans before choosing."
+            "## General Observations\nCompare plans before choosing.\n"
+            "## Research Readiness\nDecision: READY\n"
+            "Core questions covered: pricing, plan features, limits, billing.\n"
+            "Critical gaps: none"
         ),
         "model": "test-model",
-        "source_content": "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
-        "source_content_length": len("The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support."),
+        "source_content": source_content,
+        "source_content_length": len(source_content),
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
-            "source_url": "https://example.com/pricing",
+            "source_url": primary_url,
             "quote": "The Basic plan costs $10 per month.",
             "qualification": "Monthly price as stated.",
             "evidence_status": "DIRECT",
         }],
     }
-
 
 def make_article_record():
     article_text = make_article()
