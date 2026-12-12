@@ -176,9 +176,9 @@ def validate_cache_record(
     expected_source_urls = [source_url] + list(additional_source_urls or [])
     requested_source_urls = cached.get("requested_source_urls")
     if (
-        not isinstance(requested_source_urls, list)
+        cached.get("seed_source_urls") != expected_source_urls
+        or not isinstance(requested_source_urls, list)
         or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
-        or requested_source_urls[:len(expected_source_urls)] != expected_source_urls
     ):
         return False
 
@@ -375,10 +375,8 @@ def research_official_source(
         raise ValueError("Additional official source URLs are invalid.")
 
     requested_source_urls = [source_url] + additional_source_urls
-    if not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES:
-        raise ValueError(
-            f"Research requires at least {MIN_RESEARCH_SOURCES} distinct source URLs."
-        )
+    if len(requested_source_urls) > MAX_RESEARCH_SOURCES:
+        raise ValueError("The configured source seed list exceeds the source limit.")
     if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
         raise ValueError("Official source URLs are invalid.")
 
@@ -495,7 +493,7 @@ def research_official_source(
             continue
 
         canonical_url = source["source_url"].split("#", 1)[0].rstrip("/")
-        content_hash = __import__("hashlib").sha256(
+        content_hash = hashlib.sha256(
             source["content"].encode("utf-8")
         ).hexdigest()
         if (
@@ -505,9 +503,8 @@ def research_official_source(
             )
             or content_hash in seen_content_hashes
         ):
-            raise ValueError(
-                "Multiple requested sources resolved to the same page or repeated content."
-            )
+            fetch_failure_count += 1
+            continue
         seen_content_hashes.add(content_hash)
 
         source_records.append({
