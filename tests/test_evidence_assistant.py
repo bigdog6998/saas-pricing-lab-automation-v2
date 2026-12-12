@@ -280,7 +280,7 @@ def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
 
 def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeypatch):
     sentence = "Review GDPR requirements with your legal adviser before selecting a provider."
-    payload = audit_payload(item(sentence, verdict="unsupported", quote="", url=""))
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
     configure_auditor(monkeypatch, payload)
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
@@ -288,6 +288,23 @@ def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeyp
     assert result["passed"] is True
     assert result["advisory_count"] == 1
 
+
+def test_imperative_opening_does_not_override_unsupported_model_verdict(monkeypatch):
+    sentence = "Compare plans carefully before choosing."
+    payload = audit_payload(item(
+        sentence,
+        verdict="unsupported",
+        quote="",
+        url="",
+        reason="The auditor could not verify the classification.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert result["advisory_count"] == 0
 
 
 def test_coverage_diagnostics_count_rewritten_and_duplicate_sentences(monkeypatch):
