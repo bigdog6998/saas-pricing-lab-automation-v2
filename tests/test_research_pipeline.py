@@ -36,7 +36,10 @@ def setup_research_mocks(tmp_path, monkeypatch):
                 "verification_status": "unverified",
             }],
             "publisher_date_signals_verified": False,
-            "content": "Official pricing information. The Starter plan costs $20 per month.",
+            "content": (
+                "Official pricing information. The Starter plan costs $20 per month. "
+                f"Distinct source page: {url}."
+            ),
         }
 
     def fake_research(prompt, source_content=""):
