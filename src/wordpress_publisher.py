@@ -92,7 +92,10 @@ def _is_affiliate_or_tracking_url(value):
         path_segments = {
             segment.casefold() for segment in parsed.path.split("/") if segment
         }
-        if path_segments & {"affiliate", "affiliates", "referral", "referrals"}:
+        if any(
+            "affiliate" in segment or "referral" in segment
+            for segment in path_segments
+        ):
             return True
     except (ValueError, UnicodeError):
         return True
@@ -128,6 +131,8 @@ def render_markdown_for_wordpress(article_markdown):
             strip=True,
             strip_comments=True,
         )
+    except ValueError:
+        raise
     except Exception as error:
         raise ValueError("Article Markdown could not be safely rendered.") from error
     if not sanitized.strip():
