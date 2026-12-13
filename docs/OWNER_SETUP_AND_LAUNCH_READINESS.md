@@ -91,7 +91,7 @@ Dropbox supports background access using OAuth 2.0 refresh tokens. The configure
 ### Implemented Dropbox workflow behavior
 
 1. Keep the existing 90-day Actions artifact as a short-term recovery copy.
-2. Package `progress.json`, `topics.json`, and `data/content/` into a compressed ZIP snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes.
+2. Package `progress.json`, `topics.json`, optional `gemini_usage.json`, `data/content/`, and `data/research/` into a compressed ZIP snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes. The research cache is stored separately from content-addressed checkpoints and must be included to avoid unnecessarily repeating cached source research after recovery.
 3. Reject path traversal, duplicate/unexpected files, missing required state, hash mismatches, and snapshots exceeding configured size limits.
 4. Before the safe starter runs, restore the newest Dropbox snapshot if credentials are configured and a snapshot exists. The archive is downloaded and verified before a complete state-directory swap. If Dropbox is not yet connected and no Dropbox secrets exist, the GitHub artifact remains the recovery source. Partial credentials or configured Dropbox failures stop the run.
 5. After the safe starter succeeds, create a uniquely named snapshot, check Dropbox free capacity, upload it without overwrite, download it again, and compare SHA-256 hashes. Only after this succeeds does the workflow save its GitHub artifact.

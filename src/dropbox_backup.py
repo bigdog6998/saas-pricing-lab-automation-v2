@@ -55,7 +55,7 @@ def _safe_relative(name: str) -> str:
 
 
 def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
-    """Create one compressed full snapshot of progress, topics, and content."""
+    """Create one compressed snapshot of state, article content, and research cache."""
     root = Path(data_dir).resolve()
     output = Path(archive_path)
     if not root.is_dir():
@@ -77,15 +77,22 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
                 raise BackupError("Backup optional state file is invalid.")
             selected.append(path)
 
-    content_dir = root / "content"
-    if content_dir.exists():
-        if content_dir.is_symlink() or not content_dir.is_dir():
-            raise BackupError("Backup content directory is invalid.")
-        for path in sorted(content_dir.rglob("*")):
-            if path.is_symlink():
-                raise BackupError("Backup source contains a symbolic link.")
-            if path.is_file():
-                selected.append(path)
+    # Progress checkpoints externalize article/research records under content/,
+    # while research_pipeline keeps its reusable official-source cache under
+    # research/. Include both so a restore does not silently lose cached work
+    # and repeat completed source retrieval or Gemini processing.
+    for directory_name in ("content", "research"):
+        data_directory = root / directory_name
+        if data_directory.exists():
+            if data_directory.is_symlink() or not data_directory.is_dir():
+                raise BackupError(
+                    f"Backup {directory_name} directory is invalid."
+                )
+            for path in sorted(data_directory.rglob("*")):
+                if path.is_symlink():
+                    raise BackupError("Backup source contains a symbolic link.")
+                if path.is_file():
+                    selected.append(path)
 
     files = []
     for path in selected:

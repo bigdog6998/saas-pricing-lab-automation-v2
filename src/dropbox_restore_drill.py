@@ -69,6 +69,8 @@ def run_restore_drill() -> dict:
             "required_state_files": all(
                 name in actual_paths for name in ("progress.json", "topics.json")
             ),
+            "content_files": sum(name.startswith("content/") for name in actual_paths),
+            "research_cache_files": sum(name.startswith("research/") for name in actual_paths),
         }
         if not result["required_state_files"]:
             raise BackupError("Restored snapshot is missing required tracking files.")
@@ -83,6 +85,8 @@ def main() -> None:
     print(f"Downloaded bytes: {result['download_bytes']}")
     print(f"Files restored and hash-verified: {result['file_count']}")
     print(f"Required tracking files recovered: {result['required_state_files']}")
+    print(f"Article/checkpoint files recovered: {result['content_files']}")
+    print(f"Research cache files recovered: {result['research_cache_files']}")
     print("Restore destination: isolated temporary directory")
     print("Project data directory changed: no")
     print("Remote Dropbox backup changed or deleted: no")
