@@ -28,6 +28,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #95: refreshed this coordinated status document with PR #94's verified backup coverage and the actual four-file Dropbox baseline; merged as commit `b0c222203d4eedb410635ee7785d6cb8fb5d057d`.
 - PR #97: source freshness review now detects added/removed source pages and the writer/reviewer accept the full ten-source inventory; merged as commit `c8d802ea84459ff23bef4b81d3a450f406fa00ad`.
 - PR #98: manual read-only production inventory audit merged as commit `ce7506036cdf3635c0356391a46a70f8817b608a`.
+- PR #100: the manual audit now checks robots.txt, sitemap XML, and up to 10 canonical/noindex page samples over pinned HTTPS; merged as commit `ef3b4ff151ef09f6c6e498170240e205e1572685`.
 - PR #75 automated tests passed (Actions run 49114542229).
 - PR #75 safety check passed (Actions run 49114542147). Its restore, safe-starter, Dropbox snapshot verification, and state-save steps all completed successfully.
 - PR #77 automated tests passed: 740 tests; safety and focused quality/recovery checks passed.
@@ -41,6 +42,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #95 documentation checks passed (775-test suite and safety check); post-merge main automated tests and safety check passed.
 - PR #97 full suite passed: 781 tests; focused quality/recovery checks and safety check passed. Post-merge main suite passed: 794 tests; post-merge safety check passed.
 - PR #98 full suite passed: 788 tests; focused quality/recovery checks and safety check passed. Post-merge main automated tests and safety check passed.
+- PR #100 full suite passed: 802 tests; focused quality/recovery checks and safety check passed. Post-merge main suite passed: 802 tests; safety check passed.
 - Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
 
@@ -78,6 +80,7 @@ Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC
 - [x] Restore logic verifies the archive before replacing the automation state directory.
 - [x] Current main-branch safety workflow completed Dropbox restore and snapshot verification steps successfully.
 - [x] Post-PR #94 main safety workflow restored and uploaded a Dropbox snapshot, then downloaded and hash-verified it: four paths (`progress.json`, `topics.json`, `gemini_usage.json`, `content/.keep`), 1,046-byte archive, 2,147,406,424 bytes free before upload, no remote deletions. No research cache or populated article checkpoints currently exist in the live automation data, so the new `research/` inclusion path was not exercised by this real snapshot.
+- [x] Post-PR #100 main safety workflow again restored and uploaded a verified snapshot, with 2,147,400,148 bytes free before upload; no remote deletions and no website actions.
 - [ ] The current snapshot contains no saved article checkpoints or article content; a populated restore drill remains pending until actual article/research files exist.
 - [x] Synthetic populated archive/restore-drill tests now verify state, article-checkpoint, and research-cache files byte-for-byte (four-file fixture).
 - [ ] Complete and record a populated real Dropbox automation-state restore drill after actual article/research cache files exist; the current real Dropbox snapshot remains a four-file empty baseline.
@@ -112,8 +115,8 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
 - [x] Sitemap-index optional `lastmod` values are validated as well.
 - [x] Page-level offline SEO audit checks canonical tags, non-200 responses, HTML robots directives, and `X-Robots-Tag` noindex headers.
-- [x] Manual production read-only inventory audit workflow merged in PR #98; it inspects published links and legal-page presence using unauthenticated GET only.
-- [ ] PR #100 extends that workflow to fetch robots.txt, sitemap files, and a bounded sample of canonical/noindex page responses over pinned HTTPS; tests are pending. The live audit still requires manual GitHub Actions confirmation.
+- [x] Manual production read-only audit workflow merged in PR #98 and expanded in PR #100; it inspects published links and legal-page presence using unauthenticated GET only, fetches robots.txt and sitemap files over pinned HTTPS, and samples up to 10 canonical/noindex page responses.
+- [ ] The live audit workflow has not yet been run against the site; it requires manual GitHub Actions confirmation. No live public-site results have been assumed.
 - [x] Page-level canonical/noindex validator merged in PR #93; 774-test suite, focused quality/recovery checks, safety check, and post-merge main workflows passed.
 - [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
