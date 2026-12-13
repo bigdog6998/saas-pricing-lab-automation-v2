@@ -177,7 +177,8 @@ def audit_live_seo_resources(fetcher=None):
         url for url in robots_report.get("sitemaps", [])
         if _canonical_production_url(url)
     ]
-    if not sitemap_candidates:
+    using_fallback_sitemaps = not sitemap_candidates
+    if using_fallback_sitemaps:
         sitemap_candidates = [
             f"{PRODUCTION_SITE_URL}/sitemap_index.xml",
             f"{PRODUCTION_SITE_URL}/wp-sitemap.xml",
@@ -188,7 +189,7 @@ def audit_live_seo_resources(fetcher=None):
     page_urls = []
     valid_sitemap_count = 0
 
-    def inspect_sitemap(url, is_child=False):
+    def inspect_sitemap(url, is_child=False, optional_fallback=False):
         nonlocal valid_sitemap_count
         response = fetch(url, MAX_SITEMAP_BYTES, {"application/xml", "text/xml"})
         xml_text, fetch_error = _decode_resource(
@@ -201,7 +202,8 @@ def audit_live_seo_resources(fetcher=None):
                 "errors": [fetch_error],
                 "warnings": [],
             })
-            errors.append(f"Sitemap {url}: {fetch_error}")
+            message = f"Sitemap {url}: {fetch_error}"
+            (warnings if optional_fallback else errors).append(message)
             return
 
         try:
@@ -214,12 +216,14 @@ def audit_live_seo_resources(fetcher=None):
                 "errors": [message],
                 "warnings": [],
             })
-            errors.append(f"Sitemap {url}: {message}")
+            detail = f"Sitemap {url}: {message}"
+            (warnings if optional_fallback else errors).append(detail)
             return
 
         sitemap_reports.append({"url": url, **report})
         if not report["valid"]:
-            errors.extend(f"Sitemap {url}: {item}" for item in report["errors"])
+            target = warnings if optional_fallback else errors
+            target.extend(f"Sitemap {url}: {item}" for item in report["errors"])
             return
         if is_child and report["kind"] != "urlset":
             errors.append(f"Child sitemap {url} unexpectedly contains another sitemap index.")
@@ -240,7 +244,16 @@ def audit_live_seo_resources(fetcher=None):
             inspect_sitemap(child_url, is_child=True)
 
     for sitemap_url in sitemap_candidates:
-        inspect_sitemap(sitemap_url)
+        page_count_before = len(page_urls)
+        inspect_sitemap(
+            sitemap_url,
+            optional_fallback=using_fallback_sitemaps,
+        )
+        if using_fallback_sitemaps and len(page_urls) > page_count_before:
+            break
+
+    if valid_sitemap_count == 0:
+        errors.append("No valid production sitemap could be found.")
 
     unique_page_urls = list(dict.fromkeys(page_urls))
     if not unique_page_urls:
