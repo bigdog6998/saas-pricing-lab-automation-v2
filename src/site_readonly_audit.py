@@ -432,7 +432,11 @@ def audit_live_production_site():
         inventory_report = {
             "mode": "read_only_public_inventory",
             "site_url": PRODUCTION_SITE_URL,
-            "error": f"Public WordPress inventory failed: {type(error).__name__}.",
+            "inventory_status": "unavailable",
+            "error": (
+                f"Public WordPress inventory failed: {type(error).__name__}: "
+                f"{str(error) or 'No additional error detail.'}"
+            ),
             "automatic_changes_allowed": False,
         }
     inventory_report["technical_seo"] = report
@@ -453,9 +457,14 @@ def main():
     print(f"Insecure HTTP links flagged: {report.get('insecure_http_link_count', 'unavailable')}")
     print(f"Staging links flagged: {report.get('staging_link_count', 'unavailable')}")
     print(f"Unsafe-scheme links flagged: {report.get('unsafe_scheme_link_count', 'unavailable')}")
-    print(f"Legal pages published: {report['legal_pages']['published_count']}/7")
-    if isinstance(report.get("legal_pages"), dict):
-        print(f"Legal pages missing review: {report['legal_pages']['missing_count']}")
+    legal_pages = report.get("legal_pages")
+    if isinstance(legal_pages, dict):
+        print(f"Legal pages published: {legal_pages.get('published_count', 0)}/7")
+        print(f"Legal pages missing review: {legal_pages.get('missing_count', 'unavailable')}")
+    else:
+        print("Legal pages published: unavailable (public inventory could not be read)")
+        if report.get("error"):
+            print(f"Inventory error: {report['error']}")
     technical = report.get("technical_seo", {})
     print(f"robots.txt valid: {technical.get('robots', {}).get('valid', False)}")
     print(f"Technical SEO audit valid: {technical.get('valid', False)}")
