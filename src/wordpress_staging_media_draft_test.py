@@ -46,8 +46,8 @@ def run_test():
 
     client = WordPressDraftClient(STAGING_SITE_URL, username, application_password)
     identity = client.verify_current_user()
-    if identity.get("username") != EXPECTED_USERNAME or "contributor" not in identity.get("roles", []):
-        raise SystemExit("The authenticated account is not the expected staging Contributor.")
+    if identity.get("username") != EXPECTED_USERNAME or "saas_automation" not in identity.get("roles", []):
+        raise SystemExit("The authenticated account does not have the expected SaaS Automation role.")
 
     media = client.upload_image(
         "spl-staging-featured-image-test.png",
