@@ -232,6 +232,12 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Corrected the manual read-only connection check's printed role label; it now reports the actual role returned by the validated identity instead of the obsolete hard-coded `Contributor` label. Added a focused output regression test.
 - **Validation status:** the staging-only client boundary, production-host rejection test, and two diagnostic role fixes were covered by updated GitHub Actions runs on commit `b6666b911308028ef042ce2e940c7c0eb0850a1a`: Automated tests **821 passed** (run 49158833055), Safety check **821 passed** and reported no website actions (run 49158833104), plus 257 quality-gate tests and 27 retry/recovery tests passed (run 49158833031). The later connection-check output/test change on commit `cbd6f79653ea30cfe9946cfebd2da9c23d6a63d4` has a fresh Automated tests, Safety check, and Combined article pipeline validation run in progress; do not treat that last change as validated until those runs finish.
 
+### Consolidated owner handoff packet — December 13, 2026
+
+- Added `docs/OWNER_FINAL_ACTION_PACKET.md` to collect owner-only tasks in one place: PR review decisions, full DirectAdmin website backup/restore rehearsal, separately approved Dropbox verification, live WordPress SEO decisions, privacy/legal/AdSense facts, and final launch authorization.
+- The packet explicitly separates Dropbox automation-state backups from full WordPress backups and keeps each live action behind its own approval.
+- It does not request secrets in chat and does not authorize merging, site writes, restore operations, schedule activation, or Gemini limit changes.
+
 ### Additional editorial and maintenance preparation — December 13, 2026
 
 - Added `docs/SAFE_CONTENT_UPDATE_DESIGN.md` as a design/acceptance specification for reviewing existing published articles. It requires exact production post identity, stable URL/slug preservation, refreshed official evidence, a claim-level evidence ledger, section-level diff, idempotent recovery, and explicit human approval. It does not implement or authorize production updates.
