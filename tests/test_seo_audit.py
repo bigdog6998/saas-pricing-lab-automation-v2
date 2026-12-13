@@ -119,7 +119,7 @@ Sitemap: https://saaspricinglab.com/sitemap_index.xml
 def test_robots_txt_warns_when_sitemap_missing():
     result = validate_robots_txt("User-agent: *\nDisallow: /wp-admin/")
     assert result["valid"] is True
-    assert any("not declared" in warning for warning in result["warnings"])
+    assert any("does not declare a Sitemap directive" in warning for warning in result["warnings"])
 
 def test_robots_txt_accepts_wordpress_core_sitemap_without_plugin_specific_expectation():
     robots = """User-agent: *
