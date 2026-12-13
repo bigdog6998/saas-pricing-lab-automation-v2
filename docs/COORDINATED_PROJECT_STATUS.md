@@ -10,8 +10,6 @@ This document is the single coordination index for the site's automation, backup
 - PR #73: shared Gemini request budget, reliability tests, and documentation corrections merged.
 - PR #74: post-merge launch-readiness records merged.
 - PR #75: opt-in IndexNow discovery foundation merged as commit `9efb6713aebd28d7c2cdfe0595ebc4615efd4c8f`.
-- PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
-- PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #78: SEO validation status refresh merged as commit `be036c68e17ffb9a87de605c3866e38a0c32add2`.
 - PR #79: verified Dropbox archive size/file-count reporting merged as commit `0153cb0803d7325a093510d336ea70f801431b58`.
 - PR #81: official DirectAdmin backup/restore references added to the full-site runbook.
@@ -21,6 +19,8 @@ This document is the single coordination index for the site's automation, backup
 - PR #87: refreshed coordinated status/evidence record merged as commit `8eb57ca15641f0c9709bc99c377828d66e871b19`.
 - PR #89: article writer prompt now explicitly enforces the AdSense-only/no-affiliate policy.
 - PR #90: WordPress draft renderer now deterministically blocks common affiliate/referral/tracking URLs before draft handoff; merged as commit `f0aadf4e74b9ac65c70cf58fbef317afadf4a03e`.
+- PR #91: AdSense-only link guardrail completion recorded in the coordinated status document; merged as commit `926135923ac03c9ebe646b144287909d52074154`.
+- PR #92: initial 19-topic editorial cluster and cannibalization review merged as commit `81f6f6a52fada88987e49fe43b155456ea265dea`.
 - PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
 - PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #75 automated tests passed (Actions run 49114542229).
@@ -29,7 +29,8 @@ This document is the single coordination index for the site's automation, backup
 - PR #79 backup-reporting changes initially exposed a temporary-archive lifetime bug; it was corrected before merge. PR #85 final suite passed: 743 tests, with safety and focused quality/recovery checks passed.
 - PR #84 sitemap-index validation passed all checks; PR #86 AdSense documentation checks passed.
 - PR #89 AdSense-only prompt and PR #90 affiliate-link guardrails passed; PR #90 full suite: 750 tests, plus focused quality/recovery and safety checks.
-- Post-merge main workflows for PR #90 are queued/running; verify before marking the latest commit green.
+- PR #90 post-merge automated tests and safety checks passed on main.
+- PR #91 and PR #92 documentation checks passed before merge; PR #92's post-merge main test run was still queued at the time of this update.
 - Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
 - Latest main commit `81691b82518f30435ee40c57e33b1e3066a0b91a` post-merge workflows are queued/running; do not report them as passed until confirmed.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
@@ -88,6 +89,7 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 
 - [x] Dedicated `saas_automation` role is checked exactly; mixed administrator roles are rejected.
 - [x] Draft renderer blocks common affiliate/referral parameters, known affiliate networks, link shorteners, and obvious affiliate/referral paths; direct clean official links remain allowed.
+- [x] Initial 19-topic editorial cluster review documents distinct search-intent boundaries and duplicate/cannibalization precautions.
 - [x] Historical one-time staging draft and featured-image test passed.
 - [ ] Review draft metadata, canonical URL behavior, featured images, categories/tags, and failure handling from code and offline tests.
 - [ ] Reconfirm staging configuration only when a specific new staging action is approved.
@@ -98,6 +100,7 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 - [x] IndexNow validation foundation merged. It is disabled by default, is not called by the starter, and cannot publish content.
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
 - [x] Sitemap-index optional `lastmod` values are validated as well.
+- [ ] Page-level canonical/noindex validator is under review in PR #93; do not count it as merged until its checks pass.
 - [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
 - [ ] Audit the live production sitemap, robots directives, canonical tags, redirects, response codes, and internal links.
