@@ -1,0 +1,114 @@
+import pytest
+
+from src.legal_page_audit import REQUIRED_LEGAL_PAGES
+from src import site_readonly_audit
+
+
+def page(index, title, slug, links=None):
+    return {
+        "id": index,
+        "type": "page",
+        "status": "publish",
+        "title": title,
+        "slug": slug,
+        "date": "2026-12-10T00:00:00",
+        "content_text": "Public page content.",
+        "links": links or [],
+    }
+
+
+def all_legal_pages():
+    return [
+        page(index, item["title"], item["slug"])
+        for index, item in enumerate(REQUIRED_LEGAL_PAGES, start=1)
+    ]
+
+
+def test_audit_reports_all_required_legal_pages_when_published():
+    report = site_readonly_audit.audit_public_inventory(all_legal_pages())
+    assert report["published_pages"] == 7
+    assert report["legal_pages"]["published_count"] == 7
+    assert report["legal_pages"]["missing_count"] == 0
+    assert report["automatic_changes_allowed"] is False
+
+
+def test_audit_flags_affiliate_tracking_http_staging_and_unsafe_links():
+    inventory = all_legal_pages()
+    inventory[0]["links"] = [
+        "https://vendor.example/pricing?ref=partner123",
+        "http://vendor.example/pricing",
+        "https://staging.saaspricinglab.com/preview/",
+        "javascript:alert(1)",
+    ]
+    report = site_readonly_audit.audit_public_inventory(inventory)
+    assert report["affiliate_or_tracking_link_count"] == 1
+    assert report["insecure_http_link_count"] == 1
+    assert report["staging_link_count"] == 1
+    assert report["unsafe_scheme_link_count"] == 1
+    assert report["automatic_changes_allowed"] is False
+
+
+def test_audit_accepts_clean_internal_and_official_links():
+    inventory = all_legal_pages()
+    inventory[0]["links"] = [
+        "/privacy-policy/",
+        "https://vendor.example/pricing",
+        "mailto:contact@saaspricinglab.com",
+    ]
+    report = site_readonly_audit.audit_public_inventory(inventory)
+    assert report["affiliate_or_tracking_link_count"] == 0
+    assert report["insecure_http_link_count"] == 0
+    assert report["staging_link_count"] == 0
+    assert report["unsafe_scheme_link_count"] == 0
+
+
+def test_audit_accepts_missing_links_field_as_empty():
+    report = site_readonly_audit.audit_public_inventory([
+        {
+            "id": 1,
+            "type": "page",
+            "status": "publish",
+            "title": "About",
+            "slug": "about",
+        }
+    ])
+    assert report["total_links"] == 0
+
+
+@pytest.mark.parametrize("inventory", [None, {}, "invalid", [None]])
+def test_audit_rejects_malformed_public_inventory(inventory):
+    with pytest.raises(ValueError):
+        site_readonly_audit.audit_public_inventory(inventory)
+
+
+def test_audit_rejects_oversized_link_list():
+    inventory = all_legal_pages()
+    inventory[0]["links"] = ["/page/"] * 501
+    with pytest.raises(ValueError, match="link list"):
+        site_readonly_audit.audit_public_inventory(inventory)
+
+
+def test_live_audit_uses_fixed_production_public_endpoint(monkeypatch):
+    inventory = all_legal_pages()
+    observed = {}
+
+    def fake_fetch(self):
+        observed["api_root"] = self.api_root
+        return inventory
+
+    monkeypatch.setattr(
+        site_readonly_audit.WordPressPublicInventory,
+        "fetch",
+        fake_fetch,
+    )
+    report = site_readonly_audit.audit_live_production_site()
+    assert observed["api_root"] == "https://saaspricinglab.com/wp-json/wp/v2"
+    assert report["site_url"] == "https://saaspricinglab.com"
+    assert report["legal_pages"]["published_count"] == 7
+
+
+def test_audit_rejects_non_published_inventory_records():
+    inventory = all_legal_pages()
+    inventory[0]["status"] = "draft"
+    with pytest.raises(ValueError, match="invalid or non-public"):
+        site_readonly_audit.audit_public_inventory(inventory)

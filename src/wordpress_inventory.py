@@ -6,6 +6,7 @@ read private drafts and has no methods for creating or changing content.
 import html
 import json
 import re
+from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -21,6 +22,8 @@ MAX_PAGES = 100
 PER_PAGE = 20
 MAX_ITEMS = MAX_PAGES * PER_PAGE
 MAX_CONTENT_TEXT = 100_000
+MAX_LINKS_PER_ITEM = 500
+MAX_LINK_URL_LENGTH = 2048
 
 
 class WordPressInventoryError(RuntimeError):
@@ -63,6 +66,42 @@ def _default_transport(method, url, headers, timeout):
         raise WordPressInventoryError(
             "WordPress returned an unreadable inventory response."
         ) from error
+
+
+class _HrefCollector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.casefold() == "a":
+            for name, value in attrs:
+                if name and name.casefold() == "href" and isinstance(value, str):
+                    self.hrefs.append(value.strip())
+
+
+def _extract_links(value):
+    if not isinstance(value, str):
+        raise WordPressInventoryError(
+            "WordPress returned content in an unexpected format."
+        )
+    collector = _HrefCollector()
+    try:
+        collector.feed(value)
+        collector.close()
+    except (ValueError, AssertionError) as error:
+        raise WordPressInventoryError(
+            "WordPress returned unreadable link markup."
+        ) from error
+    if len(collector.hrefs) > MAX_LINKS_PER_ITEM:
+        raise WordPressInventoryError(
+            "A WordPress item exceeded the safe link-count limit."
+        )
+    if any(len(href) > MAX_LINK_URL_LENGTH for href in collector.hrefs):
+        raise WordPressInventoryError(
+            "A WordPress item contains an oversized link URL."
+        )
+    return collector.hrefs
 
 
 def _content_to_text(value):
@@ -194,6 +233,7 @@ class WordPressPublicInventory:
                     "status": "publish",
                     "title": html.unescape(title).strip(),
                     "content_text": _content_to_text(content),
+                    "links": _extract_links(content),
                 })
                 if len(records) > MAX_ITEMS:
                     raise WordPressInventoryError(

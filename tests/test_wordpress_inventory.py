@@ -38,7 +38,7 @@ class FakePublicWordPress:
             return []
         if parsed.path.endswith("/pages"):
             if page == 1:
-                return [make_item(2, "Sample Page", "<p>Example text.</p>", "page")]
+                return [make_item(2, "Sample Page", '<p>Example text. <a href="https://vendor.example/pricing?ref=partner">Pricing</a><a href="/contact/">Contact</a></p>', "page")]
             return []
         raise AssertionError("Unexpected WordPress endpoint")
 
@@ -54,7 +54,10 @@ def test_fetches_published_posts_and_pages_without_credentials():
         ("page", 2, "Sample Page"),
         ("post", 1, "Hello world!"),
     ]
-    assert inventory[0]["content_text"] == "Example text."
+    assert inventory[0]["content_text"] == "Example text. Pricing Contact"
+    assert inventory[0]["links"] == [
+        "https://vendor.example/pricing?ref=partner", "/contact/"
+    ]
     assert len(fake.calls) == 2
     assert all(call[0] == "GET" for call in fake.calls)
 
@@ -179,3 +182,32 @@ def test_live_inventory_duplicate_blocks_before_research(monkeypatch, tmp_path):
         )
 
     assert research_called["value"] is False
+
+
+def test_rejects_oversized_public_link_url():
+    long_url = "https://vendor.example/" + ("a" * 2100)
+
+    def transport(method, url, headers, timeout):
+        if urlsplit(url).path.endswith("/posts"):
+            return [make_item(1, "Long Link", f'<a href="{long_url}">link</a>')]
+        return []
+
+    client = WordPressPublicInventory("https://saaspricinglab.com", transport=transport)
+    with pytest.raises(WordPressInventoryError, match="oversized link URL"):
+        client.fetch()
+
+
+def test_rejects_too_many_links_in_one_public_item():
+    markup = "".join(
+        f'<a href="https://vendor.example/{index}">link</a>'
+        for index in range(501)
+    )
+
+    def transport(method, url, headers, timeout):
+        if urlsplit(url).path.endswith("/posts"):
+            return [make_item(1, "Many Links", markup)]
+        return []
+
+    client = WordPressPublicInventory("https://saaspricinglab.com", transport=transport)
+    with pytest.raises(WordPressInventoryError, match="link-count limit"):
+        client.fetch()
