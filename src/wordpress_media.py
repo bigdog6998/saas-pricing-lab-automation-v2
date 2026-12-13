@@ -36,13 +36,26 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
     digest = hashlib.sha256(image_bytes).hexdigest()
     slug = "spl-img-" + digest[:32]
     boundary = "----SaaSPricingLabMediaBoundary" + digest[:24]
-    body = (
-        ("--" + boundary + "\r\n").encode("ascii")
-        + ('Content-Disposition: form-data; name="file"; filename="' + filename + '"\r\n').encode("utf-8")
-        + ("Content-Type: " + mime_type + "\r\n\r\n").encode("ascii")
+    # WordPress REST reads media properties from request body parameters.
+    # Keep these as ordinary multipart fields alongside the binary file;
+    # custom metadata headers are not part of the core REST media contract.
+    fields = (("title", filename), ("alt_text", alt_text.strip()), ("slug", slug))
+    body_parts = []
+    for field_name, field_value in fields:
+        body_parts.append(
+            ("--" + boundary + "\\r\\n").encode("ascii")
+            + ('Content-Disposition: form-data; name="' + field_name + '"\\r\\n\\r\\n').encode("ascii")
+            + field_value.encode("utf-8")
+            + b"\\r\\n"
+        )
+    body_parts.append(
+        ("--" + boundary + "\\r\\n").encode("ascii")
+        + ('Content-Disposition: form-data; name="file"; filename="' + filename + '"\\r\\n').encode("utf-8")
+        + ("Content-Type: " + mime_type + "\\r\\n\\r\\n").encode("ascii")
         + image_bytes
-        + ("\r\n--" + boundary + "--\r\n").encode("ascii")
+        + b"\\r\\n"
     )
+    body = b"".join(body_parts) + ("--" + boundary + "--\\r\\n").encode("ascii")
     metadata = {
         "slug": slug,
         "sha256": digest,
@@ -53,12 +66,6 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
         "body": body,
         "headers": {
             "Content-Type": "multipart/form-data; boundary=" + boundary,
-            "Content-Disposition": "attachment; filename=" + filename,
-            "X-WP-Upload-Attachment-Metadata": json.dumps({
-                "title": filename,
-                "alt_text": alt_text.strip(),
-                "slug": slug,
-            }),
         },
     }
     return metadata
