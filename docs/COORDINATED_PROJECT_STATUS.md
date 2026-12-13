@@ -10,6 +10,8 @@ This document is the single coordination index for the site's automation, backup
 - PR #73: shared Gemini request budget, reliability tests, and documentation corrections merged.
 - PR #74: post-merge launch-readiness records merged.
 - PR #75: opt-in IndexNow discovery foundation merged as commit `9efb6713aebd28d7c2cdfe0595ebc4615efd4c8f`.
+- PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
+- PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #78: SEO validation status refresh merged as commit `be036c68e17ffb9a87de605c3866e38a0c32add2`.
 - PR #79: verified Dropbox archive size/file-count reporting merged as commit `0153cb0803d7325a093510d336ea70f801431b58`.
 - PR #81: official DirectAdmin backup/restore references added to the full-site runbook.
@@ -22,6 +24,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #91: AdSense-only link guardrail completion recorded in the coordinated status document; merged as commit `926135923ac03c9ebe646b144287909d52074154`.
 - PR #92: initial 19-topic editorial cluster and cannibalization review merged as commit `81f6f6a52fada88987e49fe43b155456ea265dea`.
 - PR #93: offline page-level canonical and noindex audit merged as commit `6a872fbbb1c9a9e3d2685b5bc046d9b21039db24`.
+- PR #94: Dropbox snapshots now include the separate reusable `data/research/` cache and restore-drill reporting includes checkpoint/cache file counts; merged as commit `22149dfa7bb658eb484fea57c686f5a9ee350d35`.
 - PR #75 automated tests passed (Actions run 49114542229).
 - PR #75 safety check passed (Actions run 49114542147). Its restore, safe-starter, Dropbox snapshot verification, and state-save steps all completed successfully.
 - PR #77 automated tests passed: 740 tests; safety and focused quality/recovery checks passed.
@@ -31,6 +34,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #90 post-merge automated tests and safety checks passed on main.
 - PR #91 and PR #92 checks passed before merge; PR #92 post-merge automated tests and safety checks passed.
 - PR #93 full suite passed: 774 tests; focused quality/recovery checks and the safety check passed. Post-merge main automated tests and safety checks also passed.
+- PR #94 full suite passed: 775 tests; focused quality/recovery checks and the safety check passed. Post-merge main automated tests (775 passed) and safety check passed.
 - Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
 
@@ -63,14 +67,14 @@ Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC
 ### 2. Automation backups and recovery
 
 - [x] GitHub Actions progress artifact retained as short-term recovery.
-- [x] Dropbox snapshot code packages progress, topic state, optional Gemini ledger, and the content-addressed article/research checkpoint directory with a manifest and SHA-256 verification.
-- [ ] Include the separate `data/research/` official-source cache in Dropbox snapshots; PR #94 adds this and is awaiting CI review.
+- [x] Dropbox snapshot code packages progress, topic state, optional Gemini ledger, content-addressed article/research checkpoints, and the separate `data/research/` official-source cache with a manifest and SHA-256 verification.
 - [x] Dropbox upload path downloads and verifies the uploaded snapshot before reporting success.
 - [x] Restore logic verifies the archive before replacing the automation state directory.
 - [x] Current main-branch safety workflow completed Dropbox restore and snapshot verification steps successfully.
-- [x] Latest verified snapshot report shows four paths: `progress.json`, `topics.json`, `gemini_usage.json`, and `content/.keep`; archive size 1,046 bytes; approximately 2.147 GB Dropbox free space before upload; no remote deletions.
+- [x] Post-PR #94 main safety workflow restored and uploaded a Dropbox snapshot, then downloaded and hash-verified it: four paths (`progress.json`, `topics.json`, `gemini_usage.json`, `content/.keep`), 1,046-byte archive, 2,147,406,424 bytes free before upload, no remote deletions. No research cache or populated article checkpoints currently exist in the live automation data, so the new `research/` inclusion path was not exercised by this real snapshot.
 - [ ] The current snapshot contains no saved article checkpoints or article content; a populated restore drill remains pending until actual article/research files exist.
-- [ ] Complete and record a populated real automation-state archive restore drill, independently checking representative content files and state records.
+- [x] Synthetic populated archive/restore-drill tests now verify state, article-checkpoint, and research-cache files byte-for-byte (four-file fixture).
+- [ ] Complete and record a populated real Dropbox automation-state restore drill after actual article/research cache files exist; the current real Dropbox snapshot remains a four-file empty baseline.
 - [ ] Confirm durable off-site retention and a tested recovery procedure that does not depend only on the GitHub artifact retention window.
 
 Dropbox automation snapshots are not full WordPress backups. No remote snapshot should be deleted merely to free space; any future retention cleanup requires a separate, verified policy and recovery copy.
