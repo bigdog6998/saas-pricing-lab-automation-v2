@@ -89,11 +89,11 @@ publishing, updating, outreach, or scheduling permissions.
 
 ## Coordinated reliability project — December 13, 2026
 
-Validated PR #73 head `05fa4e5452143a3db718c77df77bce3f84122b53`:
-- Full automated test suite: **709 passed** (run 49111348944; 3.39 seconds).
-- Safety check: passed (run 49111348893).
-- Combined offline validation: quality-gate rejection passed and temporary-error recovery/fail-safe passed (run 49111348897).
-- The first test run caught one legacy test expecting the old 160/3,200 request budgets. The implementation was not relaxed; the test was corrected to assert the fixed 30/day and 100/month ceilings, then the complete suite passed.
-- No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
+Validated corrected PR #73 head `1a370b3df6734e5fe1c5f39875b0b85f7a05ca99`:
+- Full automated test suite: **707 passed** (run 49111821913; 2.89 seconds).
+- Safety check: passed (run 49111821942).
+- Combined offline validation: quality-gate rejection passed (246 tests) and temporary-error recovery/fail-safe passed (27 tests) (run 49111821904).
+- Gemini request-budget defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. Validated configuration maxima remain 500/day and 5,000/month; no budget values were lowered or raised in this correction.
+- These checks used automated/offline validation only. No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
 
-The changes are in PR #73 and have not been merged. The request-count limits are enforced in application code, while all website and publishing permissions remain disabled.
+PR #73 remains open and unmerged. All website and publishing permissions remain disabled.
