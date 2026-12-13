@@ -146,3 +146,14 @@ def test_response_status_type_is_validated():
 def test_response_headers_type_is_validated():
     with pytest.raises(ValueError, match="mapping"):
         audit_page_indexability("<html/>", requested_url=URL, response_headers=[])
+
+
+def test_x_robots_tag_search_engine_scoped_noindex_is_rejected():
+    html = f'<link rel="canonical" href="{URL}">'
+    result = audit_page_indexability(
+        html,
+        requested_url=URL,
+        response_headers={"X-Robots-Tag": "googlebot: noindex, nofollow"},
+    )
+    assert result["valid"] is False
+    assert any("X-Robots-Tag" in item for item in result["errors"])
