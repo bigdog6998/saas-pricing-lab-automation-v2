@@ -64,6 +64,18 @@ def test_sitemap_index_is_recognized_and_warns_about_child_validation():
     assert any("child sitemap" in warning for warning in result["warnings"])
 
 
+def test_sitemap_index_validates_optional_lastmod():
+    xml = f"""<sitemapindex xmlns="{NS}">
+      <sitemap>
+        <loc>https://saaspricinglab.com/post-sitemap.xml</loc>
+        <lastmod>not-a-date</lastmod>
+      </sitemap>
+    </sitemapindex>"""
+    result = validate_sitemap_xml(xml)
+    assert result["valid"] is False
+    assert any("invalid lastmod" in error for error in result["errors"])
+
+
 def test_sitemap_rejects_wrong_root_and_malformed_xml():
     with pytest.raises(ValueError, match="root"):
         validate_sitemap_xml("<rss/>")
