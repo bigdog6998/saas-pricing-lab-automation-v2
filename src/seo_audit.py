@@ -128,12 +128,11 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
         seen.add(location)
         locations.append(location)
 
-        if not is_index:
-            lastmods = entry.findall(_LASTMOD)
-            if len(lastmods) > 1:
-                errors.append(f"Entry {index + 1} has multiple lastmod values.")
-            elif lastmods and not _valid_lastmod(lastmods[0].text):
-                errors.append(f"Entry {index + 1} has an invalid lastmod value.")
+        lastmods = entry.findall(_LASTMOD)
+        if len(lastmods) > 1:
+            errors.append(f"Entry {index + 1} has multiple lastmod values.")
+        elif lastmods and not _valid_lastmod(lastmods[0].text):
+            errors.append(f"Entry {index + 1} has an invalid lastmod value.")
 
     if not entries:
         warnings.append("Sitemap contains no entries.")
