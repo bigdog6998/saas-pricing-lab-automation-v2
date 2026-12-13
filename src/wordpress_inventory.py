@@ -6,6 +6,7 @@ read private drafts and has no methods for creating or changing content.
 import html
 import json
 import re
+from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
