@@ -12,8 +12,21 @@ This document is the single coordination index for the site's automation, backup
 - PR #75: opt-in IndexNow discovery foundation merged as commit `9efb6713aebd28d7c2cdfe0595ebc4615efd4c8f`.
 - PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
 - PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
+- PR #78: SEO validation status refresh merged as commit `be036c68e17ffb9a87de605c3866e38a0c32add2`.
+- PR #79: verified Dropbox archive size/file-count reporting merged as commit `0153cb0803d7325a093510d336ea70f801431b58`.
+- PR #81: official DirectAdmin backup/restore references added to the full-site runbook.
+- PR #84: sitemap-index `lastmod` validation merged as commit `13ddab85ad19409c1ac38fb54584d107525e0886`.
+- PR #85: verified Dropbox snapshot file-path reporting merged as commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba`.
+- PR #86: AdSense-only privacy and launch readiness checklist merged as commit `81691b82518f30435ee40c57e33b1e3066a0b91a`.
+- PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
+- PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #75 automated tests passed (Actions run 49114542229).
 - PR #75 safety check passed (Actions run 49114542147). Its restore, safe-starter, Dropbox snapshot verification, and state-save steps all completed successfully.
+- PR #77 automated tests passed: 740 tests; safety and focused quality/recovery checks passed.
+- PR #79 backup-reporting changes initially exposed a temporary-archive lifetime bug; it was corrected before merge. PR #85 final suite passed: 743 tests, with safety and focused quality/recovery checks passed.
+- PR #84 sitemap-index validation passed all checks; PR #86 AdSense documentation checks passed.
+- Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
+- Latest main commit `81691b82518f30435ee40c57e33b1e3066a0b91a` post-merge workflows are queued/running; do not report them as passed until confirmed.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
 
 ## Non-negotiable safe defaults
@@ -49,6 +62,8 @@ Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC
 - [x] Dropbox upload path downloads and verifies the uploaded snapshot before reporting success.
 - [x] Restore logic verifies the archive before replacing the automation state directory.
 - [x] Current main-branch safety workflow completed Dropbox restore and snapshot verification steps successfully.
+- [x] Latest verified snapshot report shows four paths: `progress.json`, `topics.json`, `gemini_usage.json`, and `content/.keep`; archive size 1,046 bytes; approximately 2.147 GB Dropbox free space before upload; no remote deletions.
+- [ ] The current snapshot contains no saved article checkpoints or article content; a populated restore drill remains pending until actual article/research files exist.
 - [ ] Complete and record a populated real automation-state archive restore drill, independently checking representative content files and state records.
 - [ ] Confirm durable off-site retention and a tested recovery procedure that does not depend only on the GitHub artifact retention window.
 
@@ -76,7 +91,8 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 
 - [x] IndexNow validation foundation merged. It is disabled by default, is not called by the starter, and cannot publish content.
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
-- [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible, so the live configuration remains unverified.
+- [x] Sitemap-index optional `lastmod` values are validated as well.
+- [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
 - [ ] Audit the live production sitemap, robots directives, canonical tags, redirects, response codes, and internal links.
 - [ ] Confirm Google Search Console ownership and read-only reporting access.
@@ -91,7 +107,10 @@ IndexNow and sitemap submission are discovery signals, not guarantees of crawlin
 - [x] Topic registry and duplicate-topic controls exist.
 - [x] Official-source retrieval guardrails and research caching exist.
 - [x] Article quality gates reject weak or structurally incomplete content in offline tests.
-- [ ] Review the topic catalog for intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.
+- [x] Static catalog review: 19 configured jobs have unique topic IDs; no duplicate IDs were found. HubSpot, Semrush, and ActiveCampaign are editorial pricing-guide subjects, not configured affiliate partnerships.
+- [x] Repository search found no affiliate URL/partner-link implementation; the live WordPress site still needs a separate read-only link audit.
+- [ ] Review the topic catalog for semantic intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.
+- [ ] Reassess the current 800-word target and 600–1,000 word preflight/repair window against the long-form editorial objective; do not increase output length until source coverage, quality, and token-budget impact are reviewed.
 - [ ] Validate each article's official sources and current pricing facts before any publication.
 - [ ] Add a safe old-content review/update workflow that preserves URLs and requires quality evidence; automatic production updates remain disabled.
 
@@ -100,6 +119,7 @@ Do not publish filler merely to meet a schedule. No affiliate marketing is part 
 ### 7. Legal, privacy, and AdSense readiness
 
 - [x] Offline legal-page planner and read-only page audit exist.
+- [x] AdSense-only readiness checklist added, covering Google privacy disclosures, site review, CMP, and ads.txt owner gates.
 - [ ] Confirm actual analytics, cookies, advertising technology, forms/comments, retention, and consent behavior on the live site.
 - [ ] Confirm AdSense account/site approval status and required consent management for the site's actual audience.
 - [ ] Resolve owner-input placeholders for About, Privacy, Terms, Disclaimer, Contact, Editorial Policy, and Corrections Policy.
