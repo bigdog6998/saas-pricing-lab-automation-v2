@@ -125,6 +125,7 @@ IndexNow and sitemap submission are discovery signals, not guarantees of crawlin
 - [x] Topic registry and duplicate-topic controls exist.
 - [x] Official-source retrieval guardrails and research caching exist.
 - [x] Article quality gates reject weak or structurally incomplete content in offline tests.
+- [x] The specialist source monitor flags stale evidence and changed source text; PR #97 extends it to detect added/removed official source pages, aligns the writer/reviewer with the pipeline's full ten-source limit, and keeps all resulting article updates in human review.
 - [x] Static catalog review: 19 configured jobs have unique topic IDs; no duplicate IDs were found. HubSpot, Semrush, and ActiveCampaign are editorial pricing-guide subjects, not configured affiliate partnerships.
 - [x] Repository search found no affiliate URL/partner-link implementation; the live WordPress site still needs a separate read-only link audit.
 - [ ] Review the topic catalog for semantic intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.

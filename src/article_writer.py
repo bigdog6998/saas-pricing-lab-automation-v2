@@ -13,6 +13,7 @@ from .gemini_retry import generate_content_with_fallback
 
 MAX_RESEARCH_LENGTH = 30000
 MAX_ARTICLE_LENGTH = 30000
+MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
 
 
@@ -156,7 +157,7 @@ def write_article(
     verification_date = checked_at.strip()
     source_records = research_record.get("sources", [])
     if source_records:
-        if not isinstance(source_records, list) or not 1 <= len(source_records) <= 5:
+        if not isinstance(source_records, list) or not 1 <= len(source_records) <= MAX_SOURCE_RECORDS:
             raise ValueError("Verified source list is invalid.")
         source_references = []
         for item in source_records:

@@ -292,3 +292,74 @@ def test_fact_checker_exposes_bounded_evidence_failure_counts():
         "unsupported_claim": 1,
         "factual_claim_mislabeled_non_factual": 1,
     }
+
+
+def test_source_monitor_flags_new_official_source_for_review():
+    old = record()
+    new = record()
+    new["sources"] = [
+        *new["sources"],
+        {
+            "source_url": "https://vendor.example/billing",
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": "Official billing and renewal terms.",
+        },
+    ]
+    result = source_monitor_assistant(new, old)
+    assert result["status"] == "review"
+    assert result["added_source_urls"] == ["https://vendor.example/billing"]
+    assert result["automatic_update_allowed"] is False
+    pricing = pricing_change_assistant(result)
+    assert pricing["status"] == "review"
+    assert pricing["added_source_urls"] == ["https://vendor.example/billing"]
+    assert pricing["automatic_update_allowed"] is False
+
+
+def test_source_monitor_flags_removed_official_source_for_review():
+    current = record()
+    previous = record()
+    previous["sources"] = [
+        *previous["sources"],
+        {
+            "source_url": "https://vendor.example/limits",
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": "Official plan limits.",
+        },
+    ]
+    result = source_monitor_assistant(current, previous)
+    assert result["status"] == "review"
+    assert result["removed_source_urls"] == ["https://vendor.example/limits"]
+    pricing = pricing_change_assistant(result)
+    assert pricing["status"] == "review"
+    assert pricing["removed_source_urls"] == ["https://vendor.example/limits"]
+
+
+def test_source_monitor_does_not_call_initial_sources_new():
+    result = source_monitor_assistant(record())
+    assert result["status"] == "pass"
+    assert result["added_source_urls"] == []
+    assert result["removed_source_urls"] == []
+    assert result["snapshots"][0]["added_since_checkpoint"] is False
+
+
+def test_pricing_change_assistant_rejects_malformed_snapshot_report():
+    with pytest.raises(ValueError, match="invalid source snapshots"):
+        pricing_change_assistant({"snapshots": "not-a-list"})
+
+
+def test_source_monitor_accepts_full_ten_source_research_inventory():
+    research = record()
+    research["sources"] = [
+        {
+            "source_url": (
+                URL if index == 0
+                else f"https://vendor.example/source-{index}"
+            ),
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": TEXT if index == 0 else f"Official evidence page {index}.",
+        }
+        for index in range(10)
+    ]
+    result = source_monitor_assistant(research)
+    assert result["status"] == "pass"
+    assert result["source_count"] == 10
