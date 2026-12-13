@@ -28,7 +28,6 @@ def test_audit_reports_all_required_legal_pages_when_published():
     report = site_readonly_audit.audit_public_inventory(all_legal_pages())
     assert report["published_pages"] == 7
     assert report["legal_pages"]["published_count"] == 7
-    assert report["technical_seo"]["valid"] is True
     assert report["legal_pages"]["missing_count"] == 0
     assert report["automatic_changes_allowed"] is False
 
@@ -111,6 +110,7 @@ def test_live_audit_uses_fixed_production_public_endpoint(monkeypatch):
     assert observed["api_root"] == "https://saaspricinglab.com/wp-json/wp/v2"
     assert report["site_url"] == "https://saaspricinglab.com"
     assert report["legal_pages"]["published_count"] == 7
+    assert report["technical_seo"]["valid"] is True
 
 
 def test_audit_rejects_non_published_inventory_records():
