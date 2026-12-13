@@ -549,3 +549,54 @@ def test_custom_job_word_target_defaults_to_eight_hundred():
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
     assert validated["word_target"] == 800
+
+
+def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "hubspot-pricing",
+            "title": "HubSpot Pricing: Plans, Costs, and Included Features",
+        },
+        {
+            **valid_job(),
+            "topic_id": "hubspot-plan-comparison",
+            "title": "HubSpot Pricing Plans and Feature Differences",
+        },
+    ]
+
+    with pytest.raises(ValueError, match="subject overlaps"):
+        job_runner.validate_queue_topic_distinctness(jobs)
+
+
+def test_queue_topic_distinctness_ignores_generic_vendor_pricing_templates():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "zoho-crm-pricing",
+            "title": "Zoho CRM Pricing: Free Plan, Paid Tiers, and Feature Limits",
+        },
+        {
+            **valid_job(),
+            "topic_id": "clickup-pricing",
+            "title": "ClickUp Pricing: Free Plan, Paid Tiers, and Limits",
+        },
+        {
+            **valid_job(),
+            "topic_id": "mailchimp-pricing",
+            "title": "Mailchimp Pricing: Plans, Contact Limits, and Email Costs",
+        },
+        {
+            **valid_job(),
+            "topic_id": "semrush-pricing",
+            "title": "Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs",
+        },
+    ]
+
+    assert job_runner.validate_queue_topic_distinctness(jobs) is True
+
+
+def test_curated_19_topic_queue_passes_subject_overlap_gate():
+    jobs = job_runner.load_article_jobs()
+    assert len(jobs) == 19
+    assert job_runner.validate_queue_topic_distinctness(jobs) is True
