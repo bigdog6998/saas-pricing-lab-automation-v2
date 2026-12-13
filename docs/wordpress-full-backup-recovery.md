@@ -94,6 +94,16 @@ These items cannot be confirmed from the code repository:
 
 Do not send hosting passwords, database passwords, application passwords, or backup archives in this repository or in chat. If provider support is needed, use the host's secure support channel.
 
+## DirectAdmin documentation reference
+
+The steps above follow the official DirectAdmin backup documentation:
+
+- [DirectAdmin — Backup / Restore / Migration](https://docs.directadmin.com/directadmin/backup-restore-migration/index.html) describes the user-level **Site Backup** interface, including Website Data / Domains Directory, Subdomain Lists, Database Settings, and Database Data.
+- DirectAdmin documents that user-level Site Backup archives are stored under the account's `backups` directory and that this user-level interface has no scheduling option. Scheduled backups are configured at Admin or Reseller level, so availability depends on the hosting provider's permissions and plan.
+- [DirectAdmin — Restore and recovery](https://docs.directadmin.com/directadmin/backup-restore-migration/restore.html) explains that a restore starts a restore task; it is not a preview.
+
+This documentation describes DirectAdmin's product, not SpeedyConnect's specific hosting configuration. The available options, quotas, remote storage, provider-managed backup schedule, and restore assistance must still be confirmed for this account.
+
 ## Launch gate
 
 **Full website backup readiness remains NOT VERIFIED** until a full DirectAdmin account backup has been created, copied off-site, and its contents checked. **Recovery readiness remains NOT VERIFIED** until a separate test restore has been completed successfully or the hosting provider has confirmed and demonstrated a tested restore path.
