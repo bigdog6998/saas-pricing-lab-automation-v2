@@ -44,13 +44,15 @@ def _default_transport(method, url, headers, timeout):
         with opener.open(request, timeout=timeout) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except HTTPError as error:
-        if error.code >= 500:
-            raise WordPressInventoryError(
-                "WordPress returned a server error during the read-only inventory check."
-            ) from error
-        raise WordPressInventoryError(
-            "WordPress rejected the read-only inventory request."
-        ) from error
+        # Keep diagnostics useful without exposing response bodies, cookies,
+        # authorization data, or other potentially sensitive headers.
+        if 300 <= error.code < 400:
+            detail = f"WordPress redirected the read-only inventory request (HTTP {error.code})."
+        elif error.code >= 500:
+            detail = f"WordPress returned HTTP {error.code} during the read-only inventory check."
+        else:
+            detail = f"WordPress rejected the read-only inventory request (HTTP {error.code})."
+        raise WordPressInventoryError(detail) from error
     except (URLError, TimeoutError, OSError) as error:
         raise WordPressInventoryError(
             "The read-only WordPress inventory request failed."
