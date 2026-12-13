@@ -136,15 +136,15 @@ class WordPressDraftClient:
             or user_id <= 0
             or username != self.username
             or not isinstance(roles, list)
-            or "contributor" not in roles
+            or "saas_automation" not in roles
         ):
             raise WordPressError(
-                "The authenticated WordPress account did not match the expected Contributor account."
+                "The authenticated WordPress account did not match the expected SaaS Automation account."
             )
         return {
             "user_id": user_id,
             "username": username,
-            "roles": ["contributor"],
+            "roles": roles,
             "read_only": True,
         }
 
