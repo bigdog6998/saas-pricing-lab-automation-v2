@@ -169,3 +169,44 @@ When the project reaches the appropriate stage, the owner may need to confirm Di
 ## Reporting rule
 
 For each workstream, report what was actually changed, the exact automated checks that passed, what remains unverified, and whether any external/live action occurred. A green GitHub workflow is evidence for that workflow only; it is not proof of live-site SEO, AdSense approval, full website backup, or production recovery.
+
+## Coordinated project review — December 13, 2026
+
+This addendum records the latest review of PR #106 and the read-only production audit. It does not authorize merging, scheduling, publishing, WordPress writes, Dropbox changes, or Gemini requests.
+
+### Latest code and CI evidence
+
+- Current reviewed branch: `fix/wordpress-sitemap-audit-and-readiness`.
+- PR #106 remains a draft and is not merged.
+- Latest PR head reviewed: `efc8498603761975bd4358520e9fbb3a52cc5349`.
+- Automated tests passed on that exact head: **813 passed** (Actions run 49155113186).
+- Combined article-pipeline validation passed on that exact head, including quality-gate rejection and simulated transient-error recovery/fail-safe checks (Actions run 49155113169).
+- Safety check passed on that exact head (Actions run 49155113342).
+- No live Gemini request, WordPress write, public publishing, or scheduled run was performed by those checks.
+
+### Public read-only audit evidence
+
+- The manual public-site read-only audit completed successfully (run 49154011619; artifact 16693216384).
+- The public inventory contained one published post and one published page. The sampled links contained no affiliate/tracking links, insecure HTTP links, staging links, or unsafe schemes.
+- Seven expected policy pages were absent from the public inventory: About, Privacy Policy, Terms of Use, General Disclaimer, Contact, Editorial Policy, and Corrections Policy.
+- `robots.txt` declared the valid WordPress core sitemap at `https://saaspricinglab.com/wp-sitemap.xml`. The earlier assumption that `/sitemap_index.xml` must exist was incorrect; PR #106 corrects the validator to accept the declared WordPress core sitemap.
+- The sampled published post and sample page each had one canonical tag. The homepage, category archive, and author archive samples lacked canonical tags. These are findings for review, not permission to edit the live site.
+- The sitemap contained the homepage, sample page, Hello World post, Uncategorized category archive, and author archive. The owner should decide whether the placeholder post/page and thin archives should remain indexable.
+- The read-only audit did not change WordPress content or settings.
+
+### Additional backup and automation review findings
+
+- Dropbox archive creation, manifest validation, SHA-256 verification, bounded download, and isolated restore protections are present in the reviewed code. Remote retention remains dry-run only; no Dropbox snapshot deletion is implemented.
+- The manual Dropbox backup-verification workflow currently checks out a fixed historical commit (`d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66`, dated 2026-12-08). Its synthetic round-trip test therefore does not by itself validate every later change on the current project branch. A future verification should be deliberately pinned to the reviewed implementation intended for that test.
+- The main safety workflow remains manual/push/PR driven and has no six-hour schedule. No schedule has been added.
+- Gemini request defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. The existing validated configuration maxima are unchanged. Do not alter any Gemini limit or run a live Gemini test without explicit owner approval.
+
+### Remaining gates confirmed
+
+- Review and merge PR #106 only after normal owner review; it remains unmerged.
+- Inspect the live WordPress theme/SEO plugin before making any canonical-tag change, to avoid duplicate canonical output.
+- Obtain owner approval before changing index/noindex settings, removing placeholder content, creating legal pages, or changing live site configuration.
+- Complete a populated real Dropbox restore drill when the real automation archive contains article/research files; synthetic tests alone do not prove a populated production recovery.
+- Complete a full DirectAdmin/WordPress website backup and a separately approved restore rehearsal. Dropbox automation-state snapshots are not full website backups.
+- Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
+- Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
