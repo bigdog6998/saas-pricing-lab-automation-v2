@@ -105,3 +105,10 @@ def test_live_audit_uses_fixed_production_public_endpoint(monkeypatch):
     assert observed["api_root"] == "https://saaspricinglab.com/wp-json/wp/v2"
     assert report["site_url"] == "https://saaspricinglab.com"
     assert report["legal_pages"]["published_count"] == 7
+
+
+def test_audit_rejects_non_published_inventory_records():
+    inventory = all_legal_pages()
+    inventory[0]["status"] = "draft"
+    with pytest.raises(ValueError, match="invalid or non-public"):
+        site_readonly_audit.audit_public_inventory(inventory)
