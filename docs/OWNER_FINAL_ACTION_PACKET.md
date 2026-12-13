@@ -27,8 +27,8 @@ Never test a restore against the production account. A DirectAdmin restore can o
 
 ## 3. Dropbox automation-state backup
 
-- [ ] Confirm the protected Dropbox Actions secrets are still configured; do not disclose them in chat.
-- [ ] Separately approve a manual synthetic Dropbox verification run against the updated workflow revision. It tests only a synthetic archive upload/download/hash-check/isolated restore, not a populated production backup.
+- [x] Protected Dropbox Actions credentials were successfully exercised by main safety runs [49134941023](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/49134941023) and [49136173942](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/49136173942). Re-check only if those secrets have since been rotated or removed; never disclose them in chat.
+- [ ] Separately approve a manual synthetic Dropbox verification run against the updated workflow revision if the additional test is still wanted. It tests only a synthetic archive upload/download/hash-check/isolated restore, not a populated production backup; the main safety workflow has already verified the small four-file real baseline.
 - [ ] Once actual article/research checkpoints exist, separately approve a populated automation-state restore drill.
 - [ ] Confirm remote backup capacity and retention. Do not delete old snapshots as part of this checklist; any cleanup needs a separate recovery policy and approval.
 
