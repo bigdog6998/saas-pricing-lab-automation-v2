@@ -31,6 +31,9 @@ def test_valid_sitemap_urlset_accepts_only_canonical_urls():
         "https://saaspricinglab.com/post/#section",
         "https://user@saaspricinglab.com/post/",
         "https://saaspricinglab.com:8443/post/",
+        "https://saaspricinglab.com/a/../post/",
+        "https://saaspricinglab.com/a%2fpost/",
+        "https://saaspricinglab.com//post/",
     ],
 )
 def test_sitemap_rejects_noncanonical_urls(url):
@@ -66,6 +69,13 @@ def test_sitemap_rejects_wrong_root_and_malformed_xml():
         validate_sitemap_xml("<rss/>")
     with pytest.raises(ValueError, match="malformed"):
         validate_sitemap_xml("<urlset>")
+
+
+
+def test_sitemap_rejects_dtd_and_entity_declarations():
+    xml = f'<!DOCTYPE urlset [<!ENTITY x "expanded">]><urlset xmlns="{NS}"></urlset>'
+    with pytest.raises(ValueError, match="DTD or entity"):
+        validate_sitemap_xml(xml)
 
 
 def test_sitemap_enforces_size_limit():
