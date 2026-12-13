@@ -188,3 +188,56 @@ def test_main_writes_partial_report_when_inventory_is_unavailable(monkeypatch, t
     assert "Legal pages published: unavailable" in captured.out
     assert "Report file:" in captured.out
     assert "WordPress writes: 0" in captured.out
+
+
+def test_live_audit_preserves_technical_report_when_inventory_fails(monkeypatch):
+    def fail_fetch(self):
+        raise RuntimeError("Public WordPress inventory request failed.")
+
+    monkeypatch.setattr(
+        site_readonly_audit.WordPressPublicInventory,
+        "fetch",
+        fail_fetch,
+    )
+    technical_report = {"valid": True, "page_sample_count": 2}
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_seo_resources",
+        lambda: technical_report,
+    )
+
+    report = site_readonly_audit.audit_live_production_site()
+
+    assert report["inventory_status"] == "unavailable"
+    assert "Public WordPress inventory failed: RuntimeError" in report["error"]
+    assert report["technical_seo"] == technical_report
+    assert "legal_pages" not in report
+    assert report["automatic_changes_allowed"] is False
+
+
+def test_main_writes_partial_report_without_crashing_when_inventory_fails(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_production_site",
+        lambda: {
+            "inventory_status": "unavailable",
+            "site_url": site_readonly_audit.PRODUCTION_SITE_URL,
+            "error": "Public WordPress inventory failed: WordPressInventoryError.",
+            "automatic_changes_allowed": False,
+            "technical_seo": {
+                "robots": {"valid": True},
+                "valid": True,
+                "indexable_page_sample_count": 2,
+                "page_sample_count": 2,
+            },
+        },
+    )
+
+    site_readonly_audit.main()
+
+    output = capsys.readouterr().out
+    assert "Public posts: unavailable" in output
+    assert "Legal pages published: unavailable" in output
+    assert "Technical SEO audit valid: True" in output
+    assert (tmp_path / "site-readonly-audit-report.json").is_file()
