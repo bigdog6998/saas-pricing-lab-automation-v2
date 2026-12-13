@@ -44,7 +44,7 @@ def run_test():
     identity = client.verify_current_user()
     if (
         identity.get("username") != EXPECTED_USERNAME
-        or "saas_automation" not in identity.get("roles", [])
+        or identity.get("roles") != ["saas_automation"]
     ):
         raise SystemExit("The authenticated account is not the expected staging SaaS Automation role.")
 
