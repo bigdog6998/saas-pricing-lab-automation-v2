@@ -112,7 +112,7 @@ def test_live_seo_audit_rejects_staging_urls_in_sitemap():
         fetcher=make_fetcher(sitemap=staging_urlset)
     )
     assert report["valid"] is False
-    assert any("noncanonical" in item.casefold() for item in report["errors"])
+    assert any("canonical production HTTPS" in item for item in report["errors"])
 
 
 def test_live_seo_audit_reports_missing_robots_and_falls_back_to_common_sitemaps():
