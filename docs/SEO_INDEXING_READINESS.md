@@ -1,0 +1,39 @@
+# SEO discovery and indexing readiness
+
+## Purpose
+
+This plan improves discovery of pages that are already publicly available. It does not guarantee crawling, indexing, ranking, or indexing speed. Search engines decide when and whether to crawl and index submitted URLs.
+
+## Safe discovery sequence
+
+1. A post must be confirmed publicly published on the canonical production domain before it becomes eligible for notification.
+2. Keep the XML sitemap accurate, include canonical URLs only, and use truthful last-modified dates. Do not put drafts, noindex pages, staging URLs, redirects, or error pages in the sitemap.
+3. Submit the sitemap through Google Search Console and monitor processing and indexing reports. Google sitemap submission is a discovery hint, not an indexing guarantee.
+4. Use IndexNow for participating search engines. Store the IndexNow key as a protected GitHub Actions secret and serve the matching `<key>.txt` verification file from the canonical site root.
+5. Notify IndexNow only after a production URL has been verified as public. Send meaningful URL additions, updates, and removals; do not repeatedly ping unchanged URLs.
+6. Monitor crawl/indexing outcomes and correct technical issues such as accidental noindex directives, canonical mismatches, blocked resources, redirect chains, and broken internal links.
+7. Add relevant contextual internal links from existing pages to new articles. Avoid automated link spam or unrelated links.
+
+## Current implementation foundation
+
+- `src/indexnow.py` validates the key, key-file location, and canonical production URLs.
+- It batches up to 10,000 URLs per request, removes exact duplicates, and accepts only IndexNow success responses (HTTP 200 or 202).
+- Network notifications are disabled by default. The module is not invoked by the starter workflow and does not publish or modify WordPress content.
+- The future publishing integration must call it only after a separately authorized production publication is confirmed. The current WordPress publisher is staging-only and draft-only; it must not trigger production indexing notifications.
+- No IndexNow key has been generated or installed, no public key file has been created, and no live notification has been sent.
+
+## Required owner/site checks
+
+- Confirm the canonical hostname and public sitemap URL.
+- Confirm Google Search Console ownership and read-only reporting access.
+- Generate an IndexNow key and install the matching text file at the site root using a separately approved website change.
+- Confirm the site does not expose staging or draft URLs in its public sitemap.
+- Validate sitemap XML, canonical tags, robots directives, response codes, and internal links on the live site before activation.
+
+## Guardrails
+
+- Never submit staging URLs, private drafts, preview URLs, or unpublished articles.
+- Do not use Google's Indexing API for ordinary SaaS pricing articles; it is restricted to eligible job-posting and livestream content.
+- Do not promise instant crawling or indexing.
+- Do not use repeated submissions as a substitute for useful content and sound site architecture.
+- Keep IndexNow notifications disabled until the owner separately approves the key installation and live notification workflow.
