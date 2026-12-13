@@ -316,3 +316,10 @@ This update records work performed after the earlier PR #106 review. It does not
 - Public publishing, auto-updates, outreach, six-hour scheduling, and production WordPress writes remain disabled.
 - Legal-page drafts remain non-publishable. Owner facts and review are still required before any legal page is published.
 - No merge has been performed. Owner approval to merge is conditional on genuine green validation; the unresolved runnerless CI failures are a hard stop.
+
+
+### Runner-allocation follow-up
+
+- GitHub's public status page was checked on December 13, 2026 and showed Actions operational with no incident reported for that date. This does not rule out a private-repository, billing, policy, or account-specific restriction.
+- Similar public GitHub Community reports describe the same pre-run signature (`runner_id: 0`, no steps, missing logs), but those reports do not establish the cause for this repository.
+- Next diagnostic requires the repository owner's view of the failed run's top-level annotations and the GitHub account's Actions usage/billing page. Do not change budgets or add paid spending without the owner's decision. If no explanatory annotation is present and usage/settings look normal, provide the run IDs and UTC timestamps to GitHub Support.
