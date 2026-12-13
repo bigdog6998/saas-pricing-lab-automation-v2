@@ -2,7 +2,7 @@
 
 Status: design only; no schedule is configured or enabled.  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Integrated baseline: PR #24 and PR #72 are merged; coordinated reliability work is tracked in [PR #73](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/73).
+Integrated baseline: PR #24, PR #72, and PR #73 are merged into `main`.
 
 This document describes the intended operating sequence. It is not authorization to merge,
 spend Gemini API funds, create WordPress drafts, or activate a scheduled workflow.
@@ -77,7 +77,7 @@ spend Gemini API funds, create WordPress drafts, or activate a scheduled workflo
 
 Before a real schedule is added or enabled:
 
-- Owner reviews and explicitly approves any pending code pull request before merge.
+- Owner reviews and explicitly approves any future code pull request before merge.
 - The new recovery-persistence behavior passes all GitHub checks.
 - A separately authorized, bounded Gemini availability test succeeds; the previously
   observed HTTP 503 remains unresolved and no further live test is authorized by this
