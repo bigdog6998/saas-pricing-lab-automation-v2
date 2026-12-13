@@ -57,7 +57,7 @@ def _contains_noindex(value):
     if not isinstance(value, str):
         return False
     return re.search(
-        r"(?:^|[,\\s;:])(?:noindex|none)(?:$|[,\\s;:])",
+        r"(?:^|[,\s;:])(?:noindex|none)(?:$|[,\\s;:])",
         value,
         flags=re.IGNORECASE,
     ) is not None
