@@ -565,7 +565,7 @@ def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
         },
     ]
 
-    with pytest.raises(ValueError, match="subject overlaps"):
+    with pytest.raises(ValueError, match="topic overlaps"):
         job_runner.validate_queue_topic_distinctness(jobs)
 
 
