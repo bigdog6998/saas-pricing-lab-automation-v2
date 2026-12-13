@@ -122,9 +122,7 @@ def test_audit_rejects_non_published_inventory_records():
 
 def test_live_audit_preserves_technical_report_when_inventory_fails(monkeypatch):
     def fail_fetch(self):
-        raise site_readonly_audit.WordPressPublicInventory.__dict__.get(
-            "_test_error", RuntimeError("Public WordPress inventory request failed.")
-        )
+        raise RuntimeError("Public WordPress inventory request failed.")
 
     monkeypatch.setattr(
         site_readonly_audit.WordPressPublicInventory,
