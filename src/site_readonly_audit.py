@@ -6,16 +6,321 @@ creates, edits, publishes, deletes, or authenticates to WordPress.
 from __future__ import annotations
 
 import json
+import ssl
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from .legal_page_audit import audit_legal_pages
+from .official_sources import PinnedHTTPSHandler, validate_source_url
+from .seo_audit import MAX_ROBOTS_BYTES, MAX_SITEMAP_BYTES, validate_robots_txt, validate_sitemap_xml
+from .seo_page_audit import MAX_HTML_BYTES, audit_page_indexability
 from .wordpress_inventory import WordPressPublicInventory
 from .wordpress_publisher import _is_affiliate_or_tracking_url
 
 PRODUCTION_SITE_URL = "https://saaspricinglab.com"
 STAGING_HOST = "staging.saaspricinglab.com"
 MAX_INVENTORY_ITEMS = 4000
+MAX_SITEMAP_CANDIDATES = 5
+MAX_SITEMAP_CHILDREN = 20
+MAX_PAGE_SAMPLES = 10
+SEO_REQUEST_TIMEOUT_SECONDS = 15
+SEO_USER_AGENT = "SaaSPricingLabReadOnlySEOAudit/1.0"
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, request, file_pointer, code, message, headers, new_url):
+        return None
+
+
+def _canonical_production_url(url):
+    if not isinstance(url, str) or len(url) > 2048:
+        return False
+    try:
+        parsed = urlsplit(url)
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname == "saaspricinglab.com"
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
+            and not parsed.query
+            and not parsed.fragment
+        )
+    except ValueError:
+        return False
+
+
+def _fetch_public_resource(url, max_bytes, allowed_media_types):
+    """Fetch one fixed-host public resource over pinned HTTPS; never follow redirects."""
+    if not _canonical_production_url(url):
+        return {
+            "status": None,
+            "headers": {},
+            "media_type": "",
+            "body": b"",
+            "error": "Resource URL is not a canonical production HTTPS URL.",
+        }
+    try:
+        validate_source_url(url, {"saaspricinglab.com"})
+        request = Request(
+            url,
+            headers={
+                "Accept": ", ".join(sorted(allowed_media_types)),
+                "User-Agent": SEO_USER_AGENT,
+            },
+        )
+        opener = build_opener(
+            ProxyHandler({}),
+            PinnedHTTPSHandler(context=ssl.create_default_context()),
+            _NoRedirectHandler(),
+        )
+        try:
+            with opener.open(request, timeout=SEO_REQUEST_TIMEOUT_SECONDS) as response:
+                status = response.status
+                headers = dict(response.headers.items())
+                final_url = response.geturl()
+                body = response.read(max_bytes + 1)
+        except HTTPError as error:
+            status = error.code
+            headers = dict(error.headers.items()) if error.headers else {}
+            final_url = url
+            body = error.read(max_bytes + 1)
+        if final_url != url:
+            return {
+                "status": status,
+                "headers": headers,
+                "media_type": "",
+                "body": b"",
+                "error": "Public resource redirected; redirects are not followed by this audit.",
+            }
+        if len(body) > max_bytes:
+            return {
+                "status": status,
+                "headers": headers,
+                "media_type": "",
+                "body": b"",
+                "error": "Public resource exceeded the configured response-size limit.",
+            }
+        media_type = ""
+        for name, value in headers.items():
+            if name.casefold() == "content-type" and isinstance(value, str):
+                media_type = value.split(";", 1)[0].strip().casefold()
+                break
+        return {
+            "status": status,
+            "headers": headers,
+            "media_type": media_type,
+            "body": body,
+            "error": None,
+        }
+    except (OSError, URLError, TimeoutError, ValueError) as error:
+        return {
+            "status": None,
+            "headers": {},
+            "media_type": "",
+            "body": b"",
+            "error": f"Public resource fetch failed: {type(error).__name__}.",
+        }
+
+
+def _decode_resource(response, allowed_media_types):
+    if not isinstance(response, dict):
+        return None, "Resource fetcher returned an invalid response."
+    if response.get("error"):
+        return None, response["error"]
+    if response.get("status") != 200:
+        return None, f"Resource returned HTTP status {response.get('status')}."
+    media_type = response.get("media_type", "")
+    if media_type not in allowed_media_types:
+        return None, f"Resource returned an unexpected media type: {media_type or 'missing'}."
+    body = response.get("body")
+    if isinstance(body, bytes):
+        try:
+            return body.decode("utf-8-sig"), None
+        except UnicodeDecodeError:
+            return None, "Resource body is not valid UTF-8."
+    if isinstance(body, str):
+        return body, None
+    return None, "Resource body is missing or has an invalid type."
+
+
+def audit_live_seo_resources(fetcher=None):
+    """Read-only audit of robots, sitemap files, and a bounded page sample."""
+    fetch = fetcher or _fetch_public_resource
+    errors = []
+    warnings = []
+    robots_url = f"{PRODUCTION_SITE_URL}/robots.txt"
+    robots_response = fetch(
+        robots_url,
+        MAX_ROBOTS_BYTES,
+        {"text/plain", "application/octet-stream"},
+    )
+    robots_text, robots_error = _decode_resource(
+        robots_response, {"text/plain", "application/octet-stream"}
+    )
+    if robots_error:
+        errors.append(f"robots.txt: {robots_error}")
+        robots_report = {
+            "valid": False,
+            "sitemaps": [],
+            "errors": [robots_error],
+            "warnings": [],
+        }
+    else:
+        robots_report = validate_robots_txt(robots_text)
+        errors.extend(f"robots.txt: {item}" for item in robots_report["errors"])
+        warnings.extend(f"robots.txt: {item}" for item in robots_report["warnings"])
+
+    sitemap_candidates = [
+        url for url in robots_report.get("sitemaps", [])
+        if _canonical_production_url(url)
+    ]
+    using_fallback_sitemaps = not sitemap_candidates
+    if using_fallback_sitemaps:
+        sitemap_candidates = [
+            f"{PRODUCTION_SITE_URL}/sitemap_index.xml",
+            f"{PRODUCTION_SITE_URL}/wp-sitemap.xml",
+        ]
+    sitemap_candidates = list(dict.fromkeys(sitemap_candidates))[:MAX_SITEMAP_CANDIDATES]
+
+    sitemap_reports = []
+    page_urls = []
+    valid_sitemap_count = 0
+
+    def inspect_sitemap(url, is_child=False, optional_fallback=False):
+        nonlocal valid_sitemap_count
+        response = fetch(url, MAX_SITEMAP_BYTES, {"application/xml", "text/xml"})
+        xml_text, fetch_error = _decode_resource(
+            response, {"application/xml", "text/xml"}
+        )
+        if fetch_error:
+            sitemap_reports.append({
+                "url": url,
+                "valid": False,
+                "errors": [fetch_error],
+                "warnings": [],
+            })
+            message = f"Sitemap {url}: {fetch_error}"
+            (warnings if optional_fallback else errors).append(message)
+            return
+
+        try:
+            report = validate_sitemap_xml(xml_text)
+        except ValueError as error:
+            message = str(error)
+            sitemap_reports.append({
+                "url": url,
+                "valid": False,
+                "errors": [message],
+                "warnings": [],
+            })
+            detail = f"Sitemap {url}: {message}"
+            (warnings if optional_fallback else errors).append(detail)
+            return
+
+        sitemap_reports.append({"url": url, **report})
+        if not report["valid"]:
+            target = warnings if optional_fallback else errors
+            target.extend(f"Sitemap {url}: {item}" for item in report["errors"])
+            return
+        if is_child and report["kind"] != "urlset":
+            errors.append(f"Child sitemap {url} unexpectedly contains another sitemap index.")
+            return
+
+        valid_sitemap_count += 1
+        warnings.extend(f"Sitemap {url}: {item}" for item in report["warnings"])
+        if report["kind"] == "urlset":
+            page_urls.extend(report["accepted_urls"])
+            return
+
+        child_urls = report["accepted_urls"]
+        if len(child_urls) > MAX_SITEMAP_CHILDREN:
+            warnings.append(
+                f"Sitemap index {url} has {len(child_urls)} children; only the first {MAX_SITEMAP_CHILDREN} were checked."
+            )
+        for child_url in child_urls[:MAX_SITEMAP_CHILDREN]:
+            inspect_sitemap(child_url, is_child=True)
+
+    for sitemap_url in sitemap_candidates:
+        page_count_before = len(page_urls)
+        inspect_sitemap(
+            sitemap_url,
+            optional_fallback=using_fallback_sitemaps,
+        )
+        if using_fallback_sitemaps and len(page_urls) > page_count_before:
+            break
+
+    if valid_sitemap_count == 0:
+        errors.append("No valid production sitemap could be found.")
+
+    unique_page_urls = list(dict.fromkeys(page_urls))
+    if not unique_page_urls:
+        warnings.append("No canonical page URLs were found in the checked sitemap files.")
+
+    page_results = []
+    for page_url in unique_page_urls[:MAX_PAGE_SAMPLES]:
+        response = fetch(page_url, MAX_HTML_BYTES, {"text/html", "application/xhtml+xml"})
+        html_text, fetch_error = _decode_resource(
+            response, {"text/html", "application/xhtml+xml"}
+        )
+        if fetch_error:
+            page_results.append({
+                "url": page_url,
+                "valid": False,
+                "errors": [fetch_error],
+                "warnings": [],
+            })
+            errors.append(f"Page {page_url}: {fetch_error}")
+            continue
+        try:
+            result = audit_page_indexability(
+                html_text,
+                requested_url=page_url,
+                response_status=response["status"],
+                response_headers=response.get("headers", {}),
+            )
+        except ValueError as error:
+            result = {
+                "valid": False,
+                "errors": [str(error)],
+                "warnings": [],
+            }
+        page_results.append({"url": page_url, **result})
+        errors.extend(
+            f"Page {page_url}: {item}" for item in result.get("errors", [])
+        )
+        warnings.extend(
+            f"Page {page_url}: {item}" for item in result.get("warnings", [])
+        )
+
+    if len(unique_page_urls) > MAX_PAGE_SAMPLES:
+        warnings.append(
+            f"Only the first {MAX_PAGE_SAMPLES} of {len(unique_page_urls)} sitemap pages were sampled."
+        )
+
+    valid_page_count = sum(item.get("valid") is True for item in page_results)
+    return {
+        "valid": (
+            robots_report.get("valid") is True
+            and valid_sitemap_count > 0
+            and bool(page_results)
+            and valid_page_count == len(page_results)
+            and not errors
+        ),
+        "robots": robots_report,
+        "sitemaps": sitemap_reports,
+        "sitemap_page_url_count": len(unique_page_urls),
+        "page_sample_limit": MAX_PAGE_SAMPLES,
+        "page_sample_count": len(page_results),
+        "indexable_page_sample_count": valid_page_count,
+        "page_samples": page_results,
+        "errors": errors,
+        "warnings": warnings,
+        "automatic_changes_allowed": False,
+        "indexing_guaranteed": False,
+    }
 
 
 def audit_public_inventory(inventory):
@@ -119,8 +424,19 @@ def audit_public_inventory(inventory):
 
 
 def audit_live_production_site():
-    inventory = WordPressPublicInventory(PRODUCTION_SITE_URL).fetch()
-    return audit_public_inventory(inventory)
+    report = audit_live_seo_resources()
+    try:
+        inventory = WordPressPublicInventory(PRODUCTION_SITE_URL).fetch()
+        inventory_report = audit_public_inventory(inventory)
+    except Exception as error:
+        inventory_report = {
+            "mode": "read_only_public_inventory",
+            "site_url": PRODUCTION_SITE_URL,
+            "error": f"Public WordPress inventory failed: {type(error).__name__}.",
+            "automatic_changes_allowed": False,
+        }
+    inventory_report["technical_seo"] = report
+    return inventory_report
 
 
 def main():
@@ -130,15 +446,20 @@ def main():
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"Public posts: {report['published_posts']}")
-    print(f"Public pages: {report['published_pages']}")
-    print(f"Links inspected: {report['total_links']}")
-    print(f"Affiliate/tracking links flagged: {report['affiliate_or_tracking_link_count']}")
-    print(f"Insecure HTTP links flagged: {report['insecure_http_link_count']}")
-    print(f"Staging links flagged: {report['staging_link_count']}")
-    print(f"Unsafe-scheme links flagged: {report['unsafe_scheme_link_count']}")
+    print(f"Public posts: {report.get('published_posts', 'unavailable')}")
+    print(f"Public pages: {report.get('published_pages', 'unavailable')}")
+    print(f"Links inspected: {report.get('total_links', 'unavailable')}")
+    print(f"Affiliate/tracking links flagged: {report.get('affiliate_or_tracking_link_count', 'unavailable')}")
+    print(f"Insecure HTTP links flagged: {report.get('insecure_http_link_count', 'unavailable')}")
+    print(f"Staging links flagged: {report.get('staging_link_count', 'unavailable')}")
+    print(f"Unsafe-scheme links flagged: {report.get('unsafe_scheme_link_count', 'unavailable')}")
     print(f"Legal pages published: {report['legal_pages']['published_count']}/7")
-    print(f"Legal pages missing review: {report['legal_pages']['missing_count']}")
+    if isinstance(report.get("legal_pages"), dict):
+        print(f"Legal pages missing review: {report['legal_pages']['missing_count']}")
+    technical = report.get("technical_seo", {})
+    print(f"robots.txt valid: {technical.get('robots', {}).get('valid', False)}")
+    print(f"Technical SEO audit valid: {technical.get('valid', False)}")
+    print(f"Canonical/noindex pages sampled: {technical.get('indexable_page_sample_count', 0)}/{technical.get('page_sample_count', 0)}")
     print("WordPress writes: 0")
     print("Public publishing: 0")
     print("Automatic changes allowed: false")

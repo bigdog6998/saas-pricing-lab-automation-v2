@@ -55,6 +55,8 @@ jobs:
             echo "- Target: https://saaspricinglab.com"
             echo "- Authentication: none"
             echo "- WordPress method: unauthenticated GET only"
+            echo "- robots.txt, sitemap XML, and up to 10 canonical page samples: GET only over pinned HTTPS"
+            echo "- Redirects and noncanonical hosts: not followed"
             echo "- Drafts, edits, deletes, publishing: not performed"
             echo "- Automatic link or legal-page changes: not allowed"
             echo "- Search Console or AdSense access: not used"
