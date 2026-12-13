@@ -487,6 +487,9 @@ def main():
     print("Public publishing: 0")
     print("Automatic changes allowed: false")
     print(f"Report file: {output}")
+    if report.get("inventory_available") is False:
+        print(f"Public inventory error: {report.get('error', 'unknown error')}")
+        raise SystemExit("Audit incomplete: public WordPress inventory was unavailable; partial report was saved.")
 
 
 if __name__ == "__main__":
