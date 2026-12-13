@@ -2,7 +2,7 @@
 
 Status: design only; no schedule is configured or enabled.  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Related pull request: [#24](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/24)
+Integrated baseline: PR #24 and PR #72 are merged; coordinated reliability work is tracked in [PR #73](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/73).
 
 This document describes the intended operating sequence. It is not authorization to merge,
 spend Gemini API funds, create WordPress drafts, or activate a scheduled workflow.
@@ -46,8 +46,8 @@ spend Gemini API funds, create WordPress drafts, or activate a scheduled workflo
 8. **Quality gate** — reject weak, duplicate, stale, or unsupported work. A failed gate
    must not create a WordPress draft or mark a topic complete.
 9. **Optional staging handoff** — only after a passing review and separate approval,
-   use `WP_URL=https://staging.saaspricinglab.com` with a least-privilege Contributor
-   account. Verify the resulting item is a private draft. Never route this handoff to
+   use `WP_URL=https://staging.saaspricinglab.com` with the exact least-privilege
+   `saas_automation` role. Reject Contributor, Administrator, and mixed-role accounts. Verify the resulting item is a private draft. Never route this handoff to
    production.
 10. **Persist after success or failure** — when the restored state passed diagnostics,
     attempt a compressed, hash-verified Dropbox snapshot and upload the GitHub progress
@@ -77,17 +77,17 @@ spend Gemini API funds, create WordPress drafts, or activate a scheduled workflo
 
 Before a real schedule is added or enabled:
 
-- Owner reviews and explicitly approves PR #24.
+- Owner reviews and explicitly approves any pending code pull request before merge.
 - The new recovery-persistence behavior passes all GitHub checks.
 - A separately authorized, bounded Gemini availability test succeeds; the previously
   observed HTTP 503 remains unresolved and no further live test is authorized by this
   design.
 - Production inventory and staging draft destination are independently configured and
-  tested. The production public inventory URL is not a credential.
+  tested. The production public inventory URL is not a credential. A one-time staging end-to-end featured-image/draft verification has already passed; further staging writes require fresh approval.
 - Staging WordPress credentials are stored only as GitHub Secrets and belong to a
   least-privilege account. No secret is pasted into chat or committed.
 - The owner reviews the existing Privacy Policy draft and verifies the legal facts that
-  are still marked as unknown.
+  are still marked as unknown. The public inventory cannot see private drafts.
 - The owner separately decides whether the approved workflow may create staging drafts.
 - AdSense status and actual site configuration are verified before legal disclosures
   describe advertising as active.

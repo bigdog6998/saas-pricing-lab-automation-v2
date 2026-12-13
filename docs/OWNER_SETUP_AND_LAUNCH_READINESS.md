@@ -4,15 +4,15 @@ This document is a preparation guide. It does not authorize merging, enabling au
 
 ## Current safe state
 
-- Work is being prepared on the draft pull request branch, not the live `main` branch.
+- The core application is integrated on `main`; PR #72 added exact least-privilege WordPress role enforcement. PR #73 contains additional Gemini budget and workflow maintenance changes and remains under review.
 - Automation and all website-facing permissions remain disabled by default.
 - The current workflow is a safety check; it has no six-hour publishing schedule.
-- WordPress integration is draft-only. Automated tests use simulated responses; no authenticated WordPress connection or draft creation has yet been verified against the actual site.
+- WordPress integration is staging-only and draft-only. A separately approved staging end-to-end test created and remotely verified one unpublished draft with a featured image. No production WordPress writes or public publishing have been performed.
 - A separate staging copy is available at `https://staging.saaspricinglab.com`; the production site is `https://saaspricinglab.com`.
-- Any first real WordPress integration test must use staging only, and only after separate approval. It must be limited to one clearly labeled unpublished draft, followed by remote read-back verification and a manual stop. It must not edit existing pages, publish, update, or schedule content. Never use the production site for the initial write test.
+- The first staging end-to-end draft test has already passed. Any additional staging write test still requires separate approval and must be limited to a specific operation. No production-site write, public publishing, updating, or scheduled content is authorized.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
-- Latest follow-up validation: GitHub Actions run [48169260995](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48169260995) completed successfully with **362 tests passing**. The staging URL and read-only Contributor identity checks passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
+- Historical follow-up validation: GitHub Actions run [48169260995](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48169260995) completed with 362 tests passing. The later, separately approved staging end-to-end draft test verified the dedicated `saas_automation` role and an unpublished draft with a featured image. PR #72 subsequently enforced that exact role in code.
 - The owner subsequently confirmed that the separate manual Dropbox verification workflow displayed green success. That workflow tested Dropbox authentication and a synthetic ZIP upload, download, SHA-256 comparison, and restore. A later baseline backup contained only two small automation-state files (528 bytes) and passed an isolated restore drill. This verifies the current small baseline only; it is not a full website backup and does not include the WordPress database, media library, or a populated article archive.
 
 ## What the owner will eventually need to provide or approve
@@ -23,7 +23,7 @@ Do these only when asked, one step at a time. Never paste passwords, application
 
 - Confirm the WordPress site address is exactly `https://saaspricinglab.com`.
 - WordPress administrator access has already been confirmed by the owner.
-- A separate staging WordPress copy now exists at `https://staging.saaspricinglab.com`. Use staging for the first authenticated integration test; do not connect to the live site.
+- A separate staging WordPress copy exists at `https://staging.saaspricinglab.com`. The one-time authenticated staging draft test has already passed; any additional staging request or write requires fresh approval. Never use production for an initial integration write.
 - Do not create or share an application password until the code review and test plan are approved.
 
 ### 2. Prepare protected credentials (later)
@@ -36,7 +36,7 @@ Expected secret names:
 - `WP_USER` — WordPress user permitted to create drafts.
 - `WP_APP_PASSWORD` — dedicated WordPress application password.
 
-Use a dedicated least-privilege WordPress account if practical. The first live test must create a draft only, verify it remotely, and then stop for your review. Revoke the application password if it is no longer needed.
+Use only the dedicated `saas_automation` role for any separately approved staging draft operation. The first staging test has already been completed and remotely verified. Any repeat requires fresh approval. Revoke credentials if they are no longer needed.
 
 ### 3. Search Console connection (later)
 
@@ -88,7 +88,7 @@ Dropbox Basic currently includes 2 GB of free storage. That is enough to begin w
 
 Dropbox supports background access using OAuth 2.0 refresh tokens. The configured integration uses a Dropbox **App folder** (not full Dropbox access) and the minimum file-content read/write scopes needed to upload and restore backups. Refresh tokens and app credentials must be stored only as protected GitHub Actions secrets. [Dropbox OAuth guidance](https://docs.dropboxapi.com/dropbox-api/docs/oauth) · [Dropbox API app setup and scopes](https://docs.dropboxapi.com/dropbox-api/docs/get-started/quick-start).
 
-### Implemented Dropbox workflow behavior (draft branch only)
+### Implemented Dropbox workflow behavior
 
 1. Keep the existing 90-day Actions artifact as a short-term recovery copy.
 2. Package `progress.json`, `topics.json`, and `data/content/` into a compressed ZIP snapshot with a manifest containing safe relative paths, byte sizes, and SHA-256 hashes.
@@ -98,7 +98,7 @@ Dropbox supports background access using OAuth 2.0 refresh tokens. The configure
 6. Do not delete remote backups. If storage fills, the workflow stops and preserves existing snapshots rather than silently pruning them.
 7. Keep the Dropbox app key, app secret, and OAuth refresh token only in protected GitHub Actions secrets. Never put credentials in source files, logs, or ChatGPT messages.
 
-The Dropbox integration is coded in the draft branch and connected to the owner's Dropbox account using protected GitHub Actions secrets. The owner confirmed a successful manual synthetic upload/download/restore verification. The test archive contains only generated fixture data and is left in the Dropbox app folder; it is not a project backup. The normal backup workflow must never treat these verification archives as recoverable project snapshots. The ChatGPT Dropbox app connection, if separately enabled, does not authorize GitHub Actions; the workflow uses its own Dropbox API OAuth credentials. No live website or publishing permissions are changed.
+The Dropbox integration is implemented and connected to the owner's Dropbox account using protected GitHub Actions secrets. The owner confirmed a successful manual synthetic upload/download/restore verification. The test archive contains only generated fixture data and is left in the Dropbox app folder; it is not a project backup. The normal backup workflow must never treat these verification archives as recoverable project snapshots. The ChatGPT Dropbox app connection, if separately enabled, does not authorize GitHub Actions; the workflow uses its own Dropbox API OAuth credentials. No live website or publishing permissions are changed.
 
 
 ### Dropbox backup code preparation status
@@ -121,14 +121,14 @@ The Dropbox integration is coded in the draft branch and connected to the owner'
 - [ ] Failure recovery, duplicate prevention, and rollback are tested.
 - [ ] Search Console integration is read-only and validated against real account data.
 - [ ] Gemini credentials are stored as protected secrets and a small research test is reviewed.
-- [ ] After separate approval, create exactly one clearly labeled unpublished test draft on `staging.saaspricinglab.com`, verify it by remote read-back, and stop for owner review. Do not use production for this first write test.
+- [x] The one-time staging end-to-end test created and remotely verified one unpublished draft with a featured image. Any additional staging write requires separate fresh approval.
 - [ ] Site policy pages and consent requirements are reviewed against actual site practices.
 - [ ] You review and explicitly approve the proposed operating schedule and limits.
 - [ ] You explicitly approve any merge or activation as a separate decision.
 
 ## Next owner action when the project is ready
 
-Staging is now created and the dedicated Contributor account/application password are prepared. The next owner step is to review and approve merging the draft pull request; that will make the manual read-only staging check available. Only then will you add the two staging credentials as protected GitHub Actions secrets. No passwords or API keys need to be sent to ChatGPT. Further steps will be given individually, with exact GitHub screen labels.
+The staging environment and dedicated `saas_automation` account are already configured, and the one-time draft/featured-image test has passed. The next owner decision is review and explicit approval of PR #73 before any merge. The Dropbox and WordPress credentials are already configured as protected GitHub Actions secrets; do not send credentials in chat.
 
 
 ### One-time Dropbox OAuth setup workflow (draft branch)
@@ -138,3 +138,13 @@ Staging is now created and the dedicated Contributor account/application passwor
 - To authorize the workflow to create the secret, the owner will need a short-lived GitHub fine-grained personal access token limited to this one repository, with **Secrets: Read and write** permission. It is supplied only as the temporary Actions secret `GH_SECRETS_WRITE_TOKEN`; the workflow is designed to delete that secret and `DROPBOX_AUTH_CODE_TEMP` after the attempt.
 - The OAuth setup workflow is now present on the default `main` branch and has been used successfully. The Dropbox Actions credentials are configured as protected repository secrets.
 - No additional authorization code, temporary GitHub token, or OAuth setup run is needed for the current connection. The separate manual verification workflow subsequently completed with a green success result.
+
+
+## Current project status — December 13, 2026
+
+- PR #72 is merged and its exact-role WordPress security checks passed.
+- PR #73 contains Gemini budget documentation/regression alignment and GitHub Actions maintenance. The latest fully validated revision passed 707 automated tests, the safety check, and both combined offline validation jobs.
+- Gemini request-count defaults remain exactly 160 attempts per UTC day and 3,200 per UTC month. Validated configuration maxima remain 500/day and 5,000/month. No live Gemini API request was made during these code checks.
+- The verified staging draft test is historical approval for that one test only. No repeat staging write is authorized by this status note.
+- Public publishing, auto-updates, outreach, and the six-hour schedule remain disabled. The schedule is design-only; no cron trigger is configured.
+- Dropbox backup code and isolated restore tests exist. A synthetic Dropbox verification was successful, but a full populated project snapshot and a complete website/database/media backup are not yet verified.

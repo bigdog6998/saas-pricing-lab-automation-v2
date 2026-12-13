@@ -2,10 +2,10 @@
 
 Last reviewed: 2026-12-11  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Working pull request: [#24](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/24)
+Integrated baseline: PR #24 merged; latest least-privilege WordPress role change PR #72 merged.
 
 This is an engineering readiness record, not permission to activate automation.
-The pull request must remain unmerged until the owner reviews and approves it.
+This document is a historical engineering record and must be refreshed when new code is integrated.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
@@ -85,3 +85,15 @@ outdated, and semantic interpretation still involves model judgment. No article
 is approved merely because the model says it is supported; local checks verify
 the quotation and URL. The feature remains unmerged and does not change the
 publishing, updating, outreach, or scheduling permissions.
+
+
+## Coordinated reliability project — December 13, 2026
+
+Validated corrected PR #73 head `1a370b3df6734e5fe1c5f39875b0b85f7a05ca99`:
+- Full automated test suite: **707 passed** (run 49111821913; 2.89 seconds).
+- Safety check: passed (run 49111821942).
+- Combined offline validation: quality-gate rejection passed (246 tests) and temporary-error recovery/fail-safe passed (27 tests) (run 49111821904).
+- Gemini request-budget defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. Validated configuration maxima remain 500/day and 5,000/month; no budget values were lowered or raised in this correction.
+- These checks used automated/offline validation only. No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
+
+PR #73 remains open and unmerged. All website and publishing permissions remain disabled.

@@ -84,3 +84,26 @@ def test_site_usage_is_attributed_without_replacing_global_totals(monkeypatch, t
     assert saved["days"][day]["requests"] == 2
     assert saved["sites"]["saas-pricing-lab"]["days"][day]["requests"] == 1
     assert saved["sites"]["second-site"]["days"][day]["requests"] == 1
+
+
+
+def test_default_request_budgets_are_160_daily_and_3200_monthly(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_MONTH", raising=False)
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
+
+    for index in range(160):
+        reserve_gemini_request("model-a", f"request-{index}")
+    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
+        reserve_gemini_request("model-a", "daily request 161")
+
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    ledger["days"] = {}
+    ledger["months"][month] = {"requests": 3200, "input_chars": 0}
+    path.write_text(json.dumps(ledger), encoding="utf-8")
+    with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini usage budget reached"):
+        reserve_gemini_request("model-a", "monthly request 3201")
