@@ -121,6 +121,26 @@ def test_robots_txt_warns_when_sitemap_missing():
     assert result["valid"] is True
     assert any("not declared" in warning for warning in result["warnings"])
 
+def test_robots_txt_accepts_wordpress_core_sitemap_without_plugin_specific_expectation():
+    robots = """User-agent: *
+Allow: /
+Sitemap: https://saaspricinglab.com/wp-sitemap.xml
+"""
+    result = validate_robots_txt(robots)
+    assert result["valid"] is True
+    assert result["sitemaps"] == ["https://saaspricinglab.com/wp-sitemap.xml"]
+    assert not any("expected production sitemap" in warning for warning in result["warnings"])
+
+
+def test_robots_txt_still_checks_an_explicitly_expected_sitemap():
+    robots = "Sitemap: https://saaspricinglab.com/wp-sitemap.xml"
+    result = validate_robots_txt(
+        robots,
+        expected_sitemap_url="https://saaspricinglab.com/sitemap_index.xml",
+    )
+    assert result["valid"] is True
+    assert any("expected production sitemap" in warning for warning in result["warnings"])
+
 
 def test_robots_rejects_unsafe_expected_sitemap():
     with pytest.raises(ValueError, match="canonical"):
