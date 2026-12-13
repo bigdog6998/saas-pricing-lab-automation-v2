@@ -63,3 +63,18 @@ Owner facts still required before legal copy can be approved:
 - No WordPress writes, page creation, publishing, deletion, theme/plugin changes, or settings changes are performed by this preparation work.
 - No publishing schedules, auto-updates, or outreach are enabled.
 - Keep all automation flags disabled until tests, recovery, backup/restore, and explicit owner launch approval are complete.
+
+## Exact owner-input fields currently left blank in the draft profile
+
+The offline planner has seven drafts and marks all seven non-publishable. Based on the current profile, these fields remain blank:
+
+- **Privacy Policy:** `data_collected`, `data_use`, `cookies_and_storage`, `adsense_data_use_and_cookies`, `personalized_ads_controls`, `third_party_services`, `data_retention`, `privacy_rights_process`, `international_data_transfers`, `contact_form_and_comments`, and `privacy_effective_date`.
+- **Terms of Use:** `jurisdiction`.
+- **Contact:** `contact_response_expectations`.
+
+The following are filled as provisional statements but still require owner verification against the live configuration before publication: analytics status, consent-banner/CMP behavior, children's privacy and audience assumptions, and the current AdSense approval/activation status. The public identity deliberately omits the owner's personal name.
+
+The About, Disclaimer, Editorial, and Corrections drafts have no blank profile fields, but they still require owner review. In particular, the editorial and corrections drafts describe standards and planned automation; they must not be presented as evidence that every process is already operating.
+
+No owner information should be guessed to make a draft appear complete.
+
