@@ -14,7 +14,6 @@ from .wordpress_inventory import WordPressPublicInventory
 from .wordpress_publisher import _is_affiliate_or_tracking_url
 
 PRODUCTION_SITE_URL = "https://saaspricinglab.com"
-INTERNAL_HOSTS = {"saaspricinglab.com", "www.saaspricinglab.com"}
 STAGING_HOST = "staging.saaspricinglab.com"
 MAX_INVENTORY_ITEMS = 4000
 
