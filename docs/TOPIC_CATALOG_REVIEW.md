@@ -42,7 +42,8 @@ This is a static review of the 19 configured jobs in `config/article_jobs.json`.
 ## Recommended next steps
 
 - [ ] After a first batch of articles exists, review actual search queries and Search Console data before expanding or splitting clusters.
-- [ ] Add semantic duplicate detection across title, primary keyword, and search intent; the current unique-ID check alone cannot detect every near-duplicate.
+- [x] Add a conservative queue-wide title-overlap plus primary-keyword-intent gate before research, including configured and generated jobs. This is a deterministic review heuristic, not a full semantic classifier; the latest implementation is awaiting a green CI run before merge.
+- [ ] Reassess actual search intent and cannibalization using Search Console queries once the first articles are live and read-only performance data is available.
 - [ ] Audit the live site for existing articles/URLs before any new article is drafted.
 - [ ] Reassess whether 800 words is sufficient for each intent. Keep shorter pages when they answer the query completely; allow longer evidence-supported guides when needed, without filler.
 - [ ] Keep all product links editorial and direct; do not add affiliate, referral, sponsored, or commission-based links.
