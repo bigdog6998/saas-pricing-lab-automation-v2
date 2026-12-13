@@ -5,7 +5,8 @@ import hashlib
 import html
 import os
 import re
-from urllib.parse import urlsplit
+from html.parser import HTMLParser
+from urllib.parse import parse_qsl, urlsplit
 from datetime import datetime, timezone
 
 import bleach
@@ -33,6 +34,81 @@ ALLOWED_HTML_ATTRIBUTES = {
 }
 
 
+_AFFILIATE_QUERY_KEYS = {
+    "aff", "aff_id", "affid", "affiliate", "affiliate_id", "affiliateid",
+    "ref", "ref_id", "refid", "referral", "referral_id",
+    "partner", "partner_id", "partnerid", "tag", "ascsubtag",
+    "irclickid", "clickid", "subid", "sub_id",
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "gclid", "dclid", "fbclid", "msclkid", "yclid",
+}
+_AFFILIATE_NETWORK_HOSTS = {
+    "shareasale.com", "awin1.com", "commission-junction.com", "cj.com",
+    "rakutenadvertising.com", "skimlinks.com", "viglink.com",
+    "clickbank.net", "digistore24.com", "partnerize.com", "refersion.com",
+    "flexoffers.com", "avantlink.com", "webgains.com", "tradedoubler.com",
+    "linksynergy.com", "pepperjam.com", "impactradius.com",
+}
+_LINK_SHORTENER_HOSTS = {
+    "bit.ly", "tinyurl.com", "t.co", "rebrand.ly", "cutt.ly",
+    "shorturl.at", "goo.gl", "lnkd.in",
+}
+
+
+class _AnchorHrefCollector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.casefold() == "a":
+            for name, value in attrs:
+                if name.casefold() == "href" and isinstance(value, str):
+                    self.hrefs.append(value)
+
+
+def _is_affiliate_or_tracking_url(value):
+    if not isinstance(value, str) or len(value) > 2048:
+        return True
+    try:
+        parsed = urlsplit(value.strip())
+        host = (parsed.hostname or "").casefold().rstrip(".")
+        if not host:
+            return False
+        if any(
+            host == domain or host.endswith("." + domain)
+            for domain in _AFFILIATE_NETWORK_HOSTS | _LINK_SHORTENER_HOSTS
+        ):
+            return True
+        if "affiliate" in host or "referral" in host:
+            return True
+        query_keys = {
+            key.casefold() for key, _ in parse_qsl(
+                parsed.query, keep_blank_values=True, max_num_fields=100
+            )
+        }
+        if query_keys & _AFFILIATE_QUERY_KEYS:
+            return True
+        path_segments = {
+            segment.casefold() for segment in parsed.path.split("/") if segment
+        }
+        if path_segments & {"affiliate", "affiliates", "referral", "referrals"}:
+            return True
+    except (ValueError, UnicodeError):
+        return True
+    return False
+
+
+def _reject_affiliate_links(rendered_html):
+    collector = _AnchorHrefCollector()
+    collector.feed(rendered_html)
+    if any(_is_affiliate_or_tracking_url(href) for href in collector.hrefs):
+        raise ValueError(
+            "Article contains an affiliate, referral, or tracking link; "
+            "WordPress draft handoff was blocked."
+        )
+
+
 def render_markdown_for_wordpress(article_markdown):
     """Render Markdown to safe HTML suitable for the WordPress content field."""
     if not isinstance(article_markdown, str) or not article_markdown.strip():
@@ -43,6 +119,7 @@ def render_markdown_for_wordpress(article_markdown):
             extensions=["extra", "sane_lists"],
             output_format="html5",
         )
+        _reject_affiliate_links(rendered)
         sanitized = bleach.clean(
             rendered,
             tags=ALLOWED_HTML_TAGS,
