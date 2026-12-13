@@ -175,13 +175,16 @@ def upload_verified_snapshot(
         # planning are advisory only; a listing failure must not invalidate an
         # already uploaded and independently verified snapshot.
         retention = _retention_dry_run(client, uploaded["path"])
+        snapshot_files = [
+            item["path"] for item in verify_backup_archive(archive)["files"]
+        ]
 
     return {
         "status": "uploaded_and_verified",
         "path": uploaded["path"],
         "size": details["archive_bytes"],
         "file_count": details["file_count"],
-        "files": [item["path"] for item in verify_backup_archive(archive)["files"]],
+        "files": snapshot_files,
         "available_bytes_before_upload": usage["available_bytes"],
         "retention": retention,
     }
