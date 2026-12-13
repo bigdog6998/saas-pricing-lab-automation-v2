@@ -92,7 +92,7 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 - [x] IndexNow validation foundation merged. It is disabled by default, is not called by the starter, and cannot publish content.
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
 - [x] Sitemap-index optional `lastmod` values are validated as well.
-- [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a domain search returned no indexed pages, so the live configuration and index status remain unverified.
+- [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
 - [ ] Audit the live production sitemap, robots directives, canonical tags, redirects, response codes, and internal links.
 - [ ] Confirm Google Search Console ownership and read-only reporting access.
