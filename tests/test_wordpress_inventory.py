@@ -1,3 +1,4 @@
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -211,3 +212,44 @@ def test_rejects_too_many_links_in_one_public_item():
     client = WordPressPublicInventory("https://saaspricinglab.com", transport=transport)
     with pytest.raises(WordPressInventoryError, match="link-count limit"):
         client.fetch()
+
+    
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (301, "redirected.*HTTP 301"),
+        (403, "rejected.*HTTP 403"),
+        (429, "rejected.*HTTP 429"),
+        (503, "HTTP 503"),
+    ],
+)
+def test_default_transport_reports_http_status_without_response_body(
+    monkeypatch, status, message
+):
+    from src import wordpress_inventory
+
+    class RejectingOpener:
+        def open(self, request, timeout):
+            raise HTTPError(
+                request.full_url,
+                status,
+                "test response",
+                {"Set-Cookie": "must-not-appear"},
+                None,
+            )
+
+    monkeypatch.setattr(
+        wordpress_inventory,
+        "build_opener",
+        lambda *handlers: RejectingOpener(),
+    )
+
+    with pytest.raises(WordPressInventoryError, match=message) as caught:
+        wordpress_inventory._default_transport(
+            "GET",
+            "https://saaspricinglab.com/wp-json/wp/v2/posts",
+            {"Accept": "application/json"},
+            15,
+        )
+
+    assert "must-not-appear" not in str(caught.value)
