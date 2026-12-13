@@ -16,13 +16,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the reviewed backup implementation
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66
           path: backup-code
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
