@@ -25,12 +25,17 @@ MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 10_001  # Includes the manifest entry.
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
+MAX_API_RESPONSE_BYTES = 1024 * 1024
 DROPBOX_API = "https://api.dropboxapi.com/2"
 DROPBOX_CONTENT = "https://content.dropboxapi.com/2"
 
 
 class BackupError(RuntimeError):
     """Safe, user-displayable backup failure without credential details."""
+
+
+class DropboxNotFoundError(BackupError):
+    """Dropbox confirmed that a requested folder path does not exist."""
 
 
 def _sha256_file(path: Path) -> str:
@@ -107,6 +112,17 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
         "format_version": 1,
         "files": files,
     }
+    manifest_bytes = json.dumps(
+        manifest, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    # Enforce restore limits before spending time or disk space compressing.
+    # The verifier repeats these checks on every archive received from elsewhere.
+    if len(files) + 1 > MAX_ARCHIVE_ENTRIES:
+        raise BackupError("Backup contains too many files to archive safely.")
+    if len(manifest_bytes) > MAX_MANIFEST_BYTES:
+        raise BackupError("Backup manifest exceeds its size limit.")
+    if sum(item["size"] for item in files) + len(manifest_bytes) > MAX_UNPACKED_BYTES:
+        raise BackupError("Backup source exceeds the allowed uncompressed size.")
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary_paths = []
     compression_methods = (
@@ -128,10 +144,7 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
             with zipfile.ZipFile(
                 candidate, "w", compression=compression, compresslevel=level
             ) as archive:
-                archive.writestr(
-                    MANIFEST_NAME,
-                    json.dumps(manifest, sort_keys=True, separators=(",", ":")),
-                )
+                archive.writestr(MANIFEST_NAME, manifest_bytes)
                 for path, entry in zip(selected, files):
                     archive.write(path, entry["path"])
         best = min(temporary_paths, key=lambda candidate: candidate.stat().st_size)
@@ -285,8 +298,30 @@ class DropboxClient:
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                return response.read()
+                raw = response.read(MAX_API_RESPONSE_BYTES + 1)
+                if len(raw) > MAX_API_RESPONSE_BYTES:
+                    raise BackupError("Dropbox API response exceeded the safe size limit.")
+                return raw
         except urllib.error.HTTPError as error:
+            # Classify only Dropbox's explicit missing-path response. Other
+            # authorization, permission, conflict, and server errors must not
+            # trigger folder creation attempts.
+            try:
+                error_body = error.read(MAX_API_RESPONSE_BYTES + 1)
+                if len(error_body) <= MAX_API_RESPONSE_BYTES:
+                    payload = json.loads(error_body)
+                    detail = payload.get("error", {}) if isinstance(payload, dict) else {}
+                    path_detail = detail.get("path", {}) if isinstance(detail, dict) else {}
+                    if (
+                        error.code == 409
+                        and isinstance(detail, dict)
+                        and detail.get(".tag") == "path"
+                        and isinstance(path_detail, dict)
+                        and path_detail.get(".tag") == "not_found"
+                    ):
+                        raise DropboxNotFoundError("Dropbox backup folder does not exist.") from error
+            except (ValueError, TypeError, json.JSONDecodeError):
+                pass
             # Do not include response bodies, URLs, or credentials in exceptions/logs.
             raise BackupError("Dropbox rejected a backup request.") from error
         except (urllib.error.URLError, TimeoutError, OSError) as error:
@@ -322,8 +357,11 @@ class DropboxClient:
 
     def upload(self, local_path: str | Path, remote_path: str) -> dict:
         path = Path(local_path)
-        if not path.is_file() or path.stat().st_size > MAX_ARCHIVE_BYTES:
-            raise BackupError("Backup archive is missing or too large.")
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_ARCHIVE_BYTES:
+            raise BackupError("Backup archive is missing, unsafe, or too large.")
+        # The public upload method is a trust boundary: callers cannot bypass
+        # integrity verification by invoking it without the orchestration layer.
+        verify_backup_archive(path)
         if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
             raise BackupError("Dropbox backup path is invalid.")
         token = self.access_token()
@@ -385,16 +423,17 @@ class DropboxClient:
         }
         try:
             result = self._api_json("files/list_folder", listing_payload)
-        except BackupError:
-            # The app-folder subdirectory may not exist on a brand-new account.
-            # Create it; if it already exists, the conflict is harmless only
-            # when a follow-up listing confirms that it is accessible.
+        except DropboxNotFoundError:
+            # Create the folder only when Dropbox explicitly reports path/not_found.
+            # Authentication, permission, network, and other failures propagate.
             try:
                 self._api_json("files/create_folder_v2", {
                     "path": folder,
                     "autorename": False,
                 })
             except BackupError:
+                # A concurrent first-use run may have created it; the following
+                # listing is authoritative and will surface any real failure.
                 pass
             result = self._api_json("files/list_folder", listing_payload)
         backups = []
