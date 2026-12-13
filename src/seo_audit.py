@@ -101,7 +101,6 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
         raise ValueError("XML root must be a standard sitemap urlset or sitemapindex.")
 
     is_index = root.tag == _SITEMAP_INDEX
-    entry_tag = _SITEMAP if is_index else _URL
     entries = list(root)
     if len(entries) > MAX_SITEMAP_ENTRIES:
         raise ValueError("Sitemap contains too many entries.")
