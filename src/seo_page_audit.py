@@ -6,8 +6,9 @@ and HTML through an explicitly approved read-only mechanism.
 from __future__ import annotations
 
 from html.parser import HTMLParser
+import re
 
-from .seo_audit import CANONICAL_HOST, _canonical_url, _text, MAX_URL_LENGTH
+from .seo_audit import CANONICAL_HOST, _canonical_url, _text
 
 MAX_HTML_BYTES = 5 * 1024 * 1024
 
@@ -55,12 +56,11 @@ class _PageMetadataParser(HTMLParser):
 def _contains_noindex(value):
     if not isinstance(value, str):
         return False
-    directives = {
-        token.strip().casefold()
-        for token in value.replace(";", ",").split(",")
-        if token.strip()
-    }
-    return "noindex" in directives or "none" in directives
+    return re.search(
+        r"(?:^|[,\\s;:])(?:noindex|none)(?:$|[,\\s;:])",
+        value,
+        flags=re.IGNORECASE,
+    ) is not None
 
 
 def audit_page_indexability(
