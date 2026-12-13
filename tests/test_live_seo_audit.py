@@ -76,6 +76,27 @@ def test_live_seo_audit_validates_robots_sitemap_and_page_sample():
     assert report["automatic_changes_allowed"] is False
     assert report["indexing_guaranteed"] is False
 
+def test_live_seo_audit_accepts_declared_wordpress_core_sitemap_without_false_warning():
+    robots = """User-agent: *
+Allow: /
+Sitemap: https://saaspricinglab.com/wp-sitemap.xml
+"""
+    base = make_fetcher(robots=robots)
+
+    def fetch(url, max_bytes, allowed_media_types):
+        if url.endswith("/wp-sitemap.xml"):
+            return {
+                "status": 200, "media_type": "application/xml", "headers": {},
+                "body": URLSET.encode("utf-8"), "error": None,
+            }
+        return base(url, max_bytes, allowed_media_types)
+
+    report = audit_live_seo_resources(fetcher=fetch)
+    assert report["valid"] is True
+    assert report["robots"]["valid"] is True
+    assert report["robots"]["sitemaps"] == ["https://saaspricinglab.com/wp-sitemap.xml"]
+    assert not any("expected production sitemap" in item for item in report["warnings"])
+
 
 def test_live_seo_audit_flags_noindex_page_metadata():
     noindex_page = PAGE.replace(
