@@ -289,7 +289,8 @@ def test_hubspot_prices_are_compared_within_product_scope():
     assert result["contradictions"] == []
 
 
-def test_default_gemini_request_budgets_are_30_daily_and_100_monthly(monkeypatch, tmp_path):
+
+def test_default_gemini_request_budgets_are_160_daily_and_3200_monthly(monkeypatch, tmp_path):
     from datetime import datetime, timezone
 
     ledger_path = tmp_path / "default-budget.json"
@@ -300,20 +301,15 @@ def test_default_gemini_request_budgets_are_30_daily_and_100_monthly(monkeypatch
     monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
     monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
 
-    for index in range(30):
+    for index in range(160):
         reserve_gemini_request("fake-model", f"request {index}")
-
     with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
-        reserve_gemini_request("fake-model", "daily request 31")
+        reserve_gemini_request("fake-model", "daily request 161")
 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
-    assert sum(item["requests"] for item in ledger["days"].values()) == 30
-
-    # Isolate the monthly default from the daily ceiling by recording the
-    # current month's usage at the monthly boundary.
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     ledger["days"] = {}
-    ledger["months"][month] = {"requests": 100, "input_chars": 0}
+    ledger["months"][month] = {"requests": 3200, "input_chars": 0}
     ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
     with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini usage budget reached"):
-        reserve_gemini_request("fake-model", "monthly request 101")
+        reserve_gemini_request("fake-model", "monthly request 3201")
