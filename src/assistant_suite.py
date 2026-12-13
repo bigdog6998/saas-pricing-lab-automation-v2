@@ -16,7 +16,7 @@ from .research_guardrails import citation_integrity_assistant, confidence_score
 
 
 MAX_ARTICLE_CHARS = 100_000
-MAX_SOURCE_RECORDS = 5
+MAX_SOURCE_RECORDS = 10
 SECRET_PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
     re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"),
