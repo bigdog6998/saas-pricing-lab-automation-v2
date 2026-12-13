@@ -136,10 +136,10 @@ IndexNow and sitemap submission are discovery signals, not guarantees of crawlin
 - [x] The specialist source monitor flags stale evidence and changed source text; PR #97 extends it to detect added/removed official source pages, aligns the writer/reviewer with the pipeline's full ten-source limit, and keeps all resulting article updates in human review.
 - [x] Static catalog review: 19 configured jobs have unique topic IDs; no duplicate IDs were found. HubSpot, Semrush, and ActiveCampaign are editorial pricing-guide subjects, not configured affiliate partnerships.
 - [x] Repository search found no affiliate URL/partner-link implementation; the live WordPress site still needs a separate read-only link audit.
-- [ ] Review the topic catalog for semantic intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.
+- [x] Complete the static 19-topic catalog review, including editorial clusters and search-intent boundaries (`docs/TOPIC_CATALOG_REVIEW.md`). Remaining: implement stronger semantic duplicate detection and re-review against live Search Console evidence when available.
 - [ ] Reassess the current 800-word target and 600–1,000 word preflight/repair window against the long-form editorial objective; do not increase output length until source coverage, quality, and token-budget impact are reviewed.
 - [ ] Validate each article's official sources and current pricing facts before any publication.
-- [ ] Add a safe old-content review/update workflow that preserves URLs and requires quality evidence; automatic production updates remain disabled.
+- [x] Document the safe existing-content review/update design in `docs/SAFE_CONTENT_UPDATE_DESIGN.md`, including stable post identity, URL preservation, evidence ledger, section-level diff, human approval, and stop conditions. Remaining: implement and test the review-package workflow; production WordPress updates are not implemented and remain disabled.
 
 Do not publish filler merely to meet a schedule. No affiliate marketing is part of the business model; AdSense is the sole planned revenue source.
 
@@ -222,6 +222,12 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Complete a full DirectAdmin/WordPress website backup and a separately approved restore rehearsal. Dropbox automation-state snapshots are not full website backups.
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
+
+### Additional editorial and maintenance preparation — December 13, 2026
+
+- Added `docs/SAFE_CONTENT_UPDATE_DESIGN.md` as a design/acceptance specification for reviewing existing published articles. It requires exact production post identity, stable URL/slug preservation, refreshed official evidence, a claim-level evidence ledger, section-level diff, idempotent recovery, and explicit human approval. It does not implement or authorize production updates.
+- Confirmed `docs/TOPIC_CATALOG_REVIEW.md` already records the static review of all 19 topics and their editorial-intent boundaries. The checklist now distinguishes this completed static review from the still-pending semantic duplicate-detection enhancement and live Search Console analysis.
+- Reaffirmed that the 800-word default and 600–1,000-word quality window are unchanged. Do not alter them until per-topic intent, source depth, and budget impact are assessed.
 
 ### Dependency maintenance preparation — December 13, 2026
 
