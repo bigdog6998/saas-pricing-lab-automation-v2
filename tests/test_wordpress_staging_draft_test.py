@@ -7,7 +7,7 @@ class FakeClient:
     def __init__(self, identity=None, draft=None):
         self.identity = identity or {
             "username": "saas_automation",
-            "roles": ["contributor"],
+            "roles": ["saas_automation"],
         }
         self.draft = draft or {
             "post_id": 456,
@@ -50,7 +50,7 @@ def test_only_allows_dedicated_staging_automation_account(monkeypatch):
         draft_test.run_test()
 
 
-def test_uses_staging_only_and_verifies_contributor_before_one_fixed_draft(
+def test_uses_staging_only_and_verifies_saas_automation_before_one_fixed_draft(
     monkeypatch,
 ):
     configure_secrets(monkeypatch)
@@ -88,14 +88,14 @@ def test_refuses_unexpected_authenticated_identity(monkeypatch):
     configure_secrets(monkeypatch)
     fake = FakeClient(identity={
         "username": "different-user",
-        "roles": ["contributor"],
+        "roles": ["saas_automation"],
     })
     monkeypatch.setattr(
         draft_test, "WordPressDraftClient",
         lambda *args: fake,
     )
 
-    with pytest.raises(SystemExit, match="expected staging Contributor"):
+    with pytest.raises(SystemExit, match="expected staging SaaS Automation role"):
         draft_test.run_test()
 
     assert fake.calls == [("verify_current_user",)]
