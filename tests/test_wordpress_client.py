@@ -219,7 +219,7 @@ def test_definite_wordpress_http_error_is_not_treated_as_ambiguous_timeout():
         return []
 
     client = WordPressDraftClient(
-        "https://saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "user", "password",
         transport=reject_post,
     )
     with pytest.raises(WordPressResponseError):
@@ -281,7 +281,7 @@ def test_failed_readback_after_successful_create_is_recorded_as_uncertain():
         return {"id": 101}
 
     client = WordPressDraftClient(
-        "https://saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "user", "password",
         transport=transport,
     )
     with pytest.raises(WordPressUncertainResult, match="verification failed"):
