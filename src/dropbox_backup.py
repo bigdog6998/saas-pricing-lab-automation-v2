@@ -234,6 +234,10 @@ def restore_backup_archive(archive_path: str | Path, destination: str | Path) ->
     """Restore only into a new or empty directory after complete verification."""
     manifest = verify_backup_archive(archive_path)
     target = Path(destination)
+    # A symlink to an empty directory is not an isolated restore destination:
+    # accepting it could write restored state outside the caller's intended path.
+    if target.is_symlink():
+        raise BackupError("Restore destination must not be a symbolic link.")
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
         raise BackupError("Restore destination must be a new or empty directory.")
     target.mkdir(parents=True, exist_ok=True)
