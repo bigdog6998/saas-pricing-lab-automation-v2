@@ -345,3 +345,21 @@ def test_source_monitor_does_not_call_initial_sources_new():
 def test_pricing_change_assistant_rejects_malformed_snapshot_report():
     with pytest.raises(ValueError, match="invalid source snapshots"):
         pricing_change_assistant({"snapshots": "not-a-list"})
+
+
+def test_source_monitor_accepts_full_ten_source_research_inventory():
+    research = record()
+    research["sources"] = [
+        {
+            "source_url": (
+                URL if index == 0
+                else f"https://vendor.example/source-{index}"
+            ),
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": TEXT if index == 0 else f"Official evidence page {index}.",
+        }
+        for index in range(10)
+    ]
+    result = source_monitor_assistant(research)
+    assert result["status"] == "pass"
+    assert result["source_count"] == 10
