@@ -223,6 +223,14 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
 
+### Additional WordPress boundary review — December 13, 2026
+
+- Tightened `WordPressDraftClient` so its constructor accepts only `staging.saaspricinglab.com`. Production read-only inventory remains in the separate `WordPressPublicInventory` path. The normal publisher already enforced staging-only routing; this adds a second, lower-level guard against accidental production draft writes.
+- Updated the WordPress client unit fixture to use staging and added a regression test that production URLs are rejected at the client boundary.
+- Corrected two legacy read-only staging diagnostics (`wordpress_staging_post_id_diagnostic.py` and `wordpress_staging_draft_diagnostic.py`) that still checked for the old Contributor role after the shared client began requiring exactly `saas_automation`. Both now require the exact dedicated role.
+- Added focused regression tests for both diagnostics, including rejection of non-automation roles. These diagnostics remain read-only.
+- **Validation status:** these latest source/test commits have not yet been covered by a newly observed GitHub Actions run. The previously successful 816-test run does not include these subsequent changes. Do not treat the new hardening as validated until the updated branch's full tests and safety check pass.
+
 ### Additional editorial and maintenance preparation — December 13, 2026
 
 - Added `docs/SAFE_CONTENT_UPDATE_DESIGN.md` as a design/acceptance specification for reviewing existing published articles. It requires exact production post identity, stable URL/slug preservation, refreshed official evidence, a claim-level evidence ledger, section-level diff, idempotent recovery, and explicit human approval. It does not implement or authorize production updates.
