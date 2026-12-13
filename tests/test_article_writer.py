@@ -111,6 +111,9 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     prompt = fake_client.models.contents
     assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
     assert "LEDGER-FIRST DRAFTING RULES" in prompt
+    assert "AdSense-only publication" in prompt
+    assert "Do not include affiliate" in prompt
+    assert "commission-tracking links" in prompt
     assert "Official CRM pricing details are available." in prompt
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence" in prompt
     assert result["article"] == FakeResponse.text
