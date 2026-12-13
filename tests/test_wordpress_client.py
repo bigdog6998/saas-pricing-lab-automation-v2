@@ -68,6 +68,13 @@ def make_client(fake):
     )
 
 
+def test_production_site_url_is_rejected_by_draft_client():
+    with pytest.raises(ValueError, match="approved HTTPS site URL"):
+        WordPressDraftClient(
+            "https://saaspricinglab.com", "user", "password"
+        )
+
+
 def test_staging_site_url_is_approved():
     client = WordPressDraftClient(
         "https://staging.saaspricinglab.com", "user", "password"
