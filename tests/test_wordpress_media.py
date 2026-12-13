@@ -25,6 +25,10 @@ def test_prepares_supported_featured_image_types(filename, image_bytes, content_
     assert len(result["sha256"]) == 64
     assert result["body"].endswith(b"\r\n--" + result["boundary"].encode() + b"--\r\n")
     assert result["headers"]["Content-Type"].startswith("multipart/form-data; boundary=")
+    assert ('name="title"\r\n\r\n' + filename + '\r\n').encode() in result["body"]
+    assert b'name="alt_text"\r\n\r\nIllustration of software pricing\r\n' in result["body"]
+    assert b'name="slug"\r\n\r\nspl-img-' in result["body"]
+    assert "X-WP-Upload-Attachment-Metadata" not in result["headers"]
 
 
 @pytest.mark.parametrize(
