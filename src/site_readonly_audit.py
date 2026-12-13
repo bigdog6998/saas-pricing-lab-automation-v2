@@ -34,6 +34,17 @@ def audit_public_inventory(inventory):
     for item in inventory:
         if not isinstance(item, dict):
             raise ValueError("Published site inventory contains an invalid item.")
+        item_id = item.get("id")
+        if (
+            not isinstance(item_id, int)
+            or isinstance(item_id, bool)
+            or item_id <= 0
+            or item.get("status") != "publish"
+            or not isinstance(item.get("title"), str)
+            or not item.get("title", "").strip()
+            or not isinstance(item.get("slug"), str)
+        ):
+            raise ValueError("Published site inventory contains an invalid or non-public record.")
         item_type = item.get("type")
         if item_type == "post":
             post_count += 1
