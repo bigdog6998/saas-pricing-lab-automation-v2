@@ -39,6 +39,8 @@ The repository now includes `src/seo_audit.py`:
 - Sitemap-index child files must be fetched and validated separately.
 - A syntactically valid `lastmod` is not evidence that the date is truthful.
 - These functions are offline validators only. They do not fetch the live site, change WordPress, submit to Search Console, or send IndexNow notifications.
+- `src/seo_page_audit.py` adds `audit_page_indexability(html_content, requested_url=..., response_status=..., response_headers=...)`. It checks that the response is HTTP 200, exactly one canonical tag matches the requested production URL, and neither HTML robots metadata nor an `X-Robots-Tag` header blocks indexing. It reports missing title/H1 and multiple H1 elements as warnings.
+- The page audit is also offline: it evaluates captured HTML/status/headers only. A valid result means no obvious blocker was found in that response, not that a search engine will index the page.
 
 Use the helpers against a saved copy of the live `robots.txt` and sitemap response only after retrieving those files through an approved read-only method. A successful unit test does not establish the current live site's SEO configuration.
 
