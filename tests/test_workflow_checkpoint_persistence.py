@@ -20,7 +20,7 @@ def test_verified_checkpoint_is_backed_up_after_pipeline_failure():
 
     assert 'id: verify_state' in workflow
     assert 'echo "state_ready=true" >> "$GITHUB_OUTPUT"' in workflow
-    assert "if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'" in workflow
+    assert "if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'" in workflow
     assert "Save progress even when article processing fails" in workflow
     assert "Save shared Gemini usage ledger" in workflow
     assert workflow.count("if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'") == 3
