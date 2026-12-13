@@ -21,7 +21,7 @@ class DraftClient:
         return {
             "user_id": 7,
             "username": self.username,
-            "roles": ["contributor"],
+            "roles": ["saas_automation"],
             "read_only": True,
         }
 
@@ -250,7 +250,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
     assert client.lookup_calls == 1
 
 
-def test_refuses_wordpress_draft_when_account_is_not_verified_contributor(monkeypatch, tmp_path):
+def test_refuses_wordpress_draft_when_account_has_wrong_role(monkeypatch, tmp_path):
     monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
     class WrongRoleClient(DraftClient):
         def verify_current_user(self):
