@@ -27,21 +27,32 @@ class FakeClient:
 
 def _archive(tmp_path):
     import zipfile
-    from pathlib import Path
-    progress = b'{"articles":0}'
-    topics = b'[]'
+
+    payloads = {
+        "progress.json": b'{"topics":{"crm-pricing":{"status":"completed"}}}',
+        "topics.json": b'{"topics":{"crm-pricing":{"title":"CRM Pricing","status":"completed"}}}',
+        "content/crm-pricing.json": b'{"article":"Restored article checkpoint"}',
+        "research/crm-pricing.json": b'{"research":"Verified official-source cache"}',
+    }
     files = [
-        {"path": "progress.json", "size": len(progress), "sha256": hashlib.sha256(progress).hexdigest()},
-        {"path": "topics.json", "size": len(topics), "sha256": hashlib.sha256(topics).hexdigest()},
+        {
+            "path": name,
+            "size": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        }
+        for name, data in payloads.items()
     ]
-    manifest = json.dumps({"format_version": 1, "files": files}, sort_keys=True, separators=(",", ":"))
+    manifest = json.dumps(
+        {"format_version": 1, "files": files},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     path = tmp_path / "fixture.zip"
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("backup-manifest.json", manifest)
-        archive.writestr("progress.json", progress)
-        archive.writestr("topics.json", topics)
+        for name, data in payloads.items():
+            archive.writestr(name, data)
     return path.read_bytes()
-
 
 def test_restore_drill_requires_explicit_confirmation(monkeypatch):
     monkeypatch.delenv("CONFIRM_RESTORE_DRILL", raising=False)
@@ -58,7 +69,9 @@ def test_restore_drill_restores_only_in_temporary_directory(monkeypatch, tmp_pat
     result = dropbox_restore_drill.run_restore_drill()
 
     assert result["status"] == "restore_verified"
-    assert result["file_count"] == 2
+    assert result["file_count"] == 4
+    assert result["content_files"] == 1
+    assert result["research_cache_files"] == 1
     assert result["required_state_files"] is True
     assert client.downloaded_path is None
 
