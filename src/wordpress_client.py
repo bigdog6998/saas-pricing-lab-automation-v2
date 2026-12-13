@@ -7,7 +7,7 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-ALLOWED_HOSTS = {"saaspricinglab.com", "www.saaspricinglab.com", "staging.saaspricinglab.com"}
+ALLOWED_HOSTS = {"staging.saaspricinglab.com"}
 MAX_TITLE_LENGTH = 300
 MAX_CONTENT_LENGTH = 100_000
 MAX_RESPONSE_BYTES = 1_000_000
