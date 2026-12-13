@@ -8,6 +8,7 @@ This packet consolidates owner-only decisions and external account checks so the
 
 - [ ] Review PR #106: https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/106
 - [ ] Confirm the latest Automated tests, Safety check, and Combined article pipeline validation are green for the final reviewed branch head.
+- [ ] If a future run is still marked failed without accessible step logs, open the repository's **Actions** tab, select the failed run, then open its failed job to inspect the first red step. A screenshot of the failure summary/step name (with any secrets or sensitive output hidden) is enough; do not copy credentials or raw environment values into chat.
 - [ ] Review the sitemap validator, main-only recovery guards, staging-only WordPress client boundary, corrected staging diagnostics, Dependabot configuration, and readiness documents.
 - [ ] Make a separate explicit decision whether to merge PR #106.
 - [ ] After reviewing the supersession evidence, separately decide whether to close PR #70 and PR #103 as superseded. Neither should be merged.
