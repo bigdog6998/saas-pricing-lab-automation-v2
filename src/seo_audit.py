@@ -55,7 +55,11 @@ def _canonical_url(value):
             and parsed.query == ""
             and parsed.fragment == ""
             and parsed.path.startswith("/")
-            and parsed.netloc.lower() in {CANONICAL_HOST, CANONICAL_HOST + ":443"}
+            and parsed.netloc.lower() == CANONICAL_HOST
+            and "\\" not in parsed.path
+            and "//" not in parsed.path
+            and not re.search(r"%(?:2e|2f|5c)", parsed.path, flags=re.IGNORECASE)
+            and all(part not in {".", ".."} for part in parsed.path.split("/"))
         )
     except ValueError:
         return False
@@ -86,6 +90,8 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
     if canonical_host != CANONICAL_HOST:
         raise ValueError("Only the configured production canonical host is supported.")
     raw = _text(xml_content, MAX_SITEMAP_BYTES)
+    if re.search(r"<!\\s*(?:DOCTYPE|ENTITY)\\b", raw, flags=re.IGNORECASE):
+        raise ValueError("Sitemap XML must not contain a DTD or entity declaration.")
     try:
         root = ElementTree.fromstring(raw)
     except ElementTree.ParseError as error:
