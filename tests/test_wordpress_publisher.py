@@ -250,14 +250,15 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
     assert client.lookup_calls == 1
 
 
-def test_refuses_wordpress_draft_when_account_lacks_saas_automation_role(monkeypatch, tmp_path):
+@pytest.mark.parametrize("roles", [["contributor"], ["saas_automation", "administrator"]])
+def test_refuses_wordpress_draft_when_account_has_wrong_role(monkeypatch, tmp_path, roles):
     monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
     class WrongRoleClient(DraftClient):
         def verify_current_user(self):
             return {
                 "user_id": 7,
                 "username": self.username,
-                "roles": ["contributor"],
+                "roles": roles,
                 "read_only": True,
             }
     client = WrongRoleClient()
