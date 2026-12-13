@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from src.legal_page_audit import REQUIRED_LEGAL_PAGES
@@ -118,3 +120,71 @@ def test_audit_rejects_non_published_inventory_records():
     inventory[0]["status"] = "draft"
     with pytest.raises(ValueError, match="invalid or non-public"):
         site_readonly_audit.audit_public_inventory(inventory)
+
+
+
+def test_live_audit_returns_partial_report_when_public_inventory_is_unavailable(monkeypatch):
+    def unavailable(self):
+        raise ConnectionError("public REST endpoint unavailable")
+
+    monkeypatch.setattr(
+        site_readonly_audit.WordPressPublicInventory,
+        "fetch",
+        unavailable,
+    )
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_seo_resources",
+        lambda: {"valid": False, "page_sample_count": 0},
+    )
+
+    report = site_readonly_audit.audit_live_production_site()
+
+    assert report["inventory_available"] is False
+    assert report["published_posts"] is None
+    assert report["legal_pages"]["available"] is False
+    assert report["legal_pages"]["published_count"] is None
+    assert "ConnectionError" in report["error"]
+    assert report["technical_seo"]["valid"] is False
+    assert report["automatic_changes_allowed"] is False
+
+
+def test_main_writes_partial_report_when_inventory_is_unavailable(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_production_site",
+        lambda: {
+            "inventory_available": False,
+            "published_posts": None,
+            "published_pages": None,
+            "total_links": None,
+            "affiliate_or_tracking_link_count": None,
+            "insecure_http_link_count": None,
+            "staging_link_count": None,
+            "unsafe_scheme_link_count": None,
+            "legal_pages": {
+                "available": False,
+                "published_count": None,
+                "missing_count": None,
+            },
+            "technical_seo": {
+                "valid": False,
+                "robots": {"valid": False},
+                "indexable_page_sample_count": 0,
+                "page_sample_count": 0,
+            },
+            "automatic_changes_allowed": False,
+        },
+    )
+
+    with pytest.raises(SystemExit, match="Audit incomplete"):
+        site_readonly_audit.main()
+
+    output = tmp_path / "site-readonly-audit-report.json"
+    report = json.loads(output.read_text(encoding="utf-8"))
+    captured = capsys.readouterr()
+    assert report["inventory_available"] is False
+    assert "Legal pages published: unavailable" in captured.out
+    assert "Report file:" in captured.out
+    assert "WordPress writes: 0" in captured.out
