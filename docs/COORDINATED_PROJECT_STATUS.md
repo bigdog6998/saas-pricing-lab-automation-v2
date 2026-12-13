@@ -222,3 +222,14 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Complete a full DirectAdmin/WordPress website backup and a separately approved restore rehearsal. Dropbox automation-state snapshots are not full website backups.
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
+
+### Open pull-request integration audit — December 13, 2026
+
+A repository-wide open-PR review identified three open pull requests and compared their changed files with the current `main` branch. This is a coordination finding only; no PR was closed or merged.
+
+- **PR #70 — Align WordPress draft handoff with staging automation role:** its core least-privilege role enforcement is already present on `main`. The PR branch's `src/wordpress_client.py`, staging draft runner, and staging media runner match the corresponding main files. The current main publisher has additional affiliate/referral/tracking-link rejection and expanded regression tests that are absent from the older PR branch. Its remaining differences are therefore superseded or older versions, not a reason to merge the branch. Keep PR #70 open until the owner approves closing it as superseded.
+- **PR #103 — Fix partial reporting in live read-only site audit:** the public-inventory failure handling and partial technical-audit reporting are already present on `main`. The main branch also contains the two partial-report regression tests plus additional test coverage. The open PR is superseded by code already on `main`; do not merge it. Keep it open until the owner approves closing it as superseded.
+- **PR #106 — Fix WordPress sitemap audit and document SEO/legal readiness:** remains the active draft integration candidate. Its latest documentation-only commit is `f01c36f32b322bae90f132992d32dc6b5440bf59`. GitHub Actions runs associated with that commit completed successfully: Automated tests, Safety check, and Combined article pipeline validation. The 816-test evidence is associated with the validated source/test revision; the final documentation-only change did not alter application code. PR #106 remains unmerged and requires owner review.
+
+The intended clean review sequence is: owner reviews PR #106 and its latest checks; only after that review may the owner decide whether to merge it. PRs #70 and #103 should be closed as superseded only with owner approval. Do not merge any of the three automatically.
+
