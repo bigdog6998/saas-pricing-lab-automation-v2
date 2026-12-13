@@ -433,11 +433,15 @@ def audit_live_production_site():
         # Preserve a machine-readable partial report when the public WordPress
         # REST endpoint is unavailable. A failed inventory must never crash the
         # report printer or be mistaken for an empty/clean site.
-        failure = f"Public WordPress inventory failed: {type(error).__name__}."
+        failure = (
+            f"Public WordPress inventory failed: {type(error).__name__}: "
+            f"{str(error) or 'No additional error detail.'}"
+        )
         inventory_report = {
             "mode": "read_only_public_inventory",
             "site_url": PRODUCTION_SITE_URL,
             "inventory_available": False,
+            "inventory_status": "unavailable",
             "error": failure,
             "published_posts": None,
             "published_pages": None,
