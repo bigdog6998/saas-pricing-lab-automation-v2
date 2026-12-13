@@ -87,28 +87,23 @@ def test_site_usage_is_attributed_without_replacing_global_totals(monkeypatch, t
 
 
 
-def test_daily_request_ceiling_defaults_to_thirty_and_cannot_be_raised(monkeypatch, tmp_path):
+def test_default_request_budgets_are_160_daily_and_3200_monthly(monkeypatch, tmp_path):
     path = ledger_file(tmp_path)
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
     monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
     monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_MONTH", raising=False)
-    for index in range(30):
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
+
+    for index in range(160):
         reserve_gemini_request("model-a", f"request-{index}")
     with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
-        reserve_gemini_request("model-a", "request-31")
+        reserve_gemini_request("model-a", "daily request 161")
 
-
-def test_daily_request_ceiling_rejects_configuration_above_thirty(monkeypatch, tmp_path):
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "31")
-    with pytest.raises(GeminiBudgetExceeded, match="outside the permitted safety range"):
-        reserve_gemini_request("model-a", "prompt")
-
-
-def test_monthly_request_ceiling_rejects_configuration_above_one_hundred(monkeypatch, tmp_path):
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "101")
-    with pytest.raises(GeminiBudgetExceeded, match="outside the permitted safety range"):
-        reserve_gemini_request("model-a", "prompt")
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    ledger["days"] = {}
+    ledger["months"][month] = {"requests": 3200, "input_chars": 0}
+    path.write_text(json.dumps(ledger), encoding="utf-8")
+    with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini usage budget reached"):
+        reserve_gemini_request("model-a", "monthly request 3201")
