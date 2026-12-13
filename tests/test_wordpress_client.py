@@ -61,7 +61,7 @@ class FakeWordPress:
 
 def make_client(fake):
     return WordPressDraftClient(
-        "https://saaspricinglab.com",
+        "https://staging.saaspricinglab.com",
         "site-user",
         "application-password",
         transport=fake.transport,
