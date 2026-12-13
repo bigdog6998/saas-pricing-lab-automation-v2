@@ -429,12 +429,32 @@ def audit_live_production_site():
         inventory = WordPressPublicInventory(PRODUCTION_SITE_URL).fetch()
         inventory_report = audit_public_inventory(inventory)
     except Exception as error:
+        # Preserve a machine-readable partial report when the public WordPress
+        # REST endpoint is unavailable. A failed inventory must never crash the
+        # report printer or be mistaken for an empty/clean site.
+        failure = f"Public WordPress inventory failed: {type(error).__name__}."
         inventory_report = {
             "mode": "read_only_public_inventory",
             "site_url": PRODUCTION_SITE_URL,
-            "error": f"Public WordPress inventory failed: {type(error).__name__}.",
+            "inventory_available": False,
+            "error": failure,
+            "published_posts": None,
+            "published_pages": None,
+            "total_links": None,
+            "affiliate_or_tracking_link_count": None,
+            "insecure_http_link_count": None,
+            "staging_link_count": None,
+            "unsafe_scheme_link_count": None,
+            "legal_pages": {
+                "available": False,
+                "published_count": None,
+                "missing_count": None,
+                "error": failure,
+            },
             "automatic_changes_allowed": False,
         }
+    else:
+        inventory_report["inventory_available"] = True
     inventory_report["technical_seo"] = report
     return inventory_report
 
@@ -453,9 +473,12 @@ def main():
     print(f"Insecure HTTP links flagged: {report.get('insecure_http_link_count', 'unavailable')}")
     print(f"Staging links flagged: {report.get('staging_link_count', 'unavailable')}")
     print(f"Unsafe-scheme links flagged: {report.get('unsafe_scheme_link_count', 'unavailable')}")
-    print(f"Legal pages published: {report['legal_pages']['published_count']}/7")
-    if isinstance(report.get("legal_pages"), dict):
-        print(f"Legal pages missing review: {report['legal_pages']['missing_count']}")
+    legal_pages = report.get("legal_pages")
+    if isinstance(legal_pages, dict) and isinstance(legal_pages.get("published_count"), int):
+        print(f"Legal pages published: {legal_pages['published_count']}/7")
+        print(f"Legal pages missing review: {legal_pages.get('missing_count', 'unavailable')}")
+    else:
+        print("Legal pages published: unavailable (public inventory could not be read)")
     technical = report.get("technical_seo", {})
     print(f"robots.txt valid: {technical.get('robots', {}).get('valid', False)}")
     print(f"Technical SEO audit valid: {technical.get('valid', False)}")
