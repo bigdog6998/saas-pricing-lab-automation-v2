@@ -433,13 +433,13 @@ def main():
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"Public posts: {report['published_posts']}")
-    print(f"Public pages: {report['published_pages']}")
-    print(f"Links inspected: {report['total_links']}")
-    print(f"Affiliate/tracking links flagged: {report['affiliate_or_tracking_link_count']}")
-    print(f"Insecure HTTP links flagged: {report['insecure_http_link_count']}")
-    print(f"Staging links flagged: {report['staging_link_count']}")
-    print(f"Unsafe-scheme links flagged: {report['unsafe_scheme_link_count']}")
+    print(f"Public posts: {report.get('published_posts', 'unavailable')}")
+    print(f"Public pages: {report.get('published_pages', 'unavailable')}")
+    print(f"Links inspected: {report.get('total_links', 'unavailable')}")
+    print(f"Affiliate/tracking links flagged: {report.get('affiliate_or_tracking_link_count', 'unavailable')}")
+    print(f"Insecure HTTP links flagged: {report.get('insecure_http_link_count', 'unavailable')}")
+    print(f"Staging links flagged: {report.get('staging_link_count', 'unavailable')}")
+    print(f"Unsafe-scheme links flagged: {report.get('unsafe_scheme_link_count', 'unavailable')}")
     print(f"Legal pages published: {report['legal_pages']['published_count']}/7")
     if isinstance(report.get("legal_pages"), dict):
         print(f"Legal pages missing review: {report['legal_pages']['missing_count']}")
