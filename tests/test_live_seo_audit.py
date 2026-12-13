@@ -162,4 +162,4 @@ def test_live_seo_audit_uses_wordpress_sitemap_when_plugin_index_is_missing():
     report = audit_live_seo_resources(fetcher=fetch)
     assert report["valid"] is True
     assert report["sitemap_page_url_count"] == 1
-    assert any("optional" not in item.casefold() for item in report["warnings"]) is True
+    assert any("robots.txt" in item for item in report["warnings"])
