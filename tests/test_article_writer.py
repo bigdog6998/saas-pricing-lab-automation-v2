@@ -376,3 +376,34 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     assert "Never pad" in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True
+
+
+def test_article_writer_accepts_the_full_ten_source_research_limit(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    source_records = []
+    for index in range(10):
+        url = (
+            "https://example.com/pricing"
+            if index == 0 else f"https://example.com/source-{index}"
+        )
+        content = (
+            "Official CRM pricing details from the vendor website."
+            if index == 0 else f"Official supplemental evidence page {index}."
+        )
+        source_records.append({
+            "source_url": url,
+            "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
+            "content": content,
+        })
+    record["sources"] = source_records
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert len(result["source_urls"]) == 10
+    assert result["source_urls"][-1] == "https://example.com/source-9"
+    assert fake_client.closed is True
