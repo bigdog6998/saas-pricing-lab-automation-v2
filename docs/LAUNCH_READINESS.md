@@ -1,8 +1,8 @@
 # SaaS Pricing Lab — launch-readiness review
 
-Last reviewed: 2026-12-11  
+Last reviewed: 2026-12-13  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Integrated baseline: PR #24 merged; latest least-privilege WordPress role change PR #72 merged.
+Integrated baseline: PR #24, PR #72, and coordinated reliability PR #73 are merged into `main`.
 
 This is an engineering readiness record, not permission to activate automation.
 This document is a historical engineering record and must be refreshed when new code is integrated.
@@ -34,19 +34,20 @@ site update, or outreach is authorized by this document.
 
 ## Current validation result
 
-Validated the application-code revision `6dc9cb6f4faa19a5663f052c85dcba112a3d6669` on 2026-12-11, then reran all three checks on the current documentation-only PR head `2f1ccf92eeb93afd711a6e4cba63940e3f759da9`:
+PR #73 was merged into `main` on 2026-12-13 (merge commit `aabef2b4db84eefb8cfaac7596d77b8d14470439`). Validation of the reviewed PR head completed before merge:
 
-- Full automated test suite: **562 passed** (current-head run 48772374327; 2.79 seconds).
-- Safety check: passed (current-head run 48772374372). Starter diagnostics reported automation, auto-publishing, auto-updating, outreach, and WordPress draft creation disabled.
-- Combined offline quality/recovery validation: both jobs passed (current-head run 48772374591).
-- No live Gemini API request was made by these checks.
-- No WordPress writes, drafts, public publishing, outreach, merge, or schedule activation occurred.
+- Full automated test suite: **707 passed**.
+- Safety check: passed; it reported that no website actions were performed.
+- Combined offline quality/recovery validation: **246 quality-gate tests** and **27 retry/recovery tests** passed.
+- After merge, the `push` workflows on the merge commit both completed successfully: Automated tests (run 49112975715) and Safety check (run 49112975660).
+- Gemini request-count defaults remain **160 attempts per UTC day and 3,200 per UTC month**. Validated configuration maxima remain 500/day and 5,000/month.
+- No live Gemini API request, Dropbox operation, WordPress request/write, public publishing, outreach, or schedule activation was performed by this merge or its checks.
 
 These results validate the automated tests and safety workflows only. They do not prove live Gemini availability, full WordPress integration, AdSense eligibility, legal compliance, or production readiness.
 
 ## Remaining launch gates
 
-1. Owner reviews and explicitly approves PR #24 before any merge.
+1. PR #73 has been reviewed and merged. Any future code change still requires normal review and checks.
 2. Design and test a separate six-hour workflow. The current normal workflow is push/manual only and does not provide the requested scheduled article generation.
 3. Keep any future schedule disabled by default until the owner explicitly approves activation.
 4. Confirm the Gemini service is available with a separately authorized controlled test; do not spend API funds or dispatch a live test without fresh approval.
@@ -83,8 +84,7 @@ Gemini verification run requires separate approval.
 This safeguard is not a truth guarantee: source pages can be inaccurate or
 outdated, and semantic interpretation still involves model judgment. No article
 is approved merely because the model says it is supported; local checks verify
-the quotation and URL. The feature remains unmerged and does not change the
-publishing, updating, outreach, or scheduling permissions.
+the quotation and URL. The evidence audit is part of the current codebase; CI validates it with mocked Gemini behavior. A live Gemini verification run still requires separate approval. It does not change publishing, updating, outreach, or scheduling permissions.
 
 
 ## Coordinated reliability project — December 13, 2026
@@ -96,4 +96,4 @@ Validated corrected PR #73 head `1a370b3df6734e5fe1c5f39875b0b85f7a05ca99`:
 - Gemini request-budget defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. Validated configuration maxima remain 500/day and 5,000/month; no budget values were lowered or raised in this correction.
 - These checks used automated/offline validation only. No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
 
-PR #73 remains open and unmerged. All website and publishing permissions remain disabled.
+PR #73 is merged into `main`. Both post-merge workflows passed. All website and publishing permissions remain disabled.
