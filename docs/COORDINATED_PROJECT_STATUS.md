@@ -223,6 +223,12 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
 
+### Editorial depth policy preparation — December 13, 2026
+
+- Added `docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md` to define evidence-completeness requirements for single-vendor pricing guides, metered/AI usage guides, and future comparisons.
+- It records the current 800-word target and 600–1,000-word enforcement without changing either. It proposes planning ranges for future owner review only and requires any wider cap to be assessed against source depth, model/input budgets, prompts, repair logic, and tests.
+- No article queue, word target, Gemini request limit, or article content was changed.
+
 ### Queue-wide editorial overlap and restore-destination hardening — December 13, 2026
 
 - Added a queue-wide topic overlap gate in `src/job_runner.py`. It evaluates the full configured and generated queue before article research or model requests, so unregistered topics are checked too.
