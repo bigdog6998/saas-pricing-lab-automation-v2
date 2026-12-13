@@ -223,6 +223,13 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
 
+### Dependency maintenance preparation — December 13, 2026
+
+- Added `.github/dependabot.yml` on the PR #106 branch.
+- Dependabot is configured to check the root Python/pip dependency declarations and GitHub Actions dependencies weekly on Mondays, with a maximum of five open update PRs per ecosystem.
+- This creates update proposals only; it does not install packages into production, change live website code, or automatically merge dependency updates.
+- No dependency versions were changed by this configuration commit. Review each Dependabot PR and run the full tests before merging any update.
+
 ### Open pull-request integration audit — December 13, 2026
 
 A repository-wide open-PR review identified three open pull requests and compared their changed files with the current `main` branch. This is a coordination finding only; no PR was closed or merged.
