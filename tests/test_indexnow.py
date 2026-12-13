@@ -1,0 +1,104 @@
+import pytest
+
+from src.indexnow import (
+    INDEXNOW_ENDPOINT,
+    IndexNowError,
+    notify_indexnow,
+)
+
+
+KEY = "Abcdefgh12345678"
+KEY_LOCATION = f"https://saaspricinglab.com/{KEY}.txt"
+URL = "https://saaspricinglab.com/example-article/"
+
+
+def test_notifications_are_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("INDEXNOW_ENABLED", raising=False)
+    result = notify_indexnow([URL], key=KEY)
+    assert result == {
+        "status": "skipped",
+        "reason": "indexnow_disabled",
+        "submitted": 0,
+    }
+
+
+def test_submits_only_validated_production_urls():
+    calls = []
+
+    def transport(endpoint, payload, timeout):
+        calls.append((endpoint, payload, timeout))
+        return 200
+
+    result = notify_indexnow(
+        [URL, URL],
+        key=KEY,
+        key_location=KEY_LOCATION,
+        enabled=True,
+        transport=transport,
+    )
+
+    assert result == {"status": "submitted", "submitted": 1, "batches": 1}
+    assert calls[0][0] == INDEXNOW_ENDPOINT
+    assert calls[0][1]["host"] == "saaspricinglab.com"
+    assert calls[0][1]["keyLocation"] == KEY_LOCATION
+    assert calls[0][1]["urlList"] == [URL]
+
+
+@pytest.mark.parametrize("url", [
+    "http://saaspricinglab.com/article/",
+    "https://staging.saaspricinglab.com/article/",
+    "https://evil.example/article/",
+    "https://saaspricinglab.com/article/?preview=true",
+    "https://user:pass@saaspricinglab.com/article/",
+])
+def test_rejects_noncanonical_or_private_urls(url):
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [url], key=KEY, key_location=KEY_LOCATION,
+            enabled=True, transport=lambda *args: 200,
+        )
+
+
+def test_rejects_wrong_key_file_location():
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [URL], key=KEY,
+            key_location="https://saaspricinglab.com/not-the-key.txt",
+            enabled=True, transport=lambda *args: 200,
+        )
+
+
+def test_rejects_invalid_key():
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [URL], key="bad",
+            enabled=True, transport=lambda *args: 200,
+        )
+
+
+def test_non_success_response_fails_closed():
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [URL], key=KEY, key_location=KEY_LOCATION,
+            enabled=True, transport=lambda *args: 403,
+        )
+
+
+def test_transport_failure_does_not_expose_transport_message():
+    def broken(*args):
+        raise RuntimeError("secret-bearing raw exception")
+
+    with pytest.raises(IndexNowError, match="could not be delivered") as error:
+        notify_indexnow(
+            [URL], key=KEY, key_location=KEY_LOCATION,
+            enabled=True, transport=broken,
+        )
+    assert "secret-bearing" not in str(error.value)
+
+
+def test_timeout_must_be_bounded():
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [URL], key=KEY, enabled=True, timeout=0,
+            transport=lambda *args: 200,
+        )
