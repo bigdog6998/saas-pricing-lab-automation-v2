@@ -46,7 +46,7 @@ def run_test():
 
     client = WordPressDraftClient(STAGING_SITE_URL, username, application_password)
     identity = client.verify_current_user()
-    if identity.get("username") != EXPECTED_USERNAME or "saas_automation" not in identity.get("roles", []):
+    if identity.get("username") != EXPECTED_USERNAME or identity.get("roles") != ["saas_automation"]:
         raise SystemExit("The authenticated account does not have the expected SaaS Automation role.")
 
     media = client.upload_image(
