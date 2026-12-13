@@ -16,7 +16,7 @@ def main() -> None:
     print("Staging WordPress authentication: successful")
     print(f"Verified account: {identity['username']}")
     print(f"WordPress user ID: {identity['user_id']}")
-    print("Verified role: Contributor")
+    print("Verified role: SaaS Automation")
     print("Request type: read-only GET")
     print("Posts created or modified: 0")
 
