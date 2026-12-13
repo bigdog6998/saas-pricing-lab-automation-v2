@@ -107,7 +107,10 @@ IndexNow and sitemap submission are discovery signals, not guarantees of crawlin
 - [x] Topic registry and duplicate-topic controls exist.
 - [x] Official-source retrieval guardrails and research caching exist.
 - [x] Article quality gates reject weak or structurally incomplete content in offline tests.
-- [ ] Review the topic catalog for intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.
+- [x] Static catalog review: 19 configured jobs have unique topic IDs; no duplicate IDs were found. HubSpot, Semrush, and ActiveCampaign are editorial pricing-guide subjects, not configured affiliate partnerships.
+- [x] Repository search found no affiliate URL/partner-link implementation; the live WordPress site still needs a separate read-only link audit.
+- [ ] Review the topic catalog for semantic intent overlap, obsolete pricing pages, and opportunities for genuinely useful original coverage.
+- [ ] Reassess the current 800-word target and 600–1,000 word preflight/repair window against the long-form editorial objective; do not increase output length until source coverage, quality, and token-budget impact are reviewed.
 - [ ] Validate each article's official sources and current pricing facts before any publication.
 - [ ] Add a safe old-content review/update workflow that preserves URLs and requires quality evidence; automatic production updates remain disabled.
 
