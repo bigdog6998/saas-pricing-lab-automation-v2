@@ -454,3 +454,18 @@ def test_verify_rejects_oversized_manifest_before_reading_it(tmp_path, monkeypat
 
     with pytest.raises(BackupError, match="manifest exceeds its size limit"):
         verify_backup_archive(archive)
+
+
+def test_backup_rejects_symlinked_research_cache_file(tmp_path):
+    root = _source(tmp_path)
+    cache_file = root / "research" / "crm-pricing.json"
+    external = tmp_path / "external.json"
+    external.write_text('{"outside": true}', encoding="utf-8")
+    cache_file.unlink()
+    try:
+        cache_file.symlink_to(external)
+    except OSError:
+        pytest.skip("Symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="symbolic link"):
+        create_backup_archive(root, tmp_path / "snapshot.zip")
