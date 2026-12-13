@@ -469,3 +469,25 @@ def test_backup_rejects_symlinked_research_cache_file(tmp_path):
 
     with pytest.raises(BackupError, match="symbolic link"):
         create_backup_archive(root, tmp_path / "snapshot.zip")
+
+
+def test_restore_rejects_symlinked_empty_destination(tmp_path):
+    archive = tmp_path / "backup.zip"
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "progress.json").write_text("{}", encoding="utf-8")
+    (source / "topics.json").write_text('{"version": 1, "topics": {}}', encoding="utf-8")
+    create_backup_archive(source, archive)
+
+    external = tmp_path / "external"
+    external.mkdir()
+    destination = tmp_path / "restore-link"
+    try:
+        destination.symlink_to(external, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="symbolic link"):
+        restore_backup_archive(archive, destination)
+
+    assert list(external.iterdir()) == []
