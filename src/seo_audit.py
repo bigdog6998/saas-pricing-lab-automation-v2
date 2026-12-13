@@ -90,7 +90,7 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
     if canonical_host != CANONICAL_HOST:
         raise ValueError("Only the configured production canonical host is supported.")
     raw = _text(xml_content, MAX_SITEMAP_BYTES)
-    if re.search(r"<!\\s*(?:DOCTYPE|ENTITY)\\b", raw, flags=re.IGNORECASE):
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", raw, flags=re.IGNORECASE):
         raise ValueError("Sitemap XML must not contain a DTD or entity declaration.")
     try:
         root = ElementTree.fromstring(raw)
