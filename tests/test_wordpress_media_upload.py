@@ -13,6 +13,11 @@ from src.wordpress_client import (
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 
 
+def multipart_field(body, name):
+    marker = ('name="' + name + '"\r\n\r\n').encode("ascii")
+    return body.split(marker, 1)[1].split(b"\r\n", 1)[0].decode("utf-8")
+
+
 class MediaTransport:
     def __init__(self):
         self.items = []
@@ -35,13 +40,15 @@ class MediaTransport:
         assert url.endswith("/media")
         assert body.startswith(b"------SaaSPricingLabMediaBoundary")
         assert "multipart/form-data" in headers["Content-Type"]
+        assert "X-WP-Upload-Attachment-Metadata" not in headers
+        assert multipart_field(body, "title") == "pricing-chart.png"
         self.upload_calls += 1
         item = {
             "id": 55,
-            "slug": headers["X-WP-Upload-Attachment-Metadata"].split('"slug": "')[1].split('"')[0],
+            "slug": multipart_field(body, "slug"),
             "media_type": "image",
             "mime_type": "image/png",
-            "alt_text": "Pricing comparison chart",
+            "alt_text": multipart_field(body, "alt_text"),
             "source_url": "https://staging.saaspricinglab.com/wp-content/uploads/chart.png",
         }
         self.items.append(item)
