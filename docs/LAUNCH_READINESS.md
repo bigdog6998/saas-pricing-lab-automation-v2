@@ -2,10 +2,10 @@
 
 Last reviewed: 2026-12-11  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Working pull request: [#24](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/24)
+Integrated baseline: PR #24 merged; latest least-privilege WordPress role change PR #72 merged.
 
 This is an engineering readiness record, not permission to activate automation.
-The pull request must remain unmerged until the owner reviews and approves it.
+This document is a historical engineering record and must be refreshed when new code is integrated.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
