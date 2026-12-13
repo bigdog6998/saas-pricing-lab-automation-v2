@@ -15,8 +15,11 @@ def main():
 
     client = WordPressDraftClient(STAGING_SITE_URL, username, password)
     identity = client.verify_current_user()
-    if identity.get("username") != EXPECTED_USERNAME or "contributor" not in identity.get("roles", []):
-        raise SystemExit("Authenticated identity is not the expected staging Contributor.")
+    if (
+        identity.get("username") != EXPECTED_USERNAME
+        or identity.get("roles") != ["saas_automation"]
+    ):
+        raise SystemExit("Authenticated identity is not the expected staging SaaS Automation role.")
 
     print("Read-only staging post-ID diagnostic")
     print(f"Target: {STAGING_SITE_URL}")
