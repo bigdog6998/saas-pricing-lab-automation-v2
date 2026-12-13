@@ -25,6 +25,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #92: initial 19-topic editorial cluster and cannibalization review merged as commit `81f6f6a52fada88987e49fe43b155456ea265dea`.
 - PR #93: offline page-level canonical and noindex audit merged as commit `6a872fbbb1c9a9e3d2685b5bc046d9b21039db24`.
 - PR #94: Dropbox snapshots now include the separate reusable `data/research/` cache and restore-drill reporting includes checkpoint/cache file counts; merged as commit `22149dfa7bb658eb484fea57c686f5a9ee350d35`.
+- PR #95: refreshed this coordinated status document with PR #94's verified backup coverage and the actual four-file Dropbox baseline; merged as commit `b0c222203d4eedb410635ee7785d6cb8fb5d057d`.
 - PR #75 automated tests passed (Actions run 49114542229).
 - PR #75 safety check passed (Actions run 49114542147). Its restore, safe-starter, Dropbox snapshot verification, and state-save steps all completed successfully.
 - PR #77 automated tests passed: 740 tests; safety and focused quality/recovery checks passed.
@@ -35,6 +36,7 @@ This document is the single coordination index for the site's automation, backup
 - PR #91 and PR #92 checks passed before merge; PR #92 post-merge automated tests and safety checks passed.
 - PR #93 full suite passed: 774 tests; focused quality/recovery checks and the safety check passed. Post-merge main automated tests and safety checks also passed.
 - PR #94 full suite passed: 775 tests; focused quality/recovery checks and the safety check passed. Post-merge main automated tests (775 passed) and safety check passed.
+- PR #95 documentation checks passed (775-test suite and safety check); post-merge main automated tests and safety check passed.
 - Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
 
@@ -106,7 +108,7 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
 - [x] Sitemap-index optional `lastmod` values are validated as well.
 - [x] Page-level offline SEO audit checks canonical tags, non-200 responses, HTML robots directives, and `X-Robots-Tag` noindex headers.
-- [ ] Page-level canonical/noindex validator is under review in PR #93; do not count it as merged until its checks pass.
+- [x] Page-level canonical/noindex validator merged in PR #93; 774-test suite, focused quality/recovery checks, safety check, and post-merge main workflows passed.
 - [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
 - [ ] Audit the live production sitemap, robots directives, canonical tags, redirects, response codes, and internal links.
