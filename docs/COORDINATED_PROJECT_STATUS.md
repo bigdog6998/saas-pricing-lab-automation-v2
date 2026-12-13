@@ -182,7 +182,7 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Automated tests passed on that exact head: **813 passed** (Actions run 49156524400).
 - Combined article-pipeline validation passed on that exact head, including quality-gate rejection and simulated transient-error recovery/fail-safe checks (Actions run 49155113169).
 - Safety check passed on that exact head (Actions run 49156524502); it reported **813 passed** and “No website actions were performed.”
-- Current branch head is `d384d6f53060ba6ea08aa6f656c9a64ea05f84d8`; it contains a workflow-only adjustment described below. The automated tests were not re-run specifically for that final workflow-only commit.
+- The workflow-only adjustment was committed as `d384d6f53060ba6ea08aa6f656c9a64ea05f84d8`; two subsequent changes updated this status document only. The full 813-test suite was last run on `1b1f5adc23bdd948dc964a54f9545a25487af8d2`; the workflow-only edit itself has not yet been executed in a manual Dropbox verification run.
 - No live Gemini request, WordPress write, public publishing, or scheduled run was performed by those checks.
 
 ### Public read-only audit evidence
