@@ -151,10 +151,10 @@ def create_wordpress_draft(
         not isinstance(identity, dict)
         or identity.get("read_only") is not True
         or identity.get("username") != getattr(client, "username", None)
-        or identity.get("roles") != ["contributor"]
+        or identity.get("roles") != ["saas_automation"]
     ):
         raise PermissionError(
-            "WordPress account verification failed; a matching Contributor account is required."
+            "WordPress account verification failed; the dedicated SaaS Automation role is required."
         )
 
     progress = get_topic_progress(topic_id, progress_path) if progress_path else get_topic_progress(topic_id)
