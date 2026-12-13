@@ -211,7 +211,8 @@ def test_live_audit_preserves_technical_report_when_inventory_fails(monkeypatch)
     assert report["inventory_status"] == "unavailable"
     assert "Public WordPress inventory failed: RuntimeError" in report["error"]
     assert report["technical_seo"] == technical_report
-    assert "legal_pages" not in report
+    assert report["legal_pages"]["available"] is False
+    assert report["legal_pages"]["published_count"] is None
     assert report["automatic_changes_allowed"] is False
 
 
