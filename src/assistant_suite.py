@@ -131,7 +131,8 @@ def source_monitor_assistant(research_record, previous_research=None, stale_afte
     now = datetime.now(timezone.utc)
     warnings, errors, snapshots = [], [], []
     previous = {}
-    if isinstance(previous_research, dict):
+    has_previous = isinstance(previous_research, dict)
+    if has_previous:
         old_records = previous_research.get("sources")
         if not isinstance(old_records, list):
             old_records = [{
@@ -140,8 +141,25 @@ def source_monitor_assistant(research_record, previous_research=None, stale_afte
             }]
         previous = {
             item.get("source_url"): hashlib.sha256(_text(item.get("content")).encode()).hexdigest()
-            for item in old_records if isinstance(item, dict) and item.get("source_url")
+            for item in old_records
+            if isinstance(item, dict)
+            and isinstance(item.get("source_url"), str)
+            and item.get("source_url")
         }
+
+    current_urls = {record["source_url"] for record in records}
+    previous_urls = set(previous)
+    added_source_urls = sorted(current_urls - previous_urls) if has_previous else []
+    removed_source_urls = sorted(previous_urls - current_urls) if has_previous else []
+    if added_source_urls:
+        warnings.append(
+            "The current research includes new source pages; verify their claims and coverage."
+        )
+    if removed_source_urls:
+        warnings.append(
+            "Previously used source pages are missing from current research; re-check claims that relied on them."
+        )
+
     for record in records:
         checked = _text(record.get("checked_at"))
         try:
@@ -163,28 +181,49 @@ def source_monitor_assistant(research_record, previous_research=None, stale_afte
             "source_url": url,
             "content_sha256": digest,
             "changed_since_checkpoint": changed,
+            "added_since_checkpoint": has_previous and url not in previous,
             "age_days": age_days,
         })
     return {
         "status": "blocked" if errors else ("review" if warnings else "pass"),
         "source_count": len(records),
         "snapshots": snapshots,
+        "added_source_urls": added_source_urls,
+        "removed_source_urls": removed_source_urls,
         "warnings": warnings,
         "errors": errors,
+        "automatic_update_allowed": False,
     }
 
 
 def pricing_change_assistant(source_report):
-    changes = [
-        item["source_url"] for item in source_report.get("snapshots", [])
-        if item.get("changed_since_checkpoint")
+    if not isinstance(source_report, dict):
+        raise ValueError("Pricing change assistant requires a source monitor report.")
+    snapshots = source_report.get("snapshots", [])
+    if not isinstance(snapshots, list):
+        raise ValueError("Pricing change assistant received invalid source snapshots.")
+    changed = [
+        item["source_url"] for item in snapshots
+        if isinstance(item, dict) and item.get("changed_since_checkpoint") is True
+        and isinstance(item.get("source_url"), str)
     ]
+    added = source_report.get("added_source_urls", [])
+    removed = source_report.get("removed_source_urls", [])
+    if not isinstance(added, list) or not all(isinstance(url, str) for url in added):
+        raise ValueError("Pricing change assistant received invalid added-source URLs.")
+    if not isinstance(removed, list) or not all(isinstance(url, str) for url in removed):
+        raise ValueError("Pricing change assistant received invalid removed-source URLs.")
+    affected = sorted(set(changed + added + removed))
     return {
-        "status": "review" if changes else "pass",
-        "changed_source_urls": changes,
+        "status": "review" if affected else "pass",
+        "changed_source_urls": sorted(set(changed)),
+        "added_source_urls": sorted(set(added)),
+        "removed_source_urls": sorted(set(removed)),
+        "affected_source_urls": affected,
+        "automatic_update_allowed": False,
         "message": (
-            "Source changes detected. Pricing, plan and feature statements need a fresh review."
-            if changes else "No change was detected against the saved source snapshot."
+            "Source content or source coverage changed. Re-check affected pricing, plan, and feature claims before any article update."
+            if affected else "No change was detected against the saved source snapshot."
         ),
     }
 
