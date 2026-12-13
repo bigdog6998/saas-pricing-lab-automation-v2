@@ -283,3 +283,36 @@ A repository-wide open-PR review identified three open pull requests and compare
 - **PR #106 — Fix WordPress sitemap audit and document SEO/legal readiness:** remains the active draft integration candidate. Its latest application-code/test commit is `cbd6f79653ea30cfe9946cfebd2da9c23d6a63d4`. On that revision, Automated tests passed (**822 tests**, run 49158919799), Safety check passed (**822 tests**, run 49158919673, with no website actions), and Combined article pipeline validation passed (**257 quality-gate tests** and **27 retry/recovery tests**, run 49158919691). Subsequent commits update only documentation and PR metadata; they do not alter application code. PR #106 remains unmerged and requires owner review.
 
 The intended clean review sequence is: owner reviews PR #106 and its latest checks; only after that review may the owner decide whether to merge it. PRs #70 and #103 should be closed as superseded only with owner approval. Do not merge any of the three automatically.
+
+
+## Coordinated project continuation — December 13, 2026 (later review)
+
+This update records work performed after the earlier PR #106 review. It does not authorize or perform production WordPress writes, public publishing, schedule activation, Dropbox live operations, or live Gemini requests.
+
+### Dropbox backup hardening committed to PR #106
+
+- Commit `067b7f3947feb41d1b0ba28560d7704d2af86893`: backup creation now checks entry count, manifest size, and total uncompressed size before compression; Dropbox API response bodies are bounded; folder creation is attempted only after an explicit Dropbox `path/not_found` response; direct upload rejects symlink sources and independently verifies the archive before upload.
+- Commit `6439ffa661bebd6e36a3a6c934c038ea6d7ac744`: added regression coverage for preflight entry/size limits, permission errors not triggering folder creation, invalid archives being rejected before upload, and updated the upload fixture to use a real verified ZIP.
+- No Dropbox API operation was performed by these code changes. Existing real Dropbox evidence remains limited to the previously verified small four-path automation-state snapshot; a populated article/research restore drill and full WordPress backup remain outstanding.
+
+### Current CI diagnosis
+
+- PR #106 head is `6439ffa661bebd6e36a3a6c934c038ea6d7ac744` and remains open/unmerged.
+- New pull-request runs were created for Automated tests (49164363850), Safety check (49164363012), and Combined article pipeline validation (49164363010). All failed within approximately 2–3 seconds.
+- Their GitHub job records report `runner_id: 0`, empty `steps` arrays, and no runner name. The connector's job summaries also expose no steps/log URL; log downloads return `BlobNotFound`.
+- This is evidence that GitHub did not expose a runner/step execution record for these attempts. It does **not** establish a Python test failure or a passing test run. The new Dropbox tests have therefore not been validated by CI yet.
+- Do not merge PR #106 until the Actions runner/record issue is resolved and all required checks genuinely pass. Owner may need to inspect repository Actions availability/billing or GitHub service status if the runnerless failures persist.
+
+### Static workflow and WordPress boundary review
+
+- Reviewed all 17 workflow files under `.github/workflows`. The main safety workflow remains push/manual/PR only; no six-hour or other scheduled publishing trigger is configured.
+- Dropbox, public-site audit, source checks, and WordPress diagnostic/test workflows are manual dispatch workflows. WordPress staging draft/media workflows contain explicit confirmation gates and use the staging integration; they were not dispatched in this review.
+- Repository workflows declare read-only `contents` permissions; the main safety workflow additionally requests `actions: read`. No production WordPress write or live website change was performed.
+- The WordPress client validates HTTPS, the exact staging hostname, standard port, absence of URL credentials/query/fragment, disables redirects for authenticated requests, caps response size, and verifies the exact dedicated `saas_automation` role before draft handoff. The publisher independently enforces the staging API root and requires an unpublished quality-passing article plus the opt-in draft flag.
+
+### Current safety and owner gates
+
+- Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC month. No Gemini request was made and no limit changed.
+- Public publishing, auto-updates, outreach, six-hour scheduling, and production WordPress writes remain disabled.
+- Legal-page drafts remain non-publishable. Owner facts and review are still required before any legal page is published.
+- No merge has been performed. Owner approval to merge is conditional on genuine green validation; the unresolved runnerless CI failures are a hard stop.
