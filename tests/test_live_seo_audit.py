@@ -59,7 +59,7 @@ def make_fetcher(page_html=PAGE, page_status=200, robots=ROBOTS, sitemap=SITEMAP
 
     def fetch(url, max_bytes, allowed_media_types):
         return responses.get(url, {
-            "status": 404, "media_type": "text/html", "headers={}",
+            "status": 404, "media_type": "text/html", "headers": {},
             "body": b"not found", "error": None,
         })
 
@@ -121,7 +121,7 @@ def test_live_seo_audit_reports_missing_robots_and_falls_back_to_common_sitemaps
     def missing_robots(url, max_bytes, allowed_media_types):
         if url.endswith("/robots.txt"):
             return {
-                "status": 404, "media_type": "text/plain", "headers={}",
+                "status": 404, "media_type": "text/plain", "headers": {},
                 "body": b"", "error": None,
             }
         return fetch(url, max_bytes, allowed_media_types)
