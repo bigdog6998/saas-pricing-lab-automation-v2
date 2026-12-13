@@ -301,7 +301,7 @@ def test_existing_published_post_is_never_treated_as_a_verified_draft():
 
 
 
-def test_read_only_identity_verification_accepts_expected_contributor():
+def test_read_only_identity_verification_accepts_saas_automation_role():
     calls = []
 
     def transport(method, url, payload, headers, timeout):
@@ -331,6 +331,7 @@ def test_read_only_identity_verification_accepts_expected_contributor():
     [
         {"id": 7, "username": "different-user", "roles": ["saas_automation"]},
         {"id": 7, "username": "site-user", "roles": ["administrator"]},
+        {"id": 7, "username": "site-user", "roles": ["saas_automation", "administrator"]},
         {"id": 0, "username": "site-user", "roles": ["saas_automation"]},
         {"id": 7, "username": "site-user", "roles": "contributor"},
     ],
@@ -452,7 +453,7 @@ def test_read_only_post_id_lookup_rejects_invalid_ids(post_id):
     assert fake.post_calls == 0
 
 
-def test_verify_current_user_requires_matching_contributor_identity():
+def test_verify_current_user_requires_matching_saas_automation_identity():
     fake = FakeWordPress()
     client = make_client(fake)
     result = client.verify_current_user()

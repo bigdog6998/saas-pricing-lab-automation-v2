@@ -151,7 +151,7 @@ def create_wordpress_draft(
         not isinstance(identity, dict)
         or identity.get("read_only") is not True
         or identity.get("username") != getattr(client, "username", None)
-        or "saas_automation" not in identity.get("roles", [])
+        or identity.get("roles") != ["saas_automation"]
     ):
         raise PermissionError(
             "WordPress account verification failed; the dedicated SaaS Automation role is required."
