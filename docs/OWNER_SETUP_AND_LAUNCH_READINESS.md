@@ -32,7 +32,7 @@ If and when approved, add credentials directly to the GitHub repository's Action
 
 Expected secret names:
 - `GEMINI_API_KEY` — Gemini API key.
-- `WP_URL` — approved WordPress site or staging URL.
+- `WP_URL` — staging WordPress URL only (`https://staging.saaspricinglab.com`); the automated draft handoff rejects the production host.
 - `WP_USER` — WordPress user permitted to create drafts.
 - `WP_APP_PASSWORD` — dedicated WordPress application password.
 
