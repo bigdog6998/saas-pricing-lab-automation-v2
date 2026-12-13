@@ -183,6 +183,25 @@ def test_markdown_is_rendered_to_wordpress_html_and_sanitized():
     assert '<a href="https://example.com/pricing">' in rendered
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://vendor.example/pricing?ref=abc123",
+        "https://vendor.example/pricing?tag=associate-20",
+        "https://vendor.example/pricing?utm_source=newsletter",
+        "https://shareasale.com/r.cfm?b=123",
+        "https://bit.ly/example",
+        "https://vendor.example/affiliate-link",
+        "https://vendor.example/referral/offer",
+    ],
+)
+def test_markdown_renderer_blocks_affiliate_referral_and_tracking_links(url):
+    with pytest.raises(ValueError, match="affiliate, referral, or tracking link"):
+        wordpress_publisher.render_markdown_for_wordpress(
+            f"[Vendor link]({url})"
+        )
+
+
 def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
     rendered = wordpress_publisher.render_markdown_for_wordpress(
         '<script>alert(1)</script>\n\n'
