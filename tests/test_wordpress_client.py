@@ -24,7 +24,7 @@ class FakeWordPress:
         if method == "GET":
             query = parse_qs(urlsplit(url).query)
             if urlsplit(url).path.rstrip("/").endswith("/users/me"):
-                return {"id": 9, "username": "site-user", "roles": ["contributor"]}
+                return {"id": 9, "username": "site-user", "roles": ["saas_automation"]}
             if urlsplit(url).path.rstrip("/").endswith("/posts/101"):
                 return next((post for post in self.posts if post["id"] == 101), {})
             if "slug" in query:
@@ -306,7 +306,7 @@ def test_read_only_identity_verification_accepts_expected_contributor():
 
     def transport(method, url, payload, headers, timeout):
         calls.append((method, url, payload))
-        return {"id": 7, "username": "site-user", "roles": ["contributor"]}
+        return {"id": 7, "username": "site-user", "roles": ["saas_automation"]}
 
     client = WordPressDraftClient(
         "https://staging.saaspricinglab.com", "site-user",
@@ -317,7 +317,7 @@ def test_read_only_identity_verification_accepts_expected_contributor():
     assert result == {
         "user_id": 7,
         "username": "site-user",
-        "roles": ["contributor"],
+        "roles": ["saas_automation"],
         "read_only": True,
     }
     assert len(calls) == 1
@@ -329,9 +329,9 @@ def test_read_only_identity_verification_accepts_expected_contributor():
 @pytest.mark.parametrize(
     "response",
     [
-        {"id": 7, "username": "different-user", "roles": ["contributor"]},
+        {"id": 7, "username": "different-user", "roles": ["saas_automation"]},
         {"id": 7, "username": "site-user", "roles": ["administrator"]},
-        {"id": 0, "username": "site-user", "roles": ["contributor"]},
+        {"id": 0, "username": "site-user", "roles": ["saas_automation"]},
         {"id": 7, "username": "site-user", "roles": "contributor"},
     ],
 )
@@ -410,7 +410,7 @@ def test_read_only_post_id_lookup_returns_safe_metadata_without_content():
         assert method == "GET"
         assert payload is None
         if "/users/me?" in url:
-            return {"id": 7, "username": "site-user", "roles": ["contributor"]}
+            return {"id": 7, "username": "site-user", "roles": ["saas_automation"]}
         parsed = urlsplit(url)
         assert parsed.path.endswith("/posts/15")
         assert parse_qs(parsed.query) == {
@@ -459,7 +459,7 @@ def test_verify_current_user_requires_matching_contributor_identity():
     assert result == {
         "user_id": 9,
         "username": "site-user",
-        "roles": ["contributor"],
+        "roles": ["saas_automation"],
         "read_only": True,
     }
 
@@ -474,7 +474,7 @@ def test_verify_current_user_rejects_admin_role():
     from urllib.parse import urlsplit
     client = make_client(fake)
     client.transport = admin_transport
-    with pytest.raises(Exception, match="Contributor account"):
+    with pytest.raises(Exception, match="SaaS Automation account"):
         client.verify_current_user()
 
 
