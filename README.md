@@ -12,6 +12,20 @@ or make public website changes.
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
 
+## Coordinated project handoff
+
+The current project status, owner-only actions, and editorial safeguards are collected here:
+
+- [Coordinated project status](docs/COORDINATED_PROJECT_STATUS.md)
+- [Final owner action packet](docs/OWNER_FINAL_ACTION_PACKET.md)
+- [Launch readiness baseline and current PR status](docs/LAUNCH_READINESS.md)
+- [Editorial depth and word-count policy](docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md)
+- [Topic catalog review](docs/TOPIC_CATALOG_REVIEW.md)
+- [Safe existing-content update design](docs/SAFE_CONTENT_UPDATE_DESIGN.md)
+- [SEO and legal readiness review](docs/SEO_AND_LEGAL_READINESS_REVIEW.md)
+
+These documents describe preparation and safeguards; they do not authorize merging, live website changes, Dropbox restore operations, scheduled execution, Gemini API tests, or publishing.
+
 ## Repository layout
 
 - `src/` — application code
