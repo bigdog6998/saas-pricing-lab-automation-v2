@@ -85,3 +85,15 @@ outdated, and semantic interpretation still involves model judgment. No article
 is approved merely because the model says it is supported; local checks verify
 the quotation and URL. The feature remains unmerged and does not change the
 publishing, updating, outreach, or scheduling permissions.
+
+
+## Coordinated reliability project — December 13, 2026
+
+Validated PR #73 head `05fa4e5452143a3db718c77df77bce3f84122b53`:
+- Full automated test suite: **709 passed** (run 49111348944; 3.39 seconds).
+- Safety check: passed (run 49111348893).
+- Combined offline validation: quality-gate rejection passed and temporary-error recovery/fail-safe passed (run 49111348897).
+- The first test run caught one legacy test expecting the old 160/3,200 request budgets. The implementation was not relaxed; the test was corrected to assert the fixed 30/day and 100/month ceilings, then the complete suite passed.
+- No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
+
+The changes are in PR #73 and have not been merged. The request-count limits are enforced in application code, while all website and publishing permissions remain disabled.
