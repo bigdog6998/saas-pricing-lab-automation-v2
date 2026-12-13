@@ -84,3 +84,31 @@ def test_site_usage_is_attributed_without_replacing_global_totals(monkeypatch, t
     assert saved["days"][day]["requests"] == 2
     assert saved["sites"]["saas-pricing-lab"]["days"][day]["requests"] == 1
     assert saved["sites"]["second-site"]["days"][day]["requests"] == 1
+
+
+
+def test_daily_request_ceiling_defaults_to_thirty_and_cannot_be_raised(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
+    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_MONTH", raising=False)
+    for index in range(30):
+        reserve_gemini_request("model-a", f"request-{index}")
+    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
+        reserve_gemini_request("model-a", "request-31")
+
+
+def test_daily_request_ceiling_rejects_configuration_above_thirty(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "31")
+    with pytest.raises(GeminiBudgetExceeded, match="outside the permitted safety range"):
+        reserve_gemini_request("model-a", "prompt")
+
+
+def test_monthly_request_ceiling_rejects_configuration_above_one_hundred(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "101")
+    with pytest.raises(GeminiBudgetExceeded, match="outside the permitted safety range"):
+        reserve_gemini_request("model-a", "prompt")
