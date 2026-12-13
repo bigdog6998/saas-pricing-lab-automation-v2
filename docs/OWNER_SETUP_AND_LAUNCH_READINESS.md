@@ -4,12 +4,12 @@ This document is a preparation guide. It does not authorize merging, enabling au
 
 ## Current safe state
 
-- Work is being prepared on the draft pull request branch, not the live `main` branch.
+- The core application is integrated on `main`; PR #72 added exact least-privilege WordPress role enforcement. PR #73 contains additional Gemini budget and workflow maintenance changes and remains under review.
 - Automation and all website-facing permissions remain disabled by default.
 - The current workflow is a safety check; it has no six-hour publishing schedule.
-- WordPress integration is draft-only. Automated tests use simulated responses; no authenticated WordPress connection or draft creation has yet been verified against the actual site.
+- WordPress integration is staging-only and draft-only. A separately approved staging end-to-end test created and remotely verified one unpublished draft with a featured image. No production WordPress writes or public publishing have been performed.
 - A separate staging copy is available at `https://staging.saaspricinglab.com`; the production site is `https://saaspricinglab.com`.
-- Any first real WordPress integration test must use staging only, and only after separate approval. It must be limited to one clearly labeled unpublished draft, followed by remote read-back verification and a manual stop. It must not edit existing pages, publish, update, or schedule content. Never use the production site for the initial write test.
+- The first staging end-to-end draft test has already passed. Any additional staging write test still requires separate approval and must be limited to a specific operation. No production-site write, public publishing, updating, or scheduled content is authorized.
 - The curated topic catalog is not live keyword-volume research.
 - GitHub progress artifacts are temporary (up to 90 days); they are not a permanent content archive.
 - Latest follow-up validation: GitHub Actions run [48169260995](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/48169260995) completed successfully with **362 tests passing**. The staging URL and read-only Contributor identity checks passed; the safe starter passed; Dropbox restore/upload and website actions were skipped. No authenticated WordPress request was made.
@@ -138,3 +138,13 @@ Staging is now created and the dedicated Contributor account/application passwor
 - To authorize the workflow to create the secret, the owner will need a short-lived GitHub fine-grained personal access token limited to this one repository, with **Secrets: Read and write** permission. It is supplied only as the temporary Actions secret `GH_SECRETS_WRITE_TOKEN`; the workflow is designed to delete that secret and `DROPBOX_AUTH_CODE_TEMP` after the attempt.
 - The OAuth setup workflow is now present on the default `main` branch and has been used successfully. The Dropbox Actions credentials are configured as protected repository secrets.
 - No additional authorization code, temporary GitHub token, or OAuth setup run is needed for the current connection. The separate manual verification workflow subsequently completed with a green success result.
+
+
+## Current project status — December 13, 2026
+
+- PR #72 is merged and its exact-role WordPress security checks passed.
+- PR #73 contains the coordinated Gemini budget hardening and GitHub Actions maintenance work. Its first integrated revision passed 709 automated tests, the safety check, and both combined offline validation jobs. Later workflow-action maintenance changes are being revalidated on the updated PR head.
+- Gemini request-count ceilings are being fixed at 30 attempts per UTC day and 100 per UTC month; no live Gemini API test was run during these code checks.
+- The verified staging draft test is historical approval for that one test only. No repeat staging write is authorized by this status note.
+- Public publishing, auto-updates, outreach, and the six-hour schedule remain disabled. The schedule is design-only; no cron trigger is configured.
+- Dropbox backup code and isolated restore tests exist. A synthetic Dropbox verification was successful, but a full populated project snapshot and a complete website/database/media backup are not yet verified.
