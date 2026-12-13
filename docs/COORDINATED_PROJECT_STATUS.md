@@ -223,6 +223,14 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Confirm actual privacy/cookie/analytics/AdSense practices and obtain missing legal facts before finalizing or publishing policy pages.
 - Keep the six-hour schedule, public publishing, auto-updates, outreach, and other website actions disabled until their separate launch gates and explicit approvals are complete.
 
+### Queue-wide editorial overlap and restore-destination hardening — December 13, 2026
+
+- Added a queue-wide topic overlap gate in `src/job_runner.py`. It evaluates the full configured and generated queue before article research or model requests, so unregistered topics are checked too.
+- The gate combines title-term overlap with primary-keyword intent. A title-only match is not enough: it must also have the same primary keyword or at least two shared meaningful query terms. This avoids treating different vendors' pricing pages or a vendor's core pricing guide and distinct usage/credits guide as duplicates solely because they share template wording.
+- Added generic pricing-template terms to the title-overlap stopword list and regression tests for likely same-intent topics, unrelated vendor templates, and the curated 19-topic queue.
+- Tightened Dropbox restore isolation: `restore_backup_archive` now rejects a destination that is itself a symbolic link, even if the target directory is empty. Added a regression test to ensure the external target remains untouched.
+- **Validation is currently not green for this latest batch.** An initial run after the queue guard was added reported one failure in the curated-queue false-positive test (826 passed, 1 failed). The title/keyword gate was refined afterward. The subsequent full Automated tests (run 49160140158), Safety check (run 49160140140), and Combined article pipeline validation (run 49160140148) are reported as failed, but the GitHub log-download endpoint returned a missing-log error through the available integration, so the precise failing assertion in those reruns could not be confirmed. Do not merge this batch until the failure is diagnosed and all three checks pass. The previously validated 822-test evidence applies only to the earlier source/test revision and does not cover these new changes.
+
 ### Additional WordPress boundary review — December 13, 2026
 
 - Tightened `WordPressDraftClient` so its constructor accepts only `staging.saaspricinglab.com`. Production read-only inventory remains in the separate `WordPressPublicInventory` path. The normal publisher already enforced staging-only routing; this adds a second, lower-level guard against accidental production draft writes.
