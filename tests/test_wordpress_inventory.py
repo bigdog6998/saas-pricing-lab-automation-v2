@@ -234,8 +234,8 @@ def test_default_transport_reports_http_status_without_response_body(
                 request.full_url,
                 status,
                 "test response",
-                headers={"Set-Cookie": "must-not-appear"},
-                fp=None,
+                {"Set-Cookie": "must-not-appear"},
+                None,
             )
 
     monkeypatch.setattr(
