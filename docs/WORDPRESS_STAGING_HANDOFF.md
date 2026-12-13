@@ -2,7 +2,7 @@
 
 ## Scope
 
-The WordPress handoff is staging-only and creates drafts, never public posts. It requires the explicit ALLOW_WORDPRESS_DRAFTS opt-in, a reviewed article with passing quality checks, and the dedicated Contributor account. The normal starter workflow does not call this handoff.
+The WordPress handoff is staging-only and creates drafts, never public posts. It requires the explicit ALLOW_WORDPRESS_DRAFTS opt-in, a reviewed article with passing quality checks, and the dedicated SaaS Automation role. The normal starter workflow does not call this handoff.
 
 ## Article fields
 
