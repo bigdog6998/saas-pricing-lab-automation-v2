@@ -1,6 +1,5 @@
 """Safe preparation helpers for WordPress staging featured images."""
 import hashlib
-import json
 import re
 
 MAX_IMAGE_BYTES = 10_000_000
@@ -43,19 +42,19 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
     body_parts = []
     for field_name, field_value in fields:
         body_parts.append(
-            ("--" + boundary + "\\r\\n").encode("ascii")
-            + ('Content-Disposition: form-data; name="' + field_name + '"\\r\\n\\r\\n').encode("ascii")
+            ("--" + boundary + "\r\n").encode("ascii")
+            + ('Content-Disposition: form-data; name="' + field_name + '"\r\n\r\n').encode("ascii")
             + field_value.encode("utf-8")
-            + b"\\r\\n"
+            + b"\r\n"
         )
     body_parts.append(
-        ("--" + boundary + "\\r\\n").encode("ascii")
-        + ('Content-Disposition: form-data; name="file"; filename="' + filename + '"\\r\\n').encode("utf-8")
-        + ("Content-Type: " + mime_type + "\\r\\n\\r\\n").encode("ascii")
+        ("--" + boundary + "\r\n").encode("ascii")
+        + ('Content-Disposition: form-data; name="file"; filename="' + filename + '"\r\n').encode("utf-8")
+        + ("Content-Type: " + mime_type + "\r\n\r\n").encode("ascii")
         + image_bytes
-        + b"\\r\\n"
+        + b"\r\n"
     )
-    body = b"".join(body_parts) + ("--" + boundary + "--\\r\\n").encode("ascii")
+    body = b"".join(body_parts) + ("--" + boundary + "--\r\n").encode("ascii")
     metadata = {
         "slug": slug,
         "sha256": digest,
