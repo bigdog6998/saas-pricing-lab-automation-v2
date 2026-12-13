@@ -401,6 +401,7 @@ def audit_public_inventory(inventory):
     return {
         "mode": "read_only_public_inventory",
         "site_url": PRODUCTION_SITE_URL,
+        "inventory_status": "available",
         "published_posts": post_count,
         "published_pages": page_count,
         "total_links": total_links,
