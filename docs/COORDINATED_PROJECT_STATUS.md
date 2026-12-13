@@ -112,7 +112,8 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 - [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
 - [x] Sitemap-index optional `lastmod` values are validated as well.
 - [x] Page-level offline SEO audit checks canonical tags, non-200 responses, HTML robots directives, and `X-Robots-Tag` noindex headers.
-- [x] Manual production read-only inventory audit workflow merged in PR #98; it inspects published links and legal-page presence using unauthenticated GET only. It has not yet been run against the live site and requires a manual GitHub Actions confirmation.
+- [x] Manual production read-only inventory audit workflow merged in PR #98; it inspects published links and legal-page presence using unauthenticated GET only.
+- [ ] PR #100 extends that workflow to fetch robots.txt, sitemap files, and a bounded sample of canonical/noindex page responses over pinned HTTPS; tests are pending. The live audit still requires manual GitHub Actions confirmation.
 - [x] Page-level canonical/noindex validator merged in PR #93; 774-test suite, focused quality/recovery checks, safety check, and post-merge main workflows passed.
 - [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible and a web search returned no results for the domain; that is not proof that no pages are indexed, so the live configuration and index status remain unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
