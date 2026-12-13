@@ -293,6 +293,7 @@ def test_main_reports_verified_snapshot_contents_and_size(monkeypatch, capsys):
             "file_count": 4,
             "size": 2048,
             "available_bytes_before_upload": 4096,
+            "files": ["progress.json", "topics.json", "content/sample.json", "gemini_usage.json"],
             "retention": {"status": "planned", "deletion_performed": False},
         },
     )
@@ -303,6 +304,7 @@ def test_main_reports_verified_snapshot_contents_and_size(monkeypatch, capsys):
     assert "Verified snapshot file count: 4" in output
     assert "Verified archive size: 2048 bytes" in output
     assert "Dropbox free space before upload: 4096 bytes" in output
+    assert "Verified snapshot files: progress.json, topics.json, content/sample.json, gemini_usage.json" in output
 
 
 def test_main_reports_restored_snapshot_file_count(monkeypatch, capsys):
