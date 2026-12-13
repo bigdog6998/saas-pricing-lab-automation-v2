@@ -178,7 +178,8 @@ def test_main_writes_partial_report_when_inventory_is_unavailable(monkeypatch, t
         },
     )
 
-    site_readonly_audit.main()
+    with pytest.raises(SystemExit, match="Audit incomplete"):
+        site_readonly_audit.main()
 
     output = tmp_path / "site-readonly-audit-report.json"
     report = json.loads(output.read_text(encoding="utf-8"))
