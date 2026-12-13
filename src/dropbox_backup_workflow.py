@@ -175,12 +175,16 @@ def upload_verified_snapshot(
         # planning are advisory only; a listing failure must not invalidate an
         # already uploaded and independently verified snapshot.
         retention = _retention_dry_run(client, uploaded["path"])
+        snapshot_files = [
+            item["path"] for item in verify_backup_archive(archive)["files"]
+        ]
 
     return {
         "status": "uploaded_and_verified",
         "path": uploaded["path"],
         "size": details["archive_bytes"],
         "file_count": details["file_count"],
+        "files": snapshot_files,
         "available_bytes_before_upload": usage["available_bytes"],
         "retention": retention,
     }
@@ -208,6 +212,17 @@ def main() -> None:
             "Dropbox free space before upload: "
             f"{result['available_bytes_before_upload']} bytes"
         )
+    snapshot_files = result.get("files")
+    if isinstance(snapshot_files, list):
+        safe_paths = [
+            value for value in snapshot_files
+            if isinstance(value, str) and value and len(value) <= 512
+        ]
+        visible_paths = safe_paths[:20]
+        if visible_paths:
+            print("Verified snapshot files: " + ", ".join(visible_paths))
+        if len(safe_paths) > len(visible_paths):
+            print(f"Additional snapshot files omitted from log: {len(safe_paths) - len(visible_paths)}")
     if result.get("reason"):
         print(f"Reason: {result['reason']}")
     retention = result.get("retention")
