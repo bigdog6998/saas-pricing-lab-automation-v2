@@ -140,3 +140,26 @@ def test_resource_fetcher_rejects_noncanonical_host_without_network_access():
     )
     assert result["status"] is None
     assert "canonical production" in result["error"]
+
+
+def test_live_seo_audit_uses_wordpress_sitemap_when_plugin_index_is_missing():
+    no_declared_sitemap = "User-agent: *\\nAllow: /\\n"
+    base = make_fetcher(robots=no_declared_sitemap)
+
+    def fetch(url, max_bytes, allowed_media_types):
+        if url.endswith("/sitemap_index.xml"):
+            return {
+                "status": 404, "media_type": "text/html", "headers": {},
+                "body": b"not found", "error": None,
+            }
+        if url.endswith("/wp-sitemap.xml"):
+            return {
+                "status": 200, "media_type": "application/xml", "headers": {},
+                "body": URLSET.encode("utf-8"), "error": None,
+            }
+        return base(url, max_bytes, allowed_media_types)
+
+    report = audit_live_seo_resources(fetcher=fetch)
+    assert report["valid"] is True
+    assert report["sitemap_page_url_count"] == 1
+    assert any("optional" not in item.casefold() for item in report["warnings"]) is True
