@@ -178,10 +178,11 @@ This addendum records the latest review of PR #106 and the read-only production 
 
 - Current reviewed branch: `fix/wordpress-sitemap-audit-and-readiness`.
 - PR #106 remains a draft and is not merged.
-- Latest PR head reviewed: `efc8498603761975bd4358520e9fbb3a52cc5349`.
-- Automated tests passed on that exact head: **813 passed** (Actions run 49155113186).
+- Latest fully tested source/documentation head before the workflow-only adjustment: `1b1f5adc23bdd948dc964a54f9545a25487af8d2`.
+- Automated tests passed on that exact head: **813 passed** (Actions run 49156524400).
 - Combined article-pipeline validation passed on that exact head, including quality-gate rejection and simulated transient-error recovery/fail-safe checks (Actions run 49155113169).
-- Safety check passed on that exact head (Actions run 49155113342).
+- Safety check passed on that exact head (Actions run 49156524502); it reported **813 passed** and “No website actions were performed.”
+- Current branch head is `d384d6f53060ba6ea08aa6f656c9a64ea05f84d8`; it contains a workflow-only adjustment described below. The automated tests were not re-run specifically for that final workflow-only commit.
 - No live Gemini request, WordPress write, public publishing, or scheduled run was performed by those checks.
 
 ### Public read-only audit evidence
@@ -197,7 +198,7 @@ This addendum records the latest review of PR #106 and the read-only production 
 ### Additional backup and automation review findings
 
 - Dropbox archive creation, manifest validation, SHA-256 verification, bounded download, and isolated restore protections are present in the reviewed code. Remote retention remains dry-run only; no Dropbox snapshot deletion is implemented.
-- The manual Dropbox backup-verification workflow currently checks out a fixed historical commit (`d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66`, dated 2026-12-08). Its synthetic round-trip test therefore does not by itself validate every later change on the current project branch. A future verification should be deliberately pinned to the reviewed implementation intended for that test.
+- The manual Dropbox backup-verification workflow previously checked out a fixed historical commit (`d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66`, dated 2026-12-08). The current branch now changes this to `${{ github.sha }}` so a future manual verification tests the exact workflow-dispatch revision. This workflow edit has not yet been run against Dropbox; no Dropbox upload/download/restore was performed by this review.
 - The main safety workflow remains manual/push/PR driven and has no six-hour schedule. No schedule has been added.
 - Gemini request defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. The existing validated configuration maxima are unchanged. Do not alter any Gemini limit or run a live Gemini test without explicit owner approval.
 
