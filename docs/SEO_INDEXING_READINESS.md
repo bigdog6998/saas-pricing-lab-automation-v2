@@ -44,6 +44,19 @@ The repository now includes `src/seo_audit.py`:
 
 Use the helpers against a saved copy of the live `robots.txt` and sitemap response only after retrieving those files through an approved read-only method. A successful unit test does not establish the current live site's SEO configuration.
 
+
+## Manual public-site audit (read-only)
+
+The manual GitHub Actions workflow `Live public site read-only audit` runs `src/site_readonly_audit.py` against the production WordPress public REST API.
+
+- It uses unauthenticated GET requests only and is limited to the fixed production host `https://saaspricinglab.com`.
+- It inventories publicly published posts and pages, extracts bounded link lists, flags affiliate/referral/tracking URLs, insecure HTTP links, staging-host links, and unsafe URL schemes, and checks the seven required legal/trust pages.
+- It never reads private drafts, authenticates to WordPress, edits or removes links, creates legal pages, publishes content, or changes site settings.
+- The workflow is manual-dispatch only. The boolean confirmation must be selected before it runs. Its JSON report is retained as a GitHub Actions artifact for seven days.
+- The report is not a compliance determination. It does not verify Search Console, AdSense approval, consent behavior, cookies, canonical HTML, or whether Google has indexed the site.
+
+The live audit has not yet been run. A successful offline test of its parser does not establish what is currently published on the website.
+
 ## Guardrails
 
 - Never submit staging URLs, private drafts, preview URLs, or unpublished articles.
