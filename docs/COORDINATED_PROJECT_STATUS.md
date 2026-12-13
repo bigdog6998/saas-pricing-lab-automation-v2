@@ -18,6 +18,9 @@ This document is the single coordination index for the site's automation, backup
 - PR #84: sitemap-index `lastmod` validation merged as commit `13ddab85ad19409c1ac38fb54584d107525e0886`.
 - PR #85: verified Dropbox snapshot file-path reporting merged as commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba`.
 - PR #86: AdSense-only privacy and launch readiness checklist merged as commit `81691b82518f30435ee40c57e33b1e3066a0b91a`.
+- PR #87: refreshed coordinated status/evidence record merged as commit `8eb57ca15641f0c9709bc99c377828d66e871b19`.
+- PR #89: article writer prompt now explicitly enforces the AdSense-only/no-affiliate policy.
+- PR #90: WordPress draft renderer now deterministically blocks common affiliate/referral/tracking URLs before draft handoff; merged as commit `f0aadf4e74b9ac65c70cf58fbef317afadf4a03e`.
 - PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
 - PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #75 automated tests passed (Actions run 49114542229).
@@ -25,6 +28,8 @@ This document is the single coordination index for the site's automation, backup
 - PR #77 automated tests passed: 740 tests; safety and focused quality/recovery checks passed.
 - PR #79 backup-reporting changes initially exposed a temporary-archive lifetime bug; it was corrected before merge. PR #85 final suite passed: 743 tests, with safety and focused quality/recovery checks passed.
 - PR #84 sitemap-index validation passed all checks; PR #86 AdSense documentation checks passed.
+- PR #89 AdSense-only prompt and PR #90 affiliate-link guardrails passed; PR #90 full suite: 750 tests, plus focused quality/recovery and safety checks.
+- Post-merge main workflows for PR #90 are queued/running; verify before marking the latest commit green.
 - Post-merge main safety workflows through commit `36d04b19e2ad588d5b4484d747bed18ab0e381ba` passed, including Dropbox restore, safety tests, safe starter, verified Dropbox upload, and state-save steps.
 - Latest main commit `81691b82518f30435ee40c57e33b1e3066a0b91a` post-merge workflows are queued/running; do not report them as passed until confirmed.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
@@ -82,6 +87,7 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 ### 4. WordPress publishing readiness
 
 - [x] Dedicated `saas_automation` role is checked exactly; mixed administrator roles are rejected.
+- [x] Draft renderer blocks common affiliate/referral parameters, known affiliate networks, link shorteners, and obvious affiliate/referral paths; direct clean official links remain allowed.
 - [x] Historical one-time staging draft and featured-image test passed.
 - [ ] Review draft metadata, canonical URL behavior, featured images, categories/tags, and failure handling from code and offline tests.
 - [ ] Reconfirm staging configuration only when a specific new staging action is approved.
