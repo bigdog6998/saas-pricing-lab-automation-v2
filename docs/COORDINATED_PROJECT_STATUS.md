@@ -195,6 +195,15 @@ This addendum records the latest review of PR #106 and the read-only production 
 - The sitemap contained the homepage, sample page, Hello World post, Uncategorized category archive, and author archive. The owner should decide whether the placeholder post/page and thin archives should remain indexable.
 - The read-only audit did not change WordPress content or settings.
 
+### Content and research pipeline review
+
+- The configured editorial catalog contains **19 topics**, with no duplicate topic IDs or normalized titles found in this review. Six explicit comparison pairs are configured.
+- The topic jobs seed one or two official URLs. When fewer than five are supplied, the research pipeline uses Gemini Google Search grounding to discover additional candidate URLs on the approved domains; search snippets do not count as evidence. Each selected candidate must still pass the pinned HTTPS official-source fetch and duplicate-content checks. Research is held unless at least five distinct source records pass, with a maximum of ten.
+- Source discovery and subsequent model calls use the shared Gemini reservation/retry path, so each attempt is counted before network I/O. No live Gemini request was made during this review.
+- The current configured article target is **800 words**, and the writer/preflight/repair stages enforce a **600–1,000-word** format. This is shorter than the earlier long-form objective. Reassess the editorial length against reader intent, evidence depth, and the fixed Gemini usage ceiling before changing it; no word target or Gemini limit was changed in this review.
+- The writer prompt explicitly enforces the AdSense-only policy: no affiliate links, referral codes, paid placements, sponsored content, or tracking links. The WordPress draft renderer also has a separate affiliate/tracking-link block.
+- No topic catalog, article target, research prompt, Gemini setting, or content was changed during this review.
+
 ### Additional backup and automation review findings
 
 - Dropbox archive creation, manifest validation, SHA-256 verification, bounded download, and isolated restore protections are present in the reviewed code. Remote retention remains dry-run only; no Dropbox snapshot deletion is implemented.
