@@ -25,7 +25,7 @@ TEST_CONTENT = (
 
 
 def run_test():
-    """Verify the dedicated Contributor account, then create/recover one draft."""
+    """Verify the dedicated SaaS Automation account, then create/recover one draft."""
     if os.getenv(CONFIRMATION_ENV, "").strip().lower() != "true":
         raise SystemExit(
             "Explicit workflow confirmation is required; no WordPress request was made."
@@ -44,9 +44,9 @@ def run_test():
     identity = client.verify_current_user()
     if (
         identity.get("username") != EXPECTED_USERNAME
-        or "contributor" not in identity.get("roles", [])
+        or identity.get("roles") != ["saas_automation"]
     ):
-        raise SystemExit("The authenticated account is not the expected staging Contributor.")
+        raise SystemExit("The authenticated account is not the expected staging SaaS Automation role.")
 
     draft = client.create_draft(
         TEST_TOPIC_ID, TEST_TITLE, TEST_CONTENT
