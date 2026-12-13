@@ -30,6 +30,18 @@ This plan improves discovery of pages that are already publicly available. It do
 - Confirm the site does not expose staging or draft URLs in its public sitemap.
 - Validate sitemap XML, canonical tags, robots directives, response codes, and internal links on the live site before activation.
 
+## Offline validation helper
+
+The repository now includes `src/seo_audit.py`:
+
+- `validate_robots_txt(content)` checks sitemap declarations, unsafe sitemap hosts, and a global `User-agent: * / Disallow: /` site block.
+- `validate_sitemap_xml(content)` validates standard sitemap XML and sitemap indexes, limits input size and entry count, rejects noncanonical/staging URLs and duplicates, and checks the syntax of optional `lastmod` values.
+- Sitemap-index child files must be fetched and validated separately.
+- A syntactically valid `lastmod` is not evidence that the date is truthful.
+- These functions are offline validators only. They do not fetch the live site, change WordPress, submit to Search Console, or send IndexNow notifications.
+
+Use the helpers against a saved copy of the live `robots.txt` and sitemap response only after retrieving those files through an approved read-only method. A successful unit test does not establish the current live site's SEO configuration.
+
 ## Guardrails
 
 - Never submit staging URLs, private drafts, preview URLs, or unpublished articles.
