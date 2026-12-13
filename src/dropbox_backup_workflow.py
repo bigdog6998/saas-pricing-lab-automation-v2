@@ -199,6 +199,15 @@ def main() -> None:
         print(f"Restored snapshot: {result['snapshot']}")
     if result.get("path"):
         print(f"Verified backup path: {result['path']}")
+    if isinstance(result.get("file_count"), int) and not isinstance(result.get("file_count"), bool):
+        print(f"Verified snapshot file count: {result['file_count']}")
+    if isinstance(result.get("size"), int) and not isinstance(result.get("size"), bool):
+        print(f"Verified archive size: {result['size']} bytes")
+    if isinstance(result.get("available_bytes_before_upload"), int):
+        print(
+            "Dropbox free space before upload: "
+            f"{result['available_bytes_before_upload']} bytes"
+        )
     if result.get("reason"):
         print(f"Reason: {result['reason']}")
     retention = result.get("retention")

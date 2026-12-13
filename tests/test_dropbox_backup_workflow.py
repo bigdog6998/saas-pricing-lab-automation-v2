@@ -280,3 +280,45 @@ def test_restore_recovers_original_directory_after_interrupted_first_swap(
     assert target.is_dir()
     assert '"original"' in (target / "progress.json").read_text(encoding="utf-8")
     assert not previous.exists()
+
+
+def test_main_reports_verified_snapshot_contents_and_size(monkeypatch, capsys):
+    monkeypatch.setenv("DROPBOX_BACKUP_ACTION", "upload")
+    monkeypatch.setattr(
+        workflow,
+        "upload_verified_snapshot",
+        lambda: {
+            "status": "uploaded_and_verified",
+            "path": "/snapshots/saas-pricing-lab-12345-1.zip",
+            "file_count": 4,
+            "size": 2048,
+            "available_bytes_before_upload": 4096,
+            "retention": {"status": "planned", "deletion_performed": False},
+        },
+    )
+
+    workflow.main()
+
+    output = capsys.readouterr().out
+    assert "Verified snapshot file count: 4" in output
+    assert "Verified archive size: 2048 bytes" in output
+    assert "Dropbox free space before upload: 4096 bytes" in output
+
+
+def test_main_reports_restored_snapshot_file_count(monkeypatch, capsys):
+    monkeypatch.setenv("DROPBOX_BACKUP_ACTION", "restore")
+    monkeypatch.setattr(
+        workflow,
+        "restore_latest",
+        lambda: {
+            "status": "restored",
+            "snapshot": "saas-pricing-lab-12345-1.zip",
+            "file_count": 4,
+        },
+    )
+
+    workflow.main()
+
+    output = capsys.readouterr().out
+    assert "Restored snapshot: saas-pricing-lab-12345-1.zip" in output
+    assert "Verified snapshot file count: 4" in output
