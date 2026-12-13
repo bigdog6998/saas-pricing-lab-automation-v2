@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   initialize-and-backup:
-    if: inputs.confirm_empty_history == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_empty_history == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
