@@ -178,12 +178,14 @@ This addendum records the latest review of PR #106 and the read-only production 
 
 - Current reviewed branch: `fix/wordpress-sitemap-audit-and-readiness`.
 - PR #106 remains a draft and is not merged.
-- Latest fully tested source/documentation head before the workflow-only adjustment: `1b1f5adc23bdd948dc964a54f9545a25487af8d2`.
-- Automated tests passed on that exact head: **813 passed** (Actions run 49156524400).
-- Combined article-pipeline validation passed on that exact head, including quality-gate rejection and simulated transient-error recovery/fail-safe checks (Actions run 49155113169).
-- Safety check passed on that exact head (Actions run 49156524502); it reported **813 passed** and “No website actions were performed.”
-- The workflow-only adjustment was committed as `d384d6f53060ba6ea08aa6f656c9a64ea05f84d8`; two subsequent changes updated this status document only. The full 813-test suite was last run on `1b1f5adc23bdd948dc964a54f9545a25487af8d2`; the workflow-only edit itself has not yet been executed in a manual Dropbox verification run.
-- No live Gemini request, WordPress write, public publishing, or scheduled run was performed by those checks.
+- Latest validated source/test head: `9681c66354ddfce616dc184bffa7595f6c73fd83`.
+- Automated tests passed: **816 passed** (Actions run 49157201187).
+- Safety check passed: **816 passed**, and reported “No website actions were performed” (Actions run 49157201201).
+- Combined article-pipeline validation passed: **257 quality-gate tests** and **27 simulated retry/recovery tests** passed (Actions run 49157201171).
+- Added main-branch-only guards to shared recovery, Dropbox restore/upload, Gemini-ledger, and state-artifact steps in `main.yml`; the explicit empty-state Dropbox baseline is also restricted to `main`. Added static regression tests and updated the checkpoint workflow test to enforce those conditions.
+- Updated the manual Dropbox verification workflow to check out `${{ github.sha }}` rather than a fixed historical commit. This workflow edit has not yet been run against Dropbox; no Dropbox upload/download/restore was performed by this review.
+- The final status-document-only update does not change application code; the test results above are for the validated source/test head.
+
 
 ### Public read-only audit evidence
 
