@@ -10,6 +10,8 @@ This document is the single coordination index for the site's automation, backup
 - PR #73: shared Gemini request budget, reliability tests, and documentation corrections merged.
 - PR #74: post-merge launch-readiness records merged.
 - PR #75: opt-in IndexNow discovery foundation merged as commit `9efb6713aebd28d7c2cdfe0595ebc4615efd4c8f`.
+- PR #76: coordinated project status and launch gates merged as commit `c8333cf7ac8f8454a1ff3c6522ce3f83cd2a2caf`.
+- PR #77: offline sitemap and robots validators merged as commit `4f4844d39db148707a430fe673a76a2af5538529`.
 - PR #75 automated tests passed (Actions run 49114542229).
 - PR #75 safety check passed (Actions run 49114542147). Its restore, safe-starter, Dropbox snapshot verification, and state-save steps all completed successfully.
 - The safety workflow reports safe/no-publication behavior. These CI results do not prove a full WordPress backup or a production restore.
@@ -36,6 +38,8 @@ Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC
 - [x] Bounded retry behavior and fail-closed handling covered by offline tests.
 - [x] Progress/topic checkpoints, duplicate protection, and quality gates covered by offline tests.
 - [x] Post-merge safety and automated test workflows passed after PR #75.
+- [x] PR #76 documentation-only checks passed; post-merge main workflows passed.
+- [x] PR #77 automated suite passed: 740 tests; safety workflow and both focused quality/recovery validations passed.
 - [ ] Continue reviewing integration boundaries so no draft, staging, or unpublished URL can enter production discovery or publishing paths.
 
 ### 2. Automation backups and recovery
@@ -71,6 +75,8 @@ A DirectAdmin restore can overwrite live files or database contents. Do not clic
 ### 5. SEO and indexing
 
 - [x] IndexNow validation foundation merged. It is disabled by default, is not called by the starter, and cannot publish content.
+- [x] Offline `robots.txt` and XML sitemap validators merged; tests reject staging/noncanonical URLs, duplicates, unsafe paths, DTD/entity declarations, and a global crawl block.
+- [ ] Apply the validators to an approved read-only copy of the live site's robots and sitemap files; live site fetches via the current web route were inaccessible, so the live configuration remains unverified.
 - [x] IndexNow rejects noncanonical hosts, unsafe key locations, and invalid URL inputs; notifications require explicit enablement.
 - [ ] Audit the live production sitemap, robots directives, canonical tags, redirects, response codes, and internal links.
 - [ ] Confirm Google Search Console ownership and read-only reporting access.
