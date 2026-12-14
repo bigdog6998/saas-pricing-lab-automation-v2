@@ -83,12 +83,12 @@ def _transport(method, url, payload, headers, timeout):
             if not isinstance(value, str):
                 return None
             redacted = re.sub(
-                r"(?i)\\b(?:token|password|secret|authorization|api[_ -]?key|key)\\s*[:=]\\s*(?:bearer\\s+)?\\S+",
+                r"(?i)\b(?:token|password|secret|authorization|api[_ -]?key|key)\s*[:=]\s*(?:bearer\s+)?\S+",
                 "[redacted]",
                 value,
             )
-            redacted = re.sub(r"(?i)\\bbearer\\s+\\S+", "[redacted]", redacted)
-            filtered = re.sub(r"[^A-Za-z0-9_ .,;:()\\[\\]/-]", "", redacted)
+            redacted = re.sub(r"(?i)\bbearer\s+\S+", "[redacted]", redacted)
+            filtered = re.sub(r"[^A-Za-z0-9_ .,;:()\[\]/-]", "", redacted)
             filtered = " ".join(filtered.split())[:240]
             return filtered or None
 
