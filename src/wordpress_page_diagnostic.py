@@ -23,7 +23,10 @@ def _unexpected_slug_candidates(builder, pages):
     expected_by_title = {spec.title: spec.slug for spec in pages}
     expected_slugs = {spec.slug for spec in pages}
     candidates = {}
-    for status in LOOKUP_STATUSES:
+    # WordPress may reserve a slug for a trashed page. Inventory Trash
+    # separately so a hidden canonical-slug conflict is visible without writes.
+    inventory_statuses = (*LOOKUP_STATUSES, "trash")
+    for status in inventory_statuses:
         query = urlencode({
             "context": "edit",
             "per_page": 100,
@@ -51,12 +54,14 @@ def _unexpected_slug_candidates(builder, pages):
                 slug in expected_slugs
                 or any(slug.startswith(target + "-") for target in expected_slugs)
             )
-            if expected_slug or related_slug:
+            canonical_slug_conflict = slug == "privacy-policy" and page_status == "trash"
+            if expected_slug or related_slug or canonical_slug_conflict:
                 candidate = {
                     "id": page_id,
                     "slug": slug,
                     "status": page_status,
                     "expected_slug": expected_slug,
+                    "canonical_slug_conflict": canonical_slug_conflict,
                 }
                 # Fetch only likely managed pages by ID, and compare their
                 # content without returning page text or private page data.
