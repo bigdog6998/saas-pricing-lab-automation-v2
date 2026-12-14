@@ -52,12 +52,34 @@ def _unexpected_slug_candidates(builder, pages):
                 or any(slug.startswith(target + "-") for target in expected_slugs)
             )
             if expected_slug or related_slug:
-                candidates[page_id] = {
+                candidate = {
                     "id": page_id,
                     "slug": slug,
                     "status": page_status,
                     "expected_slug": expected_slug,
                 }
+                # Fetch only likely managed pages by ID, and compare their
+                # content without returning page text or private page data.
+                if expected_slug:
+                    spec = next(item for item in pages if item.slug == expected_slug)
+                    detail_query = urlencode({
+                        "context": "edit",
+                        "_fields": "id,slug,status,title,content",
+                    })
+                    detail = builder._request(
+                        "GET", builder.api_root + f"/pages/{page_id}?" + detail_query
+                    )
+                    title = builder._raw(detail.get("title")) if isinstance(detail, dict) else None
+                    content = builder._raw(detail.get("content")) if isinstance(detail, dict) else None
+                    candidate.update({
+                        "title_matches": title == spec.title,
+                        "content_matches": content == spec.content,
+                        "title_length": len(title) if isinstance(title, str) else None,
+                        "content_length": len(content) if isinstance(content, str) else None,
+                        "expected_title_length": len(spec.title),
+                        "expected_content_length": len(spec.content),
+                    })
+                candidates[page_id] = candidate
     return sorted(candidates.values(), key=lambda item: item["id"])
 
 
