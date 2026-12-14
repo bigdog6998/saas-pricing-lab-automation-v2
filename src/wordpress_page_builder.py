@@ -71,15 +71,35 @@ def _transport(method, url, payload, headers, timeout):
             error_payload = json.loads(error.read(MAX_RESPONSE_BYTES + 1).decode("utf-8"))
             wp_code = error_payload.get("code") if isinstance(error_payload, dict) else None
             wp_message = error_payload.get("message") if isinstance(error_payload, dict) else None
+            error_data = error_payload.get("data") if isinstance(error_payload, dict) else None
+            error_params = error_data.get("params") if isinstance(error_data, dict) else None
+            status_detail = error_params.get("status") if isinstance(error_params, dict) else None
         except (UnicodeDecodeError, json.JSONDecodeError, OSError):
-            wp_code, wp_message = None, None
+            wp_code, wp_message, status_detail = None, None, None
         details = []
         if isinstance(wp_code, str) and re.fullmatch(r"[a-zA-Z0-9_\\-]{1,80}", wp_code):
             details.append(f"code={wp_code}")
-        if isinstance(wp_message, str):
-            safe_message = " ".join(wp_message.split())[:240]
-            if safe_message:
-                details.append(f"message={safe_message}")
+        def safe_diagnostic_text(value):
+            if not isinstance(value, str):
+                return None
+            redacted = re.sub(
+                r"(?i)\b(?:token|password|secret|authorization|api[_ -]?key|key)\s*[:=]\s*(?:bearer\s+)?\S+",
+                "[redacted]",
+                value,
+            )
+            redacted = re.sub(r"(?i)\bbearer\s+\S+", "[redacted]", redacted)
+            filtered = re.sub(r"[^A-Za-z0-9_ .,;:()\[\]/-]", "", redacted)
+            filtered = " ".join(filtered.split())[:240]
+            return filtered or None
+
+        # Both server-controlled text fields are filtered before they can
+        # appear in logs. Never print the response body or headers.
+        safe_message = safe_diagnostic_text(wp_message)
+        if safe_message:
+            details.append(f"message={safe_message}")
+        safe_status_detail = safe_diagnostic_text(status_detail)
+        if safe_status_detail:
+            details.append(f"status_detail={safe_status_detail}")
         suffix = "; " + "; ".join(details) if details else ""
         raise PageBuilderResponseError(
             f"WordPress rejected the request (HTTP {error.code}{suffix})."

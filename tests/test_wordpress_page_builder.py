@@ -6,6 +6,7 @@ from src.wordpress_page_builder import (
     CONTACT_EMAIL,
     PAGES,
     PageBuilderConflictError,
+    PageBuilderResponseError,
     PageBuilderTransportError,
     PageSpec,
     WordPressPageBuilder,
@@ -181,3 +182,38 @@ def test_manifest_rejects_unapproved_slug():
     with pytest.raises(ValueError):
         make_builder(transport).upsert_draft(spec)
     assert not transport.calls
+
+
+def test_wordpress_error_includes_only_sanitized_status_parameter_detail(monkeypatch):
+    from urllib.error import HTTPError
+    from io import BytesIO
+    import src.wordpress_page_builder as module
+
+    payload = {
+        "code": "rest_invalid_param",
+        "message": "Invalid parameter(s): status; Authorization: Bearer MESSAGESECRET",
+        "data": {
+            "params": {
+                "status": "status[0] must be one of: publish, future, draft; token=SECRET"
+            },
+            "private": "DO_NOT_EXPOSE",
+        },
+    }
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise HTTPError(
+                request.full_url, 400, "Bad Request", {}, 
+                BytesIO(__import__("json").dumps(payload).encode("utf-8"))
+            )
+
+    monkeypatch.setattr(module, "build_opener", lambda handler: FakeOpener())
+    with pytest.raises(PageBuilderResponseError) as caught:
+        module._transport("GET", "https://staging.saaspricinglab.com/wp-json/wp/v2/pages", None, {}, 5)
+
+    message = str(caught.value)
+    assert "status_detail=" in message
+    assert "status[0] must be one of" in message
+    assert "SECRET" not in message
+    assert "MESSAGESECRET" not in message
+    assert "DO_NOT_EXPOSE" not in message
