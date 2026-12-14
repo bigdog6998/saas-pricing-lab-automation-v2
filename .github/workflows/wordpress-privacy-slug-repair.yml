@@ -1,0 +1,68 @@
+name: Repair staging Privacy Policy slug
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_privacy_slug_repair:
+        description: "Repair only verified staging page ID 35 from privacy-policy-2 to privacy-policy"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-staging-privacy-slug-repair
+  cancel-in-progress: false
+
+jobs:
+  repair-staging-privacy-slug:
+    if: inputs.confirm_privacy_slug_repair == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: wordpress-staging
+    env:
+      WP_URL: https://staging.saaspricinglab.com
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      CONFIRM_PRIVACY_SLUG_REPAIR: "true"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run targeted slug-repair tests
+        run: python -m pytest -q tests/test_wordpress_privacy_slug_repair.py
+
+      - name: Verify protected credentials exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$WP_USER" || { echo "::error::WP_USER secret is missing."; exit 1; }
+          test -n "$WP_APP_PASSWORD" || { echo "::error::WP_APP_PASSWORD secret is missing."; exit 1; }
+
+      - name: Repair only verified staging page ID 35
+        run: python -m src.wordpress_privacy_slug_repair
+
+      - name: Record safe scope
+        if: always()
+        run: |
+          {
+            echo "## Staging Privacy Policy slug repair"
+            echo "- Target: staging.saaspricinglab.com only"
+            echo "- Allowed page ID: 35 only"
+            echo "- Other page IDs: not modified"
+            echo "- Page content and title: preserved"
+            echo "- Publishing or scheduling: never performed"
+            echo "- Production site: not accessed"
+          } >> "$GITHUB_STEP_SUMMARY"
