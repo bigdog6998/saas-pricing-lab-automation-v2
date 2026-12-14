@@ -36,7 +36,7 @@ class FakeTransport:
         if "/pages?" in url:
             params = parse_qs(urlsplit(url).query)
             slug = params.get("slug", [""])[0]
-            status = params.get("status", [""])[0]
+            status = params.get("status[]", [""])[0]
             return [
                 p for p in self.pages
                 if p["slug"] == slug and p["status"] == status
@@ -112,8 +112,10 @@ def test_lookup_queries_each_standard_status_without_any():
         call[1] for call in transport.calls
         if "/pages?" in call[1]
     ]
-    statuses = [parse_qs(urlsplit(url).query)["status"][0] for url in lookups]
+    queries = [parse_qs(urlsplit(url).query) for url in lookups]
+    statuses = [query["status[]"][0] for query in queries]
     assert statuses == ["draft", "private", "publish", "pending", "future"]
+    assert all("status" not in query for query in queries)
     assert "any" not in statuses
 
 
