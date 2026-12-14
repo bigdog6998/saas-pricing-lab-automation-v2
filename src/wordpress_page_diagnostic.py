@@ -1,7 +1,7 @@
 """Read-only diagnostics for the approved WordPress staging site.
 
-This module performs identity verification and page lookups only. It has no
-page creation, update, publish, delete, or production-site code path.
+This module performs identity verification and page/media lookups only. It has
+no page creation, update, publish, delete, or production-site code path.
 """
 from __future__ import annotations
 
@@ -88,6 +88,39 @@ def _unexpected_slug_candidates(builder, pages):
     return sorted(candidates.values(), key=lambda item: item["id"])
 
 
+def _media_slug_conflicts(builder, pages):
+    """Check whether an attachment/media item reserves a managed page slug."""
+    conflicts = []
+    for spec in pages:
+        query = urlencode({
+            "slug": spec.slug,
+            "context": "edit",
+            "per_page": 20,
+            "_fields": "id,slug,status,media_type,mime_type",
+        })
+        records = builder._request("GET", builder.api_root + "/media?" + query)
+        if not isinstance(records, list):
+            raise PageBuilderError("WordPress returned an invalid media slug lookup.")
+        for item in records:
+            if not isinstance(item, dict):
+                raise PageBuilderError("WordPress returned an invalid media slug lookup.")
+            item_id = item.get("id")
+            slug = item.get("slug")
+            if (
+                isinstance(item_id, int) and not isinstance(item_id, bool)
+                and item_id > 0 and slug == spec.slug
+            ):
+                conflicts.append({
+                    "id": item_id,
+                    "slug": slug,
+                    "status": item.get("status"),
+                    "media_type": item.get("media_type"),
+                    "mime_type": item.get("mime_type"),
+                    "conflicts_with_page_slug": spec.slug,
+                })
+    return sorted(conflicts, key=lambda item: (item["slug"], item["id"]))
+
+
 def diagnose(builder: WordPressPageBuilder, pages=PAGES):
     """Return safe page summaries and exact-field comparisons using GET only."""
     if not isinstance(pages, (tuple, list)) or not pages:
@@ -125,6 +158,7 @@ def diagnose(builder: WordPressPageBuilder, pages=PAGES):
     return {
         "pages": results,
         "unexpected_slug_candidates": _unexpected_slug_candidates(builder, pages),
+        "media_slug_conflicts": _media_slug_conflicts(builder, pages),
     }
 
 
