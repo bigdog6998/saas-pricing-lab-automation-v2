@@ -88,12 +88,12 @@ def _transport(method, url, payload, headers, timeout):
         # allowlist and length bound; never print the response body or headers.
         if isinstance(status_detail, str):
             redacted_status_detail = re.sub(
-                r"(?i)\\b(?:token|password|secret|authorization|key)\\s*[:=]\\s*\\S+",
+                r"(?i)\b(?:token|password|secret|authorization|key)\s*[:=]\s*\S+",
                 "[redacted]",
                 status_detail,
             )
             safe_status_detail = re.sub(
-                r"[^A-Za-z0-9_ .,;:()/\\[\\]-]", "", redacted_status_detail
+                r"[^A-Za-z0-9_ .,;:()/-]", "", redacted_status_detail
             )
             safe_status_detail = " ".join(safe_status_detail.split())[:240]
             if safe_status_detail:
