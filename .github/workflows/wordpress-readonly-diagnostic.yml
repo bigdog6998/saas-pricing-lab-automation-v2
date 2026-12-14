@@ -1,0 +1,47 @@
+name: WordPress staging read-only diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-staging-readonly-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnose-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: wordpress-staging
+    env:
+      WP_URL: https://staging.saaspricinglab.com
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run read-only diagnostic tests
+        run: python -m pytest -q tests/test_wordpress_readonly_diagnostic.py
+
+      - name: Verify protected credentials exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$WP_USER" || { echo "::error::WP_USER secret is missing."; exit 1; }
+          test -n "$WP_APP_PASSWORD" || { echo "::error::WP_APP_PASSWORD secret is missing."; exit 1; }
+
+      - name: Inspect staging account and page lookup responses (GET only)
+        run: python -m src.wordpress_page_diagnostic
