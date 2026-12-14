@@ -106,6 +106,42 @@ def test_build_all_creates_and_verifies_eight_drafts():
     assert sum(call[0] == "POST" and call[1].endswith("/pages") for call in transport.calls) == 8
 
 
+def test_verification_retries_stale_read_without_repeating_write():
+    spec = PAGES[0]
+    transport = FakeTransport()
+
+    class StaleFirstRead(FakeTransport):
+        def __call__(self, method, url, payload, headers, timeout):
+            result = super().__call__(method, url, payload, headers, timeout)
+            if method == "GET" and "/pages/" in url and not getattr(self, "stale_sent", False):
+                self.stale_sent = True
+                stale = dict(result)
+                stale["title"] = {"raw": "Temporarily stale title"}
+                return stale
+            return result
+
+    transport = StaleFirstRead()
+    result = make_builder(transport).upsert_draft(spec)
+    assert result["slug"] == spec.slug
+    assert sum(call[0] == "POST" and call[1].endswith("/pages") for call in transport.calls) == 1
+    assert sum(call[0] == "GET" and "/pages/" in call[1] for call in transport.calls) == 2
+
+
+def test_verification_diagnostics_identify_only_mismatched_fields():
+    spec = PAGES[0]
+    page = response_page(spec)
+    page["content"] = {"raw": "private page text must not appear in diagnostics"}
+    diagnostics = make_builder(FakeTransport())._verification_diagnostics(page, 17, spec)
+    assert diagnostics == {
+        "page_id_matches": True,
+        "slug_matches": True,
+        "is_draft": True,
+        "title_matches": True,
+        "content_matches": False,
+    }
+    assert "private page text" not in str(diagnostics)
+
+
 def test_lookup_queries_each_standard_status_without_any():
     transport = FakeTransport()
     make_builder(transport)._lookup("about")
