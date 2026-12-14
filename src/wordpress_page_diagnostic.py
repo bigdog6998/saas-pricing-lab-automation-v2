@@ -7,12 +7,58 @@ from __future__ import annotations
 
 import json
 import os
+import re
+from urllib.parse import urlencode
 
 from src.wordpress_page_builder import (
     PAGES,
+    LOOKUP_STATUSES,
     PageBuilderError,
     WordPressPageBuilder,
 )
+
+
+def _unexpected_slug_candidates(builder, pages):
+    """Find managed pages WordPress may have saved under a changed slug."""
+    expected_by_title = {spec.title: spec.slug for spec in pages}
+    expected_slugs = {spec.slug for spec in pages}
+    candidates = {}
+    for status in LOOKUP_STATUSES:
+        query = urlencode({
+            "context": "edit",
+            "per_page": 100,
+            "page": 1,
+            "status[]": status,
+            "_fields": "id,slug,status,title",
+        })
+        records = builder._request("GET", builder.api_root + "/pages?" + query)
+        if not isinstance(records, list):
+            raise PageBuilderError("WordPress returned an invalid page inventory.")
+        for page in records:
+            if not isinstance(page, dict):
+                raise PageBuilderError("WordPress returned an invalid page inventory.")
+            page_id = page.get("id")
+            slug = page.get("slug")
+            page_status = page.get("status")
+            title = builder._raw(page.get("title"))
+            if (not isinstance(page_id, int) or isinstance(page_id, bool)
+                    or page_id <= 0 or not isinstance(slug, str)
+                    or not re.fullmatch(r"[a-z0-9-]{1,200}", slug)
+                    or not isinstance(page_status, str)):
+                continue
+            expected_slug = expected_by_title.get(title)
+            related_slug = (
+                slug in expected_slugs
+                or any(slug.startswith(target + "-") for target in expected_slugs)
+            )
+            if expected_slug or related_slug:
+                candidates[page_id] = {
+                    "id": page_id,
+                    "slug": slug,
+                    "status": page_status,
+                    "expected_slug": expected_slug,
+                }
+    return sorted(candidates.values(), key=lambda item: item["id"])
 
 
 def diagnose(builder: WordPressPageBuilder, pages=PAGES):
@@ -49,7 +95,10 @@ def diagnose(builder: WordPressPageBuilder, pages=PAGES):
             }),
             "pages": matches,
         })
-    return results
+    return {
+        "pages": results,
+        "unexpected_slug_candidates": _unexpected_slug_candidates(builder, pages),
+    }
 
 
 def main():
@@ -67,7 +116,7 @@ def main():
         "mode": "read-only",
         "writes_performed": False,
         "production_accessed": False,
-        "pages": results,
+        **results,
     }, indent=2))
 
 
