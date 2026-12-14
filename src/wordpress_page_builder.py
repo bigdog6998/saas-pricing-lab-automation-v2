@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import re
+import time
 from dataclasses import dataclass
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
@@ -20,6 +21,8 @@ CONTACT_EMAIL = "contact@saaspricinglab.com"
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
+VERIFY_ATTEMPTS = 5
+VERIFY_DELAY_SECONDS = 0.5
 LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future")
 ALLOWED_SLUGS = {
     "home", "about", "contact", "privacy-policy", "terms-of-use",
@@ -294,12 +297,42 @@ class WordPressPageBuilder:
             and page["id"] > 0
         )
 
+    def _verification_diagnostics(self, page, page_id, spec):
+        if not isinstance(page, dict):
+            return {
+                "page_id_matches": False, "slug_matches": False,
+                "is_draft": False, "title_matches": False,
+                "content_matches": False,
+            }
+        title = self._raw(page.get("title"))
+        content = self._raw(page.get("content"))
+        return {
+            "page_id_matches": page.get("id") == page_id,
+            "slug_matches": page.get("slug") == spec.slug,
+            "is_draft": page.get("status") == "draft",
+            "title_matches": title == spec.title,
+            "content_matches": content == spec.content,
+        }
+
     def _verify_id(self, page_id, spec):
         query = urlencode({"context": "edit", "_fields": "id,slug,status,title,content"})
-        page = self._request("GET", self.api_root + f"/pages/{page_id}?" + query)
-        if not self._matches(page, spec) or page.get("id") != page_id:
-            raise PageBuilderUncertainError("WordPress page did not pass exact draft verification.")
-        return {"page_id": page_id, "slug": spec.slug, "title": spec.title, "status": "draft"}
+        url = self.api_root + f"/pages/{page_id}?" + query
+        diagnostics = None
+        # Some WordPress hosts briefly return stale page data immediately
+        # after a successful write. Retry only the read; never repeat the POST.
+        for attempt in range(VERIFY_ATTEMPTS):
+            page = self._request("GET", url)
+            diagnostics = self._verification_diagnostics(page, page_id, spec)
+            if all(diagnostics.values()):
+                return {"page_id": page_id, "slug": spec.slug, "title": spec.title, "status": "draft"}
+            if attempt + 1 < VERIFY_ATTEMPTS:
+                time.sleep(VERIFY_DELAY_SECONDS)
+        failed = [key for key, matched in diagnostics.items() if not matched]
+        raise PageBuilderUncertainError(
+            "WordPress draft verification did not match expected fields after "
+            f"{VERIFY_ATTEMPTS} read attempts; failed_checks={','.join(failed)}. "
+            "No additional write was sent."
+        )
 
     def upsert_draft(self, spec: PageSpec):
         _validate_page(spec)
