@@ -49,7 +49,7 @@ def test_diagnostic_checks_all_allowlisted_slugs_using_get_only():
     assert all(method == "GET" for method, _, _ in transport.calls)
     assert all(payload is None for _, _, payload in transport.calls)
     assert sum(url.endswith("/users/me?context=edit") for _, url, _ in transport.calls) == 1
-    assert sum("/pages?" in url for _, url, _ in transport.calls) == 8 * 5 + 5
+    assert sum("/pages?" in url for _, url, _ in transport.calls) == 8 * 5 + 6
 
 
 def test_diagnostic_finds_page_saved_under_wordpress_modified_slug():
@@ -69,6 +69,7 @@ def test_diagnostic_finds_page_saved_under_wordpress_modified_slug():
         "slug": "privacy-policy-2",
         "status": "draft",
         "expected_slug": "privacy-policy",
+        "canonical_slug_conflict": False,
         "title_matches": True,
         "content_matches": True,
         "title_length": len(PAGES[3].title),
@@ -95,3 +96,26 @@ def test_diagnostic_does_not_return_unrelated_page_titles_or_content():
     assert results["unexpected_slug_candidates"] == []
     assert "Private Notes" not in str(results)
     assert "private content" not in str(results)
+
+
+def test_diagnostic_flags_canonical_slug_reserved_by_trashed_page():
+    trashed = {
+        "id": 107,
+        "slug": "privacy-policy",
+        "status": "trash",
+        "title": {"raw": "Old Privacy Policy"},
+        "content": {"raw": "Old content"},
+    }
+    transport = ReadOnlyFakeTransport([trashed])
+
+    results = diagnose(make_builder(transport))
+
+    assert results["unexpected_slug_candidates"] == [{
+        "id": 107,
+        "slug": "privacy-policy",
+        "status": "trash",
+        "expected_slug": None,
+        "canonical_slug_conflict": True,
+    }]
+    assert all(method == "GET" for method, _, _ in transport.calls)
+    assert all(payload is None for _, _, payload in transport.calls)
