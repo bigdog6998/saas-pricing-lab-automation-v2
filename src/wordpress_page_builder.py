@@ -20,6 +20,7 @@ CONTACT_EMAIL = "contact@saaspricinglab.com"
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
+LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future")
 ALLOWED_SLUGS = {
     "home", "about", "contact", "privacy-policy", "terms-of-use",
     "general-disclaimer", "editorial-policy", "corrections-policy",
@@ -242,15 +243,24 @@ class WordPressPageBuilder:
         return {"user_id": result["id"], "username": self.username, "roles": ["saas_automation"]}
 
     def _lookup(self, slug):
-        query = urlencode({
-            "slug": slug, "context": "edit", "per_page": 20,
-            "status": "any",
-            "_fields": "id,slug,status,title,content",
-        })
-        result = self._request("GET", self.api_root + "/pages?" + query)
-        if not isinstance(result, list):
-            raise PageBuilderError("WordPress returned an invalid page lookup.")
-        return result
+        # WordPress installations may reject the special "any" status value.
+        # Query each standard status explicitly so drafts and non-drafts are
+        # all checked before a create/update decision is made.
+        found = {}
+        for status in LOOKUP_STATUSES:
+            query = urlencode({
+                "slug": slug, "context": "edit", "per_page": 20,
+                "status": status,
+                "_fields": "id,slug,status,title,content",
+            })
+            result = self._request("GET", self.api_root + "/pages?" + query)
+            if not isinstance(result, list):
+                raise PageBuilderError("WordPress returned an invalid page lookup.")
+            for page in result:
+                if not isinstance(page, dict) or not isinstance(page.get("id"), int):
+                    raise PageBuilderError("WordPress returned an invalid page lookup.")
+                found[page["id"]] = page
+        return list(found.values())
 
     def _matches(self, page, spec):
         return (
