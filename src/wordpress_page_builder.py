@@ -228,7 +228,7 @@ class WordPressPageBuilder:
     def _lookup(self, slug):
         query = urlencode({
             "slug": slug, "context": "edit", "per_page": 20,
-            "status": "draft,private,publish,pending,future",
+            "status": "any",
             "_fields": "id,slug,status,title,content",
         })
         result = self._request("GET", self.api_root + "/pages?" + query)
