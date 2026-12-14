@@ -191,7 +191,7 @@ def test_wordpress_error_includes_only_sanitized_status_parameter_detail(monkeyp
 
     payload = {
         "code": "rest_invalid_param",
-        "message": "Invalid parameter(s): status",
+        "message": "Invalid parameter(s): status; Authorization: Bearer MESSAGESECRET",
         "data": {
             "params": {
                 "status": "status[0] must be one of: publish, future, draft; token=SECRET"
@@ -215,4 +215,5 @@ def test_wordpress_error_includes_only_sanitized_status_parameter_detail(monkeyp
     assert "status_detail=" in message
     assert "status[0] must be one of" in message
     assert "SECRET" not in message
+    assert "MESSAGESECRET" not in message
     assert "DO_NOT_EXPOSE" not in message
