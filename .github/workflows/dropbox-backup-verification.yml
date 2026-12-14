@@ -18,7 +18,7 @@ jobs:
       - name: Check out the reviewed backup implementation
         uses: actions/checkout@v5
         with:
-          ref: d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66
+          ref: ${{ github.sha }}
           path: backup-code
 
       - name: Set up Python

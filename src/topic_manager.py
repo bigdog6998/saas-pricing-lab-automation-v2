@@ -162,7 +162,8 @@ _TOPIC_OVERLAP_STOPWORDS = {
     "how", "in", "into", "is", "of", "on", "or", "the", "to", "what",
     "when", "with", "your", "guide", "explained", "review", "reviews",
     "comparison", "compare", "choosing", "choose", "crm", "software",
-    "saas", "pricing",
+    "saas", "pricing", "free", "paid", "tier", "tiers", "limit", "limits",
+    "cost", "costs",
 }
 
 

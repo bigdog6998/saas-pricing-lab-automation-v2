@@ -61,11 +61,18 @@ class FakeWordPress:
 
 def make_client(fake):
     return WordPressDraftClient(
-        "https://saaspricinglab.com",
+        "https://staging.saaspricinglab.com",
         "site-user",
         "application-password",
         transport=fake.transport,
     )
+
+
+def test_production_site_url_is_rejected_by_draft_client():
+    with pytest.raises(ValueError, match="approved HTTPS site URL"):
+        WordPressDraftClient(
+            "https://saaspricinglab.com", "user", "password"
+        )
 
 
 def test_staging_site_url_is_approved():
@@ -212,7 +219,7 @@ def test_definite_wordpress_http_error_is_not_treated_as_ambiguous_timeout():
         return []
 
     client = WordPressDraftClient(
-        "https://saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "user", "password",
         transport=reject_post,
     )
     with pytest.raises(WordPressResponseError):
@@ -274,7 +281,7 @@ def test_failed_readback_after_successful_create_is_recorded_as_uncertain():
         return {"id": 101}
 
     client = WordPressDraftClient(
-        "https://saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "user", "password",
         transport=transport,
     )
     with pytest.raises(WordPressUncertainResult, match="verification failed"):

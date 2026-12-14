@@ -6,6 +6,7 @@ import pytest
 from src.dropbox_backup import (
     BackupError,
     DropboxClient,
+    DropboxNotFoundError,
     create_backup_archive,
     restore_backup_archive,
     verify_backup_archive,
@@ -300,8 +301,9 @@ def test_verify_rejects_oversized_local_archive(tmp_path):
 
 def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypatch):
     client = DropboxClient("key", "secret", "refresh")
+    root = _source(tmp_path)
     archive = tmp_path / "snapshot.zip"
-    archive.write_bytes(b"zip-bytes")
+    create_backup_archive(root, archive)
     monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
     captured = {}
 
@@ -318,7 +320,7 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
     result = client.upload(archive, "/snapshots/snapshot.zip")
 
     assert result["rev"] == "rev-1"
-    assert captured["data"] == b"zip-bytes"
+    assert captured["data"] == archive.read_bytes()
     args = json.loads(captured["headers"]["Dropbox-API-Arg"])
     assert args["mode"] == "add"
     assert args["autorename"] is False
@@ -396,6 +398,52 @@ def test_dropbox_download_stops_at_size_limit_without_buffering_full_response(tm
 
 
 
+def test_dropbox_listing_does_not_create_folder_on_permission_error(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    calls = []
+
+    def fake_api(endpoint, payload=None):
+        calls.append(endpoint)
+        raise BackupError("permission denied")
+
+    monkeypatch.setattr(client, "_api_json", fake_api)
+    with pytest.raises(BackupError, match="permission denied"):
+        client.list_backups()
+    assert calls == ["files/list_folder"]
+
+
+def test_backup_preflight_rejects_too_many_files_before_compression(tmp_path, monkeypatch):
+    import src.dropbox_backup as backup_module
+
+    root = _source(tmp_path)
+    monkeypatch.setattr(backup_module, "MAX_ARCHIVE_ENTRIES", 3)
+    with pytest.raises(BackupError, match="too many files"):
+        create_backup_archive(root, tmp_path / "never-created.zip")
+    assert not (tmp_path / "never-created.zip").exists()
+
+
+def test_backup_preflight_rejects_unpacked_size_before_compression(tmp_path, monkeypatch):
+    import src.dropbox_backup as backup_module
+
+    root = _source(tmp_path)
+    monkeypatch.setattr(backup_module, "MAX_UNPACKED_BYTES", 10)
+    with pytest.raises(BackupError, match="uncompressed size"):
+        create_backup_archive(root, tmp_path / "never-created.zip")
+    assert not (tmp_path / "never-created.zip").exists()
+
+
+def test_dropbox_upload_rejects_invalid_archive_before_request(tmp_path, monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    archive = tmp_path / "not-a-zip.zip"
+    archive.write_bytes(b"not a zip")
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    called = []
+    monkeypatch.setattr(client, "_request", lambda *args, **kwargs: called.append(args))
+    with pytest.raises(BackupError, match="could not be verified"):
+        client.upload(archive, "/snapshots/bad.zip")
+    assert called == []
+
+
 def test_dropbox_creates_snapshot_folder_on_first_use(monkeypatch):
     client = DropboxClient("key", "secret", "refresh")
     calls = []
@@ -403,7 +451,7 @@ def test_dropbox_creates_snapshot_folder_on_first_use(monkeypatch):
     def fake_api(endpoint, payload=None):
         calls.append(endpoint)
         if endpoint == "files/list_folder" and calls.count(endpoint) == 1:
-            raise BackupError("folder does not exist")
+            raise DropboxNotFoundError("folder does not exist")
         if endpoint == "files/create_folder_v2":
             assert payload == {"path": "/snapshots", "autorename": False}
             raise BackupError("folder may already exist")
@@ -469,3 +517,25 @@ def test_backup_rejects_symlinked_research_cache_file(tmp_path):
 
     with pytest.raises(BackupError, match="symbolic link"):
         create_backup_archive(root, tmp_path / "snapshot.zip")
+
+
+def test_restore_rejects_symlinked_empty_destination(tmp_path):
+    archive = tmp_path / "backup.zip"
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "progress.json").write_text("{}", encoding="utf-8")
+    (source / "topics.json").write_text('{"version": 1, "topics": {}}', encoding="utf-8")
+    create_backup_archive(source, archive)
+
+    external = tmp_path / "external"
+    external.mkdir()
+    destination = tmp_path / "restore-link"
+    try:
+        destination.symlink_to(external, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="symbolic link"):
+        restore_backup_archive(archive, destination)
+
+    assert list(external.iterdir()) == []

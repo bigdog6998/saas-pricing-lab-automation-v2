@@ -1,5 +1,6 @@
 """One-job-per-run orchestrator with explicit, fail-closed activation gates."""
 import json
+import re
 import os
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .topic_discovery import discover_comparison_jobs
+from .topic_manager import find_topic_overlaps
 
 
 MAX_JOB_JSON_BYTES = 20_000
@@ -191,6 +193,69 @@ def load_article_jobs(raw_jobs=None):
     return jobs
 
 
+
+def validate_queue_topic_distinctness(jobs):
+    """Hold likely same-intent queued topics before research or model calls."""
+    if not isinstance(jobs, list) or not jobs:
+        raise ValueError("Article queue must be a non-empty list.")
+
+    topics = {
+        "version": 1,
+        "topics": {
+            job["topic_id"]: {
+                "title": job["title"],
+                "status": "new",
+            }
+            for job in jobs
+        },
+    }
+    jobs_by_id = {job["topic_id"]: job for job in jobs}
+    generic_keyword_terms = {
+        "a", "an", "and", "best", "compare", "comparison", "explained",
+        "for", "from", "guide", "how", "of", "on", "or", "plan", "plans",
+        "price", "prices", "pricing", "review", "reviews", "the", "to",
+        "what", "with",
+    }
+
+    def intent_terms(value):
+        return {
+            term for term in re.findall(r"[a-z0-9]+", value.casefold())
+            if term not in generic_keyword_terms
+        }
+
+    conflicts = []
+    for job in jobs:
+        title_overlaps = find_topic_overlaps(
+            job["title"],
+            topics,
+            exclude_topic_id=job["topic_id"],
+        )
+        candidate_keyword = job["primary_keyword"]
+        candidate_terms = intent_terms(candidate_keyword)
+        for saved_id in title_overlaps:
+            saved_job = jobs_by_id[saved_id]
+            saved_keyword = saved_job["primary_keyword"]
+            same_keyword = (
+                " ".join(re.findall(r"[a-z0-9]+", candidate_keyword.casefold()))
+                == " ".join(re.findall(r"[a-z0-9]+", saved_keyword.casefold()))
+            )
+            shared_intent_terms = candidate_terms & intent_terms(saved_keyword)
+            # Title-only overlap between different vendors or a core pricing
+            # page and a distinct feature/usage guide is not sufficient. Require
+            # the primary query itself to match or share at least two meaningful
+            # subject terms before holding the queue for editorial review.
+            if same_keyword or len(shared_intent_terms) >= 2:
+                conflicts.append(f"{job['topic_id']} overlaps {saved_id}")
+
+    if conflicts:
+        raise ValueError(
+            "Article queue contains likely same-intent topic overlaps requiring editorial review: "
+            + "; ".join(sorted(set(conflicts)))
+        )
+
+    return True
+
+
 def _job_inputs_match(job, checkpoint):
     """Return whether saved work belongs to the exact current queue settings."""
     saved = checkpoint.get("pipeline_inputs")
@@ -237,6 +302,11 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         os.getenv("ARTICLE_JOBS_JSON") or os.getenv("ARTICLE_JOB_JSON")
     ):
         jobs.extend(discover_comparison_jobs(jobs))
+
+    # Validate the complete configured/generated queue, not only topics that
+    # happen to have been registered by earlier runs. This gate is local and
+    # runs before any research, network access, or Gemini reservation.
+    validate_queue_topic_distinctness(jobs)
 
     selected_job = None
     exhausted_topics = []

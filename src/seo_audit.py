@@ -156,8 +156,10 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
 def validate_robots_txt(content, *, expected_sitemap_url=None):
     """Inspect robots directives and sitemap declarations for common blockers."""
     text = _text(content, MAX_ROBOTS_BYTES)
-    expected = expected_sitemap_url or f"https://{CANONICAL_HOST}/sitemap_index.xml"
-    if not _canonical_url(expected):
+    # WordPress core and SEO plugins use different valid sitemap paths.
+    # Only enforce a specific path when the caller explicitly supplies one.
+    expected = expected_sitemap_url
+    if expected is not None and not _canonical_url(expected):
         raise ValueError("Expected sitemap URL must be a canonical production HTTPS URL.")
 
     errors = []
@@ -188,7 +190,7 @@ def validate_robots_txt(content, *, expected_sitemap_url=None):
     for sitemap in sitemaps:
         if not _canonical_url(sitemap):
             errors.append("robots.txt declares a noncanonical or unsafe sitemap URL.")
-    if expected not in sitemaps:
+    if expected is not None and expected not in sitemaps:
         warnings.append("The expected production sitemap URL is not declared in robots.txt.")
     if not sitemaps:
         warnings.append("robots.txt does not declare a Sitemap directive.")

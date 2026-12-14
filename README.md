@@ -12,6 +12,20 @@ or make public website changes.
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
 
+## Coordinated project handoff
+
+The current project status, owner-only actions, and editorial safeguards are collected here:
+
+- [Coordinated project status](docs/COORDINATED_PROJECT_STATUS.md)
+- [Final owner action packet](docs/OWNER_FINAL_ACTION_PACKET.md)
+- [Launch readiness baseline and current PR status](docs/LAUNCH_READINESS.md)
+- [Editorial depth and word-count policy](docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md)
+- [Topic catalog review](docs/TOPIC_CATALOG_REVIEW.md)
+- [Safe existing-content update design](docs/SAFE_CONTENT_UPDATE_DESIGN.md)
+- [SEO and legal readiness review](docs/SEO_AND_LEGAL_READINESS_REVIEW.md)
+
+These documents describe preparation and safeguards; they do not authorize merging, live website changes, Dropbox restore operations, scheduled execution, Gemini API tests, or publishing.
+
 ## Repository layout
 
 - `src/` — application code
@@ -29,18 +43,23 @@ python -m src.main
 
 ## People-first article length
 
-The article writer uses each job's `word_target` as a planning estimate, not a
-required output length. There is no fixed production word-count minimum or maximum
-used as an SEO or publication gate. Google's guidance does not prescribe a target
-word count; articles should be only as long as needed to satisfy the reader's intent
-with accurate, useful, well-supported information.
+Each job's `word_target` is a planning estimate, not a promise that an article must
+reach that exact count. The current implementation does, however, enforce a
+**600–1,000-word quality range** in its writer/preflight/repair checks. The configured
+default target is 800 words. This is an implementation-level completeness/readability
+gate, not an SEO ranking formula or a claim that longer pages rank better.
 
-The writer does not automatically expand a complete draft just because it is shorter
-than its estimate. Quality checks continue to evaluate structure, headings, keyword
-relevance, readability, factual support, originality/duplication, and required evidence.
-A short article can still fail those checks if it is incomplete or unsupported; a long
-article can still fail if it contains errors, filler, or duplication. A technical
-content-size limit remains as a resource-safety control, not an SEO requirement.
+Google does not prescribe a preferred word count. Articles should be only as long as
+needed to satisfy the reader's intent with accurate, useful, well-supported information.
+The writer should not pad a complete draft merely to reach the estimate. A short article
+can fail if it omits material pricing conditions; a long article can fail if it contains
+errors, filler, or duplication. If verified evidence cannot be covered adequately inside
+the current range, hold the article for review rather than omit important facts.
+
+The proposed future planning ranges and coverage criteria are documented in
+`docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md`. Those ranges are proposals only;
+the active 800-word target and 600–1,000-word enforcement remain unchanged pending
+separate review and full regression testing.
 
 ## Long-term checkpoint storage
 

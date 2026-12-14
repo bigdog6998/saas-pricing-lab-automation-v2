@@ -238,3 +238,28 @@ def test_topic_overlap_ignores_generic_editorial_words():
     )
 
     assert overlaps == []
+
+
+def test_topic_overlap_ignores_generic_pricing_template_terms():
+    topics = {
+        "version": 1,
+        "topics": {
+            "zoho-crm-pricing": {
+                "title": "Zoho CRM Pricing: Free Plan, Paid Tiers, and Feature Limits",
+                "status": "new",
+            },
+            "mailchimp-pricing": {
+                "title": "Mailchimp Pricing: Plans, Contact Limits, and Email Costs",
+                "status": "new",
+            },
+        },
+    }
+
+    assert topic_manager.find_topic_overlaps(
+        "ClickUp Pricing: Free Plan, Paid Tiers, and Limits",
+        topics,
+    ) == []
+    assert topic_manager.find_topic_overlaps(
+        "Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs",
+        topics,
+    ) == []

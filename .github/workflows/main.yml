@@ -48,7 +48,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Restore newest valid progress artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           INITIALIZE_STATE: ${{ inputs.initialize_state }}
@@ -110,7 +110,7 @@ jobs:
           fi
 
       - name: Restore newest Dropbox snapshot when connected
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           DROPBOX_BACKUP_ACTION: restore
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -121,7 +121,7 @@ jobs:
       # Restore the authoritative repository-wide Gemini ledger after
       # progress/Dropbox recovery so neither can overwrite newer shared usage.
       - name: Restore newest valid shared Gemini usage ledger
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
@@ -174,7 +174,7 @@ jobs:
 
       - name: Verify complete restored state
         id: verify_state
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
@@ -220,7 +220,7 @@ jobs:
           echo "state_ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Prepare content storage
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p data/content
           touch data/content/.keep
@@ -232,7 +232,7 @@ jobs:
         run: python -m src.main
 
       - name: Upload and independently verify Dropbox snapshot when connected
-        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
         env:
           DROPBOX_BACKUP_ACTION: upload
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -241,7 +241,7 @@ jobs:
         run: python -m src.dropbox_backup_workflow
 
       - name: Save progress even when article processing fails
-        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: progress-state
@@ -254,7 +254,7 @@ jobs:
           if-no-files-found: error
 
       - name: Save shared Gemini usage ledger
-        if: always() && github.event_name != 'pull_request' && steps.verify_state.outputs.state_ready == 'true'
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: gemini-usage-state

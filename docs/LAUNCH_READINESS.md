@@ -9,6 +9,30 @@ This document is a historical engineering record and must be refreshed when new 
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
+## Current integration status — December 13, 2026
+
+This document's 18-safeguard table and 707-test baseline describe the previously merged
+`main` branch. They are not validation evidence for the newer draft integration PR #106.
+
+- PR #106 remains open, draft, and unmerged.
+- PR #106 adds WordPress core sitemap handling, main-branch-only shared recovery guards,
+  a staging-only WordPress client boundary, dependency update proposals, owner handoff
+  documentation, editorial policy, queue-wide topic overlap screening, and symlink-safe
+  Dropbox restore destinations.
+- The earlier 822-test / 257-quality-test / 27-recovery-test green results apply only to
+  the pre-queue-overlap, pre-symlink-hardening source revision.
+- Later GitHub Actions runs for the newer PR revision are reported as failed, but the
+  available integration returned no downloadable job logs/step details. Treat the newer
+  code as unvalidated until the failure cause is identified and all required checks pass.
+- The current integration candidate does not authorize a six-hour schedule, Gemini API
+  test, Dropbox operation, WordPress write, publishing, automatic update, or outreach.
+- Gemini request-count defaults remain 160 attempts per UTC day and 3,200 per UTC month;
+  do not reset or change them as part of readiness work.
+
+Use `docs/COORDINATED_PROJECT_STATUS.md` and `docs/OWNER_FINAL_ACTION_PACKET.md`
+for the current integrated work summary and owner-only gates.
+
+
 ## Eighteen safeguards reviewed
 
 | # | Safeguard | Current state |
