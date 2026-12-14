@@ -17,6 +17,9 @@ class ReadOnlyFakeTransport:
                 "username": "saas_automation",
                 "roles": ["saas_automation"],
             }
+        if "/pages/" in url:
+            page_id = int(url.split("/pages/")[1].split("?")[0])
+            return next(page for page in self.inventory if page["id"] == page_id)
         if "/pages?" in url:
             params = parse_qs(urlsplit(url).query)
             if params.get("per_page") == ["100"]:
@@ -55,6 +58,7 @@ def test_diagnostic_finds_page_saved_under_wordpress_modified_slug():
         "slug": "privacy-policy-2",
         "status": "draft",
         "title": {"raw": "Privacy Policy"},
+        "content": {"raw": PAGES[3].content},
     }
     transport = ReadOnlyFakeTransport([candidate])
 
@@ -65,6 +69,12 @@ def test_diagnostic_finds_page_saved_under_wordpress_modified_slug():
         "slug": "privacy-policy-2",
         "status": "draft",
         "expected_slug": "privacy-policy",
+        "title_matches": True,
+        "content_matches": True,
+        "title_length": len(PAGES[3].title),
+        "content_length": len(PAGES[3].content),
+        "expected_title_length": len(PAGES[3].title),
+        "expected_content_length": len(PAGES[3].content),
     }]
     assert all(method == "GET" for method, _, _ in transport.calls)
     assert not any(method != "GET" for method, _, _ in transport.calls)
