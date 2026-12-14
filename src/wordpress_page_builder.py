@@ -87,7 +87,14 @@ def _transport(method, url, payload, headers, timeout):
         # data.params. Expose only the status field, with a strict character
         # allowlist and length bound; never print the response body or headers.
         if isinstance(status_detail, str):
-            safe_status_detail = re.sub(r"[^a-zA-Z0-9_\\s.,:;()\\[\\]{}:/-]", "", status_detail)
+            redacted_status_detail = re.sub(
+                r"(?i)\\b(?:token|password|secret|authorization|key)\\s*[:=]\\s*\\S+",
+                "[redacted]",
+                status_detail,
+            )
+            safe_status_detail = re.sub(
+                r"[^A-Za-z0-9_ .,;:()/\\[\\]-]", "", redacted_status_detail
+            )
             safe_status_detail = " ".join(safe_status_detail.split())[:240]
             if safe_status_detail:
                 details.append(f"status_detail={safe_status_detail}")
