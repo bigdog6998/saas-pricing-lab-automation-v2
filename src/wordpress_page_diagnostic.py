@@ -125,7 +125,7 @@ def _media_slug_conflicts(builder, pages):
 def _other_content_type_slug_conflicts(builder, pages):
     """Check registered REST content types for exact managed-slug conflicts."""
     types = builder._request(
-        "GET", builder.api_root + "/types?context=edit"
+        "GET", builder.api_root + "/types?context=view"
     )
     if not isinstance(types, dict):
         raise PageBuilderError("WordPress returned an invalid content-type inventory.")
@@ -147,7 +147,7 @@ def _other_content_type_slug_conflicts(builder, pages):
         for spec in pages:
             query = urlencode({
                 "slug": spec.slug,
-                "context": "edit",
+                "context": "view",
                 "per_page": 20,
                 "_fields": "id,slug,status,type",
             })
