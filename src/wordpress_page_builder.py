@@ -64,8 +64,24 @@ def _transport(method, url, payload, headers, timeout):
             raise PageBuilderTransportError(
                 "WordPress server error; write outcome may be uncertain."
             ) from error
+        # Surface only WordPress's short REST error code/message. Never log
+        # request headers, credentials, or the response body verbatim.
+        try:
+            error_payload = json.loads(error.read(MAX_RESPONSE_BYTES + 1).decode("utf-8"))
+            wp_code = error_payload.get("code") if isinstance(error_payload, dict) else None
+            wp_message = error_payload.get("message") if isinstance(error_payload, dict) else None
+        except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+            wp_code, wp_message = None, None
+        details = []
+        if isinstance(wp_code, str) and re.fullmatch(r"[a-zA-Z0-9_\\-]{1,80}", wp_code):
+            details.append(f"code={wp_code}")
+        if isinstance(wp_message, str):
+            safe_message = " ".join(wp_message.split())[:240]
+            if safe_message:
+                details.append(f"message={safe_message}")
+        suffix = "; " + "; ".join(details) if details else ""
         raise PageBuilderResponseError(
-            f"WordPress rejected the request (HTTP {error.code})."
+            f"WordPress rejected the request (HTTP {error.code}{suffix})."
         ) from error
     except (URLError, TimeoutError, OSError) as error:
         raise PageBuilderTransportError(
