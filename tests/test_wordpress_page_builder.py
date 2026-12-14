@@ -1,5 +1,7 @@
 import pytest
 
+from urllib.parse import parse_qs, urlsplit
+
 from src.wordpress_page_builder import (
     CONTACT_EMAIL,
     PAGES,
@@ -32,9 +34,13 @@ class FakeTransport:
         if url.endswith("/users/me?context=edit"):
             return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
         if "/pages?" in url:
-            from urllib.parse import parse_qs, urlsplit
-            slug = parse_qs(urlsplit(url).query).get("slug", [""])[0]
-            return [p for p in self.pages if p["slug"] == slug]
+            params = parse_qs(urlsplit(url).query)
+            slug = params.get("slug", [""])[0]
+            status = params.get("status", [""])[0]
+            return [
+                p for p in self.pages
+                if p["slug"] == slug and p["status"] == status
+            ]
         if method == "POST" and url.endswith("/pages"):
             if self.fail_create:
                 raise PageBuilderTransportError("uncertain")
@@ -97,6 +103,18 @@ def test_build_all_creates_and_verifies_eight_drafts():
     assert len(transport.pages) == 8
     assert all(page["status"] == "draft" for page in transport.pages)
     assert sum(call[0] == "POST" and call[1].endswith("/pages") for call in transport.calls) == 8
+
+
+def test_lookup_queries_each_standard_status_without_any():
+    transport = FakeTransport()
+    make_builder(transport)._lookup("about")
+    lookups = [
+        call[1] for call in transport.calls
+        if "/pages?" in call[1]
+    ]
+    statuses = [parse_qs(urlsplit(url).query)["status"][0] for url in lookups]
+    assert statuses == ["draft", "private", "publish", "pending", "future"]
+    assert "any" not in statuses
 
 
 def test_existing_draft_is_updated_idempotently():
