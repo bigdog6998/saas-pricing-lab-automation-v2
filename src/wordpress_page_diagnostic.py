@@ -16,13 +16,29 @@ from src.wordpress_page_builder import (
 
 
 def diagnose(builder: WordPressPageBuilder, pages=PAGES):
-    """Return page status summaries using GET requests only."""
+    """Return safe page summaries and exact-field comparisons using GET only."""
     if not isinstance(pages, (tuple, list)) or not pages:
         raise ValueError("A non-empty page manifest is required.")
     builder.verify_identity()
     results = []
     for spec in pages:
         found = builder._lookup(spec.slug)
+        matches = []
+        for page in found:
+            title = builder._raw(page.get("title"))
+            content = builder._raw(page.get("content"))
+            matches.append({
+                "id": page.get("id"),
+                "slug_matches": page.get("slug") == spec.slug,
+                "status": page.get("status", "unknown"),
+                "is_draft": page.get("status") == "draft",
+                "title_matches": title == spec.title,
+                "title_length": len(title) if isinstance(title, str) else None,
+                "content_matches": content == spec.content,
+                "content_length": len(content) if isinstance(content, str) else None,
+                "expected_title_length": len(spec.title),
+                "expected_content_length": len(spec.content),
+            })
         results.append({
             "slug": spec.slug,
             "matches_found": len(found),
@@ -31,6 +47,7 @@ def diagnose(builder: WordPressPageBuilder, pages=PAGES):
                 for page in found
                 if isinstance(page, dict)
             }),
+            "pages": matches,
         })
     return results
 
