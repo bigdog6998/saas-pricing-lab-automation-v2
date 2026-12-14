@@ -1,0 +1,163 @@
+import pytest
+
+from src.wordpress_page_builder import (
+    CONTACT_EMAIL,
+    PAGES,
+    PageBuilderConflictError,
+    PageBuilderTransportError,
+    PageSpec,
+    WordPressPageBuilder,
+)
+
+
+def response_page(spec, page_id=17):
+    return {
+        "id": page_id,
+        "slug": spec.slug,
+        "status": "draft",
+        "title": {"raw": spec.title},
+        "content": {"raw": spec.content},
+    }
+
+
+class FakeTransport:
+    def __init__(self, pages=None, fail_create=False):
+        self.pages = list(pages or [])
+        self.calls = []
+        self.fail_create = fail_create
+        self.next_id = 100
+
+    def __call__(self, method, url, payload, headers, timeout):
+        self.calls.append((method, url, payload))
+        if url.endswith("/users/me?context=edit"):
+            return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
+        if "/pages?" in url:
+            from urllib.parse import parse_qs, urlsplit
+            slug = parse_qs(urlsplit(url).query).get("slug", [""])[0]
+            return [p for p in self.pages if p["slug"] == slug]
+        if method == "POST" and url.endswith("/pages"):
+            if self.fail_create:
+                raise PageBuilderTransportError("uncertain")
+            self.next_id += 1
+            page = {
+                "id": self.next_id, "slug": payload["slug"], "status": "draft",
+                "title": {"raw": payload["title"]},
+                "content": {"raw": payload["content"]},
+            }
+            self.pages.append(page)
+            return {"id": self.next_id}
+        if method == "POST" and "/pages/" in url:
+            page_id = int(url.rsplit("/", 1)[1])
+            page = next(p for p in self.pages if p["id"] == page_id)
+            page.update({
+                "slug": payload["slug"], "status": "draft",
+                "title": {"raw": payload["title"]},
+                "content": {"raw": payload["content"]},
+            })
+            return {"id": page_id}
+        if method == "GET" and "/pages/" in url:
+            page_id = int(url.split("/pages/", 1)[1].split("?", 1)[0])
+            return next(p for p in self.pages if p["id"] == page_id)
+        raise AssertionError((method, url))
+
+
+def make_builder(transport):
+    return WordPressPageBuilder(
+        "https://staging.saaspricinglab.com", "saas_automation",
+        "test-app-password", transport=transport,
+    )
+
+
+def test_only_staging_host_is_accepted():
+    for url in (
+        "https://saaspricinglab.com",
+        "http://staging.saaspricinglab.com",
+        "https://staging.saaspricinglab.com:444",
+        "https://staging.saaspricinglab.com.evil.test",
+    ):
+        with pytest.raises(ValueError):
+            WordPressPageBuilder(url, "saas_automation", "password")
+
+
+def test_all_eight_managed_pages_are_unique_and_use_hosting_email():
+    assert len(PAGES) == 8
+    assert len({page.slug for page in PAGES}) == 8
+    assert all(CONTACT_EMAIL in page.content for page in PAGES)
+    assert {page.slug for page in PAGES} == {
+        "home", "about", "contact", "privacy-policy", "terms-of-use",
+        "general-disclaimer", "editorial-policy", "corrections-policy",
+    }
+
+
+def test_build_all_creates_and_verifies_eight_drafts():
+    transport = FakeTransport()
+    results = make_builder(transport).build_all()
+    assert len(results) == 8
+    assert {item["status"] for item in results} == {"draft"}
+    assert len(transport.pages) == 8
+    assert all(page["status"] == "draft" for page in transport.pages)
+    assert sum(call[0] == "POST" and call[1].endswith("/pages") for call in transport.calls) == 8
+
+
+def test_existing_draft_is_updated_idempotently():
+    spec = PAGES[1]
+    existing = {
+        "id": 29, "slug": spec.slug, "status": "draft",
+        "title": {"raw": "Old About"}, "content": {"raw": "Old copy"},
+    }
+    transport = FakeTransport([existing])
+    result = make_builder(transport).upsert_draft(spec)
+    assert result["page_id"] == 29
+    assert result["status"] == "draft"
+    assert existing["title"]["raw"] == spec.title
+    assert existing["content"]["raw"] == spec.content
+    assert sum(call[0] == "POST" for call in transport.calls) == 1
+
+
+@pytest.mark.parametrize("status", ["publish", "private", "future", "pending"])
+def test_non_draft_page_is_never_modified(status):
+    spec = PAGES[0]
+    existing = response_page(spec)
+    existing["status"] = status
+    transport = FakeTransport([existing])
+    with pytest.raises(PageBuilderConflictError):
+        make_builder(transport).upsert_draft(spec)
+    assert not any(call[0] == "POST" for call in transport.calls)
+
+
+def test_duplicate_slug_is_blocked():
+    spec = PAGES[0]
+    transport = FakeTransport([response_page(spec, 1), response_page(spec, 2)])
+    with pytest.raises(PageBuilderConflictError):
+        make_builder(transport).upsert_draft(spec)
+    assert not any(call[0] == "POST" for call in transport.calls)
+
+
+def test_uncertain_create_does_not_send_a_second_post():
+    spec = PAGES[0]
+    transport = FakeTransport(fail_create=True)
+    with pytest.raises(Exception):
+        make_builder(transport).upsert_draft(spec)
+    assert sum(call[0] == "POST" and call[1].endswith("/pages") for call in transport.calls) == 1
+
+
+def test_wrong_wordpress_role_fails_before_page_lookup_or_write():
+    calls = []
+
+    def transport(method, url, payload, headers, timeout):
+        calls.append((method, url))
+        return {"id": 8, "username": "other", "roles": ["administrator"]}
+
+    builder = make_builder(transport)
+    with pytest.raises(Exception):
+        builder.build_all(PAGES[:1])
+    assert len(calls) == 1
+    assert calls[0][1].endswith("/users/me?context=edit")
+
+
+def test_manifest_rejects_unapproved_slug():
+    transport = FakeTransport()
+    spec = PageSpec("production-home", "Home", f"<p>{CONTACT_EMAIL}</p>")
+    with pytest.raises(ValueError):
+        make_builder(transport).upsert_draft(spec)
+    assert not transport.calls
