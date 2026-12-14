@@ -28,7 +28,7 @@ class ReadOnlyFakeTransport:
                 status = params.get("status[]", [""])[0]
                 return [page for page in self.inventory if page["status"] == status]
             return []
-        if url.endswith("/types?context=edit"):
+        if url.endswith("/types?context=view"):
             return {
                 "post": {"show_in_rest": True, "rest_base": "posts"},
                 "page": {"show_in_rest": True, "rest_base": "pages"},
