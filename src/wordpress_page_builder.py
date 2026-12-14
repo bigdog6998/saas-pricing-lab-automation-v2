@@ -250,7 +250,7 @@ class WordPressPageBuilder:
         for status in LOOKUP_STATUSES:
             query = urlencode({
                 "slug": slug, "context": "edit", "per_page": 20,
-                "status": status,
+                "status[]": status,
                 "_fields": "id,slug,status,title,content",
             })
             result = self._request("GET", self.api_root + "/pages?" + query)
