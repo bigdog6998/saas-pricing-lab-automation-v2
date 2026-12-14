@@ -1,0 +1,43 @@
+name: WordPress staging media read-only inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_media_inspection:
+        description: "I approve a read-only inspection of up to the 500 newest staging images. No changes will be made."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-staging-media-inspection
+  cancel-in-progress: false
+
+jobs:
+  inspect-staging-media:
+    if: ${{ inputs.confirm_staging_media_inspection == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Inspect staging media using GET requests only
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          CONFIRM_STAGING_MEDIA_INSPECTION: ${{ inputs.confirm_staging_media_inspection }}
+        run: python -m src.wordpress_staging_media_inspection

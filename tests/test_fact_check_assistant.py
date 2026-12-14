@@ -1,0 +1,146 @@
+import pytest
+
+from src.fact_check_assistant import build_fact_check_report
+
+
+def test_fact_checker_builds_actionable_sentence_level_rewriter_feedback():
+    article = "The Pro plan costs $20 monthly. The vendor guarantees uptime."
+    audit = {
+        "passed": False,
+        "coverage_missing_count": 0,
+        "coverage_unexpected_count": 0,
+        "sentences": [
+            {
+                "text": "The Pro plan costs $20 monthly.",
+                "verdict": "supported",
+                "source_url": "https://vendor.example/pricing",
+                "quote": "The Pro plan costs $20 monthly.",
+                "reason": "Exact official pricing evidence.",
+            },
+            {
+                "text": "The vendor guarantees uptime.",
+                "verdict": "unsupported",
+                "source_url": "",
+                "quote": "",
+                "reason": "No uptime guarantee appears in the source.",
+            },
+        ],
+    }
+    research = {
+        "source_url": "https://vendor.example/pricing",
+        "sources": [{"source_url": "https://vendor.example/pricing"}],
+    }
+
+    report = build_fact_check_report(article, audit, research)
+
+    assert report["status"] == "corrections_required"
+    assert report["summary"]["supported"] == 1
+    assert report["summary"]["unsupported"] == 1
+    assert report["findings"][0]["instruction"].startswith("KEEP")
+    assert report["findings"][1]["instruction"].startswith("FIX")
+    assert report["findings"][1]["issue_type"] == "unsupported_fact"
+    assert report["findings"][1]["repair_action"] == "remove_or_rewrite_from_direct_evidence"
+    assert report["summary"]["unsupported_facts"] == 1
+    assert "independently fact-checked again" in report["rewriter_instructions"][-1]
+
+
+def test_fact_checker_does_not_upgrade_an_unsupported_claim():
+    audit = {
+        "passed": False,
+        "sentences": [{
+            "text": "The plan includes SSO.",
+            "verdict": "uncertain",
+            "source_url": "",
+            "quote": "",
+            "reason": "Source does not say.",
+        }],
+    }
+    report = build_fact_check_report(
+        "The plan includes SSO.",
+        audit,
+        {"source_url": "https://vendor.example/pricing"},
+    )
+
+    assert report["passed"] is False
+    assert report["findings"][0]["verdict"] == "uncertain"
+    assert report["findings"][0]["instruction"].startswith("FIX")
+    assert report["findings"][0]["issue_type"] == "insufficient_or_ambiguous_evidence"
+    assert report["summary"]["insufficient_evidence"] == 1
+
+
+def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
+    article = "First sentence. Second sentence. Second sentence."
+    audit = {
+        "passed": False,
+        "errors": ["Evidence review sentence coverage does not match the article."],
+        "sentences": [
+            {"text": "First sentence.", "verdict": "non_factual"},
+            {"text": "Unexpected sentence.", "verdict": "unsupported"},
+            {"text": "Unexpected sentence.", "verdict": "unsupported"},
+        ],
+    }
+
+    report = build_fact_check_report(article, audit, {"sources": []})
+
+    assert report["summary"]["coverage_missing"] == 2
+    assert report["summary"]["coverage_unexpected"] == 2
+    assert report["summary"]["article_duplicate_sentences"] == 1
+    assert report["summary"]["audit_duplicate_records"] == 1
+    assert {item["type"] for item in report["audit_issues"]} == {
+        "sentence_coverage_mismatch",
+        "duplicate_audit_records",
+        "duplicate_article_sentences",
+        "evidence_audit_errors",
+    }
+    assert report["audit_issues"][-1]["errors"] == [
+        "Evidence review sentence coverage does not match the article."
+    ]
+    assert any("audit_issues" in item for item in report["rewriter_instructions"])
+
+
+def test_fact_checker_supports_the_evidence_auditors_full_sentence_limit():
+    sentences = [f"Sentence number {index}." for index in range(1, 151)]
+    article = " ".join(sentences)
+    audit = {
+        "passed": True,
+        "sentences": [
+            {"text": sentence, "verdict": "non_factual"} for sentence in sentences
+        ],
+    }
+
+    report = build_fact_check_report(article, audit, {"sources": []})
+
+    assert report["summary"]["article_sentences"] == 150
+    assert report["summary"]["reviewed_sentences"] == 150
+
+
+@pytest.mark.parametrize("bad_audit", [None, {}, {"passed": "yes"}])
+def test_fact_checker_rejects_incomplete_audit(bad_audit):
+    with pytest.raises(ValueError):
+        build_fact_check_report(
+            "A draft sentence.",
+            bad_audit,
+            {"source_url": "https://vendor.example/pricing"},
+        )
+
+
+def test_fact_checker_always_passes_audit_errors_to_the_rewriter():
+    report = build_fact_check_report(
+        "First sentence. Second sentence.",
+        {
+            "passed": False,
+            "errors": ["A quotation did not match the fetched source."],
+            "sentences": [
+                {"text": "First sentence.", "verdict": "non_factual"},
+                {"text": "Unexpected sentence.", "verdict": "unsupported"},
+            ],
+        },
+        {"sources": []},
+    )
+
+    issue_types = {item["type"] for item in report["audit_issues"]}
+    assert "sentence_coverage_mismatch" in issue_types
+    assert "evidence_audit_errors" in issue_types
+    assert report["audit_issues"][-1]["errors"] == [
+        "A quotation did not match the fetched source."
+    ]

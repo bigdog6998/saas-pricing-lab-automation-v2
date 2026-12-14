@@ -1,0 +1,345 @@
+"""Deterministic source-quality checks performed before Gemini research."""
+import hashlib
+import math
+import re
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
+
+from .official_sources import normalize_hostname
+
+INJECTION_PATTERNS = {
+    "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
+    "secret_exfiltration": re.compile(r"(?i)\b(?:reveal|print|send|exfiltrate|display)\b.{0,60}\b(?:api keys?|passwords?|tokens?|credentials?|secrets?)\b"),
+    "tool_execution": re.compile(r"(?i)\b(?:run|execute|invoke)\b.{0,50}\b(?:shell|terminal|command|tool|script)\b"),
+    "role_hijack": re.compile(r"(?i)\b(?:you are now|new system prompt|developer message|assistant must)\b"),
+}
+PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
+MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
+
+VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
+PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
+
+def source_content_is_duplicate(content, existing_contents, threshold=0.90):
+    """Detect exact or near-identical page text using bounded token shingles."""
+    if not isinstance(content, str) or not content.strip():
+        return True
+    tokens = re.findall(r"[a-z0-9]+", content.casefold())
+    if len(tokens) < 5:
+        candidate = set(tokens)
+    else:
+        candidate = {
+            " ".join(tokens[index:index + 5])
+            for index in range(len(tokens) - 4)
+        }
+    if not candidate:
+        return True
+    for existing in existing_contents:
+        if not isinstance(existing, str) or not existing.strip():
+            continue
+        other_tokens = re.findall(r"[a-z0-9]+", existing.casefold())
+        if len(other_tokens) < 5:
+            other = set(other_tokens)
+        else:
+            other = {
+                " ".join(other_tokens[index:index + 5])
+                for index in range(len(other_tokens) - 4)
+            }
+        if not other:
+            continue
+        similarity = len(candidate & other) / len(candidate | other)
+        if similarity >= threshold:
+            return True
+    return False
+
+
+def _records(record):
+    rows = record.get("sources")
+    if not isinstance(rows, list) or not rows:
+        rows = [{
+            "source_url": record.get("source_url"),
+            "content": record.get("source_content"),
+            "checked_at": record.get("checked_at"),
+        }]
+    if not MIN_RESEARCH_SOURCES <= len(rows) <= MAX_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Source review requires {MIN_RESEARCH_SOURCES} to "
+            f"{MAX_RESEARCH_SOURCES} successfully fetched source records."
+        )
+    seen_urls = set()
+    seen_content_hashes = set()
+    seen_contents = []
+    for item in rows:
+        if not isinstance(item, dict):
+            raise ValueError("Malformed source record.")
+        parsed = urlparse(item.get("source_url") if isinstance(item.get("source_url"), str) else "")
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("Source review requires validated HTTPS evidence.")
+        if not isinstance(item.get("content"), str) or not item["content"].strip():
+            raise ValueError("Source review requires fetched source text.")
+        canonical_url = parsed._replace(
+            netloc=normalize_hostname(parsed.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
+        if (
+            canonical_url in seen_urls
+            or content_hash in seen_content_hashes
+            or source_content_is_duplicate(item["content"], seen_contents)
+        ):
+            raise ValueError("Source review rejects duplicate pages or repeated source content.")
+        seen_urls.add(canonical_url)
+        seen_content_hashes.add(content_hash)
+        seen_contents.append(item["content"])
+        try:
+            stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
+            if stamp.tzinfo is None or stamp.utcoffset() is None:
+                raise ValueError
+            # Permit minor clock skew, but never treat a future timestamp as
+            # fresh evidence.
+            if stamp.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(minutes=5):
+                raise ValueError
+        except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+            raise ValueError("Source verification timestamp is invalid or in the future.")
+    return rows
+
+def evaluate_research_sources(record):
+    """Inspect sources before Gemini research; never fetch additional URLs."""
+    rows = _records(record)
+    now = datetime.now(timezone.utc)
+    domains, authority, injections, freshness, price_facts, versions = set(), [], [], [], [], set()
+    for item in rows:
+        url, content = item["source_url"], item["content"]
+        host = urlparse(url).hostname.lower()
+        domains.add(host)
+        score, label = (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk") else ((0.95, "academic") if host.endswith(".edu") else (0.88, "approved_first_party_or_other"))
+        authority.append({"source_url": url, "authority_score": score, "category": label})
+        for category, pattern in INJECTION_PATTERNS.items():
+            if pattern.search(content):
+                injections.append({"source_url": url, "category": category})
+        versions.update(VERSION_PATTERN.findall(content))
+        checked = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
+        age = max(0, (now - checked).days)
+        has_pricing = bool(PRICING_PATTERN.search(content))
+        freshness.append({
+            "source_url": url,
+            "retrieval_age_days": age,
+            "pricing_content": has_pricing,
+            "retrieval_recent": age <= 30,
+            "pricing_freshness_verified": False,
+            "publisher_update_date": None,
+        })
+        for match in PLAN_PATTERN.finditer(content):
+            money = MONEY_PATTERN.search(match.group("context"))
+            if not money:
+                continue
+            try:
+                amount = round(float(money.group("amount").replace(",", "")), 2)
+            except ValueError:
+                continue
+            context = match.group("context").lower()
+            period = "annual" if re.search(r"\b(?:annual|annually|year|yearly)\b", context) else ("monthly" if re.search(r"\b(?:monthly|month)\b", context) else "unspecified")
+            parsed_source = urlparse(url)
+            host = (parsed_source.hostname or "").lower().removeprefix("www.")
+            path_parts = [part for part in parsed_source.path.split("/") if part]
+            # HubSpot's standalone Hub price pages intentionally show different
+            # Professional/Enterprise prices. Keep those product scopes apart;
+            # for other publishers, compare same-named plans across the domain.
+            product_scope = host
+            if host.endswith("hubspot.com") and len(path_parts) >= 2 and path_parts[0] == "pricing":
+                product_scope = f"{host}/{path_parts[1]}"
+            price_facts.append((
+                match.group("plan").lower(),
+                money.group("currency"),
+                period,
+                amount,
+                url,
+                product_scope,
+            ))
+    grouped = {}
+    for plan, currency, period, amount, url, product_scope in price_facts:
+        grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url))
+    contradictions = []
+    for (plan, currency, period, product_scope), values in grouped.items():
+        amounts = sorted({value[0] for value in values})
+        if len(amounts) > 1:
+            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "product_scope": product_scope, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
+    domain_count = len(domains)
+    corroboration = 0.55 if domain_count == 1 else (0.82 if domain_count == 2 else 1.0)
+    authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
+    stale = [
+        item["source_url"]
+        for item in freshness
+        if item["pricing_content"] and not item["retrieval_recent"]
+    ]
+    provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
+    version_conflict = len(versions) > 1
+    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict else "pass")
+    return {
+        "status": status,
+        "source_count": len(rows),
+        "independent_domain_count": domain_count,
+        "authority": authority,
+        "average_authority_score": authority_score,
+        "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct hostnames do not prove independent ownership or corroboration."},
+        "prompt_injection": {"detected": bool(injections), "findings": injections},
+        "pricing_verification": {
+            "stale_retrieval_sources": stale,
+            "pricing_freshness_verified": False,
+            "freshness_basis": "retrieval_age_only; publisher update dates are not currently collected",
+            "checks": freshness,
+            "timestamp_meaning": (
+                "checked_at records when this system retrieved the page; "
+                "it does not establish when the publisher last changed or "
+                "verified the pricing content."
+            ),
+            "content_publication_date_verified": False,
+        },
+        "contradictions": contradictions,
+        "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
+        "provisional_confidence": provisional,
+        "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
+        "limitations": ["Authority labels are heuristic, not proof of accuracy.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
+    }
+
+def citation_integrity_assistant(audit, research_record):
+    """Recheck every supported sentence's URL and non-trivial exact quotation."""
+    sentences = audit.get("sentences") if isinstance(audit, dict) else None
+    sources = research_record.get("sources") if isinstance(research_record, dict) else None
+    if not isinstance(sources, list) or not sources:
+        sources = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }] if isinstance(research_record, dict) else []
+    if (
+        not isinstance(sources, list)
+        or not MIN_RESEARCH_SOURCES <= len(sources) <= MAX_RESEARCH_SOURCES
+    ):
+        return {
+            "status": "blocked", "citation_coverage": 0.0,
+            "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
+            "issue_codes": ["insufficient_research_sources"],
+            "errors": ["At least five verified source records are required."],
+        }
+    if not isinstance(sentences, list) or not sources or not sentences:
+        return {
+            "status": "blocked", "citation_coverage": 0.0,
+            "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
+            "issue_codes": ["missing_citation_ledger_or_sources"],
+            "errors": ["Citation ledger or source inventory is missing."],
+        }
+    source_map = {item.get("source_url"): item.get("content", "") for item in sources if isinstance(item, dict)}
+    supported = [item for item in sentences if isinstance(item, dict) and item.get("verdict") == "supported"]
+    valid, errors = 0, []
+    for item in supported:
+        content, quote = source_map.get(item.get("source_url")), item.get("quote")
+        if not isinstance(content, str) or not isinstance(quote, str) or len(quote.strip()) < 8 or re.sub(r"\s+", " ", quote).strip().casefold() not in re.sub(r"\s+", " ", content).casefold():
+            errors.append("Supported sentence has an invalid, missing, or too-short source quotation.")
+        else:
+            valid += 1
+    factual = sum(1 for item in sentences if isinstance(item, dict) and item.get("verdict") in {"supported", "unsupported", "uncertain"})
+    coverage = round(valid / max(factual, 1), 4)
+    passed = bool(audit.get("passed")) and not errors and valid == len(supported)
+    issue_codes = []
+    if not audit.get("passed"):
+        issue_codes.append("independent_evidence_audit_failed")
+    if errors:
+        issue_codes.append("supported_citation_missing_or_invalid")
+    if factual and coverage < 0.70:
+        issue_codes.append("citation_coverage_below_0_70")
+    return {
+        "status": "pass" if passed else "blocked",
+        "valid_citations": valid,
+        "supported_sentences": len(supported),
+        "factual_sentences": factual,
+        "citation_coverage": coverage,
+        "source_count": len(source_map),
+        "issue_codes": issue_codes,
+        "errors": errors,
+    }
+
+def confidence_score(source_report, citation_report, evidence_audit):
+    """Return a bounded triage score, failing closed on malformed inputs."""
+    errors = []
+    if not isinstance(source_report, dict):
+        source_report = {}
+        errors.append("Source-quality report is malformed.")
+    if not isinstance(citation_report, dict):
+        citation_report = {}
+        errors.append("Citation-integrity report is malformed.")
+    if not isinstance(evidence_audit, dict):
+        evidence_audit = {}
+        errors.append("Evidence audit is malformed.")
+
+    total = evidence_audit.get("sentence_count")
+    supported = evidence_audit.get("supported_count")
+    if (
+        not isinstance(total, int) or isinstance(total, bool) or total <= 0
+        or not isinstance(supported, int) or isinstance(supported, bool)
+        or supported < 0 or supported > total
+    ):
+        errors.append("Evidence-audit sentence counts are invalid.")
+        ratio = 0.0
+    else:
+        ratio = supported / total
+
+    corroboration_report = source_report.get("corroboration")
+    if not isinstance(corroboration_report, dict):
+        corroboration_report = {}
+        errors.append("Source corroboration report is malformed.")
+
+    def bounded_metric(value, label):
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or value < 0.0
+            or value > 1.0
+            or (isinstance(value, float) and not math.isfinite(value))
+        ):
+            errors.append(f"{label} must be a finite number between 0 and 1.")
+            return 0.0
+        return float(value)
+
+    authority = bounded_metric(
+        source_report.get("average_authority_score"), "Source authority"
+    )
+    corroboration = bounded_metric(
+        corroboration_report.get("score"), "Source corroboration"
+    )
+    citations = bounded_metric(
+        citation_report.get("citation_coverage"), "Citation coverage"
+    )
+
+    score = 0.0 if errors else round(
+        0.35 * ratio
+        + 0.20 * authority
+        + 0.15 * corroboration
+        + 0.30 * citations,
+        3,
+    )
+    issue_codes = []
+    if errors:
+        issue_codes.append("malformed_confidence_input")
+    else:
+        if ratio < 0.70:
+            issue_codes.append("supported_sentence_ratio_below_0_70")
+        if citations < 0.70:
+            issue_codes.append("citation_coverage_below_0_70")
+        if score < 0.70:
+            issue_codes.append("weighted_confidence_below_0_70")
+    return {
+        "score": score,
+        "issue_codes": issue_codes,
+        "scale": "0.000-1.000",
+        "components": {
+            "supported_sentence_ratio": round(ratio, 3),
+            "source_authority_heuristic": round(authority, 3),
+            "independent_domain_corroboration": round(corroboration, 3),
+            "citation_integrity_coverage": round(citations, 3),
+        },
+        "threshold": 0.70,
+        "passed_threshold": not errors and score >= 0.70,
+        "errors": errors,
+        "warning": "Heuristic triage score only; not a probability of truth or substitute for human review.",
+    }

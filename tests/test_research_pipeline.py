@@ -1,0 +1,1108 @@
+import json
+
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from src import research_pipeline
+
+
+def setup_research_mocks(tmp_path, monkeypatch):
+    # Legacy focused unit cases exercise cache/fetch mechanics with one seed.
+    # Dedicated minimum-source tests below restore the production threshold.
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 1)
+    from src import research_guardrails
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
+    cache_dir = tmp_path / "research"
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "CACHE_DIR",
+        cache_dir,
+    )
+
+    fetch_calls = []
+    research_calls = []
+
+    def fake_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [{
+                "signal_type": "page_modified_metadata",
+                "value": "2026-11-20T10:00:00Z",
+                "source": "html_meta:article:modified_time",
+                "verification_status": "unverified",
+            }],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "Official pricing information. The Starter plan costs $20 per month. "
+                f"Distinct source page: {url}."
+            ),
+        }
+
+    def fake_research(prompt, source_content=""):
+        research_calls.append(prompt)
+        return {
+            "research": (
+                "## Claim-Level Evidence Map\n"
+                "Claim: The Starter plan costs $20 per month.\n"
+                "Source URL: https://example.com/pricing\n"
+                "Exact quotation: The Starter plan costs $20 per month.\n"
+                "Qualification: Monthly price as stated.\n"
+                "Evidence status: DIRECT\n"
+                "## Source-Based Findings\nVerified official information.\n"
+                "## Pricing and Plans\nVerified pricing details.\n"
+                "## Features and Limitations\nVerified features and limits.\n"
+                "## Missing Information\nNo material gaps.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nUseful comparison context.\n"
+                "## Research Readiness\nDecision: READY\n"
+                "Core questions covered: plans, pricing, and limitations.\n"
+                "Critical gaps: none"
+            ),
+            "model": "test-model",
+            "source_content_length": len(source_content),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fake_fetch,
+    )
+    monkeypatch.setattr(
+        research_pipeline,
+        "research",
+        fake_research,
+    )
+
+    return cache_dir, fetch_calls, research_calls
+
+
+def test_research_is_saved_and_reused(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Summarize the official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    second = research_pipeline.research_official_source(
+        "example-topic",
+        "Summarize the official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    saved_file = cache_dir / "example-topic.json"
+
+    assert saved_file.exists()
+    assert json.loads(saved_file.read_text()) == first
+    assert second == first
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+    assert first["approved_domains"] == ["example.com"]
+    assert "Official pricing information." in first["source_content"]
+    assert "OFFICIAL SOURCE 1: https://example.com/pricing" in first["source_content"]
+    assert first["source_content_length"] == len(first["source_content"])
+    assert first["sources"][0]["publisher_date_signals"][0]["value"] == "2026-11-20T10:00:00Z"
+    assert first["sources"][0]["publisher_date_signals_verified"] is False
+
+
+def test_changed_prompt_runs_research_again(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "First prompt",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Updated prompt",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+    assert "Decision: READY" in result["research"]
+
+
+def test_changed_approved_domains_runs_research_again(
+    tmp_path,
+    monkeypatch,
+):
+    _, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_expired_cache_runs_research_again(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    first["checked_at"] = (
+        datetime.now(timezone.utc) - timedelta(hours=25)
+    ).isoformat()
+
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first),
+        encoding="utf-8",
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_redirected_source_cache_is_reused(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    final_url = "https://docs.example.com/pricing"
+
+    def fake_redirect_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": final_url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "Official redirected pricing information. The Starter plan costs $20 per month.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fake_redirect_fetch,
+    )
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+
+    second = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+
+    assert first["requested_source_url"] == "https://example.com/pricing"
+    assert first["source_url"] == final_url
+    assert second == first
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
+@pytest.mark.parametrize(
+    "topic_id",
+    [
+        "../outside",
+        "../../secrets",
+        "Example-Topic",
+        "topic/name",
+        "",
+        "topic with spaces",
+    ],
+)
+def test_unsafe_topic_id_is_rejected(tmp_path, monkeypatch, topic_id):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="Topic ID"):
+        research_pipeline.research_official_source(
+            topic_id,
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+
+def test_invalid_cache_json_stops_safely(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        "{invalid json",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache is invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_incomplete_cache_stops_safely(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps({"topic_id": "example-topic"}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="missing required information"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_invalid_cache_timestamp_is_refreshed_safely(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["checked_at"] = "not-a-date"
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert result["checked_at"] != "not-a-date"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_invalid_research_is_refreshed(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["research"] = ""
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert "Decision: READY" in result["research"]
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_wrong_topic_id_is_not_reused(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["topic_id"] = "another-topic"
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_invalid_source_url_is_not_reused(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    cached["source_url"] = "http://untrusted.example/pricing"
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+@pytest.mark.parametrize(
+    "checked_at",
+    [
+        "",
+        "not-a-date",
+        "2026-12-05T12:00:00",
+    ],
+)
+def test_invalid_source_timestamp_stops_safely(
+    tmp_path,
+    monkeypatch,
+    checked_at,
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    def invalid_fetch(url, approved_domains):
+        return {
+            "source_url": url,
+            "checked_at": checked_at,
+            "content": "Official pricing information.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        invalid_fetch,
+    )
+
+    with pytest.raises(ValueError, match="invalid content"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+
+def test_invalid_source_url_stops_safely(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    def invalid_fetch(url, approved_domains):
+        return {
+            "source_url": "http://untrusted.example/pricing",
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "Official pricing information.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        invalid_fetch,
+    )
+
+    with pytest.raises(ValueError, match="invalid content"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+
+def test_oversized_research_is_rejected_and_not_cached(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    def oversized_research(prompt, source_content=""):
+        research_calls.append(prompt)
+        return {
+            "research": "x" * (
+                research_pipeline.MAX_RESEARCH_CONTENT + 1
+            ),
+            "model": "test-model",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "research",
+        oversized_research,
+    )
+
+    with pytest.raises(ValueError, match="invalid result"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+    assert not (cache_dir / "example-topic.json").exists()
+
+
+def test_oversized_cache_stops_safely(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / "example-topic.json"
+    cache_file.write_text(
+        " " * (research_pipeline.MAX_CACHE_BYTES + 1),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache exceeds the size limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+@pytest.mark.parametrize(
+    "source_url",
+    [
+        "http://example.com/pricing",
+        "https://user:pass@example.com/pricing",
+        "https://example.com:8443/pricing",
+        "not-a-url",
+    ],
+)
+def test_invalid_requested_source_url_is_rejected(
+    tmp_path,
+    monkeypatch,
+    source_url,
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="HTTPS source URL"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            source_url,
+            ["example.com"],
+        )
+
+
+
+
+def test_oversized_official_source_is_rejected_without_truncation_or_research(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    def oversized_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "content": "x" * (research_pipeline.MAX_SOURCE_CONTENT + 1),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        oversized_fetch,
+    )
+
+    with pytest.raises(ValueError, match="exceeds the allowed evidence limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+    assert not (cache_dir / "example-topic.json").exists()
+
+
+def test_cache_with_nonstandard_json_constant_stops_safely(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        '{"version": NaN}',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="cache is invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_cache_reader_enforces_limit_while_reading(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / "example-topic.json"
+    cache_file.write_bytes(b" " * (research_pipeline.MAX_CACHE_BYTES + 1))
+
+    with pytest.raises(ValueError, match="cache exceeds the size limit"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+
+def test_multiple_official_sources_are_fetched_and_cached(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Compare the official pricing and feature limitations.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+    assert len(result["sources"]) == 2
+    assert result["requested_source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/features",
+    ]
+    assert "OFFICIAL SOURCE 1:" in result["source_content"]
+    assert "OFFICIAL SOURCE 2:" in result["source_content"]
+    assert result["source_content_length"] == len(result["source_content"])
+
+    cached = research_pipeline.research_official_source(
+        "example-topic",
+        "Compare the official pricing and feature limitations.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+    assert cached == result
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+
+
+def test_changing_additional_sources_invalidates_research_cache(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/limits"],
+    )
+
+    assert len(fetch_calls) == 4
+    assert len(research_calls) == 2
+
+
+def test_unapproved_additional_source_is_rejected_before_fetch(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="approved-domain list"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+            additional_source_urls=["https://evil.example.net/pricing"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_duplicate_additional_source_urls_are_rejected(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    with pytest.raises(ValueError, match="Additional official source URLs"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+            additional_source_urls=["https://example.com/pricing"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_research_hold_decision_blocks_drafting_and_is_not_cached(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    def hold_research(prompt, source_content=""):
+        research_calls.append(prompt)
+        return {
+            "research": (
+                "## Research Readiness\nDecision: HOLD\n"
+                "Core questions covered: basic plan names.\n"
+                "Critical gaps: billing terms and feature entitlements are missing."
+            ),
+            "model": "test-model",
+        }
+
+    monkeypatch.setattr(research_pipeline, "research", hold_research)
+    with pytest.raises(ValueError, match="recommends HOLD"):
+        research_pipeline.research_official_source(
+            "hold-topic", "Research official pricing.",
+            "https://example.com/pricing", ["example.com"],
+        )
+
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+    assert not (cache_dir / "hold-topic.json").exists()
+
+
+def test_research_readiness_requires_explicit_complete_decision():
+    with pytest.raises(ValueError, match="missing its required"):
+        research_pipeline.validate_research_readiness("Only a short summary.")
+
+    with pytest.raises(ValueError, match="missing core coverage"):
+        research_pipeline.validate_research_readiness(
+            "## Research Readiness\nDecision: READY"
+        )
+
+
+def test_research_readiness_rejects_unresolved_critical_gaps():
+    brief = (
+        "## Research Readiness\nDecision: READY\n"
+        "Core questions covered: pricing and plans.\n"
+        "Critical gaps: annual billing conditions are not stated."
+    )
+    with pytest.raises(ValueError, match="critical evidence gaps"):
+        research_pipeline.validate_research_readiness(brief)
+
+
+def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
+    source = [{"source_url": "https://example.com/pricing", "content": "The Starter plan costs $20 per month."}]
+    brief = (
+        "## Claim-Level Evidence Map\nClaim: Starter costs $20 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    assert research_pipeline.validate_claim_evidence_map(brief, source)[0]["evidence_status"] == "DIRECT"
+    with pytest.raises(ValueError, match="does not match"):
+        research_pipeline.validate_claim_evidence_map(brief.replace("$20", "$25"), source)
+    with pytest.raises(ValueError, match="not fetched"):
+        research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
+
+
+def test_claim_evidence_map_requires_direct_evidence():
+    brief = (
+        "## Claim-Level Evidence Map\nClaim: Billing is unclear.\n"
+        "Source URL: https://example.com/pricing\nExact quotation: none\n"
+        "Qualification: Not stated.\nEvidence status: ABSENT\n"
+    )
+    source = [{"source_url": "https://example.com/pricing", "content": "Official pricing information."}]
+    with pytest.raises(ValueError, match="no directly verified"):
+        research_pipeline.validate_claim_evidence_map(brief, source)
+
+
+def test_research_record_uses_chronologically_latest_source_timestamp(
+    tmp_path,
+    monkeypatch,
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path,
+        monkeypatch,
+    )
+    timestamps = {
+        "https://example.com/pricing": "2026-12-11T23:30:00-06:00",
+        "https://example.com/features": "2026-12-12T00:00:00+00:00",
+    }
+
+    def fetch_with_different_offsets(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": timestamps[url],
+            "content": "Official pricing information. The Starter plan costs $20 per month.",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fetch_with_different_offsets,
+    )
+
+    result = research_pipeline.research_official_source(
+        "timezone-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://example.com/features"],
+    )
+
+    expected_latest = datetime(
+        2026, 12, 12, 5, 30, tzinfo=timezone.utc
+    )
+    actual_latest = datetime.fromisoformat(
+        result["checked_at"].replace("Z", "+00:00")
+    )
+
+    assert actual_latest == expected_latest
+    assert result["checked_at"].endswith("+00:00")
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+
+
+
+def test_cache_rejects_publisher_date_signal_marked_verified(tmp_path, monkeypatch):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["sources"][0]["publisher_date_signals_verified"] = True
+
+    assert research_pipeline.validate_cache_record(
+        first,
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    ) is False
+
+
+def test_cache_rejects_malformed_publisher_date_signal(tmp_path, monkeypatch):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["sources"][0]["publisher_date_signals"][0]["verification_status"] = "verified"
+
+    assert research_pipeline.validate_cache_record(
+        first,
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    ) is False
+
+
+def test_research_hold_error_reports_bounded_critical_gaps():
+    brief = (
+        "## Research Readiness\nDecision: HOLD\n"
+        "Core questions covered: plan names.\n"
+        "Critical gaps: Billing terms and plan entitlements are not established.\n"
+    )
+    with pytest.raises(ValueError, match="Critical gaps: Billing terms and plan entitlements"):
+        research_pipeline.validate_research_readiness(brief)
+
+
+def test_research_hold_error_bounds_and_sanitizes_critical_gaps():
+    gaps = "Missing terms " + ("x" * 1000) + "\nunsafe"
+    brief = (
+        "## Research Readiness\nDecision: HOLD\n"
+        "Core questions covered: plan names.\n"
+        f"Critical gaps: {gaps}\n"
+    )
+    with pytest.raises(ValueError) as error:
+        research_pipeline.validate_research_readiness(brief)
+    message = str(error.value)
+    assert len(message) < 600
+    assert "\nunsafe" not in message
+
+
+
+def test_one_seed_discovers_and_fetches_five_pages_before_research(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: urls,
+    )
+
+    def unique_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "The Starter plan costs $20 per month. "
+                f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+            ),
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", unique_fetch)
+    result = research_pipeline.research_official_source(
+        "five-source-topic",
+        "Research official pricing.",
+        urls[0],
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 5
+    assert len(research_calls) == 1
+    assert len(result["sources"]) == 5
+    assert result["source_discovery"]["used_google_search"] is True
+    assert result["source_discovery"]["additional_candidates_selected"] == 4
+    assert len(result["requested_source_urls"]) == 5
+    assert (cache_dir / "five-source-topic.json").exists()
+
+    second = research_pipeline.research_official_source(
+        "five-source-topic",
+        "Research official pricing.",
+        urls[0],
+        ["example.com"],
+    )
+    assert second == result
+    assert len(fetch_calls) == 5
+    assert len(research_calls) == 1
+
+
+@pytest.mark.parametrize("successful_pages", [1, 2, 3, 4])
+def test_fewer_than_five_successful_fetches_stop_before_research(
+    tmp_path, monkeypatch, successful_pages
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: urls,
+    )
+
+    def partial_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        index = urls.index(url)
+        if index >= successful_pages:
+            raise OSError("source unavailable")
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": f"Unique official page evidence {index}.",
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
+    with pytest.raises(ValueError, match="distinct approved pages were successfully fetched"):
+        research_pipeline.research_official_source(
+            "insufficient-topic",
+            "Research official pricing.",
+            urls[0],
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == 5
+    assert research_calls == []
+
+
+
+def test_single_source_cache_cannot_bypass_five_source_requirement(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 1)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
+
+    research_pipeline.research_official_source(
+        "legacy-cache-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert len(fetch_calls) == 1
+
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: urls,
+    )
+
+    def unique_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "The Starter plan costs $20 per month. "
+                f"Unique legacy-cache refresh page {url.rsplit('/', 1)[-1]}."
+            ),
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", unique_fetch)
+    result = research_pipeline.research_official_source(
+        "legacy-cache-topic",
+        "Research official pricing.",
+        urls[0],
+        ["example.com"],
+    )
+    assert len(result["sources"]) == 5
+    assert len(fetch_calls) == 6
+    assert len(research_calls) == 2

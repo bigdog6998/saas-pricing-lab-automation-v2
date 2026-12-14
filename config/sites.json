@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "sites": [
+    {
+      "site_id": "saas-pricing-lab",
+      "display_name": "SaaS Pricing Lab",
+      "public_url": "https://saaspricinglab.com",
+      "staging_url": "https://staging.saaspricinglab.com",
+      "gemini_site_id": "saas-pricing-lab",
+      "enabled": false,
+      "automation_enabled": false,
+      "publishing_enabled": false
+    }
+  ]
+}

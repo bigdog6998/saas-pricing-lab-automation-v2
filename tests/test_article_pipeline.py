@@ -1,0 +1,1490 @@
+import pytest
+
+
+from src import article_pipeline
+from src.evidence_assistant import article_sentences
+
+
+@pytest.fixture(autouse=True)
+def _stub_independent_evidence_audit(monkeypatch):
+    """Keep pipeline unit tests offline; the auditor has its own focused tests."""
+    monkeypatch.setattr(
+        article_pipeline,
+        "repair_article",
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=800: {
+            "article": article,
+            "model": "test-repair-agent",
+            "word_count": len(article.split()),
+            "attempts": 1,
+            "approval_granted": False,
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims",
+        lambda article, research_record, preflight_report=None: {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [{
+                "text": article_sentences(article)[0],
+                "verdict": "supported",
+                "source_url": research_record["source_url"],
+                "quote": (research_record.get("sources") or [{"content": research_record["source_content"]}])[0]["content"][:500],
+            }],
+        },
+    )
+from src.progress_store import get_topic_progress, save_progress
+
+
+def make_article():
+    paragraph = (
+        "Businesses should compare software features, pricing terms, "
+        "support options, integrations, and practical requirements "
+        "before choosing a product for their teams. "
+    ) * 10
+
+    return f"""# CRM Software Pricing Guide
+
+## Introduction
+
+This guide explains how businesses can evaluate CRM software.
+
+{paragraph}
+
+## Pricing Details
+
+The Basic plan costs $10 per month. The Pro plan costs $20 per month.
+
+{paragraph}
+
+## Features and Considerations
+
+Businesses should compare the available features and support options.
+
+{paragraph}
+
+## Conclusion
+
+Review official pricing information before choosing a plan.
+
+{paragraph}
+"""
+
+
+def make_research_record():
+    primary_url = "https://example.com/pricing"
+    urls = [
+        primary_url,
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
+    ]
+    contents = [
+        "The Basic plan costs $10 per month. The Pro plan costs $20 per month. Both plans include customer support.",
+        "Official feature comparison details for CRM plans.",
+        "Official usage limits and account restrictions for CRM plans.",
+        "Official billing terms and renewal conditions for CRM plans.",
+        "Official credit and add-on terms for CRM plans.",
+    ]
+    checked = "2026-12-04T12:00:00+00:00"
+    sources = [
+        {
+            "requested_source_url": url,
+            "source_url": url,
+            "checked_at": checked,
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": content,
+        }
+        for url, content in zip(urls, contents)
+    ]
+    source_content = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(sources)
+    )
+    return {
+        "topic_id": "crm-pricing",
+        "prompt": "Research official CRM pricing.",
+        "requested_source_url": primary_url,
+        "requested_source_urls": urls,
+        "seed_source_urls": [primary_url],
+        "source_url": primary_url,
+        "source_urls": urls,
+        "sources": sources,
+        "approved_domains": ["example.com"],
+        "checked_at": checked,
+        "research": (
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 per month.\n"
+            "Source URL: https://example.com/pricing\n"
+            "Exact quotation: The Basic plan costs $10 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n"
+            "## Source-Based Findings\nVerified pricing facts.\n"
+            "## Pricing and Plans\nThe Basic plan costs $10 per month. "
+            "The Pro plan costs $20 per month.\n"
+            "## Features and Limitations\nThe plans include customer support.\n"
+            "## Missing Information\nNo additional details stated.\n"
+            "## Conflicting Information\nNo conflicts found.\n"
+            "## General Observations\nCompare plans before choosing.\n"
+            "## Research Readiness\nDecision: READY\n"
+            "Core questions covered: pricing, plan features, limits, billing.\n"
+            "Critical gaps: none"
+        ),
+        "model": "test-model",
+        "source_content": source_content,
+        "source_content_length": len(source_content),
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 per month.",
+            "source_url": primary_url,
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+
+def make_article_record():
+    article_text = make_article()
+
+    return {
+        "title": "CRM Software Pricing Guide",
+        "primary_keyword": "CRM software",
+        "article": article_text,
+        "model": "test-model",
+        "source_url": "https://example.com/pricing",
+        "source_urls": make_research_record()["source_urls"],
+        "word_count": len(article_text.split()),
+    }
+
+
+def configure_new_topic(monkeypatch):
+    calls = {"registration": 0}
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: False,
+    )
+
+    def fake_register(title):
+        calls["registration"] += 1
+        return {
+            "topic_id": "crm-software-pricing-guide",
+            "title": title,
+            "status": "new",
+        }
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        fake_register,
+    )
+
+    return calls
+
+
+def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
+    research_record = make_research_record()
+    article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
+
+    calls = {"research": 0, "writing": 0}
+
+    def fake_research(**kwargs):
+        calls["research"] += 1
+        return research_record
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fake_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["research"] == 1
+    assert calls["writing"] == 1
+    assert registration_calls["registration"] == 1
+    assert result["registration"]["status"] == "new"
+    assert result["published"] is False
+    assert result["approved_for_review"] is True
+    assert result["quality"]["passed"] is True
+
+
+
+def test_article_pipeline_stops_after_two_independently_rejected_repairs(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
+    repair_calls = []
+    audit_calls = []
+
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline, "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        },
+    )
+
+    def reject_audit(article, research_record, preflight_report=None):
+        audit_calls.append(article)
+        return {
+            "passed": False,
+            "errors": ["An article sentence was not verified: unsupported"],
+            "sentence_count": 12,
+            "reviewed_count": 12,
+            "supported_count": 11,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [],
+        }
+
+    def repair_once_per_call(article, research_record, diagnostics, title,
+                             primary_keyword, word_target=800):
+        repair_calls.append(diagnostics)
+        return {
+            "article": article,
+            "model": "test-repair-agent",
+            "word_count": len(article.split()),
+            "attempts": len(repair_calls),
+            "approval_granted": False,
+        }
+
+    monkeypatch.setattr(article_pipeline, "audit_article_claims", reject_audit)
+    monkeypatch.setattr(article_pipeline, "repair_article", repair_once_per_call)
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(repair_calls) == 2
+    assert len(audit_calls) == 3  # initial draft plus a fresh audit after each repair
+    assert result["article"]["repair"]["attempts"] == 2
+    assert len(result["article"]["repair"]["history"]) == 2
+    assert result["article"]["repair"]["approval_granted"] is False
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None
+
+
+def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
+    research_record = make_research_record()
+    article_text = make_article().replace(
+        "The Pro plan costs $20 per month.",
+        "The Pro plan costs $20 per month and supports 500 users.",
+    )
+    registration_calls = configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        },
+    )
+
+    progress_path = tmp_path / "progress.json"
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    from src.progress_store import get_topic_progress
+    assert get_topic_progress("crm-pricing", progress_path)["status"] == "needs_review"
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert "500" in result["quality"]["unsupported_numbers"]
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None
+
+
+def test_missing_approved_domains_fails_before_research(
+    monkeypatch,
+    tmp_path,
+):
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: pytest.fail("Research should not run."),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Approved source domains are required.",
+    ):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=[],
+            primary_keyword="CRM software",
+            progress_path=tmp_path / "progress.json",
+        )
+
+
+def test_duplicate_topic_stops_before_research(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: pytest.fail(
+            "Duplicate topics must not be researched."
+        ),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="This topic has already been registered.",
+    ):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=tmp_path / "progress.json",
+        )
+
+
+def test_reuses_saved_research_without_researching(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    calls = {"research": 0, "writing": 0}
+
+    save_progress(
+        "crm-pricing",
+        ["research"],
+        checkpoint_data={"research": research_record},
+        path=tmp_path / "progress.json",
+    )
+
+    configure_new_topic(monkeypatch)
+
+    def unexpected_research(**kwargs):
+        calls["research"] += 1
+        raise AssertionError("Saved research should be reused.")
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return make_article_record()
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        unexpected_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["research"] == 0
+    assert calls["writing"] == 1
+    assert result["research"] == research_record
+    assert result["approved_for_review"] is True
+
+
+def test_reuses_saved_article_without_rewriting(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration_calls = configure_new_topic(monkeypatch)
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: pytest.fail("Saved research should be reused."),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: pytest.fail("Saved article should be reused."),
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["research"] == research_record
+    assert result["article"] == article_record
+    assert result["approved_for_review"] is True
+    assert registration_calls["registration"] == 1
+    assert result["published"] is False
+
+
+def test_saved_registration_is_not_repeated(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft", "quality_check"],
+        status="completed",
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+            "registration": registration,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: pytest.fail("Saved work should be reused."),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: pytest.fail("Saved work should be reused."),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        lambda title: pytest.fail("Registration should not repeat."),
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["registration"] == registration
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
+
+
+def test_recovers_existing_registration_without_registering_again(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_record = make_article_record()
+
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+        },
+        path=tmp_path / "progress.json",
+    )
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "get_registered_topic",
+        lambda title: registration,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: pytest.fail("Saved research should be reused."),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: pytest.fail("Saved article should be reused."),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "register_topic",
+        lambda title: pytest.fail("Existing registration should be reused."),
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["registration"] == registration
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
+
+
+def test_published_status_is_preserved_when_article_is_reprocessed(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import mark_published, get_topic_progress
+
+    research_record = make_research_record()
+    article_record = make_article_record()
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft", "quality_check"],
+        status="completed",
+        checkpoint_data={
+            "research": research_record,
+            "article": article_record,
+            "registration": registration,
+        },
+        path=progress_path,
+    )
+
+    mark_published("crm-pricing", 123, path=progress_path)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: True,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "get_registered_topic",
+        lambda title: registration,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    saved = get_topic_progress("crm-pricing", progress_path)
+
+    assert result["published"] is False
+    assert saved["status"] == "published"
+    assert saved["article_id"] == "123"
+
+
+def test_changed_title_does_not_reuse_old_article_checkpoint(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    old_article_record = make_article_record()
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": research_record,
+            "article": old_article_record,
+            "pipeline_inputs": {
+                "title": "Old CRM Pricing Guide",
+                "research_prompt": "Research official CRM pricing.",
+                "source_url": "https://example.com/pricing",
+                "approved_domains": ["example.com"],
+                "primary_keyword": "CRM software",
+                "word_target": 1800,
+            },
+        },
+        path=progress_path,
+    )
+
+    calls = {"research": 0, "writing": 0}
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "find_duplicate_topic",
+        lambda title: False,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: calls.update(
+            research=calls["research"] + 1
+        ) or research_record,
+    )
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        article_text = make_article()
+
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="Updated CRM Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    assert calls["research"] == 0
+    assert calls["writing"] == 1
+    assert result["title"] == "Updated CRM Pricing Guide"
+
+
+def test_changed_research_prompt_refreshes_research_and_article(
+    monkeypatch,
+    tmp_path,
+):
+    old_research = make_research_record()
+    old_article = make_article_record()
+
+    progress_path = tmp_path / "progress.json"
+
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "research": old_research,
+            "article": old_article,
+            "pipeline_inputs": {
+                "title": "CRM Software Pricing Guide",
+                "research_prompt": "Old research prompt.",
+                "source_url": "https://example.com/pricing",
+                "approved_domains": ["example.com"],
+                "primary_keyword": "CRM software",
+                "word_target": 1800,
+            },
+        },
+        path=progress_path,
+    )
+
+    calls = {"research": 0, "writing": 0}
+    configure_new_topic(monkeypatch)
+
+    def fake_research(**kwargs):
+        calls["research"] += 1
+        assert kwargs["prompt"] == "Updated research prompt."
+        return make_research_record()
+
+    def fake_writer(**kwargs):
+        calls["writing"] += 1
+        return make_article_record()
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fake_research,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        fake_writer,
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Updated research prompt.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=progress_path,
+    )
+
+    assert calls["research"] == 1
+    assert calls["writing"] == 1
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert saved["checkpoint_data"]["previous_research"] == old_research
+    assert result["approved_for_review"] is True
+
+
+def test_research_checkpoint_rejects_invalid_source_url():
+    record = make_research_record()
+    record["requested_source_url"] = "https://example.com/pricing"
+    record["source_url"] = "http://example.com/pricing"
+
+    with pytest.raises(ValueError, match="invalid source URL"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_research_checkpoint_rejects_unapproved_source_domain():
+    record = make_research_record()
+
+    with pytest.raises(
+        ValueError,
+        match="not currently approved",
+    ):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["trusted-example.com"],
+        )
+
+
+def test_research_checkpoint_rejects_changed_approved_domains():
+    record = make_research_record()
+    record["approved_domains"] = [
+        "example.com",
+        "another-example.com",
+    ]
+
+    with pytest.raises(
+        ValueError,
+        match="do not match the current approved domains",
+    ):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+
+
+def test_research_checkpoint_accepts_current_approved_domain():
+    record = make_research_record()
+    record["approved_domains"] = ["example.com"]
+
+    result = article_pipeline.validate_research_checkpoint(
+        record,
+        "crm-pricing",
+        "Research official CRM pricing.",
+        "https://example.com/pricing",
+        approved_domains=["example.com"],
+    )
+
+    assert result is None
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    [
+        "",
+        "not-a-date",
+        "2026-12-04T12:00:00",
+    ],
+)
+def test_research_checkpoint_rejects_invalid_timestamp(timestamp):
+    record = make_research_record()
+    record["checked_at"] = timestamp
+
+    with pytest.raises(ValueError, match="verification date"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_research_checkpoint_rejects_oversized_research():
+    record = make_research_record()
+    record["research"] = "x" * (
+        article_pipeline.MAX_RESEARCH_CONTENT + 1
+    )
+
+    with pytest.raises(ValueError, match="research content"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_article_checkpoint_rejects_wrong_title():
+    with pytest.raises(ValueError, match="current title"):
+        article_pipeline.validate_article_checkpoint(
+            make_article_record(),
+            title="Different CRM Article",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_wrong_keyword():
+    with pytest.raises(ValueError, match="current keyword"):
+        article_pipeline.validate_article_checkpoint(
+            make_article_record(),
+            title="CRM Software Pricing Guide",
+            primary_keyword="Different keyword",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_wrong_research_source():
+    record = make_article_record()
+    record["source_url"] = "https://another-example.com/pricing"
+
+    with pytest.raises(ValueError, match="research source"):
+        article_pipeline.validate_article_checkpoint(
+            record,
+            title="CRM Software Pricing Guide",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_article_checkpoint_rejects_invalid_word_count():
+    record = make_article_record()
+    record["word_count"] = 1
+
+    with pytest.raises(ValueError, match="word count"):
+        article_pipeline.validate_article_checkpoint(
+            record,
+            title="CRM Software Pricing Guide",
+            primary_keyword="CRM software",
+            research_record=make_research_record(),
+        )
+
+
+def test_quality_result_rejects_missing_fields():
+    with pytest.raises(ValueError, match="invalid errors"):
+        article_pipeline.validate_quality_result(
+            {"passed": True}
+        )
+
+
+def test_quality_result_rejects_contradictory_pass():
+    with pytest.raises(ValueError, match="inconsistent"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": True,
+                "errors": ["A factual error was found."],
+                "warnings": [],
+                "unsupported_numbers": [],
+            }
+        )
+
+
+def test_quality_result_rejects_pass_with_missing_evidence_sections():
+    with pytest.raises(ValueError, match="inconsistent"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": True,
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+                "missing_evidence_sections": ["Pricing and Plans"],
+            }
+        )
+
+
+def test_quality_result_rejects_non_boolean_pass():
+    with pytest.raises(ValueError, match="invalid results"):
+        article_pipeline.validate_quality_result(
+            {
+                "passed": "true",
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+            }
+        )
+
+
+def test_registration_rejects_wrong_title():
+    with pytest.raises(ValueError, match="current article title"):
+        article_pipeline.validate_registration(
+            {
+                "topic_id": "crm-pricing",
+                "title": "Different Article",
+                "status": "new",
+            },
+            "CRM Software Pricing Guide",
+        )
+
+
+def test_registration_rejects_missing_topic_id():
+    with pytest.raises(ValueError, match="invalid topic ID"):
+        article_pipeline.validate_registration(
+            {
+                "title": "CRM Software Pricing Guide",
+                "status": "new",
+            },
+            "CRM Software Pricing Guide",
+        )
+
+
+
+
+
+
+
+
+def test_research_failure_is_recorded_without_error_message_or_secrets(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+
+    def fail_research(**kwargs):
+        raise RuntimeError("sensitive provider detail must not be stored")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fail_research,
+    )
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="sensitive provider detail"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "research"
+    assert progress["checkpoint_data"]["failure"]["error_type"] == "RuntimeError"
+    assert "sensitive provider detail" not in str(progress)
+    assert progress["checkpoint_data"]["pipeline_inputs"]["title"] == (
+        "CRM Software Pricing Guide"
+    )
+
+
+def test_draft_failure_preserves_completed_research_checkpoint(
+    monkeypatch,
+    tmp_path,
+):
+    from src.progress_store import get_topic_progress
+
+    research_record = make_research_record()
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+
+    def fail_writer(**kwargs):
+        raise RuntimeError("draft provider failed")
+
+    monkeypatch.setattr(article_pipeline, "write_article", fail_writer)
+
+    path = tmp_path / "progress.json"
+
+    with pytest.raises(RuntimeError, match="draft provider failed"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=path,
+        )
+
+    progress = get_topic_progress("crm-pricing", path)
+    assert progress["status"] == "failed"
+    assert progress["checkpoint_data"]["failure"]["stage"] == "draft"
+    assert progress["checkpoint_data"]["research"] == research_record
+
+
+
+def test_failure_checkpoint_increments_safe_attempt_count(tmp_path):
+    from src.progress_store import get_topic_progress
+
+    path = tmp_path / "progress.json"
+    article_pipeline._record_stage_failure(
+        "crm-pricing",
+        "research",
+        RuntimeError("private provider error details"),
+        {"failure": {"attempt_count": 1}, "safe_checkpoint": True},
+        {"title": "CRM Pricing Guide"},
+        path,
+    )
+
+    saved = get_topic_progress("crm-pricing", path)
+    failure = saved["checkpoint_data"]["failure"]
+    assert saved["status"] == "failed"
+    assert failure["attempt_count"] == 2
+    assert failure["stage"] == "research"
+    assert "private provider error details" not in repr(saved)
+
+
+
+def test_article_pipeline_passes_and_preserves_multiple_official_sources(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    seed_urls = [
+        "https://example.com/pricing",
+        "https://example.com/features",
+        "https://example.com/limits",
+        "https://example.com/billing",
+        "https://example.com/credits",
+    ]
+    research_record["seed_source_urls"] = seed_urls
+    calls = {"additional_source_urls": None}
+    configure_new_topic(monkeypatch)
+
+    def fake_research(**kwargs):
+        calls["additional_source_urls"] = kwargs.get("additional_source_urls")
+        return research_record
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": make_article(),
+            "model": "test-model",
+            "source_url": seed_urls[0],
+            "source_urls": seed_urls,
+            "word_count": len(make_article().split()),
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url=seed_urls[0],
+        additional_source_urls=seed_urls[1:],
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert calls["additional_source_urls"] == seed_urls[1:]
+    assert result["approved_for_review"] is True
+    assert result["article"]["source_urls"] == seed_urls
+
+def test_changing_additional_sources_invalidates_saved_research(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import get_topic_progress
+
+    configure_new_topic(monkeypatch)
+    research_calls = []
+
+    def fake_research(**kwargs):
+        seeds = [kwargs["source_url"]] + kwargs.get("additional_source_urls", [])
+        research_calls.append(seeds)
+        requested = seeds + [
+            "https://example.com/discovered-features",
+            "https://example.com/discovered-limits",
+            "https://example.com/discovered-billing",
+        ][: max(0, 5 - len(seeds))]
+        records = [
+            {
+                "requested_source_url": url,
+                "source_url": url,
+                "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
+                "publisher_date_signals": [],
+                "publisher_date_signals_verified": False,
+                "content": f"Unique official evidence for source number {index + 1}.",
+            }
+            for index, url in enumerate(requested)
+        ]
+        evidence = "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            for index, item in enumerate(records)
+        )
+        return {
+            "topic_id": "crm-pricing",
+            "prompt": "Research official CRM pricing.",
+            "requested_source_url": seeds[0],
+            "requested_source_urls": requested,
+            "seed_source_urls": seeds,
+            "source_url": records[0]["source_url"],
+            "source_urls": [item["source_url"] for item in records],
+            "sources": records,
+            "approved_domains": ["example.com"],
+            "checked_at": records[-1]["checked_at"],
+            "research": (
+                "## Claim-Level Evidence Map\n"
+                f"Claim: {records[0]['content']}\n"
+                f"Source URL: {records[0]['source_url']}\n"
+                f"Exact quotation: {records[0]['content']}\n"
+                "Qualification: Source text as supplied.\n"
+                "Evidence status: DIRECT\n"
+                "## Source-Based Findings\nVerified facts.\n"
+                "## Pricing and Plans\nPublished pricing.\n"
+                "## Features and Limitations\nPublished features.\n"
+                "## Missing Information\nNot stated.\n"
+                "## Conflicting Information\nNo conflicts.\n"
+                "## General Observations\nCompare requirements."
+            ),
+            "claim_evidence_map": [{
+                "claim": records[0]["content"],
+                "source_url": records[0]["source_url"],
+                "quote": records[0]["content"],
+                "qualification": "Source text as supplied.",
+                "evidence_status": "DIRECT",
+            }],
+            "model": "test-model",
+            "source_content": evidence,
+            "source_content_length": len(evidence),
+        }
+
+    article_text = make_article()
+
+    def fake_writer(**kwargs):
+        source_urls = kwargs["research_record"]["source_urls"]
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": source_urls[0],
+            "source_urls": source_urls,
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
+
+    path = tmp_path / "progress.json"
+    common = {
+        "topic_id": "crm-pricing",
+        "title": "CRM Software Pricing Guide",
+        "research_prompt": "Research official CRM pricing.",
+        "source_url": "https://example.com/pricing",
+        "approved_domains": ["example.com"],
+        "primary_keyword": "CRM software",
+        "progress_path": path,
+    }
+
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=[
+            "https://example.com/features",
+        ],
+    )
+    article_pipeline.create_article(
+        **common,
+        additional_source_urls=[
+            "https://example.com/limits",
+        ],
+    )
+
+    assert research_calls == [
+        ["https://example.com/pricing", "https://example.com/features"],
+        ["https://example.com/pricing", "https://example.com/limits"],
+    ]
+    saved = get_topic_progress("crm-pricing", path)
+    assert saved["checkpoint_data"]["research"]["seed_source_urls"] == [
+        "https://example.com/pricing",
+        "https://example.com/limits",
+    ]
+    assert len(saved["checkpoint_data"]["research"]["requested_source_urls"]) == 5
+
+
+def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    repeated_paragraph = (
+        "Businesses should compare software features, pricing terms, "
+        "support options, integrations, and practical requirements "
+        "before choosing a product for their teams. "
+    ) * 35
+    article_text = make_article().replace(
+        repeated_paragraph,
+        repeated_paragraph[:len(repeated_paragraph) // 7],
+    )
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": "https://example.com/pricing",
+            "word_count": len(article_text.split()),
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        word_target=2200,
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["article"]["word_count"] < 2000
+    assert result["approved_for_review"] is True
+    assert not any("word minimum" in error for error in result["quality"]["errors"])
+
+
+def test_independent_evidence_audit_failure_prevents_topic_registration(
+    monkeypatch,
+    tmp_path,
+):
+    research_record = make_research_record()
+    article_text = make_article()
+    registration_calls = configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(article_text.split()),
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims",
+        lambda article, research_record, preflight_report=None: {
+            "passed": False,
+            "errors": ["An article sentence was not verified: uncertain"],
+            "sentence_count": 12,
+            "reviewed_count": 12,
+            "supported_count": 11,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [],
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert result["quality"]["evidence_audit"]["passed"] is False
+    assert registration_calls["registration"] == 0
+    assert result["registration"] is None
+
+
+def test_overlap_check_excludes_existing_registration_for_same_article(
+    monkeypatch, tmp_path
+):
+    observed = {}
+    registration = {
+        "topic_id": "crm-software-pricing-guide",
+        "title": "CRM Software Pricing Guide",
+        "status": "new",
+    }
+
+    monkeypatch.setattr(
+        article_pipeline, "find_duplicate_topic", lambda title: False
+    )
+    monkeypatch.setattr(
+        article_pipeline, "get_registered_topic", lambda title: registration
+    )
+
+    def capture_overlap(title, exclude_topic_id=None):
+        observed["title"] = title
+        observed["exclude_topic_id"] = exclude_topic_id
+        return []
+
+    monkeypatch.setattr(article_pipeline, "find_topic_overlaps", capture_overlap)
+
+    def stop_before_research(**kwargs):
+        raise RuntimeError("test stopped after overlap gate")
+
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source", stop_before_research
+    )
+
+    with pytest.raises(RuntimeError, match="stopped after overlap gate"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software pricing",
+            progress_path=tmp_path / "progress.json",
+        )
+
+    assert observed == {
+        "title": "CRM Software Pricing Guide",
+        "exclude_topic_id": "crm-software-pricing-guide",
+    }

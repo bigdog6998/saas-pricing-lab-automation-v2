@@ -1,0 +1,138 @@
+name: Connect Dropbox backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dropbox-oauth-setup
+  cancel-in-progress: false
+
+jobs:
+  exchange-and-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exchange Dropbox authorization code and store refresh token
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_AUTH_CODE_TEMP: ${{ secrets.DROPBOX_AUTH_CODE_TEMP }}
+          GH_SECRETS_WRITE_TOKEN: ${{ secrets.GH_SECRETS_WRITE_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: |
+          python -m pip install --disable-pip-version-check pynacl requests
+          python - <<'PY'
+          import base64
+          import os
+          import sys
+          import requests
+          from nacl.public import PublicKey, SealedBox
+
+          required = (
+              "DROPBOX_APP_KEY",
+              "DROPBOX_APP_SECRET",
+              "DROPBOX_AUTH_CODE_TEMP",
+              "GH_SECRETS_WRITE_TOKEN",
+              "GITHUB_REPOSITORY",
+              "GITHUB_API_URL",
+          )
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              print("::error::Dropbox connection setup is missing required protected secrets: " + ", ".join(missing))
+              sys.exit(1)
+
+          app_key = os.environ["DROPBOX_APP_KEY"]
+          app_secret = os.environ["DROPBOX_APP_SECRET"]
+          auth_code = os.environ["DROPBOX_AUTH_CODE_TEMP"]
+          gh_token = os.environ["GH_SECRETS_WRITE_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          api = os.environ["GITHUB_API_URL"].rstrip("/")
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + gh_token,
+              "X-GitHub-Api-Version": "2026-03-10",
+          }
+
+          def github(method, path, **kwargs):
+              response = requests.request(method, api + path, headers=headers, timeout=20, **kwargs)
+              if response.status_code not in (200, 201, 204):
+                  raise RuntimeError("GitHub secret API returned HTTP " + str(response.status_code))
+              return response
+
+          try:
+              # This Dropbox authorization flow presents the code directly to the user,
+              # so no redirect_uri is used in the token exchange.
+              token_response = requests.post(
+                  "https://api.dropboxapi.com/oauth2/token",
+                  data={
+                      "code": auth_code,
+                      "grant_type": "authorization_code",
+                      "client_id": app_key,
+                      "client_secret": app_secret,
+                  },
+                  timeout=20,
+              )
+              if token_response.status_code != 200:
+                  raise RuntimeError("Dropbox rejected the authorization code (HTTP " + str(token_response.status_code) + "). Generate a fresh code and retry.")
+              payload = token_response.json()
+              refresh_token = payload.get("refresh_token")
+              if not refresh_token:
+                  raise RuntimeError("Dropbox did not return an offline refresh token. Do not enable backups; review the authorization settings and retry.")
+
+              public_key_response = github("GET", f"/repos/{repo}/actions/secrets/public-key")
+              public_key_data = public_key_response.json()
+              public_key = PublicKey(base64.b64decode(public_key_data["key"]))
+              encrypted = base64.b64encode(SealedBox(public_key).encrypt(refresh_token.encode("utf-8"))).decode("ascii")
+
+              github(
+                  "PUT",
+                  f"/repos/{repo}/actions/secrets/DROPBOX_REFRESH_TOKEN",
+                  json={"encrypted_value": encrypted, "key_id": public_key_data["key_id"]},
+              )
+              print("Dropbox refresh token was stored as a protected GitHub Actions secret.")
+          except Exception as exc:
+              # Never print response bodies, request data, or credential values.
+              print("::error::Dropbox connection setup failed safely: " + str(exc))
+              sys.exit(1)
+          PY
+
+      - name: Remove one-time setup credentials
+        if: success() || failure()
+        env:
+          GH_SECRETS_WRITE_TOKEN: ${{ secrets.GH_SECRETS_WRITE_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: |
+          python - <<'PY'
+          import os
+          import requests
+
+          token = os.environ.get("GH_SECRETS_WRITE_TOKEN")
+          repo = os.environ.get("GITHUB_REPOSITORY")
+          api = os.environ.get("GITHUB_API_URL", "").rstrip("/")
+          if not token or not repo or not api:
+              print("Temporary credential cleanup could not run; remove GH_SECRETS_WRITE_TOKEN and DROPBOX_AUTH_CODE_TEMP manually.")
+              raise SystemExit(0)
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token,
+              "X-GitHub-Api-Version": "2026-03-10",
+          }
+          for name in ("DROPBOX_AUTH_CODE_TEMP", "GH_SECRETS_WRITE_TOKEN"):
+              try:
+                  response = requests.delete(
+                      f"{api}/repos/{repo}/actions/secrets/{name}",
+                      headers=headers,
+                      timeout=20,
+                  )
+                  if response.status_code in (204, 404):
+                      print("Removed temporary setup secret: " + name)
+                  else:
+                      print("::warning::Could not automatically remove temporary setup secret " + name + "; remove it manually in GitHub.")
+              except Exception:
+                  print("::warning::Could not automatically remove temporary setup secret " + name + "; remove it manually in GitHub.")
+          PY

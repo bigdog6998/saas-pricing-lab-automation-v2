@@ -1,0 +1,516 @@
+import json
+
+import pytest
+
+from src import evidence_assistant
+
+
+SOURCE_URL = "https://vendor.example/pricing"
+SOURCE_TEXT = (
+    "The Basic plan costs $10 per month. "
+    "The vendor lists customer support as an included service."
+)
+
+
+class FakeResponse:
+    def __init__(self, text):
+        self.text = text
+
+
+class FakeClient:
+    def __init__(self):
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
+
+def research_record():
+    return {
+        "source_url": SOURCE_URL,
+        "checked_at": "2026-12-10T12:00:00+00:00",
+        "source_content": SOURCE_TEXT,
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $10 per month.",
+            "source_url": SOURCE_URL,
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }, {
+            "claim": "The plan includes SSO.",
+            "source_url": SOURCE_URL,
+            "quote": "",
+            "qualification": "Not established by the source.",
+            "evidence_status": "ABSENT",
+        }],
+        "sources": [{
+            "source_url": SOURCE_URL,
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": SOURCE_TEXT,
+        }],
+    }
+
+
+def audit_payload(*items):
+    return json.dumps({"sentences": list(items)})
+
+
+def item(text, verdict="supported", quote="", url=SOURCE_URL, reason=""):
+    return {
+        "text": text,
+        "verdict": verdict,
+        "source_url": url,
+        "quote": quote,
+        "reason": reason,
+    }
+
+
+def configure_auditor(monkeypatch, payload):
+    client = FakeClient()
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda api_key: client,
+    )
+    captured = {}
+    def fake_generate(*args):
+        captured["prompt"] = args[1]
+        return FakeResponse(payload), "test-auditor"
+    monkeypatch.setattr(
+        evidence_assistant,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+    client.captured = captured
+    return client
+
+
+def test_article_sentence_extraction_ignores_headings_and_code():
+    article = r"""# Pricing
+
+## Plans
+
+The Basic plan costs $10 per month. Compare the plans before choosing.
+
+```text
+This is a code example, not article prose.
+```
+"""
+    assert evidence_assistant.article_sentences(article) == [
+        "The Basic plan costs $10 per month.",
+        "Compare the plans before choosing.",
+    ]
+
+
+def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
+    first = "The Basic plan costs $10 per month."
+    second = "Compare the plans before choosing."
+    payload = audit_payload(
+        item(first, quote="The Basic plan costs $10 per month."),
+        item(second, verdict="non_factual", quote="", url=""),
+    )
+    client = configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        "# Pricing\n\n" + first + " " + second,
+        research_record(),
+    )
+
+    assert result["passed"] is True
+    assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
+    assert "The Basic plan costs $10 per month." in client.captured["prompt"]
+    assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
+    assert result["sentence_count"] == 2
+    assert result["supported_count"] == 1
+    assert result["non_factual_count"] == 1
+    assert client.closed is True
+
+
+def test_invalid_direct_claim_ledger_quote_blocks_audit_before_model_call(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    record = research_record()
+    record["claim_evidence_map"][0]["quote"] = "A different unsupported quotation."
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda **kwargs: pytest.fail("Model client must not be created."),
+    )
+    with pytest.raises(ValueError, match="direct claim-ledger quotation"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
+
+
+def test_unknown_non_direct_claim_ledger_source_blocks_audit(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    record = research_record()
+    record["claim_evidence_map"][1]["source_url"] = "https://unknown.example/page"
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda **kwargs: pytest.fail("Model client must not be created."),
+    )
+    with pytest.raises(ValueError, match="non-direct claim-ledger entry"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
+
+
+def test_claim_with_quote_not_found_in_source_fails(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    payload = audit_payload(item(sentence, quote="The Basic plan costs $99 per month."))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert any("quotation does not appear" in error for error in result["errors"])
+
+
+def test_unsupported_claim_fails_even_when_sentence_is_covered(monkeypatch):
+    sentence = "The plan includes SSO."
+    payload = audit_payload(item(
+        sentence,
+        verdict="unsupported",
+        quote="",
+        url="",
+        reason="No plan-specific evidence.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["reviewed_count"] == 1
+
+
+def test_uncertain_claim_fails_closed(monkeypatch):
+    sentence = "The plan includes customer support."
+    payload = audit_payload(item(
+        sentence,
+        verdict="uncertain",
+        quote="",
+        url="",
+        reason="Source context is ambiguous.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+
+
+def test_model_cannot_label_sso_claim_as_non_factual(monkeypatch):
+    sentence = "This plan includes SSO."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
+def test_missing_article_sentence_from_audit_fails(monkeypatch):
+    first = "The Basic plan costs $10 per month."
+    second = "The vendor lists customer support as an included service."
+    payload = audit_payload(item(first, quote="The Basic plan costs $10 per month."))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        first + " " + second,
+        research_record(),
+    )
+
+    assert result["passed"] is False
+    assert any("every article sentence" in error for error in result["errors"])
+
+
+def test_extra_or_rewritten_sentence_from_audit_fails(monkeypatch):
+    expected = "The Basic plan costs $10 per month."
+    payload = audit_payload(item(
+        "The Basic plan costs ten dollars monthly.",
+        quote="The Basic plan costs $10 per month.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(expected, research_record())
+
+    assert result["passed"] is False
+    assert any("sentence coverage" in error for error in result["errors"])
+
+
+def test_supported_claim_requires_a_known_source_url(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    payload = audit_payload(item(
+        sentence,
+        quote="The Basic plan costs $10 per month.",
+        url="https://unknown.example/fake",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert any("missing its source" in error for error in result["errors"])
+
+
+def test_invalid_source_inventory_fails_before_model_call(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    record = research_record()
+    record["sources"] = [{
+        "source_url": "http://vendor.example/pricing",
+        "content": SOURCE_TEXT,
+    }]
+
+    with pytest.raises(ValueError, match="source evidence"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
+
+
+def test_missing_api_key_stops_audit(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            research_record(),
+        )
+
+
+def test_malformed_json_response_fails_closed(monkeypatch):
+    configure_auditor(monkeypatch, "not json")
+
+    with pytest.raises(ValueError, match="invalid structured data"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            research_record(),
+        )
+
+
+
+def test_reader_advice_can_mention_guarantees_without_claiming_vendor_promise(monkeypatch):
+    sentence = (
+        "Review auto-renewal clauses, price-lock guarantees, and data-export "
+        "policies prior to signing."
+    )
+    payload = audit_payload(item(
+        sentence,
+        verdict="non_factual",
+        quote="",
+        url="",
+        reason="Reader-directed recommendation, not a vendor promise.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+    assert result["sentences"][0]["verdict"] == "non_factual"
+
+
+def test_imperative_sentence_with_named_vendor_claim_is_not_advice(monkeypatch):
+    sentence = "Compare the options carefully because Acme offers SSO."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
+def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
+    sentence = "The vendor guarantees a price lock for annual contracts."
+    payload = audit_payload(item(
+        sentence,
+        verdict="non_factual",
+        quote="",
+        url="",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
+def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeypatch):
+    sentence = "Review GDPR requirements with your legal adviser before selecting a provider."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+
+
+def test_imperative_opening_does_not_override_unsupported_model_verdict(monkeypatch):
+    sentence = "Compare plans carefully before choosing."
+    payload = audit_payload(item(
+        sentence,
+        verdict="unsupported",
+        quote="",
+        url="",
+        reason="The auditor could not verify the classification.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert result["advisory_count"] == 0
+
+
+def test_coverage_diagnostics_count_rewritten_and_duplicate_sentences(monkeypatch):
+    expected_one = "The Basic plan costs $10 per month."
+    expected_two = "The vendor lists customer support as an included service."
+    payload = audit_payload(
+        item(expected_one, quote="The Basic plan costs $10 per month."),
+        item(expected_one, quote="The Basic plan costs $10 per month."),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        expected_one + " " + expected_two,
+        research_record(),
+    )
+
+    assert result["passed"] is False
+    assert result["coverage_missing_count"] == 1
+    assert result["coverage_unexpected_count"] == 1
+    assert result["coverage_duplicate_count"] == 1
+    assert result["article_duplicate_sentence_count"] == 0
+    assert result["audit_duplicate_sentence_count"] == 1
+
+
+
+def test_duplicate_article_sentences_are_reported_separately_from_audit_duplicates(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    payload = audit_payload(
+        item(sentence, quote="The Basic plan costs $10 per month."),
+        item(sentence, quote="The Basic plan costs $10 per month."),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        sentence + " " + sentence,
+        research_record(),
+    )
+
+    assert result["passed"] is True
+    assert result["coverage_missing_count"] == 0
+    assert result["coverage_unexpected_count"] == 0
+    assert result["article_duplicate_sentence_count"] == 1
+    assert result["audit_duplicate_sentence_count"] == 1
+
+
+
+def test_audit_returns_bounded_failure_codes_without_sentence_text(monkeypatch):
+    unsupported = "The plan includes SSO."
+    missing_quote = "The Basic plan costs $10 per month."
+    payload = audit_payload(
+        item(
+            unsupported,
+            verdict="unsupported",
+            quote="",
+            url="",
+            reason="Private model explanation must not enter diagnostic output.",
+        ),
+        item(
+            missing_quote,
+            quote="The Basic plan costs $99 per month.",
+        ),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        unsupported + " " + missing_quote,
+        research_record(),
+    )
+
+    assert result["passed"] is False
+    assert result["failure_diagnostics"] == [
+        {"sentence_index": 1, "audit_record_index": 1, "issue_code": "unsupported_claim"},
+        {"sentence_index": 2, "audit_record_index": 2, "issue_code": "quote_not_found_in_source"},
+    ]
+    assert result["failure_issue_counts"] == {
+        "quote_not_found_in_source": 1,
+        "unsupported_claim": 1,
+    }
+    assert "text" not in result["failure_diagnostics"][0]
+    assert "reason" not in result["failure_diagnostics"][0]
+
+
+def test_mislabeled_non_factual_claim_has_specific_failure_code(monkeypatch):
+    sentence = "This plan includes SSO."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": 1,
+        "audit_record_index": 1,
+        "issue_code": "factual_claim_mislabeled_non_factual",
+    }]
+
+
+
+def test_failure_diagnostics_map_reordered_audit_rows_to_article_sentence_indexes(monkeypatch):
+    first = "The Basic plan costs $10 per month."
+    second = "The vendor lists customer support as an included service."
+    payload = audit_payload(
+        item(
+            second,
+            verdict="unsupported",
+            quote="",
+            url="",
+        ),
+        item(
+            first,
+            quote="The Basic plan costs $10 per month.",
+        ),
+    )
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(
+        first + " " + second,
+        research_record(),
+    )
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": 2,
+        "audit_record_index": 1,
+        "issue_code": "unsupported_claim",
+    }]
+
+
+def test_failure_diagnostic_marks_rewritten_audit_sentence_as_unmatched(monkeypatch):
+    original = "The plan includes SSO."
+    rewritten = "The subscription provides single sign-on."
+    payload = audit_payload(item(
+        rewritten,
+        verdict="unsupported",
+        quote="",
+        url="",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(original, research_record())
+
+    assert result["failure_diagnostics"] == [{
+        "sentence_index": None,
+        "audit_record_index": 1,
+        "issue_code": "unsupported_claim",
+    }]

@@ -1,0 +1,602 @@
+import json
+from urllib.parse import urlsplit
+
+import pytest
+
+from src import job_runner
+
+
+def valid_job():
+    return {
+        "topic_id": "crm-pricing",
+        "title": "CRM Pricing Guide",
+        "research_prompt": "Research official CRM pricing and plan limitations.",
+        "source_url": "https://example.com/pricing",
+        "approved_domains": ["example.com"],
+        "primary_keyword": "CRM pricing",
+        "word_target": 800,
+    }
+
+
+def passing_article():
+    return {
+        "topic_id": "crm-pricing",
+        "approved_for_review": True,
+        "published": False,
+        "quality": {"passed": True},
+        "article": {"title": "CRM Pricing Guide", "article": "# CRM Pricing Guide"},
+    }
+
+
+def test_automation_disabled_refuses_to_run(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", False)
+    with pytest.raises(PermissionError, match="disabled"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+def test_public_auto_publish_flag_fails_closed(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", True)
+    with pytest.raises(PermissionError, match="not implemented"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+@pytest.mark.parametrize(
+    "job",
+    [
+        {},
+        {**valid_job(), "unexpected": "value"},
+        {**valid_job(), "topic_id": "../other-site"},
+        {**valid_job(), "approved_domains": []},
+        {**valid_job(), "word_target": True},
+        {**valid_job(), "title": ""},
+    ],
+)
+def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Invalid jobs must not reach the pipeline."),
+    )
+    with pytest.raises(ValueError):
+        job_runner.run_configured_job(json.dumps(job))
+
+
+def test_job_json_rejects_nonstandard_nan_value():
+    raw = json.dumps(valid_job()).replace(
+        '"word_target": 800',
+        '"word_target": NaN',
+    )
+    with pytest.raises(ValueError, match="not valid JSON"):
+        job_runner.load_article_job(raw)
+
+
+def test_job_json_size_is_bounded():
+    with pytest.raises(ValueError, match="exceeds the allowed size"):
+        job_runner.load_article_job(" " * (job_runner.MAX_JOB_JSON_BYTES + 1))
+
+
+def test_valid_job_runs_one_article_without_creating_a_draft(monkeypatch, tmp_path):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    calls = []
+
+    def fake_create_article(**kwargs):
+        calls.append(kwargs)
+        return passing_article()
+
+    monkeypatch.setattr(job_runner, "create_article", fake_create_article)
+    monkeypatch.setattr(
+        job_runner,
+        "create_wordpress_draft",
+        lambda *args, **kwargs: pytest.fail("Draft creation is disabled."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps(valid_job()),
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "crm-pricing"
+    assert calls[0]["progress_path"] == tmp_path / "progress.json"
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "review_passed",
+        "draft_created": False,
+        "published": False,
+    }
+
+
+def test_failed_quality_review_never_creates_a_wordpress_draft(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    article = passing_article()
+    article["approved_for_review"] = False
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: article)
+    monkeypatch.setattr(
+        job_runner,
+        "create_wordpress_draft",
+        lambda *args, **kwargs: pytest.fail("Failed articles must not be drafted."),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["status"] == "review_failed"
+    assert result["draft_created"] is False
+    assert result["published"] is False
+
+
+def test_passing_article_can_only_be_handed_off_as_a_wordpress_draft(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: passing_article())
+    calls = []
+
+    def fake_create_draft(*args, **kwargs):
+        calls.append((args, kwargs))
+        return {"post_id": 456, "slug": "spl-crm-pricing", "status": "draft"}
+
+    monkeypatch.setattr(job_runner, "create_wordpress_draft", fake_create_draft)
+    result = job_runner.run_configured_job(json.dumps(valid_job()), client="fake-client")
+
+    assert len(calls) == 1
+    assert calls[0][0][0] == "crm-pricing"
+    assert calls[0][1]["client"] == "fake-client"
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "draft_created",
+        "draft_created": True,
+        "wordpress_post_id": 456,
+        "published": False,
+    }
+
+
+
+def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    first_job = {**valid_job(), "topic_id": "first-topic"}
+    save_progress(
+        "first-topic",
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": first_job["title"],
+                "research_prompt": first_job["research_prompt"],
+                "source_url": first_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": first_job["primary_keyword"],
+                "word_target": first_job["word_target"],
+            }
+        },
+        path=path,
+    )
+    jobs = [
+        first_job,
+        {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
+        {**valid_job(), "topic_id": "third-topic", "title": "Third CRM Pricing Guide"},
+    ]
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
+
+    assert result["topic_id"] == "second-topic"
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "second-topic"
+
+
+def test_completed_queue_returns_empty_without_running_pipeline(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    job = valid_job()
+    save_progress(
+        "crm-pricing",
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            }
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Completed queue should not run again."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([job]),
+        progress_path=path,
+    )
+    assert result["status"] == "queue_empty"
+    assert result["published"] is False
+
+
+def test_job_queue_rejects_duplicate_topic_ids():
+    jobs = [valid_job(), {**valid_job(), "title": "A different title"}]
+    with pytest.raises(ValueError, match="duplicate topic IDs"):
+        job_runner.load_article_jobs(json.dumps(jobs))
+
+
+def test_update_and_outreach_flags_fail_closed(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    with pytest.raises(PermissionError, match="not implemented"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+
+def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    first_job = {**valid_job(), "topic_id": "first-topic"}
+    save_progress(
+        "first-topic",
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": first_job["title"],
+                "research_prompt": first_job["research_prompt"],
+                "source_url": first_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": first_job["primary_keyword"],
+                "word_target": first_job["word_target"],
+            },
+        },
+        path=path,
+    )
+    jobs = [
+        first_job,
+        {**valid_job(), "topic_id": "second-topic", "title": "Second CRM Pricing Guide"},
+    ]
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
+
+    assert result["topic_id"] == "second-topic"
+    assert len(calls) == 1
+    assert calls[0]["topic_id"] == "second-topic"
+
+
+def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "progress.json"
+    job = valid_job()
+    save_progress(
+        "crm-pricing",
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            },
+        },
+        path=path,
+    )
+    result = job_runner.run_configured_job(
+        json.dumps([job]),
+        progress_path=path,
+    )
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == ["crm-pricing"]
+    assert result["published"] is False
+
+
+
+def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    job = valid_job()
+    save_progress(
+        job["topic_id"],
+        ["quality_check"],
+        status="needs_review",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+            }
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("Unchanged review failures must be held."),
+    )
+
+    result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
+    assert result["status"] == "queue_needs_review"
+    assert result["manual_review_topics"] == ["crm-pricing"]
+
+
+def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    path = tmp_path / "progress.json"
+    old_job = valid_job()
+    save_progress(
+        old_job["topic_id"],
+        ["quality_check"],
+        status="needs_review",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": old_job["title"],
+                "research_prompt": old_job["research_prompt"],
+                "source_url": old_job["source_url"],
+                "approved_domains": ["example.com"],
+                "primary_keyword": old_job["primary_keyword"],
+                "word_target": old_job["word_target"],
+            }
+        },
+        path=path,
+    )
+    revised_job = {**old_job, "title": "Revised CRM Pricing Guide"}
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([revised_job]),
+        progress_path=path,
+    )
+    assert result["status"] == "review_passed"
+    assert calls[0]["title"] == "Revised CRM Pricing Guide"
+
+
+
+def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+
+    jobs = job_runner.load_article_jobs()
+
+    assert len(jobs) == 19
+    assert len({job["topic_id"] for job in jobs}) == 19
+    for job in jobs:
+        for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
+            host = urlsplit(source_url).hostname
+            assert host
+            assert any(
+                host == domain or host.endswith("." + domain)
+                for domain in job["approved_domains"]
+            )
+
+    assert {
+        job["topic_id"] for job in jobs
+        if job.get("additional_source_urls")
+    } >= {"clickup-ai-credits", "atlassian-usage-based-pricing"}
+
+
+
+def test_default_runner_adds_discovered_comparison_candidates(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+
+    existing = valid_job()
+    discovered = {
+        **valid_job(),
+        "topic_id": "discovered-comparison",
+        "title": "Product A vs Product B Pricing Comparison",
+        "source_url": "https://example.com/pricing",
+        "additional_source_urls": ["https://example.com/features"],
+    }
+    path = tmp_path / "progress.json"
+    save_progress(
+        existing["topic_id"],
+        ["quality_check"],
+        status="completed",
+        checkpoint_data={
+            "pipeline_inputs": {
+                "title": existing["title"],
+                "research_prompt": existing["research_prompt"],
+                "source_url": existing["source_url"],
+                "additional_source_urls": [],
+                "approved_domains": ["example.com"],
+                "primary_keyword": existing["primary_keyword"],
+                "word_target": existing["word_target"],
+            }
+        },
+        path=path,
+    )
+    monkeypatch.setattr(job_runner, "load_article_jobs", lambda raw=None: [existing])
+    monkeypatch.setattr(
+        job_runner,
+        "discover_comparison_jobs",
+        lambda jobs: [discovered],
+    )
+    calls = []
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
+    )
+
+    result = job_runner.run_configured_job(progress_path=path)
+
+    assert result["topic_id"] == "discovered-comparison"
+    assert calls[0]["additional_source_urls"] == ["https://example.com/features"]
+
+
+def test_default_word_target_is_only_an_editorial_estimate():
+    job = valid_job()
+    job.pop("word_target")
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 800
+
+
+def test_job_accepts_a_topic_specific_editorial_target():
+    job = {**valid_job(), "word_target": 900}
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 900
+
+
+def test_curated_production_queue_uses_editorial_word_targets():
+    jobs = job_runner.load_article_jobs(
+        json.dumps([
+            {
+                **valid_job(),
+                "word_target": 800,
+            }
+        ])
+    )
+    assert jobs[0]["word_target"] == 800
+
+
+def test_custom_job_word_target_must_match_editorial_range():
+    for target in (599, 1001):
+        with pytest.raises(ValueError, match="between 600 and 1000"):
+            job_runner.validate_article_job({**valid_job(), "word_target": target})
+
+
+def test_custom_job_word_target_defaults_to_eight_hundred():
+    job = valid_job()
+    job.pop("word_target")
+    validated = job_runner.validate_article_job(job)
+    assert validated["word_target"] == 800
+
+
+def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "hubspot-pricing",
+            "title": "HubSpot Pricing: Plans, Costs, and Included Features",
+        },
+        {
+            **valid_job(),
+            "topic_id": "hubspot-plan-comparison",
+            "title": "HubSpot Pricing Plans and Feature Differences",
+        },
+    ]
+
+    with pytest.raises(ValueError, match="topic overlaps"):
+        job_runner.validate_queue_topic_distinctness(jobs)
+
+
+def test_queue_topic_distinctness_ignores_generic_vendor_pricing_templates():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "zoho-crm-pricing",
+            "title": "Zoho CRM Pricing: Free Plan, Paid Tiers, and Feature Limits",
+        },
+        {
+            **valid_job(),
+            "topic_id": "clickup-pricing",
+            "title": "ClickUp Pricing: Free Plan, Paid Tiers, and Limits",
+        },
+        {
+            **valid_job(),
+            "topic_id": "mailchimp-pricing",
+            "title": "Mailchimp Pricing: Plans, Contact Limits, and Email Costs",
+        },
+        {
+            **valid_job(),
+            "topic_id": "semrush-pricing",
+            "title": "Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs",
+        },
+    ]
+
+    assert job_runner.validate_queue_topic_distinctness(jobs) is True
+
+
+def test_curated_19_topic_queue_passes_subject_overlap_gate():
+    jobs = job_runner.load_article_jobs()
+    assert len(jobs) == 19
+    assert job_runner.validate_queue_topic_distinctness(jobs) is True

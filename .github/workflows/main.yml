@@ -1,0 +1,280 @@
+name: Safety check
+
+on:
+  workflow_dispatch:
+    inputs:
+      initialize_state:
+        description: "Initialize progress only for the first controlled run"
+        required: false
+        type: boolean
+        default: false
+      initialize_gemini_budget:
+        description: "Initialize the Gemini usage ledger only when intentionally starting its history"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  actions: read
+
+# Serialize the shared Gemini artifact read/modify/write cycle across this repo.
+concurrency:
+  group: gemini-global-usage-ledger
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_SITE_ID: saas-pricing-lab
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore newest valid progress artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALIZE_STATE: ${{ inputs.initialize_state }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+
+          # Include completed failed runs: a failed article attempt may still
+          # contain the newest valid checkpoint artifact. Exclude PR runs.
+          RUN_IDS=$(gh run list \
+            --workflow main.yml \
+            --branch "$GITHUB_REF_NAME" \
+            --status completed \
+            --limit 100 \
+            --json databaseId,event \
+            --jq '[.[] | select(.event != "pull_request") | .databaseId] | .[]')
+
+          RESTORE_DIR=$(mktemp -d)
+          PREVIOUS_RUN_ID=""
+
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r CANDIDATE_RUN_ID; do
+              [ -n "$CANDIDATE_RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              echo "Trying saved progress from completed run $CANDIDATE_RUN_ID"
+
+              if gh run download "$CANDIDATE_RUN_ID" \
+                --name progress-state \
+                --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/progress.json" ] && [ -f "$RESTORE_DIR/topics.json" ] && \
+                  python -c 'import sys; from src.diagnostics import run_diagnostics; result=run_diagnostics(sys.argv[1], sys.argv[2]); sys.exit(0 if result["healthy"] else 1)' \
+                    "$RESTORE_DIR/progress.json" "$RESTORE_DIR/topics.json"; then
+                  cp -a "$RESTORE_DIR/." data/
+                  PREVIOUS_RUN_ID="$CANDIDATE_RUN_ID"
+                  echo "Restored the newest complete, diagnostically valid progress artifact."
+                  break
+                fi
+              fi
+
+              echo "::warning::Run $CANDIDATE_RUN_ID had no usable progress artifact; trying an older completed run."
+            done <<< "$RUN_IDS"
+          fi
+
+          rm -rf "$RESTORE_DIR"
+          echo "DROPBOX_RESTORE_MIN_RUN_ID=${PREVIOUS_RUN_ID:-0}" >> "$GITHUB_ENV"
+
+          if [ -n "$PREVIOUS_RUN_ID" ]; then
+            echo "GitHub progress restored from run $PREVIOUS_RUN_ID; Dropbox may contain a newer complete snapshot."
+          else
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_STATE" = "true" ]; then
+              echo "Explicit first-run initialization approved."
+              printf '{"version": 1, "topics": {}}\n' > data/progress.json
+              printf '{"version": 1, "topics": {}}\n' > data/topics.json
+            else
+              echo "::error::No valid previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
+              exit 1
+            fi
+          fi
+
+      - name: Restore newest Dropbox snapshot when connected
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          DROPBOX_BACKUP_ACTION: restore
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
+      # Restore the authoritative repository-wide Gemini ledger after
+      # progress/Dropbox recovery so neither can overwrite newer shared usage.
+      - name: Restore newest valid shared Gemini usage ledger
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh run list --workflow main.yml --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event != "pull_request") | .databaseId] | .[]')
+          RESTORED_LEDGER=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
+                  python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+
+          try:
+              raw = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+              _normalize_ledger(raw)
+          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded, ValueError) as error:
+              print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
+              raise SystemExit(1)
+          PY
+                then
+                  cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                  echo "Restored strictly validated shared Gemini usage counters from run $RUN_ID."
+                  RESTORED_LEDGER=true
+                  break
+                fi
+                echo "::warning::Run $RUN_ID contained an invalid Gemini ledger; trying an older completed run."
+              fi
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED_LEDGER" != "true" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
+              echo "Explicit first-run shared Gemini ledger initialization approved."
+            else
+              echo "::error::No valid shared Gemini usage artifact found. Refusing to reuse an unrelated Dropbox/progress copy or reset usage history."
+              exit 1
+            fi
+          fi
+
+      - name: Verify complete restored state
+        id: verify_state
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          if [ ! -f data/progress.json ] || [ ! -f data/topics.json ]; then
+            echo "::error::Neither the saved GitHub artifact nor the Dropbox snapshot supplied all required state files. Refusing to start with partial or empty history."
+            exit 1
+          fi
+
+          if [ ! -f data/gemini_usage.json ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.initialize_gemini_budget }}" = "true" ]; then
+              echo "Explicit Gemini budget-ledger initialization approved."
+              printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
+            else
+              echo "::error::Gemini usage history is missing. Refusing to reset request/input counters. Use the manual Gemini budget initialization option only when intentionally starting a new usage history."
+              exit 1
+            fi
+          fi
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+
+          try:
+              raw = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
+              normalized = _normalize_ledger(raw)
+          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded) as error:
+              raise SystemExit(f"Gemini usage ledger is invalid; refusing to continue: {error}") from error
+
+          print(
+              "Gemini usage ledger is present and structurally valid "
+              f"(schema version {normalized['version']}; legacy v1 is accepted and migrated on reservation)."
+          )
+          PY
+
+          python - <<'PY'
+          from src.diagnostics import run_diagnostics
+          result = run_diagnostics()
+          if not result["healthy"]:
+              raise SystemExit("Restored progress failed diagnostics; refusing to continue.")
+          print("Restored progress and topic registry passed diagnostics.")
+          PY
+
+          echo "state_ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare content storage
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p data/content
+          touch data/content/.keep
+
+      - name: Run safety tests
+        run: python -m pytest -q
+
+      - name: Run safe starter
+        run: python -m src.main
+
+      - name: Upload and independently verify Dropbox snapshot when connected
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
+        env:
+          DROPBOX_BACKUP_ACTION: upload
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
+      - name: Save progress even when article processing fails
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress-state
+          path: |
+            data/progress.json
+            data/topics.json
+            data/gemini_usage.json
+            data/content/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Save shared Gemini usage ledger
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Write safe run summary
+        if: always()
+        env:
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## SaaS Pricing Lab safety check"
+            echo "- Result: ${JOB_RESULT}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            echo "- Website publishing: not performed by this workflow"
+            echo "- Website updating: not performed by this workflow"
+            echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured and restored state passed diagnostics"
+            echo "- Progress artifact: saved after a verified restore even when article processing fails"
+            echo "- Remote backup deletion: never performed"
+          } >> "$GITHUB_STEP_SUMMARY"

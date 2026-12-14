@@ -1,0 +1,131 @@
+name: Dropbox backup verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dropbox-live-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the reviewed backup implementation
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: backup-code
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Upload, download, verify, and restore a synthetic test snapshot
+        env:
+          PYTHONPATH: backup-code
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import tempfile
+          from pathlib import Path
+
+          from src.dropbox_backup import (
+              BackupError,
+              client_from_environment,
+              create_backup_archive,
+              restore_backup_archive,
+              verify_backup_archive,
+          )
+
+          required = (
+              "DROPBOX_APP_KEY",
+              "DROPBOX_APP_SECRET",
+              "DROPBOX_REFRESH_TOKEN",
+          )
+          if not all(os.environ.get(name, "").strip() for name in required):
+              raise SystemExit("Dropbox verification stopped: required protected secrets are missing.")
+
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          if not run_id.isalnum() or not attempt.isalnum():
+              raise SystemExit("Dropbox verification stopped: invalid run identifier.")
+
+          client = client_from_environment()
+
+          with tempfile.TemporaryDirectory(prefix="saas-pricing-dropbox-check-") as temporary:
+              root = Path(temporary)
+              source = root / "data"
+              (source / "content").mkdir(parents=True)
+              (source / "progress.json").write_text(
+                  json.dumps({"version": 1, "test_only": True}, sort_keys=True),
+                  encoding="utf-8",
+              )
+              (source / "topics.json").write_text(
+                  json.dumps({"version": 1, "topics": []}, sort_keys=True),
+                  encoding="utf-8",
+              )
+              (source / "content" / "verification.json").write_text(
+                  json.dumps(
+                      {"purpose": "synthetic Dropbox backup verification", "contains_site_data": False},
+                      sort_keys=True,
+                  ),
+                  encoding="utf-8",
+              )
+
+              # This also creates the /snapshots folder on a first run.
+              existing = client.list_backups()
+              usage = client.storage_usage()
+
+              archive = root / "snapshot.zip"
+              details = create_backup_archive(source, archive)
+              archive_size = archive.stat().st_size
+              if usage["available_bytes"] < archive_size:
+                  raise BackupError("Dropbox does not have enough free space for the test snapshot.")
+
+              remote_path = f"/snapshots/saas-pricing-lab-verification-{run_id}-{attempt}.zip"
+              uploaded = client.upload(archive, remote_path)
+
+              downloaded = root / "downloaded.zip"
+              client.download(remote_path, downloaded)
+              verify_backup_archive(downloaded)
+
+              local_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
+              remote_hash = hashlib.sha256(downloaded.read_bytes()).hexdigest()
+              if local_hash != remote_hash:
+                  raise BackupError("Downloaded Dropbox snapshot does not match the uploaded archive.")
+
+              restored = root / "restored"
+              restore_backup_archive(downloaded, restored)
+
+              original_files = {
+                  path.relative_to(source).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                  for path in source.rglob("*") if path.is_file()
+              }
+              restored_files = {
+                  path.relative_to(restored).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                  for path in restored.rglob("*") if path.is_file()
+              }
+              if original_files != restored_files:
+                  raise BackupError("Restored test files do not match the original synthetic files.")
+
+              print("Dropbox authentication: successful")
+              print(f"Existing snapshots found: {len(existing)}")
+              print(f"Test archive size: {uploaded['size']} bytes")
+              print(f"Uploaded test snapshot: {uploaded['path']}")
+              print("Download integrity check: passed")
+              print(f"Restore verification: passed ({details['file_count']} files)")
+              print("Only synthetic test data was uploaded; no website or project data was changed.")
+          PY

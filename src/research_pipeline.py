@@ -1,0 +1,647 @@
+import json
+import hashlib
+import re
+import tempfile
+
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+from .gemini_research import research
+from .ai_controls import EmergencyStopError
+from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
+from .official_sources import (
+    fetch_official_page,
+    normalize_approved_domains,
+    normalize_hostname,
+    validate_source_url,
+)
+
+
+CACHE_DIR = Path("data/research")
+MAX_SOURCE_CONTENT = 30000
+MAX_COMBINED_SOURCE_CONTENT = 100000
+MIN_RESEARCH_SOURCES = 5
+MAX_RESEARCH_SOURCES = 10
+MAX_RESEARCH_CONTENT = 30000
+MAX_CACHE_BYTES = 1_000_000
+CACHE_MAX_AGE = timedelta(hours=24)
+
+
+def _reject_json_constant(value):
+    raise ValueError("Invalid JSON constant.")
+
+
+def validate_topic_id(topic_id: str) -> str:
+    """Allow only safe topic IDs for cache filenames."""
+
+    if (
+        not isinstance(topic_id, str)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}", topic_id)
+    ):
+        raise ValueError(
+            "Topic ID must contain only lowercase letters, numbers, and hyphens."
+        )
+
+    return topic_id
+
+
+def valid_https_url(url: str) -> bool:
+    """Check basic HTTPS URL structure."""
+
+    if not isinstance(url, str) or not url.strip():
+        return False
+
+    try:
+        parsed = urlparse(url.strip())
+
+        return (
+            parsed.scheme.lower() == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+            and not any(character.isspace() for character in url)
+            and "\\" not in url
+        )
+    except ValueError:
+        return False
+
+
+def valid_timestamp(value: str) -> bool:
+    """Require a valid ISO timestamp with timezone information."""
+
+    if not isinstance(value, str) or not value.strip():
+        return False
+
+    try:
+        parsed = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+        return parsed.tzinfo is not None and parsed.utcoffset() is not None
+    except (ValueError, OverflowError):
+        return False
+
+
+def valid_publisher_date_signals(signals) -> bool:
+    """Accept only bounded, explicitly unverified publisher date signals."""
+    allowed_types = {
+        "page_modified_metadata",
+        "page_published_metadata",
+        "http_last_modified",
+    }
+    if not isinstance(signals, list) or len(signals) > 20:
+        return False
+    for signal in signals:
+        if (
+            not isinstance(signal, dict)
+            or signal.get("signal_type") not in allowed_types
+            or not isinstance(signal.get("value"), str)
+            or not signal["value"].strip()
+            or len(signal["value"]) > 128
+            or not isinstance(signal.get("source"), str)
+            or not signal["source"].startswith(("html_meta:", "http_header:"))
+            or len(signal["source"]) > 64
+            or signal.get("verification_status") != "unverified"
+        ):
+            return False
+    return True
+
+
+def cache_is_fresh(checked_at: str) -> bool:
+    """Return whether a cached research record is less than 24 hours old."""
+
+    if not valid_timestamp(checked_at):
+        return False
+
+    try:
+        saved_time = datetime.fromisoformat(
+            checked_at.replace("Z", "+00:00")
+        )
+
+        age = datetime.now(timezone.utc) - saved_time.astimezone(
+            timezone.utc
+        )
+
+    except (ValueError, OverflowError):
+        return False
+
+    return timedelta(0) <= age <= CACHE_MAX_AGE
+
+
+def validate_cache_record(
+    cached: dict,
+    topic_id: str,
+    prompt: str,
+    source_url: str,
+    approved_domains: list,
+    additional_source_urls: list = None,
+) -> bool:
+    """Validate cached data before allowing it to be reused."""
+
+    if not isinstance(cached, dict):
+        raise ValueError(
+            "The saved research cache has an invalid format."
+        )
+
+    required_fields = (
+        "topic_id",
+        "prompt",
+        "source_url",
+        "approved_domains",
+        "checked_at",
+        "research",
+        "source_content",
+        "model",
+    )
+
+    if not all(field in cached for field in required_fields):
+        raise ValueError(
+            "The saved research cache is missing required information."
+        )
+
+    if cached["topic_id"] != topic_id:
+        return False
+
+    if cached["prompt"] != prompt:
+        return False
+
+    if cached.get(
+        "requested_source_url",
+        cached["source_url"],
+    ) != source_url:
+        return False
+
+    if cached["approved_domains"] != approved_domains:
+        return False
+
+    expected_source_urls = [source_url] + list(additional_source_urls or [])
+    requested_source_urls = cached.get("requested_source_urls")
+    if (
+        cached.get("seed_source_urls") != expected_source_urls
+        or not isinstance(requested_source_urls, list)
+        or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
+    ):
+        return False
+
+    source_records = cached.get("sources")
+    if not isinstance(source_records, list) or not source_records:
+        return False
+    if not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES:
+        return False
+    if len(source_records) != len(requested_source_urls):
+        return False
+    if any(
+        not isinstance(item, dict)
+        or item.get("requested_source_url") != requested_source_urls[index]
+        or not isinstance(item.get("source_url"), str)
+        or not isinstance(item.get("content"), str)
+        or not item["content"].strip()
+        or len(item["content"]) > MAX_SOURCE_CONTENT
+        or not valid_timestamp(item.get("checked_at"))
+        or not valid_publisher_date_signals(item.get("publisher_date_signals"))
+        or item.get("publisher_date_signals_verified") is not False
+        for index, item in enumerate(source_records)
+    ):
+        return False
+    if cached.get("source_url") != source_records[0]["source_url"]:
+        return False
+    canonical_urls = {
+        urlparse(item["source_url"])._replace(
+            netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        for item in source_records
+    }
+    content_hashes = {
+        hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
+        for item in source_records
+    }
+    if len(canonical_urls) != len(source_records) or len(content_hashes) != len(source_records):
+        return False
+    if cached.get("source_urls") != [item["source_url"] for item in source_records]:
+        return False
+
+    try:
+        for item in source_records:
+            validate_source_url(item["source_url"], set(approved_domains))
+    except (TypeError, ValueError):
+        return False
+
+    if not valid_timestamp(cached["checked_at"]):
+        return False
+
+    if (
+        not isinstance(cached["research"], str)
+        or not cached["research"].strip()
+        or len(cached["research"]) > MAX_RESEARCH_CONTENT
+    ):
+        return False
+
+    if (
+        not isinstance(cached["source_content"], str)
+        or not cached["source_content"].strip()
+        or len(cached["source_content"]) > MAX_COMBINED_SOURCE_CONTENT
+        or cached.get("source_content_length") != len(cached["source_content"])
+        or cached["source_content"] != "\n\n".join(
+            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            for index, item in enumerate(source_records)
+        )
+    ):
+        return False
+
+    if (
+        not isinstance(cached["model"], str)
+        or not cached["model"].strip()
+    ):
+        return False
+
+    return cache_is_fresh(cached["checked_at"])
+
+
+
+def validate_research_readiness(research_text: str) -> dict:
+    """Require an explicit evidence-based READY decision before drafting."""
+    if not isinstance(research_text, str) or not research_text.strip():
+        raise ValueError("Research brief is empty.")
+
+    section = re.search(
+        r"(?ims)^##\s+Research Readiness\s*$([\s\S]*?)(?=^##\s+|\Z)",
+        research_text,
+    )
+    if not section:
+        raise ValueError(
+            "Research brief is missing its required Research Readiness decision."
+        )
+
+    body = section.group(1)
+    decision = re.search(r"(?im)^\s*Decision\s*:\s*(READY|HOLD)\s*$", body)
+    if not decision:
+        raise ValueError(
+            "Research brief has no valid READY or HOLD decision."
+        )
+
+    core = re.search(r"(?im)^\s*Core questions covered\s*:\s*(.+)$", body)
+    gaps = re.search(r"(?im)^\s*Critical gaps\s*:\s*(.+)$", body)
+    if not core or not gaps:
+        raise ValueError(
+            "Research readiness report is missing core coverage or critical gaps."
+        )
+
+    result = {
+        "decision": decision.group(1).upper(),
+        "core_questions_covered": core.group(1).strip()[:1000],
+        "critical_gaps": gaps.group(1).strip()[:1000],
+    }
+    if result["decision"] != "READY":
+        gaps = re.sub(r"\s+", " ", result["critical_gaps"]).strip()
+        gaps = "".join(character for character in gaps if character.isprintable())[:400]
+        detail = f" Critical gaps: {gaps}" if gaps else ""
+        raise ValueError(
+            "Research recommends HOLD; additional official evidence is needed before drafting."
+            + detail
+        )
+    if not result["core_questions_covered"] or result["core_questions_covered"].lower() in {"none", "n/a", "not assessed"}:
+        raise ValueError("Research does not identify any covered core questions.")
+    if result["critical_gaps"].lower() not in {"none", "none identified", "n/a"}:
+        raise ValueError(
+            "Research identifies critical evidence gaps; article drafting is stopped."
+        )
+    return result
+
+
+def validate_claim_evidence_map(research_text: str, source_records: list) -> list:
+    """Validate declared direct claims against the fetched official source text."""
+    section = re.search(r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)", research_text or "")
+    if not section or not isinstance(source_records, list):
+        raise ValueError("Research brief is missing its Claim-Level Evidence Map.")
+    sources = {}
+    for item in source_records:
+        if not isinstance(item, dict) or not isinstance(item.get("content"), str):
+            continue
+        for source_key in (item.get("source_url"), item.get("requested_source_url")):
+            if isinstance(source_key, str) and source_key.strip():
+                sources[source_key] = item["content"]
+    entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
+    result = []
+    for entry in entries[1:]:
+        claim = entry.strip().splitlines()[0].strip()
+        url = re.search(r"(?im)^\s*Source URL\s*:\s*(\S+)\s*$", entry)
+        quote = re.search(r"(?im)^\s*Exact quotation\s*:\s*(.*?)\s*$", entry)
+        status = re.search(r"(?im)^\s*Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$", entry)
+        qualification = re.search(r"(?im)^\s*Qualification\s*:\s*(.*?)\s*$", entry)
+        if not claim or not all((url, quote, status, qualification)):
+            raise ValueError("A claim evidence entry is missing a required field.")
+        source_url, excerpt, verdict = url.group(1), quote.group(1).strip().strip('"“”'), status.group(1)
+        if verdict == "DIRECT":
+            if source_url not in sources:
+                raise ValueError("A direct research claim cites a source URL that was not fetched.")
+            norm = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
+            if len(excerpt) < 8 or norm(excerpt) not in norm(sources[source_url]):
+                raise ValueError("A direct research claim quotation does not match its fetched official source.")
+        elif source_url not in sources and source_url.lower() not in {"none", "n/a", "not applicable"}:
+            raise ValueError("A non-direct research claim cites an unknown source URL.")
+        result.append({"claim": claim[:1000], "source_url": source_url, "quote": excerpt[:1000], "qualification": qualification.group(1).strip()[:1000], "evidence_status": verdict})
+    if not result or not any(x["evidence_status"] == "DIRECT" for x in result):
+        raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
+    return result
+
+def research_official_source(
+    topic_id: str,
+    prompt: str,
+    source_url: str,
+    approved_domains: list[str],
+    additional_source_urls: list[str] = None,
+    title: str = "",
+) -> dict:
+    """Discover, fetch, and verify multiple approved official resources."""
+
+    topic_id = validate_topic_id(topic_id)
+
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("A valid research prompt is required.")
+
+    if not valid_https_url(source_url):
+        raise ValueError("A valid HTTPS source URL is required.")
+
+    normalized_domains = sorted(
+        normalize_approved_domains(approved_domains)
+    )
+
+    if additional_source_urls is None:
+        additional_source_urls = []
+    if (
+        not isinstance(additional_source_urls, list)
+        or len(additional_source_urls) > MAX_RESEARCH_SOURCES - 1
+        or any(not valid_https_url(url) for url in additional_source_urls)
+        or len(set([source_url] + additional_source_urls)) != 1 + len(additional_source_urls)
+    ):
+        raise ValueError("Additional official source URLs are invalid.")
+
+    requested_source_urls = [source_url] + additional_source_urls
+    if len(requested_source_urls) > MAX_RESEARCH_SOURCES:
+        raise ValueError("The configured source seed list exceeds the source limit.")
+    if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
+        raise ValueError("Official source URLs are invalid.")
+
+    try:
+        for requested_url in requested_source_urls:
+            validate_source_url(requested_url, set(normalized_domains))
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "A requested source URL is not on the approved-domain list."
+        ) from error
+
+    cache_file = CACHE_DIR / f"{topic_id}.json"
+
+    if cache_file.exists():
+        try:
+            with cache_file.open("rb") as cache_handle:
+                raw_cache = cache_handle.read(MAX_CACHE_BYTES + 1)
+
+            if len(raw_cache) > MAX_CACHE_BYTES:
+                raise ValueError(
+                    "The saved research cache exceeds the size limit."
+                )
+
+            cached = json.loads(
+                raw_cache.decode("utf-8"),
+                parse_constant=_reject_json_constant,
+            )
+
+        except ValueError as error:
+            if "exceeds the size limit" in str(error):
+                raise
+            raise ValueError(
+                "The saved research cache is invalid."
+            ) from error
+
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
+            raise ValueError(
+                "The saved research cache is invalid."
+            ) from error
+
+        if validate_cache_record(
+            cached,
+            topic_id,
+            prompt,
+            source_url,
+            normalized_domains,
+            additional_source_urls,
+        ):
+            report = evaluate_research_sources(cached)
+            if report["status"] != "pass":
+                raise ValueError("Saved research evidence requires review before drafting.")
+            try:
+                validate_research_readiness(cached["research"])
+                parsed_map = validate_claim_evidence_map(cached["research"], cached["sources"])
+                if cached.get("claim_evidence_map") != parsed_map:
+                    raise ValueError("Cached claim evidence map is missing or inconsistent.")
+            except ValueError:
+                # Older or incomplete briefs are refreshed rather than reused.
+                pass
+            else:
+                return cached
+
+    # If the job has fewer than five seed URLs, use Google Search grounding
+    # to discover candidates on approved domains. Search results never count
+    # as evidence: every selected page must still pass the safe page fetcher.
+    seed_source_count = len(requested_source_urls)
+    discovery_candidate_count = 0
+    if len(requested_source_urls) < MIN_RESEARCH_SOURCES:
+        from .source_discovery import discover_official_source_urls
+        requested_source_urls = discover_official_source_urls(
+            topic_id=topic_id,
+            title=title or topic_id.replace("-", " "),
+            research_prompt=prompt,
+            seed_urls=requested_source_urls,
+            approved_domains=normalized_domains,
+            max_sources=MAX_RESEARCH_SOURCES,
+        )
+        discovery_candidate_count = max(0, len(requested_source_urls) - len([source_url] + additional_source_urls))
+
+    # Fetch candidate pages; a failed candidate is not counted. Continue
+    # through the bounded list so one broken URL does not hide other evidence.
+    source_records = []
+    seen_content_hashes = set()
+    seen_contents = []
+    fetch_failure_count = 0
+    for requested_url in requested_source_urls:
+        try:
+            source = fetch_official_page(requested_url, approved_domains)
+        except EmergencyStopError:
+            raise
+        except Exception:
+            fetch_failure_count += 1
+            continue
+        if (
+            not isinstance(source, dict)
+            or not isinstance(source.get("content"), str)
+            or not source["content"].strip()
+            or len(source["content"]) > MAX_SOURCE_CONTENT
+            or not isinstance(source.get("source_url"), str)
+            or not valid_https_url(source["source_url"])
+            or not valid_timestamp(source.get("checked_at"))
+        ):
+            if (
+                isinstance(source, dict)
+                and isinstance(source.get("content"), str)
+                and len(source["content"]) > MAX_SOURCE_CONTENT
+            ):
+                raise ValueError(
+                    "An official source exceeds the allowed evidence limit."
+                )
+            raise ValueError("An official source returned invalid content.")
+
+        try:
+            validate_source_url(source["source_url"], set(normalized_domains))
+        except ValueError as error:
+            raise ValueError("An official source returned invalid content.") from error
+
+        parsed_source_url = urlparse(source["source_url"])
+        canonical_url = parsed_source_url._replace(
+            netloc=normalize_hostname(parsed_source_url.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+        content_hash = hashlib.sha256(
+            source["content"].encode("utf-8")
+        ).hexdigest()
+        if (
+            any(
+                urlparse(item["source_url"])._replace(
+                    netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
+                    fragment="",
+                ).geturl().rstrip("/") == canonical_url
+                for item in source_records
+            )
+            or content_hash in seen_content_hashes
+            or source_content_is_duplicate(source["content"], seen_contents)
+        ):
+            fetch_failure_count += 1
+            continue
+        seen_content_hashes.add(content_hash)
+        seen_contents.append(source["content"])
+
+        source_records.append({
+            "requested_source_url": requested_url,
+            "source_url": source["source_url"],
+            "checked_at": source["checked_at"],
+            "publisher_date_signals": source.get("publisher_date_signals", []),
+            "publisher_date_signals_verified": False,
+            "content": source["content"],
+        })
+        # With discovered candidates, stop once the minimum is met to keep
+        # the research payload bounded. Explicitly configured seed pages are
+        # all fetched; discovery candidates are only a bounded reserve.
+        if seed_source_count < MIN_RESEARCH_SOURCES and len(source_records) >= MIN_RESEARCH_SOURCES:
+            break
+
+    if len(source_records) < MIN_RESEARCH_SOURCES:
+        raise ValueError(
+            f"Only {len(source_records)} distinct approved pages were successfully fetched; "
+            f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting."
+        )
+
+    source_quality_audit = evaluate_research_sources({"sources": source_records})
+    if source_quality_audit["status"] != "pass":
+        raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
+
+    source_content = "\n\n".join(
+        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        for index, item in enumerate(source_records)
+    )
+    if len(source_content) > MAX_COMBINED_SOURCE_CONTENT:
+        raise ValueError(
+            "Combined official source evidence exceeds the allowed size."
+        )
+
+    result = research(
+        prompt,
+        source_content=source_content,
+    )
+
+    if (
+        not isinstance(result, dict)
+        or not isinstance(result.get("research"), str)
+        or not result["research"].strip()
+        or len(result["research"]) > MAX_RESEARCH_CONTENT
+        or not isinstance(result.get("model"), str)
+        or not result["model"].strip()
+    ):
+        raise ValueError(
+            "The research provider returned an invalid result."
+        )
+
+    research_readiness = validate_research_readiness(result["research"])
+    claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
+
+    record = {
+        "research_readiness": research_readiness,
+        "claim_evidence_map": claim_evidence_map,
+        "topic_id": topic_id,
+        "prompt": prompt,
+        "requested_source_url": source_url,
+        "requested_source_urls": [item["requested_source_url"] for item in source_records],
+        "seed_source_urls": [source_url] + additional_source_urls,
+        "source_discovery": {
+            "used_google_search": discovery_candidate_count > 0,
+            "additional_candidates_selected": discovery_candidate_count,
+            "failed_or_duplicate_candidates": fetch_failure_count,
+        },
+        "source_url": source_records[0]["source_url"],
+        "source_urls": [item["source_url"] for item in source_records],
+        "sources": source_records,
+        "approved_domains": normalized_domains,
+        "checked_at": max(
+            datetime.fromisoformat(
+                item["checked_at"].replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
+            for item in source_records
+        ).isoformat(),
+        "research": result["research"],
+        "source_content": source_content,
+        "model": result["model"],
+        "source_content_length": len(source_content),
+    }
+
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    temporary_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=CACHE_DIR,
+            suffix=".tmp",
+            delete=False,
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+
+            json.dump(
+                record,
+                temporary_file,
+                ensure_ascii=False,
+                indent=2,
+            )
+
+            temporary_file.flush()
+
+        if temporary_path.stat().st_size > MAX_CACHE_BYTES:
+            raise ValueError(
+                "The new research cache exceeds the size limit."
+            )
+
+        temporary_path.replace(cache_file)
+
+    finally:
+        if temporary_path and temporary_path.exists():
+            temporary_path.unlink()
+
+    return record
+
+
+
+

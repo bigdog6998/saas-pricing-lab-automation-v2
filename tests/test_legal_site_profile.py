@@ -1,0 +1,71 @@
+from src.legal_page_planner import build_legal_page_plan
+from src.legal_site_profile import SAAS_PRICING_LAB_PROFILE
+
+
+def test_confirmed_profile_generates_all_seven_review_drafts():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    assert len(result["pages"]) == 7
+    assert result["wordpress_requests"] == 0
+    assert result["wordpress_writes"] == 0
+    assert result["published"] is False
+    assert all(page["publishable"] is False for page in result["pages"])
+
+
+def test_profile_preserves_confirmed_brand_contact_and_purpose():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    about = next(page for page in result["pages"] if page["slug"] == "about")
+    assert "SaaS Pricing Lab" in about["content"]
+    assert "contact@saaspricinglab.com" in about["content"]
+    assert "individuals and businesses" in about["content"]
+
+
+def test_unverified_privacy_facts_remain_visible_as_missing():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    for field in (
+        "cookies_and_storage",
+        "adsense_data_use_and_cookies",
+        "personalized_ads_controls",
+        "third_party_services",
+        "international_data_transfers",
+        "privacy_effective_date",
+    ):
+        assert field in privacy["missing_fields"]
+        assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
+
+
+def test_profile_does_not_claim_adsense_is_active_or_ga_is_installed():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    editorial = next(page for page in result["pages"] if page["slug"] == "editorial")
+    assert "not been approved or activated" in privacy["content"]
+    assert "not installed or active to the owner's knowledge" in privacy["content"]
+    assert "planned revenue source" in editorial["content"]
+
+
+def test_planned_automation_is_not_described_as_already_active():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    corrections = next(page for page in result["pages"] if page["slug"] == "corrections")
+    assert "planned capability, not a claim" in corrections["content"]
+
+
+def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    terms = next(page for page in result["pages"] if page["slug"] == "terms")
+    contact = next(page for page in result["pages"] if page["slug"] == "contact")
+
+    for field in (
+        "data_collected",
+        "data_use",
+        "data_retention",
+        "privacy_rights_process",
+        "contact_form_and_comments",
+    ):
+        assert field in privacy["missing_fields"]
+        assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
+
+    assert "jurisdiction" in terms["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: jurisdiction]" in terms["content"]
+    assert "contact_response_expectations" in contact["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: contact_response_expectations]" in contact["content"]

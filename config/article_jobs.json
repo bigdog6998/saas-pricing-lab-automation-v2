@@ -1,0 +1,218 @@
+[
+  {
+    "topic_id": "hubspot-pricing",
+    "title": "HubSpot Customer Platform Pricing: Plans, Costs, and What's Included",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for HubSpot Customer Platform Pricing: Plans, Costs, and What's Included. Category: CRM and marketing. Use only the supplied official Customer Platform pricing page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.hubspot.com/pricing/suite",
+    "approved_domains": [
+      "hubspot.com"
+    ],
+    "primary_keyword": "HubSpot pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "salesforce-sales-pricing",
+    "title": "Salesforce Sales Cloud Pricing: Plans, Costs, and Feature Differences",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Salesforce Sales Cloud Pricing: Plans, Costs, and Feature Differences. Category: CRM and sales. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.salesforce.com/sales/pricing/",
+    "approved_domains": [
+      "salesforce.com"
+    ],
+    "primary_keyword": "Salesforce Sales Cloud pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "zoho-crm-pricing",
+    "title": "Zoho CRM Pricing: Free Plan, Paid Tiers, and Feature Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Zoho CRM Pricing: Free Plan, Paid Tiers, and Feature Limits. Category: CRM and sales. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.zoho.com/en-us/crm/zohocrm-pricing.html",
+    "approved_domains": [
+      "zoho.com"
+    ],
+    "primary_keyword": "Zoho CRM pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "pipedrive-pricing",
+    "title": "Pipedrive Pricing: Plans, Per-Seat Costs, and Sales Features",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Pipedrive Pricing: Plans, Per-Seat Costs, and Sales Features. Category: CRM and sales. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.pipedrive.com/en/pricing",
+    "approved_domains": [
+      "pipedrive.com"
+    ],
+    "primary_keyword": "Pipedrive pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "asana-pricing",
+    "title": "Asana Pricing: Free vs Paid Plans and Team Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Asana Pricing: Free vs Paid Plans and Team Costs. Category: Project management. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://asana.com/pricing",
+    "approved_domains": [
+      "asana.com"
+    ],
+    "primary_keyword": "Asana pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "clickup-pricing",
+    "title": "ClickUp Pricing: Free Plan, Paid Tiers, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for ClickUp Pricing: Free Plan, Paid Tiers, and Limits. Category: Project management. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://clickup.com/pricing",
+    "approved_domains": [
+      "clickup.com"
+    ],
+    "primary_keyword": "ClickUp pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "notion-pricing",
+    "title": "Notion Pricing: Free, Plus, Business, and Enterprise Plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Notion Pricing: Free, Plus, Business, and Enterprise Plans. Category: Productivity and collaboration. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.notion.com/en-us/pricing",
+    "approved_domains": [
+      "notion.com"
+    ],
+    "primary_keyword": "Notion pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "airtable-pricing",
+    "title": "Airtable Pricing: Per-Seat Costs, Plan Limits, and Add-Ons",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Airtable Pricing: Per-Seat Costs, Plan Limits, and Add-Ons. Category: No-code databases. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://airtable.com/pricing",
+    "approved_domains": [
+      "airtable.com"
+    ],
+    "primary_keyword": "Airtable pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "mailchimp-pricing",
+    "title": "Mailchimp Pricing: Plans, Contact Limits, and Email Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Mailchimp Pricing: Plans, Contact Limits, and Email Costs. Category: Email marketing. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://mailchimp.com/pricing/marketing/",
+    "approved_domains": [
+      "mailchimp.com"
+    ],
+    "primary_keyword": "Mailchimp pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "activecampaign-pricing",
+    "title": "ActiveCampaign Pricing: Plans, Contact Tiers, and Automation Features",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for ActiveCampaign Pricing: Plans, Contact Tiers, and Automation Features. Category: Email marketing. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.activecampaign.com/pricing",
+    "approved_domains": [
+      "activecampaign.com"
+    ],
+    "primary_keyword": "ActiveCampaign pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "intercom-pricing",
+    "title": "Intercom Pricing: Helpdesk Plans and Fin AI Agent Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Intercom Pricing: Helpdesk Plans and Fin AI Agent Costs. Category: Customer support. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.intercom.com/pricing",
+    "approved_domains": [
+      "intercom.com"
+    ],
+    "primary_keyword": "Intercom pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "zendesk-pricing",
+    "title": "Zendesk Pricing: Support Plans, Suite Costs, and AI Add-Ons",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Zendesk Pricing: Support Plans, Suite Costs, and AI Add-Ons. Category: Customer support. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.zendesk.com/pricing/",
+    "approved_domains": [
+      "zendesk.com"
+    ],
+    "primary_keyword": "Zendesk pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "freshdesk-pricing",
+    "title": "Freshdesk Pricing: Growth, Pro, Enterprise, and Add-On Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Freshdesk Pricing: Growth, Pro, Enterprise, and Add-On Costs. Category: Customer support. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.freshworks.com/freshdesk/pricing/",
+    "approved_domains": [
+      "freshworks.com"
+    ],
+    "primary_keyword": "Freshdesk pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "zapier-pricing",
+    "title": "Zapier Pricing: Task Limits, Plan Costs, and Automation Features",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Zapier Pricing: Task Limits, Plan Costs, and Automation Features. Category: Workflow automation. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://zapier.com/pricing",
+    "approved_domains": [
+      "zapier.com"
+    ],
+    "primary_keyword": "Zapier pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "semrush-pricing",
+    "title": "Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs. Category: SEO software. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.semrush.com/pricing/seo-ai-search/",
+    "approved_domains": [
+      "semrush.com"
+    ],
+    "primary_keyword": "Semrush pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "quickbooks-online-pricing",
+    "title": "QuickBooks Online Pricing: Plans, Promotions, and Feature Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for QuickBooks Online Pricing: Plans, Promotions, and Feature Limits. Category: Accounting software. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://quickbooks.intuit.com/pricing/",
+    "approved_domains": [
+      "quickbooks.intuit.com"
+    ],
+    "primary_keyword": "QuickBooks Online pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "xero-pricing",
+    "title": "Xero Pricing: US Plans, Monthly Costs, and Included Features",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing guide for Xero Pricing: US Plans, Monthly Costs, and Included Features. Category: Accounting software. Use only the supplied official vendor page as primary evidence. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.xero.com/us/pricing-plans/",
+    "approved_domains": [
+      "xero.com"
+    ],
+    "primary_keyword": "Xero pricing",
+    "word_target": 800
+  },
+  {
+    "topic_id": "clickup-ai-credits",
+    "title": "ClickUp AI Credits Explained: Plan Allowances, Usage Limits, and Resets",
+    "research_prompt": "Write a practical US buyer guide explaining ClickUp AI Credits. Use both supplied official ClickUp pages as primary evidence. Explain the monthly allowance for each plan and whether the allowance is per billed seat or pooled across the workspace; how credits reset; which features consume credits; which features are unlimited or unavailable; what happens when the workspace reaches its limit; how purchased credits and add-ons work; and which other AI or automation limits remain separate. Distinguish plan allowances from add-on entitlements. Include the source's current verification date and quote the exact plan and credit figures only when the official pages state them. Do not infer price per credit unless published. Do not present a generic product feature as included in every plan. Explain practical budgeting implications without inventing user consumption estimates.",
+    "source_url": "https://help.clickup.com/hc/en-us/articles/44297094474391-AI-Credits-availability-and-limits/",
+    "additional_source_urls": [
+      "https://clickup.com/pricing"
+    ],
+    "approved_domains": [
+      "clickup.com",
+      "help.clickup.com"
+    ],
+    "primary_keyword": "ClickUp AI credits",
+    "word_target": 800
+  },
+  {
+    "topic_id": "atlassian-usage-based-pricing",
+    "title": "Atlassian Usage-Based Pricing: Rovo Credits, Automation, and Extra Costs",
+    "research_prompt": "Create a current US buyer's guide to Atlassian's usage-based pricing. Use both supplied official Atlassian pages. Identify the meters covered, what actions consume each meter, which allowances are included in subscriptions, how allowances pool at the organization level, when allowances refresh, what happens after an allowance is exhausted, whether pay-as-you-go is enabled by default, what admin controls and notifications are available, and the effective dates stated by Atlassian. Explain Rovo credits, automation steps, Assets objects, Bitbucket meters, and AI agent resolutions only to the extent the supplied sources cover them. Clearly distinguish the existing seat subscription from additional usage charges, usage packs, and committed packs. Do not invent rates or allowance amounts when not shown. State the date checked and flag any terms that depend on a particular product, plan, contract, or customer agreement.",
+    "source_url": "https://www.atlassian.com/resources/usage",
+    "additional_source_urls": [
+      "https://www.atlassian.com/blog/company-news/expanded-usage-based-pricing"
+    ],
+    "approved_domains": [
+      "atlassian.com"
+    ],
+    "primary_keyword": "Atlassian usage based pricing",
+    "word_target": 800
+  }
+]

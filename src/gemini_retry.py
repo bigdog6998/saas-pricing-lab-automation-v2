@@ -1,0 +1,168 @@
+import math
+import socket
+import time
+
+from typing import Callable, TypeVar
+
+from .ai_controls import assert_not_stopped, reserve_gemini_request
+
+
+T = TypeVar("T")
+
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+_HTTP_TRANSPORT_ERRORS = []
+
+try:
+    import httpx2
+    _HTTP_TRANSPORT_ERRORS.append(httpx2.TransportError)
+except ImportError:
+    pass
+
+try:
+    import httpx
+    _HTTP_TRANSPORT_ERRORS.append(httpx.TransportError)
+except ImportError:
+    pass
+
+RETRYABLE_NETWORK_ERRORS = tuple(dict.fromkeys([
+    TimeoutError,
+    socket.timeout,
+    ConnectionError,
+    *_HTTP_TRANSPORT_ERRORS,
+]))
+
+
+def get_status_code(error: Exception):
+    """Find an HTTP status code on common API error attributes."""
+    candidates = [
+        getattr(error, "code", None),
+        getattr(error, "status_code", None),
+    ]
+    response = getattr(error, "response", None)
+    if response is not None:
+        candidates.append(getattr(response, "status_code", None))
+    for value in candidates:
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        if isinstance(value, str) and value.isdigit():
+            parsed = int(value)
+            if 100 <= parsed <= 599:
+                return parsed
+    return None
+
+
+def is_retryable_error(error: Exception) -> bool:
+    """Return whether an API/network error is safe to retry or fail over."""
+    return (
+        get_status_code(error) in RETRYABLE_STATUS_CODES
+        or isinstance(error, RETRYABLE_NETWORK_ERRORS)
+    )
+
+
+def _safe_error_label(error: Exception) -> str:
+    """Return diagnostic metadata without printing exception text or secrets."""
+    status = get_status_code(error)
+    label = type(error).__name__[:80]
+    return f"{label}, HTTP {status}" if status is not None else label
+
+
+def validate_delay(name: str, value: float) -> None:
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(f"{name} must be a finite, non-negative number.")
+
+
+def run_with_retry(
+    operation: Callable[[], T],
+    max_attempts: int = 5,
+    base_delay: float = 5,
+    max_delay: float = 30,
+    sleep: Callable[[float], None] = time.sleep,
+) -> T:
+    """Retry transient API/network failures with bounded exponential backoff."""
+    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
+        raise ValueError("max_attempts must be an integer.")
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be at least 1.")
+    validate_delay("base_delay", base_delay)
+    validate_delay("max_delay", max_delay)
+    if not callable(operation):
+        raise ValueError("operation must be callable.")
+    if not callable(sleep):
+        raise ValueError("sleep must be callable.")
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return operation()
+        except Exception as error:
+            if not is_retryable_error(error) or attempt == max_attempts:
+                raise
+            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            print(
+                "Temporary Gemini API/network error "
+                f"({_safe_error_label(error)}). "
+                f"Retrying in {delay} seconds "
+                f"(attempt {attempt + 1} of {max_attempts})."
+            )
+            sleep(delay)
+    raise RuntimeError("Retry process ended unexpectedly.")
+
+
+def _budgeted_generate(client, model, prompt, config=None):
+    assert_not_stopped()
+    reserve_gemini_request(model, prompt)
+    kwargs = {"model": model, "contents": prompt}
+    if config is not None:
+        kwargs["config"] = config
+    return client.models.generate_content(**kwargs)
+
+
+def generate_content_with_fallback(
+    client,
+    prompt: str,
+    primary_model: str,
+    fallback_model: str,
+    sleep: Callable[[float], None] = time.sleep,
+    config=None,
+):
+    """Generate with the primary model, then fail over only on transient errors."""
+    primary_model = primary_model.strip()
+    fallback_model = fallback_model.strip()
+
+    try:
+        response = run_with_retry(
+            lambda: _budgeted_generate(client, primary_model, prompt, config=config),
+            sleep=sleep,
+        )
+        return response, primary_model
+    except Exception as error:
+        if not is_retryable_error(error) or fallback_model == primary_model:
+            raise
+
+        print(
+            "Primary Gemini model temporarily unavailable after retries "
+            f"({_safe_error_label(error)}). "
+            f"Trying fallback model: {fallback_model}."
+        )
+
+    try:
+        response = run_with_retry(
+            lambda: _budgeted_generate(client, fallback_model, prompt, config=config),
+            max_attempts=2,
+            base_delay=5,
+            max_delay=10,
+            sleep=sleep,
+        )
+    except Exception as error:
+        if is_retryable_error(error):
+            print(
+                "Fallback Gemini model also unavailable after bounded retries "
+                f"({_safe_error_label(error)})."
+            )
+        raise
+    return response, fallback_model
