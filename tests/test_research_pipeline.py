@@ -1188,8 +1188,13 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
                         "Customer review analysis compares buyer feedback on tiered "
                         "packaging, annual contracts, seat minimums, and perceived value."
                         if "g2.com" in url
-                        else "Management research examines enterprise software monetization, "
-                             "AI-driven pricing changes, and outcome-based purchasing."
+                        else (
+                            "Management research examines enterprise software monetization, "
+                            "AI-driven pricing changes, and outcome-based purchasing."
+                            if "mckinsey.com" in url
+                            else "Industry survey evidence compares pricing strategy choices, "
+                                 "revenue models, and monetization practices across SaaS firms."
+                        )
                     )
                 )
             ),
