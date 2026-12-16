@@ -10,7 +10,7 @@ MAX_RESEARCH_LENGTH = 30000
 
 
 def research(prompt: str, source_content: str = "") -> dict:
-    """Analyze supplied official source content using Gemini."""
+    """Analyze supplied approved source content using Gemini."""
 
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("A research prompt is required.")
@@ -39,7 +39,7 @@ def research(prompt: str, source_content: str = "") -> dict:
 You are an experienced SaaS pricing researcher.
 
 Your task is to extract accurate, useful, evidence-based
-information from the supplied official source content.
+information from the supplied approved source content.
 
 DEEP-DOMAIN UNDERSTANDING STANDARD:
 Work like a senior analyst who can learn an unfamiliar subject quickly.
@@ -63,6 +63,34 @@ the supplied evidence:
 Do not pretend that this exercise gives you facts that are absent from
 the sources. Broad subject understanding helps you ask better questions
 and explain verified information; it never substitutes for evidence.
+
+SOURCE AUTHORITY AND INDEPENDENCE:
+
+The source records are labelled with a SOURCE ROLE. Apply the role to each
+claim instead of treating all publishers as equally authoritative:
+- vendor_primary: use the vendor's own current pages for its prices, plans,
+  contractual terms, product features, usage limits and availability;
+- government, standards and institutional: use for the laws, regulations,
+  standards, public data and technical guidance those bodies actually issue;
+- academic_research: use for research findings within the study's methods,
+  date, sample and limitations;
+- analyst_research: use for market sizing, industry analysis and forecasts,
+  clearly labelling the publisher and methodology limits;
+- industry_reporting: use for independently reported context, not as a
+  substitute for the vendor's current product or pricing terms;
+- independent_review: use for user-review patterns and reported experiences,
+  not as proof of product features or universal customer outcomes;
+- community_directory: use only for discovery or community signals, not as
+  factual corroboration.
+
+Do not count several pages from the same publisher as independent agreement.
+Compare sources, identify corroboration and disagreement, and distinguish
+documented fact from interpretation. Build the article's conclusions from
+the strongest claim-appropriate evidence across the available publishers.
+Do not force balance by including irrelevant sources. If sources disagree,
+explain the disagreement and prefer the source with direct authority for
+that exact claim. A large source catalogue does not make every source
+relevant or reliable for every topic.
 
 SOURCE SECURITY:
 
