@@ -15,7 +15,7 @@ from .official_sources import normalize_approved_domains, normalize_hostname, va
 from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain, source_role
 
 
-DISCOVERY_POLICY_VERSION = 1
+DISCOVERY_POLICY_VERSION = 2
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 2
 BLOCKED_DISCOVERY_HOSTS = {
