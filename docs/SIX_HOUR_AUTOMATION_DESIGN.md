@@ -1,8 +1,8 @@
 # Six-hour article workflow — implementation and activation design
 
-Status: design only; no schedule is configured or enabled.  
+Status: the six-hour cron is configured in `.github/workflows/main.yml`, but execution is disabled unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`.  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Integrated baseline: PR #24, PR #72, and PR #73 are merged into `main`.
+Current integrated baseline: PR #134 (adaptive source discovery) and PR #135 (publisher-date freshness signals) are merged into `main`.
 
 This document describes the implemented activation gates and intended operating sequence.
 The cron trigger alone does not activate article processing. No repository activation
