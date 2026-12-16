@@ -53,3 +53,10 @@ def test_known_research_publishers_have_explicit_source_roles():
     assert source_role("https://www.sciencedirect.com/science/article/example", []) == "academic_research"
     assert source_role("https://www.empact.partners/research/example", []) == "industry_research"
     assert source_role("https://www.paddle.com/blog/example", []) == "vendor_primary"
+
+
+
+def test_government_and_academic_suffixes_receive_authority_roles():
+    assert source_role("https://www.consumerfinance.gov/rules", []) == "government"
+    assert source_role("https://research.example.edu/papers", []) == "academic_research"
+    assert source_role("https://www.university.ac.uk/research", []) == "academic_research"
