@@ -352,4 +352,4 @@ def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
     )
     assert "hubspot.com, paddle.com" in prompt
     assert "Do not count vendor-primary pages as independent publishers" in prompt
-    assert "known vendor-publisher registry" in prompt
+    assert "versioned registry of common commercial publishers" in prompt
