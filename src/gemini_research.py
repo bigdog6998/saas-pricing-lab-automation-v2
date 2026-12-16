@@ -82,10 +82,12 @@ claim instead of treating all publishers as equally authoritative:
   not as proof of product features or universal customer outcomes;
 - community_directory: use only for discovery or community signals, not as
   factual corroboration;
-- discovered_independent: a publisher found outside the curated catalogue.
-  This label grants no automatic authority. Inspect the actual page, author,
-  publisher expertise, date, evidence, methods, citations and commercial
-  interests. Use it only for the kinds of claims its evidence can support.
+- unclassified_publisher: a newly discovered domain whose publisher role is
+  not recognized by the deterministic registry or authority rules. It may
+  still contain useful page evidence, but it does not satisfy the independent-
+  publisher minimum. Do not describe it as independent merely because its
+  domain differs from the vendor. Surface its identity and limitations for
+  review; do not infer its business model or ownership from its URL alone.
 
 Do not count several pages from the same publisher as independent agreement.
 Compare sources, identify corroboration and disagreement, and distinguish
