@@ -54,6 +54,15 @@ def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
     assert policy["target_independent_domains"] == 4
 
 
+def test_comparison_of_general_pricing_models_keeps_market_evidence_floor():
+    policy = build_research_policy(
+        title="Compare Usage-Based vs Per-Seat SaaS Pricing",
+        prompt="Compare market-wide usage-based and per-seat pricing approaches.",
+    )
+    assert policy["topic_class"] == "market_research"
+    assert policy["minimum_independent_domains"] == 3
+
+
 def test_broad_pricing_strategy_is_market_research():
     policy = build_research_policy(prompt="How SaaS companies choose pricing strategies")
     assert policy["topic_class"] == "market_research"
