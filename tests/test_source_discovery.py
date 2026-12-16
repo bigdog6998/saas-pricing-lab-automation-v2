@@ -195,6 +195,39 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
     assert result.report["attempts"][1]["target_met"] is True
 
 
+def test_discovery_counts_non_vendor_domains_separately(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://research-one.example/saas-pricing",
+                "https://research-two.example/usage-pricing",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing models",
+        research_prompt="Find market-wide independent pricing research.",
+        seed_urls=["https://www.paddle.com/blog/saas-pricing"],
+        approved_domains=["paddle.com"],
+        vendor_domains=["paddle.com"],
+        max_sources=5,
+        target_sources=3,
+        target_domains=3,
+        target_independent_domains=2,
+    )
+    assert result.report["selected_independent_domains"] == [
+        "research-one.example",
+        "research-two.example",
+    ]
+    assert result.report["target_met"] is True
+
+
 def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
