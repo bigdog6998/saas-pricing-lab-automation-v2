@@ -194,3 +194,16 @@ Implementation in branch `rebuild/reliable-source-discovery`:
 - The isolated smoke test now starts with five publisher seeds: one vendor perspective and four non-vendor publishers (McKinsey, Wiley, Empact Partners, and SBI Growth). It still runs with all website-writing, publishing, update, outreach, and automation flags disabled.
 
 This phase does not run a live Gemini test or modify WordPress. The smoke test must be run separately after this branch is reviewed and merged; a live run will use Gemini budget and public web fetching but will remain isolated from the website.
+
+
+## Publisher date signals (freshness audit extension)
+
+The HTML fetcher may collect `dateModified`, `datePublished`, and HTTP
+`Last-Modified` values. These are untrusted metadata signals, not verified
+publication facts. The source audit now parses common ISO-8601 and HTTP-date
+formats, prefers modified-date metadata over HTTP Last-Modified and published
+dates, and reports unparseable or future signals explicitly. Pricing pages with
+a publisher date signal older than 365 days or a future-dated signal are held
+for review. A recent signal is still marked unverified and never sets
+`pricing_freshness_verified` to true. Retrieval time remains distinct from
+publisher update time. Missing or unparseable dates are not described as fresh.
