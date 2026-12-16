@@ -146,9 +146,7 @@ def validate_research_checkpoint(
 
     if approved_domains is not None:
         try:
-            normalized_domains = normalize_approved_domains(
-                approved_domains
-            )
+            normalized_domains = set(expand_approved_domains(approved_domains))
 
             validate_source_url(
                 saved_source_url,
