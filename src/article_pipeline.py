@@ -89,6 +89,7 @@ def validate_research_checkpoint(
     approved_domains: list[str] = None,
     check_prompt: bool = True,
     additional_source_urls: list[str] = None,
+    vendor_domains: list[str] = None,
 ) -> None:
     """Validate saved research before allowing it to be reused."""
 
@@ -150,12 +151,21 @@ def validate_research_checkpoint(
     ):
         raise ValueError("Saved research checkpoint uses outdated publisher-role or discovery rules.")
 
-    vendor_domains = research_record.get("vendor_domains")
+    saved_vendor_domains = research_record.get("vendor_domains")
     if (
-        not isinstance(vendor_domains, list)
-        or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
+        not isinstance(saved_vendor_domains, list)
+        or not all(isinstance(domain, str) and domain.strip() for domain in saved_vendor_domains)
     ):
         raise ValueError("Saved research checkpoint has invalid vendor-domain identity.")
+    if vendor_domains is not None:
+        if (
+            not isinstance(vendor_domains, list)
+            or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
+            or normalize_approved_domains(saved_vendor_domains)
+            != normalize_approved_domains(vendor_domains)
+        ):
+            raise ValueError("Saved research checkpoint vendor identity does not match the current topic.");
+    vendor_domains = saved_vendor_domains
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
     if research_record.get("seed_source_urls") != expected_source_urls:
@@ -965,6 +975,7 @@ def create_article(
                 source_url,
                 approved_domains=normalized_domains,
                 additional_source_urls=additional_source_urls,
+                vendor_domains=normalized_vendor_domains,
             )
         except (TypeError, ValueError):
             research_record = None
@@ -993,6 +1004,7 @@ def create_article(
                 approved_domains=normalized_domains,
                 check_prompt=False,
                 additional_source_urls=additional_source_urls,
+                vendor_domains=normalized_vendor_domains,
             )
             if research_record.get("research_policy") != pipeline_contract["research_policy"]:
                 raise ValueError("Saved research policy does not match the current pipeline contract.")
@@ -1022,6 +1034,7 @@ def create_article(
             source_url,
             approved_domains=normalized_domains,
             additional_source_urls=additional_source_urls,
+            vendor_domains=normalized_vendor_domains,
         )
         if research_record.get("research_policy") != pipeline_contract["research_policy"]:
             raise ValueError("Saved research policy does not match the current pipeline contract.")
