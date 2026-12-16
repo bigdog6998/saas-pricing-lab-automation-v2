@@ -32,7 +32,7 @@ def response_with_urls(*urls):
     return SimpleNamespace(candidates=[candidate])
 
 
-def test_discovery_returns_only_grounded_approved_unique_urls(monkeypatch):
+def test_discovery_returns_grounded_unique_urls_across_open_web(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
     monkeypatch.setattr(
@@ -61,6 +61,7 @@ def test_discovery_returns_only_grounded_approved_unique_urls(monkeypatch):
 
     assert urls == [
         "https://vendor.example/pricing",
+        "https://evil.example/pricing",
         "https://www.vendor.example/features",
         "https://vendor.example/limits",
         "https://vendor.example/billing",
