@@ -71,6 +71,7 @@ def main() -> int:
         "source_url": "https://stripe.com/resources/more/saas-pricing-models",
         "additional_source_urls": [],
         "approved_domains": ["stripe.com"],
+        "vendor_domains": ["stripe.com"],
         "primary_keyword": "SaaS pricing models",
         # Use a short advisory target to keep this isolated test bounded.
         # There is no editorial minimum; only empty output and the 4,000-word
@@ -129,6 +130,7 @@ def main() -> int:
                 source_url=job["source_url"],
                 additional_source_urls=job["additional_source_urls"],
                 approved_domains=job["approved_domains"],
+                vendor_domains=job["vendor_domains"],
                 primary_keyword=job["primary_keyword"],
                 word_target=job["word_target"],
                 progress_path=progress_path,
