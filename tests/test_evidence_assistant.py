@@ -514,3 +514,17 @@ def test_failure_diagnostic_marks_rewritten_audit_sentence_as_unmatched(monkeypa
         "audit_record_index": 1,
         "issue_code": "unsupported_claim",
     }]
+
+def test_evidence_auditor_accepts_up_to_ten_source_records():
+    record = research_record()
+    for index in range(2, 7):
+        record["sources"].append({
+            "source_url": f"https://vendor.example/pricing/section-{index}",
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": f"Distinct official pricing section {index}.",
+        })
+
+    sources = evidence_assistant._source_records(record)
+
+    assert len(sources) == 6
+    assert sources[-1]["source_url"].endswith("section-6")
