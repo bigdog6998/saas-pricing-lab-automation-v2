@@ -28,6 +28,8 @@ from .pipeline_contract import (
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
+    distinct_independent_source_domain_count,
+    source_role,
     SOURCE_ROLE_VERSION,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
@@ -142,6 +144,19 @@ def validate_research_checkpoint(
     ):
         raise ValueError("Saved research checkpoint has an invalid topic-adaptive evidence policy.")
 
+    if (
+        research_record.get("source_role_version") != SOURCE_ROLE_VERSION
+        or research_record.get("discovery_policy_version") != DISCOVERY_POLICY_VERSION
+    ):
+        raise ValueError("Saved research checkpoint uses outdated publisher-role or discovery rules.")
+
+    vendor_domains = research_record.get("vendor_domains")
+    if (
+        not isinstance(vendor_domains, list)
+        or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
+    ):
+        raise ValueError("Saved research checkpoint has invalid vendor-domain identity.")
+
     expected_source_urls = [source_url] + list(additional_source_urls or [])
     if research_record.get("seed_source_urls") != expected_source_urls:
         raise ValueError(
@@ -154,6 +169,7 @@ def validate_research_checkpoint(
         or not isinstance(research_record.get("sources"), list)
         or len(research_record["sources"]) < policy["minimum_sources"]
         or distinct_source_domain_count(research_record["sources"]) < policy["minimum_domains"]
+        or distinct_independent_source_domain_count(research_record["sources"]) < policy["minimum_independent_domains"]
     ):
         raise ValueError("Saved research checkpoint does not meet this topic's evidence minimums.")
 
@@ -266,6 +282,8 @@ def validate_research_checkpoint(
                 item.get("source_url"),
                 normalized_saved_domains if approved_domains is not None else normalize_approved_domains(research_record.get("approved_domains", [])),
             )
+            if item.get("source_role") != source_role(item["source_url"], vendor_domains):
+                raise ValueError("Source publisher role does not match its URL and vendor identity.")
         rebuilt_evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
             f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
