@@ -764,6 +764,8 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
                 "additional_source_urls": [],
                 "approved_domains": expand_approved_domains(["example.com"]),
                 "vendor_domains": ["example.com"],
+                "source_role_version": SOURCE_ROLE_VERSION,
+                "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
                 "word_target": 1800,
             },
