@@ -155,6 +155,7 @@ def validate_cache_record(
 
     required_fields = (
         "topic_id",
+        "title",
         "prompt",
         "source_url",
         "approved_domains",
@@ -174,6 +175,8 @@ def validate_cache_record(
         return False
 
     if cached["prompt"] != prompt:
+        return False
+    if title and cached.get("title") != title:
         return False
 
     policy = build_research_policy(title=title or cached.get("title", ""), prompt=prompt)
