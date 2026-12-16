@@ -1242,6 +1242,8 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
         )
 
     assert len(fetch_calls) == 5
+    assert caught.value.diagnostics["actual_sources"] == successful_pages
+    assert caught.value.diagnostics["actual_independent_domains"] == 1
     assert research_calls == []
 
 
