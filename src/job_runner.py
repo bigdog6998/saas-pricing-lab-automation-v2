@@ -12,7 +12,7 @@ from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .topic_discovery import discover_comparison_jobs
 from .topic_manager import find_topic_overlaps
-from .pipeline_contract import validate_word_target
+from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target
 
 
 MAX_JOB_JSON_BYTES = 20_000
@@ -81,7 +81,7 @@ def validate_article_job(job):
     ):
         raise ValueError("Article job approved domains are invalid.")
 
-    word_target = job.get("word_target", 800)
+    word_target = job.get("word_target", DEFAULT_WORD_TARGET)
     validate_word_target(word_target)
 
     additional_source_urls = job.get("additional_source_urls", [])
