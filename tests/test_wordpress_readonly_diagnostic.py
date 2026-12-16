@@ -43,7 +43,12 @@ class ReadOnlyFakeTransport:
         if "/portfolio?" in url or "/posts?" in url:
             params = parse_qs(urlsplit(url).query)
             slug = params.get("slug", [""])[0]
-            return [item for item in self.type_items if item.get("slug") == slug]
+            rest_base = urlsplit(url).path.rsplit("/", 1)[-1]
+            expected_type = "post" if rest_base == "posts" else rest_base
+            return [
+                item for item in self.type_items
+                if item.get("slug") == slug and item.get("type") == expected_type
+            ]
         raise AssertionError(f"Unexpected request: {method} {url}")
 
 
