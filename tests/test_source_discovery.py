@@ -195,6 +195,39 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
     assert result.report["attempts"][1]["target_met"] is True
 
 
+def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://www.publisher.example/pricing",
+                "https://publisher.example/pricing#details",
+                "https://academic.example/paper.pdf",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="market-research",
+        title="SaaS pricing models",
+        research_prompt="Find directly relevant research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+    )
+    assert result == [
+        "https://vendor.example/pricing",
+        "https://www.publisher.example/pricing",
+    ]
+    assert result.report["duplicate_count"] == 1
+    assert result.report["rejected_unsafe_count"] == 1
+
+
 def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
