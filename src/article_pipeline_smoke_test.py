@@ -72,8 +72,9 @@ def main() -> int:
         "additional_source_urls": [],
         "approved_domains": ["stripe.com"],
         "primary_keyword": "SaaS pricing models",
-        # Aim for 800 words and require the final article to fall within
-        # a short test target; article length remains advisory.
+        # Use a short advisory target to keep this isolated test bounded.
+        # There is no editorial minimum; only empty output and the 4,000-word
+        # processing-safety cap are checked.
         "word_target": SMOKE_WORD_TARGET,
     }
 
@@ -166,12 +167,12 @@ def main() -> int:
             word_count = 0
         if word_count < MIN_ARTICLE_WORDS:
             quality.setdefault("errors", []).append(
-                f"Article is below the {MIN_ARTICLE_WORDS}-word minimum."
+                "Smoke test returned empty article content."
             )
             result["approved_for_review"] = False
         elif word_count > MAX_ARTICLE_WORDS:
             quality.setdefault("errors", []).append(
-                f"Article exceeds the {MAX_ARTICLE_WORDS}-word maximum."
+                f"Article exceeds the {MAX_ARTICLE_WORDS}-word processing-safety limit."
             )
             result["approved_for_review"] = False
 
