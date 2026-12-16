@@ -963,6 +963,20 @@ def test_research_checkpoint_accepts_current_approved_domain():
     assert result is None
 
 
+def test_research_checkpoint_rejects_forged_independent_publisher_role():
+    record = make_research_record()
+    record["sources"][0]["source_role"] = "industry_reporting"
+
+    with pytest.raises(ValueError, match="publisher role does not match"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+
+
 @pytest.mark.parametrize(
     "timestamp",
     [
