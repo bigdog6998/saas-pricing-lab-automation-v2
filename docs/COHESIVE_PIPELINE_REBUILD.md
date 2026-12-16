@@ -149,3 +149,26 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
+
+
+## Implementation progress
+
+### Phase 1 — initial policy correction and shared contract foundation
+
+- Research-policy version 2 now distinguishes broad SaaS pricing models/strategies from narrow first-party vendor pricing. Broad market questions require at least three sources across three publisher domains; a narrow vendor price fact can still use one current first-party source.
+- The isolated smoke test now checks the topic's configured minimum source and domain floors rather than a hard-coded five-source count.
+- A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
+- The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
+- Writer, repair, preflight, job validation, smoke-test reporting, and the specialist suite now share the contract's editorial bounds or validate the same contract snapshot.
+- Current editorial policy remains 600–1,000 words with an 800-word target. This change aligns enforcement; it does not increase article length.
+
+### Live smoke-test diagnostic — 16 December 2026
+
+The isolated smoke test on the pre-rebuild `main` commit `6eee0c84005c43de8e5c6d7c905911825f45262b` failed safely before research synthesis or article writing:
+
+- Its only configured seed, `https://stripe.com/resources/more/saas-pricing-models`, returned HTTP 404.
+- The one grounded discovery attempt returned zero additional usable URLs.
+- The topic's three-source / three-domain evidence floor was therefore not met, and the research pipeline correctly stopped.
+- WordPress draft creation, publishing, updates, outreach, and automation flags were all false. No website action occurred.
+
+This demonstrates that a single seed plus one discovery attempt is too fragile. The next research phase will add multi-seed resilience, structured discovery diagnostics, candidate relevance ordering, and deterministic fallback behavior without relaxing evidence minimums. A new live Gemini smoke test will require separate owner approval; offline tests can be developed without it.
