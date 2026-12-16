@@ -60,3 +60,11 @@ def test_government_and_academic_suffixes_receive_authority_roles():
     assert source_role("https://www.consumerfinance.gov/rules", []) == "government"
     assert source_role("https://research.example.edu/papers", []) == "academic_research"
     assert source_role("https://www.university.ac.uk/research", []) == "academic_research"
+
+
+
+def test_known_saas_vendor_publishers_are_not_counted_as_independent_sources():
+    assert source_role("https://www.hubspot.com/pricing", []) == "vendor_primary"
+    assert source_role("https://stripe.com/pricing", []) == "vendor_primary"
+    assert source_role("https://www.salesforce.com/pricing", []) == "vendor_primary"
+    assert source_role("https://www.chargebee.com/pricing", []) == "vendor_primary"
