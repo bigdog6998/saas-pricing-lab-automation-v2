@@ -144,6 +144,7 @@ def validate_cache_record(
     source_url: str,
     approved_domains: list,
     additional_source_urls: list = None,
+    title: str = "",
 ) -> bool:
     """Validate cached data before allowing it to be reused."""
 
@@ -175,7 +176,7 @@ def validate_cache_record(
     if cached["prompt"] != prompt:
         return False
 
-    policy = build_research_policy(prompt=prompt)
+    policy = build_research_policy(title=title or cached.get("title", ""), prompt=prompt)
     if cached.get("research_policy") != policy:
         return False
 
@@ -391,7 +392,7 @@ def research_official_source(
         raise ValueError("A valid HTTPS source URL is required.")
 
     normalized_domains = expand_approved_domains(approved_domains)
-    research_policy = build_research_policy(prompt=prompt)
+    research_policy = build_research_policy(title=title, prompt=prompt)
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -453,6 +454,7 @@ def research_official_source(
             source_url,
             normalized_domains,
             additional_source_urls,
+            title=title,
         ):
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
@@ -711,6 +713,7 @@ def research_official_source(
     claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
 
     record = {
+        "title": title,
         "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,
