@@ -1058,6 +1058,107 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
 
 
 
+def test_five_seed_urls_do_not_trigger_search_when_all_fetch_successfully(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    urls = [f"https://example.com/pricing/page-{index}" for index in range(5)]
+    urls[0] = "https://example.com/pricing"
+
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: pytest.fail("Search should not run when all five seeds fetch."),
+    )
+
+    def unique_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "The Starter plan costs $20 per month. "
+                f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+            ),
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", unique_fetch)
+    result = research_pipeline.research_official_source(
+        "five-seed-success-topic",
+        "Research official pricing.",
+        urls[0],
+        ["example.com"],
+        additional_source_urls=urls[1:],
+    )
+
+    assert len(result["sources"]) == 5
+    assert result["source_discovery"]["used_google_search"] is False
+    assert result["source_discovery"]["additional_candidates_selected"] == 0
+    assert len(fetch_calls) == 5
+    assert len(research_calls) == 1
+
+
+def test_five_seed_urls_discover_replacements_after_fetch_failures(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import research_guardrails
+
+    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
+    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
+    seed_urls = [f"https://example.com/pricing/page-{index}" for index in range(5)]
+    seed_urls[0] = "https://example.com/pricing"
+    replacement_url = "https://example.com/pricing/replacement"
+
+    discovery_calls = []
+
+    def discover(**kwargs):
+        discovery_calls.append(kwargs)
+        return list(kwargs["seed_urls"]) + [replacement_url]
+
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        discover,
+    )
+
+    def partial_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        if url == seed_urls[2]:
+            raise OSError("source temporarily unavailable")
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "The Starter plan costs $20 per month. "
+                f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+            ),
+        }
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
+    result = research_pipeline.research_official_source(
+        "five-seed-replacement-topic",
+        "Research official pricing.",
+        seed_urls[0],
+        ["example.com"],
+        additional_source_urls=seed_urls[1:],
+    )
+
+    assert len(discovery_calls) == 1
+    assert len(result["sources"]) == 5
+    assert replacement_url in result["source_urls"]
+    assert result["source_discovery"]["used_google_search"] is True
+    assert result["source_discovery"]["additional_candidates_selected"] == 1
+    assert len(fetch_calls) == 6
+    assert len(research_calls) == 1
+
+
 def test_single_source_cache_cannot_bypass_five_source_requirement(
     tmp_path, monkeypatch
 ):
