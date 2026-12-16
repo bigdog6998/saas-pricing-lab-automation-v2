@@ -742,7 +742,7 @@ def research_official_source(
                 {
                     "url": item["source_url"],
                     "publisher_domain": source_domain(item["source_url"]),
-                    "source_role": item.get("source_role", "unclassified"),
+                    "source_role": item.get("source_role", "unclassified_publisher"),
                 }
                 for item in source_records
             ],
