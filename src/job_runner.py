@@ -117,8 +117,11 @@ def validate_article_job(job):
     try:
         approved = normalize_approved_domains(domains)
         normalized_vendor_domains = normalize_approved_domains(vendor_domains)
-        if not normalized_vendor_domains.issubset(approved):
-            raise ValueError("Vendor domains must also be approved source domains.")
+    except (TypeError, ValueError) as error:
+        raise ValueError("Article job contains invalid source domains.") from error
+    if not normalized_vendor_domains.issubset(approved):
+        raise ValueError("Vendor domains must also be approved source domains.")
+    try:
         for source_url in [job["source_url"]] + additional_source_urls:
             validate_source_url(source_url, approved)
     except (TypeError, ValueError) as error:
