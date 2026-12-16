@@ -28,6 +28,7 @@ from .pipeline_contract import (
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
+    SOURCE_ROLE_VERSION,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
 from .official_sources import (
