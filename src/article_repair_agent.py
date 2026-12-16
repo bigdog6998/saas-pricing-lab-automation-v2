@@ -14,7 +14,7 @@ from .gemini_retry import generate_content_with_fallback
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
-MAX_REPAIR_SOURCE_CHARS = 100000
+MAX_REPAIR_SOURCE_CHARS = 120000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
 # A full 300-sentence ledger can exceed the old 24 KB cap. Never truncate it;
