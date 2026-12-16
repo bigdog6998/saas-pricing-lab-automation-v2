@@ -2,12 +2,16 @@ import pytest
 
 
 from src import article_pipeline
+from src.approved_sources import expand_approved_domains
+from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
 
 @pytest.fixture(autouse=True)
 def _stub_independent_evidence_audit(monkeypatch):
     """Keep pipeline unit tests offline; the auditor has its own focused tests."""
+    monkeypatch.setattr(article_pipeline, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
+    monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     monkeypatch.setattr(
         article_pipeline,
         "repair_article",
@@ -101,6 +105,7 @@ def make_research_record():
             "checked_at": checked,
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
+            "source_role": "unclassified",
             "content": content,
         }
         for url, content in zip(urls, contents)
@@ -119,7 +124,7 @@ def make_research_record():
         "source_url": primary_url,
         "source_urls": urls,
         "sources": sources,
-        "approved_domains": ["example.com"],
+        "approved_domains": expand_approved_domains(["example.com"]),
         "checked_at": checked,
         "research": (
             "## Claim-Level Evidence Map\n"
