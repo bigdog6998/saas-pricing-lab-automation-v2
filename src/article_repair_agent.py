@@ -12,6 +12,7 @@ from google import genai
 
 from .gemini_retry import generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
+from .pipeline_contract import validate_pipeline_contract, validate_word_target
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
@@ -83,8 +84,12 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent requires an article title.")
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("Repair agent requires a primary keyword.")
-    if not isinstance(word_target, int) or isinstance(word_target, bool) or not 600 <= word_target <= 1000:
-        raise ValueError("Repair target must be between 600 and 1000 words.")
+    validate_word_target(word_target)
+    pipeline_contract = research_record.get("pipeline_contract")
+    if pipeline_contract is not None:
+        validate_pipeline_contract(pipeline_contract)
+        if pipeline_contract["editorial_policy"]["target_words"] != word_target:
+            raise ValueError("Repair target does not match the pipeline contract.")
 
     safeguard_guidance = build_safeguard_writing_guidance(research_record)
     safeguard_guidance_text = json.dumps(
