@@ -182,6 +182,8 @@ def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
                 "additional_source_urls": first_job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
             }
@@ -231,6 +233,8 @@ def test_completed_queue_returns_empty_without_running_pipeline(
                 "additional_source_urls": job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             }
@@ -293,6 +297,8 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
                 "additional_source_urls": first_job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
             },
@@ -341,6 +347,8 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
                 "additional_source_urls": job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             },
@@ -379,6 +387,8 @@ def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
                 "additional_source_urls": job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             }
@@ -420,6 +430,8 @@ def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
                 "additional_source_urls": old_job.get("additional_source_urls", []),
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": old_job["primary_keyword"],
                 "word_target": old_job["word_target"],
             }
@@ -501,6 +513,8 @@ def test_default_runner_adds_discovered_comparison_candidates(
                 "additional_source_urls": [],
                 "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
                 "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": existing["primary_keyword"],
                 "word_target": existing["word_target"],
             }
