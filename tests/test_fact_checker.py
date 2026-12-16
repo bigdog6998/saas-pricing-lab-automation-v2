@@ -408,3 +408,15 @@ def test_vendor_feature_assertion_inside_advice_line_is_still_screened():
 
     article = "Review this carefully: the vendor includes SSO on every plan."
     assert find_unsupported_claim_phrases(article, "The vendor publishes product documentation.") == ["SSO"]
+
+def test_research_record_accepts_combined_source_evidence_over_30k():
+    record = valid_record()
+    record["source_content"] = (
+        "The Basic plan costs $10 per month. " + ("official evidence " * 3000)
+    )
+    record["source_content_length"] = len(record["source_content"])
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is True
+    assert result["errors"] == []
