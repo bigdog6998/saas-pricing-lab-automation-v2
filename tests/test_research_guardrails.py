@@ -13,16 +13,16 @@ def legacy_single_source_cases(monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
-def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
+def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00", vendor_domains=None):
     return {
         "source_url": url,
         "content": content,
         "checked_at": checked,
-        "source_role": source_role(url, []),
+        "source_role": source_role(url, vendor_domains or []),
     }
 
-def record(*sources):
-    return {"sources": list(sources)}
+def record(*sources, vendor_domains=None):
+    return {"sources": list(sources), "vendor_domains": vendor_domains or []}
 
 def test_source_authority_and_single_domain_report():
     result = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
@@ -37,8 +37,9 @@ def test_prompt_injection_blocks_source_before_research():
 
 def test_conflicting_same_plan_price_requires_review():
     result = evaluate_research_sources(record(
-        source(),
-        source("https://vendor.example/plans", "The Pro plan costs $30 per month."),
+        source(vendor_domains=["vendor.example"]),
+        source("https://vendor.example/plans", "The Pro plan costs $30 per month.", vendor_domains=["vendor.example"]),
+        vendor_domains=["vendor.example"],
     ))
     assert result["status"] == "review"
     assert result["contradictions"]
