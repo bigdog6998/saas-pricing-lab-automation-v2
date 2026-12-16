@@ -183,6 +183,7 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
         max_sources=5,
         target_sources=3,
         target_domains=3,
+        target_independent_domains=2,
     )
     assert result == [
         "https://vendor.example/pricing",
@@ -252,6 +253,7 @@ def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkey
         max_sources=5,
         target_sources=2,
         target_domains=2,
+        target_independent_domains=0,
     )
     assert result == [
         "https://vendor.example/pricing",
@@ -269,10 +271,10 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         "generate_content_with_fallback",
         lambda *args, **kwargs: (
             response_with_urls(
-                "https://zeta.example/most-relevant",
-                "https://zeta.example/second-page",
-                "https://alpha.example/next-publisher",
-                "https://beta.example/third-publisher",
+                "https://techcrunch.com/most-relevant",
+                "https://techcrunch.com/second-page",
+                "https://g2.com/next-publisher",
+                "https://mckinsey.com/third-publisher",
             ),
             "test-model",
         ),
@@ -289,9 +291,9 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
     )
     assert urls == [
         "https://vendor.example/pricing",
-        "https://zeta.example/most-relevant",
-        "https://alpha.example/next-publisher",
-        "https://beta.example/third-publisher",
+        "https://techcrunch.com/most-relevant",
+        "https://g2.com/next-publisher",
+        "https://mckinsey.com/third-publisher",
     ]
 
 
@@ -377,10 +379,11 @@ def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
         seed_urls=["https://paddle.com/blog/saas-pricing"],
         approved_domains=["paddle.com"],
         vendor_domains=["paddle.com"],
-        max_sources=3,
+        max_sources=5,
         target_sources=3,
         target_domains=3,
         target_independent_domains=2,
+        max_attempts=1,
     )
     assert len(result) == 3
     assert result.report["selected_independent_domains"] == []
