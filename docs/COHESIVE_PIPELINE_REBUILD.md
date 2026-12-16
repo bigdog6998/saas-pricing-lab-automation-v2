@@ -176,3 +176,21 @@ The isolated smoke test on the pre-rebuild `main` commit `6eee0c84005c43de8e5c6d
 - WordPress draft creation, publishing, updates, outreach, and automation flags were all false. No website action occurred.
 
 This demonstrates that a single seed plus one discovery attempt is too fragile. The next research phase will add multi-seed resilience, structured discovery diagnostics, candidate relevance ordering, and deterministic fallback behavior without relaxing evidence minimums. A new live Gemini smoke test will require separate owner approval; offline tests can be developed without it.
+
+
+## Phase 2 — resilient discovery and evidence-role separation
+
+Implementation in branch `rebuild/reliable-source-discovery`:
+
+- The URL allowlist and the identity of the vendor being researched are now separate inputs. `approved_domains` controls the initial seed allowlist; `vendor_domains` identifies which publishers are actually vendor-primary. An empty vendor-domain list is valid for broad market research.
+- Vendor-primary source roles take precedence over general catalogue roles. Wiley and ScienceDirect are classified as academic research; Empact Partners and SBI Growth as industry research; Paddle as vendor-primary. The curated catalogue remains a source-quality aid, not the boundary of web discovery.
+- Research policy version 4 separates minimum total publisher domains from minimum non-vendor/independent publisher domains. Vendor-primary pages cannot satisfy the independent-domain floor. Narrow first-party product facts may rely on an authoritative vendor page; broad market research, customer sentiment, and comparisons have stronger independent-evidence requirements.
+- The topic policy now classifies broad pricing-model comparisons as market research before generic vendor comparison. A comparison of usage-based versus per-seat pricing therefore cannot fall through to a weaker comparison policy.
+- Grounded discovery can make up to two bounded search attempts. It retries when the first pass does not satisfy source, publisher-domain, or independent-domain targets; it prioritizes new independent publishers while preserving search relevance order.
+- Discovery uses only successfully fetched seed pages as its baseline. If every seed page fails, discovery is still allowed to search without a seed URL. Search snippets do not count as evidence; every discovered URL must pass URL-shape checks and the existing pinned HTTPS/public-IP/redirect-safe fetcher.
+- Discovery rejects search/social hosts, unsafe URLs, and direct office/PDF downloads unsupported by the HTML fetcher. It deduplicates canonical URLs and reports attempt counts, unsafe rejections, duplicates, selected domains, and target attainment.
+- Research failure now carries structured diagnostics: required versus actual source counts, total and non-vendor publisher domains, fetch failures, duplicates, discovery attempts, and the bounded source inventory. The article pipeline stores these diagnostics in its failure checkpoint; the isolated smoke test prints them to the workflow log.
+- Source-role and discovery-policy versions are part of research caches and article checkpoints. Changing those rules invalidates stale research instead of silently reusing old source classifications.
+- The isolated smoke test now starts with five publisher seeds: one vendor perspective and four non-vendor publishers (McKinsey, Wiley, Empact Partners, and SBI Growth). It still runs with all website-writing, publishing, update, outreach, and automation flags disabled.
+
+This phase does not run a live Gemini test or modify WordPress. The smoke test must be run separately after this branch is reviewed and merged; a live run will use Gemini budget and public web fetching but will remain isolated from the website.
