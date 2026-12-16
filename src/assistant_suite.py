@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from .research_guardrails import citation_integrity_assistant, confidence_score
+from .pipeline_contract import validate_pipeline_contract
 
 
 MAX_ARTICLE_CHARS = 100_000
@@ -318,6 +319,11 @@ def run_assistant_suite(
         raise ValueError("Assistant suite requires bounded article text.")
     if not isinstance(evidence_audit, dict) or not isinstance(evidence_audit.get("passed"), bool):
         raise ValueError("Assistant suite requires a completed independent evidence audit.")
+    pipeline_contract = research_record.get("pipeline_contract")
+    if pipeline_contract is not None:
+        validate_pipeline_contract(pipeline_contract)
+        if research_record.get("research_policy") != pipeline_contract["research_policy"]:
+            raise ValueError("Assistant suite research policy does not match the pipeline contract.")
     sources = source_monitor_assistant(research_record, previous_research)
     citation_report = citation_integrity_assistant(evidence_audit, research_record)
     source_report = research_record.get("source_quality_audit")
