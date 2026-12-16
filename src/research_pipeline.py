@@ -249,8 +249,10 @@ def validate_cache_record(
         or not cached["source_content"].strip()
         or len(cached["source_content"]) > MAX_COMBINED_SOURCE_CONTENT
         or cached.get("source_content_length") != len(cached["source_content"])
+        or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
         or cached["source_content"] != "\n\n".join(
-            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
@@ -478,7 +480,7 @@ def research_official_source(
                 fetch_failure_count += 1
                 return
             attempted_requested_urls.add(canonical_requested_url)
-            source = fetch_official_page(requested_url, approved_domains)
+            source = fetch_official_page(requested_url, normalized_domains)
         except EmergencyStopError:
             raise
         except Exception as error:
