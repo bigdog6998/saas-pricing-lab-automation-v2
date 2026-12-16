@@ -1,6 +1,7 @@
 
 import copy
 import os
+import re
 
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -653,6 +654,51 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
 
 
 
+SINGLE_SOURCE_DISCLOSURE_PATTERN = re.compile(
+    r"\b(?:single[- ]source|one (?:independent )?(?:source|publisher)|"
+    r"only one (?:independent )?(?:source|publisher)|"
+    r"not independently corroborated|no independent corroboration|"
+    r"limited (?:independent )?(?:source|evidence) base)\b",
+    re.IGNORECASE,
+)
+
+
+def _single_source_disclosure_report(article, research_record, source_quality_audit):
+    """Require a plain-language limitation when market research has one publisher."""
+    policy = research_record.get("research_policy", {}) if isinstance(research_record, dict) else {}
+    independent_count = (
+        source_quality_audit.get("independent_domain_count")
+        if isinstance(source_quality_audit, dict) else None
+    )
+    required = (
+        isinstance(policy, dict)
+        and policy.get("topic_class") == "market_research"
+        and independent_count == 1
+        and not isinstance(independent_count, bool)
+    )
+    if not required:
+        return {
+            "required": False,
+            "passed": True,
+            "status": "not_required",
+            "errors": [],
+        }
+
+    disclosed = (
+        isinstance(article, str)
+        and bool(SINGLE_SOURCE_DISCLOSURE_PATTERN.search(article))
+    )
+    errors = [] if disclosed else [
+        "Market-research article must disclose that its findings rely on one independent publisher and are not independently corroborated."
+    ]
+    return {
+        "required": True,
+        "passed": disclosed,
+        "status": "pass" if disclosed else "review",
+        "errors": errors,
+    }
+
+
 def _build_pipeline_gate_report(
     research_record,
     source_quality_audit,
@@ -1168,6 +1214,15 @@ def create_article(
             minimum_words=editorial_policy["minimum_words"],
             maximum_words=editorial_policy["maximum_words"],
         )
+        single_source_disclosure_report = _single_source_disclosure_report(
+            article_record["article"], research_record, source_quality_audit
+        )
+        if not single_source_disclosure_report["passed"]:
+            preflight_report.setdefault("errors", []).extend(
+                single_source_disclosure_report["errors"]
+            )
+            if preflight_report.get("status") == "pass":
+                preflight_report["status"] = "review"
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
             article_record["article"],
@@ -1187,6 +1242,7 @@ def create_article(
         editorial_quality_passed = quality_result.get("passed") is True
 
         quality_result["article_preflight"] = preflight_report
+        quality_result["single_source_disclosure"] = single_source_disclosure_report
         if preflight_report.get("status") != "pass":
             quality_result["errors"].extend(preflight_report.get("errors", []))
             quality_result["passed"] = False
@@ -1277,6 +1333,15 @@ def create_article(
                 minimum_words=editorial_policy["minimum_words"],
                 maximum_words=editorial_policy["maximum_words"],
             )
+            single_source_disclosure_report = _single_source_disclosure_report(
+                repaired_text, research_record, source_quality_audit
+            )
+            if not single_source_disclosure_report["passed"]:
+                preflight_report.setdefault("errors", []).extend(
+                    single_source_disclosure_report["errors"]
+                )
+                if preflight_report.get("status") == "pass":
+                    preflight_report["status"] = "review"
             evidence_audit = audit_article_claims(
                 repaired_text, research_record,
                 preflight_report=preflight_report,
@@ -1292,6 +1357,7 @@ def create_article(
             )
             editorial_quality_passed = quality_result.get("passed") is True
             quality_result["article_preflight"] = preflight_report
+            quality_result["single_source_disclosure"] = single_source_disclosure_report
             if preflight_report.get("status") != "pass":
                 quality_result["errors"].extend(preflight_report.get("errors", []))
                 quality_result["passed"] = False
