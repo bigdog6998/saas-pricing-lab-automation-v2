@@ -261,7 +261,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["quality"]["pipeline_contract_id"]
 
 
-def test_pipeline_rejects_word_target_outside_shared_contract_before_research(monkeypatch, tmp_path):
+def test_pipeline_rejects_word_target_above_safe_processing_limit_before_research(monkeypatch, tmp_path):
     configure_new_topic(monkeypatch)
     research_calls = []
     monkeypatch.setattr(
@@ -269,7 +269,7 @@ def test_pipeline_rejects_word_target_outside_shared_contract_before_research(mo
         "research_official_source",
         lambda **kwargs: research_calls.append(kwargs),
     )
-    with pytest.raises(ValueError, match="Word target must be between 600 and 1000"):
+    with pytest.raises(ValueError, match="no greater than 4000"):
         article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
@@ -277,7 +277,7 @@ def test_pipeline_rejects_word_target_outside_shared_contract_before_research(mo
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
             primary_keyword="CRM software",
-            word_target=1800,
+            word_target=4001,
             progress_path=tmp_path / "progress.json",
         )
     assert research_calls == []
