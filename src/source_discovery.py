@@ -12,10 +12,15 @@ from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
-from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain, source_role
+from .approved_sources import (
+    MAX_SOURCES_PER_DOMAIN,
+    is_independent_source_role,
+    source_domain,
+    source_role,
+)
 
 
-DISCOVERY_POLICY_VERSION = 2
+DISCOVERY_POLICY_VERSION = 3
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 2
 BLOCKED_DISCOVERY_HOSTS = {
@@ -73,7 +78,7 @@ def _independent_domains(urls, vendor_domains):
     return {
         source_domain(url)
         for url in urls
-        if source_role(url, vendor_domains) != "vendor_primary"
+        if is_independent_source_role(source_role(url, vendor_domains))
     }
 
 
@@ -86,7 +91,7 @@ def _select_candidates(
     target_domains,
     target_independent_domains,
 ):
-    """Prefer new independent publishers, preserving grounded-search relevance order."""
+    """Prefer recognized independent publishers, preserving grounded-search relevance order."""
     domain_counts = {}
     for url in seed_urls:
         domain = source_domain(url)
@@ -106,7 +111,7 @@ def _select_candidates(
             (
                 index for index, candidate in enumerate(remaining)
                 if domain_counts.get(source_domain(candidate), 0) == 0
-                and source_role(candidate, vendor_domains) != "vendor_primary"
+                and is_independent_source_role(source_role(candidate, vendor_domains))
                 and domain_counts.get(source_domain(candidate), 0) < MAX_SOURCES_PER_DOMAIN
             ),
             None,
@@ -170,6 +175,13 @@ Vendor-primary domains for this topic:
 Do not count vendor-primary pages as independent publishers. The application
 also recognizes a versioned registry of common commercial publishers, so a
 known vendor remains vendor-primary even if discovered during web search.
+Only publishers with a recognized independent role (such as established
+industry reporting, independent reviews, analyst research, academic research,
+government, or standards bodies) satisfy the independent-publisher target.
+A newly discovered domain whose publisher role is not recognized remains
+unclassified: it may still provide useful evidence, but it does not satisfy
+the independent-publisher minimum. Prefer recognized independent publishers
+when that minimum is required.
 
 The research policy is seeking approximately {target_sources} useful pages
 across at least {target_domains} publisher domains, including {target_independent_domains}
