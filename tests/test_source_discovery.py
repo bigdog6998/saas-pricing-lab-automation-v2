@@ -383,7 +383,6 @@ def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
         target_sources=3,
         target_domains=3,
         target_independent_domains=2,
-        max_attempts=1,
     )
     assert len(result) == 3
     assert result.report["selected_independent_domains"] == []
