@@ -473,9 +473,8 @@ def research_official_source(
             else:
                 return cached
 
-    # Fetch the explicitly supplied sources first. Only use grounded search
-    # when those real fetches leave us below the five-source minimum; this avoids
-    # spending a Gemini request when the configured sources already work.
+    # Fetch explicitly supplied sources first. Use grounded discovery when
+    # the fetched evidence has not met this topic's source/domain targets.
     seed_source_urls = list(requested_source_urls)
     discovery_attempted = False
     discovery_candidate_count = 0
