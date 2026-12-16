@@ -24,6 +24,7 @@ jobs:
     environment: wordpress-staging
     env:
       WP_URL: https://staging.saaspricinglab.com
+      SITE_CONTACT_EMAIL: ${{ vars.SITE_CONTACT_EMAIL }}
       WP_USER: ${{ secrets.WP_USER }}
       WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
       CONFIRM_STAGING_PAGE_DRAFTS: "true"
