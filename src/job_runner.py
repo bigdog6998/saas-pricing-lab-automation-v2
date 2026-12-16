@@ -12,6 +12,7 @@ from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .topic_discovery import discover_comparison_jobs
 from .topic_manager import find_topic_overlaps
+from .approved_sources import expand_approved_domains
 from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target
 
 
@@ -275,7 +276,7 @@ def _job_inputs_match(job, checkpoint):
     if not isinstance(saved, dict):
         return False
     try:
-        domains = sorted(normalize_approved_domains(job["approved_domains"]))
+        domains = sorted(expand_approved_domains(job["approved_domains"]))
     except (TypeError, ValueError):
         return False
     expected = {
