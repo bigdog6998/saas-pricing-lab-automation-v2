@@ -4,10 +4,14 @@ A safe starter repository for the SaaS Pricing Lab website automation project.
 
 ## Current status
 
-The repository now contains a guarded one-article runner, research and quality pipeline,
-and a draft-only WordPress handoff. The normal workflow remains a safe starter because
-all automation permissions are disabled by default. It does not run a scheduled publisher
-or make public website changes.
+The repository contains a guarded one-article runner, adaptive multi-source research,
+claim-level evidence review, quality gates, resumable checkpoints, and a staging-only
+WordPress draft handoff. A six-hour GitHub Actions cron is configured, but scheduled
+article processing is skipped unless the owner explicitly sets
+`SIX_HOUR_AUTOMATION_ENABLED=true`. A manual article run on `main` separately requires
+the `confirm_automation_run` checkbox. WordPress drafts remain disabled unless the owner
+sets `ALLOW_WORDPRESS_DRAFTS=true`. Public auto-publishing is not implemented; public
+publishing, automatic updates, and outreach remain hard-disabled.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
@@ -23,6 +27,7 @@ The current project status, owner-only actions, and editorial safeguards are col
 - [Editorial depth and word-count policy](docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md)
 - [Topic catalog review](docs/TOPIC_CATALOG_REVIEW.md)
 - [Safe existing-content update design](docs/SAFE_CONTENT_UPDATE_DESIGN.md)
+- [Six-hour workflow activation design](docs/SIX_HOUR_AUTOMATION_DESIGN.md)
 - [SEO and legal readiness review](docs/SEO_AND_LEGAL_READINESS_REVIEW.md)
 
 These documents describe preparation and safeguards; they do not authorize merging, live website changes, Dropbox restore operations, scheduled execution, Gemini API tests, or publishing.
@@ -135,9 +140,10 @@ separate guarded handoff in `src/wordpress_publisher.py`.
   When all jobs are complete, the runner exits without new work.
 - Public auto-publishing is deliberately not implemented. If
   `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
-- The normal GitHub Actions workflow does not schedule or automatically invoke article
-  generation. The website remains untouched unless a future reviewed workflow is
-  explicitly activated.
+- The normal workflow has a six-hour cron, but scheduled article processing is skipped
+  unless `SIX_HOUR_AUTOMATION_ENABLED=true`. Manual article processing requires the
+  separate `confirm_automation_run=true` dispatch input on `main`. The site remains
+  untouched while those controls are off.
 
 The WordPress component is tested with simulated responses; no live WordPress credentials
 or website requests are used by the test suite.

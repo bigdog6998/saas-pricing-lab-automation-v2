@@ -1,6 +1,18 @@
 # SaaS Pricing Lab — launch-readiness review
 
-Last reviewed: 2026-12-13  
+Last reviewed: 2026-12-16
+
+## Current integration status — December 16, 2026
+
+Current `main` baseline: `60545ff95d134913f715d72c13f1213a5017ee47`.
+
+- PR #134 (adaptive source discovery) and PR #135 (publisher-date freshness signals) are merged. Publisher dates remain unverified metadata signals; stale/future signals on pricing pages cause review and recent metadata never proves current pricing.
+- PR #136 (six-hour runner wiring) is merged. The cron is configured as `0 */6 * * *` UTC, but the scheduled job is skipped unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`.
+- Manual article processing requires `confirm_automation_run=true` on `main`; it cannot be combined with first-run state or Gemini-budget initialization.
+- PR #136 pre-merge validation passed 947 automated tests, the Safety check, and Adaptive research tests. Post-merge main Automated tests and Safety check both passed on commit `60545ff95d134913f715d72c13f1213a5017ee47`.
+- Gemini and optional staging WordPress credentials are withheld from pull-request jobs. The workflow fixes WordPress draft writes to staging and keeps public auto-publishing, updates, and outreach disabled.
+- No live Gemini test, WordPress write, public publishing, update, outreach, or schedule activation was performed by these changes.
+  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
 Integrated baseline: PR #24, PR #72, and coordinated reliability PR #73 are merged into `main`.
 
@@ -9,7 +21,7 @@ This document is a historical engineering record and must be refreshed when new 
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
-## Current integration status — December 13, 2026
+## Historical integration status — December 13, 2026
 
 This document's 18-safeguard table and 707-test baseline describe the previously merged
 `main` branch. They are not validation evidence for the newer draft integration PR #106.

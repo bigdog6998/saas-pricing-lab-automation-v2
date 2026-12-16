@@ -6,12 +6,13 @@ This packet consolidates owner-only decisions and external account checks so the
 
 ## 1. Repository review and merge decisions
 
-- [ ] Review PR #106: https://github.com/bigdog6998/saas-pricing-lab-automation-v2/pull/106
-- [ ] Confirm the latest Automated tests, Safety check, and Combined article pipeline validation are green for the final reviewed branch head.
-- [ ] If a future run is still marked failed without accessible step logs, open the repository's **Actions** tab, select the failed run, then open its failed job to inspect the first red step. A screenshot of the failure summary/step name (with any secrets or sensitive output hidden) is enough; do not copy credentials or raw environment values into chat.
-- [ ] Review the sitemap validator, main-only recovery guards, staging-only WordPress client boundary, corrected staging diagnostics, Dependabot configuration, and readiness documents.
-- [ ] Make a separate explicit decision whether to merge PR #106.
-- [ ] After reviewing the supersession evidence, separately decide whether to close PR #70 and PR #103 as superseded. Neither should be merged.
+- [x] PR #106 was merged on 2026-12-14.
+- [x] PR #134 merged adaptive, topic-wide source discovery and independent-publisher safeguards.
+- [x] PR #135 merged unverified publisher-date signal assessment for pricing freshness review.
+- [x] PR #136 merged the six-hour runner workflow with explicit, disabled-by-default activation controls.
+- [x] PR #136 pre-merge Automated tests, Safety check, and Adaptive research tests passed (947 tests in both full-suite runs).
+- [ ] Review remaining open PRs #70 and #103 for supersession. Do not merge either without checking its current diff against `main`.
+- [ ] If a future run is marked failed without accessible step logs, open the repository's **Actions** tab, select the failed run, then open its failed job to inspect the first red step. A screenshot of the failure summary/step name (with secrets hidden) is enough; never paste credentials or raw environment values into chat.
 
 ## 2. Full website backup and recovery — DirectAdmin / SpeedyConnect
 
@@ -66,11 +67,11 @@ Do not invent an owner's legal identity, address, jurisdiction, privacy practice
 
 Only after the preceding gates are complete:
 
-- [ ] Review the exact operating cadence. The current proposal is one run every six hours (UTC), not a promise that an article will be produced every run.
+- [ ] Review the exact operating cadence. The six-hour cron is configured but skipped by default. Only set `SIX_HOUR_AUTOMATION_ENABLED=true` after all launch gates are complete. It is one run every six hours (UTC), not a promise that an article will be produced every run.
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
 - [ ] Confirm Gemini limits remain at the existing 160 attempts per UTC day and 3,200 attempts per UTC month. Do not change limits or reset counters as part of launch.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
-- [ ] Give a distinct final approval before any schedule is added/enabled or any production publishing/update capability is implemented or activated.
+- [ ] Give a distinct final approval before setting the schedule activation variable or enabling staging drafts. Production publishing/update capability is not implemented and requires a separate design and approval.
 
 ## Current non-negotiable defaults
 
@@ -78,6 +79,6 @@ Only after the preceding gates are complete:
 - Automatic production content updates: not implemented and disabled.
 - WordPress draft handoff: staging-only, explicitly gated, and disabled by default.
 - Auto-updates and outreach: disabled/not implemented.
-- Six-hour schedule: design only; no scheduled trigger is active.
+- Six-hour cron: configured; scheduled job is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. The code change did not set this variable.
 - IndexNow: disabled by default.
 - Gemini request limits and usage ledger: do not alter without explicit owner instruction.

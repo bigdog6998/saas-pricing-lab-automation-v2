@@ -1,10 +1,21 @@
 # SaaS Pricing Lab — coordinated project status
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-16
+
+## Current integration status — December 16, 2026
+
+Current `main` baseline: `60545ff95d134913f715d72c13f1213a5017ee47`.
+
+- PR #134 merged adaptive topic-wide source discovery, vendor-primary classification, independent-publisher safeguards, and clearer accepted-versus-attempted source diagnostics.
+- PR #135 merged parsing and assessment of publisher date signals. These remain explicitly unverified; stale or materially future-dated signals on pricing pages trigger review, while a recent signal never proves pricing is current.
+- PR #136 merged the six-hour GitHub Actions cron and explicit activation gates. The schedule skips unless the owner sets `SIX_HOUR_AUTOMATION_ENABLED=true`; a manual article run requires `confirm_automation_run=true` on `main`.
+- PR #136 pre-merge validation passed: 947 automated tests, Safety check, and Adaptive research tests. Post-merge main Automated tests and Safety check both passed on commit `60545ff95d134913f715d72c13f1213a5017ee47`.
+- The workflow passes Gemini and optional staging WordPress secrets only to non-PR main-branch jobs. Public auto-publishing, automatic updates, and outreach remain hard-disabled. WordPress draft handoff remains staging-only and separately gated.
+- No repository activation variable was set by these code changes. No live Gemini request, WordPress write, public publishing, update, or outreach was performed.
 
 This document is the single coordination index for the site's automation, backup, publishing, SEO, policy, and launch-readiness work. It records verified implementation separately from owner/site actions that remain outstanding.
 
-## Current repository baseline
+## Historical repository baseline through December 13, 2026
 
 - PR #72: exact least-privilege WordPress role enforcement merged.
 - PR #73: shared Gemini request budget, reliability tests, and documentation corrections merged.
