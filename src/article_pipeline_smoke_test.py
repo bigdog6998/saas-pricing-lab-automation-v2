@@ -53,6 +53,8 @@ def main() -> int:
             "each material plan name, price, billing period, unit or seat basis, "
             "feature, limit, add-on, condition, and exact supporting quotation. "
             "Use the Customer Platform page for bundle prices; individual Hub pages "
+            "including Marketing Hub may clarify hub-specific features or limits, "
+            "but must never be substituted for the bundled Customer Platform price. "
             "may clarify hub-specific features or limits but must never be substituted "
             "for the bundled Customer Platform price. "
             "For every numeric fact preserve its complete context and quote the "
@@ -72,6 +74,9 @@ def main() -> int:
             "https://www.hubspot.com/pricing/sales",
             "https://www.hubspot.com/pricing/service",
             "https://www.hubspot.com/pricing/content",
+            # Official Marketing Hub pricing page: additional distinct source; its
+            # standalone prices must not be confused with Customer Platform bundles.
+            "https://www.hubspot.com/PRICING",
         ],
         "approved_domains": ["hubspot.com"],
         "primary_keyword": "HubSpot pricing",
