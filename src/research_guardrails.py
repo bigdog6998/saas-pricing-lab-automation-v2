@@ -162,6 +162,7 @@ def evaluate_research_sources(record):
             "standards": (0.96, "standards"),
             "academic_research": (0.93, "academic_research"),
             "analyst_research": (0.82, "analyst_research"),
+            "industry_research": (0.78, "industry_research"),
             "institutional": (0.86, "institutional"),
             "industry_reporting": (0.80, "industry_reporting"),
             "independent_review": (0.74, "independent_review"),
