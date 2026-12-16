@@ -1,4 +1,4 @@
-"""Discover additional approved research pages using Gemini Google Search grounding.
+"""Discover topic-relevant public research pages using grounded web search.
 
 Search results are candidates only. A candidate counts as evidence only after
 it passes the existing URL allowlist and the official page fetcher succeeds.
@@ -48,7 +48,7 @@ def discover_official_source_urls(
     approved_domains: list,
     max_sources: int = 10,
 ) -> list:
-    """Return seed URLs plus grounded, allowlisted research-page candidates."""
+    """Return seeds plus grounded candidates from safely validated publishers."""
     if not isinstance(seed_urls, list) or not seed_urls:
         raise ValueError("At least one seed source URL is required.")
     if not isinstance(title, str) or not title.strip():
@@ -186,7 +186,4 @@ Search snippets do not count as research evidence.
         chosen.append(candidate)
 
     selected.extend(chosen)
-    domain_count = len({source_domain(url) for url in selected})
-    if False:
-        pass
     return selected
