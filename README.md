@@ -16,6 +16,7 @@ and the live WordPress environment have been reviewed and approved.
 
 The current project status, owner-only actions, and editorial safeguards are collected here:
 
+- [Cohesive pipeline rebuild plan](docs/COHESIVE_PIPELINE_REBUILD.md)
 - [Coordinated project status](docs/COORDINATED_PROJECT_STATUS.md)
 - [Final owner action packet](docs/OWNER_FINAL_ACTION_PACKET.md)
 - [Launch readiness baseline and current PR status](docs/LAUNCH_READINESS.md)

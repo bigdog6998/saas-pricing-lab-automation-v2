@@ -817,7 +817,7 @@ def create_article(
 
     # Stage 1: Recover or perform research. Legacy or malformed research
     # checkpoints are discarded and re-researched; they cannot bypass the
-    # five-resource gate after an upgrade.
+    # current topic-specific evidence floor after an upgrade.
     research_record = checkpoint.get("research")
     if research_record is not None:
         try:
@@ -895,7 +895,7 @@ def create_article(
         "source_quality_audit": source_quality_audit,
     }
     # Stage 2: Recover or write the article. Old article checkpoints that
-    # do not retain the complete five-source inventory are regenerated.
+    # do not retain the complete policy-required source inventory are regenerated.
     article_record = checkpoint.get("article")
     if article_record is not None:
         try:
