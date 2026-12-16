@@ -1,11 +1,19 @@
-"""Curated research-source catalogue and domain-diversity helpers."""
+"""Curated 100-domain research allowlist for SaaS and software buyer research.
+
+Allowlisting only permits discovery and fetching. It is not a claim that every
+page is accurate or suitable for every claim. Source role determines how
+evidence may be used; relevance, recency, authorship, methodology and claim
+authority must still be assessed.
+"""
 from urllib.parse import urlparse
+
 from .official_sources import normalize_hostname, normalize_approved_domains
 
 APPROVED_INDEPENDENT_SOURCE_DOMAINS = {
     "g2.com": "independent_review",
     "capterra.com": "independent_review",
     "trustradius.com": "independent_review",
+    "producthunt.com": "community_directory",
     "techcrunch.com": "industry_reporting",
     "techradar.com": "industry_reporting",
     "zdnet.com": "industry_reporting",
@@ -13,18 +21,102 @@ APPROVED_INDEPENDENT_SOURCE_DOMAINS = {
     "cio.com": "industry_reporting",
     "computerworld.com": "industry_reporting",
     "arstechnica.com": "industry_reporting",
+    "wired.com": "industry_reporting",
+    "theverge.com": "industry_reporting",
+    "cnet.com": "industry_reporting",
+    "venturebeat.com": "industry_reporting",
+    "siliconangle.com": "industry_reporting",
+    "theregister.com": "industry_reporting",
+    "darkreading.com": "industry_reporting",
+    "securityweek.com": "industry_reporting",
+    "helpnetsecurity.com": "industry_reporting",
+    "krebsonsecurity.com": "industry_reporting",
+    "bleepingcomputer.com": "industry_reporting",
+    "datacenterknowledge.com": "industry_reporting",
+    "thenewstack.io": "industry_reporting",
+    "informationweek.com": "industry_reporting",
+    "devclass.com": "industry_reporting",
+    "cmswire.com": "industry_reporting",
+    "martech.org": "industry_reporting",
+    "searchengineland.com": "industry_reporting",
+    "tomshardware.com": "industry_reporting",
+    "infosecurity-magazine.com": "industry_reporting",
+    "techrepublic.com": "industry_reporting",
     "nist.gov": "standards",
+    "iso.org": "standards",
+    "ieee.org": "standards",
+    "ietf.org": "standards",
+    "w3.org": "standards",
+    "oasis-open.org": "standards",
+    "owasp.org": "standards",
+    "ansi.org": "standards",
+    "itu.int": "standards",
+    "3gpp.org": "standards",
+    "pcisecuritystandards.org": "standards",
     "cisa.gov": "government",
     "ftc.gov": "government",
     "sec.gov": "government",
+    "gov.uk": "government",
+    "ncsc.gov.uk": "government",
+    "ico.org.uk": "government",
+    "fcc.gov": "government",
+    "uspto.gov": "government",
+    "gao.gov": "government",
+    "census.gov": "government",
+    "bls.gov": "government",
+    "fedramp.gov": "government",
     "oecd.org": "institutional",
     "europa.eu": "institutional",
+    "first.org": "institutional",
+    "cve.org": "institutional",
+    "mitre.org": "institutional",
+    "cisecurity.org": "institutional",
+    "cloudsecurityalliance.org": "institutional",
+    "isaca.org": "institutional",
+    "isc2.org": "institutional",
+    "sans.org": "institutional",
+    "linuxfoundation.org": "institutional",
+    "cncf.io": "institutional",
+    "openssf.org": "institutional",
+    "comptia.org": "institutional",
+    "siia.net": "institutional",
+    "bsa.org": "institutional",
+    "itic.org": "institutional",
     "gartner.com": "analyst_research",
     "forrester.com": "analyst_research",
     "idc.com": "analyst_research",
+    "mckinsey.com": "analyst_research",
+    "bcg.com": "analyst_research",
+    "bain.com": "analyst_research",
+    "deloitte.com": "analyst_research",
+    "pwc.com": "analyst_research",
+    "ey.com": "analyst_research",
+    "kpmg.com": "analyst_research",
+    "accenture.com": "analyst_research",
+    "acm.org": "academic_research",
+    "usenix.org": "academic_research",
+    "arxiv.org": "academic_research",
+    "nber.org": "academic_research",
+    "brookings.edu": "academic_research",
+    "pewresearch.org": "academic_research",
+    "stanford.edu": "academic_research",
+    "mit.edu": "academic_research",
+    "cmu.edu": "academic_research",
+    "berkeley.edu": "academic_research",
+    "ox.ac.uk": "academic_research",
+    "cam.ac.uk": "academic_research",
+    "nature.com": "academic_research",
+    "sciencedirect.com": "academic_research",
+    "springer.com": "academic_research",
+    "plos.org": "academic_research",
+    "ssrn.com": "academic_research",
 }
+if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
+    raise RuntimeError("The approved research catalogue must contain exactly 100 unique domains.")
+
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
+
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
     "co.nz", "org.nz", "co.jp", "ne.jp", "com.br", "com.mx", "com.sg",
@@ -49,7 +141,7 @@ def source_domain(url: str) -> str:
 
 
 def expand_approved_domains(vendor_domains) -> list[str]:
-    """Add the curated independent-source library to job-specific domains."""
+    """Combine job-specific vendor domains with the 100-domain catalogue."""
     return sorted(normalize_approved_domains(vendor_domains) | set(APPROVED_INDEPENDENT_SOURCE_DOMAINS))
 
 
