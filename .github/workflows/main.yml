@@ -13,6 +13,13 @@ on:
         required: false
         type: boolean
         default: false
+      confirm_automation_run:
+        description: "Approve one article-processing run on main; does not approve public publishing"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 */6 * * *"
   push:
     branches: [ main ]
   pull_request:
@@ -29,9 +36,24 @@ concurrency:
 
 jobs:
   check:
+    if: github.event_name != 'schedule' || (github.ref == 'refs/heads/main' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true')
     runs-on: ubuntu-latest
     env:
       GEMINI_SITE_ID: saas-pricing-lab
+      # Article processing is opt-in. Scheduled runs require the dedicated
+      # SIX_HOUR_AUTOMATION_ENABLED repository variable; manual runs require
+      # confirm_automation_run on main. Push/PR safety checks never process jobs.
+      AUTOMATION_ENABLED: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) }}
+      ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
+      ALLOW_AUTOPUBLISH: "false"
+      ALLOW_AUTOUPDATE: "false"
+      ALLOW_OUTREACH: "false"
+      # The publisher enforces this staging-only destination in code as well.
+      WP_URL: "https://staging.saaspricinglab.com"
+      WP_INVENTORY_URL: "https://saaspricinglab.com"
+      GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.GEMINI_API_KEY || '' }}
+      WP_USER: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.WP_USER || '' }}
+      WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.WP_APP_PASSWORD || '' }}
 
     steps:
       - name: Check out repository
@@ -46,6 +68,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Validate manual activation inputs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CONFIRM_AUTOMATION_RUN: ${{ inputs.confirm_automation_run }}
+          INITIALIZE_STATE: ${{ inputs.initialize_state }}
+          INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM_AUTOMATION_RUN" = "true" ] && { [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; }; then
+            echo "::error::State/budget initialization must be a separate manual run. Do not combine first-run initialization with article processing."
+            exit 1
+          fi
 
       - name: Restore newest valid progress artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -224,6 +259,29 @@ jobs:
         run: |
           mkdir -p data/content
           touch data/content/.keep
+
+      - name: Validate article-runner credentials and permissions
+        if: env.AUTOMATION_ENABLED == 'true'
+        run: |
+          set -euo pipefail
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Article automation is enabled but GEMINI_API_KEY is missing."
+            exit 1
+          fi
+          if [ "$ALLOW_AUTOPUBLISH" != "false" ] || [ "$ALLOW_AUTOUPDATE" != "false" ] || [ "$ALLOW_OUTREACH" != "false" ]; then
+            echo "::error::Public publishing, automatic updates, and outreach must remain disabled."
+            exit 1
+          fi
+          if [ "$ALLOW_WORDPRESS_DRAFTS" = "true" ]; then
+            if [ -z "$WP_USER" ] || [ -z "$WP_APP_PASSWORD" ]; then
+              echo "::error::Staging draft permission is enabled but the protected WordPress credentials are missing."
+              exit 1
+            fi
+            if [ "$WP_URL" != "https://staging.saaspricinglab.com" ]; then
+              echo "::error::Automated WordPress drafts are restricted to the exact staging URL."
+              exit 1
+            fi
+          fi
 
       - name: Run safety tests
         run: python -m pytest -q
