@@ -301,7 +301,7 @@ def validate_research_checkpoint(
                 raise ValueError("Source publisher role does not match its URL and vendor identity.")
         rebuilt_evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
-            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
