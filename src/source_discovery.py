@@ -141,8 +141,12 @@ def _select_candidates(
 
 
 def _build_discovery_prompt(topic_id, title, research_prompt, seed_urls, attempt,
-                            target_sources, target_domains, target_independent_domains):
+                            target_sources, target_domains, target_independent_domains,
+                            vendor_domains):
     seed_text = "\n".join(seed_urls) or "(No seed page fetched successfully.)"
+    vendor_text = ", ".join(sorted(set(vendor_domains))) or (
+        "(No specific vendor roots supplied; the known vendor-publisher registry still applies.)"
+    )
     retry_guidance = ""
     if attempt > 1:
         retry_guidance = """
@@ -160,6 +164,12 @@ Article title: {title}
 Research scope: {research_prompt[:3500]}
 Already supplied seed pages:
 {seed_text}
+Vendor-primary domains for this topic:
+{vendor_text}
+
+Do not count vendor-primary pages as independent publishers. The application
+also recognizes a versioned registry of common commercial publishers, so a
+known vendor remains vendor-primary even if discovered during web search.
 
 The research policy is seeking approximately {target_sources} useful pages
 across at least {target_domains} publisher domains, including {target_independent_domains}
@@ -298,6 +308,7 @@ def discover_official_source_urls(
             prompt = _build_discovery_prompt(
                 topic_id, title, research_prompt, selected, attempt,
                 target_sources, target_domains, target_independent_domains,
+                vendor_domains,
             )
             response, _ = generate_content_with_fallback(
                 client,
