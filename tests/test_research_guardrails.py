@@ -13,7 +13,7 @@ def legacy_single_source_cases(monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
-def source(url="https://techcrunch.com/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
+def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
     return {
         "source_url": url,
         "content": content,
@@ -25,7 +25,7 @@ def record(*sources):
     return {"sources": list(sources)}
 
 def test_source_authority_and_single_domain_report():
-    result = evaluate_research_sources(record(source()))
+    result = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     assert result["status"] == "pass"
     assert result["corroboration"]["status"] == "single_independent_domain"
     assert result["source_hashes"][0]["sha256"]
@@ -59,7 +59,7 @@ def test_citation_integrity_rechecks_exact_quote():
     assert citation_integrity_assistant(audit, data)["status"] == "blocked"
 
 def test_confidence_score_is_bounded_and_explained():
-    source_report = evaluate_research_sources(record(source()))
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(source_report, {"citation_coverage": 1.0}, {
         "sentence_count": 10, "supported_count": 10,
     })
@@ -223,7 +223,7 @@ def test_citation_integrity_explains_failed_evidence_and_low_coverage():
 
 
 def test_confidence_score_explains_low_evidence_coverage_without_changing_threshold():
-    source_report = evaluate_research_sources(record(source()))
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(
         source_report,
         {"citation_coverage": 0.04},
