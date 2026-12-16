@@ -17,6 +17,7 @@ from .research_pipeline import valid_https_url
 
 MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
+MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 40_000
 MAX_SENTENCES = 300
 
@@ -119,7 +120,7 @@ def _source_records(research_record):
             "checked_at": research_record.get("checked_at"),
             "content": research_record.get("source_content"),
         }]
-    if not 1 <= len(records) <= 5:
+    if not 1 <= len(records) <= MAX_SOURCE_RECORDS:
         raise ValueError("Research source inventory is invalid.")
 
     cleaned = []
