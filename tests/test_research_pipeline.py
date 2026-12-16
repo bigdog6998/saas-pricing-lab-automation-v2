@@ -288,7 +288,7 @@ def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
         approved,
         vendor_domains=["other.example"],
     )
-    assert second["sources"][0]["source_role"] == "discovered_independent"
+    assert second["sources"][0]["source_role"] == "unclassified_publisher"
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
 
@@ -348,7 +348,7 @@ def test_allowed_independent_seed_is_not_misclassified_as_vendor_primary(tmp_pat
         vendor_domains=["example.com"],
     )
     assert result["sources"][0]["source_role"] == "vendor_primary"
-    assert result["sources"][1]["source_role"] == "discovered_independent"
+    assert result["sources"][1]["source_role"] == "unclassified_publisher"
     assert result["vendor_domains"] == ["example.com"]
 
 
@@ -1273,7 +1273,7 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
 
     assert len(fetch_calls) == 5
     assert caught.value.diagnostics["actual_sources"] == successful_pages
-    assert caught.value.diagnostics["actual_independent_domains"] == 1
+    assert caught.value.diagnostics["actual_independent_domains"] == 0
     assert research_calls == []
 
 
