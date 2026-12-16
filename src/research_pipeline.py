@@ -444,53 +444,60 @@ def research_official_source(
             else:
                 return cached
 
-    # If the job has fewer than five seed URLs, use Google Search grounding
-    # to discover candidates on approved domains. Search results never count
-    # as evidence: every selected page must still pass the safe page fetcher.
-    seed_source_count = len(requested_source_urls)
+    # Fetch the explicitly supplied sources first. Only use grounded search
+    # when those real fetches leave us below the five-source minimum; this avoids
+    # spending a Gemini request when the configured sources already work.
+    seed_source_urls = list(requested_source_urls)
+    discovery_attempted = False
     discovery_candidate_count = 0
-    if len(requested_source_urls) < MIN_RESEARCH_SOURCES:
-        from .source_discovery import discover_official_source_urls
-        requested_source_urls = discover_official_source_urls(
-            topic_id=topic_id,
-            title=title or topic_id.replace("-", " "),
-            research_prompt=prompt,
-            seed_urls=requested_source_urls,
-            approved_domains=normalized_domains,
-            max_sources=MAX_RESEARCH_SOURCES,
-        )
-        discovery_candidate_count = max(0, len(requested_source_urls) - len([source_url] + additional_source_urls))
-
-    # Fetch candidate pages; a failed candidate is not counted. Continue
-    # through the bounded list so one broken URL does not hide other evidence.
     source_records = []
     seen_content_hashes = set()
     seen_contents = []
     fetch_failure_count = 0
-    for requested_url in requested_source_urls:
+    attempted_requested_urls = set()
+
+    def canonical_source_url(url):
+        parsed = urlparse(url)
+        return parsed._replace(
+            netloc=normalize_hostname(parsed.hostname),
+            fragment="",
+        ).geturl().rstrip("/")
+
+    def fetch_candidate(requested_url):
+        nonlocal fetch_failure_count
+
         try:
+            validate_source_url(requested_url, set(normalized_domains))
+            canonical_requested_url = canonical_source_url(requested_url)
+            if canonical_requested_url in attempted_requested_urls:
+                fetch_failure_count += 1
+                return
+            attempted_requested_urls.add(canonical_requested_url)
             source = fetch_official_page(requested_url, approved_domains)
         except EmergencyStopError:
             raise
         except Exception as error:
             fetch_failure_count += 1
-            # Keep source-fetch diagnostics useful without exposing page content,
-            # credentials, or response bodies. URLs are prevalidated against the
-            # approved-domain allowlist before this loop.
+            # Keep diagnostics useful without exposing query-string credentials,
+            # page contents, or response bodies.
+            try:
+                parsed_requested_url = urlparse(requested_url)
+                safe_requested_url = parsed_requested_url._replace(
+                    query="", fragment=""
+                ).geturl()
+            except (TypeError, ValueError):
+                safe_requested_url = "<invalid source URL>"
             reason = "".join(
                 character for character in str(error)
                 if character.isprintable()
             )[:240]
-            parsed_requested_url = urlparse(requested_url)
-            safe_requested_url = parsed_requested_url._replace(
-                query="", fragment=""
-            ).geturl()
             print(
                 "Official source fetch failed: "
                 f"{safe_requested_url} "
                 f"({type(error).__name__}: {reason or 'no detail supplied'})"
             )
-            continue
+            return
+
         if (
             not isinstance(source, dict)
             or not isinstance(source.get("content"), str)
@@ -515,30 +522,23 @@ def research_official_source(
         except ValueError as error:
             raise ValueError("An official source returned invalid content.") from error
 
-        parsed_source_url = urlparse(source["source_url"])
-        canonical_url = parsed_source_url._replace(
-            netloc=normalize_hostname(parsed_source_url.hostname),
-            fragment="",
-        ).geturl().rstrip("/")
+        canonical_fetched_url = canonical_source_url(source["source_url"])
         content_hash = hashlib.sha256(
             source["content"].encode("utf-8")
         ).hexdigest()
         if (
             any(
-                urlparse(item["source_url"])._replace(
-                    netloc=normalize_hostname(urlparse(item["source_url"]).hostname),
-                    fragment="",
-                ).geturl().rstrip("/") == canonical_url
+                canonical_source_url(item["source_url"]) == canonical_fetched_url
                 for item in source_records
             )
             or content_hash in seen_content_hashes
             or source_content_is_duplicate(source["content"], seen_contents)
         ):
             fetch_failure_count += 1
-            continue
+            return
+
         seen_content_hashes.add(content_hash)
         seen_contents.append(source["content"])
-
         source_records.append({
             "requested_source_url": requested_url,
             "source_url": source["source_url"],
@@ -547,11 +547,42 @@ def research_official_source(
             "publisher_date_signals_verified": False,
             "content": source["content"],
         })
-        # With discovered candidates, stop once the minimum is met to keep
-        # the research payload bounded. Explicitly configured seed pages are
-        # all fetched; discovery candidates are only a bounded reserve.
-        if seed_source_count < MIN_RESEARCH_SOURCES and len(source_records) >= MIN_RESEARCH_SOURCES:
-            break
+
+    # Explicitly configured seeds are all attempted before any discovery
+    # candidates, preserving the user's requested source priority.
+    for requested_url in seed_source_urls:
+        fetch_candidate(requested_url)
+
+    if (
+        len(source_records) < MIN_RESEARCH_SOURCES
+        and len(seed_source_urls) < MAX_RESEARCH_SOURCES
+    ):
+        from .source_discovery import discover_official_source_urls
+
+        discovery_attempted = True
+        discovered_urls = discover_official_source_urls(
+            topic_id=topic_id,
+            title=title or topic_id.replace("-", " "),
+            research_prompt=prompt,
+            seed_urls=seed_source_urls,
+            approved_domains=normalized_domains,
+            max_sources=MAX_RESEARCH_SOURCES,
+        )
+
+        for candidate_url in discovered_urls:
+            try:
+                canonical_candidate_url = canonical_source_url(candidate_url)
+            except (TypeError, ValueError):
+                fetch_failure_count += 1
+                continue
+            if canonical_candidate_url in attempted_requested_urls:
+                continue
+            if len(seed_source_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
+                break
+            discovery_candidate_count += 1
+            fetch_candidate(candidate_url)
+            if len(source_records) >= MIN_RESEARCH_SOURCES:
+                break
 
     if len(source_records) < MIN_RESEARCH_SOURCES:
         raise ValueError(
@@ -602,7 +633,7 @@ def research_official_source(
         "requested_source_urls": [item["requested_source_url"] for item in source_records],
         "seed_source_urls": [source_url] + additional_source_urls,
         "source_discovery": {
-            "used_google_search": discovery_candidate_count > 0,
+            "used_google_search": discovery_attempted,
             "additional_candidates_selected": discovery_candidate_count,
             "failed_or_duplicate_candidates": fetch_failure_count,
         },
