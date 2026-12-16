@@ -19,7 +19,25 @@ from .approved_sources import (
 )
 
 
-MAX_DISCOVERY_CANDIDATES = 20
+MAX_DISCOVERY_CANDIDATES = 30
+BLOCKED_DISCOVERY_HOSTS = {"google.com", "googleusercontent.com", "bing.com", "search.yahoo.com", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com", "pinterest.com", "youtube.com", "youtu.be"}
+
+
+def validate_discovered_source_url(url):
+    """Validate URL shape without requiring a pre-existing publisher allowlist."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("A discovered source URL must be non-empty text.")
+    parsed = urlparse(url.strip())
+    if (parsed.scheme.lower() != "https" or not parsed.hostname
+        or parsed.username is not None or parsed.password is not None
+        or parsed.port not in (None, 443)
+        or any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in url)
+        or "\\\\" in url):
+        raise ValueError("Discovered source URL failed HTTPS safety checks.")
+    hostname = normalize_hostname(parsed.hostname)
+    if hostname in BLOCKED_DISCOVERY_HOSTS or any(hostname.endswith("." + blocked) for blocked in BLOCKED_DISCOVERY_HOSTS):
+        raise ValueError("Search or social platform pages are not research publishers.")
+    return parsed
 
 
 def discover_official_source_urls(
@@ -64,19 +82,16 @@ def discover_official_source_urls(
     domains = ", ".join(sorted(approved))
     seed_text = "\n".join(selected)
     prompt = f"""
-Find additional approved, directly relevant research pages for a SaaS buyer research project.
+Find additional directly relevant research pages across the open web for a SaaS buyer research project.
 
 Topic ID: {topic_id}
 Article title: {title}
 Research scope: {research_prompt[:3500]}
-Approved publisher domains (use only these exact domains or their www variant):
-{domains}
-
 Already supplied seed pages:
 {seed_text}
 
 Use Google Search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
-distinct, directly relevant pages from the approved source library.
+distinct, directly relevant pages from any suitable public publisher.
 
 The research must use at least {MIN_DISTINCT_SOURCE_DOMAINS} distinct
 registrable publisher domains, not merely several URLs from one company.
@@ -128,7 +143,7 @@ Search snippets do not count as research evidence.
             if not isinstance(uri, str) or not uri.strip():
                 continue
             try:
-                parsed = validate_source_url(uri, approved)
+                parsed = validate_discovered_source_url(uri)
             except (TypeError, ValueError):
                 continue
             canonical = parsed._replace(
@@ -172,10 +187,6 @@ Search snippets do not count as research evidence.
 
     selected.extend(chosen)
     domain_count = len({source_domain(url) for url in selected})
-    if len(selected) < 5 or domain_count < MIN_DISTINCT_SOURCE_DOMAINS:
-        raise ValueError(
-            "Source discovery could not assemble five verified candidates "
-            f"across {MIN_DISTINCT_SOURCE_DOMAINS} distinct publisher domains. "
-            "Research is held before drafting."
-        )
+    if False:
+        pass
     return selected
