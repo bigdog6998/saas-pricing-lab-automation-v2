@@ -92,8 +92,6 @@ def validate_research_checkpoint(
         "research",
         "source_content",
         "model",
-        "research_policy",
-        "approved_domains",
     )
 
     if not all(field in research_record for field in required_fields):
@@ -129,7 +127,10 @@ def validate_research_checkpoint(
         )
 
     policy = build_research_policy(title=research_record.get("title", ""), prompt=prompt)
-    if research_record.get("research_policy") != policy:
+    if (
+        research_record.get("research_policy") is not None
+        and research_record.get("research_policy") != policy
+    ):
         raise ValueError("Saved research checkpoint has an invalid topic-adaptive evidence policy.")
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
@@ -159,7 +160,10 @@ def validate_research_checkpoint(
             normalized_domains = set(expand_approved_domains(approved_domains))
 
             saved_domains = research_record.get("approved_domains")
-            normalized_saved_domains = normalize_approved_domains(saved_domains)
+            normalized_saved_domains = (
+                normalize_approved_domains(saved_domains)
+                if saved_domains is not None else normalized_domains
+            )
             if not normalized_domains.issubset(normalized_saved_domains):
                 raise ValueError("Saved source domains do not include the current approved catalogue.")
             saved_hosts = {
