@@ -973,7 +973,7 @@ def test_research_checkpoint_rejects_forged_independent_publisher_role():
     )
     record["source_content_length"] = len(record["source_content"])
 
-    with pytest.raises(ValueError, match="publisher role does not match"):
+    with pytest.raises(ValueError, match="invalid additional source evidence") as error:
         article_pipeline.validate_research_checkpoint(
             record,
             "crm-pricing",
@@ -981,6 +981,7 @@ def test_research_checkpoint_rejects_forged_independent_publisher_role():
             "https://example.com/pricing",
             approved_domains=["example.com"],
         )
+    assert "publisher role does not match" in str(error.value.__cause__)
 
 
 def test_research_checkpoint_rejects_changed_vendor_identity():
