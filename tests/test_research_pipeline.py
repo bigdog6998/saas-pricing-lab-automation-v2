@@ -185,6 +185,44 @@ def test_changed_approved_domains_runs_research_again(
     assert len(research_calls) == 2
 
 
+def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    strict_policy = {
+        "version": 99,
+        "topic_class": "test_market",
+        "minimum_sources": 2,
+        "minimum_domains": 2,
+        "minimum_independent_domains": 1,
+        "target_sources": 2,
+        "target_domains": 2,
+        "target_independent_domains": 1,
+        "maximum_sources": 10,
+        "rationale": "Test-only stricter evidence floor.",
+        "decision_rule": "Do not draft until evidence floors pass.",
+    }
+    monkeypatch.setattr(
+        research_pipeline,
+        "build_research_policy",
+        lambda title="", prompt="": strict_policy,
+    )
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+            vendor_domains=["example.com"],
+        )
+    diagnostics = caught.value.diagnostics
+    assert diagnostics["required_sources"] == 2
+    assert diagnostics["actual_sources"] == 1
+    assert diagnostics["required_independent_domains"] == 1
+    assert diagnostics["actual_independent_domains"] == 0
+    assert diagnostics["source_inventory"][0]["source_role"] == "vendor_primary"
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+
+
 def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     approved = ["example.com", "other.example"]
