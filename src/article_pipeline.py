@@ -681,7 +681,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 800,
+    word_target: int = 2200,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
 ) -> dict:
@@ -1091,8 +1091,8 @@ def create_article(
         existing_articles = list(iter_existing_articles())
 
         # Pre-review agent runs before the model-backed evidence audit. It
-        # flags mixed advice/factual language and enforces the 600-1,000 word
-        # production range, but never certifies or waives factual claims.
+        # flags mixed advice/factual language and enforces only the safe non-empty
+        # / 4,000-word processing bounds, never an editorial minimum.
         editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],
