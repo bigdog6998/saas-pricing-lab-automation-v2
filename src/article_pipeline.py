@@ -591,12 +591,18 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
         or previous_attempts < 0
     ):
         previous_attempts = 0
-    failure_checkpoint["failure"] = {
+    failure_details = {
         "stage": stage,
         "error_type": type(error).__name__[:100],
         "occurred_at": datetime.now(timezone.utc).isoformat(),
         "attempt_count": previous_attempts + 1,
     }
+    diagnostics = getattr(error, "diagnostics", None)
+    if isinstance(diagnostics, dict):
+        # Research diagnostics contain bounded URLs, source roles, and counts;
+        # they deliberately exclude request headers, credentials, and API keys.
+        failure_details["diagnostics"] = copy.deepcopy(diagnostics)
+    failure_checkpoint["failure"] = failure_details
 
     try:
         save_progress(
