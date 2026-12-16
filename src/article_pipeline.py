@@ -15,6 +15,7 @@ from .research_pipeline import (
     MAX_COMBINED_SOURCE_CONTENT,
     validate_claim_evidence_map,
 )
+from .research_policy import build_research_policy
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
@@ -123,6 +124,10 @@ def validate_research_checkpoint(
             "Saved research checkpoint does not match the requested source."
         )
 
+    policy = build_research_policy(prompt=prompt)
+    if research_record.get("research_policy") != policy:
+        raise ValueError("Saved research checkpoint has an invalid topic-adaptive evidence policy.")
+
     expected_source_urls = [source_url] + list(additional_source_urls or [])
     if research_record.get("seed_source_urls") != expected_source_urls:
         raise ValueError(
@@ -131,11 +136,12 @@ def validate_research_checkpoint(
     requested_source_urls = research_record.get("requested_source_urls")
     if (
         not isinstance(requested_source_urls, list)
-        or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
+        or not policy["minimum_sources"] <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
         or not isinstance(research_record.get("sources"), list)
-        or distinct_source_domain_count(research_record["sources"]) < MIN_DISTINCT_SOURCE_DOMAINS
+        or len(research_record["sources"]) < policy["minimum_sources"]
+        or distinct_source_domain_count(research_record["sources"]) < policy["minimum_domains"]
     ):
-        raise ValueError("Saved research checkpoint does not contain five verified sources.")
+        raise ValueError("Saved research checkpoint does not meet this topic's evidence minimums.")
 
     saved_source_url = research_record["source_url"]
 
@@ -148,10 +154,20 @@ def validate_research_checkpoint(
         try:
             normalized_domains = set(expand_approved_domains(approved_domains))
 
-            validate_source_url(
-                saved_source_url,
-                normalized_domains,
-            )
+            saved_domains = research_record.get("approved_domains")
+            normalized_saved_domains = normalize_approved_domains(saved_domains)
+            if not normalized_domains.issubset(normalized_saved_domains):
+                raise ValueError("Saved source domains do not include the current approved catalogue.")
+            saved_hosts = {
+                normalize_approved_domains([item["source_url"].split("/")[2]]) and
+                item["source_url"].split("/")[2].lower().removeprefix("www.")
+                for item in research_record.get("sources", [])
+                if isinstance(item, dict) and isinstance(item.get("source_url"), str)
+            }
+            extra_domains = normalized_saved_domains - normalized_domains
+            if not extra_domains.issubset(saved_hosts):
+                raise ValueError("Saved research checkpoint contains unrelated discovered domains.")
+            validate_source_url(saved_source_url, normalized_saved_domains)
 
         except (TypeError, ValueError) as error:
             raise ValueError(
@@ -172,10 +188,10 @@ def validate_research_checkpoint(
                     "approved domains."
                 ) from error
 
-            if normalized_saved_domains != normalized_domains:
+            if not normalized_domains.issubset(normalized_saved_domains):
                 raise ValueError(
                     "Saved research checkpoint approved domains "
-                    "do not match the current approved domains."
+                    "do not include the current approved domains."
                 )
 
     if not valid_timestamp(research_record["checked_at"]):
@@ -209,7 +225,7 @@ def validate_research_checkpoint(
     source_records = research_record.get("sources")
     if (
         not isinstance(source_records, list)
-        or not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES
+        or not policy["minimum_sources"] <= len(source_records) <= MAX_RESEARCH_SOURCES
         or len(source_records) != len(requested_source_urls)
         or research_record.get("source_urls")
         != [item.get("source_url") for item in source_records if isinstance(item, dict)]
@@ -230,7 +246,7 @@ def validate_research_checkpoint(
                 raise ValueError("Invalid source evidence.")
             validate_source_url(
                 item.get("source_url"),
-                set(expand_approved_domains(approved_domains or [])),
+                normalized_saved_domains if approved_domains is not None else normalize_approved_domains(research_record.get("approved_domains", [])),
             )
         rebuilt_evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
