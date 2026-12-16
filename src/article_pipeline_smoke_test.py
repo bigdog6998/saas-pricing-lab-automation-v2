@@ -138,12 +138,10 @@ def main() -> int:
         policy = research_record.get("research_policy", {})
         minimum_sources = policy.get("minimum_sources", 1)
         minimum_domains = policy.get("minimum_domains", 1)
+        if not isinstance(verified_sources, list):
+            raise RuntimeError("Smoke test returned a malformed source inventory.")
         actual_domains = distinct_source_domain_count(verified_sources)
-        if (
-            not isinstance(verified_sources, list)
-            or len(verified_sources) < minimum_sources
-            or actual_domains < minimum_domains
-        ):
+        if len(verified_sources) < minimum_sources or actual_domains < minimum_domains:
             raise RuntimeError(
                 "Smoke test did not retain the topic policy's minimum verified source/domain evidence."
             )
