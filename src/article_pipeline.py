@@ -760,7 +760,7 @@ def create_article(
         raise ValueError("Additional official source URLs are invalid.")
 
     if vendor_domains is None:
-        vendor_domains = approved_domains
+        vendor_domains = []
     if (
         not isinstance(vendor_domains, list)
         or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
