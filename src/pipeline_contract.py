@@ -15,9 +15,9 @@ from .research_policy import build_research_policy
 
 CONTRACT_SCHEMA_VERSION = 1
 EDITORIAL_POLICY_VERSION = 1
-MIN_ARTICLE_WORDS = 600
-MAX_ARTICLE_WORDS = 1000
-DEFAULT_WORD_TARGET = 800
+MIN_ARTICLE_WORDS = 1
+MAX_ARTICLE_WORDS = 4000
+DEFAULT_WORD_TARGET = 2200
 
 GATE_STATUSES = {"PASS", "REVIEW", "BLOCKED", "NOT_RUN"}
 REQUIRED_GATES = (
@@ -78,10 +78,13 @@ def build_pipeline_contract(
         "minimum_words": MIN_ARTICLE_WORDS,
         "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": word_target,
+        "target_is_advisory": True,
+        "word_count_is_approval_gate": False,
         "principle": (
-            "Reader completeness and verified evidence take priority over length. "
-            "Never pad or omit material facts to meet a word count; hold for review "
-            "when the evidence cannot support a useful article within this range."
+            "Length is determined by reader need and verified evidence. The target "
+            "is planning guidance, not a minimum or approval threshold. Never pad "
+            "or omit material facts to hit it. The 4,000-word ceiling is a safe "
+            "processing bound; a topic needing more must be held for editorial review."
         ),
     }
     research_policy_id = _digest(research_policy)
@@ -136,10 +139,13 @@ def validate_pipeline_contract(contract: dict) -> dict:
         "minimum_words": MIN_ARTICLE_WORDS,
         "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": target,
+        "target_is_advisory": True,
+        "word_count_is_approval_gate": False,
         "principle": (
-            "Reader completeness and verified evidence take priority over length. "
-            "Never pad or omit material facts to meet a word count; hold for review "
-            "when the evidence cannot support a useful article within this range."
+            "Length is determined by reader need and verified evidence. The target "
+            "is planning guidance, not a minimum or approval threshold. Never pad "
+            "or omit material facts to hit it. The 4,000-word ceiling is a safe "
+            "processing bound; a topic needing more must be held for editorial review."
         ),
     }
     if editorial != expected_editorial:
