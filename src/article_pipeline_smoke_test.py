@@ -68,10 +68,21 @@ def main() -> int:
         ),
         # One neutral seed starts discovery; the test must find independent
         # publishers rather than being preloaded with pages from one vendor.
-        "source_url": "https://stripe.com/resources/more/saas-pricing-models",
-        "additional_source_urls": [],
-        "approved_domains": ["stripe.com"],
-        "vendor_domains": ["stripe.com"],
+        "source_url": "https://www.paddle.com/blog/saas-pricing-models-strategies-fltr",
+        "additional_source_urls": [
+            "https://www.mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+            "https://onlinelibrary.wiley.com/doi/full/10.1111/poms.13729",
+            "https://www.empact.partners/empact-zone/saas-pricing-statistics",
+            "https://www.sciencedirect.com/science/article/pii/S095058492100001X",
+        ],
+        "approved_domains": [
+            "paddle.com",
+            "mckinsey.com",
+            "wiley.com",
+            "empact.partners",
+            "sciencedirect.com",
+        ],
+        "vendor_domains": ["paddle.com"],
         "primary_keyword": "SaaS pricing models",
         # Use a short advisory target to keep this isolated test bounded.
         # There is no editorial minimum; only empty output and the 4,000-word
