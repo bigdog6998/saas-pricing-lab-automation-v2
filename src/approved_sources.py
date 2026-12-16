@@ -161,7 +161,7 @@ def source_role(url: str, vendor_domains) -> str:
     vendor_roots = {
         registrable_domain(item)
         for item in normalize_approved_domains(vendor_domains)
-    }
+    } if vendor_domains else set()
     # Explicit vendor identity wins even when the publisher is also in the
     # general research catalogue.
     if domain in vendor_roots:
