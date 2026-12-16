@@ -1169,6 +1169,20 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
             "content": (
                 "The Starter plan costs $20 per month. "
                 f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+                if "example.com" in url
+                else (
+                    "Independent industry reporting examines subscription software firms "
+                    "moving toward consumption billing as product usage and customer "
+                    "acquisition economics change."
+                    if "techcrunch.com" in url
+                    else (
+                        "Customer review analysis compares buyer feedback on tiered "
+                        "packaging, annual contracts, seat minimums, and perceived value."
+                        if "g2.com" in url
+                        else "Management research examines enterprise software monetization, "
+                             "AI-driven pricing changes, and outcome-based purchasing."
+                    )
+                )
             ),
         }
 
@@ -1281,6 +1295,15 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
             "content": (
                 "The Starter plan costs $20 per month. "
                 f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+                if "example.com" in url
+                else (
+                    "Independent industry reporting examines subscription software firms "
+                    "moving toward consumption billing as product usage and customer "
+                    "acquisition economics change."
+                    if "techcrunch.com" in url
+                    else "Customer review analysis compares buyer feedback on tiered "
+                         "packaging, annual contracts, seat minimums, and perceived value."
+                )
             ),
         }
 
