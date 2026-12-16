@@ -14,6 +14,7 @@ from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
     source_role,
+    source_domain,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
 from .official_sources import (
