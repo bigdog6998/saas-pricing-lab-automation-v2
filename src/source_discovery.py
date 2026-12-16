@@ -127,7 +127,7 @@ def _select_candidates(seed_urls, candidates, max_sources, vendor_domains):
 
 def _build_discovery_prompt(topic_id, title, research_prompt, seed_urls, attempt,
                             target_sources, target_domains, target_independent_domains):
-    seed_text = "\n".join(seed_urls)
+    seed_text = "\n".join(seed_urls) or "(No seed page fetched successfully.)"
     retry_guidance = ""
     if attempt > 1:
         retry_guidance = """
@@ -187,8 +187,8 @@ def discover_official_source_urls(
     vendor_domains: list = None,
 ) -> list:
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
-    if not isinstance(seed_urls, list) or not seed_urls:
-        raise ValueError("At least one seed source URL is required.")
+    if not isinstance(seed_urls, list):
+        raise ValueError("Seed source URLs must be supplied as a list.")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("A topic title is required for source discovery.")
     if not isinstance(research_prompt, str) or not research_prompt.strip():
