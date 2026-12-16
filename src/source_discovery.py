@@ -48,6 +48,8 @@ def validate_discovered_source_url(url):
     ):
         raise ValueError("Discovered source URL failed HTTPS safety checks.")
     hostname = normalize_hostname(parsed.hostname)
+    if parsed.path.lower().endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")):
+        raise ValueError("Direct document downloads are not supported by the HTML research fetcher.")
     if hostname in BLOCKED_DISCOVERY_HOSTS or any(
         hostname.endswith("." + blocked) for blocked in BLOCKED_DISCOVERY_HOSTS
     ):
@@ -57,8 +59,11 @@ def validate_discovered_source_url(url):
 
 def _canonical_url(url):
     parsed = urlparse(url)
+    hostname = normalize_hostname(parsed.hostname)
+    if hostname.startswith("www."):
+        hostname = hostname[4:]
     return parsed._replace(
-        netloc=normalize_hostname(parsed.hostname),
+        netloc=hostname,
         fragment="",
     ).geturl().rstrip("/")
 
