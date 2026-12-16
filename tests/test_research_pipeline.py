@@ -1434,9 +1434,9 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
     assert len(fetch_calls) == 1
 
     discovered = [
-        "https://review-one.example/acme",
-        "https://review-two.example/acme",
-        "https://review-three.example/acme",
+        "https://g2.com/acme",
+        "https://capterra.com/acme",
+        "https://trustradius.com/acme",
     ]
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
