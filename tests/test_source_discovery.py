@@ -113,7 +113,7 @@ def test_discovery_does_not_count_search_snippets_or_text_urls(monkeypatch):
         lambda *args, **kwargs: (response, "test-model"),
     )
 
-    with pytest.raises(ValueError, match="did not find enough"):
+    with pytest.raises(ValueError, match="could not assemble five verified candidates"):
         source_discovery.discover_official_source_urls(
             topic_id="vendor-pricing",
             title="Vendor pricing guide",
