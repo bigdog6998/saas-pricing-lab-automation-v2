@@ -230,7 +230,7 @@ def validate_research_checkpoint(
                 raise ValueError("Invalid source evidence.")
             validate_source_url(
                 item.get("source_url"),
-                normalize_approved_domains(approved_domains or []),
+                set(expand_approved_domains(approved_domains or [])),
             )
         rebuilt_evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
