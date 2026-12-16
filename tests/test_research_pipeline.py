@@ -248,6 +248,28 @@ def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
     assert len(research_calls) == 2
 
 
+def test_cache_with_old_source_role_version_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["source_role_version"] = 0
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_cache_without_vendor_role_metadata_is_refreshed(tmp_path, monkeypatch):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     first = research_pipeline.research_official_source(
