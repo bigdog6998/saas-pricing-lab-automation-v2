@@ -741,7 +741,10 @@ def create_article(
 
     try:
         normalized_domains = expand_approved_domains(approved_domains)
-        normalized_vendor_domains = sorted(normalize_approved_domains(vendor_domains))
+        normalized_vendor_domains = (
+            sorted(normalize_approved_domains(vendor_domains))
+            if vendor_domains else []
+        )
         if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
             raise ValueError("Vendor domains must also be approved source domains.")
         for requested_url in [source_url] + additional_source_urls:
