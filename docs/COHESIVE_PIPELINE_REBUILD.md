@@ -221,7 +221,8 @@ known vendor. The role registry now has three outcomes:
   authority rule identifies the publisher as industry reporting, independent
   review, analyst research, academic research, government, standards, or
   institutional research. Only these roles satisfy topic-specific independent
-  publisher minimums.
+  publisher minimums. Community directories are recognized but support discovery
+  or community signals only; they do not satisfy independent-publisher minimums.
 - **Unclassified publisher:** a newly discovered domain that is not yet
   recognized. Its pages may still be fetched, cited, and assessed for relevant
   facts, but the domain does not count toward the independent-publisher floor.
