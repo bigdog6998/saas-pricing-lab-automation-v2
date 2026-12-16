@@ -343,12 +343,12 @@ def test_allowed_independent_seed_is_not_misclassified_as_vendor_primary(tmp_pat
         "example-topic",
         "Research pricing",
         "https://example.com/pricing",
-        ["example.com", "other.example"],
-        additional_source_urls=["https://other.example/pricing-study"],
+        ["example.com", "techcrunch.com"],
+        additional_source_urls=["https://techcrunch.com/pricing-study"],
         vendor_domains=["example.com"],
     )
     assert result["sources"][0]["source_role"] == "vendor_primary"
-    assert result["sources"][1]["source_role"] == "unclassified_publisher"
+    assert result["sources"][1]["source_role"] == "industry_reporting"
     assert result["vendor_domains"] == ["example.com"]
 
 
@@ -1481,3 +1481,18 @@ def test_cache_rejects_forged_independent_role_for_vendor_domain(tmp_path, monke
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
     assert result["sources"][0]["source_role"] == "vendor_primary"
+
+
+
+def test_approved_fetch_domains_do_not_automatically_become_vendor_identity(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+    result = research_pipeline.research_official_source(
+        "separate-allowlist-and-vendor-identity",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "techcrunch.com"],
+        additional_source_urls=["https://techcrunch.com/pricing-study"],
+    )
+    assert result["vendor_domains"] == []
+    assert result["sources"][0]["source_role"] == "unclassified_publisher"
+    assert result["sources"][1]["source_role"] == "industry_reporting"
