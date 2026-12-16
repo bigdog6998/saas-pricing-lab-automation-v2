@@ -17,6 +17,7 @@ from .research_pipeline import (
     validate_claim_evidence_map,
 )
 from .research_policy import build_research_policy
+from .source_discovery import DISCOVERY_POLICY_VERSION
 from .pipeline_contract import (
     build_pipeline_contract,
     validate_pipeline_contract,
@@ -757,6 +758,8 @@ def create_article(
         "additional_source_urls": additional_source_urls,
         "approved_domains": normalized_domains,
         "vendor_domains": normalized_vendor_domains,
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
         "pipeline_contract_id": pipeline_contract["contract_id"],
@@ -770,6 +773,8 @@ def create_article(
         "additional_source_urls",
         "approved_domains",
         "vendor_domains",
+        "source_role_version",
+        "discovery_policy_version",
     )
 
     article_input_keys = (
