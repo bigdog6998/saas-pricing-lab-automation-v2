@@ -197,6 +197,8 @@ def main() -> int:
             print(f"Duplicate candidates skipped: {discovery.get('duplicate_candidate_count', 0)}")
             print(f"Discovery target met: {discovery.get('target_met', False)}")
             print(f"Discovery independent domains selected: {discovery.get('selected_independent_domains', [])}")
+            print(f"Additional candidates attempted: {discovery.get('additional_candidates_attempted', 0)}")
+            print(f"Additional sources accepted: {discovery.get('additional_sources_accepted', 0)}")
             print(f"Unusable or duplicate fetches skipped: {discovery.get('failed_or_duplicate_candidates', 0)}")
 
         # Article length is advisory; only empty output and the safety cap fail.
