@@ -14,7 +14,9 @@ from .gemini_retry import generate_content_with_fallback
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
-MAX_REPAIR_SOURCE_CHARS = 30000
+MAX_REPAIR_SOURCE_CHARS = 100000
+MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
+MAX_REPAIR_SOURCE_RECORDS = 10
 # A full 300-sentence ledger can exceed the old 24 KB cap. Never truncate it;
 # accept a bounded complete report or fail closed before calling the model.
 MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 400000
@@ -45,8 +47,10 @@ def _source_records(research_record):
             "checked_at": research_record.get("checked_at"),
             "content": research_record.get("source_content"),
         }]
+    if not isinstance(records, list) or not 1 <= len(records) <= MAX_REPAIR_SOURCE_RECORDS:
+        raise ValueError("Repair agent received an invalid official-source inventory.")
     safe = []
-    for item in records[:5]:
+    for item in records:
         if (
             not isinstance(item, dict)
             or not isinstance(item.get("source_url"), str)
@@ -54,12 +58,13 @@ def _source_records(research_record):
             or not isinstance(item.get("checked_at"), str)
             or not isinstance(item.get("content"), str)
             or not item["content"].strip()
+            or len(item["content"]) > MAX_REPAIR_SOURCE_RECORD_CHARS
         ):
             raise ValueError("Repair agent received invalid official-source evidence.")
         safe.append({
             "source_url": item["source_url"][:2048],
             "checked_at": item["checked_at"][:80],
-            "content": item["content"][:MAX_REPAIR_SOURCE_CHARS],
+            "content": item["content"],
         })
     if not safe:
         raise ValueError("Repair agent requires validated official-source evidence.")
