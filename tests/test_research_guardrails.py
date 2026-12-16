@@ -176,7 +176,8 @@ def test_recent_retrieval_is_not_mislabeled_as_fresh_pricing():
     assert check["pricing_freshness_verified"] is False
     assert check["publisher_update_date"] is None
     assert verification["pricing_freshness_verified"] is False
-    assert verification["freshness_basis"].startswith("retrieval_age_only")
+    assert "retrieval timestamps" in verification["freshness_basis"]
+    assert "unverified publisher date signals" in verification["freshness_basis"]
     assert "stale_pricing_sources" not in verification
     assert verification["stale_retrieval_sources"] == []
 
