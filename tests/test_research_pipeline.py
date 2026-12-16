@@ -17,7 +17,8 @@ def setup_research_mocks(tmp_path, monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     test_policy = {
         "version": 1, "topic_class": "test", "minimum_sources": 1,
-        "minimum_domains": 1, "target_sources": 1, "target_domains": 1,
+        "minimum_domains": 1, "minimum_independent_domains": 0,
+        "target_sources": 1, "target_domains": 1, "target_independent_domains": 0,
         "maximum_sources": 10, "rationale": "Test fixture policy.",
         "decision_rule": "Test-only policy.",
     }
