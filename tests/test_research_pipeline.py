@@ -62,7 +62,7 @@ def setup_research_mocks(tmp_path, monkeypatch):
 
     def fake_research(prompt, source_content=""):
         research_calls.append(prompt)
-        source_match = re.search(r"VERIFIED SOURCE 1:\\s*(\\S+)", source_content)
+        source_match = re.search(r"VERIFIED SOURCE 1:\s*(\S+)", source_content)
         evidence_url = source_match.group(1) if source_match else "https://example.com/pricing"
         return {
             "research": (
@@ -221,7 +221,7 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert [item["source_url"] for item in result["sources"]] == [
         "https://publisher.example/research"
     ]
-    assert len(fetch_calls) == 0
+    assert len(fetch_calls) == 1
     assert len(research_calls) == 1
 
 
