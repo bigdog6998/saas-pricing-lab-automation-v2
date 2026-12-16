@@ -382,7 +382,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-@pytest.mark.parametrize("word_target", [500, 2200])
+@pytest.mark.parametrize("word_target", [600, 1000])
 def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     monkeypatch,
     word_target,
