@@ -13,6 +13,7 @@ def valid_job():
         "research_prompt": "Research official CRM pricing and plan limitations.",
         "source_url": "https://example.com/pricing",
         "approved_domains": ["example.com"],
+        "vendor_domains": ["example.com"],
         "primary_keyword": "CRM pricing",
         "word_target": 800,
     }
@@ -651,3 +652,13 @@ def test_curated_19_topic_queue_passes_subject_overlap_gate():
     jobs = job_runner.load_article_jobs()
     assert len(jobs) == 19
     assert job_runner.validate_queue_topic_distinctness(jobs) is True
+
+
+
+def test_approved_domains_do_not_become_vendor_identity_by_default():
+    job = valid_job()
+    job.pop("vendor_domains")
+    job["approved_domains"] = ["example.com", "independent.example"]
+    validated = job_runner.validate_article_job(job)
+    assert validated["vendor_domains"] == []
+    assert "independent.example" in validated["approved_domains"]
