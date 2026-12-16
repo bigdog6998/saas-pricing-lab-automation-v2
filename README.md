@@ -44,23 +44,21 @@ python -m src.main
 
 ## People-first article length
 
-Each job's `word_target` is a planning estimate, not a promise that an article must
-reach that exact count. The current implementation does, however, enforce a
-**600–1,000-word quality range** in its writer/preflight/repair checks. The configured
-default target is 800 words. This is an implementation-level completeness/readability
-gate, not an SEO ranking formula or a claim that longer pages rank better.
+Each job's `word_target` is an advisory planning estimate, not a required
+minimum or an article approval threshold. The default production target is
+2,200 words, but the writer should use the length the evidence and reader's
+question actually require. Concise articles are acceptable when they fully
+answer a narrow question; complex subjects should receive enough space for
+useful detail, qualifications, and limitations.
 
-Google does not prescribe a preferred word count. Articles should be only as long as
-needed to satisfy the reader's intent with accurate, useful, well-supported information.
-The writer should not pad a complete draft merely to reach the estimate. A short article
-can fail if it omits material pricing conditions; a long article can fail if it contains
-errors, filler, or duplication. If verified evidence cannot be covered adequately inside
-the current range, hold the article for review rather than omit important facts.
+There is no fixed 500-word or 2,000-word minimum. Preflight only rejects empty
+content and enforces a 4,000-word processing-safety ceiling. That ceiling is
+not an editorial goal; topics that genuinely need more space are held for
+editorial review rather than compressed. The isolated smoke test uses a shorter
+800-word advisory target.
 
-The proposed future planning ranges and coverage criteria are documented in
-`docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md`. Those ranges are proposals only;
-the active 800-word target and 600–1,000-word enforcement remain unchanged pending
-separate review and full regression testing.
+See `docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md` for the active policy,
+topic-specific planning ranges, and evidence standards.
 
 ## Long-term checkpoint storage
 
