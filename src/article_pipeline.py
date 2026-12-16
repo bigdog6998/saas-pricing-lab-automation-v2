@@ -737,7 +737,6 @@ def create_article(
     }
 
     research_input_keys = (
-        "research_policy_id",
         "research_prompt",
         "source_url",
         "additional_source_urls",
@@ -929,6 +928,8 @@ def create_article(
                 check_prompt=False,
                 additional_source_urls=additional_source_urls,
             )
+            if research_record.get("research_policy") != pipeline_contract["research_policy"]:
+                raise ValueError("Saved research policy does not match the current pipeline contract.")
         except Exception as error:
             _record_stage_failure(
                 topic_id, "research", error, checkpoint,
@@ -956,6 +957,8 @@ def create_article(
             approved_domains=normalized_domains,
             additional_source_urls=additional_source_urls,
         )
+        if research_record.get("research_policy") != pipeline_contract["research_policy"]:
+            raise ValueError("Saved research policy does not match the current pipeline contract.")
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
