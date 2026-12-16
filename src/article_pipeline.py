@@ -3,6 +3,7 @@ import copy
 import os
 
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 from . import config
 from .research_pipeline import (
@@ -23,6 +24,7 @@ from .approved_sources import (
 )
 from .official_sources import (
     normalize_approved_domains,
+    normalize_hostname,
     validate_source_url,
 )
 from .article_writer import write_article
@@ -159,10 +161,11 @@ def validate_research_checkpoint(
             if not normalized_domains.issubset(normalized_saved_domains):
                 raise ValueError("Saved source domains do not include the current approved catalogue.")
             saved_hosts = {
-                normalize_approved_domains([item["source_url"].split("/")[2]]) and
-                item["source_url"].split("/")[2].lower().removeprefix("www.")
+                normalize_hostname(urlparse(item["source_url"]).hostname)
                 for item in research_record.get("sources", [])
-                if isinstance(item, dict) and isinstance(item.get("source_url"), str)
+                if isinstance(item, dict)
+                and isinstance(item.get("source_url"), str)
+                and urlparse(item["source_url"]).hostname
             }
             extra_domains = normalized_saved_domains - normalized_domains
             if not extra_domains.issubset(saved_hosts):
