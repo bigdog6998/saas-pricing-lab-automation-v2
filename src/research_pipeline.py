@@ -646,16 +646,17 @@ def research_official_source(
             or distinct_source_domain_count(source_records) < research_policy["target_domains"]
             or distinct_independent_source_domain_count(source_records) < research_policy["target_independent_domains"]
         )
-        and len(seed_source_urls) < MAX_RESEARCH_SOURCES
+        and len(source_records) < MAX_RESEARCH_SOURCES
     ):
         from .source_discovery import discover_official_source_urls
 
+        verified_seed_urls = [item["source_url"] for item in source_records]
         discovery_attempted = True
         discovered_urls = discover_official_source_urls(
             topic_id=topic_id,
             title=title or topic_id.replace("-", " "),
             research_prompt=prompt,
-            seed_urls=seed_source_urls,
+            seed_urls=verified_seed_urls,
             approved_domains=normalized_domains,
             max_sources=MAX_RESEARCH_SOURCES,
             target_sources=research_policy["target_sources"],
@@ -666,7 +667,7 @@ def research_official_source(
         discovery_report = getattr(discovered_urls, "report", {}) or {}
         print(
             "Official source discovery returned "
-            f"{max(0, len(discovered_urls) - len(seed_source_urls))} additional URL(s)."
+            f"{max(0, len(discovered_urls) - len(verified_seed_urls))} additional URL(s)."
         )
 
         for candidate_url in discovered_urls:
@@ -684,7 +685,7 @@ def research_official_source(
                 continue
             if canonical_candidate_url in attempted_requested_urls:
                 continue
-            if len(seed_source_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
+            if len(verified_seed_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
                 break
             discovery_candidate_count += 1
             fetch_candidate(candidate_url)
