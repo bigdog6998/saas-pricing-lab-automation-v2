@@ -4,14 +4,15 @@ import pytest
 
 from src.research_policy import build_research_policy
 from src.research_guardrails import evaluate_research_sources
+from src.approved_sources import source_role
 
 
-def make_source(url, content):
+def make_source(url, content, vendor_domains=None):
     return {
         "source_url": url,
         "content": content,
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "source_role": "discovered_independent",
+        "source_role": source_role(url, vendor_domains or []),
     }
 
 
@@ -137,11 +138,11 @@ def test_source_guardrails_reject_insufficient_customer_sentiment_evidence():
             "research_policy": policy,
             "sources": [
                 make_source(
-                    "https://review-one.example/acme",
+                    "https://g2.com/acme",
                     "Customers describe onboarding support and setup experiences.",
                 ),
                 make_source(
-                    "https://review-two.example/acme",
+                    "https://capterra.com/acme",
                     "Users report product usability and customer service experiences.",
                 ),
             ],
@@ -154,15 +155,15 @@ def test_source_guardrails_accept_three_independent_domains_for_sentiment():
         "research_policy": policy,
         "sources": [
             make_source(
-                "https://review-one.example/acme",
+                "https://g2.com/acme",
                 "Customers describe onboarding support and setup experiences.",
             ),
             make_source(
-                "https://review-two.example/acme",
+                "https://capterra.com/acme",
                 "Users report product usability and customer service experiences.",
             ),
             make_source(
-                "https://review-three.example/acme",
+                "https://trustradius.com/acme",
                 "Buyers discuss reliability, support and product limitations.",
             ),
         ],
@@ -181,13 +182,14 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
         make_source(
             "https://vendor.example/pricing-models",
             "A vendor describes its preferred SaaS pricing approaches.",
+            vendor_domains=["vendor.example"],
         ),
         make_source(
-            "https://research-one.example/pricing-models",
+            "https://techcrunch.com/pricing-models",
             "An independent report compares subscription and usage pricing.",
         ),
         make_source(
-            "https://research-two.example/pricing-models",
+            "https://g2.com/pricing-models",
             "A second independent study compares SaaS billing models.",
         ),
     ]
@@ -195,6 +197,7 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
     report = evaluate_research_sources({
         "research_policy": policy,
         "sources": sources,
+        "vendor_domains": ["vendor.example"],
     })
     assert report["status"] == "review"
     assert report["distinct_domain_count"] == 3
@@ -207,11 +210,13 @@ def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
     source = make_source(
         "https://acme.example/pricing",
         "Acme CRM pricing includes a monthly subscription plan with stated terms.",
+        vendor_domains=["acme.example"],
     )
     source["source_role"] = "vendor_primary"
     report = evaluate_research_sources({
         "research_policy": policy,
         "sources": [source],
+        "vendor_domains": ["acme.example"],
     })
     assert report["status"] == "pass"
     assert report["independent_domain_count"] == 0

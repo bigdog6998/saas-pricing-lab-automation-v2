@@ -288,7 +288,7 @@ def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
         approved,
         vendor_domains=["other.example"],
     )
-    assert second["sources"][0]["source_role"] == "discovered_independent"
+    assert second["sources"][0]["source_role"] == "unclassified_publisher"
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
 
@@ -343,12 +343,12 @@ def test_allowed_independent_seed_is_not_misclassified_as_vendor_primary(tmp_pat
         "example-topic",
         "Research pricing",
         "https://example.com/pricing",
-        ["example.com", "other.example"],
-        additional_source_urls=["https://other.example/pricing-study"],
+        ["example.com", "techcrunch.com"],
+        additional_source_urls=["https://techcrunch.com/pricing-study"],
         vendor_domains=["example.com"],
     )
     assert result["sources"][0]["source_role"] == "vendor_primary"
-    assert result["sources"][1]["source_role"] == "discovered_independent"
+    assert result["sources"][1]["source_role"] == "industry_reporting"
     assert result["vendor_domains"] == ["example.com"]
 
 
@@ -1273,7 +1273,7 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
 
     assert len(fetch_calls) == 5
     assert caught.value.diagnostics["actual_sources"] == successful_pages
-    assert caught.value.diagnostics["actual_independent_domains"] == 1
+    assert caught.value.diagnostics["actual_independent_domains"] == 0
     assert research_calls == []
 
 
@@ -1297,6 +1297,7 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
             "https://techcrunch.com/2026/saas-pricing-models",
             "https://g2.com/categories/saas-pricing/reviews",
             "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+            "https://sbigrowth.com/2025/saas-pricing-benchmarks",
         ],
     )
 
@@ -1316,8 +1317,18 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
                     "moving toward consumption billing as product usage and customer "
                     "acquisition economics change."
                     if "techcrunch.com" in url
-                    else "Customer review analysis compares buyer feedback on tiered "
-                         "packaging, annual contracts, seat minimums, and perceived value."
+                    else (
+                        "Customer review analysis compares buyer feedback on tiered "
+                        "packaging, annual contracts, seat minimums, and perceived value."
+                        if "g2.com" in url
+                        else (
+                            "Management research examines enterprise software monetization, "
+                            "AI-driven pricing changes, and outcome-based purchasing."
+                            if "mckinsey.com" in url
+                            else "Industry survey evidence compares pricing strategy choices, "
+                                 "revenue models, and monetization practices across SaaS firms."
+                        )
+                    )
                 )
             ),
         }
@@ -1338,7 +1349,7 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     assert result["source_discovery"]["additional_candidates_attempted"] == 2
     assert result["source_discovery"]["additional_sources_accepted"] == 2
     assert distinct_source_domain_count(result["sources"]) >= 3
-    assert distinct_independent_source_domain_count(result["sources"]) >= 3
+    assert distinct_independent_source_domain_count(result["sources"]) >= 2
     assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
@@ -1358,6 +1369,7 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     replacement_urls = [
         "https://techcrunch.com/2026/saas-pricing-models",
         "https://g2.com/categories/saas-pricing/reviews",
+        "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
     ]
 
     discovery_calls = []
@@ -1422,9 +1434,9 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
     assert len(fetch_calls) == 1
 
     discovered = [
-        "https://review-one.example/acme",
-        "https://review-two.example/acme",
-        "https://review-three.example/acme",
+        "https://g2.com/acme",
+        "https://capterra.com/acme",
+        "https://trustradius.com/acme",
     ]
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
@@ -1441,3 +1453,46 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
     assert len({item["source_url"].split("/")[2] for item in result["sources"]}) == 4
     assert len(fetch_calls) == 5
     assert len(research_calls) == 2
+
+
+
+def test_cache_rejects_forged_independent_role_for_vendor_domain(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+        vendor_domains=["example.com"],
+    )
+    cache_path = cache_dir / "example-topic.json"
+    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+    cached["sources"][0]["source_role"] = "industry_reporting"
+    cache_path.write_text(json.dumps(cached), encoding="utf-8")
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+        vendor_domains=["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+    assert result["sources"][0]["source_role"] == "vendor_primary"
+
+
+
+def test_approved_fetch_domains_do_not_automatically_become_vendor_identity(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+    result = research_pipeline.research_official_source(
+        "separate-allowlist-and-vendor-identity",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "techcrunch.com"],
+        additional_source_urls=["https://techcrunch.com/pricing-study"],
+    )
+    assert result["vendor_domains"] == []
+    assert result["sources"][0]["source_role"] == "unclassified_publisher"
+    assert result["sources"][1]["source_role"] == "industry_reporting"

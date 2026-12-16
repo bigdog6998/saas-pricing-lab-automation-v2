@@ -7,7 +7,12 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname
-from .approved_sources import source_domain, MIN_DISTINCT_SOURCE_DOMAINS
+from .approved_sources import (
+    source_domain,
+    source_role,
+    is_independent_source_role,
+    MIN_DISTINCT_SOURCE_DOMAINS,
+)
 from .research_policy import build_research_policy
 
 INJECTION_PATTERNS = {
@@ -93,6 +98,14 @@ def _minimum_independent_domains(record):
 
 def _records(record):
     minimum_sources, _ = _policy_values(record)
+    vendor_domains = record.get("vendor_domains", [])
+    if vendor_domains is None:
+        vendor_domains = []
+    if not isinstance(vendor_domains, list) or not all(
+        isinstance(domain, str) and domain.strip()
+        for domain in vendor_domains
+    ):
+        raise ValueError("Source review requires a valid vendor-domain list.")
     rows = record.get("sources")
     if not isinstance(rows, list) or not rows:
         rows = [{
@@ -108,6 +121,7 @@ def _records(record):
     seen_urls = set()
     seen_content_hashes = set()
     seen_contents = []
+    normalized_rows = []
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
@@ -131,6 +145,16 @@ def _records(record):
         seen_content_hashes.add(content_hash)
         seen_contents.append(item["content"])
         try:
+            expected_role = source_role(item["source_url"], vendor_domains)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Source publisher role cannot be determined safely.") from error
+        supplied_role = item.get("source_role")
+        if supplied_role is not None and supplied_role != expected_role:
+            raise ValueError("Source publisher role does not match its URL and vendor identity.")
+        normalized_item = dict(item)
+        normalized_item["source_role"] = expected_role
+        normalized_rows.append(normalized_item)
+        try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
             if stamp.tzinfo is None or stamp.utcoffset() is None:
                 raise ValueError
@@ -140,7 +164,7 @@ def _records(record):
                 raise ValueError
         except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
             raise ValueError("Source verification timestamp is invalid or in the future.")
-    return rows
+    return normalized_rows
 
 PUBLISHER_DATE_STALE_AFTER_DAYS = 365
 
@@ -246,7 +270,9 @@ def evaluate_research_sources(record):
     _, minimum_domains = _policy_values(record)
     minimum_independent_domains = _minimum_independent_domains(record)
     now = datetime.now(timezone.utc)
-    domains, independent_domains, authority, injections, freshness, price_facts, versions = set(), set(), [], [], [], [], set()
+    domains, independent_domains, vendor_domains = set(), set(), set()
+    community_directory_domains, unclassified_domains = set(), set()
+    authority, injections, freshness, price_facts, versions = [], [], [], [], set()
     stale_publisher_date_sources = []
     future_publisher_date_sources = []
     for item in rows:
@@ -254,9 +280,15 @@ def evaluate_research_sources(record):
         host = urlparse(url).hostname.lower()
         publisher_domain = source_domain(url)
         domains.add(publisher_domain)
-        role = item.get("source_role", "discovered_independent")
-        if role != "vendor_primary":
+        role = item.get("source_role", "unclassified_publisher")
+        if role == "vendor_primary":
+            vendor_domains.add(publisher_domain)
+        elif is_independent_source_role(role):
             independent_domains.add(publisher_domain)
+        elif role == "community_directory":
+            community_directory_domains.add(publisher_domain)
+        else:
+            unclassified_domains.add(publisher_domain)
         role_scores = {
             "vendor_primary": (0.96, "vendor_primary"),
             "government": (0.98, "government"),
@@ -268,12 +300,12 @@ def evaluate_research_sources(record):
             "industry_reporting": (0.80, "industry_reporting"),
             "independent_review": (0.74, "independent_review"),
             "community_directory": (0.45, "community_directory"),
-            "discovered_independent": (0.65, "discovered_independent"),
+            "unclassified_publisher": (0.45, "unclassified_publisher"),
         }
         score, label = role_scores.get(
             role,
             (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk")
-            else ((0.93, "academic") if host.endswith(".edu") else (0.65, "unclassified_or_discovered")),
+            else ((0.93, "academic") if host.endswith(".edu") else (0.45, "unclassified_publisher")),
         )
         authority.append({
             "source_url": url,
@@ -375,6 +407,10 @@ def evaluate_research_sources(record):
         "distinct_domain_count": domain_count,
         "minimum_independent_domain_count": minimum_independent_domains,
         "independent_domain_count": independent_domain_count,
+        "vendor_primary_domain_count": len(vendor_domains),
+        "community_directory_domain_count": len(community_directory_domains),
+        "unclassified_domain_count": len(unclassified_domains),
+        "unclassified_domains": sorted(unclassified_domains),
         "authority": authority,
         "average_authority_score": authority_score,
         "corroboration": {
@@ -383,10 +419,15 @@ def evaluate_research_sources(record):
                 else ("single_independent_domain" if independent_domain_count == 1 else "no_independent_domain")
             ),
             "independent_domain_count": independent_domain_count,
+            "vendor_primary_domain_count": len(vendor_domains),
+            "community_directory_domain_count": len(community_directory_domains),
+            "unclassified_domain_count": len(unclassified_domains),
+            "unclassified_domains": sorted(unclassified_domains),
             "score": corroboration,
             "note": (
-                "Vendor-primary domains are excluded from independent corroboration. "
-                "Distinct registrable domains still do not prove independent ownership."
+                "Only recognized non-vendor publisher roles count toward the independent-publisher minimum. "
+                "Vendor-primary, community-directory, and unclassified domains are excluded. Distinct registrable domains "
+                "still do not prove independent ownership."
             ),
         },
         "prompt_injection": {"detected": bool(injections), "findings": injections},
@@ -412,7 +453,7 @@ def evaluate_research_sources(record):
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
-        "limitations": ["Role-based authority scores are heuristic triage, not proof of accuracy.", "Newly discovered publishers receive a cautious default score until page-level evidence is assessed.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
+        "limitations": ["Role-based authority scores are heuristic triage, not proof of accuracy.", "Newly discovered publishers receive a cautious default score until page-level evidence is assessed.", "Distinct hostnames do not guarantee independent ownership.", "Unclassified publishers do not satisfy independent-publisher minimums.", "Automated price extraction is a warning screen; plan and billing context require review."],
     }
 
 def citation_integrity_assistant(audit, research_record):
@@ -639,7 +680,7 @@ def build_safeguard_writing_guidance(research_record):
             "Treat each safeguard as a research and editorial method, not as decoration or a checklist to mention to readers.",
             "Choose the strongest source role for each claim type; vendor-primary sources establish current vendor facts, government and standards sources establish their own official material, academic sources support only findings within their methods, and reviews support reported customer experiences rather than universal product facts.",
             "Do not mistake role-based authority scores for proof of accuracy. Inspect the page evidence and preserve source-specific scope.",
-            "Vendor-primary domains do not count toward independent-publisher minimums; distinct non-vendor domains still do not prove separate ownership or independent corroboration.",
+            "Only recognized non-vendor publisher roles count toward independent-publisher minimums. Vendor-primary and unclassified domains do not count; distinct recognized publishers still do not prove separate ownership or independent corroboration.",
             "Do not treat multiple pages from one publisher as independent corroboration, and do not assume distinct domains have independent ownership.",
             "Treat retrieval timestamps as retrieval dates only; they do not verify publisher update dates or current pricing.",
             "Resolve source conflicts only when claim-specific authority and evidence support doing so; otherwise explain the conflict or omit the claim.",

@@ -169,8 +169,8 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
         if len(calls) == 1:
             return response_with_urls(), "test-model"
         return response_with_urls(
-            "https://publisher-one.example/market-report",
-            "https://publisher-two.example/pricing-study",
+            "https://techcrunch.com/market-report",
+            "https://g2.com/pricing-study",
         ), "test-model"
 
     monkeypatch.setattr(source_discovery, "generate_content_with_fallback", discover)
@@ -183,11 +183,12 @@ def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch)
         max_sources=5,
         target_sources=3,
         target_domains=3,
+        target_independent_domains=2,
     )
     assert result == [
         "https://vendor.example/pricing",
-        "https://publisher-one.example/market-report",
-        "https://publisher-two.example/pricing-study",
+        "https://techcrunch.com/market-report",
+        "https://g2.com/pricing-study",
     ]
     assert len(calls) == 2
     assert result.report["fallback_used"] is True
@@ -203,8 +204,8 @@ def test_discovery_counts_non_vendor_domains_separately(monkeypatch):
         "generate_content_with_fallback",
         lambda *args, **kwargs: (
             response_with_urls(
-                "https://research-one.example/saas-pricing",
-                "https://research-two.example/usage-pricing",
+                "https://techcrunch.com/saas-pricing",
+                "https://g2.com/usage-pricing",
             ),
             "test-model",
         ),
@@ -222,8 +223,8 @@ def test_discovery_counts_non_vendor_domains_separately(monkeypatch):
         target_independent_domains=2,
     )
     assert result.report["selected_independent_domains"] == [
-        "research-one.example",
-        "research-two.example",
+        "g2.com",
+        "techcrunch.com",
     ]
     assert result.report["target_met"] is True
 
@@ -252,6 +253,7 @@ def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkey
         max_sources=5,
         target_sources=2,
         target_domains=2,
+        target_independent_domains=0,
     )
     assert result == [
         "https://vendor.example/pricing",
@@ -269,10 +271,10 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         "generate_content_with_fallback",
         lambda *args, **kwargs: (
             response_with_urls(
-                "https://zeta.example/most-relevant",
-                "https://zeta.example/second-page",
-                "https://alpha.example/next-publisher",
-                "https://beta.example/third-publisher",
+                "https://techcrunch.com/most-relevant",
+                "https://techcrunch.com/second-page",
+                "https://g2.com/next-publisher",
+                "https://mckinsey.com/third-publisher",
             ),
             "test-model",
         ),
@@ -286,12 +288,13 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         max_sources=5,
         target_sources=4,
         target_domains=4,
+        target_independent_domains=3,
     )
     assert urls == [
         "https://vendor.example/pricing",
-        "https://zeta.example/most-relevant",
-        "https://alpha.example/next-publisher",
-        "https://beta.example/third-publisher",
+        "https://techcrunch.com/most-relevant",
+        "https://g2.com/next-publisher",
+        "https://mckinsey.com/third-publisher",
     ]
 
 
@@ -353,3 +356,35 @@ def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
     assert "hubspot.com, paddle.com" in prompt
     assert "Do not count vendor-primary pages as independent publishers" in prompt
     assert "versioned registry of common commercial publishers" in prompt
+
+
+
+def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://unknown-one.example/market-report",
+                "https://unknown-two.example/pricing-study",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="unclassified-market-research",
+        title="Market-wide SaaS pricing",
+        research_prompt="Find independent market-wide SaaS pricing research.",
+        seed_urls=["https://paddle.com/blog/saas-pricing"],
+        approved_domains=["paddle.com"],
+        vendor_domains=["paddle.com"],
+        max_sources=5,
+        target_sources=3,
+        target_domains=3,
+        target_independent_domains=2,
+    )
+    assert len(result) == 3
+    assert result.report["selected_independent_domains"] == []
+    assert result.report["target_met"] is False

@@ -4,6 +4,7 @@ import pytest
 from src.ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped, reserve_gemini_request
 from src import research_guardrails
 from src.research_guardrails import evaluate_research_sources, citation_integrity_assistant, confidence_score
+from src.approved_sources import source_role
 
 @pytest.fixture(autouse=True)
 def legacy_single_source_cases(monkeypatch):
@@ -12,14 +13,19 @@ def legacy_single_source_cases(monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
-def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
-    return {"source_url": url, "content": content, "checked_at": checked}
+def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00", vendor_domains=None):
+    return {
+        "source_url": url,
+        "content": content,
+        "checked_at": checked,
+        "source_role": source_role(url, vendor_domains or []),
+    }
 
-def record(*sources):
-    return {"sources": list(sources)}
+def record(*sources, vendor_domains=None):
+    return {"sources": list(sources), "vendor_domains": vendor_domains or []}
 
 def test_source_authority_and_single_domain_report():
-    result = evaluate_research_sources(record(source()))
+    result = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     assert result["status"] == "pass"
     assert result["corroboration"]["status"] == "single_independent_domain"
     assert result["source_hashes"][0]["sha256"]
@@ -31,8 +37,9 @@ def test_prompt_injection_blocks_source_before_research():
 
 def test_conflicting_same_plan_price_requires_review():
     result = evaluate_research_sources(record(
-        source(),
-        source("https://vendor.example/plans", "The Pro plan costs $30 per month."),
+        source(vendor_domains=["vendor.example"]),
+        source("https://vendor.example/plans", "The Pro plan costs $30 per month.", vendor_domains=["vendor.example"]),
+        vendor_domains=["vendor.example"],
     ))
     assert result["status"] == "review"
     assert result["contradictions"]
@@ -43,9 +50,9 @@ def test_stale_pricing_requires_review():
     assert result["pricing_verification"]["stale_retrieval_sources"]
 
 def test_citation_integrity_rechecks_exact_quote():
-    data = record(source())
+    data = record(source(url="https://techcrunch.com/pricing"))
     audit = {"passed": True, "sentences": [{
-        "verdict": "supported", "source_url": "https://vendor.example/pricing",
+        "verdict": "supported", "source_url": "https://techcrunch.com/pricing",
         "quote": "Pro plan costs $20",
     }]}
     assert citation_integrity_assistant(audit, data)["status"] == "pass"
@@ -53,7 +60,7 @@ def test_citation_integrity_rechecks_exact_quote():
     assert citation_integrity_assistant(audit, data)["status"] == "blocked"
 
 def test_confidence_score_is_bounded_and_explained():
-    source_report = evaluate_research_sources(record(source()))
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(source_report, {"citation_coverage": 1.0}, {
         "sentence_count": 10, "supported_count": 10,
     })
@@ -217,7 +224,7 @@ def test_citation_integrity_explains_failed_evidence_and_low_coverage():
 
 
 def test_confidence_score_explains_low_evidence_coverage_without_changing_threshold():
-    source_report = evaluate_research_sources(record(source()))
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(
         source_report,
         {"citation_coverage": 0.04},
@@ -322,7 +329,7 @@ def test_recent_publisher_modified_date_is_reported_but_not_verified():
     from datetime import datetime, timezone
 
     current = datetime.now(timezone.utc).date().isoformat()
-    item = source()
+    item = source(url="https://vendor.example/pricing")
     item["publisher_date_signals"] = [{
         "signal_type": "page_modified_metadata",
         "value": current,
@@ -339,7 +346,7 @@ def test_recent_publisher_modified_date_is_reported_but_not_verified():
 
 
 def test_stale_publisher_modified_date_requires_review():
-    item = source()
+    item = source(url="https://vendor.example/pricing")
     item["publisher_date_signals"] = [{
         "signal_type": "page_modified_metadata",
         "value": "2024-01-01",
@@ -360,7 +367,7 @@ def test_future_publisher_date_signal_requires_review():
     from datetime import datetime, timedelta, timezone
 
     future = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
-    item = source()
+    item = source(url="https://vendor.example/pricing")
     item["publisher_date_signals"] = [{
         "signal_type": "page_modified_metadata",
         "value": future,
@@ -411,3 +418,49 @@ def test_recent_modified_signal_takes_precedence_over_old_published_date():
     assessment = result["pricing_verification"]["checks"][0]["publisher_date_assessment"]
     assert assessment["status"] == "recent_date_signal_unverified"
     assert assessment["selected_signal"]["signal_type"] == "page_modified_metadata"
+
+
+
+def test_unclassified_publisher_does_not_satisfy_independent_minimum():
+    item = source(url="https://vendor.example/pricing")
+    item["source_role"] = "unclassified_publisher"
+    data = {
+        "sources": [item],
+        "research_policy": {
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "minimum_independent_domains": 1,
+        },
+    }
+    result = evaluate_research_sources(data)
+    assert result["status"] == "review"
+    assert result["independent_domain_count"] == 0
+    assert result["unclassified_domain_count"] == 1
+    assert result["unclassified_domains"] == ["vendor.example"]
+    assert "unclassified domains are excluded" in result["corroboration"]["note"].lower()
+
+
+
+def test_guardrails_reject_forged_independent_role_for_unknown_domain():
+    item = source(url="https://vendor.example/pricing")
+    item["source_role"] = "industry_reporting"
+    with pytest.raises(ValueError, match="does not match its URL"):
+        evaluate_research_sources(record(item))
+
+
+
+def test_community_directory_is_reported_but_not_counted_as_independent():
+    item = source(url="https://producthunt.com/products/example")
+    data = {
+        "sources": [item],
+        "research_policy": {
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "minimum_independent_domains": 1,
+        },
+    }
+    result = evaluate_research_sources(data)
+    assert result["status"] == "review"
+    assert result["independent_domain_count"] == 0
+    assert result["community_directory_domain_count"] == 1
+    assert result["unclassified_domain_count"] == 0

@@ -108,14 +108,14 @@ def make_research_record():
             "checked_at": checked,
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
-            "source_role": "unclassified",
+            "source_role": "unclassified_publisher",
             "content": content,
         }
         for url, content in zip(urls, contents)
     ]
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
-        f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
+        f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
@@ -129,6 +129,9 @@ def make_research_record():
         "source_urls": urls,
         "sources": sources,
         "approved_domains": expand_approved_domains(["example.com"]),
+        "vendor_domains": [],
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "checked_at": checked,
         "research": (
             "## Claim-Level Evidence Map\n"
@@ -765,7 +768,7 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
                 "source_url": "https://example.com/pricing",
                 "additional_source_urls": [],
                 "approved_domains": expand_approved_domains(["example.com"]),
-                "vendor_domains": ["example.com"],
+                "vendor_domains": [],
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
@@ -845,7 +848,7 @@ def test_changed_research_prompt_refreshes_research_and_article(
                 "source_url": "https://example.com/pricing",
                 "additional_source_urls": [],
                 "approved_domains": expand_approved_domains(["example.com"]),
-                "vendor_domains": ["example.com"],
+                "vendor_domains": [],
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
@@ -958,6 +961,40 @@ def test_research_checkpoint_accepts_current_approved_domain():
     )
 
     assert result is None
+
+
+def test_research_checkpoint_rejects_forged_independent_publisher_role():
+    record = make_research_record()
+    record["sources"][0]["source_role"] = "industry_reporting"
+    record["source_content"] = record["source_content"].replace(
+        "SOURCE ROLE: unclassified_publisher",
+        "SOURCE ROLE: industry_reporting",
+        1,
+    )
+    record["source_content_length"] = len(record["source_content"])
+
+    with pytest.raises(ValueError, match="invalid additional source evidence") as error:
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+    assert "publisher role does not match" in str(error.value.__cause__)
+
+
+def test_research_checkpoint_rejects_changed_vendor_identity():
+    record = make_research_record()
+    with pytest.raises(ValueError, match="vendor identity does not match"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+            vendor_domains=["other.example"],
+        )
 
 
 @pytest.mark.parametrize(
@@ -1289,14 +1326,14 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
                 "publisher_date_signals": [],
                 "publisher_date_signals_verified": False,
-                "source_role": "unclassified",
+                "source_role": "unclassified_publisher",
                 "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
         ]
         evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
-            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(records)
         )
@@ -1320,6 +1357,9 @@ def test_changing_additional_sources_invalidates_saved_research(
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
             "approved_domains": expand_approved_domains(["example.com"]),
+            "vendor_domains": [],
+            "source_role_version": SOURCE_ROLE_VERSION,
+            "discovery_policy_version": DISCOVERY_POLICY_VERSION,
             "checked_at": records[-1]["checked_at"],
             "research": (
                 "## Claim-Level Evidence Map\n"
@@ -1576,7 +1616,7 @@ def test_stage_failure_checkpoint_preserves_structured_research_diagnostics(monk
         "research",
         error,
         checkpoint={"saved_research": "preserved"},
-        inputs={"vendor_domains": ["example.com"]},
+        inputs={"vendor_domains": []},
         path=tmp_path / "progress.json",
     )
     saved = captured["checkpoint_data"]

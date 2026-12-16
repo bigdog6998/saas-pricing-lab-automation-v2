@@ -15,6 +15,7 @@ from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
     distinct_independent_source_domain_count,
+    is_independent_source_role,
     SOURCE_ROLE_VERSION,
     source_role,
     source_domain,
@@ -257,6 +258,7 @@ def validate_cache_record(
         or not valid_timestamp(item.get("checked_at"))
         or not valid_publisher_date_signals(item.get("publisher_date_signals"))
         or item.get("publisher_date_signals_verified") is not False
+        or item.get("source_role") != source_role(item["source_url"], cached_vendor_values)
         for index, item in enumerate(source_records)
     ):
         return False
@@ -432,7 +434,7 @@ def research_official_source(
 
     normalized_domains = expand_approved_domains(approved_domains)
     if vendor_domains is None:
-        vendor_domains = approved_domains
+        vendor_domains = []
     try:
         normalized_vendor_domains = (
             sorted(normalize_approved_domains(vendor_domains))
@@ -740,13 +742,17 @@ def research_official_source(
                 {
                     "url": item["source_url"],
                     "publisher_domain": source_domain(item["source_url"]),
-                    "source_role": item.get("source_role", "unclassified"),
+                    "source_role": item.get("source_role", "unclassified_publisher"),
                 }
                 for item in source_records
             ],
         })
 
-    source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
+    source_quality_audit = evaluate_research_sources({
+        "sources": source_records,
+        "research_policy": research_policy,
+        "vendor_domains": normalized_vendor_domains,
+    })
     if source_quality_audit["status"] != "pass":
         raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
 
@@ -841,7 +847,7 @@ def research_official_source(
                 or sorted({
                     source_domain(item["source_url"])
                     for item in source_records
-                    if item.get("source_role", "discovered_independent") != "vendor_primary"
+                    if is_independent_source_role(item.get("source_role", "unclassified_publisher"))
                 })
             ),
             "target_met": (

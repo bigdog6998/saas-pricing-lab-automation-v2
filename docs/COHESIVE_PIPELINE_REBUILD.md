@@ -207,3 +207,39 @@ a publisher date signal older than 365 days or a future-dated signal are held
 for review. A recent signal is still marked unverified and never sets
 `pricing_freshness_verified` to true. Retrieval time remains distinct from
 publisher update time. Missing or unparseable dates are not described as fresh.
+
+
+## Phase 3 — deterministic publisher-role verification
+
+The publisher-role audit was tightened after identifying that an arbitrary new
+domain could previously be labelled independent simply because it was not a
+known vendor. The role registry now has three outcomes:
+
+- **Vendor-primary:** the job's explicit vendor roots or the versioned known-vendor
+  registry identify the publisher as a product/vendor source.
+- **Recognized independent role:** a deterministic publisher catalogue or
+  authority rule identifies the publisher as industry reporting, independent
+  review, analyst research, academic research, government, standards, or
+  institutional research. Only these roles satisfy topic-specific independent
+  publisher minimums. Community directories are recognized but support discovery
+  or community signals only; they do not satisfy independent-publisher minimums.
+- **Unclassified publisher:** a newly discovered domain that is not yet
+  recognized. Its pages may still be fetched, cited, and assessed for relevant
+  facts, but the domain does not count toward the independent-publisher floor.
+
+The approved-domain list is only a network-fetch allowlist; it is not treated
+as the vendor identity list. The optional `vendor_domains` field identifies
+the product/vendor publisher roots and defaults to empty when omitted. The 19
+queued product-pricing jobs now declare their vendor domains explicitly.
+
+The system recomputes the role from the final source URL and the job's vendor
+identity. It does not trust a model-supplied or cached role label. Research
+caches and article checkpoints carry bumped role/discovery versions, and
+mismatched or forged role labels cause refresh/rejection. Discovery can still
+accept unknown domains as useful candidates, but it cannot report the
+independent-publisher target as met until recognized publishers are present.
+
+This is a publisher-role heuristic, not proof of separate ownership, absence
+of commercial interests, or factual reliability. The page-level authority,
+methodology, freshness, contradiction, claim-evidence, citation, quality, and
+publication gates remain required.

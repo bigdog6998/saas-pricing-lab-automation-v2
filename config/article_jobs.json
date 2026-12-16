@@ -8,7 +8,10 @@
       "hubspot.com"
     ],
     "primary_keyword": "HubSpot pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "hubspot.com"
+    ]
   },
   {
     "topic_id": "salesforce-sales-pricing",
@@ -19,7 +22,10 @@
       "salesforce.com"
     ],
     "primary_keyword": "Salesforce Sales Cloud pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "salesforce.com"
+    ]
   },
   {
     "topic_id": "zoho-crm-pricing",
@@ -30,7 +36,10 @@
       "zoho.com"
     ],
     "primary_keyword": "Zoho CRM pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "zoho.com"
+    ]
   },
   {
     "topic_id": "pipedrive-pricing",
@@ -41,7 +50,10 @@
       "pipedrive.com"
     ],
     "primary_keyword": "Pipedrive pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "pipedrive.com"
+    ]
   },
   {
     "topic_id": "asana-pricing",
@@ -52,7 +64,10 @@
       "asana.com"
     ],
     "primary_keyword": "Asana pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "asana.com"
+    ]
   },
   {
     "topic_id": "clickup-pricing",
@@ -63,7 +78,10 @@
       "clickup.com"
     ],
     "primary_keyword": "ClickUp pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "clickup.com"
+    ]
   },
   {
     "topic_id": "notion-pricing",
@@ -74,7 +92,10 @@
       "notion.com"
     ],
     "primary_keyword": "Notion pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "notion.com"
+    ]
   },
   {
     "topic_id": "airtable-pricing",
@@ -85,7 +106,10 @@
       "airtable.com"
     ],
     "primary_keyword": "Airtable pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "airtable.com"
+    ]
   },
   {
     "topic_id": "mailchimp-pricing",
@@ -96,7 +120,10 @@
       "mailchimp.com"
     ],
     "primary_keyword": "Mailchimp pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "mailchimp.com"
+    ]
   },
   {
     "topic_id": "activecampaign-pricing",
@@ -107,7 +134,10 @@
       "activecampaign.com"
     ],
     "primary_keyword": "ActiveCampaign pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "activecampaign.com"
+    ]
   },
   {
     "topic_id": "intercom-pricing",
@@ -118,7 +148,10 @@
       "intercom.com"
     ],
     "primary_keyword": "Intercom pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "intercom.com"
+    ]
   },
   {
     "topic_id": "zendesk-pricing",
@@ -129,7 +162,10 @@
       "zendesk.com"
     ],
     "primary_keyword": "Zendesk pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "zendesk.com"
+    ]
   },
   {
     "topic_id": "freshdesk-pricing",
@@ -140,7 +176,10 @@
       "freshworks.com"
     ],
     "primary_keyword": "Freshdesk pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "freshworks.com"
+    ]
   },
   {
     "topic_id": "zapier-pricing",
@@ -151,7 +190,10 @@
       "zapier.com"
     ],
     "primary_keyword": "Zapier pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "zapier.com"
+    ]
   },
   {
     "topic_id": "semrush-pricing",
@@ -162,7 +204,10 @@
       "semrush.com"
     ],
     "primary_keyword": "Semrush pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "semrush.com"
+    ]
   },
   {
     "topic_id": "quickbooks-online-pricing",
@@ -173,7 +218,10 @@
       "quickbooks.intuit.com"
     ],
     "primary_keyword": "QuickBooks Online pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "quickbooks.intuit.com"
+    ]
   },
   {
     "topic_id": "xero-pricing",
@@ -184,7 +232,10 @@
       "xero.com"
     ],
     "primary_keyword": "Xero pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "xero.com"
+    ]
   },
   {
     "topic_id": "clickup-ai-credits",
@@ -199,7 +250,10 @@
       "help.clickup.com"
     ],
     "primary_keyword": "ClickUp AI credits",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "clickup.com"
+    ]
   },
   {
     "topic_id": "atlassian-usage-based-pricing",
@@ -213,6 +267,9 @@
       "atlassian.com"
     ],
     "primary_keyword": "Atlassian usage based pricing",
-    "word_target": 2200
+    "word_target": 2200,
+    "vendor_domains": [
+      "atlassian.com"
+    ]
   }
 ]
