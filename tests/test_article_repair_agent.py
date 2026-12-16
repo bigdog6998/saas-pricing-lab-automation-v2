@@ -116,3 +116,21 @@ def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
             title="Pricing Guide",
             primary_keyword="pricing",
         )
+
+def test_repair_agent_retains_more_than_five_source_records():
+    record = {
+        "sources": [
+            {
+                "source_url": f"https://vendor.example/pricing/section-{index}",
+                "checked_at": "2026-12-10T00:00:00Z",
+                "content": f"Official pricing evidence section {index}.",
+            }
+            for index in range(1, 7)
+        ]
+    }
+
+    records = _source_records(record)
+
+    assert len(records) == 6
+    assert records[-1]["source_url"].endswith("section-6")
+    assert records[-1]["content"] == "Official pricing evidence section 6."
