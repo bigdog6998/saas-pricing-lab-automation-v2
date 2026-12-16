@@ -98,7 +98,7 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 
 1. The research-policy classifier treats any prompt containing “pricing” as first-party product facts unless an earlier keyword branch matches. A broad topic such as “SaaS Pricing Models” can therefore receive the narrow one-source floor. This is a policy-classification defect.
 2. Research-policy versioning exists, but policy consumers and explanatory comments still describe fixed five-source behavior in places. Comments and documentation need to be reconciled with the actual topic-adaptive floors.
-3. Editorial length is represented in multiple places with different accepted ranges. The job runner and preflight enforce 600–1,000 words; the lower-level pipeline and writer accept wider targets. This makes the true contract dependent on the entry point.
+3. Editorial length was represented in multiple places with conflicting ranges. The rebuild now makes the word target advisory across the writer, repair agent, preflight, and job runner; only a non-empty-content check and 4,000-word processing cap remain.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
@@ -164,7 +164,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
 - The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
 - Writer, repair, preflight, job validation, smoke-test reporting, and the specialist suite now share the contract's editorial bounds or validate the same contract snapshot.
-- Current editorial policy remains 600–1,000 words with an 800-word target. This change aligns enforcement; it does not increase article length.
+- The default production planning target is now 2,200 words, advisory only. There is no fixed minimum or 1,000-word ceiling; 4,000 words is a processing-safety limit. The isolated smoke test retains an 800-word advisory target.
 
 ### Live smoke-test diagnostic — 16 December 2026
 
