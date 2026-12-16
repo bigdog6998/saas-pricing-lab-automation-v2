@@ -165,8 +165,10 @@ def make_gate_result(
     """Create a bounded, consistently shaped gate result."""
     if not isinstance(gate, str) or not gate.strip():
         raise ValueError("Gate name is required.")
-    if status not in GATE_STATUSES:
+    if not isinstance(status, str) or status not in GATE_STATUSES:
         raise ValueError("Gate status is invalid.")
+    if isinstance(errors, (str, bytes)) or isinstance(warnings, (str, bytes)):
+        raise ValueError("Gate diagnostics must be lists of text.")
     error_list = list(errors)
     warning_list = list(warnings)
     if (
@@ -195,6 +197,8 @@ def aggregate_gate_results(
         isinstance(item, str) and item.strip() for item in required_gates
     ):
         raise ValueError("Required gate names are invalid.")
+    if isinstance(gate_results, (str, bytes)):
+        raise ValueError("Gate results must be an iterable of gate objects.")
     required = list(required_gates)
     if len(required) != len(set(required)):
         raise ValueError("Required gate names must be unique.")
