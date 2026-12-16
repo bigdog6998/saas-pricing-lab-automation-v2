@@ -304,6 +304,31 @@ def discover_official_source_urls(
             and len(report["selected_independent_domains"]) >= target_independent_domains
         )
         report["fallback_used"] = len(report["attempts"]) > 1
+        missing_sources = max(0, target_sources - len(selected))
+        missing_domains = max(0, target_domains - len(report["selected_domains"]))
+        missing_independent = max(
+            0, target_independent_domains - len(report["selected_independent_domains"])
+        )
+        if report["target_met"]:
+            reason_code = "targets_met"
+        elif missing_independent:
+            reason_code = "insufficient_independent_publishers"
+        elif missing_domains:
+            reason_code = "insufficient_publisher_diversity"
+        else:
+            reason_code = "insufficient_source_count"
+        report["shortfall"] = {
+            "sources": missing_sources,
+            "publisher_domains": missing_domains,
+            "independent_publisher_domains": missing_independent,
+        }
+        report["reason_code"] = reason_code
+        report["summary"] = (
+            f"Found {len(selected)}/{target_sources} sources across "
+            f"{len(report['selected_domains'])}/{target_domains} publisher domains, "
+            f"including {len(report['selected_independent_domains'])}/"
+            f"{target_independent_domains} independent publishers."
+        )
         return DiscoveryResult(selected, report)
 
     if len(selected) >= max_sources or (
