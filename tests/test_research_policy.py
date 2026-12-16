@@ -1,0 +1,103 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from src.research_policy import build_research_policy
+from src.research_guardrails import evaluate_research_sources
+
+
+def make_source(url, content):
+    return {
+        "source_url": url,
+        "content": content,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "source_role": "discovered_independent",
+    }
+
+
+def test_pricing_policy_allows_narrow_first_party_fact_with_one_source():
+    policy = build_research_policy(prompt="Current Acme CRM pricing and plan costs")
+    assert policy["topic_class"] == "first_party_product_facts"
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["target_sources"] > policy["minimum_sources"]
+
+
+def test_customer_sentiment_policy_requires_independent_publishers():
+    policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
+    assert policy["topic_class"] == "customer_sentiment"
+    assert policy["minimum_sources"] == 3
+    assert policy["minimum_domains"] == 3
+
+
+def test_comparison_and_market_policies_use_stronger_evidence_floors():
+    comparison = build_research_policy(prompt="Compare Acme CRM with alternatives")
+    market = build_research_policy(prompt="CRM market size and industry forecast")
+    assert comparison["minimum_sources"] == 3
+    assert comparison["minimum_domains"] == 3
+    assert market["minimum_sources"] == 3
+    assert market["minimum_domains"] == 3
+
+
+def test_general_policy_is_not_a_universal_five_source_gate():
+    policy = build_research_policy(prompt="How do relational databases work?")
+    assert policy["topic_class"] == "general_research"
+    assert policy["minimum_sources"] == 2
+    assert policy["minimum_domains"] == 2
+
+
+def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
+    policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [
+            make_source(
+                "https://acme.example/pricing",
+                "Acme CRM pricing includes a monthly subscription plan with stated terms.",
+            )
+        ],
+    })
+    assert report["status"] == "pass"
+    assert report["minimum_source_count"] == 1
+    assert report["minimum_domain_count"] == 1
+
+
+def test_source_guardrails_reject_insufficient_customer_sentiment_evidence():
+    policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
+    with pytest.raises(ValueError, match="requires 3"):
+        evaluate_research_sources({
+            "research_policy": policy,
+            "sources": [
+                make_source(
+                    "https://review-one.example/acme",
+                    "Customers describe onboarding support and setup experiences.",
+                ),
+                make_source(
+                    "https://review-two.example/acme",
+                    "Users report product usability and customer service experiences.",
+                ),
+            ],
+        })
+
+
+def test_source_guardrails_accept_three_independent_domains_for_sentiment():
+    policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [
+            make_source(
+                "https://review-one.example/acme",
+                "Customers describe onboarding support and setup experiences.",
+            ),
+            make_source(
+                "https://review-two.example/acme",
+                "Users report product usability and customer service experiences.",
+            ),
+            make_source(
+                "https://review-three.example/acme",
+                "Buyers discuss reliability, support and product limitations.",
+            ),
+        ],
+    })
+    assert report["status"] == "pass"
+    assert report["independent_domain_count"] == 3
