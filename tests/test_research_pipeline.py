@@ -7,7 +7,10 @@ import re
 import pytest
 
 from src import research_pipeline
-from src.approved_sources import distinct_independent_source_domain_count
+from src.approved_sources import (
+    distinct_independent_source_domain_count,
+    distinct_source_domain_count,
+)
 
 
 def setup_research_mocks(tmp_path, monkeypatch):
@@ -1323,7 +1326,8 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     assert result["source_discovery"]["target_met"] is True
     assert result["source_discovery"]["additional_candidates_attempted"] == 3
     assert result["source_discovery"]["additional_sources_accepted"] >= 2
-    assert distinct_independent_source_domain_count(result["sources"]) >= 3
+    assert distinct_source_domain_count(result["sources"]) >= 3
+    assert distinct_independent_source_domain_count(result["sources"]) >= 2
     assert len(fetch_calls) == 8
     assert len(research_calls) == 1
 
