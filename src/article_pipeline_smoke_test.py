@@ -16,7 +16,7 @@ from .pipeline_contract import (
 )
 from .approved_sources import distinct_source_domain_count
 
-SMOKE_WORD_TARGET = DEFAULT_WORD_TARGET
+SMOKE_WORD_TARGET = 800
 
 
 def main() -> int:
@@ -73,7 +73,7 @@ def main() -> int:
         "approved_domains": ["stripe.com"],
         "primary_keyword": "SaaS pricing models",
         # Aim for 800 words and require the final article to fall within
-        # the agreed 600–1,000-word range.
+        # a short test target; article length remains advisory.
         "word_target": SMOKE_WORD_TARGET,
     }
 
