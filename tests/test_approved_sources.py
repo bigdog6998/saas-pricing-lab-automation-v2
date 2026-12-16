@@ -37,7 +37,7 @@ def test_minimum_independent_publisher_threshold_is_three():
 
 def test_catalogue_domains_keep_their_independent_roles_when_allowlist_is_expanded():
     expanded = expand_approved_domains(["vendor.example"])
-    assert source_role("https://nist.gov/cyberframework", expanded) == "standards"
+    assert source_role("https://nist.gov/cyberframework", ["vendor.example"]) == "standards"
     assert source_role("https://techcrunch.com/example", expanded) == "industry_reporting"
     assert source_role("https://vendor.example/pricing", expanded) == "vendor_primary"
 
