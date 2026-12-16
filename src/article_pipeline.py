@@ -485,6 +485,21 @@ def validate_quality_result(quality_result: dict) -> None:
             "Article quality checker returned inconsistent results."
         )
 
+    if "gate_report" in quality_result:
+        gate_report = quality_result.get("gate_report")
+        if not isinstance(gate_report, dict):
+            raise ValueError("Article quality checker returned an invalid gate report.")
+        try:
+            recomputed_gates = aggregate_gate_results(gate_report.get("gate_results", []))
+        except (TypeError, ValueError) as error:
+            raise ValueError("Article quality checker returned an invalid gate report.") from error
+        if (
+            gate_report.get("disposition") != recomputed_gates["disposition"]
+            or gate_report.get("passed") is not recomputed_gates["passed"]
+            or quality_result["passed"] is not recomputed_gates["passed"]
+        ):
+            raise ValueError("Article quality checker returned inconsistent gate results.")
+
 
 def validate_registration(registration: dict, title: str) -> None:
     """Check that a saved registration belongs to the current title."""
