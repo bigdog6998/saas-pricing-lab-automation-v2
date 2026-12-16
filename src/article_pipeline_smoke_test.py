@@ -55,8 +55,6 @@ def main() -> int:
             "Use the Customer Platform page for bundle prices; individual Hub pages "
             "including Marketing Hub may clarify hub-specific features or limits, "
             "but must never be substituted for the bundled Customer Platform price. "
-            "may clarify hub-specific features or limits but must never be substituted "
-            "for the bundled Customer Platform price. "
             "For every numeric fact preserve its complete context and quote the "
             "exact text that proves it. Ignore navigation numbers and unrelated "
             "page counts. Mark each buyer question VERIFIED, NOT STATED, "
