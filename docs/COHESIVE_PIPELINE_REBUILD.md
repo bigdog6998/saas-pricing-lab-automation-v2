@@ -227,6 +227,11 @@ known vendor. The role registry now has three outcomes:
   recognized. Its pages may still be fetched, cited, and assessed for relevant
   facts, but the domain does not count toward the independent-publisher floor.
 
+The approved-domain list is only a network-fetch allowlist; it is not treated
+as the vendor identity list. The optional `vendor_domains` field identifies
+the product/vendor publisher roots and defaults to empty when omitted. The 19
+queued product-pricing jobs now declare their vendor domains explicitly.
+
 The system recomputes the role from the final source URL and the job's vendor
 identity. It does not trust a model-supplied or cached role label. Research
 caches and article checkpoints carry bumped role/discovery versions, and
