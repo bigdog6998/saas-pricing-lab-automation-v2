@@ -5,7 +5,6 @@ import os
 from datetime import datetime, timezone
 
 from . import config
-from .wordpress_inventory import WordPressPublicInventory
 from .research_pipeline import (
     research_official_source,
     validate_topic_id,
@@ -754,6 +753,10 @@ def create_article(
     # only; private drafts are not visible through the public WordPress API.
     wordpress_inventory = []
     if config.AUTOMATION_ENABLED:
+        # Import the read-only WordPress inventory only for enabled automation.
+        # Isolated smoke tests therefore do not load WordPress integration code.
+        from .wordpress_inventory import WordPressPublicInventory
+
         # Keep production duplicate detection independent from the staging-only
         # WP_URL used by the draft publisher. Never let a staging destination
         # silently narrow the public inventory used to prevent live-site duplicates.
