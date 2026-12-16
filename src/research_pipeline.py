@@ -454,6 +454,7 @@ def research_official_source(
     seen_content_hashes = set()
     seen_contents = []
     fetch_failure_count = 0
+    duplicate_count = 0
     attempted_requested_urls = set()
 
     def canonical_source_url(url):
@@ -464,7 +465,7 @@ def research_official_source(
         ).geturl().rstrip("/")
 
     def fetch_candidate(requested_url):
-        nonlocal fetch_failure_count
+        nonlocal fetch_failure_count, duplicate_count
 
         try:
             validate_source_url(requested_url, set(normalized_domains))
@@ -526,15 +527,26 @@ def research_official_source(
         content_hash = hashlib.sha256(
             source["content"].encode("utf-8")
         ).hexdigest()
-        if (
-            any(
-                canonical_source_url(item["source_url"]) == canonical_fetched_url
-                for item in source_records
-            )
-            or content_hash in seen_content_hashes
+        duplicate_url = any(
+            canonical_source_url(item["source_url"]) == canonical_fetched_url
+            for item in source_records
+        )
+        duplicate_content = (
+            content_hash in seen_content_hashes
             or source_content_is_duplicate(source["content"], seen_contents)
-        ):
+        )
+        if duplicate_url or duplicate_content:
             fetch_failure_count += 1
+            duplicate_count += 1
+            reason = (
+                "same final URL as an earlier page"
+                if duplicate_url
+                else "identical or near-identical page text"
+            )
+            safe_url = urlparse(source["source_url"])._replace(
+                query="", fragment=""
+            ).geturl()
+            print(f"Official source skipped as duplicate: {safe_url} ({reason})")
             return
 
         seen_content_hashes.add(content_hash)
@@ -553,6 +565,11 @@ def research_official_source(
     for requested_url in seed_source_urls:
         fetch_candidate(requested_url)
 
+    print(
+        f"Official source seeds: {len(source_records)} accepted from "
+        f"{len(seed_source_urls)} configured URLs."
+    )
+
     if (
         len(source_records) < MIN_RESEARCH_SOURCES
         and len(seed_source_urls) < MAX_RESEARCH_SOURCES
@@ -567,6 +584,10 @@ def research_official_source(
             seed_urls=seed_source_urls,
             approved_domains=normalized_domains,
             max_sources=MAX_RESEARCH_SOURCES,
+        )
+        print(
+            "Official source discovery returned "
+            f"{max(0, len(discovered_urls) - len(seed_source_urls))} additional URL(s)."
         )
 
         for candidate_url in discovered_urls:
@@ -585,9 +606,19 @@ def research_official_source(
                 break
 
     if len(source_records) < MIN_RESEARCH_SOURCES:
+        fetch_error_count = fetch_failure_count - duplicate_count
+        print(
+            "Official source research totals: "
+            f"accepted={len(source_records)}, fetch_errors={fetch_error_count}, "
+            f"duplicates={duplicate_count}, "
+            f"discovery_candidates_attempted={discovery_candidate_count}."
+        )
         raise ValueError(
             f"Only {len(source_records)} distinct approved pages were successfully fetched; "
-            f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting."
+            f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting. "
+            f"Diagnostics: fetch_errors={fetch_error_count}, "
+            f"duplicates={duplicate_count}, "
+            f"discovery_candidates_attempted={discovery_candidate_count}."
         )
 
     source_quality_audit = evaluate_research_sources({"sources": source_records})
