@@ -37,12 +37,6 @@ def main() -> int:
 
     # Import only the content pipeline and its local data managers.
     from . import article_pipeline, research_pipeline, topic_manager
-    from .progress_store import DEFAULT_PATH
-
-    if DEFAULT_PATH == Path("data/progress.json"):
-        # The pipeline receives an explicit temporary progress path below.
-        pass
-
     job = {
         "topic_id": "smoke-hubspot-pricing-isolated",
         "title": "HubSpot Customer Platform Pricing: Plans, Costs, and What's Included",
@@ -105,6 +99,17 @@ def main() -> int:
                 "get_registered_topic",
                 lambda title: topic_manager.get_registered_topic(
                     title, registry_path
+                ),
+            ),
+            patch.object(
+                article_pipeline,
+                "find_topic_overlaps",
+                lambda title, topics=None, exclude_topic_id=None: (
+                    topic_manager.find_topic_overlaps(
+                        title,
+                        topic_manager.load_topics(registry_path),
+                        exclude_topic_id=exclude_topic_id,
+                    )
                 ),
             ),
             patch.object(
