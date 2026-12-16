@@ -257,7 +257,30 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["published"] is False
     assert result["approved_for_review"] is True
     assert result["quality"]["passed"] is True
+    assert result["quality"]["gate_report"]["disposition"] == "PASS"
+    assert result["quality"]["pipeline_contract_id"]
 
+
+def test_pipeline_rejects_word_target_outside_shared_contract_before_research(monkeypatch, tmp_path):
+    configure_new_topic(monkeypatch)
+    research_calls = []
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_calls.append(kwargs),
+    )
+    with pytest.raises(ValueError, match="Word target must be between 600 and 1000"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            word_target=1800,
+            progress_path=tmp_path / "progress.json",
+        )
+    assert research_calls == []
 
 
 def test_article_pipeline_stops_after_two_independently_rejected_repairs(
