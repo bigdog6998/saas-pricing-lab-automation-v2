@@ -800,7 +800,7 @@ def test_changed_research_prompt_refreshes_research_and_article(
                 "title": "CRM Software Pricing Guide",
                 "research_prompt": "Old research prompt.",
                 "source_url": "https://example.com/pricing",
-                "approved_domains": ["example.com"],
+                "approved_domains": expand_approved_domains(["example.com"]),
                 "primary_keyword": "CRM software",
                 "word_target": 1800,
             },
