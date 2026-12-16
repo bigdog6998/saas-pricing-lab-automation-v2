@@ -4,6 +4,7 @@ from src.approved_sources import (
     expand_approved_domains,
     source_domain,
     source_role,
+    distinct_independent_source_domain_count,
 )
 
 
@@ -69,3 +70,25 @@ def test_known_saas_vendor_publishers_are_not_counted_as_independent_sources():
     assert source_role("https://stripe.com/pricing", []) == "vendor_primary"
     assert source_role("https://www.salesforce.com/pricing", []) == "vendor_primary"
     assert source_role("https://www.chargebee.com/pricing", []) == "vendor_primary"
+
+
+
+def test_unknown_publisher_is_unclassified_not_independent():
+    records = [
+        {"source_url": "https://new-publisher.example/report",
+         "source_role": source_role("https://new-publisher.example/report", [])},
+        {"source_url": "https://techcrunch.com/market-report",
+         "source_role": source_role("https://techcrunch.com/market-report", [])},
+    ]
+    assert records[0]["source_role"] == "unclassified_publisher"
+    assert distinct_independent_source_domain_count(records) == 1
+
+
+def test_unknown_domains_do_not_satisfy_independent_publisher_minimums():
+    records = [
+        {"source_url": "https://publisher-one.example/report",
+         "source_role": source_role("https://publisher-one.example/report", [])},
+        {"source_url": "https://publisher-two.example/report",
+         "source_role": source_role("https://publisher-two.example/report", [])},
+    ]
+    assert distinct_independent_source_domain_count(records) == 0
