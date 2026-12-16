@@ -108,7 +108,7 @@ def make_research_record():
             "checked_at": checked,
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
-            "source_role": "vendor_primary",
+            "source_role": "unclassified_publisher",
             "content": content,
         }
         for url, content in zip(urls, contents)
@@ -129,7 +129,7 @@ def make_research_record():
         "source_urls": urls,
         "sources": sources,
         "approved_domains": expand_approved_domains(["example.com"]),
-        "vendor_domains": ["example.com"],
+        "vendor_domains": [],
         "source_role_version": SOURCE_ROLE_VERSION,
         "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "checked_at": checked,
@@ -768,7 +768,7 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
                 "source_url": "https://example.com/pricing",
                 "additional_source_urls": [],
                 "approved_domains": expand_approved_domains(["example.com"]),
-                "vendor_domains": ["example.com"],
+                "vendor_domains": [],
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
@@ -848,7 +848,7 @@ def test_changed_research_prompt_refreshes_research_and_article(
                 "source_url": "https://example.com/pricing",
                 "additional_source_urls": [],
                 "approved_domains": expand_approved_domains(["example.com"]),
-                "vendor_domains": ["example.com"],
+                "vendor_domains": [],
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
@@ -1319,7 +1319,7 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
                 "publisher_date_signals": [],
                 "publisher_date_signals_verified": False,
-                "source_role": "vendor_primary",
+                "source_role": "unclassified_publisher",
                 "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
@@ -1350,7 +1350,7 @@ def test_changing_additional_sources_invalidates_saved_research(
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
             "approved_domains": expand_approved_domains(["example.com"]),
-            "vendor_domains": ["example.com"],
+            "vendor_domains": [],
             "source_role_version": SOURCE_ROLE_VERSION,
             "discovery_policy_version": DISCOVERY_POLICY_VERSION,
             "checked_at": records[-1]["checked_at"],
@@ -1609,7 +1609,7 @@ def test_stage_failure_checkpoint_preserves_structured_research_diagnostics(monk
         "research",
         error,
         checkpoint={"saved_research": "preserved"},
-        inputs={"vendor_domains": ["example.com"]},
+        inputs={"vendor_domains": []},
         path=tmp_path / "progress.json",
     )
     saved = captured["checkpoint_data"]
