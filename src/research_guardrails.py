@@ -114,8 +114,31 @@ def evaluate_research_sources(record):
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
         domains.add(source_domain(url))
-        score, label = (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk") else ((0.95, "academic") if host.endswith(".edu") else (0.88, "approved_first_party_or_other"))
-        authority.append({"source_url": url, "authority_score": score, "category": label})
+        role = item.get("source_role", "discovered_independent")
+        role_scores = {
+            "vendor_primary": (0.96, "vendor_primary"),
+            "government": (0.98, "government"),
+            "standards": (0.96, "standards"),
+            "academic_research": (0.93, "academic_research"),
+            "analyst_research": (0.82, "analyst_research"),
+            "institutional": (0.86, "institutional"),
+            "industry_reporting": (0.80, "industry_reporting"),
+            "independent_review": (0.74, "independent_review"),
+            "community_directory": (0.45, "community_directory"),
+            "discovered_independent": (0.65, "discovered_independent"),
+        }
+        score, label = role_scores.get(
+            role,
+            (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk")
+            else ((0.93, "academic") if host.endswith(".edu") else (0.65, "unclassified_or_discovered")),
+        )
+        authority.append({
+            "source_url": url,
+            "source_role": role,
+            "authority_score": score,
+            "category": label,
+            "authority_note": "Role-based triage only; page-level expertise, methods, evidence, date and conflicts must still be assessed.",
+        })
         for category, pattern in INJECTION_PATTERNS.items():
             if pattern.search(content):
                 injections.append({"source_url": url, "category": category})
@@ -201,7 +224,7 @@ def evaluate_research_sources(record):
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
-        "limitations": ["Authority labels are heuristic, not proof of accuracy.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
+        "limitations": ["Role-based authority scores are heuristic triage, not proof of accuracy.", "Newly discovered publishers receive a cautious default score until page-level evidence is assessed.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
     }
 
 def citation_integrity_assistant(audit, research_record):
