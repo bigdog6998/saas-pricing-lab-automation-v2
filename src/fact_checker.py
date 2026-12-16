@@ -5,6 +5,7 @@ from .research_pipeline import valid_https_url, valid_timestamp
 
 MIN_RESEARCH_LENGTH = 100
 MAX_RESEARCH_LENGTH = 30000
+MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_ARTICLE_LENGTH = 100000
 
 
@@ -32,7 +33,7 @@ def verify_research_record(research_record: dict) -> dict:
     if (
         not isinstance(source_content, str)
         or not source_content.strip()
-        or len(source_content) > MAX_RESEARCH_LENGTH
+        or len(source_content) > MAX_SOURCE_CONTENT_LENGTH
         or research_record.get("source_content_length") != len(source_content)
     ):
         errors.append("Original official source evidence is missing or invalid.")
