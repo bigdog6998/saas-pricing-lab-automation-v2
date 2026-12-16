@@ -50,3 +50,51 @@ def test_manual_dropbox_verification_uses_the_dispatched_revision():
     ).read_text(encoding="utf-8")
     assert "ref: ${{ github.sha }}" in workflow
     assert "ref: d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66" not in workflow
+
+
+
+def test_six_hour_schedule_is_present_but_disabled_by_default():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    assert 'cron: "0 */6 * * *"' in workflow
+    assert "vars.SIX_HOUR_AUTOMATION_ENABLED == 'true'" in workflow
+    assert "if: github.event_name != 'schedule' ||" in workflow
+
+
+def test_article_processing_requires_explicit_manual_or_scheduled_activation():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "inputs.confirm_automation_run == true" in workflow
+    assert "github.ref == 'refs/heads/main'" in workflow
+    assert "INITIALIZE_STATE" in workflow
+    assert "INITIALIZE_GEMINI_BUDGET" in workflow
+    assert "State/budget initialization must be a separate manual run" in workflow
+
+
+def test_runner_secrets_are_not_exposed_to_pull_request_jobs():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    for secret_name in ("GEMINI_API_KEY", "WP_USER", "WP_APP_PASSWORD"):
+        assert (
+            f"secrets.{secret_name} || ''" in workflow
+            or f"secrets.{secret_name}" in workflow
+        )
+        line = next(
+            line for line in workflow.splitlines()
+            if f"secrets.{secret_name}" in line
+        )
+        assert "github.event_name != 'pull_request'" in line
+
+
+def test_public_publishing_updates_and_outreach_are_hard_disabled_in_runner_workflow():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    assert 'ALLOW_AUTOPUBLISH: "false"' in workflow
+    assert 'ALLOW_AUTOUPDATE: "false"' in workflow
+    assert 'ALLOW_OUTREACH: "false"' in workflow
+    assert 'WP_URL: "https://staging.saaspricinglab.com"' in workflow
+    assert 'WP_INVENTORY_URL: "https://saaspricinglab.com"' in workflow

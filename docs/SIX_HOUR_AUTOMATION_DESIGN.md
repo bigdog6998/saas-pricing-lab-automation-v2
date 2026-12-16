@@ -1,16 +1,24 @@
 # Six-hour article workflow — implementation and activation design
 
-Status: design only; no schedule is configured or enabled.  
+Status: the six-hour cron is configured in `.github/workflows/main.yml`, but execution is disabled unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`.  
 Repository: `bigdog6998/saas-pricing-lab-automation-v2`  
-Integrated baseline: PR #24, PR #72, and PR #73 are merged into `main`.
+Current integrated baseline: PR #134 (adaptive source discovery) and PR #135 (publisher-date freshness signals) are merged into `main`.
 
-This document describes the intended operating sequence. It is not authorization to merge,
-spend Gemini API funds, create WordPress drafts, or activate a scheduled workflow.
+This document describes the implemented activation gates and intended operating sequence.
+The cron trigger alone does not activate article processing. No repository activation
+variable has been set by this change. It is not authorization to spend Gemini API funds
+or create WordPress drafts.
 
 ## Intended cadence
 
 - Desired frequency: once every six hours.
-- Proposed GitHub Actions cron: `0 */6 * * *` (UTC).
+- GitHub Actions cron: `0 */6 * * *` (UTC), configured but gated.
+- Scheduled job is skipped unless the owner sets the repository variable
+  `SIX_HOUR_AUTOMATION_ENABLED=true`. An absent or false variable means no scheduled
+  job steps run.
+- A manual article-processing run requires the `confirm_automation_run` checkbox on
+  the `main` branch. It cannot be combined with first-run state or Gemini-budget
+  initialization.
 - This corresponds to four scheduled opportunities per UTC day. It is a cadence, not a
   guarantee that every run will create an article.
 - The current runner handles at most one unfinished article job per invocation. An empty
@@ -34,8 +42,10 @@ spend Gemini API funds, create WordPress drafts, or activate a scheduled workflo
    verified snapshot that is not older than that baseline. If neither recovery source
    provides complete valid state, stop without generating content.
 5. **Preflight** — validate progress, topic registry, content-addressed files, queue
-   schema, activation flags, and protected secrets. Keep public publishing, updating,
-   and outreach disabled.
+   schema, activation flags, and protected secrets. The main workflow passes
+   `GEMINI_API_KEY` only on non-PR main-branch runs. Optional staging-draft credentials
+   (`WP_USER`, `WP_APP_PASSWORD`) are also withheld from PR jobs. Keep public
+   publishing, updating, and outreach hard-disabled.
 6. **Production duplicate screen** — read the public production site's published posts
    and pages using unauthenticated GET requests only. Use
    `WP_INVENTORY_URL=https://saaspricinglab.com` by default. Do not let the staging
@@ -75,7 +85,7 @@ spend Gemini API funds, create WordPress drafts, or activate a scheduled workflo
 
 ## Required activation gates
 
-Before a real schedule is added or enabled:
+Before the owner enables the configured schedule or staging draft handoff:
 
 - Owner reviews and explicitly approves any future code pull request before merge.
 - The new recovery-persistence behavior passes all GitHub checks.
@@ -100,6 +110,28 @@ Before a real schedule is added or enabled:
 - Public auto-publishing: not implemented.
 - Automatic article updates: disabled and not authorized.
 - Backlink outreach: disabled and not authorized.
-- Live scheduled article generation: not configured.
+- Scheduled trigger: configured but inactive until `SIX_HOUR_AUTOMATION_ENABLED=true`.
+- Public auto-publishing: not implemented and hard-disabled.
 - Additional paid Gemini tests: require fresh, explicit owner approval.
 - PR merge and production activation: require separate explicit owner approval.
+
+
+## Current workflow activation contract
+
+- `SIX_HOUR_AUTOMATION_ENABLED` is an owner-controlled GitHub repository variable.
+  It is intentionally not set by this code change.
+- A scheduled run sets `AUTOMATION_ENABLED=true` only when that variable is exactly
+  `true`. Otherwise the scheduled job is skipped.
+- A manual article run on `main` requires `confirm_automation_run=true`.
+- First-run state initialization and Gemini-budget initialization must be separate
+  manual operations; they cannot be combined with an article-processing run.
+- `GEMINI_API_KEY` is injected only on non-PR main-branch runs and is checked before
+  any article-processing step.
+- WordPress handoff is always fixed to `https://staging.saaspricinglab.com`.
+  The production inventory URL remains `https://saaspricinglab.com`.
+- `ALLOW_WORDPRESS_DRAFTS` is false unless the owner separately sets the
+  `ALLOW_WORDPRESS_DRAFTS` repository variable. If enabled, both protected WordPress
+  credentials are required before Gemini processing begins.
+- `ALLOW_AUTOPUBLISH`, `ALLOW_AUTOUPDATE`, and `ALLOW_OUTREACH` are hard-coded
+  false in the workflow. Public auto-publishing is not implemented.
+- Pull-request jobs receive no Gemini or WordPress credentials.
