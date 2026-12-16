@@ -214,10 +214,16 @@ def validate_cache_record(
 
     try:
         cached_domains = normalize_approved_domains(cached["approved_domains"])
-        expected_vendor_domains = normalize_approved_domains(
-            approved_domains if vendor_domains is None else vendor_domains
+        expected_vendor_values = approved_domains if vendor_domains is None else vendor_domains
+        expected_vendor_domains = (
+            normalize_approved_domains(expected_vendor_values)
+            if expected_vendor_values else set()
         )
-        cached_vendor_domains = normalize_approved_domains(cached.get("vendor_domains", []))
+        cached_vendor_values = cached.get("vendor_domains", [])
+        cached_vendor_domains = (
+            normalize_approved_domains(cached_vendor_values)
+            if cached_vendor_values else set()
+        )
     except (TypeError, ValueError):
         return False
     if not set(approved_domains).issubset(cached_domains):
@@ -428,7 +434,10 @@ def research_official_source(
     if vendor_domains is None:
         vendor_domains = approved_domains
     try:
-        normalized_vendor_domains = sorted(normalize_approved_domains(vendor_domains))
+        normalized_vendor_domains = (
+            sorted(normalize_approved_domains(vendor_domains))
+            if vendor_domains else []
+        )
     except (TypeError, ValueError) as error:
         raise ValueError("Vendor source domains are invalid.") from error
     if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
