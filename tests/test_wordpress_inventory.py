@@ -137,7 +137,7 @@ def test_inventory_has_no_write_methods():
 
 
 def test_live_inventory_duplicate_blocks_before_research(monkeypatch, tmp_path):
-    from src import article_pipeline
+    from src import article_pipeline, wordpress_inventory
 
     monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", True)
     # The draft destination may be staging, but duplicate detection must still
@@ -155,7 +155,7 @@ def test_live_inventory_duplicate_blocks_before_research(monkeypatch, tmp_path):
         }]
 
     monkeypatch.setattr(
-        article_pipeline.WordPressPublicInventory,
+        wordpress_inventory.WordPressPublicInventory,
         "fetch",
         fake_inventory,
     )
