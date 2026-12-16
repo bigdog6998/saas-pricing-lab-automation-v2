@@ -128,7 +128,7 @@ def validate_research_checkpoint(
             "Saved research checkpoint does not match the requested source."
         )
 
-    policy = build_research_policy(prompt=prompt)
+    policy = build_research_policy(title=research_record.get("title", ""), prompt=prompt)
     if research_record.get("research_policy") != policy:
         raise ValueError("Saved research checkpoint has an invalid topic-adaptive evidence policy.")
 
