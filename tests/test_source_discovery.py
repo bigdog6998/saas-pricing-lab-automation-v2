@@ -10,7 +10,6 @@ import pytest
 def legacy_single_domain_discovery(monkeypatch):
     # Focused legacy tests exercise URL extraction; production diversity is
     # covered separately with three independent publishers.
-    monkeypatch.setattr(source_discovery, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     monkeypatch.setattr(source_discovery, "MAX_SOURCES_PER_DOMAIN", 10)
 
 
@@ -143,7 +142,6 @@ def test_discovery_prefers_three_independent_publishers(monkeypatch):
             "test-model",
         ),
     )
-    monkeypatch.setattr(source_discovery, "MIN_DISTINCT_SOURCE_DOMAINS", 3)
     urls = source_discovery.discover_official_source_urls(
         topic_id="saas-market-research",
         title="SaaS market research",
