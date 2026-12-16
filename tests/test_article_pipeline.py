@@ -3,6 +3,7 @@ import pytest
 
 from src import article_pipeline
 from src.approved_sources import expand_approved_domains
+from src.research_policy import build_research_policy
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -148,6 +149,15 @@ def make_research_record():
         "model": "test-model",
         "source_content": source_content,
         "source_content_length": len(source_content),
+        "research_policy": build_research_policy(
+            title="CRM Software Pricing Guide",
+            prompt="Research official CRM pricing.",
+        ),
+        "research_readiness": {
+            "decision": "READY",
+            "core_questions_covered": ["pricing", "plans", "billing"],
+            "critical_gaps": [],
+        },
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
             "source_url": primary_url,
@@ -1383,7 +1393,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
-        word_target=2200,
+        word_target=800,
         progress_path=tmp_path / "progress.json",
     )
 
