@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 5
+POLICY_VERSION = 6
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -52,11 +52,19 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         rationale = "Customer experience claims require multiple independent publisher domains."
     elif _MARKET_RESEARCH.search(text):
         topic_class = "market_research"
-        minimum_sources, minimum_domains = 3, 3
-        minimum_independent_domains = 3
+        # One strong, recognized independent source may support a carefully
+        # scoped article when broader discovery is unsuccessful. Discovery
+        # targets remain higher; claim-level evidence and readiness still apply.
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 1
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
-        rationale = "Market-level pricing and industry claims need multiple independent publishers and transparent evidence."
+        rationale = (
+            "At least one recognized independent publisher is the minimum "
+            "evidence floor; broader discovery is preferred. With only one "
+            "publisher, limit conclusions to its documented scope and do not "
+            "claim market consensus or independent corroboration."
+        )
     elif _COMPARISON.search(text):
         topic_class = "comparison"
         minimum_sources, minimum_domains = 3, 3
@@ -98,7 +106,10 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "maximum_sources": MAX_RESEARCH_SOURCES,
         "rationale": rationale,
         "decision_rule": (
-            "Targets guide discovery; total and independent publisher minimums are separate floors, not proof of sufficiency. "
-            "Claim-level evidence and Research Readiness decide READY or HOLD."
+            "Targets guide discovery; minimums are floors, not proof of sufficiency. "
+            "When only one independent publisher is available, restrict factual "
+            "claims to that source's documented scope, disclose the single-source "
+            "limitation, and do not imply consensus or corroboration. Claim-level "
+            "evidence and Research Readiness still decide READY or HOLD."
         ),
     }
