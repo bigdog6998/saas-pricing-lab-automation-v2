@@ -2,6 +2,7 @@ import pytest
 
 
 from src import article_pipeline
+from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
@@ -1552,3 +1553,33 @@ def test_overlap_check_excludes_existing_registration_for_same_article(
         "title": "CRM Software Pricing Guide",
         "exclude_topic_id": "crm-software-pricing-guide",
     }
+
+
+
+def test_stage_failure_checkpoint_preserves_structured_research_diagnostics(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_save_progress(topic_id, posts, **kwargs):
+        captured.update(kwargs)
+
+    monkeypatch.setattr(article_pipeline, "save_progress", fake_save_progress)
+    diagnostics = {
+        "required_sources": 3,
+        "actual_sources": 2,
+        "required_independent_domains": 3,
+        "actual_independent_domains": 2,
+        "source_discovery": {"attempts": [{"attempt": 1, "grounded_candidates": 0}]},
+    }
+    error = InsufficientResearchEvidenceError(diagnostics)
+    article_pipeline._record_stage_failure(
+        "crm-pricing",
+        "research",
+        error,
+        checkpoint={"saved_research": "preserved"},
+        inputs={"vendor_domains": ["example.com"]},
+        path=tmp_path / "progress.json",
+    )
+    saved = captured["checkpoint_data"]
+    assert saved["saved_research"] == "preserved"
+    assert saved["failure"]["diagnostics"] == diagnostics
+    assert saved["failure"]["stage"] == "research"
