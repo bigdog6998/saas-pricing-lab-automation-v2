@@ -98,3 +98,20 @@ def test_public_publishing_updates_and_outreach_are_hard_disabled_in_runner_work
     assert 'ALLOW_OUTREACH: "false"' in workflow
     assert 'WP_URL: "https://staging.saaspricinglab.com"' in workflow
     assert 'WP_INVENTORY_URL: "https://saaspricinglab.com"' in workflow
+
+def test_manual_gemini_connection_check_isolated_from_article_processing():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "test_gemini_connection:" in workflow
+    assert "inputs.test_gemini_connection == true" in workflow
+    assert "python -m src.gemini_connection_test" in workflow
+    assert "The Gemini connection test must be a separate run" in workflow
+    block = _step_block(
+        workflow, "Test Gemini API connection without website actions"
+    )
+    assert "github.ref == 'refs/heads/main'" in block
+    assert "steps.verify_state.outputs.state_ready == 'true'" in block
+    assert 'ALLOW_AUTOPUBLISH: "false"' in workflow
+    assert 'ALLOW_AUTOUPDATE: "false"' in workflow
+    assert 'ALLOW_OUTREACH: "false"' in workflow
