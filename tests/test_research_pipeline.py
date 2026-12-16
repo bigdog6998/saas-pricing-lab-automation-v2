@@ -1335,11 +1335,11 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     assert len(result["sources"]) >= 7
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["target_met"] is True
-    assert result["source_discovery"]["additional_candidates_attempted"] == 3
-    assert result["source_discovery"]["additional_sources_accepted"] >= 2
+    assert result["source_discovery"]["additional_candidates_attempted"] == 2
+    assert result["source_discovery"]["additional_sources_accepted"] == 2
     assert distinct_source_domain_count(result["sources"]) >= 3
-    assert distinct_independent_source_domain_count(result["sources"]) >= 2
-    assert len(fetch_calls) == 8
+    assert distinct_independent_source_domain_count(result["sources"]) >= 3
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
