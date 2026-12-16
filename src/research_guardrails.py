@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname
+from .approved_sources import source_domain, MIN_DISTINCT_SOURCE_DOMAINS
 
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
@@ -112,7 +113,7 @@ def evaluate_research_sources(record):
     for item in rows:
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
-        domains.add(host)
+        domains.add(source_domain(url))
         score, label = (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk") else ((0.95, "academic") if host.endswith(".edu") else (0.88, "approved_first_party_or_other"))
         authority.append({"source_url": url, "authority_score": score, "category": label})
         for category, pattern in INJECTION_PATTERNS.items():
@@ -175,14 +176,14 @@ def evaluate_research_sources(record):
     ]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
     version_conflict = len(versions) > 1
-    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict else "pass")
+    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < MIN_DISTINCT_SOURCE_DOMAINS else "pass")
     return {
         "status": status,
         "source_count": len(rows),
         "independent_domain_count": domain_count,
         "authority": authority,
         "average_authority_score": authority_score,
-        "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct hostnames do not prove independent ownership or corroboration."},
+        "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct registrable domains reduce single-publisher dependence but do not prove independent ownership or corroboration."},
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {
             "stale_retrieval_sources": stale,
