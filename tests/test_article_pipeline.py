@@ -971,6 +971,7 @@ def test_research_checkpoint_rejects_forged_independent_publisher_role():
         "SOURCE ROLE: industry_reporting",
         1,
     )
+    record["source_content_length"] = len(record["source_content"])
 
     with pytest.raises(ValueError, match="publisher role does not match"):
         article_pipeline.validate_research_checkpoint(
