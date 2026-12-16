@@ -157,7 +157,7 @@ def source_role(url: str, vendor_domains) -> str:
         return "vendor_primary"
     host = normalize_hostname(urlparse(url).hostname)
     return APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
-        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain, "approved_independent")
+        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain, "discovered_independent")
     )
 
 
