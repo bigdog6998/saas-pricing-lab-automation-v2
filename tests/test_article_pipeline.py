@@ -3,6 +3,7 @@ import pytest
 
 from src import article_pipeline
 from src.approved_sources import expand_approved_domains
+from src.research_policy import build_research_policy
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -148,6 +149,15 @@ def make_research_record():
         "model": "test-model",
         "source_content": source_content,
         "source_content_length": len(source_content),
+        "research_policy": build_research_policy(
+            title="CRM Software Pricing Guide",
+            prompt="Research official CRM pricing.",
+        ),
+        "research_readiness": {
+            "decision": "READY",
+            "core_questions_covered": ["pricing", "plans", "billing"],
+            "critical_gaps": [],
+        },
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
             "source_url": primary_url,
@@ -247,7 +257,30 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["published"] is False
     assert result["approved_for_review"] is True
     assert result["quality"]["passed"] is True
+    assert result["quality"]["gate_report"]["disposition"] == "PASS"
+    assert result["quality"]["pipeline_contract_id"]
 
+
+def test_pipeline_rejects_word_target_above_safe_processing_limit_before_research(monkeypatch, tmp_path):
+    configure_new_topic(monkeypatch)
+    research_calls = []
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_calls.append(kwargs),
+    )
+    with pytest.raises(ValueError, match="no greater than 4000"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title="CRM Software Pricing Guide",
+            research_prompt="Research official CRM pricing.",
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            word_target=4001,
+            progress_path=tmp_path / "progress.json",
+        )
+    assert research_calls == []
 
 
 def test_article_pipeline_stops_after_two_independently_rejected_repairs(
@@ -473,7 +506,9 @@ def test_reuses_saved_research_without_researching(
 
     assert calls["research"] == 0
     assert calls["writing"] == 1
-    assert result["research"] == research_record
+    research_without_contract = dict(result["research"])
+    assert research_without_contract.pop("pipeline_contract")["contract_id"]
+    assert research_without_contract == research_record
     assert result["approved_for_review"] is True
 
 
@@ -516,7 +551,9 @@ def test_reuses_saved_article_without_rewriting(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert result["research"] == research_record
+    research_without_contract = dict(result["research"])
+    assert research_without_contract.pop("pipeline_contract")["contract_id"]
+    assert research_without_contract == research_record
     assert result["article"] == article_record
     assert result["approved_for_review"] is True
     assert registration_calls["registration"] == 1
@@ -1255,7 +1292,17 @@ def test_changing_additional_sources_invalidates_saved_research(
         )
         return {
             "topic_id": "crm-pricing",
+            "title": "CRM Software Pricing Guide",
             "prompt": "Research official CRM pricing.",
+            "research_policy": build_research_policy(
+                title="CRM Software Pricing Guide",
+                prompt="Research official CRM pricing.",
+            ),
+            "research_readiness": {
+                "decision": "READY",
+                "core_questions_covered": ["pricing", "plans", "billing"],
+                "critical_gaps": [],
+            },
             "requested_source_url": seeds[0],
             "requested_source_urls": requested,
             "seed_source_urls": seeds,
@@ -1383,7 +1430,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         source_url="https://example.com/pricing",
         approved_domains=["example.com"],
         primary_keyword="CRM software",
-        word_target=2200,
+        word_target=800,
         progress_path=tmp_path / "progress.json",
     )
 

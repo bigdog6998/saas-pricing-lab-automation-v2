@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 2
+POLICY_VERSION = 3
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -20,7 +20,7 @@ _COMPARISON = re.compile(
 _MARKET_RESEARCH = re.compile(
     r"\b(?:market size|market share|forecast|industry trends?|adoption|market growth|"
     r"benchmark|survey|statistics|pricing models?|pricing strategies?|pricing frameworks?|"
-    r"pricing approaches?|saas pricing|software pricing|subscription models?|"
+    r"pricing approaches?|saas pricing|subscription models?|"
     r"usage[- ]based pricing|value[- ]based pricing|per[- ]seat pricing|"
     r"flat[- ]rate pricing|tiered pricing|freemium pricing)\b"
 )

@@ -517,7 +517,7 @@ def test_default_word_target_is_only_an_editorial_estimate():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 800
+    assert validated["word_target"] == 2200
 
 
 def test_job_accepts_a_topic_specific_editorial_target():
@@ -531,24 +531,24 @@ def test_curated_production_queue_uses_editorial_word_targets():
         json.dumps([
             {
                 **valid_job(),
-                "word_target": 800,
+                "word_target": 2200,
             }
         ])
     )
-    assert jobs[0]["word_target"] == 800
+    assert jobs[0]["word_target"] == 2200
 
 
 def test_custom_job_word_target_must_match_editorial_range():
-    for target in (599, 1001):
-        with pytest.raises(ValueError, match="between 600 and 1000"):
+    for target in (0, 4001):
+        with pytest.raises(ValueError, match="no greater than 4000"):
             job_runner.validate_article_job({**valid_job(), "word_target": target})
 
 
-def test_custom_job_word_target_defaults_to_eight_hundred():
+def test_custom_job_word_target_defaults_to_twenty_two_hundred():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 800
+    assert validated["word_target"] == 2200
 
 
 def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():

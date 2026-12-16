@@ -17,6 +17,13 @@ from .research_pipeline import (
     validate_claim_evidence_map,
 )
 from .research_policy import build_research_policy
+from .pipeline_contract import (
+    build_pipeline_contract,
+    validate_pipeline_contract,
+    validate_word_target,
+    make_gate_result,
+    aggregate_gate_results,
+)
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
@@ -478,6 +485,21 @@ def validate_quality_result(quality_result: dict) -> None:
             "Article quality checker returned inconsistent results."
         )
 
+    if "gate_report" in quality_result:
+        gate_report = quality_result.get("gate_report")
+        if not isinstance(gate_report, dict):
+            raise ValueError("Article quality checker returned an invalid gate report.")
+        try:
+            recomputed_gates = aggregate_gate_results(gate_report.get("gate_results", []))
+        except (TypeError, ValueError) as error:
+            raise ValueError("Article quality checker returned an invalid gate report.") from error
+        if (
+            gate_report.get("disposition") != recomputed_gates["disposition"]
+            or gate_report.get("passed") is not recomputed_gates["passed"]
+            or quality_result["passed"] is not recomputed_gates["passed"]
+        ):
+            raise ValueError("Article quality checker returned inconsistent gate results.")
+
 
 def validate_registration(registration: dict, title: str) -> None:
     """Check that a saved registration belongs to the current title."""
@@ -588,6 +610,70 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
         print("Warning: the pipeline failure marker could not be saved.")
 
 
+
+
+def _build_pipeline_gate_report(
+    research_record,
+    source_quality_audit,
+    preflight_report,
+    evidence_audit,
+    assistant_report,
+    quality_result,
+    editorial_quality_passed,
+):
+    """Apply the shared, monotonic gate contract to the final article attempt."""
+    source_status = source_quality_audit.get("status")
+    source_gate = (
+        "PASS" if source_status == "pass"
+        else ("REVIEW" if source_status == "review" else "BLOCKED")
+    )
+    readiness = research_record.get("research_readiness", {})
+    readiness_gate = (
+        "PASS" if isinstance(readiness, dict) and readiness.get("decision") == "READY"
+        else "BLOCKED"
+    )
+    ledger = research_record.get("claim_evidence_map")
+    ledger_gate = "PASS" if isinstance(ledger, list) and ledger else "BLOCKED"
+
+    preflight_status = preflight_report.get("status") if isinstance(preflight_report, dict) else None
+    preflight_gate = (
+        "PASS" if preflight_status == "pass"
+        else ("REVIEW" if preflight_status == "review" else "NOT_RUN")
+    )
+    evidence_gate = (
+        "PASS" if isinstance(evidence_audit, dict) and evidence_audit.get("passed") is True
+        else "BLOCKED"
+    )
+    citation = assistant_report.get("citation_integrity", {}) if isinstance(assistant_report, dict) else {}
+    citation_gate = (
+        "PASS" if isinstance(citation, dict) and citation.get("status") == "pass"
+        else ("BLOCKED" if isinstance(citation, dict) and citation.get("status") == "blocked" else "NOT_RUN")
+    )
+    specialist_disposition = assistant_report.get("disposition") if isinstance(assistant_report, dict) else None
+    specialist_gate = {
+        "pass": "PASS",
+        "review": "REVIEW",
+        "blocked": "BLOCKED",
+    }.get(specialist_disposition, "NOT_RUN")
+
+    duplicate_ids = quality_result.get("duplicate_article_ids", [])
+    duplicate_gate = "BLOCKED" if duplicate_ids else "PASS"
+    editorial_gate = "PASS" if editorial_quality_passed is True else "REVIEW"
+
+    reports = [
+        make_gate_result("source_evidence", source_gate, errors=source_quality_audit.get("errors", [])),
+        make_gate_result("research_readiness", readiness_gate),
+        make_gate_result("claim_ledger", ledger_gate),
+        make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
+        make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_audit.get("errors", []) if isinstance(evidence_audit, dict) else []),
+        make_gate_result("citation_integrity", citation_gate, errors=citation.get("errors", []) if isinstance(citation, dict) else []),
+        make_gate_result("specialist_review", specialist_gate),
+        make_gate_result("editorial_quality", editorial_gate, errors=quality_result.get("errors", [])),
+        make_gate_result("duplicate_check", duplicate_gate, errors=duplicate_ids),
+    ]
+    return aggregate_gate_results(reports)
+
+
 def create_article(
     topic_id: str,
     title: str,
@@ -595,7 +681,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 800,
+    word_target: int = 2200,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
 ) -> dict:
@@ -648,12 +734,9 @@ def create_article(
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("A primary keyword is required.")
 
-    if (
-        not isinstance(word_target, int)
-        or isinstance(word_target, bool)
-        or not 100 <= word_target <= 3000
-    ):
-        raise ValueError("Word target must be between 100 and 3000.")
+    validate_word_target(word_target)
+    pipeline_contract = build_pipeline_contract(title, research_prompt, word_target)
+    validate_pipeline_contract(pipeline_contract)
 
     current_inputs = {
         "title": title,
@@ -663,6 +746,9 @@ def create_article(
         "approved_domains": normalized_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
+        "pipeline_contract_id": pipeline_contract["contract_id"],
+        "research_policy_id": pipeline_contract["research_policy_id"],
+        "editorial_policy_id": pipeline_contract["editorial_policy_id"],
     }
 
     research_input_keys = (
@@ -676,6 +762,7 @@ def create_article(
         "title",
         "primary_keyword",
         "word_target",
+        "editorial_policy_id",
     )
 
     progress = get_topic_progress(topic_id, progress_path)
@@ -856,6 +943,8 @@ def create_article(
                 check_prompt=False,
                 additional_source_urls=additional_source_urls,
             )
+            if research_record.get("research_policy") != pipeline_contract["research_policy"]:
+                raise ValueError("Saved research policy does not match the current pipeline contract.")
         except Exception as error:
             _record_stage_failure(
                 topic_id, "research", error, checkpoint,
@@ -863,6 +952,7 @@ def create_article(
             )
             raise
 
+        research_record["pipeline_contract"] = pipeline_contract
         checkpoint["research"] = research_record
 
         save_progress(
@@ -882,7 +972,10 @@ def create_article(
             approved_domains=normalized_domains,
             additional_source_urls=additional_source_urls,
         )
+        if research_record.get("research_policy") != pipeline_contract["research_policy"]:
+            raise ValueError("Saved research policy does not match the current pipeline contract.")
 
+    research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
     from .research_guardrails import evaluate_research_sources
     source_quality_audit = evaluate_research_sources(research_record)
@@ -893,6 +986,7 @@ def create_article(
     assistant_research_record = {
         **research_record,
         "source_quality_audit": source_quality_audit,
+        "pipeline_contract": pipeline_contract,
     }
     # Stage 2: Recover or write the article. Old article checkpoints that
     # do not retain the complete policy-required source inventory are regenerated.
@@ -997,9 +1091,14 @@ def create_article(
         existing_articles = list(iter_existing_articles())
 
         # Pre-review agent runs before the model-backed evidence audit. It
-        # flags mixed advice/factual language and enforces the 600-1,000 word
-        # production range, but never certifies or waives factual claims.
-        preflight_report = analyze_article_draft(article_record["article"])
+        # flags mixed advice/factual language and enforces only the non-empty
+        # / 4,000-word processing bounds, never an editorial minimum.
+        editorial_policy = pipeline_contract["editorial_policy"]
+        preflight_report = analyze_article_draft(
+            article_record["article"],
+            minimum_words=editorial_policy["minimum_words"],
+            maximum_words=editorial_policy["maximum_words"],
+        )
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
             article_record["article"],
@@ -1016,6 +1115,7 @@ def create_article(
             research_record=research_record,
             existing_articles=existing_articles,
         )
+        editorial_quality_passed = quality_result.get("passed") is True
 
         quality_result["article_preflight"] = preflight_report
         if preflight_report.get("status") != "pass":
@@ -1046,6 +1146,14 @@ def create_article(
                 "Specialist assistant suite requires review or blocked the article."
             )
             quality_result["passed"] = False
+        gate_report = _build_pipeline_gate_report(
+            research_record, source_quality_audit, preflight_report,
+            evidence_audit, assistant_report, quality_result,
+            editorial_quality_passed,
+        )
+        quality_result["gate_report"] = gate_report
+        quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
+        quality_result["passed"] = gate_report["passed"]
 
         # Allow at most two evidence-bounded repair attempts. Each attempt
         # receives the latest independent diagnostics and is followed by a
@@ -1095,7 +1203,11 @@ def create_article(
             )
 
             # Every repaired version must pass the same fresh independent gates.
-            preflight_report = analyze_article_draft(repaired_text)
+            preflight_report = analyze_article_draft(
+                repaired_text,
+                minimum_words=editorial_policy["minimum_words"],
+                maximum_words=editorial_policy["maximum_words"],
+            )
             evidence_audit = audit_article_claims(
                 repaired_text, research_record,
                 preflight_report=preflight_report,
@@ -1109,6 +1221,7 @@ def create_article(
                 research_record=research_record,
                 existing_articles=existing_articles,
             )
+            editorial_quality_passed = quality_result.get("passed") is True
             quality_result["article_preflight"] = preflight_report
             if preflight_report.get("status") != "pass":
                 quality_result["errors"].extend(preflight_report.get("errors", []))
@@ -1134,6 +1247,14 @@ def create_article(
                     "Specialist assistant suite requires review or blocked the repaired article."
                 )
                 quality_result["passed"] = False
+            gate_report = _build_pipeline_gate_report(
+                research_record, source_quality_audit, preflight_report,
+                evidence_audit, assistant_report, quality_result,
+                editorial_quality_passed,
+            )
+            quality_result["gate_report"] = gate_report
+            quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
+            quality_result["passed"] = gate_report["passed"]
             quality_result["repair_agent"] = {
                 "agent": "article_repair",
                 "attempts": repair_attempt,

@@ -32,7 +32,7 @@ Introduce a deterministic, versioned contract assembled from the topic, prompt, 
 - Topic intent and research-policy version.
 - Evidence minimums and discovery targets, with a human-readable rationale.
 - Required source roles for the claims being investigated.
-- Editorial target and enforced word-count range.
+- Advisory editorial target and a hard processing-safety ceiling (not an article-length approval gate).
 - Required research, source, claim-ledger, article, and quality artifact schemas.
 - Required gate sequence and the exact meaning of PASS, REVIEW, BLOCKED, and NOT_RUN.
 - Publication permissions and destination restrictions.
@@ -80,7 +80,7 @@ Conflicting sources remain conflicting until resolved by claim-specific authorit
 
 ### E. One editorial specification
 
-The active production target is currently 800 words with a 600–1,000-word enforcement range. Keep it unchanged during the first contract refactor. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same specification. If a topic cannot be covered accurately within the approved range, hold it for review rather than compressing material facts or padding the article.
+The default production planning target is 2,200 words, advisory only. There is no fixed minimum word count or 1,000-word ceiling. The 4,000-word maximum is a processing-safety bound, not an editorial goal; a topic that genuinely needs more must be held for editorial review. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
 
 A later editorial-depth review may propose topic-specific ranges, but that is a separate policy decision and must include budget analysis and regression tests.
 
@@ -98,12 +98,16 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 
 1. The research-policy classifier treats any prompt containing “pricing” as first-party product facts unless an earlier keyword branch matches. A broad topic such as “SaaS Pricing Models” can therefore receive the narrow one-source floor. This is a policy-classification defect.
 2. Research-policy versioning exists, but policy consumers and explanatory comments still describe fixed five-source behavior in places. Comments and documentation need to be reconciled with the actual topic-adaptive floors.
-3. Editorial length is represented in multiple places with different accepted ranges. The job runner and preflight enforce 600–1,000 words; the lower-level pipeline and writer accept wider targets. This makes the true contract dependent on the entry point.
+3. Editorial length was represented in multiple places with conflicting ranges. The rebuild now makes the word target advisory across the writer, repair agent, preflight, and job runner; only a non-empty-content check and 4,000-word processing cap remain.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
 7. The current assistant suite mixes blocking, review, and advisory outcomes. Its aggregation rules need a shared gate schema so no stage accidentally interprets a review result as a pass.
 8. Several responsibilities have parallel validators and checkpoint schemas. The rebuild must reduce duplicated policy logic while retaining independent defense-in-depth checks.
+9. The main entry point invokes the job runner only when `AUTOMATION_ENABLED` is true; that flag defaults false. The main GitHub workflow has push and manual triggers but no six-hour schedule. The repository is therefore not currently an autonomous six-hour publisher.
+10. The configured job runner uses a static vendor/comparison job queue. Topic overlap and comparison generation exist, but there is not yet a complete adaptive editorial planner that chooses a balanced market, educational, buyer, and vendor content mix from coverage gaps.
+11. The article pipeline expands the approved-domain allowlist before passing it to research. The source-role helper also interprets its domain argument as vendor roots. Those concepts must be separated so an independently approved seed publisher is not accidentally labelled a vendor-primary source.
+12. Dropbox backups include automation state, research cache, and generated article content, but do not include the WordPress database, media library, themes, or plugins. They are valuable automation-state backups, not a complete website backup.
 
 ## Rebuild sequence
 
@@ -145,7 +149,30 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Broad market topics cannot be misclassified as narrow vendor facts.
 - Source discovery is not limited to a fixed catalogue, but no discovered source bypasses transport/security/content checks.
 - Claims are traceable to original source evidence and independently audited after every draft or repair.
-- Editorial limits are consistent across every entry point.
+- The advisory word target and processing-safety ceiling are consistent across every entry point; no fixed minimum word count is an approval gate.
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
+
+
+## Implementation progress
+
+### Phase 1 — initial policy correction and shared contract foundation
+
+- Research-policy version 2 now distinguishes broad SaaS pricing models/strategies from narrow first-party vendor pricing. Broad market questions require at least three sources across three publisher domains; a narrow vendor price fact can still use one current first-party source.
+- The isolated smoke test now checks the topic's configured minimum source and domain floors rather than a hard-coded five-source count.
+- A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
+- The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
+- Writer, repair, preflight, job validation, smoke-test reporting, and the specialist suite now share the contract's editorial bounds or validate the same contract snapshot.
+- The default production planning target is now 2,200 words, advisory only. There is no fixed minimum or 1,000-word ceiling; 4,000 words is a processing-safety limit. The isolated smoke test retains an 800-word advisory target.
+
+### Live smoke-test diagnostic — 16 December 2026
+
+The isolated smoke test on the pre-rebuild `main` commit `6eee0c84005c43de8e5c6d7c905911825f45262b` failed safely before research synthesis or article writing:
+
+- Its only configured seed, `https://stripe.com/resources/more/saas-pricing-models`, returned HTTP 404.
+- The one grounded discovery attempt returned zero additional usable URLs.
+- The topic's three-source / three-domain evidence floor was therefore not met, and the research pipeline correctly stopped.
+- WordPress draft creation, publishing, updates, outreach, and automation flags were all false. No website action occurred.
+
+This demonstrates that a single seed plus one discovery attempt is too fragile. The next research phase will add multi-seed resilience, structured discovery diagnostics, candidate relevance ordering, and deterministic fallback behavior without relaxing evidence minimums. A new live Gemini smoke test will require separate owner approval; offline tests can be developed without it.

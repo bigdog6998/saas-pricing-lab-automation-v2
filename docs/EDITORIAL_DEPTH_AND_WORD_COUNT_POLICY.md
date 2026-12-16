@@ -1,33 +1,36 @@
 # SaaS Pricing Lab — editorial depth and word-count policy
 
-Status: editorial proposal and acceptance criteria. It does not change the current article queue, prompts, word-count checks, Gemini budget, or publishing permissions.
+Status: active editorial policy for the rebuild. Article length is evidence-led and reader-led; no fixed minimum word count is required for approval.
 
 ## 1. Governing principle
 
-An article is complete when it answers the reader's pricing question accurately, clearly, and with sufficient verified evidence. A word count is a planning estimate, not a quality score or a search-ranking guarantee.
+An article is complete when it answers the reader's question accurately, clearly, and with sufficient verified evidence. Length is determined by topic complexity, the amount of reliable evidence, and the reader's needs—not by a fixed SEO number.
 
-Never add filler, repeat vendor marketing language, or manufacture comparisons to reach a target. If official sources do not disclose a price or term, say so plainly.
+A word target is a planning hint only. It is not a minimum, maximum target, quality score, or publishing gate. A concise article can be the right answer to a narrow question. A complex topic should receive the space needed to explain its distinctions, qualifications, trade-offs, and limitations.
 
-## 2. Current implementation boundary
+Do not add filler, repeat vendor marketing language, or manufacture comparisons to reach a target. Do not omit material facts merely to stay under a target. If evidence is thin, write only what the evidence supports or hold the topic for more research.
 
-- Configured target: 800 words.
-- Current writer/preflight/repair range: 600–1,000 words.
-- The target and range are currently enforced by code and tests.
-- Do not change those values in a launch or content run without a separate review and complete regression tests.
-- A source-heavy topic may need more room than the current ceiling allows. If required facts cannot be explained inside the limit, the article should be held for editorial review rather than silently omitting important conditions.
+## 2. Active implementation settings
 
-## 3. Proposed planning ranges for future approval
+- Default production planning target: **2,200 words**, advisory only.
+- Per-topic targets may differ and remain advisory.
+- No fixed 500-word or 2,000-word minimum is enforced.
+- The preflight safety bound is 1–4,000 words. The lower bound only rejects empty content; it is not a substantive article-length requirement.
+- The 4,000-word ceiling is a processing-safety limit, not an editorial goal. If a topic genuinely needs more space, hold it for editorial review rather than compressing the article.
+- The isolated smoke test may use a shorter 800-word planning target to keep the test bounded. That target is also advisory and is not the production policy.
 
-These are editorial planning suggestions only, not active code settings:
+The target is communicated to the writer and repair agent as guidance. The evidence, factual, originality, structure, and quality gates decide whether the article is suitable—not whether it hits a word count.
 
-| Article type | Suggested planning range | Reason |
+## 3. Suggested planning ranges (advisory, never gates)
+
+| Article type | Typical planning range | Reason |
 |---|---:|---|
-| Single-vendor core pricing guide | 1,000–1,500 words | Explain plans, billing, seat/usage basis, limits, add-ons, and important qualifications without padding. |
-| Metered usage, AI credits, or overage guide | 1,200–1,800 words | Explain meters, allowance pooling, resets, consumption, exhaustion behavior, extra charges, and admin controls. |
-| Two-vendor comparison | 1,500–2,200 words | Support like-for-like comparison, explain non-equivalent units, disclose evidence gaps, and help readers decide based on actual needs. |
-| Narrow pricing-change explainer | 700–1,100 words | Focus on one confirmed change and its practical impact; do not repeat the full vendor guide. |
+| Single-vendor core pricing guide | 1,000–1,800 words | Explain plans, billing, seat/usage basis, limits, add-ons, and qualifications. |
+| Metered usage, AI credits, or overage guide | 1,200–2,000 words | Explain meters, allowance pooling, resets, consumption, exhaustion behavior, extra charges, and admin controls. |
+| Two-vendor comparison | 1,500–2,400 words | Support like-for-like comparison, explain non-equivalent units, disclose evidence gaps, and help readers decide. |
+| Narrow pricing-change explainer | 700–1,200 words | Focus on one confirmed change and its practical impact without repeating a full vendor guide. |
 
-The appropriate length depends on the evidence and complexity. A concise article can pass if it fully answers the question; a longer article must justify every section.
+These ranges help plan the work; they do not limit the writer. A topic may need less or more. Every section must justify its place with useful explanation or evidence.
 
 ## 4. Required coverage for a core pricing guide
 
@@ -63,17 +66,18 @@ Do not infer a cost-per-credit or consumption forecast unless the official sourc
 
 ## 6. Evidence and source standards
 
-- Use current official vendor documentation as primary evidence.
-- Verify each source through the approved HTTPS/domain validation path.
+- Use current official vendor documentation as primary evidence for that vendor's published terms.
+- Use independent research, standards, government material, analyst work, reporting, and customer reviews for the claims those source types can actually establish.
+- Verify every source through the approved HTTPS/domain validation path.
 - Record the date checked and source URL for every material price, limit, and condition.
 - Keep each claim tied to its supporting source; do not cite one vendor for another vendor's facts.
 - Treat search snippets, cached text, model memory, and third-party summaries as discovery aids, not pricing evidence.
 - If sources conflict or a key condition is unclear, hold the article or disclose the unresolved limitation.
-- Recheck prices before any later approved publication or update; a 24-hour research cache is a reuse optimization, not permission to treat old pricing as current indefinitely.
+- A 24-hour research cache is a reuse optimization, not permission to treat old pricing as current indefinitely.
 
 ## 7. Editorial quality and monetization rules
 
-- Prioritize reader usefulness, factual accuracy, originality, and clear explanation over publishing frequency.
+- Prioritize reader usefulness, factual accuracy, originality, and clear explanation over publishing frequency or length.
 - Do not produce an article merely because a six-hour run is due.
 - Avoid boilerplate sections repeated across every vendor page.
 - Distinguish facts from interpretation; label practical fit guidance as an interpretation of documented feature differences.
@@ -82,16 +86,6 @@ Do not infer a cost-per-credit or consumption forecast unless the official sourc
 - No affiliate links, referral codes, tracking links, paid placements, sponsored content, or commission-based recommendations. AdSense remains the only planned monetization model.
 - Never imply AdSense approval or active ad delivery until the owner verifies it.
 
-## 8. Approval needed before widening the current cap
+## 8. Regression requirements
 
-Before changing the current 600–1,000-word enforcement:
-
-- [ ] Review representative articles after the first verified research batch exists.
-- [ ] Compare article length to source count, number of plan tiers, pricing meters, and unresolved terms.
-- [ ] Confirm the writer and repair agents can respect a per-topic target without adding filler.
-- [ ] Update job validation, prompts, preflight/repair checks, tests, and quality reporting together.
-- [ ] Reassess token/input budgets against the existing Gemini caps; do not raise or reset the caps as a workaround.
-- [ ] Run the full offline test suite and quality/recovery workflows.
-- [ ] Approve the new policy separately before applying it to the production queue.
-
-Until then, keep the 800-word target and 600–1,000-word range unchanged.
+Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 4,000-word processing cap distinct from editorial quality decisions. Do not raise or reset Gemini budgets as a workaround for larger articles.

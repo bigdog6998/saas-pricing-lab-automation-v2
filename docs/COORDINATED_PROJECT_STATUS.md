@@ -323,3 +323,17 @@ This update records work performed after the earlier PR #106 review. It does not
 - GitHub's public status page was checked on December 13, 2026 and showed Actions operational with no incident reported for that date. This does not rule out a private-repository, billing, policy, or account-specific restriction.
 - Similar public GitHub Community reports describe the same pre-run signature (`runner_id: 0`, no steps, missing logs), but those reports do not establish the cause for this repository.
 - Next diagnostic requires the repository owner's view of the failed run's top-level annotations and the GitHub account's Actions usage/billing page. Do not change budgets or add paid spending without the owner's decision. If no explanatory annotation is present and usage/settings look normal, provide the run IDs and UTC timestamps to GitHub Support.
+
+
+### 2026-12-16 rebuild addendum — editorial length and shared pipeline contract
+
+This addendum supersedes earlier historical notes that described an 800-word target and 600–1,000-word enforcement.
+
+- The owner's active preference is quality and depth over fixed word count. There is no blanket 500-word or 2,000-word minimum.
+- Production jobs use a 2,200-word advisory planning target. The isolated smoke test may use 800 words as a bounded advisory target.
+- Preflight rejects empty output and enforces a 4,000-word processing-safety ceiling only. The ceiling is not an editorial goal; a topic that needs more is held for editorial review.
+- The rebuild introduced a versioned deterministic pipeline contract, topic-adaptive evidence policy, and PASS / REVIEW / BLOCKED / NOT_RUN gate aggregation. It corrected broad SaaS pricing-model classification while preserving narrow vendor-specific pricing policy.
+- PR #132 merged the first policy correction. PR #133 is the active shared-contract integration and must not be merged until all current checks pass.
+- A live isolated smoke test on commit `6eee0c84005c43de8e5c6d7c905911825f45262b` failed safely because the single Stripe seed returned 404 and the one discovery attempt returned no usable candidates. It stopped before research synthesis/article writing; no WordPress or website action occurred.
+- The main workflow still has no six-hour schedule. Automation flags remain disabled. Dropbox automation-state backup is not a full WordPress/database/media backup.
+- No live Gemini smoke test was repeated during this rebuild; a new live run requires separate owner approval.
