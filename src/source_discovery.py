@@ -218,6 +218,10 @@ def discover_official_source_urls(
         vendor_domains = []
     if not isinstance(vendor_domains, list):
         raise ValueError("Vendor source domains must be supplied as a list.")
+    vendor_domains = (
+        sorted(normalize_approved_domains(vendor_domains))
+        if vendor_domains else []
+    )
     if not isinstance(title, str) or not title.strip():
         raise ValueError("A topic title is required for source discovery.")
     if not isinstance(research_prompt, str) or not research_prompt.strip():
