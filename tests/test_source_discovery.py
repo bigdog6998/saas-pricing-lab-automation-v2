@@ -350,6 +350,6 @@ def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
         target_independent_domains=3,
         vendor_domains=["paddle.com", "hubspot.com"],
     )
-    assert "paddle.com, hubspot.com" in prompt
+    assert "hubspot.com, paddle.com" in prompt
     assert "Do not count vendor-primary pages as independent publishers" in prompt
     assert "known vendor-publisher registry" in prompt
