@@ -1,5 +1,6 @@
 import pytest
 
+import src.wordpress_page_builder as page_builder_module
 from urllib.parse import parse_qs, urlsplit
 
 from src.wordpress_page_builder import (
@@ -11,6 +12,13 @@ from src.wordpress_page_builder import (
     PageSpec,
     WordPressPageBuilder,
 )
+
+
+
+@pytest.fixture(autouse=True)
+def _approved_test_contact_email(monkeypatch):
+    # Test-only approved value; production requires the repository variable.
+    monkeypatch.setattr(page_builder_module, "CONTACT_EMAIL_CONFIGURED", True)
 
 
 def response_page(spec, page_id=17):
@@ -253,3 +261,12 @@ def test_wordpress_error_includes_only_sanitized_status_parameter_detail(monkeyp
     assert "SECRET" not in message
     assert "MESSAGESECRET" not in message
     assert "DO_NOT_EXPOSE" not in message
+
+
+def test_missing_approved_contact_email_stops_before_wordpress_request(monkeypatch):
+    monkeypatch.setattr(page_builder_module, "CONTACT_EMAIL_CONFIGURED", False)
+    transport = FakeTransport()
+    with pytest.raises(ValueError, match="SITE_CONTACT_EMAIL"):
+        make_builder(transport).build_all(PAGES[:1])
+    assert transport.calls == []
+

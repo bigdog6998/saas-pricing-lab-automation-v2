@@ -17,7 +17,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 STAGING_HOST = "staging.saaspricinglab.com"
-CONTACT_EMAIL = "contact@saaspricinglab.com"
+CONTACT_EMAIL = os.getenv("SITE_CONTACT_EMAIL", "SITE_CONTACT_EMAIL_REQUIRED").strip()
+CONTACT_EMAIL_CONFIGURED = bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", CONTACT_EMAIL))
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
@@ -148,10 +149,10 @@ PAGES = (
         ("Coming Soon", "More independently researched SaaS pricing resources are in development. Questions or source updates can be sent to " + CONTACT_EMAIL + "."),
     ]),
     _page("about", "About", [
-        (None, "SaaS Pricing Lab is an independently operated informational website helping readers understand software-as-a-service pricing, subscription plans, feature limits, billing terms, and product comparisons."),
+        (None, "SaaS Pricing Lab is an informational website focused on helping readers understand software-as-a-service pricing, subscription plans, feature limits, billing terms, and product comparisons."),
         ("What We Cover", "Our planned coverage includes pricing structures, plan differences, usage limits, billing conditions, and practical comparisons that help readers know what to verify before choosing software."),
         ("Our Research Approach", "We aim to prioritize official vendor pricing pages and documentation, record when information was checked, distinguish documented facts from our interpretation, and explain material conditions or limitations. Pricing and features can change, so readers should verify important details with the vendor."),
-        ("Independence", "SaaS Pricing Lab is not presented as a registered company, and no vendor partnership, endorsement, hands-on test, professional credential, or guaranteed accuracy is claimed. No affiliate marketing or affiliate links are intended."),
+        ("Independence", "Product names and trademarks are used for identification, and their appearance does not imply endorsement. We distinguish documented vendor statements from our explanations and comparisons. No affiliate marketing or affiliate links are used."),
         ("Contact", "Questions, feedback, and source updates are welcome at " + CONTACT_EMAIL + "."),
     ]),
     _page("contact", "Contact", [
@@ -161,7 +162,7 @@ PAGES = (
         ("Response Times", "We appreciate every message, but a response or resolution time is not guaranteed. Please do not send passwords, payment details, or other sensitive personal information."),
     ]),
     _page("privacy-policy", "Privacy Policy", [
-        (None, "SaaS Pricing Lab is an independently operated informational website. This policy explains the general approach to information that may be provided when you contact the site. It should be updated if the site's actual tools or data practices change."),
+        (None, "SaaS Pricing Lab is an informational website. This policy explains the general approach to information that may be provided when you contact the site. It should be updated if the site's actual tools or data practices change."),
         ("Information You Send", "If you email us, we receive the information and contact details you choose to include. We use that information as reasonably necessary to read and respond to your message, review source updates, or consider correction requests. Do not send passwords, payment details, or sensitive personal information."),
         ("Information Collected by the Website", "We do not claim that visitor accounts, contact forms, analytics, or other tracking tools are currently active. Technical information may be processed by the hosting provider or other services required to deliver and protect the website; the details depend on the services actually enabled."),
         ("Cookies and Third-Party Services", "The website or third-party services may use cookies or similar technologies where required for site operation, security, embedded content, or services that may be enabled in the future. This policy should be revised to identify specific tools and choices if they are added."),
@@ -210,6 +211,10 @@ PAGES = (
 
 
 def _validate_page(spec: PageSpec) -> None:
+    if not CONTACT_EMAIL_CONFIGURED:
+        raise ValueError(
+            "A valid, site-owner-approved SITE_CONTACT_EMAIL is required before staging pages can be built."
+        )
     if not isinstance(spec, PageSpec):
         raise ValueError("Page specification is invalid.")
     if spec.slug not in ALLOWED_SLUGS:
@@ -386,6 +391,10 @@ class WordPressPageBuilder:
             raise ValueError("A non-empty page manifest is required.")
         if len({p.slug for p in pages if isinstance(p, PageSpec)}) != len(pages):
             raise ValueError("Page manifest contains duplicate or invalid entries.")
+        # Validate every page and owner-supplied business detail before the
+        # first authenticated WordPress request.
+        for spec in pages:
+            _validate_page(spec)
         self.verify_identity()
         results = []
         for spec in pages:
