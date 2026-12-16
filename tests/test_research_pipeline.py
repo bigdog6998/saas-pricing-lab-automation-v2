@@ -707,8 +707,8 @@ def test_multiple_official_sources_are_fetched_and_cached(tmp_path, monkeypatch)
         "https://example.com/pricing",
         "https://example.com/features",
     ]
-    assert "OFFICIAL SOURCE 1:" in result["source_content"]
-    assert "OFFICIAL SOURCE 2:" in result["source_content"]
+    assert "VERIFIED SOURCE 1:" in result["source_content"]
+    assert "VERIFIED SOURCE 2:" in result["source_content"]
     assert result["source_content_length"] == len(result["source_content"])
 
     cached = research_pipeline.research_official_source(
