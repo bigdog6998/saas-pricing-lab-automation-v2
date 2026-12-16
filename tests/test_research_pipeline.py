@@ -1156,8 +1156,13 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
     from src import research_guardrails
     monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
-    urls = [f"https://example.com/page-{index}" for index in range(5)]
-    urls[0] = "https://example.com/pricing"
+    urls = [
+        "https://example.com/pricing",
+        "https://techcrunch.com/2026/saas-pricing-models",
+        "https://g2.com/categories/saas-pricing/reviews",
+        "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+        "https://sbigrowth.com/2025/saas-pricing-benchmarks",
+    ]
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
         lambda **kwargs: urls,
@@ -1206,6 +1211,7 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
     assert len(result["sources"]) == 5
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["additional_candidates_selected"] == 4
+    assert result["source_discovery"]["target_met"] is True
     assert len(result["requested_source_urls"]) == 5
     assert (cache_dir / "five-source-topic.json").exists()
 
