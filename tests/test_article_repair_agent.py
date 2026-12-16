@@ -1,4 +1,12 @@
 import pytest
+import json
+
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    ledger = tmp_path / "gemini_usage.json"
+    ledger.write_text(json.dumps({"version": 1, "days": {}, "months": {}}), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
@@ -204,3 +212,5 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         primary_keyword="pricing",
     )
     assert result["article"].startswith("# Repaired Article")
+    assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
+    assert "Do not override, relax, or reinterpret any safeguard" in prompts[0]
