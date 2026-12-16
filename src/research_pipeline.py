@@ -820,6 +820,7 @@ def research_official_source(
             "target_sources": research_policy["target_sources"],
             "target_domains": research_policy["target_domains"],
             "target_independent_domains": research_policy["target_independent_domains"],
+            "selected_independent_domains": discovery_report.get("selected_independent_domains", []),
             "target_met": (
                 len(source_records) >= research_policy["target_sources"]
                 and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
