@@ -1,7 +1,7 @@
 """Discover topic-relevant public research pages using grounded web search.
 
-Search results are candidates only. A candidate counts as evidence only after
-it passes the existing URL allowlist and the official page fetcher succeeds.
+Search results are untrusted candidates. Evidence requires safe fetching,
+deduplication, and topic-appropriate source-quality review.
 """
 import os
 from urllib.parse import urlparse
@@ -11,12 +11,7 @@ from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
-from .approved_sources import (
-    APPROVED_INDEPENDENT_SOURCE_DOMAINS,
-    MIN_DISTINCT_SOURCE_DOMAINS,
-    MAX_SOURCES_PER_DOMAIN,
-    source_domain,
-)
+from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain
 
 
 MAX_DISCOVERY_CANDIDATES = 30
@@ -32,7 +27,7 @@ def validate_discovered_source_url(url):
         or parsed.username is not None or parsed.password is not None
         or parsed.port not in (None, 443)
         or any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in url)
-        or "\\\\" in url):
+        or "\\" in url):
         raise ValueError("Discovered source URL failed HTTPS safety checks.")
     hostname = normalize_hostname(parsed.hostname)
     if hostname in BLOCKED_DISCOVERY_HOSTS or any(hostname.endswith("." + blocked) for blocked in BLOCKED_DISCOVERY_HOSTS):
@@ -79,7 +74,6 @@ def discover_official_source_urls(
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for source discovery.")
 
-    domains = ", ".join(sorted(approved))
     seed_text = "\n".join(selected)
     prompt = f"""
 Find additional directly relevant research pages across the open web for a SaaS buyer research project.
@@ -90,12 +84,10 @@ Research scope: {research_prompt[:3500]}
 Already supplied seed pages:
 {seed_text}
 
-Use Google Search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
+Use grounded web search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
 distinct, directly relevant pages from any suitable public publisher.
 
-The research must use at least {MIN_DISTINCT_SOURCE_DOMAINS} distinct
-registrable publisher domains, not merely several URLs from one company.
-Seek a balanced mix where relevant:
+Seek a topic-appropriate mix across distinct publishers where useful:
 - vendor-owned pricing, product and help documentation for current product facts;
 - independent software-review platforms for clearly labelled user-review context;
 - established technology/business reporting and analyst research for market context;
