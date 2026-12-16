@@ -10,6 +10,12 @@ from urllib.parse import urlparse
 from .gemini_research import research
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
+from .approved_sources import (
+    expand_approved_domains,
+    distinct_source_domain_count,
+    source_role,
+    MIN_DISTINCT_SOURCE_DOMAINS,
+)
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
@@ -365,9 +371,7 @@ def research_official_source(
     if not valid_https_url(source_url):
         raise ValueError("A valid HTTPS source URL is required.")
 
-    normalized_domains = sorted(
-        normalize_approved_domains(approved_domains)
-    )
+    normalized_domains = expand_approved_domains(approved_domains)
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -557,6 +561,7 @@ def research_official_source(
             "checked_at": source["checked_at"],
             "publisher_date_signals": source.get("publisher_date_signals", []),
             "publisher_date_signals_verified": False,
+            "source_role": source_role(source["source_url"], approved_domains),
             "content": source["content"],
         })
 
@@ -571,7 +576,10 @@ def research_official_source(
     )
 
     if (
-        len(source_records) < MIN_RESEARCH_SOURCES
+        (
+            len(source_records) < MIN_RESEARCH_SOURCES
+            or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
+        )
         and len(seed_source_urls) < MAX_RESEARCH_SOURCES
     ):
         from .source_discovery import discover_official_source_urls
@@ -602,23 +610,31 @@ def research_official_source(
                 break
             discovery_candidate_count += 1
             fetch_candidate(candidate_url)
-            if len(source_records) >= MIN_RESEARCH_SOURCES:
+            if (
+                len(source_records) >= MIN_RESEARCH_SOURCES
+                and distinct_source_domain_count(source_records) >= MIN_DISTINCT_SOURCE_DOMAINS
+            ):
                 break
 
-    if len(source_records) < MIN_RESEARCH_SOURCES:
+    if (
+        len(source_records) < MIN_RESEARCH_SOURCES
+        or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
+    ):
+        domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
         print(
             "Official source research totals: "
             f"accepted={len(source_records)}, fetch_errors={fetch_error_count}, "
-            f"duplicates={duplicate_count}, "
+            f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}."
         )
         raise ValueError(
             f"Only {len(source_records)} distinct approved pages were successfully fetched; "
             f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting. "
             f"Diagnostics: fetch_errors={fetch_error_count}, "
-            f"duplicates={duplicate_count}, "
-            f"discovery_candidates_attempted={discovery_candidate_count}."
+            f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
+            f"discovery_candidates_attempted={discovery_candidate_count}. "
+            f"At least {MIN_DISTINCT_SOURCE_DOMAINS} distinct publisher domains are required."
         )
 
     source_quality_audit = evaluate_research_sources({"sources": source_records})
@@ -626,7 +642,8 @@ def research_official_source(
         raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
 
     source_content = "\n\n".join(
-        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+        f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(source_records)
     )
