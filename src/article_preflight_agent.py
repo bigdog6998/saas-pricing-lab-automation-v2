@@ -7,8 +7,7 @@ claims or overrides evidence requirements.
 """
 import re
 
-MIN_ARTICLE_WORDS = 600
-MAX_ARTICLE_WORDS = 1000
+from .pipeline_contract import MIN_ARTICLE_WORDS, MAX_ARTICLE_WORDS
 MAX_CANDIDATES = 25
 MAX_SENTENCE_CHARS = 240
 
