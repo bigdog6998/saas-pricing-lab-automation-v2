@@ -724,7 +724,7 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
                 "title": "Old CRM Pricing Guide",
                 "research_prompt": "Research official CRM pricing.",
                 "source_url": "https://example.com/pricing",
-                "approved_domains": ["example.com"],
+                "approved_domains": expand_approved_domains(["example.com"]),
                 "primary_keyword": "CRM software",
                 "word_target": 1800,
             },
@@ -900,7 +900,7 @@ def test_research_checkpoint_rejects_changed_approved_domains():
 
 def test_research_checkpoint_accepts_current_approved_domain():
     record = make_research_record()
-    record["approved_domains"] = ["example.com"]
+    record["approved_domains"] = expand_approved_domains(["example.com"])
 
     result = article_pipeline.validate_research_checkpoint(
         record,
@@ -1242,12 +1242,14 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
                 "publisher_date_signals": [],
                 "publisher_date_signals_verified": False,
+                "source_role": "unclassified",
                 "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
         ]
         evidence = "\n\n".join(
-            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(records)
         )
