@@ -4,14 +4,15 @@ Last reviewed: 2026-12-16
 
 ## Current integration status — December 16, 2026
 
-Current `main` baseline: `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+Current `main` baseline: `be0794bdbfd7c7debcf707735ec0fbfce76a4a80`.
 
 - PR #134 (adaptive source discovery) and PR #135 (publisher-date freshness signals) are merged. Publisher dates remain unverified metadata signals; stale/future signals on pricing pages cause review and recent metadata never proves current pricing.
 - PR #136 (six-hour runner wiring) is merged. The cron is configured as `0 */6 * * *` UTC, but the scheduled job is skipped unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`.
 - Manual article processing requires `confirm_automation_run=true` on `main`; it cannot be combined with first-run state or Gemini-budget initialization.
 - PR #137 refreshed the project and owner activation documentation.
 - PR #138 hardened publisher identity and source diversity: unknown domains are unclassified, approved fetch domains are separate from vendor identity, and cached/checkpoint role labels are recomputed. The 19 queued jobs explicitly declare vendor domains.
-- PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check both passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+- PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+- PR #128 added read-only custom-content-type slug collision checks and passed 960 automated tests plus Adaptive research, Combined article pipeline, and Safety checks. Post-merge main checks are running on `be0794bdbfd7c7debcf707735ec0fbfce76a4a80`.
 - Gemini and optional staging WordPress credentials are withheld from pull-request jobs. The workflow fixes WordPress draft writes to staging and keeps public auto-publishing, updates, and outreach disabled.
 - No live Gemini test, WordPress write, public publishing, update, outreach, or schedule activation was performed by these changes.
   
