@@ -169,12 +169,14 @@ def test_repair_agent_retains_more_than_five_source_records():
 def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     import src.article_repair_agent as repair_module
 
+    prompts = []
+
     class FakeResponse:
         text = "# Repaired Article\\n\\nA useful revised draft."
 
     class FakeModels:
         def generate_content(self, model, contents):
-            self.contents = contents
+            prompts.append(contents)
             return FakeResponse()
 
     class FakeClient:
