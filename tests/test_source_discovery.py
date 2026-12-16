@@ -283,7 +283,7 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         research_prompt="Find market-wide pricing model research.",
         seed_urls=["https://vendor.example/pricing"],
         approved_domains=["vendor.example"],
-        max_sources=4,
+        max_sources=5,
         target_sources=4,
         target_domains=4,
     )
