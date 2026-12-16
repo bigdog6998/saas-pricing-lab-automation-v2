@@ -184,6 +184,68 @@ def test_changed_approved_domains_runs_research_again(
     assert len(research_calls) == 2
 
 
+def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    approved = ["example.com", "other.example"]
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        approved,
+        vendor_domains=["example.com"],
+    )
+    assert first["sources"][0]["source_role"] == "vendor_primary"
+
+    second = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        approved,
+        vendor_domains=["other.example"],
+    )
+    assert second["sources"][0]["source_role"] == "discovered_independent"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_without_vendor_role_metadata_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first.pop("vendor_domains")
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_allowed_independent_seed_is_not_misclassified_as_vendor_primary(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "other.example"],
+        additional_source_urls=["https://other.example/pricing-study"],
+        vendor_domains=["example.com"],
+    )
+    assert result["sources"][0]["source_role"] == "vendor_primary"
+    assert result["sources"][1]["source_role"] == "discovered_independent"
+    assert result["vendor_domains"] == ["example.com"]
+
+
 def test_expired_cache_runs_research_again(tmp_path, monkeypatch):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(
         tmp_path,
