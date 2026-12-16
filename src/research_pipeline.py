@@ -723,14 +723,15 @@ def research_official_source(
         domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
         diagnostic_summary = (
-            discovery_report.get("summary")
-            if isinstance(discovery_report, dict) else None
-        ) or (
             f"Fetched {len(source_records)}/{research_policy['minimum_sources']} "
             f"required sources across {domain_count}/"
             f"{research_policy['minimum_domains']} publisher domains, including "
             f"{independent_domain_count}/"
             f"{research_policy['minimum_independent_domains']} independent publishers."
+        )
+        discovery_summary = (
+            discovery_report.get("summary")
+            if isinstance(discovery_report, dict) else None
         )
         print(
             "Official source research totals: "
@@ -742,6 +743,7 @@ def research_official_source(
         )
         raise InsufficientResearchEvidenceError({
             "summary": diagnostic_summary,
+            "discovery_summary": discovery_summary,
             "topic_id": topic_id,
             "required_sources": research_policy["minimum_sources"],
             "actual_sources": len(source_records),
