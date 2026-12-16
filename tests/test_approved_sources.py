@@ -92,3 +92,13 @@ def test_unknown_domains_do_not_satisfy_independent_publisher_minimums():
          "source_role": source_role("https://publisher-two.example/report", [])},
     ]
     assert distinct_independent_source_domain_count(records) == 0
+
+
+
+def test_community_directory_is_not_an_independent_publisher():
+    records = [{
+        "source_url": "https://producthunt.com/products/example",
+        "source_role": source_role("https://producthunt.com/products/example", []),
+    }]
+    assert records[0]["source_role"] == "community_directory"
+    assert distinct_independent_source_domain_count(records) == 0
