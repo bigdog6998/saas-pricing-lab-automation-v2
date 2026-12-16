@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .gemini_research import research
+from .research_policy import build_research_policy
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .approved_sources import (
@@ -160,6 +161,7 @@ def validate_cache_record(
         "research",
         "source_content",
         "model",
+        "research_policy",
     )
 
     if not all(field in cached for field in required_fields):
@@ -171,6 +173,10 @@ def validate_cache_record(
         return False
 
     if cached["prompt"] != prompt:
+        return False
+
+    policy = build_research_policy(prompt=prompt)
+    if cached.get("research_policy") != policy:
         return False
 
     if cached.get(
@@ -191,14 +197,14 @@ def validate_cache_record(
     if (
         cached.get("seed_source_urls") != expected_source_urls
         or not isinstance(requested_source_urls, list)
-        or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
+        or not policy["minimum_sources"] <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
     ):
         return False
 
     source_records = cached.get("sources")
     if not isinstance(source_records, list) or not source_records:
         return False
-    if not MIN_RESEARCH_SOURCES <= len(source_records) <= MAX_RESEARCH_SOURCES:
+    if not policy["minimum_sources"] <= len(source_records) <= MAX_RESEARCH_SOURCES:
         return False
     if len(source_records) != len(requested_source_urls):
         return False
@@ -260,7 +266,7 @@ def validate_cache_record(
         or not cached["source_content"].strip()
         or len(cached["source_content"]) > MAX_COMBINED_SOURCE_CONTENT
         or cached.get("source_content_length") != len(cached["source_content"])
-        or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
+        or distinct_source_domain_count(source_records) < policy["minimum_domains"]
         or cached["source_content"] != "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
             f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
@@ -385,6 +391,7 @@ def research_official_source(
         raise ValueError("A valid HTTPS source URL is required.")
 
     normalized_domains = expand_approved_domains(approved_domains)
+    research_policy = build_research_policy(prompt=prompt)
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -591,8 +598,8 @@ def research_official_source(
 
     if (
         (
-            len(source_records) < MIN_RESEARCH_SOURCES
-            or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
+            len(source_records) < research_policy["target_sources"]
+            or distinct_source_domain_count(source_records) < research_policy["target_domains"]
         )
         and len(seed_source_urls) < MAX_RESEARCH_SOURCES
     ):
@@ -632,14 +639,14 @@ def research_official_source(
             discovery_candidate_count += 1
             fetch_candidate(candidate_url)
             if (
-                len(source_records) >= MIN_RESEARCH_SOURCES
-                and distinct_source_domain_count(source_records) >= MIN_DISTINCT_SOURCE_DOMAINS
+                len(source_records) >= research_policy["target_sources"]
+                and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
             ):
                 break
 
     if (
-        len(source_records) < MIN_RESEARCH_SOURCES
-        or distinct_source_domain_count(source_records) < MIN_DISTINCT_SOURCE_DOMAINS
+        len(source_records) < research_policy["minimum_sources"]
+        or distinct_source_domain_count(source_records) < research_policy["minimum_domains"]
     ):
         domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
@@ -651,14 +658,14 @@ def research_official_source(
         )
         raise ValueError(
             f"Only {len(source_records)} distinct approved pages were successfully fetched; "
-            f"{MIN_RESEARCH_SOURCES} are required. Research is held before Gemini drafting. "
+            f"{research_policy['minimum_sources']} are required for this topic. Research is held before Gemini drafting. "
             f"Diagnostics: fetch_errors={fetch_error_count}, "
             f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}. "
-            f"At least {MIN_DISTINCT_SOURCE_DOMAINS} distinct publisher domains are required."
+            f"At least {research_policy['minimum_domains']} distinct publisher domains are required for this topic."
         )
 
-    source_quality_audit = evaluate_research_sources({"sources": source_records})
+    source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
     if source_quality_audit["status"] != "pass":
         raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
 
@@ -694,6 +701,7 @@ def research_official_source(
     claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
 
     record = {
+        "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,
         "topic_id": topic_id,
