@@ -10,6 +10,7 @@ from google import genai
 
 from .gemini_retry import generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
+from .pipeline_contract import validate_pipeline_contract, validate_word_target
 
 
 MAX_RESEARCH_LENGTH = 30000
@@ -143,12 +144,12 @@ def write_article(
     if not valid_verification_date(checked_at):
         raise ValueError("Research verification date is invalid.")
 
-    if (
-        not isinstance(word_target, int)
-        or isinstance(word_target, bool)
-        or not 100 <= word_target <= 3000
-    ):
-        raise ValueError("Word target must be between 100 and 3000.")
+    validate_word_target(word_target)
+    pipeline_contract = research_record.get("pipeline_contract")
+    if pipeline_contract is not None:
+        validate_pipeline_contract(pipeline_contract)
+        if pipeline_contract["editorial_policy"]["target_words"] != word_target:
+            raise ValueError("Writer target does not match the pipeline contract.")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
