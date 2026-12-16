@@ -5,10 +5,11 @@ from src.wordpress_page_builder import PAGES, WordPressPageBuilder
 
 
 class ReadOnlyFakeTransport:
-    def __init__(self, inventory=None, media=None):
+    def __init__(self, inventory=None, media=None, type_items=None):
         self.calls = []
         self.inventory = list(inventory or [])
         self.media = list(media or [])
+        self.type_items = list(type_items or [])
 
     def __call__(self, method, url, payload, headers, timeout):
         self.calls.append((method, url, payload))
@@ -27,10 +28,27 @@ class ReadOnlyFakeTransport:
                 status = params.get("status[]", [""])[0]
                 return [page for page in self.inventory if page["status"] == status]
             return []
+        if url.endswith("/types?context=view"):
+            return {
+                "post": {"show_in_rest": True, "rest_base": "posts"},
+                "page": {"show_in_rest": True, "rest_base": "pages"},
+                "attachment": {"show_in_rest": True, "rest_base": "media"},
+                "portfolio": {"show_in_rest": True, "rest_base": "portfolio"},
+                "hidden_type": {"show_in_rest": False, "rest_base": "hidden"},
+            }
         if "/media?" in url:
             params = parse_qs(urlsplit(url).query)
             slug = params.get("slug", [""])[0]
             return [item for item in self.media if item.get("slug") == slug]
+        if "/portfolio?" in url or "/posts?" in url:
+            params = parse_qs(urlsplit(url).query)
+            slug = params.get("slug", [""])[0]
+            rest_base = urlsplit(url).path.rsplit("/", 1)[-1]
+            expected_type = "post" if rest_base == "posts" else rest_base
+            return [
+                item for item in self.type_items
+                if item.get("slug") == slug and item.get("type") == expected_type
+            ]
         raise AssertionError(f"Unexpected request: {method} {url}")
 
 
@@ -52,6 +70,7 @@ def test_diagnostic_checks_all_allowlisted_slugs_using_get_only():
     assert all(item["matches_found"] == 0 for item in results["pages"])
     assert results["unexpected_slug_candidates"] == []
     assert results["media_slug_conflicts"] == []
+    assert results["other_content_type_slug_conflicts"] == []
     assert all(method == "GET" for method, _, _ in transport.calls)
     assert all(payload is None for _, _, payload in transport.calls)
     assert sum(url.endswith("/users/me?context=edit") for _, url, _ in transport.calls) == 1
@@ -150,3 +169,27 @@ def test_diagnostic_finds_media_item_reserving_managed_page_slug():
     }]
     assert all(method == "GET" for method, _, _ in transport.calls)
     assert all(payload is None for _, _, payload in transport.calls)
+
+
+def test_diagnostic_finds_other_registered_content_type_slug_conflict():
+    item = {
+        "id": 309,
+        "slug": "privacy-policy",
+        "status": "publish",
+        "type": "portfolio",
+    }
+    transport = ReadOnlyFakeTransport(type_items=[item])
+
+    results = diagnose(make_builder(transport))
+
+    assert results["other_content_type_slug_conflicts"] == [{
+        "content_type_endpoint": "portfolio",
+        "id": 309,
+        "slug": "privacy-policy",
+        "status": "publish",
+        "type": "portfolio",
+        "conflicts_with_page_slug": "privacy-policy",
+    }]
+    assert all(method == "GET" for method, _, _ in transport.calls)
+    assert all(payload is None for _, _, payload in transport.calls)
+    assert not any("/hidden?" in url for _, url, _ in transport.calls)

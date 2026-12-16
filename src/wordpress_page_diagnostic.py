@@ -121,6 +121,62 @@ def _media_slug_conflicts(builder, pages):
     return sorted(conflicts, key=lambda item: (item["slug"], item["id"]))
 
 
+
+def _other_content_type_slug_conflicts(builder, pages):
+    """Check registered REST content types for exact managed-slug conflicts."""
+    types = builder._request(
+        "GET", builder.api_root + "/types?context=view"
+    )
+    if not isinstance(types, dict):
+        raise PageBuilderError("WordPress returned an invalid content-type inventory.")
+
+    rest_bases = set()
+    for type_info in types.values():
+        if not isinstance(type_info, dict) or type_info.get("show_in_rest") is not True:
+            continue
+        rest_base = type_info.get("rest_base")
+        if (
+            isinstance(rest_base, str)
+            and re.fullmatch(r"[a-z0-9_-]{1,80}", rest_base)
+            and rest_base not in {"pages", "media"}
+        ):
+            rest_bases.add(rest_base)
+
+    conflicts = []
+    for rest_base in sorted(rest_bases):
+        for spec in pages:
+            query = urlencode({
+                "slug": spec.slug,
+                "context": "view",
+                "per_page": 20,
+                "_fields": "id,slug,status,type",
+            })
+            records = builder._request(
+                "GET", builder.api_root + f"/{rest_base}?" + query
+            )
+            if not isinstance(records, list):
+                raise PageBuilderError("WordPress returned an invalid content-type slug lookup.")
+            for item in records:
+                if not isinstance(item, dict):
+                    raise PageBuilderError("WordPress returned an invalid content-type slug lookup.")
+                item_id = item.get("id")
+                if (
+                    isinstance(item_id, int) and not isinstance(item_id, bool)
+                    and item_id > 0 and item.get("slug") == spec.slug
+                ):
+                    conflicts.append({
+                        "content_type_endpoint": rest_base,
+                        "id": item_id,
+                        "slug": spec.slug,
+                        "status": item.get("status"),
+                        "type": item.get("type"),
+                        "conflicts_with_page_slug": spec.slug,
+                    })
+    return sorted(
+        conflicts,
+        key=lambda item: (item["content_type_endpoint"], item["slug"], item["id"]),
+    )
+
 def diagnose(builder: WordPressPageBuilder, pages=PAGES):
     """Return safe page summaries and exact-field comparisons using GET only."""
     if not isinstance(pages, (tuple, list)) or not pages:
@@ -159,6 +215,7 @@ def diagnose(builder: WordPressPageBuilder, pages=PAGES):
         "pages": results,
         "unexpected_slug_candidates": _unexpected_slug_candidates(builder, pages),
         "media_slug_conflicts": _media_slug_conflicts(builder, pages),
+        "other_content_type_slug_conflicts": _other_content_type_slug_conflicts(builder, pages),
     }
 
 
