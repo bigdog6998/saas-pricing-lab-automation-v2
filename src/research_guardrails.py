@@ -680,6 +680,7 @@ def build_safeguard_writing_guidance(research_record):
             "Treat each safeguard as a research and editorial method, not as decoration or a checklist to mention to readers.",
             "Choose the strongest source role for each claim type; vendor-primary sources establish current vendor facts, government and standards sources establish their own official material, academic sources support only findings within their methods, and reviews support reported customer experiences rather than universal product facts.",
             "Do not mistake role-based authority scores for proof of accuracy. Inspect the page evidence and preserve source-specific scope.",
+            "When market research has only one verified independent publisher, frame the article as a limited single-source analysis, attribute claims clearly, disclose the lack of corroboration, and do not state or imply market-wide consensus, prevalence, or trends beyond what that source directly establishes.",
             "Only recognized non-vendor publisher roles count toward independent-publisher minimums. Vendor-primary and unclassified domains do not count; distinct recognized publishers still do not prove separate ownership or independent corroboration.",
             "Do not treat multiple pages from one publisher as independent corroboration, and do not assume distinct domains have independent ownership.",
             "Treat retrieval timestamps as retrieval dates only; they do not verify publisher update dates or current pricing.",
