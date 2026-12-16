@@ -1,6 +1,7 @@
 
 import copy
 import os
+import re
 
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -651,6 +652,51 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
         print("Warning: the pipeline failure marker could not be saved.")
 
 
+
+
+SINGLE_SOURCE_DISCLOSURE_PATTERN = re.compile(
+    r"\b(?:single[- ]source|one (?:independent )?(?:source|publisher)|"
+    r"only one (?:independent )?(?:source|publisher)|"
+    r"not independently corroborated|no independent corroboration|"
+    r"limited (?:independent )?(?:source|evidence) base)\b",
+    re.IGNORECASE,
+)
+
+
+def _single_source_disclosure_report(article, research_record, source_quality_audit):
+    """Require a plain-language limitation when market research has one publisher."""
+    policy = research_record.get("research_policy", {}) if isinstance(research_record, dict) else {}
+    independent_count = (
+        source_quality_audit.get("independent_domain_count")
+        if isinstance(source_quality_audit, dict) else None
+    )
+    required = (
+        isinstance(policy, dict)
+        and policy.get("topic_class") == "market_research"
+        and independent_count == 1
+        and not isinstance(independent_count, bool)
+    )
+    if not required:
+        return {
+            "required": False,
+            "passed": True,
+            "status": "not_required",
+            "errors": [],
+        }
+
+    disclosed = (
+        isinstance(article, str)
+        and bool(SINGLE_SOURCE_DISCLOSURE_PATTERN.search(article))
+    )
+    errors = [] if disclosed else [
+        "Market-research article must disclose that its findings rely on one independent publisher and are not independently corroborated."
+    ]
+    return {
+        "required": True,
+        "passed": disclosed,
+        "status": "pass" if disclosed else "review",
+        "errors": errors,
+    }
 
 
 def _build_pipeline_gate_report(
