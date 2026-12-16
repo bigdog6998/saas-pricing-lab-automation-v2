@@ -474,7 +474,7 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
     assert "SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT" in prompt
     assert "source-role matching, independence, page-level evidence" in prompt
     assert "A retrieval timestamp is not a publisher update date." in prompt
-    assert "role-based scores are heuristic" in prompt
+    assert "Role-based scores are heuristic." in prompt
     assert "independent fact, citation, quality, specialist, and publication checks remain mandatory" in prompt
 
 
