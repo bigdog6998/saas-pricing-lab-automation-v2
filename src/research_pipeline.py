@@ -39,6 +39,17 @@ MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
 
 
+class InsufficientResearchEvidenceError(RuntimeError):
+    """Fail-closed research minimum with safe, structured diagnostics."""
+
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
+        super().__init__(
+            "Insufficient research evidence: required source and independent-publisher "
+            "floors were not met. Research was held before synthesis and drafting."
+        )
+
+
 def _reject_json_constant(value):
     raise ValueError("Invalid JSON constant.")
 
@@ -699,16 +710,27 @@ def research_official_source(
             f"independent_domains={independent_domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}."
         )
-        raise ValueError(
-            f"Only {len(source_records)} distinct approved pages were successfully fetched; "
-            f"{research_policy['minimum_sources']} are required for this topic. Research is held before Gemini drafting. "
-            f"Diagnostics: fetch_errors={fetch_error_count}, "
-            f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
-            f"independent_domains={independent_domain_count}, "
-            f"discovery_candidates_attempted={discovery_candidate_count}. "
-            f"At least {research_policy['minimum_domains']} publisher domains, including "
-            f"{research_policy['minimum_independent_domains']} non-vendor publisher domains, are required for this topic."
-        )
+        raise InsufficientResearchEvidenceError({
+            "topic_id": topic_id,
+            "required_sources": research_policy["minimum_sources"],
+            "actual_sources": len(source_records),
+            "required_publisher_domains": research_policy["minimum_domains"],
+            "actual_publisher_domains": domain_count,
+            "required_independent_domains": research_policy["minimum_independent_domains"],
+            "actual_independent_domains": independent_domain_count,
+            "fetch_errors": fetch_error_count,
+            "duplicates": duplicate_count,
+            "discovery_candidates_attempted": discovery_candidate_count,
+            "source_discovery": discovery_report,
+            "source_inventory": [
+                {
+                    "url": item["source_url"],
+                    "publisher_domain": source_domain(item["source_url"]),
+                    "source_role": item.get("source_role", "unclassified"),
+                }
+                for item in source_records
+            ],
+        })
 
     source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
     if source_quality_audit["status"] != "pass":
