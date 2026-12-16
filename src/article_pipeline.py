@@ -92,6 +92,8 @@ def validate_research_checkpoint(
         "research",
         "source_content",
         "model",
+        "research_policy",
+        "approved_domains",
     )
 
     if not all(field in research_record for field in required_fields):
