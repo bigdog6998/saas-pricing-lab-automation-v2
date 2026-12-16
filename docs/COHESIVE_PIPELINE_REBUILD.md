@@ -104,6 +104,10 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
 7. The current assistant suite mixes blocking, review, and advisory outcomes. Its aggregation rules need a shared gate schema so no stage accidentally interprets a review result as a pass.
 8. Several responsibilities have parallel validators and checkpoint schemas. The rebuild must reduce duplicated policy logic while retaining independent defense-in-depth checks.
+9. The main entry point invokes the job runner only when `AUTOMATION_ENABLED` is true; that flag defaults false. The main GitHub workflow has push and manual triggers but no six-hour schedule. The repository is therefore not currently an autonomous six-hour publisher.
+10. The configured job runner uses a static vendor/comparison job queue. Topic overlap and comparison generation exist, but there is not yet a complete adaptive editorial planner that chooses a balanced market, educational, buyer, and vendor content mix from coverage gaps.
+11. The article pipeline expands the approved-domain allowlist before passing it to research. The source-role helper also interprets its domain argument as vendor roots. Those concepts must be separated so an independently approved seed publisher is not accidentally labelled a vendor-primary source.
+12. Dropbox backups include automation state, research cache, and generated article content, but do not include the WordPress database, media library, themes, or plugins. They are valuable automation-state backups, not a complete website backup.
 
 ## Rebuild sequence
 
