@@ -11,7 +11,7 @@ def make_source(url, content):
         "source_url": url,
         "content": content,
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "source_role": "discovered_independent",
+        "source_role": "industry_reporting",
     }
 
 
