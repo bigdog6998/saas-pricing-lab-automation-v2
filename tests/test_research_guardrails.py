@@ -13,7 +13,12 @@ def legacy_single_source_cases(monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
 def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
-    return {"source_url": url, "content": content, "checked_at": checked}
+    return {
+        "source_url": url,
+        "content": content,
+        "checked_at": checked,
+        "source_role": "industry_reporting",
+    }
 
 def record(*sources):
     return {"sources": list(sources)}
