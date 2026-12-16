@@ -14,17 +14,17 @@ def test_preflight_flags_mixed_advice_with_vendor_claim_language():
     assert report["candidate_counts"]["reader_advice"] > 0
 
 
-def test_preflight_blocks_articles_below_minimum():
+def test_preflight_accepts_short_accurate_articles_without_a_minimum_word_gate():
     report = analyze_article_draft("Short article. " * 20)
-    assert report["status"] == "blocked"
+    assert report["status"] == "pass"
     assert report["word_count"] < 600
-    assert "600-1000" in report["errors"][0]
+    assert report["errors"] == []
 
 
 def test_preflight_blocks_articles_above_maximum():
-    report = analyze_article_draft("Long article. " * 600)
+    report = analyze_article_draft("Long article. " * 2500)
     assert report["status"] == "blocked"
-    assert report["word_count"] > 1000
+    assert report["word_count"] > 4000
 
 
 def test_preflight_does_not_certify_factual_claims():
