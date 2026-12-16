@@ -503,3 +503,32 @@ def test_does_not_infer_publisher_dates_when_signals_are_absent(monkeypatch):
 
     assert result["publisher_date_signals"] == []
     assert result["publisher_date_signals_verified"] is False
+
+def test_excludes_shared_navigation_and_footer_from_source_text(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"""
+        <html><body>
+          <header>Shared header text</header>
+          <nav>Large global navigation menu</nav>
+          <main>
+            <h1>Pricing details</h1>
+            <p>The Basic plan costs $10 per month.</p>
+          </main>
+          <aside>Related links and sidebar navigation</aside>
+          <footer>Shared footer and legal links</footer>
+        </body></html>
+        """,
+    )
+
+    result = fetch_official_page(
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert "Pricing details" in result["content"]
+    assert "The Basic plan costs $10 per month." in result["content"]
+    assert "Shared header text" not in result["content"]
+    assert "global navigation menu" not in result["content"]
+    assert "sidebar navigation" not in result["content"]
+    assert "Shared footer" not in result["content"]
