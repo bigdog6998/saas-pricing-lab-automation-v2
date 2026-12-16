@@ -1265,9 +1265,9 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
         lambda **kwargs: list(kwargs["seed_urls"]) + [
-            "https://research-one.example/pricing",
-            "https://research-two.example/pricing",
-            "https://research-three.example/pricing",
+            "https://techcrunch.com/2026/saas-pricing-models",
+            "https://g2.com/categories/saas-pricing/reviews",
+            "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
         ],
     )
 
@@ -1315,8 +1315,8 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     seed_urls = [f"https://example.com/pricing/page-{index}" for index in range(5)]
     seed_urls[0] = "https://example.com/pricing"
     replacement_urls = [
-        "https://research-one.example/pricing",
-        "https://research-two.example/pricing",
+        "https://techcrunch.com/2026/saas-pricing-models",
+        "https://g2.com/categories/saas-pricing/reviews",
     ]
 
     discovery_calls = []
