@@ -126,7 +126,7 @@ if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
 
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
-SOURCE_ROLE_VERSION = 1
+SOURCE_ROLE_VERSION = 2
 
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
@@ -169,6 +169,10 @@ def source_role(url: str, vendor_domains) -> str:
     if domain in SOURCE_ROLE_OVERRIDES:
         return SOURCE_ROLE_OVERRIDES[domain]
     host = normalize_hostname(urlparse(url).hostname)
+    if host.endswith((".gov", ".gov.uk", ".gov.au")):
+        return "government"
+    if host.endswith((".edu", ".ac.uk", ".edu.au")):
+        return "academic_research"
     return APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
         host,
         APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
