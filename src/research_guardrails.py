@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname
 from .approved_sources import source_domain, MIN_DISTINCT_SOURCE_DOMAINS
+from .research_policy import build_research_policy
 
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
@@ -55,7 +56,26 @@ def source_content_is_duplicate(content, existing_contents, threshold=0.90):
     return False
 
 
+def _policy_values(record):
+    policy = record.get("research_policy") if isinstance(record, dict) else None
+    if policy is None:
+        policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
+    if not isinstance(policy, dict):
+        return MIN_RESEARCH_SOURCES, MIN_DISTINCT_SOURCE_DOMAINS
+    minimum_sources = policy.get("minimum_sources")
+    minimum_domains = policy.get("minimum_domains")
+    if (
+        not isinstance(minimum_sources, int) or isinstance(minimum_sources, bool)
+        or not 1 <= minimum_sources <= MAX_RESEARCH_SOURCES
+        or not isinstance(minimum_domains, int) or isinstance(minimum_domains, bool)
+        or not 1 <= minimum_domains <= MAX_RESEARCH_SOURCES
+    ):
+        raise ValueError("Research policy contains invalid evidence minimums.")
+    return minimum_sources, minimum_domains
+
+
 def _records(record):
+    minimum_sources, _ = _policy_values(record)
     rows = record.get("sources")
     if not isinstance(rows, list) or not rows:
         rows = [{
@@ -63,10 +83,10 @@ def _records(record):
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
-    if not MIN_RESEARCH_SOURCES <= len(rows) <= MAX_RESEARCH_SOURCES:
+    if not minimum_sources <= len(rows) <= MAX_RESEARCH_SOURCES:
         raise ValueError(
-            f"Source review requires {MIN_RESEARCH_SOURCES} to "
-            f"{MAX_RESEARCH_SOURCES} successfully fetched source records."
+            f"Source review requires {minimum_sources} to "
+            f"{MAX_RESEARCH_SOURCES} successfully fetched source records for this topic."
         )
     seen_urls = set()
     seen_content_hashes = set()
@@ -108,6 +128,7 @@ def _records(record):
 def evaluate_research_sources(record):
     """Inspect sources before Gemini research; never fetch additional URLs."""
     rows = _records(record)
+    _, minimum_domains = _policy_values(record)
     now = datetime.now(timezone.utc)
     domains, authority, injections, freshness, price_facts, versions = set(), [], [], [], [], set()
     for item in rows:
@@ -199,10 +220,12 @@ def evaluate_research_sources(record):
     ]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
     version_conflict = len(versions) > 1
-    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < MIN_DISTINCT_SOURCE_DOMAINS else "pass")
+    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < minimum_domains else "pass")
     return {
         "status": status,
         "source_count": len(rows),
+        "minimum_source_count": _policy_values(record)[0],
+        "minimum_domain_count": minimum_domains,
         "independent_domain_count": domain_count,
         "authority": authority,
         "average_authority_score": authority_score,
@@ -236,15 +259,16 @@ def citation_integrity_assistant(audit, research_record):
             "source_url": research_record.get("source_url"),
             "content": research_record.get("source_content"),
         }] if isinstance(research_record, dict) else []
+    minimum_sources, _ = _policy_values(research_record)
     if (
         not isinstance(sources, list)
-        or not MIN_RESEARCH_SOURCES <= len(sources) <= MAX_RESEARCH_SOURCES
+        or not minimum_sources <= len(sources) <= MAX_RESEARCH_SOURCES
     ):
         return {
             "status": "blocked", "citation_coverage": 0.0,
             "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
             "issue_codes": ["insufficient_research_sources"],
-            "errors": ["At least five verified source records are required."],
+            "errors": [f"At least {minimum_sources} verified source records are required for this topic."],
         }
     if not isinstance(sentences, list) or not sources or not sentences:
         return {
