@@ -2,7 +2,8 @@ import pytest
 
 
 from src import article_pipeline
-from src.approved_sources import expand_approved_domains
+from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
+from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
