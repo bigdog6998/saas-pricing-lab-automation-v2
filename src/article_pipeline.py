@@ -914,7 +914,7 @@ def create_article(
         try:
             article_record = write_article(
                 title=title,
-                research_record=research_record,
+                research_record=assistant_research_record,
                 primary_keyword=primary_keyword,
                 word_target=word_target,
             )
@@ -1058,7 +1058,7 @@ def create_article(
 
             repair_report = repair_article(
                 article=article_record["article"],
-                research_record=research_record,
+                research_record=assistant_research_record,
                 diagnostics={
                     "quality": quality_result,
                     "evidence_audit": evidence_audit,
