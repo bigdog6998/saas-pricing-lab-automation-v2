@@ -382,7 +382,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-@pytest.mark.parametrize("word_target", [600, 1000])
+@pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
 def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     monkeypatch,
     word_target,
@@ -408,9 +408,9 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     )
 
     assert len(calls) == 1
-    assert "600 to 1,000 words" in calls[0]
-    assert "600 is the minimum" in calls[0]
-    assert "1,000 is the upper limit" in calls[0]
+    assert "planning estimate" in calls[0]
+    assert "not a" in calls[0] and "minimum" in calls[0]
+    assert "4,000-word ceiling" in calls[0]
     assert "Never pad" in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True
