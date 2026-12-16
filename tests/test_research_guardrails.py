@@ -21,7 +21,7 @@ def record(*sources):
 def test_source_authority_and_single_domain_report():
     result = evaluate_research_sources(record(source()))
     assert result["status"] == "pass"
-    assert result["corroboration"]["status"] == "single_domain_only"
+    assert result["corroboration"]["status"] == "single_independent_domain"
     assert result["source_hashes"][0]["sha256"]
 
 def test_prompt_injection_blocks_source_before_research():
