@@ -19,7 +19,12 @@ from urllib.request import (
 MAX_PAGE_SIZE = 1_000_000
 TIMEOUT_SECONDS = 20
 MAX_DOMAIN_LENGTH = 253
-SKIPPED_HTML_TAGS = {"script", "style", "noscript", "svg"}
+SKIPPED_HTML_TAGS = {
+    "script", "style", "noscript", "svg",
+    # Exclude shared site chrome so large publisher menus and footers do not
+    # consume the per-source evidence budget or dominate similarity checks.
+    "header", "nav", "footer", "aside",
+}
 
 
 class PageTextExtractor(HTMLParser):
