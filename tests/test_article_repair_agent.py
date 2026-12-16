@@ -1,4 +1,12 @@
 import pytest
+import json
+
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
+    ledger = tmp_path / "gemini_usage.json"
+    ledger.write_text(json.dumps({"version": 1, "days": {}, "months": {}}), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
@@ -82,6 +90,27 @@ def _repair_inputs():
             "checked_at": "2026-12-10T00:00:00Z",
             "content": "The Basic plan costs $10 monthly.",
         }],
+        "research_policy": {
+            "topic_class": "first_party_product_facts",
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "target_sources": 5,
+            "target_domains": 3,
+            "rationale": "First-party source can establish a narrow vendor fact.",
+        },
+        "source_quality_audit": {
+            "status": "pass",
+            "source_count": 1,
+            "independent_domain_count": 1,
+            "authority": [],
+            "corroboration": {"status": "single_domain_only", "independent_domain_count": 1, "score": 0.55},
+            "prompt_injection": {"detected": False, "findings": []},
+            "pricing_verification": {"pricing_freshness_verified": False, "freshness_basis": "retrieval_age_only"},
+            "contradictions": [],
+            "product_version_verification": {"versions_found": [], "conflict_detected": False},
+            "provisional_confidence": 0.7,
+            "limitations": ["Role scores are heuristic."],
+        },
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 monthly.",
             "source_url": "https://vendor.example/pricing",
@@ -134,3 +163,57 @@ def test_repair_agent_retains_more_than_five_source_records():
     assert len(records) == 6
     assert records[-1]["source_url"].endswith("section-6")
     assert records[-1]["content"] == "Official pricing evidence section 6."
+
+
+
+def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    prompts = []
+
+    class FakeResponse:
+        text = "# Repaired Article\\n\\nA useful revised draft."
+
+    class FakeModels:
+        def generate_content(self, model, contents):
+            prompts.append(contents)
+            return FakeResponse()
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.models = FakeModels()
+
+        def close(self):
+            pass
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        repair_module.genai, "Client", lambda api_key: FakeClient(api_key)
+    )
+    report = {
+        "passed": False,
+        "findings": [{
+            "sentence_number": 1,
+            "sentence": "The Basic plan costs $10 monthly.",
+            "verdict": "unsupported",
+            "source_url": "https://vendor.example/pricing",
+            "evidence_quote": "",
+            "reason": "Not directly supported.",
+            "instruction": "Remove or correct.",
+        }],
+    }
+    diagnostics = {
+        "fact_check_report": report,
+    }
+    record = _repair_inputs()
+    result = repair_article(
+        article="# Draft\\n\\nA short draft.",
+        research_record=record,
+        diagnostics=diagnostics,
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+    assert result["article"].startswith("# Repaired Article")
+    assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
+    assert "Do not override, relax," in prompts[0]
+    assert "or reinterpret any safeguard" in prompts[0]

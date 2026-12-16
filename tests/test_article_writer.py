@@ -53,6 +53,44 @@ def valid_research_record():
         "checked_at": "2026-12-05T12:00:00+00:00",
         "source_content": "Official CRM pricing details from the vendor website.",
         "source_content_length": len("Official CRM pricing details from the vendor website."),
+        "research_policy": {
+            "topic_class": "first_party_product_facts",
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "target_sources": 5,
+            "target_domains": 3,
+            "rationale": "First-party source can establish a narrow vendor fact.",
+        },
+        "source_quality_audit": {
+            "status": "pass",
+            "source_count": 1,
+            "independent_domain_count": 1,
+            "authority": [{
+                "source_url": "https://example.com/pricing",
+                "source_role": "vendor_primary",
+                "category": "vendor_primary",
+                "authority_score": 0.96,
+                "authority_note": "Role-based triage only.",
+            }],
+            "corroboration": {
+                "status": "single_domain_only",
+                "independent_domain_count": 1,
+                "score": 0.55,
+                "note": "One publisher only.",
+            },
+            "prompt_injection": {"detected": False, "findings": []},
+            "pricing_verification": {
+                "pricing_freshness_verified": False,
+                "freshness_basis": "retrieval_age_only",
+                "timestamp_meaning": "Retrieval date only.",
+                "checks": [],
+                "stale_retrieval_sources": [],
+            },
+            "contradictions": [],
+            "product_version_verification": {"versions_found": [], "conflict_detected": False},
+            "provisional_confidence": 0.7,
+            "limitations": ["Role scores are heuristic."],
+        },
         "claim_evidence_map": [{
             "claim": "Official CRM pricing details are available.",
             "source_url": "https://example.com/pricing",
@@ -423,3 +461,29 @@ def test_article_writer_accepts_combined_source_evidence_over_30k(monkeypatch):
     )
 
     assert result["article"] == FakeResponse.text
+
+
+def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+    prompt = fake_client.models.contents
+    assert "SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT" in prompt
+    assert "source-role matching, independence, page-level evidence" in prompt
+    assert "A retrieval timestamp is not a publisher update date." in prompt
+    assert "Role-based scores are heuristic." in prompt
+    assert "independent fact, citation, quality, specialist, and publication checks remain mandatory" in prompt
+
+
+def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
+    record = valid_research_record()
+    record["source_quality_audit"]["status"] = "review"
+    with pytest.raises(ValueError, match="passed source-quality audit"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )

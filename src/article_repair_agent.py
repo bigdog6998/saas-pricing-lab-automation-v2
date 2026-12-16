@@ -11,6 +11,7 @@ import re
 from google import genai
 
 from .gemini_retry import generate_content_with_fallback
+from .research_guardrails import build_safeguard_writing_guidance
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
@@ -84,6 +85,13 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent requires a primary keyword.")
     if not isinstance(word_target, int) or isinstance(word_target, bool) or not 600 <= word_target <= 1000:
         raise ValueError("Repair target must be between 600 and 1000 words.")
+
+    safeguard_guidance = build_safeguard_writing_guidance(research_record)
+    safeguard_guidance_text = json.dumps(
+        safeguard_guidance, ensure_ascii=False, separators=(",", ":")
+    )
+    if len(safeguard_guidance_text) > 30000:
+        raise ValueError("Safeguard writing guidance exceeds the repair limit.")
 
     sources = _source_records(research_record)
     source_payload = json.dumps(sources, ensure_ascii=False)
@@ -179,6 +187,24 @@ HUMAN EDITORIAL VOICE:
   fabricated expertise, or claims about having personally used a product.
 - Do not write to evade AI detectors; prioritize originality, clarity, accuracy,
   and usefulness for the reader.
+
+SAFEGUARD-GUIDED REPAIR BLUEPRINT:
+
+Use the passed source safeguards and topic policy below as the method for
+understanding and repairing this draft. They must shape source selection,
+claim scope, corroboration, freshness qualifications, conflict handling,
+treatment of missing information, and the level of confidence in each
+explanation. Do not merely mention the safeguards in the article.
+
+A passed source audit is only a pre-drafting prerequisite. It is not proof
+that every claim is true, that distinct publishers are independently owned,
+that prices are current, or that this draft is approved. Retrieval dates are
+not publisher update dates. Preserve these limits. Do not override, relax,
+or reinterpret any safeguard to make the article pass.
+
+BEGIN SAFEGUARD AUDIT AND TOPIC POLICY
+{safeguard_guidance_text}
+END SAFEGUARD AUDIT AND TOPIC POLICY
 
 REPAIR WORKFLOW:
 
