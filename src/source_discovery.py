@@ -77,7 +77,15 @@ def _independent_domains(urls, vendor_domains):
     }
 
 
-def _select_candidates(seed_urls, candidates, max_sources, vendor_domains):
+def _select_candidates(
+    seed_urls,
+    candidates,
+    max_sources,
+    vendor_domains,
+    target_sources,
+    target_domains,
+    target_independent_domains,
+):
     """Prefer new independent publishers, preserving grounded-search relevance order."""
     domain_counts = {}
     for url in seed_urls:
@@ -87,6 +95,13 @@ def _select_candidates(seed_urls, candidates, max_sources, vendor_domains):
     remaining = list(candidates)
     chosen = []
     while remaining and len(seed_urls) + len(chosen) < max_sources:
+        combined = seed_urls + chosen
+        if (
+            len(combined) >= target_sources
+            and len({source_domain(url) for url in combined}) >= target_domains
+            and len(_independent_domains(combined, vendor_domains)) >= target_independent_domains
+        ):
+            break
         eligible_new_independent = next(
             (
                 index for index, candidate in enumerate(remaining)
@@ -324,7 +339,15 @@ def discover_official_source_urls(
                     break
 
             candidates.extend(attempt_candidates)
-            chosen = _select_candidates(selected, candidates, max_sources, vendor_domains)
+            chosen = _select_candidates(
+                selected,
+                candidates,
+                max_sources,
+                vendor_domains,
+                target_sources,
+                target_domains,
+                target_independent_domains,
+            )
             combined = selected + chosen
             achieved_domains = {source_domain(url) for url in combined}
             achieved_independent_domains = _independent_domains(combined, vendor_domains)
@@ -359,5 +382,13 @@ def discover_official_source_urls(
     finally:
         client.close()
 
-    selected.extend(_select_candidates(selected, candidates, max_sources, vendor_domains))
+    selected.extend(_select_candidates(
+        selected,
+        candidates,
+        max_sources,
+        vendor_domains,
+        target_sources,
+        target_domains,
+        target_independent_domains,
+    ))
     return finish()
