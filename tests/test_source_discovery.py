@@ -159,6 +159,142 @@ def test_discovery_prefers_three_independent_publishers(monkeypatch):
 
 
 
+def test_discovery_retries_once_when_first_grounded_search_is_empty(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    calls = []
+
+    def discover(*args, **kwargs):
+        calls.append(kwargs["config"])
+        if len(calls) == 1:
+            return response_with_urls(), "test-model"
+        return response_with_urls(
+            "https://publisher-one.example/market-report",
+            "https://publisher-two.example/pricing-study",
+        ), "test-model"
+
+    monkeypatch.setattr(source_discovery, "generate_content_with_fallback", discover)
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing models",
+        research_prompt="Research broad SaaS pricing models.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=3,
+        target_domains=3,
+    )
+    assert result == [
+        "https://vendor.example/pricing",
+        "https://publisher-one.example/market-report",
+        "https://publisher-two.example/pricing-study",
+    ]
+    assert len(calls) == 2
+    assert result.report["fallback_used"] is True
+    assert result.report["attempts"][0]["grounded_candidates"] == 0
+    assert result.report["attempts"][1]["target_met"] is True
+
+
+def test_discovery_counts_non_vendor_domains_separately(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://research-one.example/saas-pricing",
+                "https://research-two.example/usage-pricing",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing models",
+        research_prompt="Find market-wide independent pricing research.",
+        seed_urls=["https://www.paddle.com/blog/saas-pricing"],
+        approved_domains=["paddle.com"],
+        vendor_domains=["paddle.com"],
+        max_sources=5,
+        target_sources=3,
+        target_domains=3,
+        target_independent_domains=2,
+    )
+    assert result.report["selected_independent_domains"] == [
+        "research-one.example",
+        "research-two.example",
+    ]
+    assert result.report["target_met"] is True
+
+
+def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://www.publisher.example/pricing",
+                "https://publisher.example/pricing#details",
+                "https://academic.example/paper.pdf",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="market-research",
+        title="SaaS pricing models",
+        research_prompt="Find directly relevant research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+    )
+    assert result == [
+        "https://vendor.example/pricing",
+        "https://www.publisher.example/pricing",
+    ]
+    assert result.report["duplicate_count"] == 1
+    assert result.report["rejected_unsafe_count"] == 1
+
+
+def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://zeta.example/most-relevant",
+                "https://zeta.example/second-page",
+                "https://alpha.example/next-publisher",
+                "https://beta.example/third-publisher",
+            ),
+            "test-model",
+        ),
+    )
+    urls = source_discovery.discover_official_source_urls(
+        topic_id="market-research",
+        title="SaaS pricing models",
+        research_prompt="Find market-wide pricing model research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=4,
+        target_domains=4,
+    )
+    assert urls == [
+        "https://vendor.example/pricing",
+        "https://zeta.example/most-relevant",
+        "https://alpha.example/next-publisher",
+        "https://beta.example/third-publisher",
+    ]
+
+
 def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
@@ -199,3 +335,21 @@ def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
 def test_discovered_url_shape_rejects_unsafe_destinations(url):
     with pytest.raises(ValueError):
         source_discovery.validate_discovered_source_url(url)
+
+
+
+def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
+    prompt = source_discovery._build_discovery_prompt(
+        topic_id="saas-market",
+        title="SaaS pricing models",
+        research_prompt="Compare market-wide SaaS pricing models.",
+        seed_urls=["https://paddle.com/blog/pricing"],
+        attempt=1,
+        target_sources=6,
+        target_domains=4,
+        target_independent_domains=3,
+        vendor_domains=["paddle.com", "hubspot.com"],
+    )
+    assert "hubspot.com, paddle.com" in prompt
+    assert "Do not count vendor-primary pages as independent publishers" in prompt
+    assert "versioned registry of common commercial publishers" in prompt

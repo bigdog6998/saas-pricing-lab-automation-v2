@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 3
+POLICY_VERSION = 5
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -36,41 +36,54 @@ _FIRST_PARTY_PRODUCT_FACTS = re.compile(
 def build_research_policy(title: str = "", prompt: str = "") -> dict:
     """Choose evidence floors and discovery targets from the research question.
 
-    Classification order is intentional: broad market, comparison, and
-    customer-experience questions must not fall through to the narrow
-    first-party pricing policy merely because they contain the word 'pricing'.
+    Classification order is intentional: customer-experience and broad market
+    questions take precedence over vendor comparisons and narrow first-party
+    pricing facts, so general pricing-model research cannot fall through to a
+    weaker evidence policy merely because it contains the word 'pricing'.
     """
     text = re.sub(r"\s+", " ", f"{title} {prompt}".casefold()).strip()
 
     if _CUSTOMER_SENTIMENT.search(text):
         topic_class = "customer_sentiment"
         minimum_sources, minimum_domains = 3, 3
+        minimum_independent_domains = 3
         target_sources, target_domains = 6, 4
+        target_independent_domains = 4
         rationale = "Customer experience claims require multiple independent publisher domains."
-    elif _COMPARISON.search(text):
-        topic_class = "comparison"
-        minimum_sources, minimum_domains = 3, 3
-        target_sources, target_domains = 6, 4
-        rationale = "Comparative conclusions need evidence across the compared options and independent context."
     elif _MARKET_RESEARCH.search(text):
         topic_class = "market_research"
         minimum_sources, minimum_domains = 3, 3
+        minimum_independent_domains = 3
         target_sources, target_domains = 6, 4
+        target_independent_domains = 4
         rationale = "Market-level pricing and industry claims need multiple independent publishers and transparent evidence."
+    elif _COMPARISON.search(text):
+        topic_class = "comparison"
+        minimum_sources, minimum_domains = 3, 3
+        minimum_independent_domains = 1
+        target_sources, target_domains = 6, 4
+        target_independent_domains = 2
+        rationale = "Comparative conclusions need evidence across the compared options and independent context."
     elif _SECURITY_REGULATORY.search(text):
         topic_class = "security_regulatory"
         minimum_sources, minimum_domains = 2, 2
+        minimum_independent_domains = 1
         target_sources, target_domains = 5, 3
+        target_independent_domains = 2
         rationale = "Security and regulatory claims need authoritative primary material plus independent corroboration where available."
     elif _FIRST_PARTY_PRODUCT_FACTS.search(text):
         topic_class = "first_party_product_facts"
         minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 5, 3
+        target_independent_domains = 1
         rationale = "A current first-party source can establish a narrow vendor fact; broader discovery is still attempted for context."
     else:
         topic_class = "general_research"
         minimum_sources, minimum_domains = 2, 2
+        minimum_independent_domains = 2
         target_sources, target_domains = 4, 2
+        target_independent_domains = 2
         rationale = "General explanatory claims need more than one relevant source and publisher where available."
 
     return {
@@ -78,12 +91,14 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "topic_class": topic_class,
         "minimum_sources": minimum_sources,
         "minimum_domains": minimum_domains,
+        "minimum_independent_domains": minimum_independent_domains,
         "target_sources": target_sources,
         "target_domains": target_domains,
+        "target_independent_domains": target_independent_domains,
         "maximum_sources": MAX_RESEARCH_SOURCES,
         "rationale": rationale,
         "decision_rule": (
-            "Targets guide discovery; minimums are floors, not proof of sufficiency. "
+            "Targets guide discovery; total and independent publisher minimums are separate floors, not proof of sufficiency. "
             "Claim-level evidence and Research Readiness decide READY or HOLD."
         ),
     }

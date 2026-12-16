@@ -9,6 +9,35 @@ from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname, normalize_approved_domains
 
+# Publisher-role overrides supplement the curated allowlist without making
+# it a discovery boundary. Roles describe the publisher, not page suitability.
+SOURCE_ROLE_OVERRIDES = {
+    "wiley.com": "academic_research",
+    "sciencedirect.com": "academic_research",
+    "empact.partners": "industry_research",
+    "sbigrowth.com": "industry_research",
+    "paddle.com": "vendor_primary",
+}
+
+# Known commercial publishers are vendor-primary by default. This registry is
+# a role heuristic, not a fetch allowlist; explicit job vendor_domains remain
+# authoritative and the version is bound into every research cache/checkpoint.
+KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
+    "stripe.com", "hubspot.com", "salesforce.com", "zendesk.com",
+    "intercom.com", "freshworks.com", "zoho.com", "monday.com",
+    "asana.com", "notion.so", "atlassian.com", "microsoft.com",
+    "google.com", "amazon.com", "twilio.com", "chargebee.com",
+    "recurly.com", "zuora.com", "paddle.com", "profitwell.com",
+    "baremetrics.com", "metronome.com", "orb.dev", "togai.com",
+    "mixpanel.com", "amplitude.com", "segment.com", "datadog.com",
+    "newrelic.com", "snowflake.com", "databricks.com", "servicenow.com",
+    "workday.com", "adobe.com", "figma.com", "canva.com", "slack.com",
+    "linear.app", "clickup.com", "mural.co", "openai.com",
+    "anthropic.com", "perplexity.ai", "cohere.com", "vercel.com",
+    "cloudflare.com", "netlify.com", "shopify.com", "bigcommerce.com",
+    "intuit.com", "xero.com", "gusto.com", "rippling.com",
+})
+
 APPROVED_INDEPENDENT_SOURCE_DOMAINS = {
     "g2.com": "independent_review",
     "capterra.com": "independent_review",
@@ -116,6 +145,7 @@ if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
 
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
+SOURCE_ROLE_VERSION = 3
 
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
@@ -147,18 +177,29 @@ def expand_approved_domains(vendor_domains) -> list[str]:
 
 def source_role(url: str, vendor_domains) -> str:
     domain = source_domain(url)
-    catalogue_domains = set(APPROVED_INDEPENDENT_SOURCE_DOMAINS)
     vendor_roots = {
         registrable_domain(item)
         for item in normalize_approved_domains(vendor_domains)
-        if registrable_domain(item) not in catalogue_domains
-    }
-    if domain in vendor_roots:
+    } if vendor_domains else set()
+    # Explicit vendor identity wins even when the publisher is also in the
+    # general research catalogue.
+    if domain in vendor_roots or domain in KNOWN_VENDOR_PUBLISHER_DOMAINS:
         return "vendor_primary"
+    if domain in SOURCE_ROLE_OVERRIDES:
+        return SOURCE_ROLE_OVERRIDES[domain]
     host = normalize_hostname(urlparse(url).hostname)
-    return APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
-        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain, "discovered_independent")
+    # Specific catalogue classifications (for example, NIST as a standards
+    # body) take precedence over broad public-sector/academic suffix heuristics.
+    catalogue_role = APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
+        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain)
     )
+    if catalogue_role:
+        return catalogue_role
+    if host.endswith((".gov", ".gov.uk", ".gov.au")):
+        return "government"
+    if host.endswith((".edu", ".ac.uk", ".edu.au")):
+        return "academic_research"
+    return "discovered_independent"
 
 
 def distinct_source_domain_count(source_records) -> int:
@@ -166,4 +207,22 @@ def distinct_source_domain_count(source_records) -> int:
         source_domain(item["source_url"])
         for item in source_records
         if isinstance(item, dict) and isinstance(item.get("source_url"), str)
+    })
+
+
+
+def distinct_independent_source_domain_count(source_records) -> int:
+    """Count distinct publishers not classified as vendor-primary sources.
+
+    Distinct registrable domains are a diversity measure, not proof of separate
+    ownership or independent corroboration.
+    """
+    return len({
+        source_domain(item["source_url"])
+        for item in source_records
+        if (
+            isinstance(item, dict)
+            and isinstance(item.get("source_url"), str)
+            and item.get("source_role", "discovered_independent") != "vendor_primary"
+        )
     })

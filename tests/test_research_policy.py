@@ -23,6 +23,7 @@ def test_pricing_policy_allows_narrow_first_party_fact_with_one_source():
     assert policy["topic_class"] == "first_party_product_facts"
     assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] > policy["minimum_sources"]
 
 
@@ -47,8 +48,19 @@ def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
     assert policy["topic_class"] == "market_research"
     assert policy["minimum_sources"] == 3
     assert policy["minimum_domains"] == 3
+    assert policy["minimum_independent_domains"] == 3
     assert policy["target_sources"] == 6
     assert policy["target_domains"] == 4
+    assert policy["target_independent_domains"] == 4
+
+
+def test_comparison_of_general_pricing_models_keeps_market_evidence_floor():
+    policy = build_research_policy(
+        title="Compare Usage-Based vs Per-Seat SaaS Pricing",
+        prompt="Compare market-wide usage-based and per-seat pricing approaches.",
+    )
+    assert policy["topic_class"] == "market_research"
+    assert policy["minimum_independent_domains"] == 3
 
 
 def test_broad_pricing_strategy_is_market_research():
@@ -63,6 +75,7 @@ def test_customer_sentiment_policy_requires_independent_publishers():
     assert policy["topic_class"] == "customer_sentiment"
     assert policy["minimum_sources"] == 3
     assert policy["minimum_domains"] == 3
+    assert policy["minimum_independent_domains"] == 3
 
 
 def test_comparison_and_market_policies_use_stronger_evidence_floors():
@@ -70,8 +83,10 @@ def test_comparison_and_market_policies_use_stronger_evidence_floors():
     market = build_research_policy(prompt="CRM market size and industry forecast")
     assert comparison["minimum_sources"] == 3
     assert comparison["minimum_domains"] == 3
+    assert comparison["minimum_independent_domains"] == 1
     assert market["minimum_sources"] == 3
     assert market["minimum_domains"] == 3
+    assert market["minimum_independent_domains"] == 3
 
 
 def test_general_policy_is_not_a_universal_five_source_gate():
@@ -79,6 +94,7 @@ def test_general_policy_is_not_a_universal_five_source_gate():
     assert policy["topic_class"] == "general_research"
     assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 2
+    assert policy["minimum_independent_domains"] == 2
 
 
 def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
@@ -153,3 +169,49 @@ def test_source_guardrails_accept_three_independent_domains_for_sentiment():
     })
     assert report["status"] == "pass"
     assert report["independent_domain_count"] == 3
+
+
+
+def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
+    policy = build_research_policy(
+        title="SaaS Pricing Models",
+        prompt="Explain market-wide SaaS pricing models.",
+    )
+    sources = [
+        make_source(
+            "https://vendor.example/pricing-models",
+            "A vendor describes its preferred SaaS pricing approaches.",
+        ),
+        make_source(
+            "https://research-one.example/pricing-models",
+            "An independent report compares subscription and usage pricing.",
+        ),
+        make_source(
+            "https://research-two.example/pricing-models",
+            "A second independent study compares SaaS billing models.",
+        ),
+    ]
+    sources[0]["source_role"] = "vendor_primary"
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": sources,
+    })
+    assert report["status"] == "review"
+    assert report["distinct_domain_count"] == 3
+    assert report["independent_domain_count"] == 2
+    assert report["minimum_independent_domain_count"] == 3
+
+
+def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
+    policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
+    source = make_source(
+        "https://acme.example/pricing",
+        "Acme CRM pricing includes a monthly subscription plan with stated terms.",
+    )
+    source["source_role"] = "vendor_primary"
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [source],
+    })
+    assert report["status"] == "pass"
+    assert report["independent_domain_count"] == 0

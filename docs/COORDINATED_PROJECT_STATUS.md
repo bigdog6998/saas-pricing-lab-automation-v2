@@ -333,7 +333,19 @@ This addendum supersedes earlier historical notes that described an 800-word tar
 - Production jobs use a 2,200-word advisory planning target. The isolated smoke test may use 800 words as a bounded advisory target.
 - Preflight rejects empty output and enforces a 4,000-word processing-safety ceiling only. The ceiling is not an editorial goal; a topic that needs more is held for editorial review.
 - The rebuild introduced a versioned deterministic pipeline contract, topic-adaptive evidence policy, and PASS / REVIEW / BLOCKED / NOT_RUN gate aggregation. It corrected broad SaaS pricing-model classification while preserving narrow vendor-specific pricing policy.
-- PR #132 merged the first policy correction. PR #133 is the active shared-contract integration and must not be merged until all current checks pass.
+- PR #132 and PR #133 are merged. PR #134 is the active resilient-discovery/evidence-role integration and must not be merged until all current checks pass.
 - A live isolated smoke test on commit `6eee0c84005c43de8e5c6d7c905911825f45262b` failed safely because the single Stripe seed returned 404 and the one discovery attempt returned no usable candidates. It stopped before research synthesis/article writing; no WordPress or website action occurred.
 - The main workflow still has no six-hour schedule. Automation flags remain disabled. Dropbox automation-state backup is not a full WordPress/database/media backup.
 - No live Gemini smoke test was repeated during this rebuild; a new live run requires separate owner approval.
+
+
+### 2026-12-16 phase 2 rebuild addendum — adaptive source discovery
+
+PR #134 (`Harden adaptive research discovery and evidence roles`) is open for CI review.
+
+- Vendor identity is now distinct from the approved publisher allowlist. The research policy separately counts total publisher domains and non-vendor/independent publisher domains.
+- Broad SaaS pricing-model comparisons use the stronger market-research evidence policy.
+- Discovery can make two bounded grounded-search attempts, prefers new independent publishers, and uses only successfully fetched seeds as its starting inventory. It can still discover sources when every seed fails.
+- Source-role and discovery-policy versions invalidate stale caches and checkpoints.
+- Evidence shortfalls now carry structured source/discovery diagnostics into failure checkpoints and isolated smoke-test logs.
+- The smoke test has five distinct publisher seeds and remains isolated. No live Gemini smoke test, WordPress draft, or website action was run during this phase.

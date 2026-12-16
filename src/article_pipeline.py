@@ -17,6 +17,7 @@ from .research_pipeline import (
     validate_claim_evidence_map,
 )
 from .research_policy import build_research_policy
+from .source_discovery import DISCOVERY_POLICY_VERSION
 from .pipeline_contract import (
     build_pipeline_contract,
     validate_pipeline_contract,
@@ -27,6 +28,7 @@ from .pipeline_contract import (
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
+    SOURCE_ROLE_VERSION,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
 from .official_sources import (
@@ -589,12 +591,18 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
         or previous_attempts < 0
     ):
         previous_attempts = 0
-    failure_checkpoint["failure"] = {
+    failure_details = {
         "stage": stage,
         "error_type": type(error).__name__[:100],
         "occurred_at": datetime.now(timezone.utc).isoformat(),
         "attempt_count": previous_attempts + 1,
     }
+    diagnostics = getattr(error, "diagnostics", None)
+    if isinstance(diagnostics, dict):
+        # Research diagnostics contain bounded URLs, source roles, and counts;
+        # they deliberately exclude request headers, credentials, and API keys.
+        failure_details["diagnostics"] = copy.deepcopy(diagnostics)
+    failure_checkpoint["failure"] = failure_details
 
     try:
         save_progress(
@@ -684,6 +692,7 @@ def create_article(
     word_target: int = 2200,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
+    vendor_domains: list[str] = None,
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
@@ -722,8 +731,25 @@ def create_article(
     ):
         raise ValueError("Additional official source URLs are invalid.")
 
+    if vendor_domains is None:
+        vendor_domains = approved_domains
+    if (
+        not isinstance(vendor_domains, list)
+        or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
+    ):
+        raise ValueError("Vendor source domains are invalid.")
+
     try:
         normalized_domains = expand_approved_domains(approved_domains)
+        normalized_vendor_domains = (
+            sorted(normalize_approved_domains(vendor_domains))
+            if vendor_domains else []
+        )
+    except (TypeError, ValueError) as error:
+        raise ValueError("Approved or vendor source domains are invalid.") from error
+    if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
+        raise ValueError("Vendor domains must also be approved source domains.")
+    try:
         for requested_url in [source_url] + additional_source_urls:
             validate_source_url(requested_url, set(normalized_domains))
     except (TypeError, ValueError) as error:
@@ -744,6 +770,9 @@ def create_article(
         "source_url": source_url,
         "additional_source_urls": additional_source_urls,
         "approved_domains": normalized_domains,
+        "vendor_domains": normalized_vendor_domains,
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
         "pipeline_contract_id": pipeline_contract["contract_id"],
@@ -756,6 +785,9 @@ def create_article(
         "source_url",
         "additional_source_urls",
         "approved_domains",
+        "vendor_domains",
+        "source_role_version",
+        "discovery_policy_version",
     )
 
     article_input_keys = (
@@ -932,6 +964,7 @@ def create_article(
                 approved_domains=normalized_domains,
                 additional_source_urls=additional_source_urls,
                 title=title,
+                vendor_domains=normalized_vendor_domains,
             )
 
             validate_research_checkpoint(

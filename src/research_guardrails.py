@@ -74,6 +74,22 @@ def _policy_values(record):
     return minimum_sources, minimum_domains
 
 
+def _minimum_independent_domains(record):
+    policy = record.get("research_policy") if isinstance(record, dict) else None
+    if policy is None:
+        policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
+    if not isinstance(policy, dict):
+        return 0
+    minimum = policy.get("minimum_independent_domains", 0)
+    if (
+        not isinstance(minimum, int)
+        or isinstance(minimum, bool)
+        or not 0 <= minimum <= MAX_RESEARCH_SOURCES
+    ):
+        raise ValueError("Research policy contains an invalid independent-domain minimum.")
+    return minimum
+
+
 def _records(record):
     minimum_sources, _ = _policy_values(record)
     rows = record.get("sources")
@@ -129,19 +145,24 @@ def evaluate_research_sources(record):
     """Inspect sources before Gemini research; never fetch additional URLs."""
     rows = _records(record)
     _, minimum_domains = _policy_values(record)
+    minimum_independent_domains = _minimum_independent_domains(record)
     now = datetime.now(timezone.utc)
-    domains, authority, injections, freshness, price_facts, versions = set(), [], [], [], [], set()
+    domains, independent_domains, authority, injections, freshness, price_facts, versions = set(), set(), [], [], [], [], set()
     for item in rows:
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
-        domains.add(source_domain(url))
+        publisher_domain = source_domain(url)
+        domains.add(publisher_domain)
         role = item.get("source_role", "discovered_independent")
+        if role != "vendor_primary":
+            independent_domains.add(publisher_domain)
         role_scores = {
             "vendor_primary": (0.96, "vendor_primary"),
             "government": (0.98, "government"),
             "standards": (0.96, "standards"),
             "academic_research": (0.93, "academic_research"),
             "analyst_research": (0.82, "analyst_research"),
+            "industry_research": (0.78, "industry_research"),
             "institutional": (0.86, "institutional"),
             "industry_reporting": (0.80, "industry_reporting"),
             "independent_review": (0.74, "independent_review"),
@@ -211,7 +232,11 @@ def evaluate_research_sources(record):
         if len(amounts) > 1:
             contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "product_scope": product_scope, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
     domain_count = len(domains)
-    corroboration = 0.55 if domain_count == 1 else (0.82 if domain_count == 2 else 1.0)
+    independent_domain_count = len(independent_domains)
+    corroboration = (
+        0.55 if independent_domain_count <= 1
+        else (0.82 if independent_domain_count == 2 else 1.0)
+    )
     authority_score = round(sum(item["authority_score"] for item in authority) / len(authority), 3)
     stale = [
         item["source_url"]
@@ -220,16 +245,39 @@ def evaluate_research_sources(record):
     ]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
     version_conflict = len(versions) > 1
-    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < minimum_domains else "pass")
+    status = "blocked" if injections else (
+        "review"
+        if (
+            contradictions
+            or stale
+            or version_conflict
+            or domain_count < minimum_domains
+            or independent_domain_count < minimum_independent_domains
+        )
+        else "pass"
+    )
     return {
         "status": status,
         "source_count": len(rows),
         "minimum_source_count": _policy_values(record)[0],
         "minimum_domain_count": minimum_domains,
-        "independent_domain_count": domain_count,
+        "distinct_domain_count": domain_count,
+        "minimum_independent_domain_count": minimum_independent_domains,
+        "independent_domain_count": independent_domain_count,
         "authority": authority,
         "average_authority_score": authority_score,
-        "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct registrable domains reduce single-publisher dependence but do not prove independent ownership or corroboration."},
+        "corroboration": {
+            "status": (
+                "independent_domains_found" if independent_domain_count > 1
+                else ("single_independent_domain" if independent_domain_count == 1 else "no_independent_domain")
+            ),
+            "independent_domain_count": independent_domain_count,
+            "score": corroboration,
+            "note": (
+                "Vendor-primary domains are excluded from independent corroboration. "
+                "Distinct registrable domains still do not prove independent ownership."
+            ),
+        },
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {
             "stale_retrieval_sources": stale,
@@ -445,13 +493,17 @@ def build_safeguard_writing_guidance(research_record):
             "topic_class": policy.get("topic_class"),
             "minimum_sources": policy.get("minimum_sources"),
             "minimum_domains": policy.get("minimum_domains"),
+            "minimum_independent_domains": policy.get("minimum_independent_domains"),
             "target_sources": policy.get("target_sources"),
             "target_domains": policy.get("target_domains"),
+            "target_independent_domains": policy.get("target_independent_domains"),
             "rationale": policy.get("rationale"),
         },
         "source_quality": {
             "status": audit.get("status"),
             "source_count": audit.get("source_count"),
+            "distinct_domain_count": audit.get("distinct_domain_count"),
+            "minimum_independent_domain_count": audit.get("minimum_independent_domain_count"),
             "independent_domain_count": audit.get("independent_domain_count"),
             "authority": authority_summary,
             "corroboration": corroboration,
@@ -470,6 +522,7 @@ def build_safeguard_writing_guidance(research_record):
             "Treat each safeguard as a research and editorial method, not as decoration or a checklist to mention to readers.",
             "Choose the strongest source role for each claim type; vendor-primary sources establish current vendor facts, government and standards sources establish their own official material, academic sources support only findings within their methods, and reviews support reported customer experiences rather than universal product facts.",
             "Do not mistake role-based authority scores for proof of accuracy. Inspect the page evidence and preserve source-specific scope.",
+            "Vendor-primary domains do not count toward independent-publisher minimums; distinct non-vendor domains still do not prove separate ownership or independent corroboration.",
             "Do not treat multiple pages from one publisher as independent corroboration, and do not assume distinct domains have independent ownership.",
             "Treat retrieval timestamps as retrieval dates only; they do not verify publisher update dates or current pricing.",
             "Resolve source conflicts only when claim-specific authority and evidence support doing so; otherwise explain the conflict or omit the claim.",

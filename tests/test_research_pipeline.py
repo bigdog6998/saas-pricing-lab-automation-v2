@@ -1,10 +1,16 @@
 import json
 
+import json
 from datetime import datetime, timedelta, timezone
+import re
 
 import pytest
 
 from src import research_pipeline
+from src.approved_sources import (
+    distinct_independent_source_domain_count,
+    distinct_source_domain_count,
+)
 
 
 def setup_research_mocks(tmp_path, monkeypatch):
@@ -17,7 +23,8 @@ def setup_research_mocks(tmp_path, monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     test_policy = {
         "version": 1, "topic_class": "test", "minimum_sources": 1,
-        "minimum_domains": 1, "target_sources": 1, "target_domains": 1,
+        "minimum_domains": 1, "minimum_independent_domains": 0,
+        "target_sources": 1, "target_domains": 1, "target_independent_domains": 0,
         "maximum_sources": 10, "rationale": "Test fixture policy.",
         "decision_rule": "Test-only policy.",
     }
@@ -60,11 +67,13 @@ def setup_research_mocks(tmp_path, monkeypatch):
 
     def fake_research(prompt, source_content=""):
         research_calls.append(prompt)
+        source_match = re.search(r"VERIFIED SOURCE 1:\s*(\S+)", source_content)
+        evidence_url = source_match.group(1) if source_match else "https://example.com/pricing"
         return {
             "research": (
                 "## Claim-Level Evidence Map\n"
                 "Claim: The Starter plan costs $20 per month.\n"
-                "Source URL: https://example.com/pricing\n"
+                f"Source URL: {evidence_url}\n"
                 "Exact quotation: The Starter plan costs $20 per month.\n"
                 "Qualification: Monthly price as stated.\n"
                 "Evidence status: DIRECT\n"
@@ -182,6 +191,165 @@ def test_changed_approved_domains_runs_research_again(
 
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
+
+
+def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    captured = {}
+
+    def discover(**kwargs):
+        captured["seed_urls"] = kwargs["seed_urls"]
+        return ["https://publisher.example/research"]
+
+    monkeypatch.setattr(source_discovery, "discover_official_source_urls", discover)
+    original_fetch = research_pipeline.fetch_official_page
+
+    def fail_seed_then_fetch_discovered(url, approved_domains):
+        if url == "https://example.com/pricing":
+            raise RuntimeError("Seed page unavailable")
+        return original_fetch(url, approved_domains)
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fail_seed_then_fetch_discovered,
+    )
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Summarize official pricing evidence.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert captured["seed_urls"] == []
+    assert [item["source_url"] for item in result["sources"]] == [
+        "https://publisher.example/research"
+    ]
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
+def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    strict_policy = {
+        "version": 99,
+        "topic_class": "test_market",
+        "minimum_sources": 2,
+        "minimum_domains": 2,
+        "minimum_independent_domains": 1,
+        "target_sources": 2,
+        "target_domains": 2,
+        "target_independent_domains": 1,
+        "maximum_sources": 10,
+        "rationale": "Test-only stricter evidence floor.",
+        "decision_rule": "Do not draft until evidence floors pass.",
+    }
+    monkeypatch.setattr(
+        research_pipeline,
+        "build_research_policy",
+        lambda title="", prompt="": strict_policy,
+    )
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+            vendor_domains=["example.com"],
+        )
+    diagnostics = caught.value.diagnostics
+    assert diagnostics["required_sources"] == 2
+    assert diagnostics["actual_sources"] == 1
+    assert diagnostics["required_independent_domains"] == 1
+    assert diagnostics["actual_independent_domains"] == 0
+    assert diagnostics["source_inventory"][0]["source_role"] == "vendor_primary"
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+
+
+def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    approved = ["example.com", "other.example"]
+
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        approved,
+        vendor_domains=["example.com"],
+    )
+    assert first["sources"][0]["source_role"] == "vendor_primary"
+
+    second = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        approved,
+        vendor_domains=["other.example"],
+    )
+    assert second["sources"][0]["source_role"] == "discovered_independent"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_old_source_role_version_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["source_role_version"] = 0
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_without_vendor_role_metadata_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first.pop("vendor_domains")
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_allowed_independent_seed_is_not_misclassified_as_vendor_primary(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "other.example"],
+        additional_source_urls=["https://other.example/pricing-study"],
+        vendor_domains=["example.com"],
+    )
+    assert result["sources"][0]["source_role"] == "vendor_primary"
+    assert result["sources"][1]["source_role"] == "discovered_independent"
+    assert result["vendor_domains"] == ["example.com"]
 
 
 def test_expired_cache_runs_research_again(tmp_path, monkeypatch):
@@ -988,8 +1156,13 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
     from src import research_guardrails
     monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
-    urls = [f"https://example.com/page-{index}" for index in range(5)]
-    urls[0] = "https://example.com/pricing"
+    urls = [
+        "https://example.com/pricing",
+        "https://techcrunch.com/2026/saas-pricing-models",
+        "https://g2.com/categories/saas-pricing/reviews",
+        "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+        "https://sbigrowth.com/2025/saas-pricing-benchmarks",
+    ]
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
         lambda **kwargs: urls,
@@ -1005,6 +1178,25 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
             "content": (
                 "The Starter plan costs $20 per month. "
                 f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+                if "example.com" in url
+                else (
+                    "Independent industry reporting examines subscription software firms "
+                    "moving toward consumption billing as product usage and customer "
+                    "acquisition economics change."
+                    if "techcrunch.com" in url
+                    else (
+                        "Customer review analysis compares buyer feedback on tiered "
+                        "packaging, annual contracts, seat minimums, and perceived value."
+                        if "g2.com" in url
+                        else (
+                            "Management research examines enterprise software monetization, "
+                            "AI-driven pricing changes, and outcome-based purchasing."
+                            if "mckinsey.com" in url
+                            else "Industry survey evidence compares pricing strategy choices, "
+                                 "revenue models, and monetization practices across SaaS firms."
+                        )
+                    )
+                )
             ),
         }
 
@@ -1024,6 +1216,7 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
     assert len(result["sources"]) == 5
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["additional_candidates_selected"] == 4
+    assert result["source_discovery"]["target_met"] is True
     assert len(result["requested_source_urls"]) == 5
     assert (cache_dir / "five-source-topic.json").exists()
 
@@ -1069,15 +1262,18 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
         }
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
-    with pytest.raises(ValueError, match="distinct approved pages were successfully fetched"):
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
         research_pipeline.research_official_source(
             "insufficient-topic",
             "Research customer reviews and satisfaction for CRM tools.",
             urls[0],
             ["example.com"],
+            vendor_domains=[],
         )
 
     assert len(fetch_calls) == 5
+    assert caught.value.diagnostics["actual_sources"] == successful_pages
+    assert caught.value.diagnostics["actual_independent_domains"] == 1
     assert research_calls == []
 
 
@@ -1097,7 +1293,11 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
 
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
-        lambda **kwargs: list(kwargs["seed_urls"]),
+        lambda **kwargs: list(kwargs["seed_urls"]) + [
+            "https://techcrunch.com/2026/saas-pricing-models",
+            "https://g2.com/categories/saas-pricing/reviews",
+            "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+        ],
     )
 
     def unique_fetch(url, approved_domains):
@@ -1110,6 +1310,15 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
             "content": (
                 "The Starter plan costs $20 per month. "
                 f"Distinct supporting page identifier {url.rsplit('/', 1)[-1]}."
+                if "example.com" in url
+                else (
+                    "Independent industry reporting examines subscription software firms "
+                    "moving toward consumption billing as product usage and customer "
+                    "acquisition economics change."
+                    if "techcrunch.com" in url
+                    else "Customer review analysis compares buyer feedback on tiered "
+                         "packaging, annual contracts, seat minimums, and perceived value."
+                )
             ),
         }
 
@@ -1120,12 +1329,17 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
         urls[0],
         ["example.com"],
         additional_source_urls=urls[1:],
+        vendor_domains=[],
     )
 
-    assert len(result["sources"]) == 5
+    assert len(result["sources"]) >= 7
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_selected"] == 0
-    assert len(fetch_calls) == 5
+    assert result["source_discovery"]["target_met"] is True
+    assert result["source_discovery"]["additional_candidates_attempted"] == 2
+    assert result["source_discovery"]["additional_sources_accepted"] == 2
+    assert distinct_source_domain_count(result["sources"]) >= 3
+    assert distinct_independent_source_domain_count(result["sources"]) >= 3
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
@@ -1141,13 +1355,16 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
     seed_urls = [f"https://example.com/pricing/page-{index}" for index in range(5)]
     seed_urls[0] = "https://example.com/pricing"
-    replacement_url = "https://example.com/pricing/replacement"
+    replacement_urls = [
+        "https://techcrunch.com/2026/saas-pricing-models",
+        "https://g2.com/categories/saas-pricing/reviews",
+    ]
 
     discovery_calls = []
 
     def discover(**kwargs):
         discovery_calls.append(kwargs)
-        return list(kwargs["seed_urls"]) + [replacement_url]
+        return list(kwargs["seed_urls"]) + replacement_urls
 
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
@@ -1176,14 +1393,16 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
         seed_urls[0],
         ["example.com"],
         additional_source_urls=seed_urls[1:],
+        vendor_domains=[],
     )
 
     assert len(discovery_calls) == 1
-    assert len(result["sources"]) == 5
-    assert replacement_url in result["source_urls"]
+    assert len(result["sources"]) >= 5
+    assert set(replacement_urls).intersection(set(result["source_urls"]))
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_selected"] == 1
-    assert len(fetch_calls) == 6
+    assert result["source_discovery"]["additional_candidates_attempted"] == 2
+    assert result["source_discovery"]["additional_sources_accepted"] >= 1
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 

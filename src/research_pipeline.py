@@ -14,10 +14,13 @@ from .research_guardrails import evaluate_research_sources, source_content_is_du
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
+    distinct_independent_source_domain_count,
+    SOURCE_ROLE_VERSION,
     source_role,
     source_domain,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
+from .source_discovery import DISCOVERY_POLICY_VERSION
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
@@ -34,6 +37,17 @@ MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
+
+
+class InsufficientResearchEvidenceError(RuntimeError):
+    """Fail-closed research minimum with safe, structured diagnostics."""
+
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
+        super().__init__(
+            "Insufficient research evidence: required source and independent-publisher "
+            "floors were not met. Research was held before synthesis and drafting."
+        )
 
 
 def _reject_json_constant(value):
@@ -145,6 +159,7 @@ def validate_cache_record(
     approved_domains: list,
     additional_source_urls: list = None,
     title: str = "",
+    vendor_domains: list = None,
 ) -> bool:
     """Validate cached data before allowing it to be reused."""
 
@@ -170,6 +185,14 @@ def validate_cache_record(
         raise ValueError(
             "The saved research cache is missing required information."
         )
+    # Old caches did not distinguish the URL allowlist from vendor identity.
+    # Refresh them so their source-role classifications cannot be reused.
+    if (
+        "vendor_domains" not in cached
+        or cached.get("source_role_version") != SOURCE_ROLE_VERSION
+        or cached.get("discovery_policy_version") != DISCOVERY_POLICY_VERSION
+    ):
+        return False
 
     if cached["topic_id"] != topic_id:
         return False
@@ -191,9 +214,21 @@ def validate_cache_record(
 
     try:
         cached_domains = normalize_approved_domains(cached["approved_domains"])
+        expected_vendor_values = approved_domains if vendor_domains is None else vendor_domains
+        expected_vendor_domains = (
+            normalize_approved_domains(expected_vendor_values)
+            if expected_vendor_values else set()
+        )
+        cached_vendor_values = cached.get("vendor_domains", [])
+        cached_vendor_domains = (
+            normalize_approved_domains(cached_vendor_values)
+            if cached_vendor_values else set()
+        )
     except (TypeError, ValueError):
         return False
     if not set(approved_domains).issubset(cached_domains):
+        return False
+    if cached_vendor_domains != expected_vendor_domains:
         return False
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
@@ -383,6 +418,7 @@ def research_official_source(
     approved_domains: list[str],
     additional_source_urls: list[str] = None,
     title: str = "",
+    vendor_domains: list[str] = None,
 ) -> dict:
     """Discover, fetch, and verify multiple approved official resources."""
 
@@ -395,6 +431,17 @@ def research_official_source(
         raise ValueError("A valid HTTPS source URL is required.")
 
     normalized_domains = expand_approved_domains(approved_domains)
+    if vendor_domains is None:
+        vendor_domains = approved_domains
+    try:
+        normalized_vendor_domains = (
+            sorted(normalize_approved_domains(vendor_domains))
+            if vendor_domains else []
+        )
+    except (TypeError, ValueError) as error:
+        raise ValueError("Vendor source domains are invalid.") from error
+    if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
+        raise ValueError("Vendor source domains must also be approved source domains.")
     research_policy = build_research_policy(title=title, prompt=prompt)
 
     if additional_source_urls is None:
@@ -458,6 +505,7 @@ def research_official_source(
             normalized_domains,
             additional_source_urls,
             title=title,
+            vendor_domains=normalized_vendor_domains,
         ):
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
@@ -478,6 +526,7 @@ def research_official_source(
     seed_source_urls = list(requested_source_urls)
     discovery_attempted = False
     discovery_candidate_count = 0
+    additional_sources_accepted = 0
     source_records = []
     seen_content_hashes = set()
     seen_contents = []
@@ -485,6 +534,7 @@ def research_official_source(
     duplicate_count = 0
     attempted_requested_urls = set()
     fetch_domains = list(normalized_domains)
+    discovery_report = {}
 
     def canonical_source_url(url):
         parsed = urlparse(url)
@@ -586,7 +636,7 @@ def research_official_source(
             "checked_at": source["checked_at"],
             "publisher_date_signals": source.get("publisher_date_signals", []),
             "publisher_date_signals_verified": False,
-            "source_role": source_role(source["source_url"], approved_domains),
+            "source_role": source_role(source["source_url"], normalized_vendor_domains),
             "content": source["content"],
         })
 
@@ -604,23 +654,31 @@ def research_official_source(
         (
             len(source_records) < research_policy["target_sources"]
             or distinct_source_domain_count(source_records) < research_policy["target_domains"]
+            or distinct_independent_source_domain_count(source_records) < research_policy["target_independent_domains"]
         )
-        and len(seed_source_urls) < MAX_RESEARCH_SOURCES
+        and len(source_records) < MAX_RESEARCH_SOURCES
     ):
         from .source_discovery import discover_official_source_urls
 
+        verified_seed_urls = [item["source_url"] for item in source_records]
         discovery_attempted = True
         discovered_urls = discover_official_source_urls(
             topic_id=topic_id,
             title=title or topic_id.replace("-", " "),
             research_prompt=prompt,
-            seed_urls=seed_source_urls,
+            seed_urls=verified_seed_urls,
             approved_domains=normalized_domains,
             max_sources=MAX_RESEARCH_SOURCES,
+            target_sources=research_policy["target_sources"],
+            target_domains=research_policy["target_domains"],
+            target_independent_domains=research_policy["target_independent_domains"],
+            vendor_domains=normalized_vendor_domains,
         )
+        discovery_report = getattr(discovered_urls, "report", {}) or {}
+        sources_before_discovery = len(source_records)
         print(
             "Official source discovery returned "
-            f"{max(0, len(discovered_urls) - len(seed_source_urls))} additional URL(s)."
+            f"{sum(1 for url in discovered_urls if canonical_source_url(url) not in attempted_requested_urls)} additional URL(s)."
         )
 
         for candidate_url in discovered_urls:
@@ -638,19 +696,23 @@ def research_official_source(
                 continue
             if canonical_candidate_url in attempted_requested_urls:
                 continue
-            if len(seed_source_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
+            if len(verified_seed_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
                 break
             discovery_candidate_count += 1
             fetch_candidate(candidate_url)
             if (
                 len(source_records) >= research_policy["target_sources"]
                 and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
+        additional_sources_accepted = len(source_records) - sources_before_discovery
 
+    independent_domain_count = distinct_independent_source_domain_count(source_records)
     if (
         len(source_records) < research_policy["minimum_sources"]
         or distinct_source_domain_count(source_records) < research_policy["minimum_domains"]
+        or independent_domain_count < research_policy["minimum_independent_domains"]
     ):
         domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
@@ -658,16 +720,31 @@ def research_official_source(
             "Official source research totals: "
             f"accepted={len(source_records)}, fetch_errors={fetch_error_count}, "
             f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
+            f"independent_domains={independent_domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}."
         )
-        raise ValueError(
-            f"Only {len(source_records)} distinct approved pages were successfully fetched; "
-            f"{research_policy['minimum_sources']} are required for this topic. Research is held before Gemini drafting. "
-            f"Diagnostics: fetch_errors={fetch_error_count}, "
-            f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
-            f"discovery_candidates_attempted={discovery_candidate_count}. "
-            f"At least {research_policy['minimum_domains']} distinct publisher domains are required for this topic."
-        )
+        raise InsufficientResearchEvidenceError({
+            "topic_id": topic_id,
+            "required_sources": research_policy["minimum_sources"],
+            "actual_sources": len(source_records),
+            "required_publisher_domains": research_policy["minimum_domains"],
+            "actual_publisher_domains": domain_count,
+            "required_independent_domains": research_policy["minimum_independent_domains"],
+            "actual_independent_domains": independent_domain_count,
+            "fetch_errors": fetch_error_count,
+            "duplicates": duplicate_count,
+            "discovery_candidates_attempted": discovery_candidate_count,
+            "discovery_sources_accepted": additional_sources_accepted,
+            "source_discovery": discovery_report,
+            "source_inventory": [
+                {
+                    "url": item["source_url"],
+                    "publisher_domain": source_domain(item["source_url"]),
+                    "source_role": item.get("source_role", "unclassified"),
+                }
+                for item in source_records
+            ],
+        })
 
     source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
     if source_quality_audit["status"] != "pass":
@@ -693,9 +770,11 @@ def research_official_source(
     policy_guidance = (
         f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
         f"Minimum evidence floor: {research_policy['minimum_sources']} source(s) "
-        f"from {research_policy['minimum_domains']} publisher domain(s). "
+        f"from {research_policy['minimum_domains']} publisher domain(s), including "
+        f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
         f"Discovery target: {research_policy['target_sources']} sources from "
-        f"{research_policy['target_domains']} domains. Targets are search goals, "
+        f"{research_policy['target_domains']} domains including "
+        f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
         "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
         "from the actual claim-level evidence and critical gaps. "
         f"Policy rationale: {research_policy['rationale']}\\n\\n"
@@ -745,8 +824,31 @@ def research_official_source(
         "seed_source_urls": [source_url] + additional_source_urls,
         "source_discovery": {
             "used_google_search": discovery_attempted,
+            "search_attempts": discovery_report.get("attempts", []),
+            "fallback_used": discovery_report.get("fallback_used", False),
+            "candidate_count": discovery_report.get("candidate_count", 0),
+            "rejected_unsafe_count": discovery_report.get("rejected_unsafe_count", 0),
+            "duplicate_candidate_count": discovery_report.get("duplicate_count", 0),
             "additional_candidates_selected": discovery_candidate_count,
+            "additional_candidates_attempted": discovery_candidate_count,
+            "additional_sources_accepted": additional_sources_accepted,
             "failed_or_duplicate_candidates": fetch_failure_count,
+            "target_sources": research_policy["target_sources"],
+            "target_domains": research_policy["target_domains"],
+            "target_independent_domains": research_policy["target_independent_domains"],
+            "selected_independent_domains": (
+                discovery_report.get("selected_independent_domains")
+                or sorted({
+                    source_domain(item["source_url"])
+                    for item in source_records
+                    if item.get("source_role", "discovered_independent") != "vendor_primary"
+                })
+            ),
+            "target_met": (
+                len(source_records) >= research_policy["target_sources"]
+                and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
+            ),
             "publisher_domains_accepted": sorted({
                 source_domain(item["source_url"]) for item in source_records
             }),
@@ -756,6 +858,9 @@ def research_official_source(
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,
         "approved_domains": fetch_domains,
+        "vendor_domains": normalized_vendor_domains,
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "checked_at": max(
             datetime.fromisoformat(
                 item["checked_at"].replace("Z", "+00:00")
