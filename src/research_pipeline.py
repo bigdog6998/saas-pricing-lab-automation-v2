@@ -676,7 +676,7 @@ def research_official_source(
         discovery_report = getattr(discovered_urls, "report", {}) or {}
         print(
             "Official source discovery returned "
-            f"{max(0, len(discovered_urls) - len(verified_seed_urls))} additional URL(s)."
+            f"{sum(1 for url in discovered_urls if canonical_source_url(url) not in attempted_requested_urls)} additional URL(s)."
         )
 
         for candidate_url in discovered_urls:
