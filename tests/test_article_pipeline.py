@@ -111,7 +111,8 @@ def make_research_record():
         for url, content in zip(urls, contents)
     ]
     source_content = "\n\n".join(
-        f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+        f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+        f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
