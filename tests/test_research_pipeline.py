@@ -11,8 +11,10 @@ def setup_research_mocks(tmp_path, monkeypatch):
     # Legacy focused unit cases exercise cache/fetch mechanics with one seed.
     # Dedicated minimum-source tests below restore the production threshold.
     monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 1)
+    monkeypatch.setattr(research_pipeline, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     from src import research_guardrails
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
+    monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
     cache_dir = tmp_path / "research"
 
     monkeypatch.setattr(
@@ -107,9 +109,10 @@ def test_research_is_saved_and_reused(tmp_path, monkeypatch):
     assert second == first
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
-    assert first["approved_domains"] == ["example.com"]
+    assert "example.com" in first["approved_domains"]
+    assert len(first["approved_domains"]) == 101
     assert "Official pricing information." in first["source_content"]
-    assert "OFFICIAL SOURCE 1: https://example.com/pricing" in first["source_content"]
+    assert "VERIFIED SOURCE 1: https://example.com/pricing" in first["source_content"]
     assert first["source_content_length"] == len(first["source_content"])
     assert first["sources"][0]["publisher_date_signals"][0]["value"] == "2026-11-20T10:00:00Z"
     assert first["sources"][0]["publisher_date_signals_verified"] is False
