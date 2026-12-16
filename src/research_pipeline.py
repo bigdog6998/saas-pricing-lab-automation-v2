@@ -178,7 +178,11 @@ def validate_cache_record(
     ) != source_url:
         return False
 
-    if cached["approved_domains"] != approved_domains:
+    try:
+        cached_domains = normalize_approved_domains(cached["approved_domains"])
+    except (TypeError, ValueError):
+        return False
+    if not set(approved_domains).issubset(cached_domains):
         return False
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
@@ -229,8 +233,14 @@ def validate_cache_record(
         return False
 
     try:
+        source_hosts = {
+            normalize_hostname(urlparse(item["source_url"]).hostname)
+            for item in source_records
+        }
+        if not cached_domains.issubset(set(approved_domains) | source_hosts):
+            return False
         for item in source_records:
-            validate_source_url(item["source_url"], set(approved_domains))
+            validate_source_url(item["source_url"], cached_domains)
     except (TypeError, ValueError):
         return False
 
@@ -462,6 +472,7 @@ def research_official_source(
     fetch_failure_count = 0
     duplicate_count = 0
     attempted_requested_urls = set()
+    fetch_domains = list(normalized_domains)
 
     def canonical_source_url(url):
         parsed = urlparse(url)
@@ -474,13 +485,13 @@ def research_official_source(
         nonlocal fetch_failure_count, duplicate_count
 
         try:
-            validate_source_url(requested_url, set(normalized_domains))
+            validate_source_url(requested_url, set(fetch_domains))
             canonical_requested_url = canonical_source_url(requested_url)
             if canonical_requested_url in attempted_requested_urls:
                 fetch_failure_count += 1
                 return
             attempted_requested_urls.add(canonical_requested_url)
-            source = fetch_official_page(requested_url, normalized_domains)
+            source = fetch_official_page(requested_url, fetch_domains)
         except EmergencyStopError:
             raise
         except Exception as error:
@@ -608,7 +619,7 @@ def research_official_source(
                 from .source_discovery import validate_discovered_source_url
                 parsed_candidate = validate_discovered_source_url(candidate_url)
                 candidate_domain = normalize_hostname(parsed_candidate.hostname)
-                normalized_domains = sorted(set(normalized_domains) | {candidate_domain})
+                fetch_domains = sorted(set(fetch_domains) | {candidate_domain})
                 canonical_candidate_url = canonical_source_url(candidate_url)
             except (TypeError, ValueError):
                 fetch_failure_count += 1
@@ -701,7 +712,7 @@ def research_official_source(
         "source_url": source_records[0]["source_url"],
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,
-        "approved_domains": normalized_domains,
+        "approved_domains": fetch_domains,
         "checked_at": max(
             datetime.fromisoformat(
                 item["checked_at"].replace("Z", "+00:00")
