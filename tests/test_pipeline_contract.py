@@ -26,6 +26,10 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["contract_id"]
     assert first["research_policy"]["topic_class"] == "market_research"
     assert first["editorial_policy"]["target_words"] == DEFAULT_WORD_TARGET
+    assert first["editorial_policy"]["target_is_advisory"] is True
+    assert first["editorial_policy"]["word_count_is_approval_gate"] is False
+    assert first["editorial_policy"]["minimum_words"] == 1
+    assert first["editorial_policy"]["maximum_words"] == 4000
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
 
@@ -47,14 +51,14 @@ def test_contract_fingerprints_reject_tampering():
         validate_pipeline_contract(changed)
 
 
-@pytest.mark.parametrize("value", [True, False, 599, 1001, 1800, "800", None])
-def test_word_target_rejects_values_outside_active_editorial_range(value):
+@pytest.mark.parametrize("value", [True, False, 0, 4001, "800", None])
+def test_word_target_rejects_invalid_or_unsafe_guidance_targets(value):
     with pytest.raises(ValueError):
         validate_word_target(value)
 
 
-@pytest.mark.parametrize("value", [600, 800, 1000])
-def test_word_target_accepts_active_editorial_range(value):
+@pytest.mark.parametrize("value", [1, 800, 1800, 2200, 4000])
+def test_word_target_accepts_advisory_guidance_targets(value):
     assert validate_word_target(value) == value
 
 
