@@ -32,7 +32,7 @@ Introduce a deterministic, versioned contract assembled from the topic, prompt, 
 - Topic intent and research-policy version.
 - Evidence minimums and discovery targets, with a human-readable rationale.
 - Required source roles for the claims being investigated.
-- Editorial target and enforced word-count range.
+- Advisory editorial target and a hard processing-safety ceiling (not an article-length approval gate).
 - Required research, source, claim-ledger, article, and quality artifact schemas.
 - Required gate sequence and the exact meaning of PASS, REVIEW, BLOCKED, and NOT_RUN.
 - Publication permissions and destination restrictions.
@@ -80,7 +80,7 @@ Conflicting sources remain conflicting until resolved by claim-specific authorit
 
 ### E. One editorial specification
 
-The active production target is currently 800 words with a 600–1,000-word enforcement range. Keep it unchanged during the first contract refactor. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same specification. If a topic cannot be covered accurately within the approved range, hold it for review rather than compressing material facts or padding the article.
+The default production planning target is 2,200 words, advisory only. There is no fixed minimum word count or 1,000-word ceiling. The 4,000-word maximum is a processing-safety bound, not an editorial goal; a topic that genuinely needs more must be held for editorial review. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
 
 A later editorial-depth review may propose topic-specific ranges, but that is a separate policy decision and must include budget analysis and regression tests.
 
@@ -149,7 +149,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Broad market topics cannot be misclassified as narrow vendor facts.
 - Source discovery is not limited to a fixed catalogue, but no discovered source bypasses transport/security/content checks.
 - Claims are traceable to original source evidence and independently audited after every draft or repair.
-- Editorial limits are consistent across every entry point.
+- The advisory word target and processing-safety ceiling are consistent across every entry point; no fixed minimum word count is an approval gate.
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
