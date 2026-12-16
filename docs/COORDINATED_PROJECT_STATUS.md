@@ -15,7 +15,7 @@ Current `main` baseline: `60545ff95d134913f715d72c13f1213a5017ee47`.
 
 This document is the single coordination index for the site's automation, backup, publishing, SEO, policy, and launch-readiness work. It records verified implementation separately from owner/site actions that remain outstanding.
 
-## Current repository baseline
+## Historical repository baseline through December 13, 2026
 
 - PR #72: exact least-privilege WordPress role enforcement merged.
 - PR #73: shared Gemini request budget, reliability tests, and documentation corrections merged.
