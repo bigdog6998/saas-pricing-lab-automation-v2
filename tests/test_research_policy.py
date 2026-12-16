@@ -16,11 +16,36 @@ def make_source(url, content):
 
 
 def test_pricing_policy_allows_narrow_first_party_fact_with_one_source():
-    policy = build_research_policy(prompt="Current Acme CRM pricing and plan costs")
+    policy = build_research_policy(
+        title="Acme CRM Pricing",
+        prompt="Current Acme CRM pricing and plan costs",
+    )
     assert policy["topic_class"] == "first_party_product_facts"
     assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
     assert policy["target_sources"] > policy["minimum_sources"]
+
+
+def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
+    policy = build_research_policy(
+        title="SaaS Pricing Models: Packaging, Billing, and Buyer Trade-offs",
+        prompt=(
+            "Explain subscription, per-seat, usage-based, tiered, flat-rate, "
+            "freemium, and hybrid SaaS pricing models across the market."
+        ),
+    )
+    assert policy["topic_class"] == "market_research"
+    assert policy["minimum_sources"] == 3
+    assert policy["minimum_domains"] == 3
+    assert policy["target_sources"] == 6
+    assert policy["target_domains"] == 4
+
+
+def test_broad_pricing_strategy_is_market_research():
+    policy = build_research_policy(prompt="How SaaS companies choose pricing strategies")
+    assert policy["topic_class"] == "market_research"
+    assert policy["minimum_sources"] == 3
+    assert policy["minimum_domains"] == 3
 
 
 def test_customer_sentiment_policy_requires_independent_publishers():
@@ -60,6 +85,23 @@ def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
     assert report["status"] == "pass"
     assert report["minimum_source_count"] == 1
     assert report["minimum_domain_count"] == 1
+
+
+def test_source_guardrails_reject_one_source_for_broad_saas_pricing_models():
+    policy = build_research_policy(
+        title="SaaS Pricing Models",
+        prompt="Explain market-wide SaaS pricing models and buyer trade-offs.",
+    )
+    with pytest.raises(ValueError, match="requires 3"):
+        evaluate_research_sources({
+            "research_policy": policy,
+            "sources": [
+                make_source(
+                    "https://publisher-one.example/saas-pricing",
+                    "SaaS subscriptions use multiple billing and packaging approaches.",
+                )
+            ],
+        })
 
 
 def test_source_guardrails_reject_insufficient_customer_sentiment_evidence():
