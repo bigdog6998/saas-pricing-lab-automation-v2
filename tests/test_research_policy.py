@@ -155,15 +155,15 @@ def test_source_guardrails_accept_three_independent_domains_for_sentiment():
         "research_policy": policy,
         "sources": [
             make_source(
-                "https://review-one.example/acme",
+                "https://g2.com/acme",
                 "Customers describe onboarding support and setup experiences.",
             ),
             make_source(
-                "https://review-two.example/acme",
+                "https://capterra.com/acme",
                 "Users report product usability and customer service experiences.",
             ),
             make_source(
-                "https://trustpilot.com/acme",
+                "https://trustradius.com/acme",
                 "Buyers discuss reliability, support and product limitations.",
             ),
         ],
