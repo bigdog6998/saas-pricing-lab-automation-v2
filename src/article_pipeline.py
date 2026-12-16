@@ -161,8 +161,13 @@ def validate_research_checkpoint(
         if (
             not isinstance(vendor_domains, list)
             or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
-            or normalize_approved_domains(saved_vendor_domains)
-            != normalize_approved_domains(vendor_domains)
+            or (
+                normalize_approved_domains(saved_vendor_domains)
+                if saved_vendor_domains else set()
+            ) != (
+                normalize_approved_domains(vendor_domains)
+                if vendor_domains else set()
+            )
         ):
             raise ValueError("Saved research checkpoint vendor identity does not match the current topic.")
     vendor_domains = saved_vendor_domains
