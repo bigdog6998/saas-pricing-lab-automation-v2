@@ -548,7 +548,7 @@ def test_custom_job_word_target_defaults_to_twenty_two_hundred():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 800
+    assert validated["word_target"] == 2200
 
 
 def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
