@@ -76,7 +76,7 @@ def discover_official_source_urls(
 
     seed_text = "\n".join(selected)
     prompt = f"""
-Find additional directly relevant research pages across the open web for a SaaS buyer research project.
+Find additional directly relevant research pages across the open web for the specific research topic.
 
 Topic ID: {topic_id}
 Article title: {title}
@@ -87,16 +87,15 @@ Already supplied seed pages:
 Use grounded web search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
 distinct, directly relevant pages from any suitable public publisher.
 
-Seek a topic-appropriate mix across distinct publishers where useful:
-- vendor-owned pricing, product and help documentation for current product facts;
-- independent software-review platforms for clearly labelled user-review context;
-- established technology/business reporting and analyst research for market context;
-- government, standards and institutional sources for regulatory, security or
-  technical standards context.
+Infer which source types the topic actually needs. Depending on the subject,
+these may include primary documents, government and regulatory material,
+standards, academic studies, transparent datasets, specialist reporting,
+independent testing, practitioner communities, customer experiences, or
+market analysis. Select only categories that help answer the actual questions.
 
-Do not use a third-party review or news page as proof of a vendor's current
-price, plan entitlement, contractual term or product feature when the vendor's
-own current documentation is the proper authority. Do not treat multiple pages
+Use the source type with direct authority for each claim. For example, do not
+use commentary as proof of a current contract, legal requirement, scientific
+result or product entitlement when a primary source is available. Do not treat multiple pages
 from one publisher as independent corroboration. Prefer distinct publishers,
 avoid more than {MAX_SOURCES_PER_DOMAIN} selected pages per publisher where
 possible, and skip irrelevant sources rather than filling a quota.
