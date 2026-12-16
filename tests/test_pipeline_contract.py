@@ -46,7 +46,7 @@ def test_contract_keeps_narrow_vendor_pricing_policy_distinct():
 def test_contract_fingerprints_reject_tampering():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     changed = copy.deepcopy(contract)
-    changed["research_policy"]["minimum_sources"] = 1
+    changed["research_policy"]["minimum_sources"] = 2
     with pytest.raises(ValueError, match="research policy is inconsistent"):
         validate_pipeline_contract(changed)
 
