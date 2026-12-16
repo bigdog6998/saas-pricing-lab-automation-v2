@@ -11,7 +11,7 @@ article processing is skipped unless the owner explicitly sets
 `SIX_HOUR_AUTOMATION_ENABLED=true`. A manual article run on `main` separately requires
 the `confirm_automation_run` checkbox. WordPress drafts remain disabled unless the owner
 sets `ALLOW_WORDPRESS_DRAFTS=true`. Public auto-publishing is not implemented; public
-publishing, automatic updates, and outreach remain hard-disabled. Approved fetch domains are separate from vendor identity: unknown publishers can contribute page evidence but do not count toward independent-source minimums until their role is recognized.
+publishing, automatic updates, and outreach remain hard-disabled. Approved fetch domains are separate from vendor identity: unknown publishers can contribute page evidence but do not count toward independent-source minimums until their role is recognized. The read-only WordPress slug diagnostic also checks registered custom content types for collisions.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.

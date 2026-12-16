@@ -4,15 +4,18 @@ Last reviewed: 2026-12-16
 
 ## Current integration status — December 16, 2026
 
-Current `main` baseline: `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+Current `main` baseline: `be0794bdbfd7c7debcf707735ec0fbfce76a4a80`.
 
 - PR #134 merged adaptive topic-wide source discovery, vendor-primary classification, independent-publisher safeguards, and clearer accepted-versus-attempted source diagnostics.
 - PR #135 merged parsing and assessment of publisher date signals. These remain explicitly unverified; stale or materially future-dated signals on pricing pages trigger review, while a recent signal never proves pricing is current.
 - PR #136 merged the six-hour GitHub Actions cron and explicit activation gates. The schedule skips unless the owner sets `SIX_HOUR_AUTOMATION_ENABLED=true`; a manual article run requires `confirm_automation_run=true` on `main`.
-- PR #136 configured the six-hour cron behind explicit owner activation; PR #137 refreshed the project/owner documentation.
+- PR #128 merged a read-only WordPress slug diagnostic that checks registered custom content types in addition to pages/media; all requests are GET-only.
+- PR #136 configured the six-hour cron behind explicit owner activation; PR #137 and PR #139 refreshed the project/owner documentation; PR #140 recorded superseded PR closures.
 - PR #138 hardened publisher identity: unknown domains are unclassified rather than automatically independent; approved fetch domains are separate from vendor identity; cached/checkpoint role labels are recomputed and rejected if forged. The 19 queued jobs now declare vendor domains explicitly.
-- PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check both passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+- PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
+- PR #128 passed 960 automated tests plus Adaptive research, Combined article pipeline, and Safety checks. Post-merge main checks are running on `be0794bdbfd7c7debcf707735ec0fbfce76a4a80`.
 - The workflow passes Gemini and optional staging WordPress secrets only to non-PR main-branch jobs. Public auto-publishing, automatic updates, and outreach remain hard-disabled. WordPress draft handoff remains staging-only and separately gated.
+- PR #70 and PR #103 were closed as superseded by implementations already present in `main`.
 - No repository activation variable was set by these code changes. No live Gemini request, WordPress write, public publishing, update, or outreach was performed.
 
 This document is the single coordination index for the site's automation, backup, publishing, SEO, policy, and launch-readiness work. It records verified implementation separately from owner/site actions that remain outstanding.
