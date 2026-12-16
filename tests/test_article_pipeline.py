@@ -1262,7 +1262,7 @@ def test_changing_additional_sources_invalidates_saved_research(
             "source_url": records[0]["source_url"],
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
-            "approved_domains": ["example.com"],
+            "approved_domains": expand_approved_domains(["example.com"]),
             "checked_at": records[-1]["checked_at"],
             "research": (
                 "## Claim-Level Evidence Map\n"
@@ -1313,7 +1313,7 @@ def test_changing_additional_sources_invalidates_saved_research(
         "title": "CRM Software Pricing Guide",
         "research_prompt": "Research official CRM pricing.",
         "source_url": "https://example.com/pricing",
-        "approved_domains": ["example.com"],
+        "approved_domains": expand_approved_domains(["example.com"]),
         "primary_keyword": "CRM software",
         "progress_path": path,
     }
