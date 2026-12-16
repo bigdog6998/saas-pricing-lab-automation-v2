@@ -602,6 +602,13 @@ def research_official_source(
 
         for candidate_url in discovered_urls:
             try:
+                # Admit new publishers only after strict URL-shape checks.
+                # The fetcher still resolves public IPs, pins the connection,
+                # verifies TLS hostnames and validates every redirect.
+                from .source_discovery import validate_discovered_source_url
+                parsed_candidate = validate_discovered_source_url(candidate_url)
+                candidate_domain = normalize_hostname(parsed_candidate.hostname)
+                normalized_domains = sorted(set(normalized_domains) | {candidate_domain})
                 canonical_candidate_url = canonical_source_url(candidate_url)
             except (TypeError, ValueError):
                 fetch_failure_count += 1
@@ -686,6 +693,10 @@ def research_official_source(
             "used_google_search": discovery_attempted,
             "additional_candidates_selected": discovery_candidate_count,
             "failed_or_duplicate_candidates": fetch_failure_count,
+            "publisher_domains_accepted": sorted({
+                source_domain(item["source_url"]) for item in source_records
+            }),
+            "scope": "topic_adaptive_open_web_discovery",
         },
         "source_url": source_records[0]["source_url"],
         "source_urls": [item["source_url"] for item in source_records],
