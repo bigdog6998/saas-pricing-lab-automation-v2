@@ -4,6 +4,14 @@ import pytest
 
 from src import source_discovery
 
+import pytest
+
+@pytest.fixture(autouse=True)
+def legacy_single_domain_discovery(monkeypatch):
+    # Focused legacy tests exercise URL extraction; production diversity is
+    # covered separately with three independent publishers.
+    monkeypatch.setattr(source_discovery, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
+
 
 class FakeClient:
     def __init__(self, api_key):
@@ -112,3 +120,35 @@ def test_discovery_does_not_count_search_snippets_or_text_urls(monkeypatch):
             seed_urls=["https://vendor.example/pricing"],
             approved_domains=["vendor.example"],
         )
+
+
+def test_discovery_prefers_three_independent_publishers(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://nist.gov/cyberframework",
+                "https://techcrunch.com/example-saas-market",
+                "https://g2.com/products/example/reviews",
+                "https://nist.gov/publications/another-page",
+                "https://techcrunch.com/example-company",
+            ),
+            "test-model",
+        ),
+    )
+    monkeypatch.setattr(source_discovery, "MIN_DISTINCT_SOURCE_DOMAINS", 3)
+    urls = source_discovery.discover_official_source_urls(
+        topic_id="saas-market-research",
+        title="SaaS market research",
+        research_prompt="Compare the market and software buyer evidence.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=[
+            "vendor.example", "nist.gov", "techcrunch.com", "g2.com"
+        ],
+    )
+    from src.approved_sources import source_domain
+    assert len(urls) == 5
+    assert len({source_domain(url) for url in urls}) >= 3
