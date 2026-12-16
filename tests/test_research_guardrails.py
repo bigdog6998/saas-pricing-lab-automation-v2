@@ -50,7 +50,7 @@ def test_stale_pricing_requires_review():
     assert result["pricing_verification"]["stale_retrieval_sources"]
 
 def test_citation_integrity_rechecks_exact_quote():
-    data = record(source())
+    data = record(source(url="https://techcrunch.com/pricing"))
     audit = {"passed": True, "sentences": [{
         "verdict": "supported", "source_url": "https://techcrunch.com/pricing",
         "quote": "Pro plan costs $20",
