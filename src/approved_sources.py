@@ -9,6 +9,15 @@ from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname, normalize_approved_domains
 
+# Publisher-role overrides supplement the curated allowlist without making
+# it a discovery boundary. Roles describe the publisher, not page suitability.
+SOURCE_ROLE_OVERRIDES = {
+    "wiley.com": "academic_research",
+    "sciencedirect.com": "academic_research",
+    "empact.partners": "industry_research",
+    "paddle.com": "vendor_primary",
+}
+
 APPROVED_INDEPENDENT_SOURCE_DOMAINS = {
     "g2.com": "independent_review",
     "capterra.com": "independent_review",
@@ -151,13 +160,19 @@ def source_role(url: str, vendor_domains) -> str:
     vendor_roots = {
         registrable_domain(item)
         for item in normalize_approved_domains(vendor_domains)
-        if registrable_domain(item) not in catalogue_domains
     }
+    # Explicit vendor identity wins even when the publisher is also in the
+    # general research catalogue.
     if domain in vendor_roots:
         return "vendor_primary"
+    if domain in SOURCE_ROLE_OVERRIDES:
+        return SOURCE_ROLE_OVERRIDES[domain]
     host = normalize_hostname(urlparse(url).hostname)
     return APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
-        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain, "discovered_independent")
+        host,
+        APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
+            domain, "discovered_independent"
+        ),
     )
 
 
