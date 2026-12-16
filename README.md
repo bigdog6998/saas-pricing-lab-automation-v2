@@ -27,6 +27,7 @@ The current project status, owner-only actions, and editorial safeguards are col
 - [Editorial depth and word-count policy](docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md)
 - [Topic catalog review](docs/TOPIC_CATALOG_REVIEW.md)
 - [Safe existing-content update design](docs/SAFE_CONTENT_UPDATE_DESIGN.md)
+- [Six-hour workflow activation design](docs/SIX_HOUR_AUTOMATION_DESIGN.md)
 - [SEO and legal readiness review](docs/SEO_AND_LEGAL_READINESS_REVIEW.md)
 
 These documents describe preparation and safeguards; they do not authorize merging, live website changes, Dropbox restore operations, scheduled execution, Gemini API tests, or publishing.
