@@ -641,6 +641,8 @@ def research_official_source(
             max_sources=MAX_RESEARCH_SOURCES,
             target_sources=research_policy["target_sources"],
             target_domains=research_policy["target_domains"],
+            target_independent_domains=research_policy["target_independent_domains"],
+            vendor_domains=normalized_vendor_domains,
         )
         discovery_report = getattr(discovered_urls, "report", {}) or {}
         print(
@@ -670,6 +672,7 @@ def research_official_source(
             if (
                 len(source_records) >= research_policy["target_sources"]
                 and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
 
@@ -779,9 +782,11 @@ def research_official_source(
             "failed_or_duplicate_candidates": fetch_failure_count,
             "target_sources": research_policy["target_sources"],
             "target_domains": research_policy["target_domains"],
+            "target_independent_domains": research_policy["target_independent_domains"],
             "target_met": (
                 len(source_records) >= research_policy["target_sources"]
                 and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
+                and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ),
             "publisher_domains_accepted": sorted({
                 source_domain(item["source_url"]) for item in source_records
