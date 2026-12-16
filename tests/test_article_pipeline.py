@@ -887,7 +887,7 @@ def test_research_checkpoint_rejects_changed_approved_domains():
 
     with pytest.raises(
         ValueError,
-        match="do not match the current approved domains",
+        match="not currently approved",
     ):
         article_pipeline.validate_research_checkpoint(
             record,

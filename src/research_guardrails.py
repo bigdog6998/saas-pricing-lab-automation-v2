@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname
 from .approved_sources import source_domain, MIN_DISTINCT_SOURCE_DOMAINS
+from .research_policy import build_research_policy
 
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
@@ -55,7 +56,26 @@ def source_content_is_duplicate(content, existing_contents, threshold=0.90):
     return False
 
 
+def _policy_values(record):
+    policy = record.get("research_policy") if isinstance(record, dict) else None
+    if policy is None:
+        policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
+    if not isinstance(policy, dict):
+        return MIN_RESEARCH_SOURCES, MIN_DISTINCT_SOURCE_DOMAINS
+    minimum_sources = policy.get("minimum_sources")
+    minimum_domains = policy.get("minimum_domains")
+    if (
+        not isinstance(minimum_sources, int) or isinstance(minimum_sources, bool)
+        or not 1 <= minimum_sources <= MAX_RESEARCH_SOURCES
+        or not isinstance(minimum_domains, int) or isinstance(minimum_domains, bool)
+        or not 1 <= minimum_domains <= MAX_RESEARCH_SOURCES
+    ):
+        raise ValueError("Research policy contains invalid evidence minimums.")
+    return minimum_sources, minimum_domains
+
+
 def _records(record):
+    minimum_sources, _ = _policy_values(record)
     rows = record.get("sources")
     if not isinstance(rows, list) or not rows:
         rows = [{
@@ -63,10 +83,10 @@ def _records(record):
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
-    if not MIN_RESEARCH_SOURCES <= len(rows) <= MAX_RESEARCH_SOURCES:
+    if not minimum_sources <= len(rows) <= MAX_RESEARCH_SOURCES:
         raise ValueError(
-            f"Source review requires {MIN_RESEARCH_SOURCES} to "
-            f"{MAX_RESEARCH_SOURCES} successfully fetched source records."
+            f"Source review requires {minimum_sources} to "
+            f"{MAX_RESEARCH_SOURCES} successfully fetched source records for this topic."
         )
     seen_urls = set()
     seen_content_hashes = set()
@@ -108,14 +128,38 @@ def _records(record):
 def evaluate_research_sources(record):
     """Inspect sources before Gemini research; never fetch additional URLs."""
     rows = _records(record)
+    _, minimum_domains = _policy_values(record)
     now = datetime.now(timezone.utc)
     domains, authority, injections, freshness, price_facts, versions = set(), [], [], [], [], set()
     for item in rows:
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
         domains.add(source_domain(url))
-        score, label = (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk") else ((0.95, "academic") if host.endswith(".edu") else (0.88, "approved_first_party_or_other"))
-        authority.append({"source_url": url, "authority_score": score, "category": label})
+        role = item.get("source_role", "discovered_independent")
+        role_scores = {
+            "vendor_primary": (0.96, "vendor_primary"),
+            "government": (0.98, "government"),
+            "standards": (0.96, "standards"),
+            "academic_research": (0.93, "academic_research"),
+            "analyst_research": (0.82, "analyst_research"),
+            "institutional": (0.86, "institutional"),
+            "industry_reporting": (0.80, "industry_reporting"),
+            "independent_review": (0.74, "independent_review"),
+            "community_directory": (0.45, "community_directory"),
+            "discovered_independent": (0.65, "discovered_independent"),
+        }
+        score, label = role_scores.get(
+            role,
+            (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk")
+            else ((0.93, "academic") if host.endswith(".edu") else (0.65, "unclassified_or_discovered")),
+        )
+        authority.append({
+            "source_url": url,
+            "source_role": role,
+            "authority_score": score,
+            "category": label,
+            "authority_note": "Role-based triage only; page-level expertise, methods, evidence, date and conflicts must still be assessed.",
+        })
         for category, pattern in INJECTION_PATTERNS.items():
             if pattern.search(content):
                 injections.append({"source_url": url, "category": category})
@@ -176,10 +220,12 @@ def evaluate_research_sources(record):
     ]
     provisional = round(0.45 * authority_score + 0.30 * corroboration + 0.25 * (0.35 if stale else 1.0), 3)
     version_conflict = len(versions) > 1
-    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < MIN_DISTINCT_SOURCE_DOMAINS else "pass")
+    status = "blocked" if injections else ("review" if contradictions or stale or version_conflict or domain_count < minimum_domains else "pass")
     return {
         "status": status,
         "source_count": len(rows),
+        "minimum_source_count": _policy_values(record)[0],
+        "minimum_domain_count": minimum_domains,
         "independent_domain_count": domain_count,
         "authority": authority,
         "average_authority_score": authority_score,
@@ -201,7 +247,7 @@ def evaluate_research_sources(record):
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
-        "limitations": ["Authority labels are heuristic, not proof of accuracy.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
+        "limitations": ["Role-based authority scores are heuristic triage, not proof of accuracy.", "Newly discovered publishers receive a cautious default score until page-level evidence is assessed.", "Distinct hostnames do not guarantee independent ownership.", "Automated price extraction is a warning screen; plan and billing context require review."],
     }
 
 def citation_integrity_assistant(audit, research_record):
@@ -213,15 +259,16 @@ def citation_integrity_assistant(audit, research_record):
             "source_url": research_record.get("source_url"),
             "content": research_record.get("source_content"),
         }] if isinstance(research_record, dict) else []
+    minimum_sources, _ = _policy_values(research_record)
     if (
         not isinstance(sources, list)
-        or not MIN_RESEARCH_SOURCES <= len(sources) <= MAX_RESEARCH_SOURCES
+        or not minimum_sources <= len(sources) <= MAX_RESEARCH_SOURCES
     ):
         return {
             "status": "blocked", "citation_coverage": 0.0,
             "valid_citations": 0, "supported_sentences": 0, "factual_sentences": 0,
             "issue_codes": ["insufficient_research_sources"],
-            "errors": ["At least five verified source records are required."],
+            "errors": [f"At least {minimum_sources} verified source records are required for this topic."],
         }
     if not isinstance(sentences, list) or not sources or not sentences:
         return {

@@ -36,10 +36,10 @@ def research(prompt: str, source_content: str = "") -> dict:
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
     full_prompt = f"""
-You are an experienced SaaS pricing researcher.
+You are an experienced cross-domain research analyst and SaaS pricing researcher.
 
 Your task is to extract accurate, useful, evidence-based
-information from the supplied approved source content.
+information from the supplied, independently fetched source content.
 
 DEEP-DOMAIN UNDERSTANDING STANDARD:
 Work like a senior analyst who can learn an unfamiliar subject quickly.
@@ -81,7 +81,11 @@ claim instead of treating all publishers as equally authoritative:
 - independent_review: use for user-review patterns and reported experiences,
   not as proof of product features or universal customer outcomes;
 - community_directory: use only for discovery or community signals, not as
-  factual corroboration.
+  factual corroboration;
+- discovered_independent: a publisher found outside the curated catalogue.
+  This label grants no automatic authority. Inspect the actual page, author,
+  publisher expertise, date, evidence, methods, citations and commercial
+  interests. Use it only for the kinds of claims its evidence can support.
 
 Do not count several pages from the same publisher as independent agreement.
 Compare sources, identify corroboration and disagreement, and distinguish
@@ -151,7 +155,8 @@ covered, say so explicitly in Missing Information and explain what
 additional official evidence would be needed. Do not invent or guess
 URLs, pretend to have searched the web, or claim that more research was
 performed than the supplied source material supports. Only supplied,
-successfully fetched, approved-domain pages count as sources. If the
+successfully fetched, URL-validated pages count as sources. They may come
+from the curated catalogue or from topic-specific open-web discovery. If the
 evidence is too thin for a useful guide, recommend HOLD / MORE SOURCE
 RESEARCH rather than stretching the findings.
 

@@ -1,7 +1,7 @@
-"""Discover additional approved research pages using Gemini Google Search grounding.
+"""Discover topic-relevant public research pages using grounded web search.
 
-Search results are candidates only. A candidate counts as evidence only after
-it passes the existing URL allowlist and the official page fetcher succeeds.
+Search results are untrusted candidates. Evidence requires safe fetching,
+deduplication, and topic-appropriate source-quality review.
 """
 import os
 from urllib.parse import urlparse
@@ -11,15 +11,28 @@ from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
-from .approved_sources import (
-    APPROVED_INDEPENDENT_SOURCE_DOMAINS,
-    MIN_DISTINCT_SOURCE_DOMAINS,
-    MAX_SOURCES_PER_DOMAIN,
-    source_domain,
-)
+from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain
 
 
-MAX_DISCOVERY_CANDIDATES = 20
+MAX_DISCOVERY_CANDIDATES = 30
+BLOCKED_DISCOVERY_HOSTS = {"google.com", "googleusercontent.com", "bing.com", "search.yahoo.com", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com", "pinterest.com", "youtube.com", "youtu.be"}
+
+
+def validate_discovered_source_url(url):
+    """Validate URL shape without requiring a pre-existing publisher allowlist."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("A discovered source URL must be non-empty text.")
+    parsed = urlparse(url.strip())
+    if (parsed.scheme.lower() != "https" or not parsed.hostname
+        or parsed.username is not None or parsed.password is not None
+        or parsed.port not in (None, 443)
+        or any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in url)
+        or "\\" in url):
+        raise ValueError("Discovered source URL failed HTTPS safety checks.")
+    hostname = normalize_hostname(parsed.hostname)
+    if hostname in BLOCKED_DISCOVERY_HOSTS or any(hostname.endswith("." + blocked) for blocked in BLOCKED_DISCOVERY_HOSTS):
+        raise ValueError("Search or social platform pages are not research publishers.")
+    return parsed
 
 
 def discover_official_source_urls(
@@ -30,7 +43,7 @@ def discover_official_source_urls(
     approved_domains: list,
     max_sources: int = 10,
 ) -> list:
-    """Return seed URLs plus grounded, allowlisted research-page candidates."""
+    """Return seeds plus grounded candidates from safely validated publishers."""
     if not isinstance(seed_urls, list) or not seed_urls:
         raise ValueError("At least one seed source URL is required.")
     if not isinstance(title, str) or not title.strip():
@@ -61,35 +74,28 @@ def discover_official_source_urls(
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for source discovery.")
 
-    domains = ", ".join(sorted(approved))
     seed_text = "\n".join(selected)
     prompt = f"""
-Find additional approved, directly relevant research pages for a SaaS buyer research project.
+Find additional directly relevant research pages across the open web for the specific research topic.
 
 Topic ID: {topic_id}
 Article title: {title}
 Research scope: {research_prompt[:3500]}
-Approved publisher domains (use only these exact domains or their www variant):
-{domains}
-
 Already supplied seed pages:
 {seed_text}
 
-Use Google Search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
-distinct, directly relevant pages from the approved source library.
+Use grounded web search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
+distinct, directly relevant pages from any suitable public publisher.
 
-The research must use at least {MIN_DISTINCT_SOURCE_DOMAINS} distinct
-registrable publisher domains, not merely several URLs from one company.
-Seek a balanced mix where relevant:
-- vendor-owned pricing, product and help documentation for current product facts;
-- independent software-review platforms for clearly labelled user-review context;
-- established technology/business reporting and analyst research for market context;
-- government, standards and institutional sources for regulatory, security or
-  technical standards context.
+Infer which source types the topic actually needs. Depending on the subject,
+these may include primary documents, government and regulatory material,
+standards, academic studies, transparent datasets, specialist reporting,
+independent testing, practitioner communities, customer experiences, or
+market analysis. Select only categories that help answer the actual questions.
 
-Do not use a third-party review or news page as proof of a vendor's current
-price, plan entitlement, contractual term or product feature when the vendor's
-own current documentation is the proper authority. Do not treat multiple pages
+Use the source type with direct authority for each claim. For example, do not
+use commentary as proof of a current contract, legal requirement, scientific
+result or product entitlement when a primary source is available. Do not treat multiple pages
 from one publisher as independent corroboration. Prefer distinct publishers,
 avoid more than {MAX_SOURCES_PER_DOMAIN} selected pages per publisher where
 possible, and skip irrelevant sources rather than filling a quota.
@@ -128,7 +134,7 @@ Search snippets do not count as research evidence.
             if not isinstance(uri, str) or not uri.strip():
                 continue
             try:
-                parsed = validate_source_url(uri, approved)
+                parsed = validate_discovered_source_url(uri)
             except (TypeError, ValueError):
                 continue
             canonical = parsed._replace(
@@ -171,11 +177,4 @@ Search snippets do not count as research evidence.
         chosen.append(candidate)
 
     selected.extend(chosen)
-    domain_count = len({source_domain(url) for url in selected})
-    if len(selected) < 5 or domain_count < MIN_DISTINCT_SOURCE_DOMAINS:
-        raise ValueError(
-            "Source discovery could not assemble five verified candidates "
-            f"across {MIN_DISTINCT_SOURCE_DOMAINS} distinct publisher domains. "
-            "Research is held before drafting."
-        )
     return selected
