@@ -30,7 +30,7 @@ REQUIRED_JOB_FIELDS = {
     "approved_domains",
     "primary_keyword",
 }
-OPTIONAL_JOB_FIELDS = {"word_target", "additional_source_urls"}
+OPTIONAL_JOB_FIELDS = {"word_target", "additional_source_urls", "vendor_domains"}
 
 
 def _reject_json_constant(value):
@@ -84,6 +84,19 @@ def validate_article_job(job):
     word_target = job.get("word_target", DEFAULT_WORD_TARGET)
     validate_word_target(word_target)
 
+    vendor_domains = job.get("vendor_domains", domains)
+    if (
+        not isinstance(vendor_domains, list)
+        or len(vendor_domains) > MAX_APPROVED_DOMAINS
+        or not all(
+            isinstance(domain, str)
+            and domain.strip()
+            and len(domain) <= 253
+            for domain in vendor_domains
+        )
+    ):
+        raise ValueError("Article job vendor domains are invalid.")
+
     additional_source_urls = job.get("additional_source_urls", [])
     if (
         not isinstance(additional_source_urls, list)
@@ -101,6 +114,9 @@ def validate_article_job(job):
 
     try:
         approved = normalize_approved_domains(domains)
+        normalized_vendor_domains = normalize_approved_domains(vendor_domains)
+        if not normalized_vendor_domains.issubset(approved):
+            raise ValueError("Vendor domains must also be approved source domains.")
         for source_url in [job["source_url"]] + additional_source_urls:
             validate_source_url(source_url, approved)
     except (TypeError, ValueError) as error:
@@ -112,6 +128,7 @@ def validate_article_job(job):
         "research_prompt": job["research_prompt"].strip(),
         "source_url": job["source_url"].strip(),
         "approved_domains": [domain.strip() for domain in domains],
+        "vendor_domains": sorted(normalized_vendor_domains),
         "additional_source_urls": additional_source_urls,
         "primary_keyword": job["primary_keyword"].strip(),
         "word_target": word_target,
@@ -267,6 +284,7 @@ def _job_inputs_match(job, checkpoint):
         "source_url": job["source_url"],
         "additional_source_urls": job.get("additional_source_urls", []),
         "approved_domains": domains,
+        "vendor_domains": sorted(normalize_approved_domains(job.get("vendor_domains", job["approved_domains"]))),
         "primary_keyword": job["primary_keyword"],
         "word_target": job["word_target"],
     }
