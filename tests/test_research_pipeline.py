@@ -1463,6 +1463,7 @@ def test_cache_rejects_forged_independent_role_for_vendor_domain(tmp_path, monke
         "Research pricing",
         "https://example.com/pricing",
         ["example.com"],
+        vendor_domains=["example.com"],
     )
     cache_path = cache_dir / "example-topic.json"
     cached = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -1474,6 +1475,7 @@ def test_cache_rejects_forged_independent_role_for_vendor_domain(tmp_path, monke
         "Research pricing",
         "https://example.com/pricing",
         ["example.com"],
+        vendor_domains=["example.com"],
     )
 
     assert len(fetch_calls) == 2
