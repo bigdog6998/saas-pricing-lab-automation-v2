@@ -680,8 +680,18 @@ def research_official_source(
             "Combined official source evidence exceeds the allowed size."
         )
 
+    policy_guidance = (
+        f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
+        f"Minimum evidence floor: {research_policy['minimum_sources']} source(s) "
+        f"from {research_policy['minimum_domains']} publisher domain(s). "
+        f"Discovery target: {research_policy['target_sources']} sources from "
+        f"{research_policy['target_domains']} domains. Targets are search goals, "
+        "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
+        "from the actual claim-level evidence and critical gaps. "
+        f"Policy rationale: {research_policy['rationale']}"
+    )
     result = research(
-        prompt,
+        prompt + policy_guidance,
         source_content=source_content,
     )
 
