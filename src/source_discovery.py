@@ -214,6 +214,10 @@ def discover_official_source_urls(
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
     if not isinstance(seed_urls, list):
         raise ValueError("Seed source URLs must be supplied as a list.")
+    if vendor_domains is None:
+        vendor_domains = []
+    if not isinstance(vendor_domains, list):
+        raise ValueError("Vendor source domains must be supplied as a list.")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("A topic title is required for source discovery.")
     if not isinstance(research_prompt, str) or not research_prompt.strip():
