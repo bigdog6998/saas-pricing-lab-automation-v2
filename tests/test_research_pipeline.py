@@ -1441,3 +1441,29 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
     assert len({item["source_url"].split("/")[2] for item in result["sources"]}) == 4
     assert len(fetch_calls) == 5
     assert len(research_calls) == 2
+
+
+
+def test_cache_rejects_forged_independent_role_for_vendor_domain(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    cache_path = cache_dir / "example-topic.json"
+    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+    cached["sources"][0]["source_role"] = "industry_reporting"
+    cache_path.write_text(json.dumps(cached), encoding="utf-8")
+
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+    assert result["sources"][0]["source_role"] == "vendor_primary"
