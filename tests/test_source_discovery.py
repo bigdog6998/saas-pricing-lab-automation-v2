@@ -353,3 +353,35 @@ def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
     assert "hubspot.com, paddle.com" in prompt
     assert "Do not count vendor-primary pages as independent publishers" in prompt
     assert "versioned registry of common commercial publishers" in prompt
+
+
+
+def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://unknown-one.example/market-report",
+                "https://unknown-two.example/pricing-study",
+            ),
+            "test-model",
+        ),
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="unclassified-market-research",
+        title="Market-wide SaaS pricing",
+        research_prompt="Find independent market-wide SaaS pricing research.",
+        seed_urls=["https://paddle.com/blog/saas-pricing"],
+        approved_domains=["paddle.com"],
+        vendor_domains=["paddle.com"],
+        max_sources=3,
+        target_sources=3,
+        target_domains=3,
+        target_independent_domains=2,
+    )
+    assert len(result) == 3
+    assert result.report["selected_independent_domains"] == []
+    assert result.report["target_met"] is False
