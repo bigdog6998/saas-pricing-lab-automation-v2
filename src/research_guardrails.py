@@ -2,6 +2,7 @@
 import hashlib
 import math
 import re
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -141,6 +142,104 @@ def _records(record):
             raise ValueError("Source verification timestamp is invalid or in the future.")
     return rows
 
+PUBLISHER_DATE_STALE_AFTER_DAYS = 365
+
+
+def _parse_publisher_date(value):
+    """Parse common publisher metadata dates without treating them as verified."""
+    if not isinstance(value, str) or not value.strip() or len(value) > 128:
+        return None
+    raw = value.strip()
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (ValueError, OverflowError):
+        try:
+            parsed = parsedate_to_datetime(raw)
+        except (TypeError, ValueError, OverflowError):
+            return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        # Date-only metadata is unambiguous enough for an age warning.
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        else:
+            return None
+    return parsed.astimezone(timezone.utc)
+
+
+def _assess_publisher_date_signals(signals, now):
+    """Report the strongest date signal while preserving its unverified status."""
+    if not isinstance(signals, list):
+        signals = []
+    priorities = {
+        "page_modified_metadata": 0,
+        "http_last_modified": 1,
+        "page_published_metadata": 2,
+    }
+    parsed_signals = []
+    invalid_signal_count = 0
+    future_signal_count = 0
+    for signal in signals[:20]:
+        if not isinstance(signal, dict):
+            invalid_signal_count += 1
+            continue
+        signal_type = signal.get("signal_type")
+        raw_value = signal.get("value")
+        if (
+            signal_type not in priorities
+            or not isinstance(raw_value, str)
+            or signal.get("verification_status") != "unverified"
+        ):
+            invalid_signal_count += 1
+            continue
+        parsed = _parse_publisher_date(raw_value)
+        if parsed is None:
+            invalid_signal_count += 1
+            continue
+        age = (now - parsed).total_seconds() / 86400
+        if age < -1:
+            future_signal_count += 1
+        parsed_signals.append({
+            "signal_type": signal_type,
+            "source": str(signal.get("source", ""))[:64],
+            "raw_value": raw_value[:128],
+            "parsed_at": parsed.isoformat(),
+            "age_days": round(age, 2),
+            "verification_status": "unverified",
+            "priority": priorities[signal_type],
+        })
+    if future_signal_count:
+        status = "future_date_signal"
+    elif not parsed_signals:
+        status = "unparseable_date_signal" if invalid_signal_count else "no_date_signal"
+    else:
+        best_priority = min(item["priority"] for item in parsed_signals)
+        best = [item for item in parsed_signals if item["priority"] == best_priority]
+        selected = max(best, key=lambda item: item["parsed_at"])
+        status = (
+            "stale_date_signal"
+            if selected["age_days"] > PUBLISHER_DATE_STALE_AFTER_DAYS
+            else "recent_date_signal_unverified"
+        )
+        return {
+            "status": status,
+            "selected_signal": {key: value for key, value in selected.items() if key != "priority"},
+            "signals_parsed": len(parsed_signals),
+            "signals_unparseable": invalid_signal_count,
+            "future_signals": future_signal_count,
+            "age_limit_days": PUBLISHER_DATE_STALE_AFTER_DAYS,
+            "freshness_verified": False,
+        }
+    return {
+        "status": status,
+        "selected_signal": None,
+        "signals_parsed": len(parsed_signals),
+        "signals_unparseable": invalid_signal_count,
+        "future_signals": future_signal_count,
+        "age_limit_days": PUBLISHER_DATE_STALE_AFTER_DAYS,
+        "freshness_verified": False,
+    }
+
+
 def evaluate_research_sources(record):
     """Inspect sources before Gemini research; never fetch additional URLs."""
     rows = _records(record)
@@ -148,6 +247,8 @@ def evaluate_research_sources(record):
     minimum_independent_domains = _minimum_independent_domains(record)
     now = datetime.now(timezone.utc)
     domains, independent_domains, authority, injections, freshness, price_facts, versions = set(), set(), [], [], [], [], set()
+    stale_publisher_date_sources = []
+    future_publisher_date_sources = []
     for item in rows:
         url, content = item["source_url"], item["content"]
         host = urlparse(url).hostname.lower()
@@ -188,6 +289,13 @@ def evaluate_research_sources(record):
         checked = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00")).astimezone(timezone.utc)
         age = max(0, (now - checked).days)
         has_pricing = bool(PRICING_PATTERN.search(content))
+        publisher_date = _assess_publisher_date_signals(
+            item.get("publisher_date_signals", []), now
+        )
+        if has_pricing and publisher_date["status"] == "stale_date_signal":
+            stale_publisher_date_sources.append(url)
+        if has_pricing and publisher_date["status"] == "future_date_signal":
+            future_publisher_date_sources.append(url)
         freshness.append({
             "source_url": url,
             "retrieval_age_days": age,
@@ -195,6 +303,7 @@ def evaluate_research_sources(record):
             "retrieval_recent": age <= 30,
             "pricing_freshness_verified": False,
             "publisher_update_date": None,
+            "publisher_date_assessment": publisher_date,
         })
         for match in PLAN_PATTERN.finditer(content):
             money = MONEY_PATTERN.search(match.group("context"))
@@ -250,6 +359,8 @@ def evaluate_research_sources(record):
         if (
             contradictions
             or stale
+            or stale_publisher_date_sources
+            or future_publisher_date_sources
             or version_conflict
             or domain_count < minimum_domains
             or independent_domain_count < minimum_independent_domains
@@ -281,13 +392,19 @@ def evaluate_research_sources(record):
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {
             "stale_retrieval_sources": stale,
+            "stale_publisher_date_signal_sources": stale_publisher_date_sources,
+            "future_publisher_date_signal_sources": future_publisher_date_sources,
             "pricing_freshness_verified": False,
-            "freshness_basis": "retrieval_age_only; publisher update dates are not currently collected",
+            "freshness_basis": (
+                "retrieval timestamps plus unverified publisher date signals; "
+                "neither establishes current pricing or independently verifies a publisher update"
+            ),
             "checks": freshness,
             "timestamp_meaning": (
                 "checked_at records when this system retrieved the page; "
                 "it does not establish when the publisher last changed or "
-                "verified the pricing content."
+                "verified the pricing content. Publisher metadata and HTTP "
+                "Last-Modified values are retained as unverified signals only."
             ),
             "content_publication_date_verified": False,
         },
