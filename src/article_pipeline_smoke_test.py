@@ -150,6 +150,8 @@ def main() -> int:
         research_record = result.get("research", {})
         verified_sources = research_record.get("sources", []) if isinstance(research_record, dict) else []
         policy = research_record.get("research_policy", {})
+        if not isinstance(policy, dict):
+            raise RuntimeError("Smoke test returned a malformed research policy.")
         minimum_sources = policy.get("minimum_sources", 1)
         minimum_domains = policy.get("minimum_domains", 1)
         if not isinstance(verified_sources, list):
@@ -168,9 +170,15 @@ def main() -> int:
         discovery = research_record.get("source_discovery", {})
         if isinstance(discovery, dict):
             print(f"Grounded source discovery used: {discovery.get('used_google_search', False)}")
-            print(f"Unusable or duplicate candidates skipped: {discovery.get('failed_or_duplicate_candidates', 0)}")
+            print(f"Discovery attempts: {len(discovery.get('search_attempts', []))}")
+            print(f"Discovery fallback used: {discovery.get('fallback_used', False)}")
+            print(f"Grounded candidates found: {discovery.get('candidate_count', 0)}")
+            print(f"Unsafe candidates rejected: {discovery.get('rejected_unsafe_count', 0)}")
+            print(f"Duplicate candidates skipped: {discovery.get('duplicate_candidate_count', 0)}")
+            print(f"Discovery target met: {discovery.get('target_met', False)}")
+            print(f"Unusable or duplicate fetches skipped: {discovery.get('failed_or_duplicate_candidates', 0)}")
 
-        # Enforce the same explicit length range in the live smoke test.
+        # Article length is advisory; only empty output and the safety cap fail.
         quality = result.get("quality", {})
         if not isinstance(quality, dict):
             quality = {}
