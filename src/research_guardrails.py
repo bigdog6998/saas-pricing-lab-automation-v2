@@ -159,7 +159,7 @@ def _parse_publisher_date(value):
             return None
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         # Date-only metadata is unambiguous enough for an age warning.
-        if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", raw):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
             parsed = parsed.replace(tzinfo=timezone.utc)
         else:
             return None
