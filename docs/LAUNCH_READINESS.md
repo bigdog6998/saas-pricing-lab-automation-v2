@@ -21,7 +21,7 @@ This document is a historical engineering record and must be refreshed when new 
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
-## Current integration status — December 13, 2026
+## Historical integration status — December 13, 2026
 
 This document's 18-safeguard table and 707-test baseline describe the previously merged
 `main` branch. They are not validation evidence for the newer draft integration PR #106.
