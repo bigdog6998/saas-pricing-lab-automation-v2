@@ -536,7 +536,7 @@ def research_official_source(
             raise ValueError("An official source returned invalid content.")
 
         try:
-            validate_source_url(source["source_url"], set(normalized_domains))
+            validate_source_url(source["source_url"], set(fetch_domains))
         except ValueError as error:
             raise ValueError("An official source returned invalid content.") from error
 
