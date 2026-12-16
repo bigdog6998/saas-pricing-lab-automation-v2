@@ -481,9 +481,13 @@ def research_official_source(
                 character for character in str(error)
                 if character.isprintable()
             )[:240]
+            parsed_requested_url = urlparse(requested_url)
+            safe_requested_url = parsed_requested_url._replace(
+                query="", fragment=""
+            ).geturl()
             print(
                 "Official source fetch failed: "
-                f"{requested_url} "
+                f"{safe_requested_url} "
                 f"({type(error).__name__}: {reason or 'no detail supplied'})"
             )
             continue
