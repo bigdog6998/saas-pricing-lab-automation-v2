@@ -81,14 +81,17 @@ def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypat
         ),
     )
 
-    with pytest.raises(ValueError, match="could not assemble five verified candidates"):
-        source_discovery.discover_official_source_urls(
-            topic_id="vendor-pricing",
-            title="Vendor pricing guide",
-            research_prompt="Research current vendor pricing.",
-            seed_urls=["https://vendor.example/pricing"],
-            approved_domains=["vendor.example"],
-        )
+    urls = source_discovery.discover_official_source_urls(
+        topic_id="vendor-pricing",
+        title="Vendor pricing guide",
+        research_prompt="Research current vendor pricing.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+    )
+    assert urls == [
+        "https://vendor.example/pricing",
+        "https://vendor.example/features",
+    ]
 
 
 def test_discovery_does_not_count_search_snippets_or_text_urls(monkeypatch):
@@ -113,14 +116,14 @@ def test_discovery_does_not_count_search_snippets_or_text_urls(monkeypatch):
         lambda *args, **kwargs: (response, "test-model"),
     )
 
-    with pytest.raises(ValueError, match="could not assemble five verified candidates"):
-        source_discovery.discover_official_source_urls(
-            topic_id="vendor-pricing",
-            title="Vendor pricing guide",
-            research_prompt="Research current vendor pricing.",
-            seed_urls=["https://vendor.example/pricing"],
-            approved_domains=["vendor.example"],
-        )
+    urls = source_discovery.discover_official_source_urls(
+        topic_id="vendor-pricing",
+        title="Vendor pricing guide",
+        research_prompt="Research current vendor pricing.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+    )
+    assert urls == ["https://vendor.example/pricing"]
 
 
 def test_discovery_prefers_three_independent_publishers(monkeypatch):
@@ -154,3 +157,46 @@ def test_discovery_prefers_three_independent_publishers(monkeypatch):
     from src.approved_sources import source_domain
     assert len(urls) == 5
     assert len({source_domain(url) for url in urls}) >= 3
+
+
+
+def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://specialist-research.example/report",
+                "https://public-data.example/statistics",
+            ),
+            "test-model",
+        ),
+    )
+    urls = source_discovery.discover_official_source_urls(
+        topic_id="specialist-topic",
+        title="Specialist topic research",
+        research_prompt="Find specialist research and public data.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+    )
+    assert "https://specialist-research.example/report" in urls
+    assert "https://public-data.example/statistics" in urls
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://publisher.example/article",
+        "https://user:pass@publisher.example/article",
+        "https://publisher.example:8443/article",
+        "https://127.0.0.1/private",
+        "https://publisher.example\\\\@127.0.0.1/private",
+        "https://search.google.com/search?q=topic",
+    ],
+)
+def test_discovered_url_shape_rejects_unsafe_destinations(url):
+    with pytest.raises(ValueError):
+        source_discovery.validate_discovered_source_url(url)
