@@ -15,6 +15,11 @@ from .research_pipeline import (
     MAX_COMBINED_SOURCE_CONTENT,
     validate_claim_evidence_map,
 )
+from .approved_sources import (
+    expand_approved_domains,
+    distinct_source_domain_count,
+    MIN_DISTINCT_SOURCE_DOMAINS,
+)
 from .official_sources import (
     normalize_approved_domains,
     validate_source_url,
@@ -127,6 +132,8 @@ def validate_research_checkpoint(
     if (
         not isinstance(requested_source_urls, list)
         or not MIN_RESEARCH_SOURCES <= len(requested_source_urls) <= MAX_RESEARCH_SOURCES
+        or not isinstance(research_record.get("sources"), list)
+        or distinct_source_domain_count(research_record["sources"]) < MIN_DISTINCT_SOURCE_DOMAINS
     ):
         raise ValueError("Saved research checkpoint does not contain five verified sources.")
 
@@ -228,7 +235,8 @@ def validate_research_checkpoint(
                 normalize_approved_domains(approved_domains or []),
             )
         rebuilt_evidence = "\n\n".join(
-            f"OFFICIAL SOURCE {index + 1}: {item['source_url']}\n"
+            f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
@@ -606,9 +614,7 @@ def create_article(
         raise ValueError("Additional official source URLs are invalid.")
 
     try:
-        normalized_domains = sorted(
-            normalize_approved_domains(approved_domains)
-        )
+        normalized_domains = expand_approved_domains(approved_domains)
         for requested_url in [source_url] + additional_source_urls:
             validate_source_url(requested_url, set(normalized_domains))
     except (TypeError, ValueError) as error:
