@@ -1623,3 +1623,59 @@ def test_stage_failure_checkpoint_preserves_structured_research_diagnostics(monk
     assert saved["saved_research"] == "preserved"
     assert saved["failure"]["diagnostics"] == diagnostics
     assert saved["failure"]["stage"] == "research"
+
+
+def test_market_research_with_one_independent_publisher_requires_disclosure():
+    report = article_pipeline._single_source_disclosure_report(
+        "# SaaS Pricing Models\n\nThis article compares pricing approaches.",
+        {"research_policy": {"topic_class": "market_research"}},
+        {"independent_domain_count": 1},
+    )
+    assert report["required"] is True
+    assert report["passed"] is False
+    assert report["status"] == "review"
+    assert "not independently corroborated" in report["errors"][0]
+
+
+@pytest.mark.parametrize(
+    "disclosure",
+    [
+        "This analysis relies on a single-source evidence base.",
+        "Only one independent publisher was available for this analysis.",
+        "These findings are not independently corroborated.",
+    ],
+)
+def test_clear_single_source_limitation_satisfies_disclosure_gate(disclosure):
+    report = article_pipeline._single_source_disclosure_report(
+        f"# SaaS Pricing Models\n\n{disclosure}",
+        {"research_policy": {"topic_class": "market_research"}},
+        {"independent_domain_count": 1},
+    )
+    assert report["required"] is True
+    assert report["passed"] is True
+    assert report["status"] == "pass"
+
+
+def test_single_source_disclosure_is_not_required_with_multiple_publishers():
+    report = article_pipeline._single_source_disclosure_report(
+        "# SaaS Pricing Models\n\nThis article compares pricing approaches.",
+        {"research_policy": {"topic_class": "market_research"}},
+        {"independent_domain_count": 2},
+    )
+    assert report == {
+        "required": False,
+        "passed": True,
+        "status": "not_required",
+        "errors": [],
+    }
+
+
+def test_single_source_disclosure_is_not_required_for_first_party_product_facts():
+    report = article_pipeline._single_source_disclosure_report(
+        "# Vendor Pricing\n\nThe vendor lists its current plans.",
+        {"research_policy": {"topic_class": "first_party_product_facts"}},
+        {"independent_domain_count": 0},
+    )
+    assert report["required"] is False
+    assert report["passed"] is True
+
