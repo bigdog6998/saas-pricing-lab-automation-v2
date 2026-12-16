@@ -80,7 +80,7 @@ def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypat
         ),
     )
 
-    with pytest.raises(ValueError, match="did not find enough"):
+    with pytest.raises(ValueError, match="could not assemble five verified candidates"):
         source_discovery.discover_official_source_urls(
             topic_id="vendor-pricing",
             title="Vendor pricing guide",
@@ -148,6 +148,7 @@ def test_discovery_prefers_three_independent_publishers(monkeypatch):
         approved_domains=[
             "vendor.example", "nist.gov", "techcrunch.com", "g2.com"
         ],
+        max_sources=5,
     )
     from src.approved_sources import source_domain
     assert len(urls) == 5
