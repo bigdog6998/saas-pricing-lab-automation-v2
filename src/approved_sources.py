@@ -181,3 +181,21 @@ def distinct_source_domain_count(source_records) -> int:
         for item in source_records
         if isinstance(item, dict) and isinstance(item.get("source_url"), str)
     })
+
+
+
+def distinct_independent_source_domain_count(source_records) -> int:
+    """Count distinct publishers not classified as vendor-primary sources.
+
+    Distinct registrable domains are a diversity measure, not proof of separate
+    ownership or independent corroboration.
+    """
+    return len({
+        source_domain(item["source_url"])
+        for item in source_records
+        if (
+            isinstance(item, dict)
+            and isinstance(item.get("source_url"), str)
+            and item.get("source_role", "discovered_independent") != "vendor_primary"
+        )
+    })
