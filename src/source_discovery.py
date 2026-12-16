@@ -1,7 +1,8 @@
 """Discover topic-relevant public research pages using grounded web search.
 
-Search results are untrusted candidates. Evidence requires safe fetching,
-deduplication, and topic-appropriate source-quality review.
+The curated source catalogue is not a discovery boundary. Search results are
+untrusted candidates; evidence requires safe fetching, deduplication, and
+claim-appropriate source-quality review.
 """
 import os
 from urllib.parse import urlparse
