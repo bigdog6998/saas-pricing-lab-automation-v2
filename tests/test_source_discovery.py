@@ -335,3 +335,21 @@ def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
 def test_discovered_url_shape_rejects_unsafe_destinations(url):
     with pytest.raises(ValueError):
         source_discovery.validate_discovered_source_url(url)
+
+
+
+def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
+    prompt = source_discovery._build_discovery_prompt(
+        topic_id="saas-market",
+        title="SaaS pricing models",
+        research_prompt="Compare market-wide SaaS pricing models.",
+        seed_urls=["https://paddle.com/blog/pricing"],
+        attempt=1,
+        target_sources=6,
+        target_domains=4,
+        target_independent_domains=3,
+        vendor_domains=["paddle.com", "hubspot.com"],
+    )
+    assert "paddle.com, hubspot.com" in prompt
+    assert "Do not count vendor-primary pages as independent publishers" in prompt
+    assert "known vendor-publisher registry" in prompt
