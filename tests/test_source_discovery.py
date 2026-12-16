@@ -288,6 +288,7 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         max_sources=5,
         target_sources=4,
         target_domains=4,
+        target_independent_domains=3,
     )
     assert urls == [
         "https://vendor.example/pricing",
