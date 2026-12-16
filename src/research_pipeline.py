@@ -15,10 +15,12 @@ from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
     distinct_independent_source_domain_count,
+    SOURCE_ROLE_VERSION,
     source_role,
     source_domain,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
+from .source_discovery import DISCOVERY_POLICY_VERSION
 from .official_sources import (
     fetch_official_page,
     normalize_approved_domains,
@@ -174,7 +176,11 @@ def validate_cache_record(
         )
     # Old caches did not distinguish the URL allowlist from vendor identity.
     # Refresh them so their source-role classifications cannot be reused.
-    if "vendor_domains" not in cached:
+    if (
+        "vendor_domains" not in cached
+        or cached.get("source_role_version") != SOURCE_ROLE_VERSION
+        or cached.get("discovery_policy_version") != DISCOVERY_POLICY_VERSION
+    ):
         return False
 
     if cached["topic_id"] != topic_id:
@@ -807,6 +813,8 @@ def research_official_source(
         "sources": source_records,
         "approved_domains": fetch_domains,
         "vendor_domains": normalized_vendor_domains,
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "checked_at": max(
             datetime.fromisoformat(
                 item["checked_at"].replace("Z", "+00:00")
