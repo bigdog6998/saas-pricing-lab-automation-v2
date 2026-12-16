@@ -95,6 +95,15 @@ def test_rejects_unapproved_subdomains():
         )
 
 
+def test_allows_a_subdomain_only_when_that_exact_host_is_approved():
+    parsed = validate_source_url(
+        "https://onlinelibrary.wiley.com/doi/example",
+        {"wiley.com", "onlinelibrary.wiley.com"},
+    )
+
+    assert parsed.hostname == "onlinelibrary.wiley.com"
+
+
 def test_normalizes_approved_domains():
     approved = normalize_approved_domains(
         ["www.HubSpot.com", "example.com"]
