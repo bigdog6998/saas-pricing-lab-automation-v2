@@ -734,6 +734,7 @@ def research_official_source(
             "fetch_errors": fetch_error_count,
             "duplicates": duplicate_count,
             "discovery_candidates_attempted": discovery_candidate_count,
+            "discovery_sources_accepted": additional_sources_accepted,
             "source_discovery": discovery_report,
             "source_inventory": [
                 {
