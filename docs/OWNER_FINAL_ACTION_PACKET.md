@@ -10,7 +10,9 @@ This packet consolidates owner-only decisions and external account checks so the
 - [x] PR #134 merged adaptive, topic-wide source discovery and independent-publisher safeguards.
 - [x] PR #135 merged unverified publisher-date signal assessment for pricing freshness review.
 - [x] PR #136 merged the six-hour runner workflow with explicit, disabled-by-default activation controls.
-- [x] PR #136 pre-merge Automated tests, Safety check, and Adaptive research tests passed (947 tests in both full-suite runs).
+- [x] PR #137 refreshed the current project status and owner activation documentation.
+- [x] PR #138 hardened deterministic publisher-role classification, vendor identity separation, cache/checkpoint validation, and independent-source counting.
+- [x] PR #138 pre-merge Automated tests, Safety check, Adaptive research tests, and Combined article pipeline validation passed (959 automated tests). Post-merge main Automated tests and Safety check passed.
 - [ ] Review remaining open PRs #70 and #103 for supersession. Do not merge either without checking its current diff against `main`.
 - [ ] If a future run is marked failed without accessible step logs, open the repository's **Actions** tab, select the failed run, then open its failed job to inspect the first red step. A screenshot of the failure summary/step name (with secrets hidden) is enough; never paste credentials or raw environment values into chat.
 

@@ -4,12 +4,14 @@ Last reviewed: 2026-12-16
 
 ## Current integration status — December 16, 2026
 
-Current `main` baseline: `60545ff95d134913f715d72c13f1213a5017ee47`.
+Current `main` baseline: `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
 
 - PR #134 merged adaptive topic-wide source discovery, vendor-primary classification, independent-publisher safeguards, and clearer accepted-versus-attempted source diagnostics.
 - PR #135 merged parsing and assessment of publisher date signals. These remain explicitly unverified; stale or materially future-dated signals on pricing pages trigger review, while a recent signal never proves pricing is current.
 - PR #136 merged the six-hour GitHub Actions cron and explicit activation gates. The schedule skips unless the owner sets `SIX_HOUR_AUTOMATION_ENABLED=true`; a manual article run requires `confirm_automation_run=true` on `main`.
-- PR #136 pre-merge validation passed: 947 automated tests, Safety check, and Adaptive research tests. Post-merge main Automated tests and Safety check both passed on commit `60545ff95d134913f715d72c13f1213a5017ee47`.
+- PR #136 configured the six-hour cron behind explicit owner activation; PR #137 refreshed the project/owner documentation.
+- PR #138 hardened publisher identity: unknown domains are unclassified rather than automatically independent; approved fetch domains are separate from vendor identity; cached/checkpoint role labels are recomputed and rejected if forged. The 19 queued jobs now declare vendor domains explicitly.
+- PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check both passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
 - The workflow passes Gemini and optional staging WordPress secrets only to non-PR main-branch jobs. Public auto-publishing, automatic updates, and outreach remain hard-disabled. WordPress draft handoff remains staging-only and separately gated.
 - No repository activation variable was set by these code changes. No live Gemini request, WordPress write, public publishing, update, or outreach was performed.
 
