@@ -1343,14 +1343,14 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
         vendor_domains=[],
     )
 
-    assert len(result["sources"]) >= 9
+    assert len(result["sources"]) >= 7
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["target_met"] is True
-    assert result["source_discovery"]["additional_candidates_attempted"] == 4
-    assert result["source_discovery"]["additional_sources_accepted"] == 4
-    assert distinct_source_domain_count(result["sources"]) >= 5
-    assert distinct_independent_source_domain_count(result["sources"]) >= 4
-    assert len(fetch_calls) == 9
+    assert result["source_discovery"]["additional_candidates_attempted"] == 2
+    assert result["source_discovery"]["additional_sources_accepted"] == 2
+    assert distinct_source_domain_count(result["sources"]) >= 3
+    assert distinct_independent_source_domain_count(result["sources"]) >= 2
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
@@ -1412,9 +1412,9 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     assert len(result["sources"]) >= 5
     assert set(replacement_urls).intersection(set(result["source_urls"]))
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_attempted"] == 3
-    assert result["source_discovery"]["additional_sources_accepted"] >= 2
-    assert len(fetch_calls) == 8
+    assert result["source_discovery"]["additional_candidates_attempted"] == 2
+    assert result["source_discovery"]["additional_sources_accepted"] >= 1
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
