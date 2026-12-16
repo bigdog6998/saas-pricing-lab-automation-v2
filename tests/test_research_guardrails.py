@@ -10,6 +10,7 @@ def legacy_single_source_cases(monkeypatch):
     # Existing focused tests verify individual guardrails; new tests below
     # explicitly exercise the production five-source minimum.
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
+    monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
 def source(url="https://vendor.example/pricing", content="The Pro plan costs $20 per month.", checked="2026-12-10T12:00:00+00:00"):
     return {"source_url": url, "content": content, "checked_at": checked}
