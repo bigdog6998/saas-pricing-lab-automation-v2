@@ -416,3 +416,23 @@ def test_recent_modified_signal_takes_precedence_over_old_published_date():
     assessment = result["pricing_verification"]["checks"][0]["publisher_date_assessment"]
     assert assessment["status"] == "recent_date_signal_unverified"
     assert assessment["selected_signal"]["signal_type"] == "page_modified_metadata"
+
+
+
+def test_unclassified_publisher_does_not_satisfy_independent_minimum():
+    item = source()
+    item["source_role"] = "unclassified_publisher"
+    data = {
+        "sources": [item],
+        "research_policy": {
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "minimum_independent_domains": 1,
+        },
+    }
+    result = evaluate_research_sources(data)
+    assert result["status"] == "review"
+    assert result["independent_domain_count"] == 0
+    assert result["unclassified_domain_count"] == 1
+    assert result["unclassified_domains"] == ["vendor.example"]
+    assert "unclassified domains are excluded" in result["corroboration"]["note"].lower()
