@@ -388,3 +388,10 @@ def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
     assert len(result) == 3
     assert result.report["selected_independent_domains"] == []
     assert result.report["target_met"] is False
+    assert result.report["reason_code"] == "insufficient_independent_publishers"
+    assert result.report["shortfall"] == {
+        "sources": 0,
+        "publisher_domains": 0,
+        "independent_publisher_domains": 2,
+    }
+    assert "0/2 independent publishers" in result.report["summary"]
