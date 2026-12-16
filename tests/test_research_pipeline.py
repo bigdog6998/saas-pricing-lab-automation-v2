@@ -1297,6 +1297,7 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
             "https://techcrunch.com/2026/saas-pricing-models",
             "https://g2.com/categories/saas-pricing/reviews",
             "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
+            "https://sbigrowth.com/2025/saas-pricing-benchmarks",
         ],
     )
 
@@ -1316,8 +1317,18 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
                     "moving toward consumption billing as product usage and customer "
                     "acquisition economics change."
                     if "techcrunch.com" in url
-                    else "Customer review analysis compares buyer feedback on tiered "
-                         "packaging, annual contracts, seat minimums, and perceived value."
+                    else (
+                        "Customer review analysis compares buyer feedback on tiered "
+                        "packaging, annual contracts, seat minimums, and perceived value."
+                        if "g2.com" in url
+                        else (
+                            "Management research examines enterprise software monetization, "
+                            "AI-driven pricing changes, and outcome-based purchasing."
+                            if "mckinsey.com" in url
+                            else "Industry survey evidence compares pricing strategy choices, "
+                                 "revenue models, and monetization practices across SaaS firms."
+                        )
+                    )
                 )
             ),
         }
@@ -1332,14 +1343,14 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
         vendor_domains=[],
     )
 
-    assert len(result["sources"]) >= 7
+    assert len(result["sources"]) >= 9
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["target_met"] is True
-    assert result["source_discovery"]["additional_candidates_attempted"] == 2
-    assert result["source_discovery"]["additional_sources_accepted"] == 2
-    assert distinct_source_domain_count(result["sources"]) >= 3
-    assert distinct_independent_source_domain_count(result["sources"]) >= 3
-    assert len(fetch_calls) == 7
+    assert result["source_discovery"]["additional_candidates_attempted"] == 4
+    assert result["source_discovery"]["additional_sources_accepted"] == 4
+    assert distinct_source_domain_count(result["sources"]) >= 5
+    assert distinct_independent_source_domain_count(result["sources"]) >= 4
+    assert len(fetch_calls) == 9
     assert len(research_calls) == 1
 
 
@@ -1358,6 +1369,7 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     replacement_urls = [
         "https://techcrunch.com/2026/saas-pricing-models",
         "https://g2.com/categories/saas-pricing/reviews",
+        "https://mckinsey.com/featured-insights/charts/ai-adjusts-the-software-bill",
     ]
 
     discovery_calls = []
@@ -1400,9 +1412,9 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     assert len(result["sources"]) >= 5
     assert set(replacement_urls).intersection(set(result["source_urls"]))
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_attempted"] == 2
-    assert result["source_discovery"]["additional_sources_accepted"] >= 1
-    assert len(fetch_calls) == 7
+    assert result["source_discovery"]["additional_candidates_attempted"] == 3
+    assert result["source_discovery"]["additional_sources_accepted"] >= 2
+    assert len(fetch_calls) == 8
     assert len(research_calls) == 1
 
 
