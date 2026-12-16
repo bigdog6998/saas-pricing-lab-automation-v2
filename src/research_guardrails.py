@@ -270,7 +270,8 @@ def evaluate_research_sources(record):
     _, minimum_domains = _policy_values(record)
     minimum_independent_domains = _minimum_independent_domains(record)
     now = datetime.now(timezone.utc)
-    domains, independent_domains, vendor_domains, unclassified_domains = set(), set(), set(), set()
+    domains, independent_domains, vendor_domains = set(), set(), set()
+    community_directory_domains, unclassified_domains = set(), set()
     authority, injections, freshness, price_facts, versions = [], [], [], [], set()
     stale_publisher_date_sources = []
     future_publisher_date_sources = []
@@ -284,6 +285,8 @@ def evaluate_research_sources(record):
             vendor_domains.add(publisher_domain)
         elif is_independent_source_role(role):
             independent_domains.add(publisher_domain)
+        elif role == "community_directory":
+            community_directory_domains.add(publisher_domain)
         else:
             unclassified_domains.add(publisher_domain)
         role_scores = {
@@ -405,6 +408,7 @@ def evaluate_research_sources(record):
         "minimum_independent_domain_count": minimum_independent_domains,
         "independent_domain_count": independent_domain_count,
         "vendor_primary_domain_count": len(vendor_domains),
+        "community_directory_domain_count": len(community_directory_domains),
         "unclassified_domain_count": len(unclassified_domains),
         "unclassified_domains": sorted(unclassified_domains),
         "authority": authority,
@@ -416,12 +420,13 @@ def evaluate_research_sources(record):
             ),
             "independent_domain_count": independent_domain_count,
             "vendor_primary_domain_count": len(vendor_domains),
+            "community_directory_domain_count": len(community_directory_domains),
             "unclassified_domain_count": len(unclassified_domains),
             "unclassified_domains": sorted(unclassified_domains),
             "score": corroboration,
             "note": (
                 "Only recognized non-vendor publisher roles count toward the independent-publisher minimum. "
-                "Vendor-primary and unclassified domains are excluded. Distinct registrable domains "
+                "Vendor-primary, community-directory, and unclassified domains are excluded. Distinct registrable domains "
                 "still do not prove independent ownership."
             ),
         },
