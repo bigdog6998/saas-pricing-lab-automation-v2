@@ -407,3 +407,19 @@ def test_article_writer_accepts_the_full_ten_source_research_limit(monkeypatch):
     assert len(result["source_urls"]) == 10
     assert result["source_urls"][-1] == "https://example.com/source-9"
     assert fake_client.closed is True
+
+def test_article_writer_accepts_combined_source_evidence_over_30k(monkeypatch):
+    setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    record["source_content"] = (
+        "x" * 40000 + " Official CRM pricing details from the vendor website."
+    )
+    record["source_content_length"] = len(record["source_content"])
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert result["article"] == FakeResponse.text
