@@ -40,3 +40,16 @@ def test_catalogue_domains_keep_their_independent_roles_when_allowlist_is_expand
     assert source_role("https://nist.gov/cyberframework", expanded) == "standards"
     assert source_role("https://techcrunch.com/example", expanded) == "industry_reporting"
     assert source_role("https://vendor.example/pricing", expanded) == "vendor_primary"
+
+
+
+def test_explicit_vendor_identity_overrides_a_general_catalogue_role():
+    assert source_role("https://www.mckinsey.com/pricing", []) == "industry_research"
+    assert source_role("https://www.mckinsey.com/pricing", ["mckinsey.com"]) == "vendor_primary"
+
+
+def test_known_research_publishers_have_explicit_source_roles():
+    assert source_role("https://onlinelibrary.wiley.com/doi/example", []) == "academic_research"
+    assert source_role("https://www.sciencedirect.com/science/article/example", []) == "academic_research"
+    assert source_role("https://www.empact.partners/research/example", []) == "industry_research"
+    assert source_role("https://www.paddle.com/blog/example", []) == "vendor_primary"
