@@ -44,7 +44,7 @@ def test_catalogue_domains_keep_their_independent_roles_when_allowlist_is_expand
 
 
 def test_explicit_vendor_identity_overrides_a_general_catalogue_role():
-    assert source_role("https://www.mckinsey.com/pricing", []) == "industry_research"
+    assert source_role("https://www.mckinsey.com/pricing", []) == "analyst_research"
     assert source_role("https://www.mckinsey.com/pricing", ["mckinsey.com"]) == "vendor_primary"
 
 
