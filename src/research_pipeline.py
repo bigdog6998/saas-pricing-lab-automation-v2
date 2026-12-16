@@ -45,10 +45,14 @@ class InsufficientResearchEvidenceError(RuntimeError):
 
     def __init__(self, diagnostics):
         self.diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
-        super().__init__(
+        summary = self.diagnostics.get("summary")
+        message = (
             "Insufficient research evidence: required source and independent-publisher "
             "floors were not met. Research was held before synthesis and drafting."
         )
+        if isinstance(summary, str) and summary.strip():
+            message = f"{message} {summary.strip()}"
+        super().__init__(message)
 
 
 def _reject_json_constant(value):
@@ -718,14 +722,28 @@ def research_official_source(
     ):
         domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
+        diagnostic_summary = (
+            f"Fetched {len(source_records)}/{research_policy['minimum_sources']} "
+            f"required sources across {domain_count}/"
+            f"{research_policy['minimum_domains']} publisher domains, including "
+            f"{independent_domain_count}/"
+            f"{research_policy['minimum_independent_domains']} independent publishers."
+        )
+        discovery_summary = (
+            discovery_report.get("summary")
+            if isinstance(discovery_report, dict) else None
+        )
         print(
             "Official source research totals: "
             f"accepted={len(source_records)}, fetch_errors={fetch_error_count}, "
             f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
             f"independent_domains={independent_domain_count}, "
-            f"discovery_candidates_attempted={discovery_candidate_count}."
+            f"discovery_candidates_attempted={discovery_candidate_count}. "
+            f"Research held: {diagnostic_summary}"
         )
         raise InsufficientResearchEvidenceError({
+            "summary": diagnostic_summary,
+            "discovery_summary": discovery_summary,
             "topic_id": topic_id,
             "required_sources": research_policy["minimum_sources"],
             "actual_sources": len(source_records),
