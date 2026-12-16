@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from .official_sources import normalize_hostname
 from .approved_sources import (
     source_domain,
+    source_role,
     is_independent_source_role,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
@@ -97,6 +98,14 @@ def _minimum_independent_domains(record):
 
 def _records(record):
     minimum_sources, _ = _policy_values(record)
+    vendor_domains = record.get("vendor_domains", [])
+    if vendor_domains is None:
+        vendor_domains = []
+    if not isinstance(vendor_domains, list) or not all(
+        isinstance(domain, str) and domain.strip()
+        for domain in vendor_domains
+    ):
+        raise ValueError("Source review requires a valid vendor-domain list.")
     rows = record.get("sources")
     if not isinstance(rows, list) or not rows:
         rows = [{
@@ -112,6 +121,7 @@ def _records(record):
     seen_urls = set()
     seen_content_hashes = set()
     seen_contents = []
+    normalized_rows = []
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
@@ -135,6 +145,16 @@ def _records(record):
         seen_content_hashes.add(content_hash)
         seen_contents.append(item["content"])
         try:
+            expected_role = source_role(item["source_url"], vendor_domains)
+        except (TypeError, ValueError) as error:
+            raise ValueError("Source publisher role cannot be determined safely.") from error
+        supplied_role = item.get("source_role")
+        if supplied_role is not None and supplied_role != expected_role:
+            raise ValueError("Source publisher role does not match its URL and vendor identity.")
+        normalized_item = dict(item)
+        normalized_item["source_role"] = expected_role
+        normalized_rows.append(normalized_item)
+        try:
             stamp = datetime.fromisoformat(item["checked_at"].replace("Z", "+00:00"))
             if stamp.tzinfo is None or stamp.utcoffset() is None:
                 raise ValueError
@@ -144,7 +164,7 @@ def _records(record):
                 raise ValueError
         except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
             raise ValueError("Source verification timestamp is invalid or in the future.")
-    return rows
+    return normalized_rows
 
 PUBLISHER_DATE_STALE_AFTER_DAYS = 365
 
