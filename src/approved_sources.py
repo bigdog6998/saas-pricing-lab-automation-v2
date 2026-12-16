@@ -147,7 +147,12 @@ def expand_approved_domains(vendor_domains) -> list[str]:
 
 def source_role(url: str, vendor_domains) -> str:
     domain = source_domain(url)
-    vendor_roots = {registrable_domain(item) for item in normalize_approved_domains(vendor_domains)}
+    catalogue_domains = set(APPROVED_INDEPENDENT_SOURCE_DOMAINS)
+    vendor_roots = {
+        registrable_domain(item)
+        for item in normalize_approved_domains(vendor_domains)
+        if registrable_domain(item) not in catalogue_domains
+    }
     if domain in vendor_roots:
         return "vendor_primary"
     host = normalize_hostname(urlparse(url).hostname)
