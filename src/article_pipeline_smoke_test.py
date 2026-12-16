@@ -14,7 +14,7 @@ from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
     DEFAULT_WORD_TARGET,
 )
-from .approved_sources import distinct_source_domain_count
+from .approved_sources import distinct_source_domain_count, distinct_independent_source_domain_count
 
 SMOKE_WORD_TARGET = 800
 
@@ -176,6 +176,7 @@ def main() -> int:
             print(f"Unsafe candidates rejected: {discovery.get('rejected_unsafe_count', 0)}")
             print(f"Duplicate candidates skipped: {discovery.get('duplicate_candidate_count', 0)}")
             print(f"Discovery target met: {discovery.get('target_met', False)}")
+            print(f"Discovery independent domains selected: {discovery.get('selected_independent_domains', [])}")
             print(f"Unusable or duplicate fetches skipped: {discovery.get('failed_or_duplicate_candidates', 0)}")
 
         # Article length is advisory; only empty output and the safety cap fail.
