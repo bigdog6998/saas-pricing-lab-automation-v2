@@ -188,16 +188,18 @@ def source_role(url: str, vendor_domains) -> str:
     if domain in SOURCE_ROLE_OVERRIDES:
         return SOURCE_ROLE_OVERRIDES[domain]
     host = normalize_hostname(urlparse(url).hostname)
+    # Specific catalogue classifications (for example, NIST as a standards
+    # body) take precedence over broad public-sector/academic suffix heuristics.
+    catalogue_role = APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
+        host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain)
+    )
+    if catalogue_role:
+        return catalogue_role
     if host.endswith((".gov", ".gov.uk", ".gov.au")):
         return "government"
     if host.endswith((".edu", ".ac.uk", ".edu.au")):
         return "academic_research"
-    return APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
-        host,
-        APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
-            domain, "discovered_independent"
-        ),
-    )
+    return "discovered_independent"
 
 
 def distinct_source_domain_count(source_records) -> int:
