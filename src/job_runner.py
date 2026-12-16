@@ -12,7 +12,8 @@ from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .topic_discovery import discover_comparison_jobs
 from .topic_manager import find_topic_overlaps
-from .approved_sources import expand_approved_domains
+from .approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
+from .source_discovery import DISCOVERY_POLICY_VERSION
 from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target
 
 
@@ -286,6 +287,8 @@ def _job_inputs_match(job, checkpoint):
         "additional_source_urls": job.get("additional_source_urls", []),
         "approved_domains": domains,
         "vendor_domains": sorted(normalize_approved_domains(job.get("vendor_domains", job["approved_domains"]))),
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "primary_keyword": job["primary_keyword"],
         "word_target": job["word_target"],
     }
