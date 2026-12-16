@@ -15,6 +15,7 @@ SOURCE_ROLE_OVERRIDES = {
     "wiley.com": "academic_research",
     "sciencedirect.com": "academic_research",
     "empact.partners": "industry_research",
+    "sbigrowth.com": "industry_research",
     "paddle.com": "vendor_primary",
 }
 
