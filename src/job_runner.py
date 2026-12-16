@@ -116,7 +116,10 @@ def validate_article_job(job):
 
     try:
         approved = normalize_approved_domains(domains)
-        normalized_vendor_domains = normalize_approved_domains(vendor_domains)
+        normalized_vendor_domains = (
+            normalize_approved_domains(vendor_domains)
+            if vendor_domains else set()
+        )
     except (TypeError, ValueError) as error:
         raise ValueError("Article job contains invalid source domains.") from error
     if not normalized_vendor_domains.issubset(approved):
@@ -289,7 +292,10 @@ def _job_inputs_match(job, checkpoint):
         "source_url": job["source_url"],
         "additional_source_urls": job.get("additional_source_urls", []),
         "approved_domains": domains,
-        "vendor_domains": sorted(normalize_approved_domains(job.get("vendor_domains", job["approved_domains"]))),
+        "vendor_domains": sorted(
+            normalize_approved_domains(job.get("vendor_domains", job["approved_domains"]))
+            if job.get("vendor_domains", job["approved_domains"]) else set()
+        ),
         "source_role_version": SOURCE_ROLE_VERSION,
         "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "primary_keyword": job["primary_keyword"],
