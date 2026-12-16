@@ -76,7 +76,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
 
     in_range = minimum_words <= len(words) <= maximum_words
     errors = [] if in_range else [
-        f"Article has {len(words)} words; required range is {minimum_words}-{maximum_words}."
+        f"Article has {len(words)} words; safe processing bounds are {minimum_words}-{maximum_words}."
     ]
     warnings = []
     if mixed:
