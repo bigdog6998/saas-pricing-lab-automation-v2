@@ -164,7 +164,7 @@ def validate_research_checkpoint(
             or normalize_approved_domains(saved_vendor_domains)
             != normalize_approved_domains(vendor_domains)
         ):
-            raise ValueError("Saved research checkpoint vendor identity does not match the current topic.");
+            raise ValueError("Saved research checkpoint vendor identity does not match the current topic.")
     vendor_domains = saved_vendor_domains
 
     expected_source_urls = [source_url] + list(additional_source_urls or [])
