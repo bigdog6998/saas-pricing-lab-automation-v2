@@ -187,7 +187,6 @@ def main() -> int:
             f"{policy.get('target_independent_domains')} non-vendor domains)."
         )
         print(f"Verified non-vendor publisher domains: {actual_independent_domains}")
-        )
         discovery = research_record.get("source_discovery", {})
         if isinstance(discovery, dict):
             print(f"Grounded source discovery used: {discovery.get('used_google_search', False)}")
