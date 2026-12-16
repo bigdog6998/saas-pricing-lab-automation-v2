@@ -366,7 +366,7 @@ def test_future_publisher_date_signal_requires_review():
     from datetime import datetime, timedelta, timezone
 
     future = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
-    item = source()
+    item = source(url="https://vendor.example/pricing")
     item["publisher_date_signals"] = [{
         "signal_type": "page_modified_metadata",
         "value": future,
