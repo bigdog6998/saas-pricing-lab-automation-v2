@@ -179,7 +179,8 @@ def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
                 "title": first_job["title"],
                 "research_prompt": first_job["research_prompt"],
                 "source_url": first_job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
             }
@@ -226,7 +227,8 @@ def test_completed_queue_returns_empty_without_running_pipeline(
                 "title": job["title"],
                 "research_prompt": job["research_prompt"],
                 "source_url": job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             }
@@ -286,7 +288,8 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
                 "title": first_job["title"],
                 "research_prompt": first_job["research_prompt"],
                 "source_url": first_job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
             },
@@ -332,7 +335,8 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
                 "title": job["title"],
                 "research_prompt": job["research_prompt"],
                 "source_url": job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             },
@@ -368,7 +372,8 @@ def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
                 "title": job["title"],
                 "research_prompt": job["research_prompt"],
                 "source_url": job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
             }
@@ -407,7 +412,8 @@ def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
                 "title": old_job["title"],
                 "research_prompt": old_job["research_prompt"],
                 "source_url": old_job["source_url"],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": old_job["primary_keyword"],
                 "word_target": old_job["word_target"],
             }
@@ -487,7 +493,8 @@ def test_default_runner_adds_discovered_comparison_candidates(
                 "research_prompt": existing["research_prompt"],
                 "source_url": existing["source_url"],
                 "additional_source_urls": [],
-                "approved_domains": ["example.com"],
+                "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+                "vendor_domains": ["example.com"],
                 "primary_keyword": existing["primary_keyword"],
                 "word_target": existing["word_target"],
             }
@@ -511,6 +518,30 @@ def test_default_runner_adds_discovered_comparison_candidates(
 
     assert result["topic_id"] == "discovered-comparison"
     assert calls[0]["additional_source_urls"] == ["https://example.com/features"]
+
+
+def test_job_keeps_approved_independent_domains_separate_from_vendor_domains():
+    job = valid_job()
+    job["approved_domains"] = ["example.com", "independent.example"]
+    job["vendor_domains"] = ["example.com"]
+    validated = job_runner.validate_article_job(job)
+    assert validated["vendor_domains"] == ["example.com"]
+    assert "independent.example" in validated["approved_domains"]
+
+
+def test_job_rejects_vendor_domains_outside_the_approved_allowlist():
+    job = valid_job()
+    job["vendor_domains"] = ["other.example"]
+    with pytest.raises(ValueError, match="Vendor domains must also be approved"):
+        job_runner.validate_article_job(job)
+
+
+def test_market_research_job_can_have_no_vendor_domain():
+    job = valid_job()
+    job["approved_domains"] = ["example.com", "independent.example"]
+    job["vendor_domains"] = []
+    validated = job_runner.validate_article_job(job)
+    assert validated["vendor_domains"] == []
 
 
 def test_default_word_target_is_only_an_editorial_estimate():
