@@ -265,7 +265,18 @@ def evaluate_research_sources(record):
         "independent_domain_count": independent_domain_count,
         "authority": authority,
         "average_authority_score": authority_score,
-        "corroboration": {"status": "independent_domains_found" if domain_count > 1 else "single_domain_only", "independent_domain_count": domain_count, "score": corroboration, "note": "Distinct registrable domains reduce single-publisher dependence but do not prove independent ownership or corroboration."},
+        "corroboration": {
+            "status": (
+                "independent_domains_found" if independent_domain_count > 1
+                else ("single_independent_domain" if independent_domain_count == 1 else "no_independent_domain")
+            ),
+            "independent_domain_count": independent_domain_count,
+            "score": corroboration,
+            "note": (
+                "Vendor-primary domains are excluded from independent corroboration. "
+                "Distinct registrable domains still do not prove independent ownership."
+            ),
+        },
         "prompt_injection": {"detected": bool(injections), "findings": injections},
         "pricing_verification": {
             "stale_retrieval_sources": stale,
