@@ -1168,6 +1168,15 @@ def create_article(
             minimum_words=editorial_policy["minimum_words"],
             maximum_words=editorial_policy["maximum_words"],
         )
+        single_source_disclosure_report = _single_source_disclosure_report(
+            article_record["article"], research_record, source_quality_audit
+        )
+        if not single_source_disclosure_report["passed"]:
+            preflight_report.setdefault("errors", []).extend(
+                single_source_disclosure_report["errors"]
+            )
+            if preflight_report.get("status") == "pass":
+                preflight_report["status"] = "review"
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
             article_record["article"],
@@ -1187,6 +1196,7 @@ def create_article(
         editorial_quality_passed = quality_result.get("passed") is True
 
         quality_result["article_preflight"] = preflight_report
+        quality_result["single_source_disclosure"] = single_source_disclosure_report
         if preflight_report.get("status") != "pass":
             quality_result["errors"].extend(preflight_report.get("errors", []))
             quality_result["passed"] = False
@@ -1277,6 +1287,15 @@ def create_article(
                 minimum_words=editorial_policy["minimum_words"],
                 maximum_words=editorial_policy["maximum_words"],
             )
+            single_source_disclosure_report = _single_source_disclosure_report(
+                repaired_text, research_record, source_quality_audit
+            )
+            if not single_source_disclosure_report["passed"]:
+                preflight_report.setdefault("errors", []).extend(
+                    single_source_disclosure_report["errors"]
+                )
+                if preflight_report.get("status") == "pass":
+                    preflight_report["status"] = "review"
             evidence_audit = audit_article_claims(
                 repaired_text, research_record,
                 preflight_report=preflight_report,
@@ -1292,6 +1311,7 @@ def create_article(
             )
             editorial_quality_passed = quality_result.get("passed") is True
             quality_result["article_preflight"] = preflight_report
+            quality_result["single_source_disclosure"] = single_source_disclosure_report
             if preflight_report.get("status") != "pass":
                 quality_result["errors"].extend(preflight_report.get("errors", []))
                 quality_result["passed"] = False
