@@ -171,6 +171,10 @@ def validate_cache_record(
         raise ValueError(
             "The saved research cache is missing required information."
         )
+    # Old caches did not distinguish the URL allowlist from vendor identity.
+    # Refresh them so their source-role classifications cannot be reused.
+    if "vendor_domains" not in cached:
+        return False
 
     if cached["topic_id"] != topic_id:
         return False
