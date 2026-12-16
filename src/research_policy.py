@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 4
+POLICY_VERSION = 5
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
