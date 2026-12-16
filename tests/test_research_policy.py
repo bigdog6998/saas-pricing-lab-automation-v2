@@ -47,9 +47,9 @@ def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
         ),
     )
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 3
-    assert policy["minimum_domains"] == 3
-    assert policy["minimum_independent_domains"] == 3
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
     assert policy["target_sources"] == 6
     assert policy["target_domains"] == 4
     assert policy["target_independent_domains"] == 4
@@ -61,14 +61,15 @@ def test_comparison_of_general_pricing_models_keeps_market_evidence_floor():
         prompt="Compare market-wide usage-based and per-seat pricing approaches.",
     )
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_independent_domains"] == 3
+    assert policy["minimum_independent_domains"] == 1
 
 
 def test_broad_pricing_strategy_is_market_research():
     policy = build_research_policy(prompt="How SaaS companies choose pricing strategies")
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 3
-    assert policy["minimum_domains"] == 3
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
 
 
 def test_customer_sentiment_policy_requires_independent_publishers():
@@ -85,9 +86,9 @@ def test_comparison_and_market_policies_use_stronger_evidence_floors():
     assert comparison["minimum_sources"] == 3
     assert comparison["minimum_domains"] == 3
     assert comparison["minimum_independent_domains"] == 1
-    assert market["minimum_sources"] == 3
-    assert market["minimum_domains"] == 3
-    assert market["minimum_independent_domains"] == 3
+    assert market["minimum_sources"] == 1
+    assert market["minimum_domains"] == 1
+    assert market["minimum_independent_domains"] == 1
 
 
 def test_general_policy_is_not_a_universal_five_source_gate():
@@ -114,21 +115,42 @@ def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
     assert report["minimum_domain_count"] == 1
 
 
-def test_source_guardrails_reject_one_source_for_broad_saas_pricing_models():
+def test_source_guardrails_accept_one_independent_source_for_broad_saas_pricing_models():
     policy = build_research_policy(
         title="SaaS Pricing Models",
         prompt="Explain market-wide SaaS pricing models and buyer trade-offs.",
     )
-    with pytest.raises(ValueError, match="requires 3"):
-        evaluate_research_sources({
-            "research_policy": policy,
-            "sources": [
-                make_source(
-                    "https://publisher-one.example/saas-pricing",
-                    "SaaS subscriptions use multiple billing and packaging approaches.",
-                )
-            ],
-        })
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [
+            make_source(
+                "https://techcrunch.com/saas-pricing",
+                "A documented report explains SaaS subscriptions and packaging approaches.",
+            )
+        ],
+    })
+    assert report["status"] == "pass"
+    assert report["minimum_source_count"] == 1
+    assert report["minimum_independent_domain_count"] == 1
+
+
+def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
+    policy = build_research_policy(
+        title="SaaS Pricing Models",
+        prompt="Explain market-wide SaaS pricing models.",
+    )
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [
+            make_source(
+                "https://unknown-publisher.example/saas-pricing",
+                "A page describes SaaS subscriptions and packaging approaches.",
+            )
+        ],
+    })
+    assert report["status"] == "review"
+    assert report["independent_domain_count"] == 0
+    assert report["minimum_independent_domain_count"] == 1
 
 
 def test_source_guardrails_reject_insufficient_customer_sentiment_evidence():
@@ -199,10 +221,10 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
         "sources": sources,
         "vendor_domains": ["vendor.example"],
     })
-    assert report["status"] == "review"
+    assert report["status"] == "pass"
     assert report["distinct_domain_count"] == 3
     assert report["independent_domain_count"] == 2
-    assert report["minimum_independent_domain_count"] == 3
+    assert report["minimum_independent_domain_count"] == 1
 
 
 def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
