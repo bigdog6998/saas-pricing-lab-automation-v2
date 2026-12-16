@@ -1,6 +1,7 @@
 import json
 
 from datetime import datetime, timedelta, timezone
+import re
 
 import pytest
 
@@ -61,11 +62,13 @@ def setup_research_mocks(tmp_path, monkeypatch):
 
     def fake_research(prompt, source_content=""):
         research_calls.append(prompt)
+        source_match = re.search(r"VERIFIED SOURCE 1:\\s*(\\S+)", source_content)
+        evidence_url = source_match.group(1) if source_match else "https://example.com/pricing"
         return {
             "research": (
                 "## Claim-Level Evidence Map\n"
                 "Claim: The Starter plan costs $20 per month.\n"
-                "Source URL: https://example.com/pricing\n"
+                f"Source URL: {evidence_url}\n"
                 "Exact quotation: The Starter plan costs $20 per month.\n"
                 "Qualification: Monthly price as stated.\n"
                 "Evidence status: DIRECT\n"
@@ -183,6 +186,43 @@ def test_changed_approved_domains_runs_research_again(
 
     assert len(fetch_calls) == 2
     assert len(research_calls) == 2
+
+
+def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    captured = {}
+
+    def discover(**kwargs):
+        captured["seed_urls"] = kwargs["seed_urls"]
+        return ["https://publisher.example/research"]
+
+    monkeypatch.setattr(source_discovery, "discover_official_source_urls", discover)
+    original_fetch = research_pipeline.fetch_official_page
+
+    def fail_seed_then_fetch_discovered(url, approved_domains):
+        if url == "https://example.com/pricing":
+            raise RuntimeError("Seed page unavailable")
+        return original_fetch(url, approved_domains)
+
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        fail_seed_then_fetch_discovered,
+    )
+    result = research_pipeline.research_official_source(
+        "example-topic",
+        "Summarize official pricing evidence.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    assert captured["seed_urls"] == []
+    assert [item["source_url"] for item in result["sources"]] == [
+        "https://publisher.example/research"
+    ]
+    assert len(fetch_calls) == 0
+    assert len(research_calls) == 1
 
 
 def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
