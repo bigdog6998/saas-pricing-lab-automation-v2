@@ -414,7 +414,7 @@ def build_safeguard_writing_guidance(research_record):
 
     claim_map = research_record.get("claim_evidence_map")
     if not isinstance(claim_map, list) or not claim_map:
-        raise ValueError("Safeguard-guided writing requires the validated claim evidence map.")
+        raise ValueError("Safeguard-guided writing requires the validated claim-level evidence map.")
 
     status_counts = {key: 0 for key in ("DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT")}
     for item in claim_map:
