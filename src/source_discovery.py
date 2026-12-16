@@ -12,7 +12,7 @@ from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
-from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain
+from .approved_sources import MAX_SOURCES_PER_DOMAIN, source_domain, source_role
 
 
 MAX_DISCOVERY_CANDIDATES = 30
@@ -68,8 +68,16 @@ def _canonical_url(url):
     ).geturl().rstrip("/")
 
 
-def _select_candidates(seed_urls, candidates, max_sources):
-    """Prefer new publishers, preserving grounded-search relevance order."""
+def _independent_domains(urls, vendor_domains):
+    return {
+        source_domain(url)
+        for url in urls
+        if source_role(url, vendor_domains) != "vendor_primary"
+    }
+
+
+def _select_candidates(seed_urls, candidates, max_sources, vendor_domains):
+    """Prefer new independent publishers, preserving grounded-search relevance order."""
     domain_counts = {}
     for url in seed_urls:
         domain = source_domain(url)
@@ -78,7 +86,16 @@ def _select_candidates(seed_urls, candidates, max_sources):
     remaining = list(candidates)
     chosen = []
     while remaining and len(seed_urls) + len(chosen) < max_sources:
-        eligible_new = next(
+        eligible_new_independent = next(
+            (
+                index for index, candidate in enumerate(remaining)
+                if domain_counts.get(source_domain(candidate), 0) == 0
+                and source_role(candidate, vendor_domains) != "vendor_primary"
+                and domain_counts.get(source_domain(candidate), 0) < MAX_SOURCES_PER_DOMAIN
+            ),
+            None,
+        )
+        eligible_new_domain = next(
             (
                 index for index, candidate in enumerate(remaining)
                 if domain_counts.get(source_domain(candidate), 0) == 0
@@ -86,17 +103,21 @@ def _select_candidates(seed_urls, candidates, max_sources):
             ),
             None,
         )
-        if eligible_new is None:
-            eligible_new = next(
-                (
-                    index for index, candidate in enumerate(remaining)
-                    if domain_counts.get(source_domain(candidate), 0) < MAX_SOURCES_PER_DOMAIN
-                ),
-                None,
-            )
-        if eligible_new is None:
+        eligible_any = next(
+            (
+                index for index, candidate in enumerate(remaining)
+                if domain_counts.get(source_domain(candidate), 0) < MAX_SOURCES_PER_DOMAIN
+            ),
+            None,
+        )
+        selected_index = (
+            eligible_new_independent
+            if eligible_new_independent is not None
+            else (eligible_new_domain if eligible_new_domain is not None else eligible_any)
+        )
+        if selected_index is None:
             break
-        candidate = remaining.pop(eligible_new)
+        candidate = remaining.pop(selected_index)
         domain = source_domain(candidate)
         chosen.append(candidate)
         domain_counts[domain] = domain_counts.get(domain, 0) + 1
@@ -104,7 +125,7 @@ def _select_candidates(seed_urls, candidates, max_sources):
 
 
 def _build_discovery_prompt(topic_id, title, research_prompt, seed_urls, attempt,
-                            target_sources, target_domains):
+                            target_sources, target_domains, target_independent_domains):
     seed_text = "\n".join(seed_urls)
     retry_guidance = ""
     if attempt > 1:
@@ -125,7 +146,8 @@ Already supplied seed pages:
 {seed_text}
 
 The research policy is seeking approximately {target_sources} useful pages
-across at least {target_domains} publisher domains. These are discovery targets,
+across at least {target_domains} publisher domains, including {target_independent_domains}
+independent publisher domains. These are discovery targets,
 not permission to select weak or irrelevant pages. Use grounded web search to
 identify up to {MAX_DISCOVERY_CANDIDATES} additional, distinct, directly
 relevant pages from any suitable public publisher.
@@ -160,6 +182,8 @@ def discover_official_source_urls(
     max_sources: int = 10,
     target_sources: int = None,
     target_domains: int = None,
+    target_independent_domains: int = None,
+    vendor_domains: list = None,
 ) -> list:
     """Return seeds plus grounded candidates with bounded retry and diagnostics."""
     if not isinstance(seed_urls, list) or not seed_urls:
@@ -177,6 +201,15 @@ def discover_official_source_urls(
 
     target_sources = max_sources if target_sources is None else target_sources
     target_domains = min(3, max_sources) if target_domains is None else target_domains
+    vendor_domains = [] if vendor_domains is None else vendor_domains
+    target_independent_domains = (
+        target_domains if target_independent_domains is None
+        else target_independent_domains
+    )
+    if not isinstance(vendor_domains, list) or not all(
+        isinstance(domain, str) and domain.strip() for domain in vendor_domains
+    ):
+        raise ValueError("Vendor domains for source discovery are invalid.")
     if (
         not isinstance(target_sources, int)
         or isinstance(target_sources, bool)
@@ -184,6 +217,9 @@ def discover_official_source_urls(
         or not isinstance(target_domains, int)
         or isinstance(target_domains, bool)
         or not 1 <= target_domains <= max_sources
+        or not isinstance(target_independent_domains, int)
+        or isinstance(target_independent_domains, bool)
+        or not 0 <= target_independent_domains <= max_sources
     ):
         raise ValueError("Source discovery targets are invalid.")
 
@@ -201,21 +237,25 @@ def discover_official_source_urls(
         "attempts": [],
         "target_sources": target_sources,
         "target_domains": target_domains,
+        "target_independent_domains": target_independent_domains,
         "candidate_count": 0,
         "rejected_unsafe_count": 0,
         "duplicate_count": 0,
         "fallback_used": False,
         "selected_urls": list(selected),
         "selected_domains": sorted({source_domain(url) for url in selected}),
+        "selected_independent_domains": sorted(_independent_domains(selected, vendor_domains)),
         "target_met": False,
     }
 
     def finish():
         report["selected_urls"] = list(selected)
         report["selected_domains"] = sorted({source_domain(url) for url in selected})
+        report["selected_independent_domains"] = sorted(_independent_domains(selected, vendor_domains))
         report["target_met"] = (
             len(selected) >= target_sources
             and len(report["selected_domains"]) >= target_domains
+            and len(report["selected_independent_domains"]) >= target_independent_domains
         )
         report["fallback_used"] = len(report["attempts"]) > 1
         return DiscoveryResult(selected, report)
@@ -223,6 +263,7 @@ def discover_official_source_urls(
     if len(selected) >= max_sources or (
         len(selected) >= target_sources
         and len(report["selected_domains"]) >= target_domains
+        and len(report["selected_independent_domains"]) >= target_independent_domains
     ):
         return finish()
 
@@ -240,7 +281,7 @@ def discover_official_source_urls(
                 break
             prompt = _build_discovery_prompt(
                 topic_id, title, research_prompt, selected, attempt,
-                target_sources, target_domains,
+                target_sources, target_domains, target_independent_domains,
             )
             response, _ = generate_content_with_fallback(
                 client,
@@ -282,9 +323,10 @@ def discover_official_source_urls(
                     break
 
             candidates.extend(attempt_candidates)
-            chosen = _select_candidates(selected, candidates, max_sources)
+            chosen = _select_candidates(selected, candidates, max_sources, vendor_domains)
             combined = selected + chosen
             achieved_domains = {source_domain(url) for url in combined}
+            achieved_independent_domains = _independent_domains(combined, vendor_domains)
             report["candidate_count"] += len(attempt_candidates)
             report["rejected_unsafe_count"] += rejected_unsafe
             report["duplicate_count"] += duplicates
@@ -296,14 +338,17 @@ def discover_official_source_urls(
                 "selected_candidates": len(chosen),
                 "achieved_sources": len(combined),
                 "achieved_domains": len(achieved_domains),
+                "achieved_independent_domains": len(achieved_independent_domains),
                 "target_met": (
                     len(combined) >= target_sources
                     and len(achieved_domains) >= target_domains
+                    and len(achieved_independent_domains) >= target_independent_domains
                 ),
             })
             if (
                 len(combined) >= target_sources
                 and len(achieved_domains) >= target_domains
+                and len(achieved_independent_domains) >= target_independent_domains
             ):
                 selected.extend(chosen)
                 return finish()
@@ -313,5 +358,5 @@ def discover_official_source_urls(
     finally:
         client.close()
 
-    selected.extend(_select_candidates(selected, candidates, max_sources))
+    selected.extend(_select_candidates(selected, candidates, max_sources, vendor_domains))
     return finish()
