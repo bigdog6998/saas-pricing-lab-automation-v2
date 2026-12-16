@@ -445,3 +445,21 @@ def test_guardrails_reject_forged_independent_role_for_unknown_domain():
     item["source_role"] = "industry_reporting"
     with pytest.raises(ValueError, match="does not match its URL"):
         evaluate_research_sources(record(item))
+
+
+
+def test_community_directory_is_reported_but_not_counted_as_independent():
+    item = source(url="https://producthunt.com/products/example")
+    data = {
+        "sources": [item],
+        "research_policy": {
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "minimum_independent_domains": 1,
+        },
+    }
+    result = evaluate_research_sources(data)
+    assert result["status"] == "review"
+    assert result["independent_domain_count"] == 0
+    assert result["community_directory_domain_count"] == 1
+    assert result["unclassified_domain_count"] == 0
