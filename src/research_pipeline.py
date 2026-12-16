@@ -14,6 +14,7 @@ from .research_guardrails import evaluate_research_sources, source_content_is_du
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
+    distinct_independent_source_domain_count,
     source_role,
     source_domain,
     MIN_DISTINCT_SOURCE_DOMAINS,
@@ -626,6 +627,7 @@ def research_official_source(
         (
             len(source_records) < research_policy["target_sources"]
             or distinct_source_domain_count(source_records) < research_policy["target_domains"]
+            or distinct_independent_source_domain_count(source_records) < research_policy["target_independent_domains"]
         )
         and len(seed_source_urls) < MAX_RESEARCH_SOURCES
     ):
@@ -676,9 +678,11 @@ def research_official_source(
             ):
                 break
 
+    independent_domain_count = distinct_independent_source_domain_count(source_records)
     if (
         len(source_records) < research_policy["minimum_sources"]
         or distinct_source_domain_count(source_records) < research_policy["minimum_domains"]
+        or independent_domain_count < research_policy["minimum_independent_domains"]
     ):
         domain_count = distinct_source_domain_count(source_records)
         fetch_error_count = fetch_failure_count - duplicate_count
@@ -686,6 +690,7 @@ def research_official_source(
             "Official source research totals: "
             f"accepted={len(source_records)}, fetch_errors={fetch_error_count}, "
             f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
+            f"independent_domains={independent_domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}."
         )
         raise ValueError(
@@ -693,8 +698,10 @@ def research_official_source(
             f"{research_policy['minimum_sources']} are required for this topic. Research is held before Gemini drafting. "
             f"Diagnostics: fetch_errors={fetch_error_count}, "
             f"duplicates={duplicate_count}, distinct_domains={domain_count}, "
+            f"independent_domains={independent_domain_count}, "
             f"discovery_candidates_attempted={discovery_candidate_count}. "
-            f"At least {research_policy['minimum_domains']} distinct publisher domains are required for this topic."
+            f"At least {research_policy['minimum_domains']} publisher domains, including "
+            f"{research_policy['minimum_independent_domains']} non-vendor publisher domains, are required for this topic."
         )
 
     source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
@@ -721,9 +728,11 @@ def research_official_source(
     policy_guidance = (
         f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
         f"Minimum evidence floor: {research_policy['minimum_sources']} source(s) "
-        f"from {research_policy['minimum_domains']} publisher domain(s). "
+        f"from {research_policy['minimum_domains']} publisher domain(s), including "
+        f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
         f"Discovery target: {research_policy['target_sources']} sources from "
-        f"{research_policy['target_domains']} domains. Targets are search goals, "
+        f"{research_policy['target_domains']} domains including "
+        f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
         "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
         "from the actual claim-level evidence and critical gaps. "
         f"Policy rationale: {research_policy['rationale']}\\n\\n"
