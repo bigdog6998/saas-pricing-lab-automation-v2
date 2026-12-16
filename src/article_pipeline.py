@@ -684,6 +684,7 @@ def create_article(
     word_target: int = 2200,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
+    vendor_domains: list[str] = None,
 ) -> dict:
     """Research, draft, check, and register without publishing."""
 
@@ -722,8 +723,19 @@ def create_article(
     ):
         raise ValueError("Additional official source URLs are invalid.")
 
+    if vendor_domains is None:
+        vendor_domains = approved_domains
+    if (
+        not isinstance(vendor_domains, list)
+        or not all(isinstance(domain, str) and domain.strip() for domain in vendor_domains)
+    ):
+        raise ValueError("Vendor source domains are invalid.")
+
     try:
         normalized_domains = expand_approved_domains(approved_domains)
+        normalized_vendor_domains = sorted(normalize_approved_domains(vendor_domains))
+        if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
+            raise ValueError("Vendor domains must also be approved source domains.")
         for requested_url in [source_url] + additional_source_urls:
             validate_source_url(requested_url, set(normalized_domains))
     except (TypeError, ValueError) as error:
@@ -744,6 +756,7 @@ def create_article(
         "source_url": source_url,
         "additional_source_urls": additional_source_urls,
         "approved_domains": normalized_domains,
+        "vendor_domains": normalized_vendor_domains,
         "primary_keyword": primary_keyword,
         "word_target": word_target,
         "pipeline_contract_id": pipeline_contract["contract_id"],
@@ -756,6 +769,7 @@ def create_article(
         "source_url",
         "additional_source_urls",
         "approved_domains",
+        "vendor_domains",
     )
 
     article_input_keys = (
@@ -932,6 +946,7 @@ def create_article(
                 approved_domains=normalized_domains,
                 additional_source_urls=additional_source_urls,
                 title=title,
+                vendor_domains=normalized_vendor_domains,
             )
 
             validate_research_checkpoint(
