@@ -506,7 +506,9 @@ def test_reuses_saved_research_without_researching(
 
     assert calls["research"] == 0
     assert calls["writing"] == 1
-    assert result["research"] == research_record
+    research_without_contract = dict(result["research"])
+    assert research_without_contract.pop("pipeline_contract")["contract_id"]
+    assert research_without_contract == research_record
     assert result["approved_for_review"] is True
 
 
@@ -549,7 +551,9 @@ def test_reuses_saved_article_without_rewriting(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert result["research"] == research_record
+    research_without_contract = dict(result["research"])
+    assert research_without_contract.pop("pipeline_contract")["contract_id"]
+    assert research_without_contract == research_record
     assert result["article"] == article_record
     assert result["approved_for_review"] is True
     assert registration_calls["registration"] == 1
@@ -1288,7 +1292,17 @@ def test_changing_additional_sources_invalidates_saved_research(
         )
         return {
             "topic_id": "crm-pricing",
+            "title": "CRM Software Pricing Guide",
             "prompt": "Research official CRM pricing.",
+            "research_policy": build_research_policy(
+                title="CRM Software Pricing Guide",
+                prompt="Research official CRM pricing.",
+            ),
+            "research_readiness": {
+                "decision": "READY",
+                "core_questions_covered": ["pricing", "plans", "billing"],
+                "critical_gaps": [],
+            },
             "requested_source_url": seeds[0],
             "requested_source_urls": requested,
             "seed_source_urls": seeds,
