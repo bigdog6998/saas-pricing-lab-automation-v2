@@ -1233,12 +1233,13 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
         }
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
-    with pytest.raises(ValueError, match="distinct approved pages were successfully fetched"):
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
         research_pipeline.research_official_source(
             "insufficient-topic",
             "Research customer reviews and satisfaction for CRM tools.",
             urls[0],
             ["example.com"],
+            vendor_domains=[],
         )
 
     assert len(fetch_calls) == 5
@@ -1263,7 +1264,11 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
 
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
-        lambda **kwargs: list(kwargs["seed_urls"]),
+        lambda **kwargs: list(kwargs["seed_urls"]) + [
+            "https://research-one.example/pricing",
+            "https://research-two.example/pricing",
+            "https://research-three.example/pricing",
+        ],
     )
 
     def unique_fetch(url, approved_domains):
@@ -1286,12 +1291,14 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
         urls[0],
         ["example.com"],
         additional_source_urls=urls[1:],
+        vendor_domains=[],
     )
 
-    assert len(result["sources"]) == 5
+    assert len(result["sources"]) == 8
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_selected"] == 0
-    assert len(fetch_calls) == 5
+    assert result["source_discovery"]["target_met"] is True
+    assert result["source_discovery"]["additional_candidates_selected"] == 3
+    assert len(fetch_calls) == 8
     assert len(research_calls) == 1
 
 
@@ -1307,13 +1314,16 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
     seed_urls = [f"https://example.com/pricing/page-{index}" for index in range(5)]
     seed_urls[0] = "https://example.com/pricing"
-    replacement_url = "https://example.com/pricing/replacement"
+    replacement_urls = [
+        "https://research-one.example/pricing",
+        "https://research-two.example/pricing",
+    ]
 
     discovery_calls = []
 
     def discover(**kwargs):
         discovery_calls.append(kwargs)
-        return list(kwargs["seed_urls"]) + [replacement_url]
+        return list(kwargs["seed_urls"]) + replacement_urls
 
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
@@ -1342,14 +1352,15 @@ def test_five_seed_urls_discover_replacements_after_fetch_failures(
         seed_urls[0],
         ["example.com"],
         additional_source_urls=seed_urls[1:],
+        vendor_domains=[],
     )
 
     assert len(discovery_calls) == 1
-    assert len(result["sources"]) == 5
-    assert replacement_url in result["source_urls"]
+    assert len(result["sources"]) == 6
+    assert set(replacement_urls).issubset(set(result["source_urls"]))
     assert result["source_discovery"]["used_google_search"] is True
-    assert result["source_discovery"]["additional_candidates_selected"] == 1
-    assert len(fetch_calls) == 6
+    assert result["source_discovery"]["additional_candidates_selected"] == 2
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
