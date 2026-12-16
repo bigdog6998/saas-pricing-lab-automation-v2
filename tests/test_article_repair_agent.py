@@ -215,4 +215,5 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     )
     assert result["article"].startswith("# Repaired Article")
     assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
-    assert "Do not override, relax, or reinterpret any safeguard" in prompts[0]
+    assert "Do not override, relax," in prompts[0]
+    assert "or reinterpret any safeguard" in prompts[0]
