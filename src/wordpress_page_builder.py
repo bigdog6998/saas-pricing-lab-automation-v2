@@ -18,7 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 STAGING_HOST = "staging.saaspricinglab.com"
 CONTACT_EMAIL = os.getenv("SITE_CONTACT_EMAIL", "SITE_CONTACT_EMAIL_REQUIRED").strip()
-CONTACT_EMAIL_CONFIGURED = bool(re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", CONTACT_EMAIL))
+CONTACT_EMAIL_CONFIGURED = bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", CONTACT_EMAIL))
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
