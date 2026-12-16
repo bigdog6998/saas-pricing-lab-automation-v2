@@ -15,6 +15,7 @@ from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
     distinct_independent_source_domain_count,
+    is_independent_source_role,
     SOURCE_ROLE_VERSION,
     source_role,
     source_domain,
@@ -841,7 +842,7 @@ def research_official_source(
                 or sorted({
                     source_domain(item["source_url"])
                     for item in source_records
-                    if item.get("source_role", "discovered_independent") != "vendor_primary"
+                    if is_independent_source_role(item.get("source_role", "unclassified_publisher"))
                 })
             ),
             "target_met": (
