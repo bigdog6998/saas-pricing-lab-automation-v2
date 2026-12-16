@@ -86,7 +86,7 @@ def validate_article_job(job):
     word_target = job.get("word_target", DEFAULT_WORD_TARGET)
     validate_word_target(word_target)
 
-    vendor_domains = job.get("vendor_domains", domains)
+    vendor_domains = job.get("vendor_domains", [])
     if (
         not isinstance(vendor_domains, list)
         or len(vendor_domains) > MAX_APPROVED_DOMAINS
@@ -293,8 +293,8 @@ def _job_inputs_match(job, checkpoint):
         "additional_source_urls": job.get("additional_source_urls", []),
         "approved_domains": domains,
         "vendor_domains": sorted(
-            normalize_approved_domains(job.get("vendor_domains", job["approved_domains"]))
-            if job.get("vendor_domains", job["approved_domains"]) else set()
+            normalize_approved_domains(job.get("vendor_domains", []))
+            if job.get("vendor_domains", []) else set()
         ),
         "source_role_version": SOURCE_ROLE_VERSION,
         "discovery_policy_version": DISCOVERY_POLICY_VERSION,
