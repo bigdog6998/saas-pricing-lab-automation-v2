@@ -12,7 +12,7 @@ This is a static review of the 19 configured jobs in `config/article_jobs.json`.
 - 19 unique topic IDs.
 - 19 distinct primary keyword phrases.
 - All configured source URLs point to the named vendor's official pricing/help/resource pages.
-- All jobs currently use an 800-word target. The writer and repair prompt specify a 600–1,000 word range. Do not pad articles to hit a word count; expand only when verified source evidence supports useful depth.
+- All production jobs now use a 2,200-word advisory planning target. There is no fixed minimum article length or 1,000-word ceiling; preflight only rejects empty content and applies a 4,000-word processing-safety cap. Do not pad articles to hit a target; expand only when verified source evidence supports useful depth.
 - No configured job is an affiliate partnership. HubSpot, ActiveCampaign, and Semrush are editorial research subjects only.
 - The repository's affiliate-link prompt and WordPress draft-boundary checks are separate safeguards; the live WordPress site's existing outbound links still require a read-only audit.
 
@@ -45,7 +45,7 @@ This is a static review of the 19 configured jobs in `config/article_jobs.json`.
 - [x] Add a conservative queue-wide title-overlap plus primary-keyword-intent gate before research, including configured and generated jobs. This is a deterministic review heuristic, not a full semantic classifier; the latest implementation is awaiting a green CI run before merge.
 - [ ] Reassess actual search intent and cannibalization using Search Console queries once the first articles are live and read-only performance data is available.
 - [ ] Audit the live site for existing articles/URLs before any new article is drafted.
-- [ ] Reassess whether 800 words is sufficient for each intent. Keep shorter pages when they answer the query completely; allow longer evidence-supported guides when needed, without filler.
+- [x] Align job targets with the owner's flexible-length decision: 2,200 words is an advisory production planning target, not a minimum or approval gate. Let evidence and reader intent determine final length.
 - [ ] Keep all product links editorial and direct; do not add affiliate, referral, sponsored, or commission-based links.
 
 ## Status limitation
