@@ -48,14 +48,17 @@ def _digest(value: dict) -> str:
 
 
 def validate_word_target(word_target: int) -> int:
-    """Require every pipeline entry point to use the active editorial range."""
+    """Validate advisory guidance and a hard processing-safety ceiling.
+
+    This does not impose a minimum article length or make the target a quality gate.
+    """
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
         or not MIN_ARTICLE_WORDS <= word_target <= MAX_ARTICLE_WORDS
     ):
         raise ValueError(
-            f"Word target must be between {MIN_ARTICLE_WORDS} and {MAX_ARTICLE_WORDS}."
+            f"Word target must be a positive integer no greater than {MAX_ARTICLE_WORDS}."
         )
     return word_target
 
