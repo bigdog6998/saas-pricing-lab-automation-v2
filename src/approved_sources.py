@@ -19,6 +19,20 @@ SOURCE_ROLE_OVERRIDES = {
     "paddle.com": "vendor_primary",
 }
 
+# Only explicitly recognized non-vendor publisher roles satisfy the independent
+# publisher floor. Unknown domains can still be fetched and assessed, but are
+# unclassified until a registry/authority rule identifies their publisher type.
+INDEPENDENT_SOURCE_ROLES = frozenset({
+    "government",
+    "standards",
+    "academic_research",
+    "analyst_research",
+    "industry_research",
+    "institutional",
+    "industry_reporting",
+    "independent_review",
+})
+
 # Known commercial publishers are vendor-primary by default. This registry is
 # a role heuristic, not a fetch allowlist; explicit job vendor_domains remain
 # authoritative and the version is bound into every research cache/checkpoint.
@@ -145,7 +159,7 @@ if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
 
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
-SOURCE_ROLE_VERSION = 3
+SOURCE_ROLE_VERSION = 4
 
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
@@ -199,7 +213,12 @@ def source_role(url: str, vendor_domains) -> str:
         return "government"
     if host.endswith((".edu", ".ac.uk", ".edu.au")):
         return "academic_research"
-    return "discovered_independent"
+    return "unclassified_publisher"
+
+
+def is_independent_source_role(role: str) -> bool:
+    """Return true only for recognized non-vendor publisher categories."""
+    return isinstance(role, str) and role in INDEPENDENT_SOURCE_ROLES
 
 
 def distinct_source_domain_count(source_records) -> int:
@@ -212,10 +231,11 @@ def distinct_source_domain_count(source_records) -> int:
 
 
 def distinct_independent_source_domain_count(source_records) -> int:
-    """Count distinct publishers not classified as vendor-primary sources.
+    """Count only distinct publishers with a recognized independent role.
 
-    Distinct registrable domains are a diversity measure, not proof of separate
-    ownership or independent corroboration.
+    Unknown/unclassified publishers and vendor-primary sources can contribute
+    relevant page evidence, but neither satisfies the independent-publisher
+    minimum. Distinct registrable domains still do not prove separate ownership.
     """
     return len({
         source_domain(item["source_url"])
@@ -223,6 +243,8 @@ def distinct_independent_source_domain_count(source_records) -> int:
         if (
             isinstance(item, dict)
             and isinstance(item.get("source_url"), str)
-            and item.get("source_role", "discovered_independent") != "vendor_primary"
+            and is_independent_source_role(
+                item.get("source_role", "unclassified_publisher")
+            )
         )
     })
