@@ -977,6 +977,19 @@ def test_research_checkpoint_rejects_forged_independent_publisher_role():
         )
 
 
+def test_research_checkpoint_rejects_changed_vendor_identity():
+    record = make_research_record()
+    with pytest.raises(ValueError, match="vendor identity does not match"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+            vendor_domains=["other.example"],
+        )
+
+
 @pytest.mark.parametrize(
     "timestamp",
     [
