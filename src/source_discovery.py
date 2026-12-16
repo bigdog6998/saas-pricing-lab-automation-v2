@@ -11,6 +11,12 @@ from google.genai import types
 
 from .gemini_retry import generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
+from .approved_sources import (
+    APPROVED_INDEPENDENT_SOURCE_DOMAINS,
+    MIN_DISTINCT_SOURCE_DOMAINS,
+    MAX_SOURCES_PER_DOMAIN,
+    source_domain,
+)
 
 
 MAX_DISCOVERY_CANDIDATES = 20
@@ -70,14 +76,28 @@ Already supplied seed pages:
 {seed_text}
 
 Use Google Search to identify up to {MAX_DISCOVERY_CANDIDATES} additional,
-distinct, directly relevant pages published by the approved vendor(s).
-Prioritize official pricing details, plan comparison tables, feature/limit
-documentation, billing terms, credits/usage rules, and official help-center
-articles. Do not return search-result pages, social posts, third-party blogs,
-affiliate pages, generic home pages, or duplicate/near-duplicate URLs.
-Do not invent URLs. Return a short explanation only; the application will
-extract actual URLs from Google Search grounding metadata and independently
-fetch each page. Search snippets do not count as research evidence.
+distinct, directly relevant pages from the approved source library.
+
+The research must use at least {MIN_DISTINCT_SOURCE_DOMAINS} distinct
+registrable publisher domains, not merely several URLs from one company.
+Seek a balanced mix where relevant:
+- vendor-owned pricing, product and help documentation for current product facts;
+- independent software-review platforms for clearly labelled user-review context;
+- established technology/business reporting and analyst research for market context;
+- government, standards and institutional sources for regulatory, security or
+  technical standards context.
+
+Do not use a third-party review or news page as proof of a vendor's current
+price, plan entitlement, contractual term or product feature when the vendor's
+own current documentation is the proper authority. Do not treat multiple pages
+from one publisher as independent corroboration. Prefer distinct publishers,
+avoid more than {MAX_SOURCES_PER_DOMAIN} selected pages per publisher where
+possible, and skip irrelevant sources rather than filling a quota.
+
+Do not return search-result pages, social posts, affiliate pages, generic home
+pages, or duplicate/near-duplicate URLs. Do not invent URLs. The application
+extracts URLs from grounding metadata and independently fetches each page.
+Search snippets do not count as research evidence.
 """
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
@@ -124,10 +144,38 @@ fetch each page. Search snippets do not count as research evidence.
         if len(candidates) >= MAX_DISCOVERY_CANDIDATES:
             break
 
-    selected.extend(candidates[: max_sources - len(selected)])
-    if len(selected) < 5:
+    # Prefer candidates from publishers not already represented, then
+    # balance the remaining slots across domains. Seed URLs remain first.
+    selected_domain_counts = {}
+    for selected_url in selected:
+        domain = source_domain(selected_url)
+        selected_domain_counts[domain] = selected_domain_counts.get(domain, 0) + 1
+
+    remaining = list(candidates)
+    chosen = []
+    while remaining and len(selected) + len(chosen) < max_sources:
+        remaining.sort(
+            key=lambda candidate: (
+                selected_domain_counts.get(source_domain(candidate), 0)
+                + sum(1 for item in chosen if source_domain(item) == source_domain(candidate)),
+                source_domain(candidate),
+            )
+        )
+        candidate = remaining.pop(0)
+        domain = source_domain(candidate)
+        current_count = selected_domain_counts.get(domain, 0) + sum(
+            1 for item in chosen if source_domain(item) == domain
+        )
+        if current_count >= MAX_SOURCES_PER_DOMAIN:
+            continue
+        chosen.append(candidate)
+
+    selected.extend(chosen)
+    domain_count = len({source_domain(url) for url in selected})
+    if len(selected) < 5 or domain_count < MIN_DISTINCT_SOURCE_DOMAINS:
         raise ValueError(
-            "Source discovery did not find enough approved official pages. "
+            "Source discovery could not assemble five verified candidates "
+            f"across {MIN_DISTINCT_SOURCE_DOMAINS} distinct publisher domains. "
             "Research is held before drafting."
         )
     return selected
