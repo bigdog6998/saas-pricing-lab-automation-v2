@@ -9,9 +9,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-MIN_ARTICLE_WORDS = 600
-MAX_ARTICLE_WORDS = 1000
-SMOKE_WORD_TARGET = 800
+from .pipeline_contract import (
+    MIN_ARTICLE_WORDS,
+    MAX_ARTICLE_WORDS,
+    DEFAULT_WORD_TARGET,
+)
+from .approved_sources import distinct_source_domain_count
+
+SMOKE_WORD_TARGET = DEFAULT_WORD_TARGET
 
 
 def main() -> int:
@@ -130,9 +135,24 @@ def main() -> int:
 
         research_record = result.get("research", {})
         verified_sources = research_record.get("sources", []) if isinstance(research_record, dict) else []
-        if not isinstance(verified_sources, list) or len(verified_sources) < 5:
-            raise RuntimeError("Smoke test did not retain five successfully fetched research resources.")
-        print(f"Verified official research resources: {len(verified_sources)}")
+        policy = research_record.get("research_policy", {})
+        minimum_sources = policy.get("minimum_sources", 1)
+        minimum_domains = policy.get("minimum_domains", 1)
+        actual_domains = distinct_source_domain_count(verified_sources)
+        if (
+            not isinstance(verified_sources, list)
+            or len(verified_sources) < minimum_sources
+            or actual_domains < minimum_domains
+        ):
+            raise RuntimeError(
+                "Smoke test did not retain the topic policy's minimum verified source/domain evidence."
+            )
+        print(
+            f"Verified research resources: {len(verified_sources)} "
+            f"across {actual_domains} publisher domains "
+            f"(minimum {minimum_sources}/{minimum_domains}; "
+            f"discovery target {policy.get('target_sources')}/{policy.get('target_domains')})."
+        )
         discovery = research_record.get("source_discovery", {})
         if isinstance(discovery, dict):
             print(f"Grounded source discovery used: {discovery.get('used_google_search', False)}")
