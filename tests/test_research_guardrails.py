@@ -314,3 +314,99 @@ def test_default_gemini_request_budgets_are_160_daily_and_3200_monthly(monkeypat
     ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
     with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini usage budget reached"):
         reserve_gemini_request("fake-model", "monthly request 3201")
+
+
+
+def test_recent_publisher_modified_date_is_reported_but_not_verified():
+    from datetime import datetime, timezone
+
+    current = datetime.now(timezone.utc).date().isoformat()
+    item = source()
+    item["publisher_date_signals"] = [{
+        "signal_type": "page_modified_metadata",
+        "value": current,
+        "source": "html_meta:datemodified",
+        "verification_status": "unverified",
+    }]
+    result = evaluate_research_sources(record(item))
+    check = result["pricing_verification"]["checks"][0]
+    assessment = check["publisher_date_assessment"]
+    assert assessment["status"] == "recent_date_signal_unverified"
+    assert assessment["freshness_verified"] is False
+    assert assessment["selected_signal"]["verification_status"] == "unverified"
+    assert result["pricing_verification"]["pricing_freshness_verified"] is False
+
+
+def test_stale_publisher_modified_date_requires_review():
+    item = source()
+    item["publisher_date_signals"] = [{
+        "signal_type": "page_modified_metadata",
+        "value": "2024-01-01",
+        "source": "html_meta:datemodified",
+        "verification_status": "unverified",
+    }]
+    result = evaluate_research_sources(record(item))
+    check = result["pricing_verification"]["checks"][0]
+    assert result["status"] == "review"
+    assert check["publisher_date_assessment"]["status"] == "stale_date_signal"
+    assert result["pricing_verification"]["stale_publisher_date_signal_sources"] == [
+        "https://vendor.example/pricing"
+    ]
+    assert result["pricing_verification"]["pricing_freshness_verified"] is False
+
+
+def test_future_publisher_date_signal_requires_review():
+    from datetime import datetime, timedelta, timezone
+
+    future = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+    item = source()
+    item["publisher_date_signals"] = [{
+        "signal_type": "page_modified_metadata",
+        "value": future,
+        "source": "html_meta:datemodified",
+        "verification_status": "unverified",
+    }]
+    result = evaluate_research_sources(record(item))
+    assert result["status"] == "review"
+    assert result["pricing_verification"]["future_publisher_date_signal_sources"] == [
+        "https://vendor.example/pricing"
+    ]
+
+
+def test_unparseable_publisher_date_is_not_treated_as_fresh():
+    item = source()
+    item["publisher_date_signals"] = [{
+        "signal_type": "page_modified_metadata",
+        "value": "sometime recently",
+        "source": "html_meta:datemodified",
+        "verification_status": "unverified",
+    }]
+    result = evaluate_research_sources(record(item))
+    assessment = result["pricing_verification"]["checks"][0]["publisher_date_assessment"]
+    assert assessment["status"] == "unparseable_date_signal"
+    assert assessment["freshness_verified"] is False
+    assert result["pricing_verification"]["pricing_freshness_verified"] is False
+
+
+def test_recent_modified_signal_takes_precedence_over_old_published_date():
+    from datetime import datetime, timezone
+
+    item = source()
+    item["publisher_date_signals"] = [
+        {
+            "signal_type": "page_published_metadata",
+            "value": "2020-01-01",
+            "source": "html_meta:datepublished",
+            "verification_status": "unverified",
+        },
+        {
+            "signal_type": "page_modified_metadata",
+            "value": datetime.now(timezone.utc).date().isoformat(),
+            "source": "html_meta:datemodified",
+            "verification_status": "unverified",
+        },
+    ]
+    result = evaluate_research_sources(record(item))
+    assessment = result["pricing_verification"]["checks"][0]["publisher_date_assessment"]
+    assert assessment["status"] == "recent_date_signal_unverified"
+    assert assessment["selected_signal"]["signal_type"] == "page_modified_metadata"
