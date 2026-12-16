@@ -13,6 +13,7 @@ from .gemini_retry import generate_content_with_fallback
 
 MAX_RESEARCH_LENGTH = 30000
 MAX_ARTICLE_LENGTH = 30000
+MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
 
@@ -128,7 +129,7 @@ def write_article(
     if (
         not isinstance(source_content, str)
         or not source_content.strip()
-        or len(source_content) > MAX_RESEARCH_LENGTH
+        or len(source_content) > MAX_SOURCE_CONTENT_LENGTH
         or research_record.get("source_content_length") != len(source_content)
     ):
         raise ValueError("Original official source evidence is required.")
