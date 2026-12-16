@@ -1018,6 +1018,9 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
 
     assert len(fetch_calls) == 5
     assert len(research_calls) == 1
+    assert "SAFEGUARD-GUIDED RESEARCH BLUEPRINT" in research_calls[0]
+    assert "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT" in research_calls[0]
+    assert "TOPIC-ADAPTIVE EVIDENCE POLICY" in research_calls[0]
     assert len(result["sources"]) == 5
     assert result["source_discovery"]["used_google_search"] is True
     assert result["source_discovery"]["additional_candidates_selected"] == 4
