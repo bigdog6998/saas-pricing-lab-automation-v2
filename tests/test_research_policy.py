@@ -26,6 +26,16 @@ def test_pricing_policy_allows_narrow_first_party_fact_with_one_source():
     assert policy["target_sources"] > policy["minimum_sources"]
 
 
+def test_vendor_specific_crm_software_pricing_is_not_misclassified_as_market_research():
+    policy = build_research_policy(
+        title="CRM Software Pricing Guide",
+        prompt="Research official CRM pricing.",
+    )
+    assert policy["topic_class"] == "first_party_product_facts"
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+
+
 def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
     policy = build_research_policy(
         title="SaaS Pricing Models: Packaging, Billing, and Buyer Trade-offs",
