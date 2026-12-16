@@ -526,6 +526,7 @@ def research_official_source(
     seed_source_urls = list(requested_source_urls)
     discovery_attempted = False
     discovery_candidate_count = 0
+    additional_sources_accepted = 0
     source_records = []
     seen_content_hashes = set()
     seen_contents = []
@@ -674,6 +675,7 @@ def research_official_source(
             vendor_domains=normalized_vendor_domains,
         )
         discovery_report = getattr(discovered_urls, "report", {}) or {}
+        sources_before_discovery = len(source_records)
         print(
             "Official source discovery returned "
             f"{sum(1 for url in discovered_urls if canonical_source_url(url) not in attempted_requested_urls)} additional URL(s)."
@@ -704,6 +706,7 @@ def research_official_source(
                 and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
+        additional_sources_accepted = len(source_records) - sources_before_discovery
 
     independent_domain_count = distinct_independent_source_domain_count(source_records)
     if (
@@ -826,6 +829,8 @@ def research_official_source(
             "rejected_unsafe_count": discovery_report.get("rejected_unsafe_count", 0),
             "duplicate_candidate_count": discovery_report.get("duplicate_count", 0),
             "additional_candidates_selected": discovery_candidate_count,
+            "additional_candidates_attempted": discovery_candidate_count,
+            "additional_sources_accepted": additional_sources_accepted,
             "failed_or_duplicate_candidates": fetch_failure_count,
             "target_sources": research_policy["target_sources"],
             "target_domains": research_policy["target_domains"],
