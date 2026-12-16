@@ -3,6 +3,7 @@
 This module deliberately does not import or call WordPress integration code.
 All generated checkpoints and research cache files live in a temporary directory.
 """
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -12,9 +13,11 @@ from unittest.mock import patch
 from .pipeline_contract import (
     MIN_ARTICLE_WORDS,
     MAX_ARTICLE_WORDS,
-    DEFAULT_WORD_TARGET,
 )
-from .approved_sources import distinct_source_domain_count, distinct_independent_source_domain_count
+from .approved_sources import (
+    distinct_source_domain_count,
+    distinct_independent_source_domain_count,
+)
 
 SMOKE_WORD_TARGET = 800
 
@@ -134,18 +137,25 @@ def main() -> int:
             ),
             patch.object(research_pipeline, "CACHE_DIR", cache_dir),
         ):
-            result = article_pipeline.create_article(
-                topic_id=job["topic_id"],
-                title=job["title"],
-                research_prompt=job["research_prompt"],
-                source_url=job["source_url"],
-                additional_source_urls=job["additional_source_urls"],
-                approved_domains=job["approved_domains"],
-                vendor_domains=job["vendor_domains"],
-                primary_keyword=job["primary_keyword"],
-                word_target=job["word_target"],
-                progress_path=progress_path,
-            )
+            try:
+                result = article_pipeline.create_article(
+                    topic_id=job["topic_id"],
+                    title=job["title"],
+                    research_prompt=job["research_prompt"],
+                    source_url=job["source_url"],
+                    additional_source_urls=job["additional_source_urls"],
+                    approved_domains=job["approved_domains"],
+                    vendor_domains=job["vendor_domains"],
+                    primary_keyword=job["primary_keyword"],
+                    word_target=job["word_target"],
+                    progress_path=progress_path,
+                )
+            except Exception as error:
+                diagnostics = getattr(error, "diagnostics", None)
+                if isinstance(diagnostics, dict):
+                    print("Structured research failure diagnostics:")
+                    print(json.dumps(diagnostics, ensure_ascii=False, indent=2)[:12000])
+                raise
 
         research_record = result.get("research", {})
         verified_sources = research_record.get("sources", []) if isinstance(research_record, dict) else []
@@ -154,18 +164,29 @@ def main() -> int:
             raise RuntimeError("Smoke test returned a malformed research policy.")
         minimum_sources = policy.get("minimum_sources", 1)
         minimum_domains = policy.get("minimum_domains", 1)
+        minimum_independent_domains = policy.get("minimum_independent_domains", 0)
         if not isinstance(verified_sources, list):
             raise RuntimeError("Smoke test returned a malformed source inventory.")
         actual_domains = distinct_source_domain_count(verified_sources)
-        if len(verified_sources) < minimum_sources or actual_domains < minimum_domains:
+        actual_independent_domains = distinct_independent_source_domain_count(verified_sources)
+        if (
+            len(verified_sources) < minimum_sources
+            or actual_domains < minimum_domains
+            or actual_independent_domains < minimum_independent_domains
+        ):
             raise RuntimeError(
-                "Smoke test did not retain the topic policy's minimum verified source/domain evidence."
+                "Smoke test did not retain the topic policy's minimum verified source, "
+                "publisher-domain, and independent-publisher evidence."
             )
         print(
             f"Verified research resources: {len(verified_sources)} "
             f"across {actual_domains} publisher domains "
-            f"(minimum {minimum_sources}/{minimum_domains}; "
-            f"discovery target {policy.get('target_sources')}/{policy.get('target_domains')})."
+            f"(minimum {minimum_sources} sources, {minimum_domains} domains, "
+            f"{minimum_independent_domains} non-vendor domains; discovery target "
+            f"{policy.get('target_sources')} sources, {policy.get('target_domains')} domains, "
+            f"{policy.get('target_independent_domains')} non-vendor domains)."
+        )
+        print(f"Verified non-vendor publisher domains: {actual_independent_domains}")
         )
         discovery = research_record.get("source_discovery", {})
         if isinstance(discovery, dict):
