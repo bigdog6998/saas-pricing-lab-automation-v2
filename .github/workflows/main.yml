@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+      test_gemini_connection:
+        description: "Send one budgeted Gemini request to verify the API connection; no article or website action"
+        required: false
+        type: boolean
+        default: false
       confirm_automation_run:
         description: "Approve one article-processing run on main; does not approve public publishing"
         required: false
@@ -75,10 +80,15 @@ jobs:
           CONFIRM_AUTOMATION_RUN: ${{ inputs.confirm_automation_run }}
           INITIALIZE_STATE: ${{ inputs.initialize_state }}
           INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
+          TEST_GEMINI_CONNECTION: ${{ inputs.test_gemini_connection }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM_AUTOMATION_RUN" = "true" ] && { [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; }; then
             echo "::error::State/budget initialization must be a separate manual run. Do not combine first-run initialization with article processing."
+            exit 1
+          fi
+          if [ "$TEST_GEMINI_CONNECTION" = "true" ] && { [ "$CONFIRM_AUTOMATION_RUN" = "true" ] || [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; }; then
+            echo "::error::The Gemini connection test must be a separate run using an existing restored usage ledger."
             exit 1
           fi
 
@@ -288,6 +298,10 @@ jobs:
 
       - name: Run safe starter
         run: python -m src.main
+
+      - name: Test Gemini API connection without website actions
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.test_gemini_connection == true && steps.verify_state.outputs.state_ready == 'true'
+        run: python -m src.gemini_connection_test
 
       - name: Upload and independently verify Dropbox snapshot when connected
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
