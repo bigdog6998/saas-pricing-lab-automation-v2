@@ -108,14 +108,14 @@ def make_research_record():
             "checked_at": checked,
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
-            "source_role": "unclassified",
+            "source_role": "vendor_primary",
             "content": content,
         }
         for url, content in zip(urls, contents)
     ]
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
-        f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
+        f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
@@ -129,6 +129,9 @@ def make_research_record():
         "source_urls": urls,
         "sources": sources,
         "approved_domains": expand_approved_domains(["example.com"]),
+        "vendor_domains": ["example.com"],
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "checked_at": checked,
         "research": (
             "## Claim-Level Evidence Map\n"
@@ -1289,14 +1292,14 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
                 "publisher_date_signals": [],
                 "publisher_date_signals_verified": False,
-                "source_role": "unclassified",
+                "source_role": "vendor_primary",
                 "content": f"Unique official evidence for source number {index + 1}.",
             }
             for index, url in enumerate(requested)
         ]
         evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
-            f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
+            f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
             f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(records)
         )
@@ -1320,6 +1323,9 @@ def test_changing_additional_sources_invalidates_saved_research(
             "source_urls": [item["source_url"] for item in records],
             "sources": records,
             "approved_domains": expand_approved_domains(["example.com"]),
+            "vendor_domains": ["example.com"],
+            "source_role_version": SOURCE_ROLE_VERSION,
+            "discovery_policy_version": DISCOVERY_POLICY_VERSION,
             "checked_at": records[-1]["checked_at"],
             "research": (
                 "## Claim-Level Evidence Map\n"
