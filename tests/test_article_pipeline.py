@@ -966,6 +966,11 @@ def test_research_checkpoint_accepts_current_approved_domain():
 def test_research_checkpoint_rejects_forged_independent_publisher_role():
     record = make_research_record()
     record["sources"][0]["source_role"] = "industry_reporting"
+    record["source_content"] = record["source_content"].replace(
+        "SOURCE ROLE: unclassified_publisher",
+        "SOURCE ROLE: industry_reporting",
+        1,
+    )
 
     with pytest.raises(ValueError, match="publisher role does not match"):
         article_pipeline.validate_research_checkpoint(
