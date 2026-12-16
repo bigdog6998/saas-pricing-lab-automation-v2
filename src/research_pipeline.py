@@ -258,6 +258,7 @@ def validate_cache_record(
         or not valid_timestamp(item.get("checked_at"))
         or not valid_publisher_date_signals(item.get("publisher_date_signals"))
         or item.get("publisher_date_signals_verified") is not False
+        or item.get("source_role") != source_role(item["source_url"], cached_vendor_values)
         for index, item in enumerate(source_records)
     ):
         return False
