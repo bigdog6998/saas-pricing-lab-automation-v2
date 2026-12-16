@@ -156,7 +156,6 @@ def expand_approved_domains(vendor_domains) -> list[str]:
 
 def source_role(url: str, vendor_domains) -> str:
     domain = source_domain(url)
-    catalogue_domains = set(APPROVED_INDEPENDENT_SOURCE_DOMAINS)
     vendor_roots = {
         registrable_domain(item)
         for item in normalize_approved_domains(vendor_domains)
