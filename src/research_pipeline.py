@@ -434,7 +434,7 @@ def research_official_source(
 
     normalized_domains = expand_approved_domains(approved_domains)
     if vendor_domains is None:
-        vendor_domains = approved_domains
+        vendor_domains = []
     try:
         normalized_vendor_domains = (
             sorted(normalize_approved_domains(vendor_domains))
@@ -748,7 +748,11 @@ def research_official_source(
             ],
         })
 
-    source_quality_audit = evaluate_research_sources({"sources": source_records, "research_policy": research_policy})
+    source_quality_audit = evaluate_research_sources({
+        "sources": source_records,
+        "research_policy": research_policy,
+        "vendor_domains": normalized_vendor_domains,
+    })
     if source_quality_audit["status"] != "pass":
         raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
 
