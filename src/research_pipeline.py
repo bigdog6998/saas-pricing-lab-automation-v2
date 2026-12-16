@@ -472,8 +472,20 @@ def research_official_source(
             source = fetch_official_page(requested_url, approved_domains)
         except EmergencyStopError:
             raise
-        except Exception:
+        except Exception as error:
             fetch_failure_count += 1
+            # Keep source-fetch diagnostics useful without exposing page content,
+            # credentials, or response bodies. URLs are prevalidated against the
+            # approved-domain allowlist before this loop.
+            reason = "".join(
+                character for character in str(error)
+                if character.isprintable()
+            )[:240]
+            print(
+                "Official source fetch failed: "
+                f"{requested_url} "
+                f"({type(error).__name__}: {reason or 'no detail supplied'})"
+            )
             continue
         if (
             not isinstance(source, dict)
