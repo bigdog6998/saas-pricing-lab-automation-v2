@@ -46,6 +46,10 @@ MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
 
 
+class ClaimEvidenceQuoteMismatchError(ValueError):
+    """A model-declared direct quotation is not verbatim in its fetched source."""
+
+
 class InsufficientResearchEvidenceError(RuntimeError):
     """Fail-closed research minimum with safe, structured diagnostics."""
 
@@ -522,7 +526,7 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
                 return re.sub(r"\s+", " ", value).strip().casefold()
 
             if len(excerpt) < 8 or normalize_quote(excerpt) not in normalize_quote(sources[source_url]):
-                raise ValueError(
+                raise ClaimEvidenceQuoteMismatchError(
                     "A direct research claim quotation does not match its fetched "
                     f"official source ({source_url}); the claim cannot be treated as verified."
                 )
@@ -1026,7 +1030,40 @@ def research_official_source(
         )
 
     research_readiness = validate_research_readiness(result["research"])
-    claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
+    try:
+        claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
+    except ClaimEvidenceQuoteMismatchError as first_error:
+        # A single focused repair gives the model one chance to correct a
+        # quotation-formatting mistake. The deterministic verifier remains
+        # authoritative; a second mismatch still blocks the research.
+        repair_prompt = (
+            prompt
+            + "\\n\\nBOUNDED CLAIM-QUOTE REPAIR: Your previous research brief contained "
+            "at least one entry labelled DIRECT whose quotation was not an exact "
+            "contiguous excerpt from the named fetched source. Rebuild the complete "
+            "research brief using only the supplied source content. Copy every "
+            "quotation character-for-character from the named source; do not "
+            "paraphrase, summarize, combine distant passages, or reconstruct text. "
+            "If you cannot copy an exact supporting excerpt, change that entry's "
+            "Evidence status to AMBIGUOUS or ABSENT and explain why. Preserve all "
+            "required headings and the Research Readiness section. Do not relax "
+            "any evidence requirement."
+        )
+        repaired = research(repair_prompt, source_content=source_content)
+        if (
+            not isinstance(repaired, dict)
+            or not isinstance(repaired.get("research"), str)
+            or not repaired["research"].strip()
+            or len(repaired["research"]) > MAX_RESEARCH_CONTENT
+            or not isinstance(repaired.get("model"), str)
+            or not repaired["model"].strip()
+        ):
+            raise ValueError(
+                "The bounded claim-quote repair returned an invalid research result."
+            ) from first_error
+        result = repaired
+        research_readiness = validate_research_readiness(result["research"])
+        claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
 
     record = {
         "title": title,
