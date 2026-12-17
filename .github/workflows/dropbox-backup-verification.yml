@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the reviewed backup implementation
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           path: backup-code
