@@ -300,12 +300,12 @@ def evaluate_research_sources(record):
             "industry_reporting": (0.80, "industry_reporting"),
             "independent_review": (0.74, "independent_review"),
             "community_directory": (0.45, "community_directory"),
-            "unclassified_publisher": (0.45, "unclassified_publisher"),
+            "unclassified_publisher": (0.70, "unclassified_publisher"),
         }
         score, label = role_scores.get(
             role,
             (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk")
-            else ((0.93, "academic") if host.endswith(".edu") else (0.45, "unclassified_publisher")),
+            else ((0.93, "academic") if host.endswith(".edu") else (0.70, "unclassified_publisher")),
         )
         authority.append({
             "source_url": url,
