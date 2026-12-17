@@ -152,13 +152,19 @@ not answer it; it does not mean the vendor lacks the feature or term.
 Do not fill gaps with general model knowledge. Do not turn an absence
 of evidence into a negative product claim.
 
-E. Research quality decision. If important reader questions are not
-covered, say so explicitly in Missing Information and explain what
-additional official evidence would be needed. Do not invent or guess
-URLs, pretend to have searched the web, or claim that more research was
-performed than the supplied source material supports. Only supplied,
-successfully fetched, URL-validated pages count as sources. They may come
-from the curated catalogue or from topic-specific open-web discovery.
+E. Research quality decision. If some requested reader questions are not covered, say so explicitly
+in Missing Information and explain what additional evidence would be
+needed. Do not treat every unanswered sub-question as a critical blocker.
+First determine whether the supplied reputable, successfully fetched
+sources support a useful, coherent article on a narrower subset of the
+topic. If they do, narrow the article's scope to those supported questions,
+make the scope clear in the title/introduction, and proceed READY while
+listing all out-of-scope questions as limitations in Missing Information.
+Do not claim to cover unsupported topics, and do not invent or guess URLs,
+pretend to have searched the web, or claim more research than the supplied
+material supports. Only supplied, successfully fetched, URL-validated
+pages count as sources. They may come from the curated catalogue or
+topic-specific open-web discovery.
 When the appended research policy and deterministic source-quality report
 permit the one-source fallback, do not HOLD solely because additional
 publishers or corroboration are unavailable. This applies to every research
