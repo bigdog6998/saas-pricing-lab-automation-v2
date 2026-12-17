@@ -1187,6 +1187,9 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
 
     assert len(attempt_prompts) == 2
     assert "BOUNDED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
+    assert "https://example.com/pricing" in attempt_prompts[1]
+    assert "The Starter plan costs $25 per month." in attempt_prompts[1]
+    assert "do not keep it DIRECT" in attempt_prompts[1]
     assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
     assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
     assert len(fetch_calls) == 1
