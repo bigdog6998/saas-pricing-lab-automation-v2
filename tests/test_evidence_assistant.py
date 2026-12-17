@@ -779,3 +779,62 @@ def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
     # The sibling half is not attempted after the left branch fails closed.
     assert len(prompts) == 3
     assert all(client.closed for client in clients)
+
+
+
+def test_long_source_prompt_uses_relevant_excerpt_and_keeps_full_source_quote_check(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    quote = "The Basic plan costs $10 per month."
+    long_source = ("Unrelated background about software markets. " * 500) + quote
+    record = research_record()
+    record["source_content"] = long_source
+    record["sources"][0]["content"] = long_source
+    client = configure_auditor(
+        monkeypatch,
+        audit_payload(item(sentence, quote=quote)),
+    )
+
+    result = evidence_assistant.audit_article_claims(sentence, record)
+
+    assert result["passed"] is True
+    assert quote in client.captured["prompt"]
+    assert len(client.captured["prompt"]) < len(long_source)
+    assert len(
+        evidence_assistant._source_excerpt_for_batch(
+            long_source, [sentence], [
+                {
+                    "claim": sentence,
+                    "exact_quote": quote,
+                    "qualification": "",
+                    "evidence_status": "DIRECT",
+                    "source_url": SOURCE_URL,
+                }
+            ],
+        )
+    ) <= evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
+
+
+def test_batch_claim_ledger_is_filtered_to_relevant_entries():
+    ledger = [
+        {
+            "claim": "The Basic plan costs $10 per month.",
+            "exact_quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price.",
+            "evidence_status": "DIRECT",
+            "source_url": SOURCE_URL,
+        },
+        {
+            "claim": "The Enterprise plan includes SAML single sign-on.",
+            "exact_quote": "Enterprise supports SAML.",
+            "qualification": "Enterprise tier only.",
+            "evidence_status": "DIRECT",
+            "source_url": SOURCE_URL,
+        },
+    ]
+
+    selected = evidence_assistant._select_batch_claim_ledger(
+        ["The Basic plan costs $10 per month."],
+        ledger,
+    )
+
+    assert selected == [ledger[0]]
