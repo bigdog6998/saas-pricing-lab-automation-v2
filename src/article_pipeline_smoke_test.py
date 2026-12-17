@@ -84,14 +84,11 @@ def main() -> int:
         # Discovery must still search beyond the configured seeds.
         "source_url": "https://www.paddle.com/blog/saas-pricing-models-strategies-fltr",
         "additional_source_urls": [
-            "https://onlinelibrary.wiley.com/doi/full/10.1111/poms.13729",
             "https://www.empact.partners/empact-zone/saas-pricing-statistics",
             "https://index.sbigrowth.com/ga/2025-state-of-saas-pricing-report-part-2",
         ],
         "approved_domains": [
             "paddle.com",
-            "wiley.com",
-            "onlinelibrary.wiley.com",
             "empact.partners",
             "sbigrowth.com",
             "index.sbigrowth.com",
