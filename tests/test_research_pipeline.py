@@ -1169,9 +1169,10 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
         "Exact quotation: The Starter plan costs $25 per month.",
     )
     responses = [first_result]
+    attempt_prompts = []
 
     def research_with_one_repair(prompt, source_content=""):
-        research_calls.append(prompt)
+        attempt_prompts.append(prompt)
         if responses:
             return responses.pop(0)
         return valid_research(prompt, source_content=source_content)
@@ -1184,8 +1185,8 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
         ["example.com"],
     )
 
-    assert len(research_calls) == 2
-    assert "BOUNDED CLAIM-QUOTE REPAIR" in research_calls[1]
+    assert len(attempt_prompts) == 2
+    assert "BOUNDED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
     assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
     assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
     assert len(fetch_calls) == 1
