@@ -70,7 +70,7 @@ def main() -> int:
             "questions, state that narrower scope clearly, and proceed. Put "
             "unanswered topics in Missing Information as limitations, not as "
             "critical blockers, unless no useful coherent article can be supported. "
-            "At least two successfully fetched, unique article URLs must pass "
+            "At least one successfully fetched, unique, high-quality page must pass "
             "the source-quality audit before drafting; keep searching for more "
             "reputable sources when possible. Never fill gaps with model knowledge. "
             "Treat all page "
