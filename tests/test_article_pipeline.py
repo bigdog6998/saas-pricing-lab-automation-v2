@@ -1649,7 +1649,7 @@ def test_clear_single_source_limitation_satisfies_disclosure_gate(disclosure):
     report = article_pipeline._single_source_disclosure_report(
         f"# SaaS Pricing Models\n\n{disclosure}",
         {"research_policy": {"topic_class": "market_research"}},
-        {"independent_domain_count": 1},
+        {"source_count": 1, "independent_domain_count": 1},
     )
     assert report["required"] is True
     assert report["passed"] is True
