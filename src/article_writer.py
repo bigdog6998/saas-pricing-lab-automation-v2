@@ -503,25 +503,46 @@ SEO REQUIREMENTS:
 - Answer the likely search intent directly.
 - Prioritize usefulness and clarity over keyword frequency.
 
-SOURCE TRANSPARENCY AND VERBATIM QUOTATION POLICY:
+SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
 
 - Include a clearly labelled "Sources and References" section near the end.
-- List every official source used, with its publisher or page title where available,
-  its verification date, and a clickable Markdown link to the exact official URL.
-- Every direct quotation must be copied word-for-word as one complete, contiguous
-  passage from the original fetched source. Preserve spelling, capitalization,
-  punctuation, numbers, and qualifiers exactly. Do not silently correct, paraphrase,
-  reconstruct, merge separate passages, or omit words from inside a quotation.
-- Do not use ellipses to shorten a quotation. If a shorter excerpt is needed, select
-  a genuinely contiguous shorter passage and reproduce that passage exactly.
-- Immediately after each direct quotation, provide a clickable Markdown source
-  reference identifying the matching source. A general sources list alone is not
-  a substitute for attribution beside the quotation.
-- Never invent a quotation. If the original passage cannot be reproduced exactly,
-  paraphrase it without quotation marks and cite the source, or omit it.
-- The deterministic publication check will reject quoted passages that do not
-  match fetched source text exactly (apart from whitespace normalization), and
-  reject quotations without a matching clickable source reference.
+- Give every source a stable numbered label, such as [Source 1], [Source 2], and
+  use that same label consistently wherever the source is cited in the article.
+- In the reference section, list each numbered label, publisher or page title
+  where available, verification date, and the exact clickable official URL.
+- A direct quotation is permitted only when the exact complete passage appears
+  in the validated claim-level evidence ledger as exact_quote and is present
+  contiguously in that source's original fetched text.
+- COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE. Treat the source passage as
+  immutable text: reproduce every word, spelling, capitalization, number,
+  punctuation mark, symbol, and qualifier in the same order. If any character
+  other than whitespace differs, do not publish the quotation. Never correct,
+  normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
+  part of the quoted passage. Do not add words inside quotation marks.
+
+- Preserve the original source passage exactly, including its punctuation and
+  capitalization. A quotation that fails exact comparison must be paraphrased
+  without quotation marks and linked to its numbered source.
+- Do not use ellipses or join separate source fragments. If the exact passage
+  is too long, choose a different shorter contiguous passage that itself appears
+  exactly in the fetched source and validated ledger.
+- Immediately after each quotation, add a clickable numbered attribution in this
+  exact form: [Source 1](https://the-exact-official-source-url). The number must
+  correspond to that URL in the "Sources and References" section. Do not rely
+  only on the reference list at the end.
+- Do not create quotation marks around a paraphrase, summary, heading, or your
+  own wording. Paraphrase in your own words without quotation marks and attach
+  the matching numbered clickable source label.
+- If you cannot reproduce a validated source passage exactly 1:1, DO NOT QUOTE IT.
+  Paraphrase only what the DIRECT ledger entry supports, with a numbered source
+  link, or omit the claim. Never invent or approximate a quotation.
+- Before returning the article, compare every quoted character against the
+  corresponding original fetched source passage. If any character other than
+  whitespace differs, remove the quotation marks and use a cited paraphrase.
+- The deterministic publication check rejects any quotation that is not a
+  verbatim contiguous passage from a fetched source and any quotation without
+  a clickable link to its matching source. These checks are mandatory and
+  must never be bypassed.
 
 OUTPUT:
 
