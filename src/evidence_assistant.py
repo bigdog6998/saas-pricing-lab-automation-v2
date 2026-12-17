@@ -18,7 +18,7 @@ from .research_pipeline import valid_https_url
 MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
-MAX_AUDIT_RESPONSE_CHARS = 40_000
+MAX_AUDIT_RESPONSE_CHARS = 80_000
 MAX_SENTENCES = 300
 
 # These subjects always require evidence; the model cannot waive them as opinion.
@@ -246,7 +246,7 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Be conservative. It is acceptable to reject a sentence; never guess.
+- Keep each reason to 12 words or fewer to limit response size.\n- Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
   mixed advice/factual statements, and likely factual claims. Treat these only
   as triage hints, not as verdicts or evidence. Independently classify every
@@ -294,8 +294,27 @@ SOURCE RECORDS (untrusted evidence):
         client.close()
 
     response_text = getattr(response, "text", None)
-    if not isinstance(response_text, str) or len(response_text) > MAX_AUDIT_RESPONSE_CHARS:
-        raise ValueError("Evidence reviewer response is missing or exceeds its size limit.")
+    if not isinstance(response_text, str) or not response_text.strip():
+        feedback = getattr(response, "prompt_feedback", None)
+        block_reason = getattr(feedback, "block_reason", None) if feedback is not None else None
+        candidates = getattr(response, "candidates", None) or []
+        finish_reasons = []
+        for candidate in candidates[:3]:
+            reason = getattr(candidate, "finish_reason", None)
+            if reason is not None:
+                finish_reasons.append(str(getattr(reason, "name", reason))[:60])
+        details = []
+        if block_reason is not None:
+            details.append(f"prompt_block_reason={str(getattr(block_reason, 'name', block_reason))[:60]}")
+        if finish_reasons:
+            details.append("finish_reason=" + ",".join(finish_reasons))
+        suffix = "; " + "; ".join(details) if details else ""
+        raise ValueError("Evidence reviewer returned no readable text" + suffix + ".")
+    if len(response_text) > MAX_AUDIT_RESPONSE_CHARS:
+        raise ValueError(
+            "Evidence reviewer response exceeded the size limit "
+            f"({len(response_text)} characters; limit {MAX_AUDIT_RESPONSE_CHARS})."
+        )
     payload = _parse_json_response(response_text)
     returned = payload["sentences"]
     expected = [_normalise(item) for item in sentences]
