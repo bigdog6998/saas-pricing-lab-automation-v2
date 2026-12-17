@@ -1247,15 +1247,12 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
 
 
 @pytest.mark.parametrize("successful_pages", [1, 2, 3, 4])
-def test_fewer_than_five_successful_fetches_stop_before_research(
+def test_partial_source_failures_do_not_block_research_when_one_good_page_remains(
     tmp_path, monkeypatch, successful_pages
 ):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src.research_policy import build_research_policy
     monkeypatch.setattr(research_pipeline, "build_research_policy", build_research_policy)
-    from src import research_guardrails
-    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
-    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
     urls = [f"https://example.com/page-{index}" for index in range(5)]
     urls[0] = "https://example.com/pricing"
     monkeypatch.setattr(
@@ -1273,25 +1270,25 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
-            "content": f"Unique official page evidence {index}.",
+            "content": (
+                f"Unique official page evidence {index}. "
+                "The Starter plan costs $20 per month."
+            ),
         }
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
-    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
-        research_pipeline.research_official_source(
-            "insufficient-topic",
-            "Research customer reviews and satisfaction for CRM tools.",
-            urls[0],
-            ["example.com"],
-            vendor_domains=[],
-        )
+    result = research_pipeline.research_official_source(
+        "partial-source-topic",
+        "Research current CRM pricing and plans.",
+        urls[0],
+        ["example.com"],
+        vendor_domains=[],
+    )
 
     assert len(fetch_calls) == 5
-    assert caught.value.diagnostics["actual_sources"] == successful_pages
-    assert caught.value.diagnostics["actual_independent_domains"] == 0
-    assert "independent publishers" in caught.value.diagnostics["summary"]
-    assert "Research was held" in str(caught.value)
-    assert research_calls == []
+    assert len(result["sources"]) == successful_pages
+    assert len(research_calls) == 1
+    assert result["research_policy"]["minimum_sources"] == 1
 
 
 
