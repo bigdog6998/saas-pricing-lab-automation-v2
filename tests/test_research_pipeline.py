@@ -230,6 +230,91 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert len(research_calls) == 1
 
 
+def test_transient_source_timeout_is_retried_with_bounded_attempts(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    original_fetch = research_pipeline.fetch_official_page
+    attempts = {"count": 0}
+    delays = []
+
+    def timeout_twice(url, approved_domains):
+        attempts["count"] += 1
+        if attempts["count"] < 3:
+            raise TimeoutError("temporary read timeout")
+        return original_fetch(url, approved_domains)
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_twice)
+    monkeypatch.setattr(research_pipeline.time, "sleep", delays.append)
+    result = research_pipeline.research_official_source(
+        "transient-timeout-topic",
+        "Summarize official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == 1
+    assert attempts["count"] == research_pipeline.MAX_SOURCE_FETCH_ATTEMPTS
+    assert delays == [0.5, 1.0]
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
+def test_source_retry_classifier_retries_transient_but_not_permanent_http_errors():
+    from urllib.error import HTTPError, URLError
+    import socket
+
+    assert research_pipeline._is_retryable_source_error(TimeoutError())
+    assert research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 503, "unavailable", {}, None)
+    )
+    assert research_pipeline._is_retryable_source_error(
+        URLError(socket.timeout("timed out"))
+    )
+    assert not research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 403, "forbidden", {}, None)
+    )
+    assert not research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 404, "not found", {}, None)
+    )
+
+
+def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    policy = {
+        "version": 99, "topic_class": "test_market",
+        "minimum_sources": 1, "minimum_domains": 1,
+        "minimum_independent_domains": 0,
+        "target_sources": 5, "target_domains": 3,
+        "target_independent_domains": 2, "maximum_sources": 10,
+        "rationale": "Broader discovery is preferred, not mandatory.",
+        "decision_rule": "One verified source is the floor; claims must remain narrow.",
+    }
+    monkeypatch.setattr(
+        research_pipeline, "build_research_policy",
+        lambda title="", prompt="": policy,
+    )
+
+    def failed_discovery(**kwargs):
+        raise TimeoutError("Grounded search timed out")
+
+    monkeypatch.setattr(
+        source_discovery, "discover_official_source_urls", failed_discovery
+    )
+    result = research_pipeline.research_official_source(
+        "discovery-outage-topic",
+        "Research official SaaS pricing facts.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == 1
+    assert result["sources"][0]["source_url"] == "https://example.com/pricing"
+    assert result["research_policy"]["minimum_sources"] == 1
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
 def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     strict_policy = {
@@ -1037,6 +1122,36 @@ def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
         research_pipeline.validate_claim_evidence_map(brief.replace("$20", "$25"), source)
     with pytest.raises(ValueError, match="not fetched"):
         research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
+
+
+def test_claim_evidence_map_accepts_html_and_typographic_equivalent_quotes():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Starter plan costs $20&nbsp;per month — billed annually.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\nClaim: Starter costs $20 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month - billed annually.\n"
+        "Qualification: Annual billing.\nEvidence status: DIRECT\n"
+    )
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+    assert result[0]["evidence_status"] == "DIRECT"
+
+
+def test_claim_evidence_map_still_rejects_substantively_inaccurate_quotes():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Starter plan costs $20 per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\nClaim: Starter costs $25 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        research_pipeline.validate_claim_evidence_map(brief, source)
 
 
 def test_claim_evidence_map_requires_direct_evidence():
