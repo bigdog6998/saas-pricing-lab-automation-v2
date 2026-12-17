@@ -527,9 +527,9 @@ def test_article_writer_repairs_one_nonverbatim_published_quote(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     rejected_quote = "This quotation is not actually in the source."
     invalid_article = (
-        '# Best CRM Software\\n\\n'
-        f'"{rejected_quote}" [Source](https://example.com/pricing).\\n\\n'
-        '## Pricing Considerations\\n\\n'
+        '# Best CRM Software\n\n'
+        f'"{rejected_quote}" [Source](https://example.com/pricing).\n\n'
+        '## Pricing Considerations\n\n'
         'Compare the available evidence carefully.'
     )
     calls = []
@@ -563,9 +563,9 @@ def test_article_writer_fails_closed_if_quote_repair_still_mismatches(monkeypatc
     fake_client = setup_fake_client(monkeypatch)
     rejected_quote = "This quotation is not actually in the source."
     invalid_article = (
-        '# Best CRM Software\\n\\n'
-        f'"{rejected_quote}" [Source](https://example.com/pricing).\\n\\n'
-        '## Pricing Considerations\\n\\n'
+        '# Best CRM Software\n\n'
+        f'"{rejected_quote}" [Source](https://example.com/pricing).\n\n'
+        '## Pricing Considerations\n\n'
         'Compare the available evidence carefully.'
     )
     calls = []
