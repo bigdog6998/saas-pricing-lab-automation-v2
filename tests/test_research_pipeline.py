@@ -1675,3 +1675,184 @@ def test_source_content_quality_detects_challenge_split_across_lines():
         "Please enable\n JavaScript and cookies to continue."
     )
     assert research_pipeline.source_content_quality_problem(challenge) is not None
+
+# Offline five-scenario reliability regression suite.
+# These cases mock every network/model boundary; they never call Gemini or publish.
+
+def _raise_discovery_error(**kwargs):
+    raise RuntimeError("simulated search-provider outage")
+
+
+def _set_higher_discovery_targets(monkeypatch, *, sources=2, domains=2):
+    policy = dict(research_pipeline.build_research_policy())
+    policy.update({
+        "target_sources": sources,
+        "target_domains": domains,
+        "target_independent_domains": 0,
+        "minimum_sources": 1,
+        "minimum_domains": 1,
+        "minimum_independent_domains": 0,
+    })
+    monkeypatch.setattr(
+        research_pipeline,
+        "build_research_policy",
+        lambda title="", prompt="": policy,
+    )
+    return policy
+
+
+def test_reliability_scenario_1_transient_timeout_recovers_offline(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    real_mock_fetch = research_pipeline.fetch_official_page
+    attempts = []
+
+    def timeout_then_recover(url, domains):
+        attempts.append(url)
+        if len(attempts) == 1:
+            raise TimeoutError("simulated temporary timeout")
+        return real_mock_fetch(url, domains)
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_then_recover)
+    monkeypatch.setattr(research_pipeline.time, "sleep", lambda delay: None)
+
+    result = research_pipeline.research_official_source(
+        "reliability-timeout",
+        "Research official software pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(attempts) == 2
+    assert len(fetch_calls) == 0  # the original fixture is wrapped, not called directly
+    assert result["research_readiness"]["decision"] == "READY"
+    assert len(research_calls) == 1
+
+
+def test_reliability_scenario_2_rejects_challenge_and_uses_replacement(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    original_fetch = research_pipeline.fetch_official_page
+    seed_url = "https://example.com/pricing"
+    replacement_url = "https://publisher.example/pricing-study"
+
+    def challenge_seed_then_valid_replacement(url, domains):
+        if url == seed_url:
+            return {
+                "source_url": url,
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "publisher_date_signals": [],
+                "publisher_date_signals_verified": False,
+                "content": (
+                    "Checking your browser. Please enable JavaScript and cookies "
+                    "to continue. Access denied by automated security check."
+                ),
+            }
+        return original_fetch(url, domains)
+
+    monkeypatch.setattr(
+        research_pipeline, "fetch_official_page", challenge_seed_then_valid_replacement
+    )
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: [replacement_url],
+    )
+
+    result = research_pipeline.research_official_source(
+        "reliability-replacement",
+        "Research official software pricing.",
+        seed_url,
+        ["example.com"],
+    )
+
+    assert [item["source_url"] for item in result["sources"]] == [replacement_url]
+    assert result["research_readiness"]["decision"] == "READY"
+
+
+def test_reliability_scenario_3_discovery_outage_keeps_verified_seed(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    policy = _set_higher_discovery_targets(monkeypatch, sources=2, domains=2)
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        _raise_discovery_error,
+    )
+
+    result = research_pipeline.research_official_source(
+        "reliability-discovery-outage",
+        "Research official software pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == policy["minimum_sources"] == 1
+    assert result["source_discovery"]["fallback_used"] is True
+    assert result["research_readiness"]["decision"] == "READY"
+
+
+def test_reliability_scenario_4_one_strong_source_supports_narrow_scope(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    policy = _set_higher_discovery_targets(monkeypatch, sources=4, domains=3)
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: [],
+    )
+    captured_prompts = []
+    original_research = research_pipeline.research
+
+    def capture_scoped_prompt(prompt, source_content=""):
+        captured_prompts.append(prompt)
+        return original_research(prompt, source_content=source_content)
+
+    monkeypatch.setattr(research_pipeline, "research", capture_scoped_prompt)
+
+    result = research_pipeline.research_official_source(
+        "reliability-narrow-scope",
+        "Research official software pricing and explain all market trends.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == policy["minimum_sources"] == 1
+    assert "ONE-STRONG-SOURCE FOCUSED-SCOPE GUIDANCE" in captured_prompts[0]
+    assert result["research_readiness"]["decision"] == "READY"
+
+
+def test_reliability_scenario_5_insufficient_evidence_stops_before_synthesis(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    research_calls = []
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        lambda url, domains: (_ for _ in ()).throw(
+            ValueError("simulated permanent source failure")
+        ),
+    )
+    monkeypatch.setattr(
+        research_pipeline,
+        "research",
+        lambda *args, **kwargs: research_calls.append(args),
+    )
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: [],
+    )
+
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
+        research_pipeline.research_official_source(
+            "reliability-insufficient-evidence",
+            "Research official software pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert caught.value.diagnostics["actual_sources"] == 0
+    assert caught.value.diagnostics["required_sources"] == 1
+    assert research_calls == []
