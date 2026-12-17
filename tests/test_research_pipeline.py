@@ -1510,9 +1510,9 @@ def test_single_reputable_independent_source_gets_scoped_fallback_guidance(
         ["techcrunch.com"],
         vendor_domains=[],
     )
-    assert result["research_policy"]["minimum_independent_domains"] == 0
+    assert result["research_policy"]["minimum_independent_domains"] == 1
     assert len(result["sources"]) == 1
     assert research_calls
     assert "SINGLE-REPUTABLE-SOURCE FALLBACK" in research_calls[0]
-    assert "Do not HOLD solely because a second publisher" in research_calls[0]
-    assert "disclose the lack of independent corroboration" in research_calls[0]
+    assert "Do not HOLD solely because more" in research_calls[0]
+    assert "disclose that the article relies on one source and lacks" in research_calls[0]
