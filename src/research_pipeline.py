@@ -4,6 +4,9 @@ import html
 import re
 import unicodedata
 import tempfile
+import socket
+import time
+from urllib.error import HTTPError, URLError
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -55,6 +58,26 @@ class InsufficientResearchEvidenceError(RuntimeError):
         if isinstance(summary, str) and summary.strip():
             message = f"{message} {summary.strip()}"
         super().__init__(message)
+
+
+def _is_retryable_source_error(error: Exception) -> bool:
+    """Retry only transient transport and server-side source failures."""
+    if isinstance(error, (TimeoutError, ConnectionError, socket.timeout)):
+        return True
+    if isinstance(error, HTTPError):
+        return error.code in {429, 500, 502, 503, 504}
+    if isinstance(error, URLError):
+        reason = error.reason
+        return isinstance(reason, (TimeoutError, ConnectionError, socket.timeout)) or (
+            isinstance(reason, OSError)
+            and getattr(reason, "errno", None) in {  # common transient network errors
+                11,  # EAGAIN
+                104, # ECONNRESET
+                110, # ETIMEDOUT
+                111, # ECONNREFUSED
+            }
+        )
+    return False
 
 
 def _reject_json_constant(value):
@@ -582,7 +605,21 @@ def research_official_source(
                 fetch_failure_count += 1
                 return
             attempted_requested_urls.add(canonical_requested_url)
-            source = fetch_official_page(requested_url, fetch_domains)
+            for fetch_attempt in range(2):
+                try:
+                    source = fetch_official_page(requested_url, fetch_domains)
+                    break
+                except EmergencyStopError:
+                    raise
+                except Exception as fetch_error:
+                    if fetch_attempt == 0 and _is_retryable_source_error(fetch_error):
+                        print(
+                            "Transient official source failure; retrying once: "
+                            f"{candidate_domain} ({type(fetch_error).__name__})"
+                        )
+                        time.sleep(0.5)
+                        continue
+                    raise
         except EmergencyStopError:
             raise
         except Exception as error:
