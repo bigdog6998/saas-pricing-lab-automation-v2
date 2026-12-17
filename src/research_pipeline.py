@@ -76,7 +76,7 @@ def source_content_quality_problem(content: str) -> str | None:
     if not isinstance(content, str):
         return "source extraction did not return text"
     text = re.sub(r"\\s+", " ", content).strip()
-    if len(text) < 80:
+    if len(text) < 35:
         return "extracted page text is too short to contain usable evidence"
 
     lowered = text.casefold()
@@ -96,7 +96,7 @@ def source_content_quality_problem(content: str) -> str | None:
             return f"publisher returned an access-challenge page ({marker})"
 
     words = re.findall(r"[a-zA-Z]{2,}", text)
-    if len(words) < 12:
+    if len(words) < 6:
         return "extracted page text contains too little readable content"
     return None
 
