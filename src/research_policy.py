@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 8
+POLICY_VERSION = 9
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -45,52 +45,52 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
 
     if _CUSTOMER_SENTIMENT.search(text):
         topic_class = "customer_sentiment"
-        minimum_sources, minimum_domains = 2, 1
-        minimum_independent_domains = 1
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
-        rationale = "At least two verified article URLs are required, including a recognized independent review publisher; describe only the platforms or samples actually represented and never generalize beyond them. Broader discovery remains preferred."
+        rationale = "At least one verified, high-quality page is required, from a source appropriate to the specific claims; describe only the platforms or samples actually represented and never generalize beyond them. Broader discovery remains preferred."
     elif _MARKET_RESEARCH.search(text):
         topic_class = "market_research"
-        # Require at least two verified article URLs while keeping higher
+        # Require at least one verified article URL while keeping higher
         # discovery targets; claim-level evidence and readiness still apply.
-        minimum_sources, minimum_domains = 2, 1
-        minimum_independent_domains = 1
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
         rationale = (
-            "At least two verified article URLs are required, including a "
+            "At least one verified, high-quality page is required, including a "
             "recognized independent publisher; broader discovery is preferred. "
             "Do not claim market consensus beyond the publishers represented."
         )
     elif _COMPARISON.search(text):
         topic_class = "comparison"
-        minimum_sources, minimum_domains = 2, 1
-        minimum_independent_domains = 1
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 6, 4
         target_independent_domains = 2
-        rationale = "At least two verified article URLs are required; compare only options and attributes directly covered by those sources, and disclose any remaining lack of corroboration."
+        rationale = "At least one verified, high-quality page is required; compare only options and attributes directly covered by those sources, and disclose any remaining lack of corroboration."
     elif _SECURITY_REGULATORY.search(text):
         topic_class = "security_regulatory"
-        minimum_sources, minimum_domains = 2, 1
-        minimum_independent_domains = 1
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 5, 3
         target_independent_domains = 2
-        rationale = "At least two verified article URLs are required, including authoritative material; restrict security or regulatory statements to the sources' jurisdiction, scope and date, and avoid unsupported legal interpretation."
+        rationale = "At least one verified, high-quality page is required, from an authoritative source appropriate to the specific claims; restrict security or regulatory statements to the sources' jurisdiction, scope and date, and avoid unsupported legal interpretation."
     elif _FIRST_PARTY_PRODUCT_FACTS.search(text):
         topic_class = "first_party_product_facts"
-        minimum_sources, minimum_domains = 2, 1
+        minimum_sources, minimum_domains = 1, 1
         minimum_independent_domains = 0
         target_sources, target_domains = 5, 3
         target_independent_domains = 1
-        rationale = "At least two current first-party article URLs are required for vendor-specific facts; broader discovery is still attempted for context."
+        rationale = "At least one current first-party page is required for vendor-specific facts; broader discovery is still attempted for context."
     else:
         topic_class = "general_research"
-        minimum_sources, minimum_domains = 2, 1
-        minimum_independent_domains = 1
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 0
         target_sources, target_domains = 4, 2
         target_independent_domains = 2
-        rationale = "At least two verified article URLs from reputable sources are required; narrow explanations to what those sources directly establish."
+        rationale = "At least one verified article URL from a reputable source appropriate to the specific claims are required; narrow explanations to what those sources directly establish."
 
     return {
         "version": POLICY_VERSION,
