@@ -419,8 +419,8 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
                     "“": '"', "”": '"', "„": '"', "‟": '"',
                     "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "−": "-",
                 }))
-                value = value.replace("\\u200b", "").replace("\\ufeff", "")
-                return re.sub(r"\\s+", " ", value).strip().casefold()
+                value = value.replace("\u200b", "").replace("\ufeff", "")
+                return re.sub(r"\s+", " ", value).strip().casefold()
 
             if len(excerpt) < 8 or normalize_quote(excerpt) not in normalize_quote(sources[source_url]):
                 raise ValueError(
