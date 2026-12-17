@@ -1779,3 +1779,78 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
     assert result["approved_for_review"] is True
     assert result["published"] is False
     assert registration_calls["registration"] == 1
+
+def test_article_writer_receives_only_retained_verified_research_evidence(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    # Simulate the discovery pipeline retaining two usable pages while
+    # excluding a browser-challenge candidate from its evidence inventory.
+    accepted_sources = research_record["sources"][:2]
+    research_record["sources"] = accepted_sources
+    research_record["source_urls"] = [
+        item["source_url"] for item in accepted_sources
+    ]
+    research_record["requested_source_urls"] = [
+        item["requested_source_url"] for item in accepted_sources
+    ]
+    research_record["source_content"] = "\\n\\n".join(
+        f"VERIFIED SOURCE {index + 1}: {item['source_url']}\\n"
+        f"SOURCE ROLE: {item['source_role']}\\n"
+        f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+        for index, item in enumerate(accepted_sources)
+    )
+    research_record["source_content_length"] = len(
+        research_record["source_content"]
+    )
+    rejected_candidate_text = (
+        "Checking your browser. Verify you are human. "
+        "Enable JavaScript and cookies to continue."
+    )
+    writer_inputs = {}
+    configure_new_topic(monkeypatch)
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+
+    def capture_writer(**kwargs):
+        writer_inputs.update(kwargs["research_record"])
+        article_text = make_article()
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "test-writer",
+            "source_url": research_record["source_url"],
+            "source_urls": list(research_record["source_urls"]),
+            "word_count": len(article_text.split()),
+        }
+
+    monkeypatch.setattr(article_pipeline, "write_article", capture_writer)
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert writer_inputs["sources"] == accepted_sources
+    assert writer_inputs["source_urls"] == [
+        item["source_url"] for item in accepted_sources
+    ]
+    assert writer_inputs["source_content"] == research_record["source_content"]
+    assert writer_inputs["claim_evidence_map"] == research_record[
+        "claim_evidence_map"
+    ]
+    assert rejected_candidate_text not in writer_inputs["source_content"]
+    assert result["article"]["source_urls"] == [
+        item["source_url"] for item in accepted_sources
+    ]
+    assert result["published"] is False
