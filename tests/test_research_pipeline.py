@@ -1160,7 +1160,7 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     first_result = valid_research(
         "initial",
         source_content=(
-            "VERIFIED SOURCE 1: https://example.com/pricing\\n"
+            "VERIFIED SOURCE 1: https://example.com/pricing\n"
             "Official pricing information. The Starter plan costs $20 per month."
         ),
     )
