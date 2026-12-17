@@ -147,3 +147,25 @@ def test_monthly_input_character_budget_has_specific_diagnostic(monkeypatch, tmp
         match=r"Monthly Gemini input-character budget reached \(5 used \+ 1 requested > 5 characters\)",
     ):
         reserve_gemini_request("model-a", "x")
+
+def test_default_daily_input_character_budget_is_three_million(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    path.write_text(json.dumps({
+        "version": 2,
+        "days": {day: {"requests": 0, "input_chars": 2_999_999}},
+        "months": {month: {"requests": 0, "input_chars": 2_999_999}},
+        "sites": {},
+    }), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.delenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", raising=False)
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "10000000")
+
+    reserve_gemini_request("model-a", "x")
+
+    with pytest.raises(
+        GeminiBudgetExceeded,
+        match=r"Daily Gemini input-character budget reached \(3000000 used \+ 1 requested > 3000000 characters\)",
+    ):
+        reserve_gemini_request("model-a", "x")
