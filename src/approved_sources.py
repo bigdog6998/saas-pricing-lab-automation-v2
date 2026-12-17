@@ -1,9 +1,9 @@
-"""Curated 100-domain research allowlist for SaaS and software buyer research.
+"""Publisher-role catalogue for SaaS and software buyer research.
 
-Allowlisting only permits discovery and fetching. It is not a claim that every
-page is accurate or suitable for every claim. Source role determines how
-evidence may be used; relevance, recency, authorship, methodology and claim
-authority must still be assessed.
+This registry classifies known publishers; it is not a discovery or fetch
+allowlist. Any public HTTPS page can be considered after network and URL safety
+checks. A publisher role is only a heuristic: page relevance, recency,
+authorship, methodology, evidence and claim authority must still be assessed.
 """
 from urllib.parse import urlparse
 
@@ -19,9 +19,8 @@ SOURCE_ROLE_OVERRIDES = {
     "paddle.com": "vendor_primary",
 }
 
-# Only explicitly recognized non-vendor publisher roles satisfy the independent
-# publisher floor. Unknown domains can still be fetched and assessed, but are
-# unclassified until a registry/authority rule identifies their publisher type.
+# Recognized roles help describe publisher independence. Unknown publishers can
+# still be fetched and assessed; lack of a registry entry is not a quality verdict.
 INDEPENDENT_SOURCE_ROLES = frozenset({
     "government",
     "standards",
@@ -185,7 +184,7 @@ def source_domain(url: str) -> str:
 
 
 def expand_approved_domains(vendor_domains) -> list[str]:
-    """Combine job-specific vendor domains with the 100-domain catalogue."""
+    """Return known role-classification domains; this is not a fetch allowlist."""
     return sorted(normalize_approved_domains(vendor_domains) | set(APPROVED_INDEPENDENT_SOURCE_DOMAINS))
 
 
