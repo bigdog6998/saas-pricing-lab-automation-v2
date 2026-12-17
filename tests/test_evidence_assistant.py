@@ -567,8 +567,8 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
     prompts = []
     def fake_generate(client, prompt, model, fallback):
         prompts.append(prompt)
-        marker = "ARTICLE SENTENCES (untrusted):\\n"
-        encoded = prompt.split(marker, 1)[1].split("\\n\\nSOURCE RECORDS", 1)[0]
+        marker = "ARTICLE SENTENCES (untrusted):\n"
+        encoded = prompt.split(marker, 1)[1].split("\n\nSOURCE RECORDS", 1)[0]
         batch_sentences = json.loads(encoded)
         payload = audit_payload(*[
             item(sentence, verdict="non_factual", quote="", url="")
@@ -582,14 +582,14 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
     )
 
     result = evidence_assistant.audit_article_claims(
-        "\\n".join(sentences),
+        "\n".join(sentences),
         research_record(),
     )
 
     assert len(prompts) == 2
     assert [len(json.loads(
-        prompt.split("ARTICLE SENTENCES (untrusted):\\n", 1)[1]
-        .split("\\n\\nSOURCE RECORDS", 1)[0]
+        prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
+        .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
         evidence_assistant.MAX_AUDIT_BATCH_SENTENCES, 1
     ]
