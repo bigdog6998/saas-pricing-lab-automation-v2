@@ -1147,6 +1147,19 @@ def test_research_hold_error_reports_bounded_critical_gaps():
         research_pipeline.validate_research_readiness(brief)
 
 
+def test_ready_with_critical_gaps_reports_bounded_gap_details():
+    brief = (
+        "## Research Readiness\\nDecision: READY\\n"
+        "Core questions covered: subscription pricing.\\n"
+        "Critical gaps: Billing minimums and overage terms are not verified.\\n"
+    )
+    with pytest.raises(
+        ValueError,
+        match="Critical gaps: Billing minimums and overage terms are not verified",
+    ):
+        research_pipeline.validate_research_readiness(brief)
+
+
 def test_research_hold_error_bounds_and_sanitizes_critical_gaps():
     gaps = "Missing terms " + ("x" * 1000) + "\nunsafe"
     brief = (
