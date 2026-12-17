@@ -1889,7 +1889,8 @@ def test_reliability_scenario_6_skips_bad_discovery_candidate_and_uses_next(
             "content": (
                 "Independent research reports that software pricing varies by "
                 "plan, billing frequency, included features, and account limits. "
-                "Published methodology explains how the prices were compared."
+                "The Starter plan costs $20 per month. Published methodology "
+                "explains how the prices were compared."
             ),
         }
 
