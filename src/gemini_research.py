@@ -158,9 +158,17 @@ additional official evidence would be needed. Do not invent or guess
 URLs, pretend to have searched the web, or claim that more research was
 performed than the supplied source material supports. Only supplied,
 successfully fetched, URL-validated pages count as sources. They may come
-from the curated catalogue or from topic-specific open-web discovery. If the
-evidence is too thin for a useful guide, recommend HOLD / MORE SOURCE
-RESEARCH rather than stretching the findings.
+from the curated catalogue or from topic-specific open-web discovery.
+When the appended research policy explicitly identifies exactly one
+recognized independent publisher that passed source-quality checks and
+permits the single-source fallback, do not HOLD solely because additional
+publishers or corroboration are unavailable. Narrow the article to a useful
+scope directly supported by that source, clearly attribute its findings,
+and disclose the lack of corroboration. Treat questions outside that scope
+as limitations in Missing Information, not as reasons to pretend the
+source answered them. Still choose HOLD if the source is irrelevant,
+unreliable, contradictory, or too thin to support any useful focused
+article. Never relax claim-level evidence requirements.
 
 F. Produce a concise, useful research brief. Prioritize decision-relevant
 facts over exhaustive lists. Include a clear evidence map that a writer
@@ -246,10 +254,15 @@ Core questions covered: list the key buyer/practitioner questions that the suppl
 Critical gaps: none, or list the material facts/questions that remain unverified.
 
 Choose READY only when the supplied official sources contain enough direct,
-relevant evidence to support a useful article on the requested scope. Choose
-HOLD when critical questions remain unanswered, evidence is too thin, or
-sources conflict. Do not call a topic READY merely because the source pages
-are official. A HOLD decision means the pipeline must not draft the article.
+relevant evidence to support a useful article on the requested scope. Under
+the explicitly permitted single-reputable-source fallback, a narrower useful
+article scope may be READY even when broader questions remain unanswered:
+list those unanswered questions as limitations, disclose that there is no
+independent corroboration, and make no claims beyond the source. Choose HOLD
+when the source is unreliable, irrelevant, contradictory, or too thin to
+support any useful focused scope. Do not call a topic READY merely because
+the source pages are official. A HOLD decision means the pipeline must not
+draft the article.
 Do not hide gaps in other sections or use general knowledge to fill them.
 
 Keep the research factual, structured, and concise.
