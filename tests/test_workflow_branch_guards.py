@@ -127,6 +127,10 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
     assert 'GEMINI_API_KEY: ""' in offline
     assert "GEMINI_USAGE_PATH: ${{ runner.temp }}/offline-gemini-usage.json" in offline
     assert "python -m pytest -q" in offline
-    assert offline.index("python -m pytest -q") < workflow.index(
-        "Restore prior Gemini usage ledger"
-    ) < workflow.index("Run isolated article pipeline test")
+    offline_position = workflow.index(
+        "Run offline safety tests before live smoke test"
+    )
+    pytest_position = workflow.index("python -m pytest -q", offline_position)
+    restore_position = workflow.index("Restore prior Gemini usage ledger", pytest_position)
+    smoke_position = workflow.index("Run isolated article pipeline test", restore_position)
+    assert offline_position < pytest_position < restore_position < smoke_position
