@@ -42,7 +42,7 @@ def test_multiple_sites_share_one_global_daily_budget(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_SITE_ID", "site-two")
     reserve_gemini_request("model-a", "second")
 
-    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
+    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini request budget reached"):
         monkeypatch.setenv("GEMINI_SITE_ID", "site-three")
         reserve_gemini_request("model-a", "third")
 
@@ -105,5 +105,45 @@ def test_default_request_budgets_are_300_daily_and_3200_monthly(monkeypatch, tmp
     ledger["days"] = {}
     ledger["months"][month] = {"requests": 3200, "input_chars": 0}
     path.write_text(json.dumps(ledger), encoding="utf-8")
-    with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini usage budget reached"):
+    with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini request budget reached"):
         reserve_gemini_request("model-a", "monthly request 3201")
+
+
+
+def test_daily_input_character_budget_has_specific_diagnostic(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    path.write_text(json.dumps({
+        "version": 2,
+        "days": {},
+        "months": {},
+        "sites": {},
+    }), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "5")
+
+    reserve_gemini_request("model-a", "12345")
+    with pytest.raises(
+        GeminiBudgetExceeded,
+        match=r"Daily Gemini input-character budget reached \(5 used \+ 1 requested > 5 characters\)",
+    ):
+        reserve_gemini_request("model-a", "x")
+
+
+def test_monthly_input_character_budget_has_specific_diagnostic(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    path.write_text(json.dumps({
+        "version": 2,
+        "days": {},
+        "months": {},
+        "sites": {},
+    }), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "100")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "5")
+
+    reserve_gemini_request("model-a", "12345")
+    with pytest.raises(
+        GeminiBudgetExceeded,
+        match=r"Monthly Gemini input-character budget reached \(5 used \+ 1 requested > 5 characters\)",
+    ):
+        reserve_gemini_request("model-a", "x")
