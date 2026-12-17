@@ -668,3 +668,109 @@ def test_empty_single_sentence_batch_still_fails_closed(monkeypatch):
             "The Basic plan costs $10 per month.",
             research_record(),
         )
+
+
+def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
+    sentences = [
+        "Compare plan options carefully before selecting provider one.",
+        "Review renewal terms before committing to a provider.",
+        "Check data export options before choosing a subscription.",
+        "Ask vendors to document support commitments in writing.",
+    ]
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    clients = []
+
+    class BatchClient(FakeClient):
+        def __init__(self):
+            super().__init__()
+            clients.append(self)
+
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda api_key: BatchClient(),
+    )
+    prompts = []
+
+    def fake_generate(client, prompt, model, fallback):
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return FakeResponse(
+                "x" * (evidence_assistant.MAX_AUDIT_RESPONSE_CHARS + 1)
+            ), "test-auditor"
+        marker = "ARTICLE SENTENCES (untrusted):\n"
+        encoded = prompt.split(marker, 1)[1].split("\n\nSOURCE RECORDS", 1)[0]
+        batch_sentences = json.loads(encoded)
+        payload = audit_payload(*[
+            item(sentence, verdict="non_factual", quote="", url="")
+            for sentence in batch_sentences
+        ])
+        return FakeResponse(payload), "test-auditor"
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    result = evidence_assistant.audit_article_claims(
+        "\n".join(sentences),
+        research_record(),
+    )
+
+    assert len(prompts) == 3
+    assert [
+        len(json.loads(
+            prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
+            .split("\n\nSOURCE RECORDS", 1)[0]
+        ))
+        for prompt in prompts
+    ] == [4, 2, 2]
+    assert result["passed"] is True
+    assert result["sentence_count"] == 4
+    assert result["reviewed_count"] == 4
+    assert result["batch_count"] == 2
+    assert len(result["sentences"]) == 4
+    assert all(client.closed for client in clients)
+
+
+def test_split_recovery_stops_after_first_smaller_batch_fails(monkeypatch):
+    sentences = [
+        "Compare plan options carefully before selecting provider one.",
+        "Review renewal terms before committing to a provider.",
+        "Check data export options before choosing a subscription.",
+        "Ask vendors to document support commitments in writing.",
+    ]
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    clients = []
+
+    class BatchClient(FakeClient):
+        def __init__(self):
+            super().__init__()
+            clients.append(self)
+
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda api_key: BatchClient(),
+    )
+    prompts = []
+
+    def fake_generate(client, prompt, model, fallback):
+        prompts.append(prompt)
+        return FakeResponse(""), "test-auditor"
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    with pytest.raises(ValueError, match="returned no readable text"):
+        evidence_assistant.audit_article_claims(
+            "\n".join(sentences),
+            research_record(),
+        )
+
+    assert len(prompts) == 2
+    assert all(client.closed for client in clients)
