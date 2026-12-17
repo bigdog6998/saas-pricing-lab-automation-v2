@@ -550,3 +550,53 @@ def test_oversized_audit_response_reports_actual_and_allowed_sizes(monkeypatch):
             "The Basic plan costs $10 per month.",
             research_record(),
         )
+
+
+def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monkeypatch):
+    sentences = [
+        f"Compare plan options carefully before selecting provider {index}."
+        for index in range(1, evidence_assistant.MAX_AUDIT_BATCH_SENTENCES + 2)
+    ]
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    clients = []
+    class BatchClient(FakeClient):
+        def __init__(self):
+            super().__init__()
+            clients.append(self)
+    monkeypatch.setattr(evidence_assistant.genai, "Client", lambda api_key: BatchClient())
+    prompts = []
+    def fake_generate(client, prompt, model, fallback):
+        prompts.append(prompt)
+        marker = "ARTICLE SENTENCES (untrusted):\\n"
+        encoded = prompt.split(marker, 1)[1].split("\\n\\nSOURCE RECORDS", 1)[0]
+        batch_sentences = json.loads(encoded)
+        payload = audit_payload(*[
+            item(sentence, verdict="non_factual", quote="", url="")
+            for sentence in batch_sentences
+        ])
+        return FakeResponse(payload), "test-auditor"
+    monkeypatch.setattr(
+        evidence_assistant,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    result = evidence_assistant.audit_article_claims(
+        "\\n".join(sentences),
+        research_record(),
+    )
+
+    assert len(prompts) == 2
+    assert [len(json.loads(
+        prompt.split("ARTICLE SENTENCES (untrusted):\\n", 1)[1]
+        .split("\\n\\nSOURCE RECORDS", 1)[0]
+    )) for prompt in prompts] == [
+        evidence_assistant.MAX_AUDIT_BATCH_SENTENCES, 1
+    ]
+    assert result["passed"] is True
+    assert result["sentence_count"] == len(sentences)
+    assert result["reviewed_count"] == len(sentences)
+    assert result["batch_count"] == 2
+    assert result["non_factual_count"] == len(sentences)
+    assert len(result["sentences"]) == len(sentences)
+    assert all(client.closed for client in clients)
