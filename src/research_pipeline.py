@@ -1037,7 +1037,7 @@ def research_official_source(
         # quotation-formatting mistake. The deterministic verifier remains
         # authoritative; a second mismatch still blocks the research.
         repair_prompt = (
-            prompt
+            prompt + policy_guidance
             + "\n\nBOUNDED CLAIM-QUOTE REPAIR: Your previous research brief contained "
             "at least one entry labelled DIRECT whose quotation was not an exact "
             "contiguous excerpt from the named fetched source. Rebuild the complete "
