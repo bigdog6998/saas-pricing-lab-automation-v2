@@ -230,18 +230,20 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert len(research_calls) == 1
 
 
-def test_transient_source_timeout_is_retried_once(tmp_path, monkeypatch):
+def test_transient_source_timeout_is_retried_with_bounded_attempts(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     original_fetch = research_pipeline.fetch_official_page
     attempts = {"count": 0}
+    delays = []
 
-    def timeout_once(url, approved_domains):
+    def timeout_twice(url, approved_domains):
         attempts["count"] += 1
-        if attempts["count"] == 1:
+        if attempts["count"] < 3:
             raise TimeoutError("temporary read timeout")
         return original_fetch(url, approved_domains)
 
-    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_once)
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_twice)
+    monkeypatch.setattr(research_pipeline.time, "sleep", delays.append)
     result = research_pipeline.research_official_source(
         "transient-timeout-topic",
         "Summarize official pricing.",
@@ -250,9 +252,29 @@ def test_transient_source_timeout_is_retried_once(tmp_path, monkeypatch):
     )
 
     assert len(result["sources"]) == 1
-    assert attempts["count"] == 2
+    assert attempts["count"] == research_pipeline.MAX_SOURCE_FETCH_ATTEMPTS
+    assert delays == [0.5, 1.0]
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
+
+
+def test_source_retry_classifier_retries_transient_but_not_permanent_http_errors():
+    from urllib.error import HTTPError, URLError
+    import socket
+
+    assert research_pipeline._is_retryable_source_error(TimeoutError())
+    assert research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 503, "unavailable", {}, None)
+    )
+    assert research_pipeline._is_retryable_source_error(
+        URLError(socket.timeout("timed out"))
+    )
+    assert not research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 403, "forbidden", {}, None)
+    )
+    assert not research_pipeline._is_retryable_source_error(
+        HTTPError("https://example.com", 404, "not found", {}, None)
+    )
 
 
 def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkeypatch):
