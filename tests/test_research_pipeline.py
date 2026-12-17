@@ -1045,10 +1045,10 @@ def test_claim_evidence_map_accepts_html_and_typographic_equivalent_quotes():
         "content": "The Starter plan costs $20&nbsp;per month — billed annually.",
     }]
     brief = (
-        "## Claim-Level Evidence Map\\nClaim: Starter costs $20 monthly.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month - billed annually.\\n"
-        "Qualification: Annual billing.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\nClaim: Starter costs $20 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month - billed annually.\n"
+        "Qualification: Annual billing.\nEvidence status: DIRECT\n"
     )
     result = research_pipeline.validate_claim_evidence_map(brief, source)
     assert result[0]["evidence_status"] == "DIRECT"
@@ -1060,10 +1060,10 @@ def test_claim_evidence_map_still_rejects_substantively_inaccurate_quotes():
         "content": "The Starter plan costs $20 per month.",
     }]
     brief = (
-        "## Claim-Level Evidence Map\\nClaim: Starter costs $25 monthly.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $25 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\nClaim: Starter costs $25 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     with pytest.raises(ValueError, match="does not match"):
         research_pipeline.validate_claim_evidence_map(brief, source)
