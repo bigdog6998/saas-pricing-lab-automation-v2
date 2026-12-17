@@ -20,6 +20,14 @@ MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
 
 
+class PublishedQuoteMismatchError(ValueError):
+    """A generated article quotation does not exactly match fetched source text."""
+
+    def __init__(self, message, *, quotation=""):
+        super().__init__(message)
+        self.quotation = str(quotation)[:1000]
+
+
 def valid_source_url(source_url: str) -> bool:
     """Accept only well-formed HTTPS URLs using the standard HTTPS port."""
 
@@ -139,9 +147,10 @@ def validate_published_quotations(article: str, source_records: list) -> None:
             if exact in source_text
         ]
         if not matching_urls:
-            raise ValueError(
+            raise PublishedQuoteMismatchError(
                 "A published quotation is not a verbatim, contiguous passage "
-                "from any fetched source."
+                "from any fetched source.",
+                quotation=quotation,
             )
         if not any(
             re.search(
@@ -535,6 +544,11 @@ Do not include commentary about these instructions.
 
     client = genai.Client(api_key=api_key)
 
+    publication_sources = source_records or [{
+        "source_url": source_url,
+        "content": source_content,
+    }]
+
     try:
         response, model = generate_content_with_fallback(
             client,
@@ -549,23 +563,64 @@ Do not include commentary about these instructions.
 
         article = article.strip()
 
+        if len(article) > MAX_ARTICLE_LENGTH:
+            raise ValueError("The generated article exceeds the allowed size.")
+
+        if not is_structured_article(article):
+            raise RuntimeError(
+                "Gemini returned content that does not meet the minimum "
+                "article structure requirements."
+            )
+
+        try:
+            validate_published_quotations(article, publication_sources)
+        except PublishedQuoteMismatchError as first_error:
+            # One targeted repair is permitted; the deterministic validator
+            # remains authoritative and a second mismatch fails closed.
+            repair_prompt = (
+                prompt
+                + "\n\nBOUNDED PUBLISHED-QUOTE REPAIR: The deterministic "
+                "publication verifier rejected this exact quotation from "
+                "your previous draft:\n"
+                f"Rejected quotation: {first_error.quotation}\n"
+                "Revise the complete article. Remove this quotation and "
+                "paraphrase the supported point in your own words without "
+                "quotation marks, or omit the point if it cannot be stated "
+                "accurately from the supplied evidence. Do not reconstruct, "
+                "approximate, or replace it with another direct quotation. "
+                "Preserve source links, all other verified facts, the article "
+                "structure, and the Sources and References section. Do not "
+                "weaken or bypass any evidence requirement."
+            )
+            repaired_response, repaired_model = generate_content_with_fallback(
+                client,
+                repair_prompt,
+                model,
+                fallback_model,
+            )
+            repaired_article = getattr(repaired_response, "text", None)
+            if not isinstance(repaired_article, str) or not repaired_article.strip():
+                raise RuntimeError(
+                    "The bounded published-quote repair returned an empty article."
+                ) from first_error
+            article = repaired_article.strip()
+            model = repaired_model
+
+            if len(article) > MAX_ARTICLE_LENGTH:
+                raise ValueError(
+                    "The repaired article exceeds the allowed size."
+                ) from first_error
+            if not is_structured_article(article):
+                raise RuntimeError(
+                    "The repaired article does not meet the minimum "
+                    "article structure requirements."
+                ) from first_error
+
+            # A second mismatch is intentionally not repaired or waived.
+            validate_published_quotations(article, publication_sources)
+
     finally:
         client.close()
-
-    if len(article) > MAX_ARTICLE_LENGTH:
-        raise ValueError("The generated article exceeds the allowed size.")
-
-    if not is_structured_article(article):
-        raise RuntimeError(
-            "Gemini returned content that does not meet the minimum "
-            "article structure requirements."
-        )
-
-    publication_sources = source_records or [{
-        "source_url": source_url,
-        "content": source_content,
-    }]
-    validate_published_quotations(article, publication_sources)
 
     return {
         "title": title.strip(),
