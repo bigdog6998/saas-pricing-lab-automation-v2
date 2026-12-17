@@ -1856,3 +1856,61 @@ def test_reliability_scenario_5_insufficient_evidence_stops_before_synthesis(
     assert caught.value.diagnostics["actual_sources"] == 0
     assert caught.value.diagnostics["required_sources"] == 1
     assert research_calls == []
+
+
+
+def test_reliability_scenario_6_skips_bad_discovery_candidate_and_uses_next(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    seed_url = "https://example.com/pricing"
+    bad_replacement_url = "https://blocked-publisher.example/pricing"
+    good_replacement_url = "https://research-publisher.example/pricing-study"
+    fetched_urls = []
+
+    def fetch_seed_and_candidates(url, domains):
+        fetched_urls.append(url)
+        if url in {seed_url, bad_replacement_url}:
+            return {
+                "source_url": url,
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "publisher_date_signals": [],
+                "publisher_date_signals_verified": False,
+                "content": (
+                    "Checking your browser. Please enable JavaScript and cookies "
+                    "to continue. Access denied by automated security check."
+                ),
+            }
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "Independent research reports that software pricing varies by "
+                "plan, billing frequency, included features, and account limits. "
+                "Published methodology explains how the prices were compared."
+            ),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline, "fetch_official_page", fetch_seed_and_candidates
+    )
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: [bad_replacement_url, good_replacement_url],
+    )
+
+    result = research_pipeline.research_official_source(
+        "reliability-multiple-replacements",
+        "Research software pricing comparisons.",
+        seed_url,
+        ["example.com"],
+    )
+
+    assert fetched_urls == [seed_url, bad_replacement_url, good_replacement_url]
+    assert [item["source_url"] for item in result["sources"]] == [
+        good_replacement_url
+    ]
+    assert "Checking your browser" not in result["source_content"]
+    assert result["research_readiness"]["decision"] == "READY"
