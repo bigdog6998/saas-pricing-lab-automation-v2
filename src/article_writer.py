@@ -102,7 +102,7 @@ def is_structured_article(article: str) -> bool:
 
 def _normalise_published_quote(value: str) -> str:
     """Normalize only whitespace; preserve quote wording, case, and punctuation."""
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def validate_published_quotations(article: str, source_records: list) -> None:
@@ -122,9 +122,9 @@ def validate_published_quotations(article: str, source_records: list) -> None:
         sources.append((item["source_url"].strip(), _normalise_published_quote(item["content"])))
 
     patterns = (
-        r'"([^"\\n]{8,})"',
-        r"“([^”\\n]{8,})”",
-        r"„([^”\\n]{8,})”",
+        r'"([^"\n]{8,})"',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
     )
     quotations = []
     for pattern in patterns:
@@ -145,7 +145,7 @@ def validate_published_quotations(article: str, source_records: list) -> None:
             )
         if not any(
             re.search(
-                r"\\[[^\\]]+\\]\\(" + re.escape(url) + r"\\)",
+                r"\[[^\]]+\]\(" + re.escape(url) + r"\)",
                 article,
             )
             for url in matching_urls
@@ -154,6 +154,7 @@ def validate_published_quotations(article: str, source_records: list) -> None:
                 "Every published quotation must have a clickable reference "
                 "to its matching source in the article."
             )
+
 
 
 def write_article(
