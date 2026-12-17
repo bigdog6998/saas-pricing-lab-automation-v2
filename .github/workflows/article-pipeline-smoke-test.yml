@@ -60,9 +60,9 @@ jobs:
           set -euo pipefail
           mkdir -p data
           RESTORE_DIR=$(mktemp -d)
-          # Search all completed manual runs on main, not just this workflow. Every
-          # Gemini-enabled workflow must upload the same artifact name.
-          RUN_IDS=$(gh run list --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event == "workflow_dispatch") | .databaseId] | .[]')
+          # Search every completed non-PR run on main, including scheduled and push
+          # runs. Any of them may contain a newer shared Gemini usage ledger.
+          RUN_IDS=$(gh run list --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event != "pull_request") | .databaseId] | .[]')
           RESTORED_LEDGER=false
           if [ -n "$RUN_IDS" ]; then
             while IFS= read -r RUN_ID; do
