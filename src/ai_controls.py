@@ -129,10 +129,28 @@ def reserve_gemini_request(model, prompt):
         site_daily = site["days"].get(day, _empty_bucket())
         site_monthly = site["months"].get(month, _empty_bucket())
         size = len(prompt)
-        if daily["requests"] + 1 > caps[0] or daily["input_chars"] + size > caps[2]:
-            raise GeminiBudgetExceeded("Daily Gemini usage budget reached.")
-        if monthly["requests"] + 1 > caps[1] or monthly["input_chars"] + size > caps[3]:
-            raise GeminiBudgetExceeded("Monthly Gemini usage budget reached.")
+        if daily["requests"] + 1 > caps[0]:
+            raise GeminiBudgetExceeded(
+                f"Daily Gemini request budget reached "
+                f"({daily['requests']}/{caps[0]} requests used)."
+            )
+        if daily["input_chars"] + size > caps[2]:
+            raise GeminiBudgetExceeded(
+                "Daily Gemini input-character budget reached "
+                f"({daily['input_chars']} used + {size} requested > "
+                f"{caps[2]} characters)."
+            )
+        if monthly["requests"] + 1 > caps[1]:
+            raise GeminiBudgetExceeded(
+                f"Monthly Gemini request budget reached "
+                f"({monthly['requests']}/{caps[1]} requests used)."
+            )
+        if monthly["input_chars"] + size > caps[3]:
+            raise GeminiBudgetExceeded(
+                "Monthly Gemini input-character budget reached "
+                f"({monthly['input_chars']} used + {size} requested > "
+                f"{caps[3]} characters)."
+            )
 
         for bucket in (daily, monthly, site_daily, site_monthly):
             bucket["requests"] += 1
