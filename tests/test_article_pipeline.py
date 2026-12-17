@@ -1678,3 +1678,104 @@ def test_single_source_disclosure_is_required_for_first_party_product_facts():
     )
     assert report["required"] is True
     assert report["passed"] is True
+
+
+
+def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    original_article = make_article().replace(
+        "The Pro plan costs $20 per month.",
+        "The Pro plan costs $20 per month and supports 500 users.",
+    )
+    repaired_article = original_article.replace(
+        " and supports 500 users", ""
+    )
+    registration_calls = configure_new_topic(monkeypatch)
+    audit_calls = []
+    repair_calls = []
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": original_article,
+            "model": "test-model",
+            "source_url": research_record["source_url"],
+            "word_count": len(original_article.split()),
+        },
+    )
+
+    def audit(article, research, preflight_report=None):
+        audit_calls.append(article)
+        repaired = "500 users" not in article
+        sentence = article_sentences(article)[0]
+        return {
+            "passed": repaired,
+            "errors": [] if repaired else ["Unsupported user-limit claim."],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1 if repaired else 0,
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-10T00:00:00+00:00",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported" if repaired else "unsupported",
+                "source_url": research["source_url"],
+                "quote": research["sources"][0]["content"][:500],
+            }],
+        }
+
+    def repair(article, research_record, diagnostics, title,
+               primary_keyword, word_target=2200):
+        repair_calls.append(diagnostics)
+        assert diagnostics["evidence_audit"]["passed"] is False
+        return {
+            "article": repaired_article,
+            "model": "test-repair-agent",
+            "word_count": len(repaired_article.split()),
+            "attempts": 1,
+            "approval_granted": False,
+        }
+
+    monkeypatch.setattr(article_pipeline, "audit_article_claims", audit)
+    monkeypatch.setattr(article_pipeline, "repair_article", repair)
+    monkeypatch.setattr(
+        article_pipeline,
+        "run_assistant_suite",
+        lambda **kwargs: {
+            "passed": True,
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(repair_calls) == 1
+    assert len(audit_calls) == 2
+    assert audit_calls[0] == original_article
+    assert audit_calls[1] == repaired_article
+    assert "500 users" not in result["article"]["article"]
+    assert result["quality"]["evidence_audit"]["passed"] is True
+    assert result["quality"]["gate_report"]["passed"] is True
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
+    assert registration_calls["registration"] == 1
