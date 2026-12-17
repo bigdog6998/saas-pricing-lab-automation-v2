@@ -523,9 +523,6 @@ SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
 - Preserve the original source passage exactly, including its punctuation and
   capitalization. A quotation that fails exact comparison must be paraphrased
   without quotation marks and linked to its numbered source.
-  punctuation mark, symbol, and qualifier in the same order. Do not correct,
-  normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
-  part of the quoted passage. Do not add words inside quotation marks.
 - Do not use ellipses or join separate source fragments. If the exact passage
   is too long, choose a different shorter contiguous passage that itself appears
   exactly in the fetched source and validated ledger.
