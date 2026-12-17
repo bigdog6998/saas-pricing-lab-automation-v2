@@ -528,3 +528,25 @@ def test_evidence_auditor_accepts_up_to_ten_source_records():
 
     assert len(sources) == 6
     assert sources[-1]["source_url"].endswith("section-6")
+
+
+
+def test_empty_audit_response_reports_a_clear_error_without_retrying(monkeypatch):
+    configure_auditor(monkeypatch, "")
+    with pytest.raises(ValueError, match="returned no readable text"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            research_record(),
+        )
+
+
+def test_oversized_audit_response_reports_actual_and_allowed_sizes(monkeypatch):
+    configure_auditor(monkeypatch, "x" * (evidence_assistant.MAX_AUDIT_RESPONSE_CHARS + 1))
+    with pytest.raises(
+        ValueError,
+        match=r"exceeded the size limit .*characters; limit",
+    ):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            research_record(),
+        )
