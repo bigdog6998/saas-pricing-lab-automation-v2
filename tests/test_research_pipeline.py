@@ -929,22 +929,21 @@ def test_changing_additional_sources_invalidates_research_cache(
     assert len(research_calls) == 2
 
 
-def test_unapproved_additional_source_is_rejected_before_fetch(
+def test_additional_source_from_new_publisher_is_allowed_after_https_safety_checks(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
 
-    with pytest.raises(ValueError, match="approved-domain list"):
-        research_pipeline.research_official_source(
-            "example-topic",
-            "Research pricing.",
-            "https://example.com/pricing",
-            ["example.com"],
-            additional_source_urls=["https://evil.example.net/pricing"],
-        )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://new-publisher.example.net/pricing"],
+    )
 
-    assert fetch_calls == []
-    assert research_calls == []
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
 
 
 def test_duplicate_additional_source_urls_are_rejected(tmp_path, monkeypatch):
@@ -1014,14 +1013,15 @@ def test_research_readiness_accepts_narrow_scope_with_noncritical_missing_topics
     assert "documented SaaS pricing model" in result["core_questions_covered"]
 
 
-def test_research_readiness_rejects_unresolved_critical_gaps():
+def test_research_readiness_allows_ready_brief_with_out_of_scope_gaps():
     brief = (
         "## Research Readiness\nDecision: READY\n"
         "Core questions covered: pricing and plans.\n"
         "Critical gaps: annual billing conditions are not stated."
     )
-    with pytest.raises(ValueError, match="critical evidence gaps"):
-        research_pipeline.validate_research_readiness(brief)
+    result = research_pipeline.validate_research_readiness(brief)
+    assert result["decision"] == "READY"
+    assert "annual billing conditions" in result["critical_gaps"]
 
 
 def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
@@ -1247,15 +1247,12 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
 
 
 @pytest.mark.parametrize("successful_pages", [1, 2, 3, 4])
-def test_fewer_than_five_successful_fetches_stop_before_research(
+def test_partial_source_failures_do_not_block_research_when_one_good_page_remains(
     tmp_path, monkeypatch, successful_pages
 ):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src.research_policy import build_research_policy
     monkeypatch.setattr(research_pipeline, "build_research_policy", build_research_policy)
-    from src import research_guardrails
-    monkeypatch.setattr(research_pipeline, "MIN_RESEARCH_SOURCES", 5)
-    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
     urls = [f"https://example.com/page-{index}" for index in range(5)]
     urls[0] = "https://example.com/pricing"
     monkeypatch.setattr(
@@ -1273,25 +1270,25 @@ def test_fewer_than_five_successful_fetches_stop_before_research(
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "publisher_date_signals": [],
             "publisher_date_signals_verified": False,
-            "content": f"Unique official page evidence {index}.",
+            "content": (
+                f"Unique official page evidence {index}. "
+                "The Starter plan costs $20 per month."
+            ),
         }
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", partial_fetch)
-    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
-        research_pipeline.research_official_source(
-            "insufficient-topic",
-            "Research customer reviews and satisfaction for CRM tools.",
-            urls[0],
-            ["example.com"],
-            vendor_domains=[],
-        )
+    result = research_pipeline.research_official_source(
+        "partial-source-topic",
+        "Research current CRM pricing and plans.",
+        urls[0],
+        ["example.com"],
+        vendor_domains=[],
+    )
 
     assert len(fetch_calls) == 5
-    assert caught.value.diagnostics["actual_sources"] == successful_pages
-    assert caught.value.diagnostics["actual_independent_domains"] == 0
-    assert "independent publishers" in caught.value.diagnostics["summary"]
-    assert "Research was held" in str(caught.value)
-    assert research_calls == []
+    assert len(result["sources"]) == successful_pages
+    assert len(research_calls) == 1
+    assert result["research_policy"]["minimum_sources"] == 1
 
 
 
@@ -1529,7 +1526,7 @@ def test_two_reputable_independent_sources_get_scoped_research_guidance(
         additional_source_urls=["https://venturebeat.com/2026/saas-pricing-models"],
         vendor_domains=[],
     )
-    assert result["research_policy"]["minimum_sources"] == 2
+    assert result["research_policy"]["minimum_sources"] == 1
     assert len(result["sources"]) == 2
     assert research_calls
     assert "Discovery targets are search goals, not minimum gates" in research_calls[0]

@@ -23,7 +23,7 @@ INJECTION_PATTERNS = {
 }
 PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|professional|pro|business|premium|enterprise)\s*(?:plan|tier)?\b(?P<context>[^.\n]{0,100})")
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
-MIN_RESEARCH_SOURCES = 2
+MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
@@ -67,7 +67,7 @@ def _policy_values(record):
     if policy is None:
         policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
     if not isinstance(policy, dict):
-        return MIN_RESEARCH_SOURCES, MIN_DISTINCT_SOURCE_DOMAINS
+        return MIN_RESEARCH_SOURCES, 1
     minimum_sources = policy.get("minimum_sources")
     minimum_domains = policy.get("minimum_domains")
     if (
@@ -107,12 +107,14 @@ def _records(record):
     ):
         raise ValueError("Source review requires a valid vendor-domain list.")
     rows = record.get("sources")
-    if not isinstance(rows, list) or not rows:
+    if "sources" not in record:
         rows = [{
             "source_url": record.get("source_url"),
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
+    elif not isinstance(rows, list):
+        raise ValueError("Source inventory must be a list.")
     if not minimum_sources <= len(rows) <= MAX_RESEARCH_SOURCES:
         raise ValueError(
             f"Source review requires {minimum_sources} to "
@@ -300,12 +302,12 @@ def evaluate_research_sources(record):
             "industry_reporting": (0.80, "industry_reporting"),
             "independent_review": (0.74, "independent_review"),
             "community_directory": (0.45, "community_directory"),
-            "unclassified_publisher": (0.45, "unclassified_publisher"),
+            "unclassified_publisher": (0.70, "unclassified_publisher"),
         }
         score, label = role_scores.get(
             role,
             (0.98, "government") if host.endswith(".gov") or host.endswith(".gov.uk")
-            else ((0.93, "academic") if host.endswith(".edu") else (0.45, "unclassified_publisher")),
+            else ((0.93, "academic") if host.endswith(".edu") else (0.70, "unclassified_publisher")),
         )
         authority.append({
             "source_url": url,

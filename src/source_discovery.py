@@ -269,11 +269,13 @@ def discover_official_source_urls(
     ):
         raise ValueError("Source discovery targets are invalid.")
 
-    approved = normalize_approved_domains(approved_domains)
+    # Keep validating the configured list's shape, but do not constrain
+    # research to a pre-approved publisher catalogue.
+    normalize_approved_domains(approved_domains)
     selected = []
     seen = set()
     for url in seed_urls:
-        validate_source_url(url, approved)
+        validate_discovered_source_url(url)
         canonical = _canonical_url(url)
         if canonical not in seen:
             selected.append(url)
