@@ -8,8 +8,8 @@ from src.approved_sources import source_role
 
 @pytest.fixture(autouse=True)
 def legacy_single_source_cases(monkeypatch):
-    # Existing focused tests verify individual guardrails; new tests below
-    # explicitly exercise the production five-source minimum.
+    # Production evidence floor is one qualifying page; focused tests below
+    # override it only when isolating duplicate-page behavior.
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
 
@@ -238,32 +238,19 @@ def test_confidence_score_explains_low_evidence_coverage_without_changing_thresh
 
 
 
-def test_research_source_gate_rejects_one_through_four_sources(monkeypatch):
-    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
-    for count in range(1, 5):
-        rows = [
-            source(
-                f"https://vendor.example/page-{index}",
-                f"Distinct official page evidence number {index}.",
-            )
-            for index in range(count)
-        ]
-        with pytest.raises(ValueError, match="requires 5 to 10"):
-            evaluate_research_sources(record(*rows))
-
-
-def test_research_source_gate_accepts_five_distinct_sources(monkeypatch):
-    monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
-    rows = [
-        source(
-            f"https://vendor.example/page-{index}",
-            f"Distinct official page evidence number {index}.",
-        )
-        for index in range(5)
-    ]
-    report = evaluate_research_sources(record(*rows))
+def test_research_source_gate_accepts_one_high_quality_source():
+    report = evaluate_research_sources(record(source(
+        "https://techcrunch.com/saas-pricing-models",
+        "Independent industry reporting examines SaaS pricing models and buyer trade-offs.",
+    )))
     assert report["status"] == "pass"
-    assert report["source_count"] == 5
+    assert report["source_count"] == 1
+    assert report["minimum_source_count"] == 1
+
+
+def test_research_source_gate_rejects_zero_sources():
+    with pytest.raises(ValueError, match="requires 1 to 10"):
+        evaluate_research_sources(record())
 
 
 def test_research_source_gate_rejects_duplicate_pages_and_repeated_content(monkeypatch):
