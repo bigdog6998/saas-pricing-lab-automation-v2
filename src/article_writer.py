@@ -579,10 +579,10 @@ Do not include commentary about these instructions.
             # remains authoritative and a second mismatch fails closed.
             repair_prompt = (
                 prompt
-                + "\\n\\nBOUNDED PUBLISHED-QUOTE REPAIR: The deterministic "
+                + "\n\nBOUNDED PUBLISHED-QUOTE REPAIR: The deterministic "
                 "publication verifier rejected this exact quotation from "
-                "your previous draft:\\n"
-                f"Rejected quotation: {first_error.quotation}\\n"
+                "your previous draft:\n"
+                f"Rejected quotation: {first_error.quotation}\n"
                 "Revise the complete article. Remove this quotation and "
                 "paraphrase the supported point in your own words without "
                 "quotation marks, or omit the point if it cannot be stated "
