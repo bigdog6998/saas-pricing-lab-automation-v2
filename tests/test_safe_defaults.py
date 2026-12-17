@@ -65,7 +65,7 @@ def test_workflow_requires_explicit_initialization_when_progress_is_missing():
     assert 'Refusing to initialize empty state automatically' in workflow
 
 
-def test_smoke_test_restores_shared_gemini_ledger_from_all_completed_non_pr_runs():
+def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
@@ -74,13 +74,16 @@ def test_smoke_test_restores_shared_gemini_ledger_from_all_completed_non_pr_runs
     )
     main_workflow = (root / "main.yml").read_text(encoding="utf-8")
 
-    # Scheduled and push runs can advance the shared ledger. The smoke test
-    # must not restrict recovery to workflow_dispatch events.
-    all_completed_non_pr_runs = (
-        '[.[] | select(.event != "pull_request") | .databaseId] | .[]'
+    # Only main.yml and this smoke workflow upload the shared ledger. Querying
+    # them separately prevents unrelated CI runs from crowding them out.
+    assert "gh run list --workflow main.yml" in smoke_workflow
+    assert (
+        "gh run list --workflow article-pipeline-smoke-test.yml"
+        in smoke_workflow
     )
-    assert all_completed_non_pr_runs in smoke_workflow
-    assert all_completed_non_pr_runs in main_workflow
-    assert 'select(.event == "workflow_dispatch")' not in smoke_workflow
+    assert 'select(.event != "pull_request")' in smoke_workflow
+    assert "sort_by(.createdAt) | reverse" in smoke_workflow
+    assert "unique_by(.databaseId)" in smoke_workflow
     assert 'name: gemini-usage-state' in smoke_workflow
+    assert 'name: gemini-usage-state' in main_workflow
     assert 'group: gemini-global-usage-ledger' in smoke_workflow
