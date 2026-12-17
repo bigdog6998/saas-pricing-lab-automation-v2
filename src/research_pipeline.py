@@ -838,7 +838,7 @@ def research_official_source(
         f"{research_policy['target_domains']} domains including "
         f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
         "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
-        "from the actual claim-level evidence and critical gaps. "
+        "from the actual claim-level evidence and critical gaps. If a useful narrower article is supported, choose READY even when broader subtopics remain unanswered; list those as limitations. Choose HOLD only when no useful coherent article can be supported or an in-scope essential claim cannot be verified. "
         f"Policy rationale: {research_policy['rationale']}\\n\\n"
         "SAFEGUARD-GUIDED RESEARCH BLUEPRINT: Use the deterministic source "
         "safeguard report below to shape the research synthesis. Match each "
