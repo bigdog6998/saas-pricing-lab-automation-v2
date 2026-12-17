@@ -698,8 +698,8 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
             return FakeResponse(
                 "x" * (evidence_assistant.MAX_AUDIT_RESPONSE_CHARS + 1)
             ), "test-auditor"
-        marker = "ARTICLE SENTENCES (untrusted):\\n"
-        encoded = prompt.split(marker, 1)[1].split("\\n\\nSOURCE RECORDS", 1)[0]
+        marker = "ARTICLE SENTENCES (untrusted):\n"
+        encoded = prompt.split(marker, 1)[1].split("\n\nSOURCE RECORDS", 1)[0]
         batch_sentences = json.loads(encoded)
         payload = audit_payload(*[
             item(sentence, verdict="non_factual", quote="", url="")
@@ -714,15 +714,15 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     )
 
     result = evidence_assistant.audit_article_claims(
-        "\\n".join(sentences),
+        "\n".join(sentences),
         research_record(),
     )
 
     assert len(prompts) == 3
     assert [
         len(json.loads(
-            prompt.split("ARTICLE SENTENCES (untrusted):\\n", 1)[1]
-            .split("\\n\\nSOURCE RECORDS", 1)[0]
+            prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
+            .split("\n\nSOURCE RECORDS", 1)[0]
         ))
         for prompt in prompts
     ] == [4, 2, 2]
@@ -768,7 +768,7 @@ def test_split_recovery_stops_after_first_smaller_batch_fails(monkeypatch):
 
     with pytest.raises(ValueError, match="returned no readable text"):
         evidence_assistant.audit_article_claims(
-            "\\n".join(sentences),
+            "\n".join(sentences),
             research_record(),
         )
 
