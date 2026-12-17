@@ -1367,7 +1367,7 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     assert result["source_discovery"]["additional_sources_accepted"] == 2
     assert distinct_source_domain_count(result["sources"]) >= 3
     assert distinct_independent_source_domain_count(result["sources"]) >= 2
-    assert len(fetch_calls) == 7
+    assert len(fetch_calls) == 6
     assert len(research_calls) == 1
 
 
