@@ -1001,11 +1001,12 @@ def test_research_readiness_requires_explicit_complete_decision():
 
 def test_research_readiness_accepts_narrow_scope_with_noncritical_missing_topics():
     brief = (
-        "## Missing Information\\n"
+        "## Missing Information\n"
         "Annual billing, discounts, and enterprise contract details are outside "
-        "the supported scope and require additional sources.\\n"
-        "## Research Readiness\\nDecision: READY\\n"
-        "Core questions covered: documented SaaS pricing model and packaging patterns.\\n"
+        "the supported scope and require additional sources.\n"
+        "## Research Readiness\n"
+        "Decision: READY\n"
+        "Core questions covered: documented SaaS pricing model and packaging patterns.\n"
         "Critical gaps: none"
     )
     result = research_pipeline.validate_research_readiness(brief)
@@ -1513,24 +1514,22 @@ def test_approved_fetch_domains_do_not_automatically_become_vendor_identity(tmp_
     assert result["sources"][0]["source_role"] == "unclassified_publisher"
     assert result["sources"][1]["source_role"] == "industry_reporting"
 
-def test_single_reputable_independent_source_gets_scoped_fallback_guidance(
+def test_two_reputable_independent_sources_get_scoped_research_guidance(
     tmp_path, monkeypatch
 ):
     _, _, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src.research_policy import build_research_policy
     monkeypatch.setattr(research_pipeline, "build_research_policy", build_research_policy)
     result = research_pipeline.research_official_source(
-        "single-source-topic",
+        "two-source-topic",
         "Research SaaS pricing models.",
         "https://techcrunch.com/2026/saas-pricing-models",
-        ["techcrunch.com"],
+        ["techcrunch.com", "venturebeat.com"],
+        additional_source_urls=["https://venturebeat.com/2026/saas-pricing-models"],
         vendor_domains=[],
     )
-    assert result["research_policy"]["minimum_independent_domains"] == 1
-    assert len(result["sources"]) == 1
+    assert result["research_policy"]["minimum_sources"] == 2
+    assert len(result["sources"]) == 2
     assert research_calls
-    assert "SINGLE-REPUTABLE-SOURCE FALLBACK" in research_calls[0]
-    assert "Do not HOLD solely because more" in research_calls[0]
-    assert "disclose that the article relies on one source and lacks" in research_calls[0]
     assert "Discovery targets are search goals, not minimum gates" in research_calls[0]
     assert "narrow the article to a useful supported scope" in research_calls[0]
