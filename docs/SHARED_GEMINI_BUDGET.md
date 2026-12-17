@@ -3,7 +3,7 @@
 ## What this change provides
 
 - One repository-wide request/input-character ledger for Gemini calls.
-- A global daily and monthly ceiling (defaults: 160 requests/day and 3,200 requests/month).
+- A global daily and monthly ceiling (defaults: 300 requests/day and 3,200 requests/month).
 - Per-site attribution using the `GEMINI_SITE_ID` environment variable.
 - Automatic in-memory migration of a valid version-1 ledger to version 2 without discarding aggregate day/month counters.
 - A required shared GitHub Actions artifact named `gemini-usage-state`.
@@ -39,7 +39,7 @@ Do not copy this repository into several independent repositories and assume the
 - A hard runner termination can prevent artifact upload. Keep the last completed artifact and use the explicit initialization gate only after investigating the missing history.
 - GitHub concurrency serializes this repository's participating workflows; it does not coordinate other repositories, local computers, or external applications.
 - The ledger counts attempted requests and input characters, not token usage, provider charges, or Search Grounding calls made outside this SDK path.
-- The default request-count limits are 160 attempts per UTC day and 3,200 attempts per UTC month. They may be explicitly configured within the code's validated safety maxima (500/day and 5,000/month). Input-character limits remain separately configurable within their validated maximums. These are local safety ceilings. They do not raise Google's provider quotas or guarantee API availability.
+- The default request-count limits are 300 attempts per UTC day and 3,200 attempts per UTC month. They may be explicitly configured within the code's validated safety maxima (500/day and 5,000/month). Input-character limits remain separately configurable within their validated maximums. These are local safety ceilings. They do not raise Google's provider quotas or guarantee API availability.
 - The current article-pipeline smoke test remains manual and temporary-storage-only. It does not publish, create WordPress drafts, or activate a schedule.
 - No production schedule, public publishing, WordPress write permission, or automatic updates are enabled by this work.
 
