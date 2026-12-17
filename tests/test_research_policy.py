@@ -34,7 +34,7 @@ def test_vendor_specific_crm_software_pricing_is_not_misclassified_as_market_res
         prompt="Research official CRM pricing.",
     )
     assert policy["topic_class"] == "first_party_product_facts"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
 
 
@@ -47,7 +47,7 @@ def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
         ),
     )
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 1
     assert policy["target_sources"] == 6
@@ -67,7 +67,7 @@ def test_comparison_of_general_pricing_models_keeps_market_evidence_floor():
 def test_broad_pricing_strategy_is_market_research():
     policy = build_research_policy(prompt="How SaaS companies choose pricing strategies")
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 1
 
@@ -75,7 +75,7 @@ def test_broad_pricing_strategy_is_market_research():
 def test_customer_sentiment_policy_requires_two_verified_article_urls():
     policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
     assert policy["topic_class"] == "customer_sentiment"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 1
 
@@ -94,7 +94,7 @@ def test_comparison_and_market_policies_use_stronger_evidence_floors():
 def test_general_policy_requires_two_reputable_article_urls():
     policy = build_research_policy(prompt="How do relational databases work?")
     assert policy["topic_class"] == "general_research"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 1
 
@@ -130,11 +130,15 @@ def test_source_guardrails_require_two_independent_urls_for_broad_saas_pricing_m
             make_source(
                 "https://techcrunch.com/saas-pricing",
                 "A documented report explains SaaS subscriptions and packaging approaches.",
-            )
+            ),
+            make_source(
+                "https://techcrunch.com/saas-pricing-packaging",
+                "A second report documents SaaS pricing and packaging approaches.",
+            ),
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 1
+    assert report["minimum_source_count"] == 2
     assert report["minimum_independent_domain_count"] == 1
 
 
@@ -166,10 +170,14 @@ def test_source_guardrails_require_two_customer_sentiment_urls():
                 "https://g2.com/acme",
                 "Customers describe onboarding support and setup experiences.",
             ),
+            make_source(
+                "https://g2.com/acme/reviews",
+                "Additional verified customer reviews describe CRM usability and support.",
+            ),
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 1
+    assert report["minimum_source_count"] == 2
     assert report["minimum_independent_domain_count"] == 1
 
 
@@ -265,7 +273,7 @@ def test_two_vendor_primary_urls_satisfy_narrow_first_party_fact_policy():
 def test_every_independent_research_class_requires_two_article_urls(prompt, expected_class):
     policy = build_research_policy(prompt=prompt)
     assert policy["topic_class"] == expected_class
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 1
     assert policy["target_sources"] > policy["minimum_sources"]
