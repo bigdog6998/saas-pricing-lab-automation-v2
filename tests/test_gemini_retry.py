@@ -270,6 +270,28 @@ def test_generation_requests_have_a_bounded_output_token_config():
     assert client.models.configs[0].max_output_tokens == MAX_OUTPUT_TOKENS == 8192
 
 
+def test_custom_generation_config_cannot_exceed_output_token_cap():
+    from google.genai import types
+    from src.gemini_retry import MAX_OUTPUT_TOKENS, generate_content_with_fallback
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            raise AssertionError("An over-limit config must be rejected before the API call.")
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    with pytest.raises(ValueError, match=f"between 1 and {MAX_OUTPUT_TOKENS}"):
+        generate_content_with_fallback(
+            FakeClient(),
+            "test prompt",
+            "primary-model",
+            "fallback-model",
+            config=types.GenerateContentConfig(max_output_tokens=MAX_OUTPUT_TOKENS + 1),
+        )
+
+
 def test_falls_back_to_secondary_model_after_primary_503():
     from src.gemini_retry import generate_content_with_fallback
 
