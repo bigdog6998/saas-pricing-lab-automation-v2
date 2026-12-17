@@ -11,7 +11,7 @@ article processing is skipped unless the owner explicitly sets
 `SIX_HOUR_AUTOMATION_ENABLED=true`. A manual article run on `main` separately requires
 the `confirm_automation_run` checkbox. WordPress drafts remain disabled unless the owner
 sets `ALLOW_WORDPRESS_DRAFTS=true`. Public auto-publishing is not implemented; public
-publishing, automatic updates, and outreach remain hard-disabled. Approved fetch domains are separate from vendor identity: unknown publishers can contribute page evidence but do not count toward independent-source minimums until their role is recognized.
+publishing, automatic updates, and outreach remain hard-disabled. Research discovery is open-web: any public HTTPS publisher can contribute after URL, network, TLS, redirect, and page-quality checks; configured publisher domains are not an allowlist. One high-quality page is the minimum evidence floor, while broader multi-publisher discovery remains preferred and claims are narrowed to what the evidence supports.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
