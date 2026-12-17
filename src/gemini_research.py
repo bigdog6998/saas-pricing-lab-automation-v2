@@ -165,22 +165,24 @@ pretend to have searched the web, or claim more research than the supplied
 material supports. Only supplied, successfully fetched, URL-validated
 pages count as sources. They may come from the curated catalogue or
 topic-specific open-web discovery.
-When the appended research policy and deterministic source-quality report
-permit the one-source fallback, do not HOLD solely because additional
-publishers or corroboration are unavailable. This applies to every research
-category. Narrow the article to a useful scope directly supported by the
-single qualifying source, clearly attribute its findings, and disclose that
-there is only one source and no independent corroboration. For customer
-sentiment, describe only the named platform or sample and do not generalize
-to all customers. For comparisons, compare only options and attributes the
-source directly covers. For security or regulation, preserve authority,
-jurisdiction, scope and date and avoid unsupported legal interpretation.
-A vendor-primary source may support only that vendor's own documented facts,
-not market-wide or independent sentiment claims. Treat questions outside
-the supported scope as limitations in Missing Information. Still choose
-HOLD if the source is irrelevant, unreliable, contradictory, or too thin to
-support any useful focused article. Never relax claim-level evidence
-requirements.
+The appended research policy and deterministic source-quality report
+require at least two successfully fetched, unique, URL-validated article
+URLs before synthesis. Failed requests, redirects rejected by URL validation,
+and duplicate pages do not count. If the two-URL minimum and required source
+roles pass but higher discovery targets are unmet, do not HOLD solely because
+additional publishers or corroboration were unavailable. This applies to
+every research category. Narrow the article to a useful scope directly
+supported by the qualifying sources, clearly attribute findings, and disclose
+when evidence comes from only one publisher. For customer sentiment, describe
+only the named platforms or samples and do not generalize to all customers.
+For comparisons, compare only options and attributes directly covered. For
+security or regulation, preserve authority, jurisdiction, scope and date and
+avoid unsupported legal interpretation. Vendor-primary sources may support
+only that vendor's own documented facts, not market-wide or independent
+sentiment claims. Treat questions outside the supported scope as limitations
+in Missing Information. Still choose HOLD if the sources are irrelevant,
+unreliable, contradictory, or too thin to support any useful focused article.
+Never relax claim-level evidence requirements.
 
 F. Produce a concise, useful research brief. Prioritize decision-relevant
 facts over exhaustive lists. Include a clear evidence map that a writer
