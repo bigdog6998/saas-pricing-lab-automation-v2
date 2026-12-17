@@ -101,7 +101,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     assert "narrow, atomic factual proposition" in fake_client.received_prompt
     assert "The proposition must be no broader than the quotation" in fake_client.received_prompt
     assert "Do not invent prices" in fake_client.received_prompt
-    assert "narrow the article to those supported questions" in fake_client.received_prompt
+    assert "narrow the article's scope to those supported questions" in fake_client.received_prompt
     assert "Do not treat every unanswered sub-question as a critical blocker" in fake_client.received_prompt
     assert "Starter plan costs $20 per month." in fake_client.received_prompt
     assert fake_client.closed is True
