@@ -339,7 +339,7 @@ def test_does_not_fall_back_for_permanent_primary_error():
         def __init__(self):
             self.models_called = []
 
-        def generate_content(self, model, contents):
+        def generate_content(self, model, contents, config=None):
             self.models_called.append(model)
             raise FakeAPIError(401)
 
