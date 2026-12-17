@@ -153,7 +153,11 @@ def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
             make_source(
                 "https://unknown-publisher.example/saas-pricing",
                 "A page describes SaaS subscriptions and packaging approaches.",
-            )
+            ),
+            make_source(
+                "https://unknown-publisher.example/saas-pricing-models",
+                "A second page describes SaaS subscription and packaging approaches.",
+            ),
         ],
     })
     assert report["status"] == "review"
