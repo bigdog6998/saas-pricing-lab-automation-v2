@@ -1794,10 +1794,10 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
     research_record["requested_source_urls"] = [
         item["requested_source_url"] for item in accepted_sources
     ]
-    research_record["source_content"] = "\\n\\n".join(
-        f"VERIFIED SOURCE {index + 1}: {item['source_url']}\\n"
-        f"SOURCE ROLE: {item['source_role']}\\n"
-        f"VERIFIED AT: {item['checked_at']}\\n{item['content']}"
+    research_record["source_content"] = "\n\n".join(
+        f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
+        f"SOURCE ROLE: {item['source_role']}\n"
+        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(accepted_sources)
     )
     research_record["source_content_length"] = len(
