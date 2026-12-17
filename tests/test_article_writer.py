@@ -161,7 +161,7 @@ def test_article_writer_accepts_verbatim_quote_with_matching_source_link(monkeyp
     quote = "Official CRM pricing details from the vendor website."
     response = type("Response", (), {
         "text": (
-            "# Best CRM Software\\n\\n"
+            "# Best CRM Software\n\n"
             + f'The vendor states, "{quote}" '
             + "[Source: official pricing page](https://example.com/pricing)."
         )
@@ -178,7 +178,7 @@ def test_article_writer_accepts_verbatim_quote_with_matching_source_link(monkeyp
 def test_article_writer_rejects_quote_that_is_not_verbatim(monkeypatch):
     response = type("Response", (), {
         "text": (
-            '# Best CRM Software\\n\\n'
+            '# Best CRM Software\n\n'
             '"Official CRM pricing details from the vendor website today." '
             "[Source](https://example.com/pricing)."
         )
@@ -195,7 +195,7 @@ def test_article_writer_rejects_quote_that_is_not_verbatim(monkeypatch):
 def test_article_writer_rejects_verbatim_quote_without_clickable_source_link(monkeypatch):
     response = type("Response", (), {
         "text": (
-            '# Best CRM Software\\n\\n'
+            '# Best CRM Software\n\n'
             '"Official CRM pricing details from the vendor website."'
         )
     })()
