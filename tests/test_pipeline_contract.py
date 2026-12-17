@@ -40,13 +40,13 @@ def test_contract_keeps_narrow_vendor_pricing_policy_distinct():
         "Verify current Acme CRM plans and published prices.",
     )
     assert contract["research_policy"]["topic_class"] == "first_party_product_facts"
-    assert contract["research_policy"]["minimum_sources"] == 1
+    assert contract["research_policy"]["minimum_sources"] == 2
 
 
 def test_contract_fingerprints_reject_tampering():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     changed = copy.deepcopy(contract)
-    changed["research_policy"]["minimum_sources"] = 2
+    changed["research_policy"]["minimum_sources"] = 3
     with pytest.raises(ValueError, match="research policy is inconsistent"):
         validate_pipeline_contract(changed)
 
