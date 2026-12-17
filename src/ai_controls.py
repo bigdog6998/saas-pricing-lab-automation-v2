@@ -100,7 +100,7 @@ def reserve_gemini_request(model, prompt):
     caps = (
         _limit("GEMINI_MAX_REQUESTS_PER_DAY", 500, 500),
         _limit("GEMINI_MAX_REQUESTS_PER_MONTH", 5000, 5000),
-        _limit("GEMINI_MAX_INPUT_CHARS_PER_DAY", 1000000, 5000000),
+        _limit("GEMINI_MAX_INPUT_CHARS_PER_DAY", 3000000, 5000000),
         _limit("GEMINI_MAX_INPUT_CHARS_PER_MONTH", 10000000, 50000000),
     )
     path = Path(os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"))
