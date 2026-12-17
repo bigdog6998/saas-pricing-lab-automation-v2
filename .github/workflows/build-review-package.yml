@@ -20,42 +20,21 @@ jobs:
       - name: Build review ZIP
         shell: bash
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile, ZIP_DEFLATED
-          import subprocess
+          set -euo pipefail
+          mkdir -p package/saas-pricing-lab-automation
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              .env|.env.*|*/.env|*/.env.*|*secrets.json|*credentials.json|*token.json) continue ;;
+              */.git/*|.venv/*|venv/*|*/__pycache__/*|*/.pytest_cache/*|*/node_modules/*|*/dist/*|*/build/*) continue ;;
+              *.pyc|*.pyo) continue ;;
+            esac
+            mkdir -p "package/saas-pricing-lab-automation/$(dirname "$file")"
+            cp "$file" "package/saas-pricing-lab-automation/$file"
+          done < <(git ls-files -z)
+          cat > package/saas-pricing-lab-automation/QUALITY-REVIEW-GUIDE.md <<'EOF'
+          # Manual quality review
 
-          root = Path(".")
-          tracked = subprocess.check_output(
-              ["git", "ls-files", "-z"], text=False
-          ).decode().split("\0")
-          excluded_dirs = {
-              ".git", ".venv", "venv", "__pycache__", ".pytest_cache",
-              ".mypy_cache", ".ruff_cache", "node_modules", "dist", "build"
-          }
-          excluded_names = {
-              ".env", ".env.local", ".env.production", "secrets.json",
-              "credentials.json", "token.json"
-          }
-          excluded_suffixes = {".pyc", ".pyo"}
-          archive = Path("saas-pricing-lab-complete-source-review.zip")
-          with ZipFile(archive, "w", ZIP_DEFLATED) as z:
-              for item in tracked:
-                  if not item:
-                      continue
-                  p = Path(item)
-                  if any(part in excluded_dirs for part in p.parts):
-                      continue
-                  if p.name in excluded_names or p.suffix in excluded_suffixes:
-                      continue
-                  if p.name.startswith(".env.") and p.name != ".env.example":
-                      continue
-                  if not p.is_file():
-                      continue
-                  z.write(p, Path("saas-pricing-lab-automation") / p)
-              guide = """# Manual quality review
-
-          This archive contains the tracked source files from the merged main branch.
+          This archive contains tracked source files from the merged main branch.
           It excludes Git metadata, local environments, caches, compiled Python files,
           and common secret/credential filenames.
 
@@ -68,15 +47,13 @@ jobs:
              through GitHub Secrets or a local untracked .env file.
 
           ## Safety status
-          This is a source review copy, not a deployment package. Keep all live
-          publishing, WordPress draft, outreach, update, and scheduled automation
-          permissions disabled until separately reviewed and explicitly approved.
-          The Gemini article smoke test is a separate manual test and is not run
-          by this packaging workflow.
-          """
-              z.writestr("saas-pricing-lab-automation/QUALITY-REVIEW-GUIDE.md", guide)
-          print(f"Created {archive} ({archive.stat().st_size} bytes)")
-          PY
+          This is a source review copy, not a deployment package. Keep live publishing,
+          WordPress drafts, outreach, updates, and scheduled automation disabled until
+          separately reviewed and explicitly approved. The Gemini article smoke test
+          is separate and is not run by this packaging workflow.
+          EOF
+          cd package
+          zip -qr ../saas-pricing-lab-complete-source-review.zip saas-pricing-lab-automation
 
       - name: Upload review package
         uses: actions/upload-artifact@v4
