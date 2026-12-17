@@ -1725,7 +1725,7 @@ def test_reliability_scenario_1_transient_timeout_recovers_offline(
     )
 
     assert len(attempts) == 2
-    assert len(fetch_calls) == 0  # the original fixture is wrapped, not called directly
+    assert len(fetch_calls) == 1  # recovered fetch reaches the original offline fixture
     assert result["research_readiness"]["decision"] == "READY"
     assert len(research_calls) == 1
 
