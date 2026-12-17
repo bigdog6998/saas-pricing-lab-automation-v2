@@ -26,7 +26,7 @@ class FakeModels:
         self.model = None
         self.contents = None
 
-    def generate_content(self, model, contents):
+    def generate_content(self, model, contents, config=None):
         self.model = model
         self.contents = contents
 
