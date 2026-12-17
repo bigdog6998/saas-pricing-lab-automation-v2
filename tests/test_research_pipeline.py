@@ -1646,3 +1646,32 @@ def test_two_reputable_independent_sources_get_scoped_research_guidance(
     assert research_calls
     assert "Discovery targets are search goals, not minimum gates" in research_calls[0]
     assert "narrow the article to a useful supported scope" in research_calls[0]
+
+
+def test_source_content_quality_rejects_browser_challenge_pages():
+    challenge = (
+        "Checking your browser before accessing this website. "
+        "Please enable JavaScript and cookies to continue. "
+    ) * 4
+    assert research_pipeline.source_content_quality_problem(challenge)
+
+
+def test_source_content_quality_accepts_short_substantive_official_text():
+    content = (
+        "The Starter plan costs $20 per month and includes project tracking, "
+        "team collaboration, account administration, and customer support. "
+        "Billing terms are displayed before checkout."
+    )
+    assert research_pipeline.source_content_quality_problem(content) is None
+
+
+def test_source_content_quality_rejects_tiny_extractions():
+    assert research_pipeline.source_content_quality_problem("Access denied") is not None
+
+
+def test_source_content_quality_detects_challenge_split_across_lines():
+    challenge = (
+        "Checking\n your browser before accessing this website. "
+        "Please enable\n JavaScript and cookies to continue."
+    )
+    assert research_pipeline.source_content_quality_problem(challenge) is not None

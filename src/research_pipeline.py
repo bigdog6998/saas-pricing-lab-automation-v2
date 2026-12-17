@@ -66,6 +66,41 @@ SOURCE_FETCH_RETRY_BASE_DELAY = 0.5
 SOURCE_FETCH_RETRY_MAX_DELAY = 2.0
 
 
+def source_content_quality_problem(content: str) -> str | None:
+    """Reject obvious browser challenges and non-evidence extraction artifacts.
+
+    This is deliberately conservative: short but substantive official pages can
+    still qualify. The check only rejects clear access challenges or text that
+    is too small to contain meaningful source evidence.
+    """
+    if not isinstance(content, str):
+        return "source extraction did not return text"
+    text = re.sub(r"\s+", " ", content).strip()
+    if len(text) < 35:
+        return "extracted page text is too short to contain usable evidence"
+
+    lowered = text.casefold()
+    challenge_markers = (
+        "verify you are human",
+        "checking your browser",
+        "enable javascript and cookies to continue",
+        "please enable javascript",
+        "access denied",
+        "request blocked",
+        "robot or human",
+        "complete the captcha",
+        "security check",
+    )
+    for marker in challenge_markers:
+        if marker in lowered:
+            return f"publisher returned an access-challenge page ({marker})"
+
+    words = re.findall(r"[a-zA-Z]{2,}", text)
+    if len(words) < 6:
+        return "extracted page text contains too little readable content"
+    return None
+
+
 def _is_retryable_source_error(error: Exception) -> bool:
     """Retry transient GET failures, but never retry access or validation failures."""
     if isinstance(error, (TimeoutError, ConnectionError, socket.timeout)):
@@ -689,6 +724,15 @@ def research_official_source(
                     "An official source exceeds the allowed evidence limit."
                 )
             raise ValueError("An official source returned invalid content.")
+
+        content_problem = source_content_quality_problem(source["content"])
+        if content_problem:
+            fetch_failure_count += 1
+            safe_url = urlparse(source.get("source_url", requested_url))._replace(
+                query="", fragment=""
+            ).geturl()
+            print(f"Official source skipped as unusable: {safe_url} ({content_problem})")
+            return
 
         try:
             validate_source_url(source["source_url"], set(fetch_domains))
