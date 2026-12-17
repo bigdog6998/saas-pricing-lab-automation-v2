@@ -7,7 +7,7 @@ recommendation and the independent claim-level audits remain mandatory.
 import re
 
 
-POLICY_VERSION = 6
+POLICY_VERSION = 7
 MAX_RESEARCH_SOURCES = 10
 
 _CUSTOMER_SENTIMENT = re.compile(
@@ -45,11 +45,11 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
 
     if _CUSTOMER_SENTIMENT.search(text):
         topic_class = "customer_sentiment"
-        minimum_sources, minimum_domains = 3, 3
-        minimum_independent_domains = 3
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 1
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
-        rationale = "Customer experience claims require multiple independent publisher domains."
+        rationale = "One recognized independent review publisher is the minimum fallback; describe only that platform or sample and never generalize to all customers. Broader discovery remains preferred."
     elif _MARKET_RESEARCH.search(text):
         topic_class = "market_research"
         # One strong, recognized independent source may support a carefully
@@ -67,18 +67,18 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         )
     elif _COMPARISON.search(text):
         topic_class = "comparison"
-        minimum_sources, minimum_domains = 3, 3
+        minimum_sources, minimum_domains = 1, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 6, 4
         target_independent_domains = 2
-        rationale = "Comparative conclusions need evidence across the compared options and independent context."
+        rationale = "One recognized independent source is the minimum fallback; compare only options and attributes directly covered by that source, and disclose missing corroboration."
     elif _SECURITY_REGULATORY.search(text):
         topic_class = "security_regulatory"
-        minimum_sources, minimum_domains = 2, 2
+        minimum_sources, minimum_domains = 1, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 5, 3
         target_independent_domains = 2
-        rationale = "Security and regulatory claims need authoritative primary material plus independent corroboration where available."
+        rationale = "One recognized authoritative source is the minimum fallback; restrict security or regulatory statements to that source, its jurisdiction, scope and date, and avoid unsupported legal interpretation."
     elif _FIRST_PARTY_PRODUCT_FACTS.search(text):
         topic_class = "first_party_product_facts"
         minimum_sources, minimum_domains = 1, 1
@@ -88,11 +88,11 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         rationale = "A current first-party source can establish a narrow vendor fact; broader discovery is still attempted for context."
     else:
         topic_class = "general_research"
-        minimum_sources, minimum_domains = 2, 2
-        minimum_independent_domains = 2
+        minimum_sources, minimum_domains = 1, 1
+        minimum_independent_domains = 1
         target_sources, target_domains = 4, 2
         target_independent_domains = 2
-        rationale = "General explanatory claims need more than one relevant source and publisher where available."
+        rationale = "One recognized reputable independent source is the minimum fallback; narrow explanations to what it directly establishes and disclose the lack of corroboration."
 
     return {
         "version": POLICY_VERSION,
@@ -107,9 +107,11 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "rationale": rationale,
         "decision_rule": (
             "Targets guide discovery; minimums are floors, not proof of sufficiency. "
-            "When only one independent publisher is available, restrict factual "
+            "When only one qualifying source or publisher is available, restrict factual "
             "claims to that source's documented scope, disclose the single-source "
-            "limitation, and do not imply consensus or corroboration. Claim-level "
+            "limitation, and do not imply consensus or corroboration. First-party "
+            "vendor facts may use one current vendor-primary source; broader claims "
+            "require a recognized independent role. Claim-level "
             "evidence and Research Readiness still decide READY or HOLD."
         ),
     }
