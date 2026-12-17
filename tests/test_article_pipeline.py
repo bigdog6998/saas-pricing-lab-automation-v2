@@ -1629,7 +1629,7 @@ def test_market_research_with_one_independent_publisher_requires_disclosure():
     report = article_pipeline._single_source_disclosure_report(
         "# SaaS Pricing Models\n\nThis article compares pricing approaches.",
         {"research_policy": {"topic_class": "market_research"}},
-        {"independent_domain_count": 1},
+        {"source_count": 1, "independent_domain_count": 1},
     )
     assert report["required"] is True
     assert report["passed"] is False
@@ -1649,7 +1649,7 @@ def test_clear_single_source_limitation_satisfies_disclosure_gate(disclosure):
     report = article_pipeline._single_source_disclosure_report(
         f"# SaaS Pricing Models\n\n{disclosure}",
         {"research_policy": {"topic_class": "market_research"}},
-        {"independent_domain_count": 1},
+        {"source_count": 1, "independent_domain_count": 1},
     )
     assert report["required"] is True
     assert report["passed"] is True
@@ -1660,7 +1660,7 @@ def test_single_source_disclosure_is_not_required_with_multiple_publishers():
     report = article_pipeline._single_source_disclosure_report(
         "# SaaS Pricing Models\n\nThis article compares pricing approaches.",
         {"research_policy": {"topic_class": "market_research"}},
-        {"independent_domain_count": 2},
+        {"source_count": 2, "independent_domain_count": 2},
     )
     assert report == {
         "required": False,
@@ -1670,12 +1670,11 @@ def test_single_source_disclosure_is_not_required_with_multiple_publishers():
     }
 
 
-def test_single_source_disclosure_is_not_required_for_first_party_product_facts():
+def test_single_source_disclosure_is_required_for_first_party_product_facts():
     report = article_pipeline._single_source_disclosure_report(
-        "# Vendor Pricing\n\nThe vendor lists its current plans.",
+        "# Vendor Pricing\\n\\nThis article relies on a single-source evidence base from the vendor's own official information.",
         {"research_policy": {"topic_class": "first_party_product_facts"}},
-        {"independent_domain_count": 0},
+        {"source_count": 1, "independent_domain_count": 0},
     )
-    assert report["required"] is False
+    assert report["required"] is True
     assert report["passed"] is True
-

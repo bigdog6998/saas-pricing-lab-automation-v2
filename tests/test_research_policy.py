@@ -72,31 +72,31 @@ def test_broad_pricing_strategy_is_market_research():
     assert policy["minimum_independent_domains"] == 1
 
 
-def test_customer_sentiment_policy_requires_independent_publishers():
+def test_customer_sentiment_policy_allows_one_reputable_publisher_fallback():
     policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
     assert policy["topic_class"] == "customer_sentiment"
-    assert policy["minimum_sources"] == 3
-    assert policy["minimum_domains"] == 3
-    assert policy["minimum_independent_domains"] == 3
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
 
 
 def test_comparison_and_market_policies_use_stronger_evidence_floors():
     comparison = build_research_policy(prompt="Compare Acme CRM with alternatives")
     market = build_research_policy(prompt="CRM market size and industry forecast")
-    assert comparison["minimum_sources"] == 3
-    assert comparison["minimum_domains"] == 3
+    assert comparison["minimum_sources"] == 1
+    assert comparison["minimum_domains"] == 1
     assert comparison["minimum_independent_domains"] == 1
     assert market["minimum_sources"] == 1
     assert market["minimum_domains"] == 1
     assert market["minimum_independent_domains"] == 1
 
 
-def test_general_policy_is_not_a_universal_five_source_gate():
+def test_general_policy_allows_one_reputable_source_fallback():
     policy = build_research_policy(prompt="How do relational databases work?")
     assert policy["topic_class"] == "general_research"
-    assert policy["minimum_sources"] == 2
-    assert policy["minimum_domains"] == 2
-    assert policy["minimum_independent_domains"] == 2
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
 
 
 def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
@@ -153,22 +153,20 @@ def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
     assert report["minimum_independent_domain_count"] == 1
 
 
-def test_source_guardrails_reject_insufficient_customer_sentiment_evidence():
+def test_source_guardrails_accept_one_recognized_customer_sentiment_publisher():
     policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
-    with pytest.raises(ValueError, match="requires 3"):
-        evaluate_research_sources({
-            "research_policy": policy,
-            "sources": [
-                make_source(
-                    "https://g2.com/acme",
-                    "Customers describe onboarding support and setup experiences.",
-                ),
-                make_source(
-                    "https://capterra.com/acme",
-                    "Users report product usability and customer service experiences.",
-                ),
-            ],
-        })
+    report = evaluate_research_sources({
+        "research_policy": policy,
+        "sources": [
+            make_source(
+                "https://g2.com/acme",
+                "Customers describe onboarding support and setup experiences.",
+            ),
+        ],
+    })
+    assert report["status"] == "pass"
+    assert report["minimum_source_count"] == 1
+    assert report["minimum_independent_domain_count"] == 1
 
 
 def test_source_guardrails_accept_three_independent_domains_for_sentiment():
@@ -242,3 +240,22 @@ def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
     })
     assert report["status"] == "pass"
     assert report["independent_domain_count"] == 0
+
+
+@pytest.mark.parametrize(
+    "prompt,expected_class",
+    [
+        ("Customer reviews and user satisfaction for CRM", "customer_sentiment"),
+        ("Compare CRM products and alternatives", "comparison"),
+        ("Security and regulatory compliance requirements", "security_regulatory"),
+        ("How do relational databases work?", "general_research"),
+        ("SaaS pricing models across the market", "market_research"),
+    ],
+)
+def test_every_independent_research_class_has_one_source_minimum(prompt, expected_class):
+    policy = build_research_policy(prompt=prompt)
+    assert policy["topic_class"] == expected_class
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
+    assert policy["target_sources"] > policy["minimum_sources"]
