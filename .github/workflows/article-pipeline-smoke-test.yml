@@ -59,7 +59,7 @@ jobs:
           GEMINI_API_KEY: ""
           GEMINI_USAGE_PATH: ${{ runner.temp }}/offline-gemini-usage.json
         run: |
-          printf '{"version":1,"days":{},"months":{}}\\n' > "$GEMINI_USAGE_PATH"
+          printf '{"version":1,"days":{},"months":{}}\n' > "$GEMINI_USAGE_PATH"
           python -m pytest -q
 
       - name: Restore prior Gemini usage ledger
