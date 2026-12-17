@@ -1039,6 +1039,36 @@ def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
         research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
 
 
+def test_claim_evidence_map_accepts_html_and_typographic_equivalent_quotes():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Starter plan costs $20&nbsp;per month — billed annually.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\\nClaim: Starter costs $20 monthly.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan costs $20 per month - billed annually.\\n"
+        "Qualification: Annual billing.\\nEvidence status: DIRECT\\n"
+    )
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+    assert result[0]["evidence_status"] == "DIRECT"
+
+
+def test_claim_evidence_map_still_rejects_substantively_inaccurate_quotes():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Starter plan costs $20 per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\\nClaim: Starter costs $25 monthly.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan costs $25 per month.\\n"
+        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        research_pipeline.validate_claim_evidence_map(brief, source)
+
+
 def test_claim_evidence_map_requires_direct_evidence():
     brief = (
         "## Claim-Level Evidence Map\nClaim: Billing is unclear.\n"
