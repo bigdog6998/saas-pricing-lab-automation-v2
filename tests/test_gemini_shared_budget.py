@@ -87,7 +87,7 @@ def test_site_usage_is_attributed_without_replacing_global_totals(monkeypatch, t
 
 
 
-def test_default_request_budgets_are_160_daily_and_3200_monthly(monkeypatch, tmp_path):
+def test_default_request_budgets_are_300_daily_and_3200_monthly(monkeypatch, tmp_path):
     path = ledger_file(tmp_path)
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
     monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
@@ -95,10 +95,10 @@ def test_default_request_budgets_are_160_daily_and_3200_monthly(monkeypatch, tmp
     monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
     monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
 
-    for index in range(160):
+    for index in range(300):
         reserve_gemini_request("model-a", f"request-{index}")
     with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini usage budget reached"):
-        reserve_gemini_request("model-a", "daily request 161")
+        reserve_gemini_request("model-a", "daily request 301")
 
     ledger = json.loads(path.read_text(encoding="utf-8"))
     month = datetime.now(timezone.utc).strftime("%Y-%m")
