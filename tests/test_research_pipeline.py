@@ -1671,7 +1671,7 @@ def test_source_content_quality_rejects_tiny_extractions():
 
 def test_source_content_quality_detects_challenge_split_across_lines():
     challenge = (
-        "Checking\\n your browser before accessing this website. "
-        "Please enable\\n JavaScript and cookies to continue."
+        "Checking\n your browser before accessing this website. "
+        "Please enable\n JavaScript and cookies to continue."
     )
     assert research_pipeline.source_content_quality_problem(challenge) is not None
