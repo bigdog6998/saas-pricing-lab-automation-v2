@@ -1009,6 +1009,16 @@ def test_research_readiness_rejects_unresolved_critical_gaps():
         research_pipeline.validate_research_readiness(brief)
 
 
+def test_ready_with_critical_gaps_reports_bounded_gap_details():
+    brief = (
+        "## Research Readiness\nDecision: READY\n"
+        "Core questions covered: pricing and plans.\n"
+        "Critical gaps: annual billing conditions are not stated."
+    )
+    with pytest.raises(ValueError, match="Critical gaps: annual billing conditions are not stated"):
+        research_pipeline.validate_research_readiness(brief)
+
+
 def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
     source = [{"source_url": "https://example.com/pricing", "content": "The Starter plan costs $20 per month."}]
     brief = (
