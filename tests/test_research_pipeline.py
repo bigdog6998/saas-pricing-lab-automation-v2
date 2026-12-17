@@ -230,6 +230,31 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert len(research_calls) == 1
 
 
+def test_transient_source_timeout_is_retried_once(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    original_fetch = research_pipeline.fetch_official_page
+    attempts = {"count": 0}
+
+    def timeout_once(url, approved_domains):
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise TimeoutError("temporary read timeout")
+        return original_fetch(url, approved_domains)
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_once)
+    result = research_pipeline.research_official_source(
+        "transient-timeout-topic",
+        "Summarize official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == 1
+    assert attempts["count"] == 2
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
 def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src import source_discovery
