@@ -230,6 +230,44 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert len(research_calls) == 1
 
 
+def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    policy = {
+        "version": 99, "topic_class": "test_market",
+        "minimum_sources": 1, "minimum_domains": 1,
+        "minimum_independent_domains": 0,
+        "target_sources": 5, "target_domains": 3,
+        "target_independent_domains": 2, "maximum_sources": 10,
+        "rationale": "Broader discovery is preferred, not mandatory.",
+        "decision_rule": "One verified source is the floor; claims must remain narrow.",
+    }
+    monkeypatch.setattr(
+        research_pipeline, "build_research_policy",
+        lambda title="", prompt="": policy,
+    )
+
+    def failed_discovery(**kwargs):
+        raise TimeoutError("Grounded search timed out")
+
+    monkeypatch.setattr(
+        source_discovery, "discover_official_source_urls", failed_discovery
+    )
+    result = research_pipeline.research_official_source(
+        "discovery-outage-topic",
+        "Research official SaaS pricing facts.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(result["sources"]) == 1
+    assert result["sources"][0]["source_url"] == "https://example.com/pricing"
+    assert result["research_policy"]["minimum_sources"] == 1
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
 def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     strict_policy = {
