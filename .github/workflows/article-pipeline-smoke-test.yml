@@ -52,6 +52,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      # Run the complete offline suite before any budgeted Gemini request.
+      # Deliberately withhold the API key so a test regression cannot spend budget.
+      - name: Run offline safety tests before live smoke test
+        env:
+          GEMINI_API_KEY: ""
+          GEMINI_USAGE_PATH: ${{ runner.temp }}/offline-gemini-usage.json
+        run: |
+          printf '{"version":1,"days":{},"months":{}}\\n' > "$GEMINI_USAGE_PATH"
+          python -m pytest -q
+
       - name: Restore prior Gemini usage ledger
         env:
           GH_TOKEN: ${{ github.token }}
