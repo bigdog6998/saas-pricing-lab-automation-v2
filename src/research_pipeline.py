@@ -797,7 +797,7 @@ def research_official_source(
         role = source_records[0].get("source_role", "unclassified_publisher")
         first_party = role == "vendor_primary"
         single_source_fallback_guidance = (
-            "\\n\\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one source from one "
+            "\n\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one source from one "
             "publisher passed the deterministic source-quality audit and meets this "
             "topic class's minimum role requirement. Do not HOLD solely because more "
             "publishers or corroboration are unavailable. Narrow the proposed article "
