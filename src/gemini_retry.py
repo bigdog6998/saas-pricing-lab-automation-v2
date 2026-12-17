@@ -123,18 +123,36 @@ def run_with_retry(
     raise RuntimeError("Retry process ended unexpectedly.")
 
 
-def _budgeted_generate(client, model, prompt, config=None):
-    assert_not_stopped()
-    reserve_gemini_request(model, prompt)
-    kwargs = {"model": model, "contents": prompt}
+def _bounded_generation_config(config=None):
     if config is None:
-        # Bound generated output as well as request counts and input characters;
-        # response-size checks after generation cannot limit billed output tokens.
-        config = genai_types.GenerateContentConfig(
+        return genai_types.GenerateContentConfig(
             max_output_tokens=MAX_OUTPUT_TOKENS
         )
-    kwargs["config"] = config
-    return client.models.generate_content(**kwargs)
+    configured_limit = (
+        config.get("max_output_tokens")
+        if isinstance(config, dict)
+        else getattr(config, "max_output_tokens", None)
+    )
+    if (
+        not isinstance(configured_limit, int)
+        or isinstance(configured_limit, bool)
+        or not 1 <= configured_limit <= MAX_OUTPUT_TOKENS
+    ):
+        raise ValueError(
+            f"Gemini max_output_tokens must be between 1 and {MAX_OUTPUT_TOKENS}."
+        )
+    return config
+
+
+def _budgeted_generate(client, model, prompt, config=None):
+    assert_not_stopped()
+    bounded_config = _bounded_generation_config(config)
+    reserve_gemini_request(model, prompt)
+    return client.models.generate_content(
+        model=model,
+        contents=prompt,
+        config=bounded_config,
+    )
 
 
 def generate_content_with_fallback(
