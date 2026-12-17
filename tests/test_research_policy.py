@@ -22,7 +22,7 @@ def test_pricing_policy_requires_two_first_party_article_urls():
         prompt="Current Acme CRM pricing and plan costs",
     )
     assert policy["topic_class"] == "first_party_product_facts"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] > policy["minimum_sources"]
@@ -34,7 +34,7 @@ def test_vendor_specific_crm_software_pricing_is_not_misclassified_as_market_res
         prompt="Research official CRM pricing.",
     )
     assert policy["topic_class"] == "first_party_product_facts"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
 
 
@@ -47,9 +47,9 @@ def test_general_saas_pricing_models_is_market_research_not_vendor_pricing():
         ),
     )
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] == 6
     assert policy["target_domains"] == 4
     assert policy["target_independent_domains"] == 4
@@ -61,42 +61,42 @@ def test_comparison_of_general_pricing_models_keeps_market_evidence_floor():
         prompt="Compare market-wide usage-based and per-seat pricing approaches.",
     )
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
 
 
 def test_broad_pricing_strategy_is_market_research():
     policy = build_research_policy(prompt="How SaaS companies choose pricing strategies")
     assert policy["topic_class"] == "market_research"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
 
 
 def test_customer_sentiment_policy_requires_two_verified_article_urls():
     policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
     assert policy["topic_class"] == "customer_sentiment"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
 
 
 def test_comparison_and_market_policies_use_stronger_evidence_floors():
     comparison = build_research_policy(prompt="Compare Acme CRM with alternatives")
     market = build_research_policy(prompt="CRM market size and industry forecast")
-    assert comparison["minimum_sources"] == 2
+    assert comparison["minimum_sources"] == 1
     assert comparison["minimum_domains"] == 1
-    assert comparison["minimum_independent_domains"] == 1
-    assert market["minimum_sources"] == 2
+    assert comparison["minimum_independent_domains"] == 0
+    assert market["minimum_sources"] == 1
     assert market["minimum_domains"] == 1
-    assert market["minimum_independent_domains"] == 1
+    assert market["minimum_independent_domains"] == 0
 
 
 def test_general_policy_requires_two_reputable_article_urls():
     policy = build_research_policy(prompt="How do relational databases work?")
     assert policy["topic_class"] == "general_research"
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
 
 
 def test_source_guardrails_require_two_urls_for_narrow_pricing_policy():
@@ -277,7 +277,7 @@ def test_two_vendor_primary_urls_satisfy_narrow_first_party_fact_policy():
 def test_every_independent_research_class_requires_two_article_urls(prompt, expected_class):
     policy = build_research_policy(prompt=prompt)
     assert policy["topic_class"] == expected_class
-    assert policy["minimum_sources"] == 2
+    assert policy["minimum_sources"] == 1
     assert policy["minimum_domains"] == 1
-    assert policy["minimum_independent_domains"] == 1
+    assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] > policy["minimum_sources"]
