@@ -33,7 +33,7 @@ from .official_sources import (
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
 MAX_COMBINED_SOURCE_CONTENT = 100000
-MIN_RESEARCH_SOURCES = 5
+MIN_RESEARCH_SOURCES = 2
 MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
@@ -791,35 +791,34 @@ def research_official_source(
     single_source_fallback_guidance = ""
     if (
         source_quality_audit.get("status") == "pass"
-        and source_quality_audit.get("source_count") == 1
-        and source_quality_audit.get("distinct_domain_count") == 1
+        and source_quality_audit.get("source_count") == research_policy["minimum_sources"]
+        and source_quality_audit.get("distinct_domain_count", 0) >= research_policy["minimum_domains"]
     ):
-        role = source_records[0].get("source_role", "unclassified_publisher")
-        first_party = role == "vendor_primary"
+        first_party = all(
+            item.get("source_role") == "vendor_primary" for item in source_records
+        )
         single_source_fallback_guidance = (
-            "\n\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one source from one "
-            "publisher passed the deterministic source-quality audit and meets this "
-            "topic class's minimum role requirement. Do not HOLD solely because more "
-            "publishers or corroboration are unavailable. Narrow the proposed article "
-            "to useful questions directly answered by this source, attribute every "
-            "finding, and disclose that the article relies on one source and lacks "
-            "independent corroboration. "
+            "\n\nMINIMUM-TWO-URL FOCUSED-SCOPE GUIDANCE: The minimum required "
+            "successfully fetched article URLs passed the deterministic source-quality "
+            "audit. Do not HOLD solely because higher discovery targets or additional "
+            "publishers were unavailable. Narrow the proposed article to useful "
+            "questions directly answered by these sources, attribute every finding, "
+            "and disclose any lack of cross-publisher corroboration. "
             + (
-                "This is a first-party vendor source: use it only for that vendor's "
+                "These are first-party vendor sources: use them only for that vendor's "
                 "own documented facts, terms, plans, features or policies; do not use "
-                "it to establish market-wide facts or independent customer sentiment. "
+                "them to establish market-wide facts or independent customer sentiment. "
                 if first_party else
-                "For customer sentiment, describe only the named platform's available "
-                "reviews or sample and do not generalize to all customers. For comparisons, "
-                "compare only the options and attributes the source directly covers. For "
-                "security or regulation, preserve the source's authority, jurisdiction, "
-                "scope and date and do not add legal interpretation. "
+                "For customer sentiment, describe only the named platforms' available "
+                "reviews or samples and do not generalize to all customers. For "
+                "comparisons, compare only options and attributes directly covered. "
+                "For security or regulation, preserve authority, jurisdiction, scope "
+                "and date and do not add legal interpretation. "
             )
             + "Put unsupported questions in Missing Information as limitations. Choose "
             "READY only if a useful, coherent focused article is directly supported and "
             "has no unresolved contradiction, source-integrity issue or unsupported "
-            "essential claim. Otherwise choose HOLD. Never invent facts, imply consensus, "
-            "or claim independent corroboration."
+            "essential claim. Otherwise choose HOLD. Never invent facts or imply consensus."
         )
     if len(safeguard_guidance_text) > 30000:
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
