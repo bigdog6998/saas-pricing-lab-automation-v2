@@ -1667,3 +1667,11 @@ def test_source_content_quality_accepts_short_substantive_official_text():
 
 def test_source_content_quality_rejects_tiny_extractions():
     assert research_pipeline.source_content_quality_problem("Access denied") is not None
+
+
+def test_source_content_quality_detects_challenge_split_across_lines():
+    challenge = (
+        "Checking\\n your browser before accessing this website. "
+        "Please enable\\n JavaScript and cookies to continue."
+    )
+    assert research_pipeline.source_content_quality_problem(challenge) is not None
