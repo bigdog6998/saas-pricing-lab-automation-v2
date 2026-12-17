@@ -34,13 +34,13 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert validate_pipeline_contract(first) == first
 
 
-def test_contract_keeps_narrow_vendor_pricing_policy_distinct():
+def test_contract_uses_one_page_minimum_for_narrow_vendor_pricing_policy():
     contract = build_pipeline_contract(
         "Acme CRM Pricing",
         "Verify current Acme CRM plans and published prices.",
     )
     assert contract["research_policy"]["topic_class"] == "first_party_product_facts"
-    assert contract["research_policy"]["minimum_sources"] == 2
+    assert contract["research_policy"]["minimum_sources"] == 1
 
 
 def test_contract_fingerprints_reject_tampering():
