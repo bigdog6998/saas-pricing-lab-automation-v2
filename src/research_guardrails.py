@@ -107,12 +107,14 @@ def _records(record):
     ):
         raise ValueError("Source review requires a valid vendor-domain list.")
     rows = record.get("sources")
-    if not isinstance(rows, list) or not rows:
+    if "sources" not in record:
         rows = [{
             "source_url": record.get("source_url"),
             "content": record.get("source_content"),
             "checked_at": record.get("checked_at"),
         }]
+    elif not isinstance(rows, list):
+        raise ValueError("Source inventory must be a list.")
     if not minimum_sources <= len(rows) <= MAX_RESEARCH_SOURCES:
         raise ValueError(
             f"Source review requires {minimum_sources} to "
