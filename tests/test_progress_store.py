@@ -794,3 +794,17 @@ def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
     ) == []
     restored = get_topic_progress("crm-pricing", path)
     assert restored["checkpoint_data"] == {"quality": {"passed": True}}
+
+
+
+def test_progress_write_fsyncs_file_and_parent_directory(tmp_path, monkeypatch):
+    calls = []
+    real_fsync = __import__("os").fsync
+
+    def recording_fsync(descriptor):
+        calls.append(descriptor)
+        return real_fsync(descriptor)
+
+    monkeypatch.setattr("src.progress_store.os.fsync", recording_fsync)
+    save_progress("durability-check", ["research"], path=tmp_path / "progress.json")
+    assert len(calls) >= 2
