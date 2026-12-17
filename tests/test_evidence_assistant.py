@@ -74,8 +74,9 @@ def configure_auditor(monkeypatch, payload):
         lambda api_key: client,
     )
     captured = {}
-    def fake_generate(*args):
+    def fake_generate(*args, **kwargs):
         captured["prompt"] = args[1]
+        captured["config"] = kwargs.get("config")
         return FakeResponse(payload), "test-auditor"
     monkeypatch.setattr(
         evidence_assistant,
@@ -119,6 +120,8 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
 
     assert result["passed"] is True
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
+    assert client.captured["config"].response_mime_type == "application/json"
+    assert client.captured["config"].max_output_tokens == 4096
     assert "The Basic plan costs $10 per month." in client.captured["prompt"]
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
     assert result["sentence_count"] == 2
@@ -565,7 +568,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
             clients.append(self)
     monkeypatch.setattr(evidence_assistant.genai, "Client", lambda api_key: BatchClient())
     prompts = []
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         prompts.append(prompt)
         marker = "ARTICLE SENTENCES (untrusted):\n"
         encoded = prompt.split(marker, 1)[1].split("\n\nSOURCE RECORDS", 1)[0]
@@ -622,7 +625,7 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         lambda api_key: BatchClient(),
     )
     prompts = []
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         prompts.append(prompt)
         if len(prompts) == 1:
             return FakeResponse(""), "test-auditor"
@@ -692,7 +695,7 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     )
     prompts = []
 
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         prompts.append(prompt)
         if len(prompts) == 1:
             return FakeResponse(
@@ -756,7 +759,7 @@ def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
     )
     prompts = []
 
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         prompts.append(prompt)
         return FakeResponse(""), "test-auditor"
 
