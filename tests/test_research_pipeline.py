@@ -1154,6 +1154,43 @@ def test_claim_evidence_map_still_rejects_substantively_inaccurate_quotes():
         research_pipeline.validate_claim_evidence_map(brief, source)
 
 
+def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    valid_research = research_pipeline.research
+    first_result = valid_research(
+        "initial",
+        source_content=(
+            "VERIFIED SOURCE 1: https://example.com/pricing\\n"
+            "Official pricing information. The Starter plan costs $20 per month."
+        ),
+    )
+    first_result["research"] = first_result["research"].replace(
+        "Exact quotation: The Starter plan costs $20 per month.",
+        "Exact quotation: The Starter plan costs $25 per month.",
+    )
+    responses = [first_result]
+
+    def research_with_one_repair(prompt, source_content=""):
+        research_calls.append(prompt)
+        if responses:
+            return responses.pop(0)
+        return valid_research(prompt, source_content=source_content)
+
+    monkeypatch.setattr(research_pipeline, "research", research_with_one_repair)
+    result = research_pipeline.research_official_source(
+        "quote-repair-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(research_calls) == 2
+    assert "BOUNDED CLAIM-QUOTE REPAIR" in research_calls[1]
+    assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
+    assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
+    assert len(fetch_calls) == 1
+
+
 def test_claim_evidence_map_requires_direct_evidence():
     brief = (
         "## Claim-Level Evidence Map\nClaim: Billing is unclear.\n"
