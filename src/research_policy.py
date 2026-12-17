@@ -54,7 +54,7 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         topic_class = "market_research"
         # Require at least two verified article URLs while keeping higher
         # discovery targets; claim-level evidence and readiness still apply.
-        minimum_sources, minimum_domains = 1, 1
+        minimum_sources, minimum_domains = 2, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
@@ -65,28 +65,28 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         )
     elif _COMPARISON.search(text):
         topic_class = "comparison"
-        minimum_sources, minimum_domains = 1, 1
+        minimum_sources, minimum_domains = 2, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 6, 4
         target_independent_domains = 2
         rationale = "At least two verified article URLs are required; compare only options and attributes directly covered by those sources, and disclose any remaining lack of corroboration."
     elif _SECURITY_REGULATORY.search(text):
         topic_class = "security_regulatory"
-        minimum_sources, minimum_domains = 1, 1
+        minimum_sources, minimum_domains = 2, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 5, 3
         target_independent_domains = 2
         rationale = "At least two verified article URLs are required, including authoritative material; restrict security or regulatory statements to the sources' jurisdiction, scope and date, and avoid unsupported legal interpretation."
     elif _FIRST_PARTY_PRODUCT_FACTS.search(text):
         topic_class = "first_party_product_facts"
-        minimum_sources, minimum_domains = 1, 1
+        minimum_sources, minimum_domains = 2, 1
         minimum_independent_domains = 0
         target_sources, target_domains = 5, 3
         target_independent_domains = 1
         rationale = "At least two current first-party article URLs are required for vendor-specific facts; broader discovery is still attempted for context."
     else:
         topic_class = "general_research"
-        minimum_sources, minimum_domains = 1, 1
+        minimum_sources, minimum_domains = 2, 1
         minimum_independent_domains = 1
         target_sources, target_domains = 4, 2
         target_independent_domains = 2
