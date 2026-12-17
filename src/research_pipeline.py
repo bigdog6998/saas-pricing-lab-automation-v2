@@ -49,6 +49,12 @@ CACHE_MAX_AGE = timedelta(hours=24)
 class ClaimEvidenceQuoteMismatchError(ValueError):
     """A model-declared direct quotation is not verbatim in its fetched source."""
 
+    def __init__(self, message, *, claim="", source_url="", quotation=""):
+        super().__init__(message)
+        self.claim = str(claim)[:1000]
+        self.source_url = str(source_url)[:2048]
+        self.quotation = str(quotation)[:1000]
+
 
 class InsufficientResearchEvidenceError(RuntimeError):
     """Fail-closed research minimum with safe, structured diagnostics."""
@@ -528,7 +534,10 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
             if len(excerpt) < 8 or normalize_quote(excerpt) not in normalize_quote(sources[source_url]):
                 raise ClaimEvidenceQuoteMismatchError(
                     "A direct research claim quotation does not match its fetched "
-                    f"official source ({source_url}); the claim cannot be treated as verified."
+                    f"official source ({source_url}); the claim cannot be treated as verified.",
+                    claim=claim,
+                    source_url=source_url,
+                    quotation=excerpt,
                 )
         elif source_url not in sources and source_url.lower() not in {"none", "n/a", "not applicable"}:
             raise ValueError("A non-direct research claim cites an unknown source URL.")
@@ -1038,16 +1047,20 @@ def research_official_source(
         # authoritative; a second mismatch still blocks the research.
         repair_prompt = (
             prompt + policy_guidance
-            + "\n\nBOUNDED CLAIM-QUOTE REPAIR: Your previous research brief contained "
-            "at least one entry labelled DIRECT whose quotation was not an exact "
-            "contiguous excerpt from the named fetched source. Rebuild the complete "
-            "research brief using only the supplied source content. Copy every "
-            "quotation character-for-character from the named source; do not "
-            "paraphrase, summarize, combine distant passages, or reconstruct text. "
-            "If you cannot copy an exact supporting excerpt, change that entry's "
-            "Evidence status to AMBIGUOUS or ABSENT and explain why. Preserve all "
-            "required headings and the Research Readiness section. Do not relax "
-            "any evidence requirement."
+            + "\n\nBOUNDED CLAIM-QUOTE REPAIR: The deterministic verifier identified "
+            "this specific invalid DIRECT entry in your previous response:\n"
+            f"Claim: {first_error.claim}\n"
+            f"Source URL: {first_error.source_url}\n"
+            f"Rejected quotation: {first_error.quotation}\n"
+            "Correct only the affected evidence entry and any dependent summary. "
+            "Use the supplied fetched source text as the sole authority. Copy a "
+            "replacement quotation as one complete, contiguous passage exactly as "
+            "printed, preserving every word, number, qualifier, and punctuation "
+            "mark. Never guess or reconstruct missing words. If no exact passage "
+            "supports the claim, mark that entry AMBIGUOUS or ABSENT and explain "
+            "the limitation; do not keep it DIRECT. Preserve all other valid "
+            "evidence entries, required headings, and Research Readiness section. "
+            "Do not relax any evidence requirement."
         )
         repaired = research(repair_prompt, source_content=source_content)
         if (
