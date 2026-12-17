@@ -513,7 +513,7 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
     assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE" in prompt
     assert "exact_quote" in prompt
     assert "[Source 1](https://the-exact-official-source-url)" in prompt
-    assert "If any character other than whitespace differs" in prompt
+    assert "If any character other than whitespace differs" in " ".join(prompt.split())
 
 
 def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
