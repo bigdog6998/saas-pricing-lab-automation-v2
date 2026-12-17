@@ -157,7 +157,77 @@ def _parse_json_response(value):
     return parsed
 
 
+
+# Keep each model request small enough to avoid truncated or empty audit responses.
+# Each batch reuses the same fetched evidence and claim ledger; deterministic
+# quote checks and the final one-to-one coverage check remain unchanged.
+MAX_AUDIT_BATCH_SENTENCES = 40
+
+
 def audit_article_claims(article, research_record, preflight_report=None):
+    """Audit all article sentences in bounded batches, then combine fail-closed."""
+    sentences = article_sentences(article)
+    if len(sentences) <= MAX_AUDIT_BATCH_SENTENCES:
+        return _audit_article_claims_single_batch(
+            article, research_record, preflight_report=preflight_report
+        )
+
+    batch_results = []
+    for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES):
+        batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
+        # Newlines preserve sentence boundaries during the normal extractor pass.
+        batch_results.append(_audit_article_claims_single_batch(
+            "\\n".join(batch),
+            research_record,
+            preflight_report=preflight_report,
+        ))
+
+    combined_sentences = []
+    combined_errors = []
+    combined_failures = []
+    issue_counts = {}
+    sentence_offset = 0
+    audit_offset = 0
+    for result in batch_results:
+        combined_sentences.extend(result.get("sentences", []))
+        combined_errors.extend(result.get("errors", []))
+        for item in result.get("failure_diagnostics", []):
+            mapped = dict(item)
+            if isinstance(mapped.get("sentence_index"), int):
+                mapped["sentence_index"] += sentence_offset
+            if isinstance(mapped.get("audit_record_index"), int):
+                mapped["audit_record_index"] += audit_offset
+            combined_failures.append(mapped)
+        for code, count in result.get("failure_issue_counts", {}).items():
+            issue_counts[code] = issue_counts.get(code, 0) + count
+        sentence_offset += result.get("sentence_count", 0)
+        audit_offset += result.get("reviewed_count", 0)
+
+    passed = all(result.get("passed") is True for result in batch_results)
+    return {
+        "passed": passed and len(combined_sentences) == len(sentences),
+        "errors": sorted(set(combined_errors)),
+        "sentence_count": len(sentences),
+        "reviewed_count": sum(result.get("reviewed_count", 0) for result in batch_results),
+        "coverage_missing_count": sum(result.get("coverage_missing_count", 0) for result in batch_results),
+        "coverage_unexpected_count": sum(result.get("coverage_unexpected_count", 0) for result in batch_results),
+        "coverage_duplicate_count": sum(result.get("coverage_duplicate_count", 0) for result in batch_results),
+        "article_duplicate_sentence_count": sum(result.get("article_duplicate_sentence_count", 0) for result in batch_results),
+        "audit_duplicate_sentence_count": sum(result.get("audit_duplicate_sentence_count", 0) for result in batch_results),
+        "failure_diagnostics": combined_failures[:MAX_SENTENCES],
+        "failure_issue_counts": dict(sorted(issue_counts.items())),
+        "supported_count": sum(result.get("supported_count", 0) for result in batch_results),
+        "non_factual_count": sum(result.get("non_factual_count", 0) for result in batch_results),
+        "advisory_count": sum(result.get("advisory_count", 0) for result in batch_results),
+        "model": ", ".join(sorted({result.get("model", "") for result in batch_results if result.get("model")}))[:300],
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "batch_count": len(batch_results),
+        "batch_size": MAX_AUDIT_BATCH_SENTENCES,
+        "sentences": combined_sentences,
+    }
+
+
+def _audit_article_claims_single_batch(article, research_record, preflight_report=None):
     """Audit every prose sentence against fetched source text using Gemini.
 
     The model is not trusted to certify itself: source URLs, exact quote
