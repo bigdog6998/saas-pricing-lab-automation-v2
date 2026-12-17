@@ -286,7 +286,7 @@ def test_missing_api_key_stops_audit(monkeypatch):
 def test_malformed_json_response_fails_closed(monkeypatch):
     configure_auditor(monkeypatch, "not json")
 
-    with pytest.raises(ValueError, match="invalid structured data"):
+    with pytest.raises(ValueError, match="malformed JSON"):
         evidence_assistant.audit_article_claims(
             "The Basic plan costs $10 per month.",
             research_record(),
@@ -734,7 +734,7 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     assert all(client.closed for client in clients)
 
 
-def test_split_recovery_stops_after_first_smaller_batch_fails(monkeypatch):
+def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
     sentences = [
         "Compare plan options carefully before selecting provider one.",
         "Review renewal terms before committing to a provider.",
@@ -772,5 +772,7 @@ def test_split_recovery_stops_after_first_smaller_batch_fails(monkeypatch):
             research_record(),
         )
 
-    assert len(prompts) == 2
+    # Initial batch, first half, then its first half at the maximum split depth.
+    # The sibling half is not attempted after the left branch fails closed.
+    assert len(prompts) == 3
     assert all(client.closed for client in clients)

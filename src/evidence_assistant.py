@@ -150,8 +150,8 @@ def _parse_json_response(value):
         value = re.sub(r"\s*```$", "", value)
     try:
         parsed = json.loads(value)
-    except (TypeError, ValueError, json.JSONDecodeError) as error:
-        raise ValueError("Evidence reviewer returned invalid structured data.") from error
+    except json.JSONDecodeError as error:
+        raise ValueError("Evidence reviewer returned malformed JSON.") from error
     if not isinstance(parsed, dict) or not isinstance(parsed.get("sentences"), list):
         raise ValueError("Evidence reviewer returned an invalid sentence ledger.")
     return parsed
@@ -162,10 +162,15 @@ def _parse_json_response(value):
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
 MAX_AUDIT_BATCH_SENTENCES = 40
+# A malformed/truncated JSON response can be retried with smaller sentence
+# batches, but recursion is capped to prevent unbounded Gemini calls.
+MAX_AUDIT_SPLIT_DEPTH = 2
 
 
-def _audit_batch_with_bounded_split(sentences, research_record, preflight_report=None):
-    """Retry one empty/oversized multi-sentence response using two smaller batches."""
+def _audit_batch_with_bounded_split(
+    sentences, research_record, preflight_report=None, split_depth=0
+):
+    """Audit a batch, splitting recoverable response failures within a hard cap."""
     article = "\n".join(sentences)
     try:
         return [_audit_article_claims_single_batch(
@@ -176,23 +181,29 @@ def _audit_batch_with_bounded_split(sentences, research_record, preflight_report
         recoverable_response_problem = (
             "returned no readable text" in message
             or "exceeded the size limit" in message
+            or "returned malformed json" in message
         )
-        if not recoverable_response_problem or len(sentences) < 2:
+        if (
+            not recoverable_response_problem
+            or len(sentences) < 2
+            or split_depth >= MAX_AUDIT_SPLIT_DEPTH
+        ):
             raise
 
     midpoint = len(sentences) // 2
+    right_count = len(sentences) - midpoint
     print(
-        "Evidence reviewer returned an empty or oversized response. "
-        f"Retrying this batch once as {midpoint} and {len(sentences) - midpoint} sentences."
+        "Evidence reviewer returned an empty, oversized, or malformed response. "
+        f"Retrying with smaller batches of {midpoint} and {right_count} sentences "
+        f"(split depth {split_depth + 1}/{MAX_AUDIT_SPLIT_DEPTH})."
     )
-    # Deliberately disable further splitting: recovery is bounded to one split,
-    # preventing runaway Gemini requests while preserving fail-closed behavior.
     results = []
     for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
-        results.append(_audit_article_claims_single_batch(
-            "\n".join(smaller_batch),
+        results.extend(_audit_batch_with_bounded_split(
+            smaller_batch,
             research_record,
             preflight_report=preflight_report,
+            split_depth=split_depth + 1,
         ))
     return results
 
