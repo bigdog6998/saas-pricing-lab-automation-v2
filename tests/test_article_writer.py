@@ -520,3 +520,72 @@ def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
             research_record=record,
             primary_keyword="best CRM software",
         )
+
+
+
+def test_article_writer_repairs_one_nonverbatim_published_quote(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    rejected_quote = "This quotation is not actually in the source."
+    invalid_article = (
+        '# Best CRM Software\\n\\n'
+        f'"{rejected_quote}" [Source](https://example.com/pricing).\\n\\n'
+        '## Pricing Considerations\\n\\n'
+        'Compare the available evidence carefully.'
+    )
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        calls.append(prompt)
+        text = invalid_article if len(calls) == 1 else FakeResponse.text
+        return type("Response", (), {"text": text})(), primary_model
+
+    monkeypatch.setattr(
+        article_writer,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+
+    assert len(calls) == 2
+    assert "BOUNDED PUBLISHED-QUOTE REPAIR" in calls[1]
+    assert rejected_quote in calls[1]
+    assert "without quotation marks" in calls[1]
+    assert result["article"] == FakeResponse.text
+    assert fake_client.closed is True
+
+
+def test_article_writer_fails_closed_if_quote_repair_still_mismatches(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    rejected_quote = "This quotation is not actually in the source."
+    invalid_article = (
+        '# Best CRM Software\\n\\n'
+        f'"{rejected_quote}" [Source](https://example.com/pricing).\\n\\n'
+        '## Pricing Considerations\\n\\n'
+        'Compare the available evidence carefully.'
+    )
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        calls.append(prompt)
+        return type("Response", (), {"text": invalid_article})(), primary_model
+
+    monkeypatch.setattr(
+        article_writer,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    with pytest.raises(ValueError, match="not a verbatim"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+    assert len(calls) == 2
+    assert fake_client.closed is True
