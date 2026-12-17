@@ -1,0 +1,87 @@
+name: Build manual source review package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out merged source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Build review ZIP
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import subprocess
+
+          root = Path(".")
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z"], text=False
+          ).decode().split("\0")
+          excluded_dirs = {
+              ".git", ".venv", "venv", "__pycache__", ".pytest_cache",
+              ".mypy_cache", ".ruff_cache", "node_modules", "dist", "build"
+          }
+          excluded_names = {
+              ".env", ".env.local", ".env.production", "secrets.json",
+              "credentials.json", "token.json"
+          }
+          excluded_suffixes = {".pyc", ".pyo"}
+          archive = Path("saas-pricing-lab-complete-source-review.zip")
+          with ZipFile(archive, "w", ZIP_DEFLATED) as z:
+              for item in tracked:
+                  if not item:
+                      continue
+                  p = Path(item)
+                  if any(part in excluded_dirs for part in p.parts):
+                      continue
+                  if p.name in excluded_names or p.suffix in excluded_suffixes:
+                      continue
+                  if p.name.startswith(".env.") and p.name != ".env.example":
+                      continue
+                  if not p.is_file():
+                      continue
+                  z.write(p, Path("saas-pricing-lab-automation") / p)
+              guide = """# Manual quality review
+
+          This archive contains the tracked source files from the merged main branch.
+          It excludes Git metadata, local environments, caches, compiled Python files,
+          and common secret/credential filenames.
+
+          ## Suggested review order
+          1. README and project documentation.
+          2. src/ — application source code and research/publishing safeguards.
+          3. tests/ — automated tests and expected behavior.
+          4. .github/workflows/ — CI and scheduled workflow definitions.
+          5. Configuration examples — confirm real credentials are supplied only
+             through GitHub Secrets or a local untracked .env file.
+
+          ## Safety status
+          This is a source review copy, not a deployment package. Keep all live
+          publishing, WordPress draft, outreach, update, and scheduled automation
+          permissions disabled until separately reviewed and explicitly approved.
+          The Gemini article smoke test is a separate manual test and is not run
+          by this packaging workflow.
+          """
+              z.writestr("saas-pricing-lab-automation/QUALITY-REVIEW-GUIDE.md", guide)
+          print(f"Created {archive} ({archive.stat().st_size} bytes)")
+          PY
+
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: saas-pricing-lab-complete-source-review
+          path: saas-pricing-lab-complete-source-review.zip
+          if-no-files-found: error
+          retention-days: 14
