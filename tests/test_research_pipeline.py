@@ -1447,8 +1447,9 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
         "Current Acme CRM pricing and plans.",
         "https://example.com/pricing",
         ["example.com"],
+        additional_source_urls=["https://example.com/billing"],
     )
-    assert len(fetch_calls) == 1
+    assert len(fetch_calls) == 2
 
     discovered = [
         "https://g2.com/acme",
