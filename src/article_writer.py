@@ -100,6 +100,62 @@ def is_structured_article(article: str) -> bool:
     return len(words) >= MIN_ARTICLE_WORDS
 
 
+def _normalise_published_quote(value: str) -> str:
+    """Normalize only whitespace; preserve quote wording, case, and punctuation."""
+    return re.sub(r"\\s+", " ", value).strip()
+
+
+def validate_published_quotations(article: str, source_records: list) -> None:
+    """Require every substantial double-quoted passage to be verbatim and sourced."""
+    if not isinstance(article, str) or not isinstance(source_records, list):
+        raise ValueError("Article quotation validation inputs are invalid.")
+
+    sources = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not valid_source_url(item.get("source_url"))
+            or not isinstance(item.get("content"), str)
+            or not item["content"].strip()
+        ):
+            raise ValueError("Verified source records are invalid for quotation validation.")
+        sources.append((item["source_url"].strip(), _normalise_published_quote(item["content"])))
+
+    patterns = (
+        r'"([^"\\n]{8,})"',
+        r"“([^”\\n]{8,})”",
+        r"„([^”\\n]{8,})”",
+    )
+    quotations = []
+    for pattern in patterns:
+        quotations.extend(re.findall(pattern, article))
+
+    for quotation in quotations:
+        exact = _normalise_published_quote(quotation)
+        if not exact:
+            continue
+        matching_urls = [
+            url for url, source_text in sources
+            if exact in source_text
+        ]
+        if not matching_urls:
+            raise ValueError(
+                "A published quotation is not a verbatim, contiguous passage "
+                "from any fetched source."
+            )
+        if not any(
+            re.search(
+                r"\\[[^\\]]+\\]\\(" + re.escape(url) + r"\\)",
+                article,
+            )
+            for url in matching_urls
+        ):
+            raise ValueError(
+                "Every published quotation must have a clickable reference "
+                "to its matching source in the article."
+            )
+
+
 def write_article(
     title: str,
     research_record: dict,
@@ -446,13 +502,25 @@ SEO REQUIREMENTS:
 - Answer the likely search intent directly.
 - Prioritize usefulness and clarity over keyword frequency.
 
-SOURCE TRANSPARENCY:
+SOURCE TRANSPARENCY AND VERBATIM QUOTATION POLICY:
 
-- Include a short source note near the end.
-- Include a concise source note listing every official source URL above.
-- Identify the verification date for each source.
-- Link only to the official source URLs supplied above.
-- Do not create additional citations.
+- Include a clearly labelled "Sources and References" section near the end.
+- List every official source used, with its publisher or page title where available,
+  its verification date, and a clickable Markdown link to the exact official URL.
+- Every direct quotation must be copied word-for-word as one complete, contiguous
+  passage from the original fetched source. Preserve spelling, capitalization,
+  punctuation, numbers, and qualifiers exactly. Do not silently correct, paraphrase,
+  reconstruct, merge separate passages, or omit words from inside a quotation.
+- Do not use ellipses to shorten a quotation. If a shorter excerpt is needed, select
+  a genuinely contiguous shorter passage and reproduce that passage exactly.
+- Immediately after each direct quotation, provide a clickable Markdown source
+  reference identifying the matching source. A general sources list alone is not
+  a substitute for attribution beside the quotation.
+- Never invent a quotation. If the original passage cannot be reproduced exactly,
+  paraphrase it without quotation marks and cite the source, or omit it.
+- The deterministic publication check will reject quoted passages that do not
+  match fetched source text exactly (apart from whitespace normalization), and
+  reject quotations without a matching clickable source reference.
 
 OUTPUT:
 
@@ -491,6 +559,12 @@ Do not include commentary about these instructions.
             "Gemini returned content that does not meet the minimum "
             "article structure requirements."
         )
+
+    publication_sources = source_records or [{
+        "source_url": source_url,
+        "content": source_content,
+    }]
+    validate_published_quotations(article, publication_sources)
 
     return {
         "title": title.strip(),
