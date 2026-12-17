@@ -791,22 +791,35 @@ def research_official_source(
     single_source_fallback_guidance = ""
     if (
         source_quality_audit.get("status") == "pass"
-        and source_quality_audit.get("independent_domain_count") == 1
+        and source_quality_audit.get("source_count") == 1
+        and source_quality_audit.get("distinct_domain_count") == 1
     ):
+        role = source_records[0].get("source_role", "unclassified_publisher")
+        first_party = role == "vendor_primary"
         single_source_fallback_guidance = (
-            "\\n\\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one recognized "
-            "independent publisher passed the deterministic source-quality audit. "
-            "The research policy explicitly permits this as the minimum fallback. "
-            "Do not HOLD solely because a second publisher or corroboration is unavailable. "
-            "Instead, narrow the proposed article to useful questions directly answered "
-            "by this source, attribute its findings, and disclose the lack of independent "
-            "corroboration. Put questions outside that narrow scope in Missing Information "
-            "as limitations. Choose READY only if at least one useful, coherent article "
-            "scope is directly supported by the source and has no unresolved contradiction, "
-            "source-integrity issue, or unsupported essential claim. If the source is "
-            "irrelevant, unreliable, or cannot support a useful focused article, choose HOLD. "
-            "This fallback does not authorize invented facts, unsupported claims, or "
-            "market-wide conclusions."
+            "\\n\\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one source from one "
+            "publisher passed the deterministic source-quality audit and meets this "
+            "topic class's minimum role requirement. Do not HOLD solely because more "
+            "publishers or corroboration are unavailable. Narrow the proposed article "
+            "to useful questions directly answered by this source, attribute every "
+            "finding, and disclose that the article relies on one source and lacks "
+            "independent corroboration. "
+            + (
+                "This is a first-party vendor source: use it only for that vendor's "
+                "own documented facts, terms, plans, features or policies; do not use "
+                "it to establish market-wide facts or independent customer sentiment. "
+                if first_party else
+                "For customer sentiment, describe only the named platform's available "
+                "reviews or sample and do not generalize to all customers. For comparisons, "
+                "compare only the options and attributes the source directly covers. For "
+                "security or regulation, preserve the source's authority, jurisdiction, "
+                "scope and date and do not add legal interpretation. "
+            )
+            + "Put unsupported questions in Missing Information as limitations. Choose "
+            "READY only if a useful, coherent focused article is directly supported and "
+            "has no unresolved contradiction, source-integrity issue or unsupported "
+            "essential claim. Otherwise choose HOLD. Never invent facts, imply consensus, "
+            "or claim independent corroboration."
         )
     if len(safeguard_guidance_text) > 30000:
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
