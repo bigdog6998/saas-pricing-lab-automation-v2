@@ -81,7 +81,7 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
         "gh run list --workflow article-pipeline-smoke-test.yml"
         in smoke_workflow
     )
-    assert "select(.event != \\"pull_request\\")" in smoke_workflow
+    assert 'select(.event != "pull_request")' in smoke_workflow
     assert "sort_by(.createdAt) | reverse" in smoke_workflow
     assert "unique_by(.databaseId)" in smoke_workflow
     assert 'name: gemini-usage-state' in smoke_workflow
