@@ -375,8 +375,12 @@ def validate_research_readiness(research_text: str) -> dict:
     if not result["core_questions_covered"] or result["core_questions_covered"].lower() in {"none", "n/a", "not assessed"}:
         raise ValueError("Research does not identify any covered core questions.")
     if result["critical_gaps"].lower() not in {"none", "none identified", "n/a"}:
+        gaps = re.sub(r"\s+", " ", result["critical_gaps"]).strip()
+        gaps = "".join(character for character in gaps if character.isprintable())[:400]
+        detail = f" Critical gaps: {gaps}" if gaps else ""
         raise ValueError(
             "Research identifies critical evidence gaps; article drafting is stopped."
+            + detail
         )
     return result
 
