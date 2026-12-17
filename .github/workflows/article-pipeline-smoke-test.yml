@@ -60,9 +60,15 @@ jobs:
           set -euo pipefail
           mkdir -p data
           RESTORE_DIR=$(mktemp -d)
-          # Search every completed non-PR run on main, including scheduled and push
-          # runs. Any of them may contain a newer shared Gemini usage ledger.
-          RUN_IDS=$(gh run list --branch main --status completed --limit 100 --json databaseId,event --jq '[.[] | select(.event != "pull_request") | .databaseId] | .[]')
+          # Only these two workflows upload the shared ledger. Search each
+          # independently so unrelated CI runs cannot crowd a producer out of
+          # the 100-run window, then merge and sort both histories newest-first.
+          RUN_IDS=$(
+            {
+              gh run list --workflow main.yml --branch main --status completed --limit 100 --json databaseId,createdAt,event
+              gh run list --workflow article-pipeline-smoke-test.yml --branch main --status completed --limit 100 --json databaseId,createdAt,event
+            } | jq -s 'add | map(select(.event != "pull_request")) | unique_by(.databaseId) | sort_by(.createdAt) | reverse | .[].databaseId'
+          )
           RESTORED_LEDGER=false
           if [ -n "$RUN_IDS" ]; then
             while IFS= read -r RUN_ID; do
