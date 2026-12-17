@@ -246,7 +246,8 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Keep each reason to 12 words or fewer to limit response size.\n- Be conservative. It is acceptable to reject a sentence; never guess.
+- Keep each reason to 12 words or fewer to limit response size.
+- Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
   mixed advice/factual statements, and likely factual claims. Treat these only
   as triage hints, not as verdicts or evidence. Independently classify every
