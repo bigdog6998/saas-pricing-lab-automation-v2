@@ -145,6 +145,19 @@ def test_rejects_zero_attempts():
     with pytest.raises(ValueError, match="at least 1"):
         run_with_retry(lambda: "success", max_attempts=0)
 
+def test_rejects_excessive_attempt_count():
+    with pytest.raises(ValueError, match="must not exceed 5"):
+        run_with_retry(lambda: "success", max_attempts=6)
+
+
+@pytest.mark.parametrize("setting", [
+    {"base_delay": 61},
+    {"max_delay": 61},
+])
+def test_rejects_excessive_retry_delays(setting):
+    with pytest.raises(ValueError, match="must not exceed 60 seconds"):
+        run_with_retry(lambda: "success", **setting)
+
 
 def test_rejects_boolean_attempt_count():
     with pytest.raises(ValueError, match="integer"):

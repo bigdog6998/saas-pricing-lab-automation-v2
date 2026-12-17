@@ -10,6 +10,8 @@ from .ai_controls import assert_not_stopped, reserve_gemini_request
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+MAX_RETRY_ATTEMPTS = 5
+MAX_RETRY_DELAY_SECONDS = 60
 
 _HTTP_TRANSPORT_ERRORS = []
 
@@ -89,8 +91,14 @@ def run_with_retry(
         raise ValueError("max_attempts must be an integer.")
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1.")
+    if max_attempts > MAX_RETRY_ATTEMPTS:
+        raise ValueError(f"max_attempts must not exceed {MAX_RETRY_ATTEMPTS}.")
     validate_delay("base_delay", base_delay)
     validate_delay("max_delay", max_delay)
+    if base_delay > MAX_RETRY_DELAY_SECONDS or max_delay > MAX_RETRY_DELAY_SECONDS:
+        raise ValueError(
+            f"retry delays must not exceed {MAX_RETRY_DELAY_SECONDS} seconds."
+        )
     if not callable(operation):
         raise ValueError("operation must be callable.")
     if not callable(sleep):
