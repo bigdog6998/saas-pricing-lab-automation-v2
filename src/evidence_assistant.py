@@ -164,22 +164,47 @@ def _parse_json_response(value):
 MAX_AUDIT_BATCH_SENTENCES = 40
 
 
+def _audit_batch_with_bounded_split(sentences, research_record, preflight_report=None):
+    """Retry one empty/oversized multi-sentence response using two smaller batches."""
+    article = "\n".join(sentences)
+    try:
+        return [_audit_article_claims_single_batch(
+            article, research_record, preflight_report=preflight_report
+        )]
+    except ValueError as error:
+        message = str(error).lower()
+        recoverable_response_problem = (
+            "returned no readable text" in message
+            or "exceeded the size limit" in message
+        )
+        if not recoverable_response_problem or len(sentences) < 2:
+            raise
+
+    midpoint = len(sentences) // 2
+    print(
+        "Evidence reviewer returned an empty or oversized response. "
+        f"Retrying this batch once as {midpoint} and {len(sentences) - midpoint} sentences."
+    )
+    # Deliberately disable further splitting: recovery is bounded to one split,
+    # preventing runaway Gemini requests while preserving fail-closed behavior.
+    results = []
+    for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
+        results.append(_audit_article_claims_single_batch(
+            "\n".join(smaller_batch),
+            research_record,
+            preflight_report=preflight_report,
+        ))
+    return results
+
+
 def audit_article_claims(article, research_record, preflight_report=None):
     """Audit all article sentences in bounded batches, then combine fail-closed."""
     sentences = article_sentences(article)
-    if len(sentences) <= MAX_AUDIT_BATCH_SENTENCES:
-        return _audit_article_claims_single_batch(
-            article, research_record, preflight_report=preflight_report
-        )
-
     batch_results = []
     for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES):
         batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
-        # Newlines preserve sentence boundaries during the normal extractor pass.
-        batch_results.append(_audit_article_claims_single_batch(
-            "\n".join(batch),
-            research_record,
-            preflight_report=preflight_report,
+        batch_results.extend(_audit_batch_with_bounded_split(
+            batch, research_record, preflight_report=preflight_report
         ))
 
     combined_sentences = []
