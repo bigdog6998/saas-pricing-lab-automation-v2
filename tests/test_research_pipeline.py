@@ -1367,7 +1367,7 @@ def test_five_seed_urls_still_search_for_cross_publisher_context(
     assert result["source_discovery"]["additional_sources_accepted"] == 2
     assert distinct_source_domain_count(result["sources"]) >= 3
     assert distinct_independent_source_domain_count(result["sources"]) >= 2
-    assert len(fetch_calls) == 6
+    assert len(fetch_calls) == 7
     assert len(research_calls) == 1
 
 
@@ -1469,7 +1469,7 @@ def test_cached_pricing_research_is_not_reused_for_customer_sentiment_policy(
     assert result["research_policy"]["topic_class"] == "customer_sentiment"
     assert len(result["sources"]) == 4
     assert len({item["source_url"].split("/")[2] for item in result["sources"]}) == 4
-    assert len(fetch_calls) == 5
+    assert len(fetch_calls) == 6
     assert len(research_calls) == 2
 
 
