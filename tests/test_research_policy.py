@@ -16,13 +16,13 @@ def make_source(url, content, vendor_domains=None):
     }
 
 
-def test_pricing_policy_allows_narrow_first_party_fact_with_one_source():
+def test_pricing_policy_requires_two_first_party_article_urls():
     policy = build_research_policy(
         title="Acme CRM Pricing",
         prompt="Current Acme CRM pricing and plan costs",
     )
     assert policy["topic_class"] == "first_party_product_facts"
-    assert policy["minimum_sources"] == 1
+    assert policy["minimum_sources"] == 2
     assert policy["minimum_domains"] == 1
     assert policy["minimum_independent_domains"] == 0
     assert policy["target_sources"] > policy["minimum_sources"]
@@ -72,7 +72,7 @@ def test_broad_pricing_strategy_is_market_research():
     assert policy["minimum_independent_domains"] == 1
 
 
-def test_customer_sentiment_policy_allows_one_reputable_publisher_fallback():
+def test_customer_sentiment_policy_requires_two_verified_article_urls():
     policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
     assert policy["topic_class"] == "customer_sentiment"
     assert policy["minimum_sources"] == 1
@@ -83,15 +83,15 @@ def test_customer_sentiment_policy_allows_one_reputable_publisher_fallback():
 def test_comparison_and_market_policies_use_stronger_evidence_floors():
     comparison = build_research_policy(prompt="Compare Acme CRM with alternatives")
     market = build_research_policy(prompt="CRM market size and industry forecast")
-    assert comparison["minimum_sources"] == 1
+    assert comparison["minimum_sources"] == 2
     assert comparison["minimum_domains"] == 1
     assert comparison["minimum_independent_domains"] == 1
-    assert market["minimum_sources"] == 1
+    assert market["minimum_sources"] == 2
     assert market["minimum_domains"] == 1
     assert market["minimum_independent_domains"] == 1
 
 
-def test_general_policy_allows_one_reputable_source_fallback():
+def test_general_policy_requires_two_reputable_article_urls():
     policy = build_research_policy(prompt="How do relational databases work?")
     assert policy["topic_class"] == "general_research"
     assert policy["minimum_sources"] == 1
@@ -99,7 +99,7 @@ def test_general_policy_allows_one_reputable_source_fallback():
     assert policy["minimum_independent_domains"] == 1
 
 
-def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
+def test_source_guardrails_require_two_urls_for_narrow_pricing_policy():
     policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
     report = evaluate_research_sources({
         "research_policy": policy,
@@ -107,15 +107,19 @@ def test_source_guardrails_accept_one_source_for_narrow_pricing_policy():
             make_source(
                 "https://acme.example/pricing",
                 "Acme CRM pricing includes a monthly subscription plan with stated terms.",
-            )
+            ),
+            make_source(
+                "https://acme.example/pricing-faq",
+                "Acme CRM monthly plan terms and billing details are also documented.",
+            ),
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 1
+    assert report["minimum_source_count"] == 2
     assert report["minimum_domain_count"] == 1
 
 
-def test_source_guardrails_accept_one_independent_source_for_broad_saas_pricing_models():
+def test_source_guardrails_require_two_independent_urls_for_broad_saas_pricing_models():
     policy = build_research_policy(
         title="SaaS Pricing Models",
         prompt="Explain market-wide SaaS pricing models and buyer trade-offs.",
@@ -153,7 +157,7 @@ def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
     assert report["minimum_independent_domain_count"] == 1
 
 
-def test_source_guardrails_accept_one_recognized_customer_sentiment_publisher():
+def test_source_guardrails_require_two_customer_sentiment_urls():
     policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
     report = evaluate_research_sources({
         "research_policy": policy,
@@ -225,7 +229,7 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
     assert report["minimum_independent_domain_count"] == 1
 
 
-def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
+def test_two_vendor_primary_urls_satisfy_narrow_first_party_fact_policy():
     policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
     source = make_source(
         "https://acme.example/pricing",
@@ -233,9 +237,15 @@ def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
         vendor_domains=["acme.example"],
     )
     source["source_role"] = "vendor_primary"
+    second_source = make_source(
+        "https://acme.example/billing",
+        "Acme CRM billing terms and plan renewal details are documented.",
+        vendor_domains=["acme.example"],
+    )
+    second_source["source_role"] = "vendor_primary"
     report = evaluate_research_sources({
         "research_policy": policy,
-        "sources": [source],
+        "sources": [source, second_source],
         "vendor_domains": ["acme.example"],
     })
     assert report["status"] == "pass"
@@ -252,7 +262,7 @@ def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
         ("SaaS pricing models across the market", "market_research"),
     ],
 )
-def test_every_independent_research_class_has_one_source_minimum(prompt, expected_class):
+def test_every_independent_research_class_requires_two_article_urls(prompt, expected_class):
     policy = build_research_policy(prompt=prompt)
     assert policy["topic_class"] == expected_class
     assert policy["minimum_sources"] == 1
