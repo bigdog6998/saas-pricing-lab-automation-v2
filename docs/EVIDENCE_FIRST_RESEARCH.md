@@ -107,3 +107,21 @@ openings, while a separate vendor-predicate check prevents an imperative wrapper
 from exempting an actual claim. Numbers, prices, plan entitlements, security and
 compliance assertions, and vendor-specific guarantees remain evidence-gated.
 This is a false-positive reduction, not a relaxation of factual verification.
+
+
+## Published quotation and source-attribution rules
+
+Direct quotations in an article must be complete, contiguous, word-for-word passages
+from the fetched original source. Preserve spelling, capitalization, punctuation,
+numbers, and qualifications. Do not silently correct wording, combine separate
+passages, or use ellipses to make a shortened passage appear complete. A shorter
+quotation is allowed only when it is itself an exact contiguous passage.
+
+Every direct quotation must have a clickable reference to the matching official
+source in the article. The article also includes a "Sources and References" section
+listing the official source URLs and their verification dates. The article writer
+runs a deterministic check before returning a draft: substantial quoted passages
+must occur in fetched source text (with whitespace normalization only), and the
+matching source URL must be linked in the article. A quotation that cannot be
+verified or attributed blocks the draft; it is never silently repaired or accepted
+as approximate.
