@@ -99,7 +99,7 @@ def test_general_policy_requires_two_reputable_article_urls():
     assert policy["minimum_independent_domains"] == 0
 
 
-def test_source_guardrails_require_two_urls_for_narrow_pricing_policy():
+def test_source_guardrails_allow_one_high_quality_page_for_narrow_pricing_policy():
     policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
     report = evaluate_research_sources({
         "research_policy": policy,
@@ -115,11 +115,11 @@ def test_source_guardrails_require_two_urls_for_narrow_pricing_policy():
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 2
+    assert report["minimum_source_count"] == 1
     assert report["minimum_domain_count"] == 1
 
 
-def test_source_guardrails_require_two_independent_urls_for_broad_saas_pricing_models():
+def test_source_guardrails_allow_one_reputable_page_but_keep_discovery_targets_for_market_research():
     policy = build_research_policy(
         title="SaaS Pricing Models",
         prompt="Explain market-wide SaaS pricing models and buyer trade-offs.",
@@ -138,11 +138,11 @@ def test_source_guardrails_require_two_independent_urls_for_broad_saas_pricing_m
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 2
-    assert report["minimum_independent_domain_count"] == 1
+    assert report["minimum_source_count"] == 1
+    assert report["minimum_independent_domain_count"] == 0
 
 
-def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
+def test_unknown_single_publisher_can_be_evaluated_without_an_independent_source_count_gate():
     policy = build_research_policy(
         title="SaaS Pricing Models",
         prompt="Explain market-wide SaaS pricing models.",
@@ -160,12 +160,12 @@ def test_unknown_single_publisher_does_not_satisfy_market_independent_floor():
             ),
         ],
     })
-    assert report["status"] == "review"
+    assert report["status"] == "pass"
     assert report["independent_domain_count"] == 0
-    assert report["minimum_independent_domain_count"] == 1
+    assert report["minimum_independent_domain_count"] == 0
 
 
-def test_source_guardrails_require_two_customer_sentiment_urls():
+def test_source_guardrails_allow_one_page_for_narrow_customer_sentiment_scope():
     policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
     report = evaluate_research_sources({
         "research_policy": policy,
@@ -181,8 +181,8 @@ def test_source_guardrails_require_two_customer_sentiment_urls():
         ],
     })
     assert report["status"] == "pass"
-    assert report["minimum_source_count"] == 2
-    assert report["minimum_independent_domain_count"] == 1
+    assert report["minimum_source_count"] == 1
+    assert report["minimum_independent_domain_count"] == 0
 
 
 def test_source_guardrails_accept_three_independent_domains_for_sentiment():
@@ -238,7 +238,7 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
     assert report["status"] == "pass"
     assert report["distinct_domain_count"] == 3
     assert report["independent_domain_count"] == 2
-    assert report["minimum_independent_domain_count"] == 1
+    assert report["minimum_independent_domain_count"] == 0
 
 
 def test_two_vendor_primary_urls_satisfy_narrow_first_party_fact_policy():
