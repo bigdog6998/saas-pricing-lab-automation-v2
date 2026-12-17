@@ -263,3 +263,17 @@ def test_topic_overlap_ignores_generic_pricing_template_terms():
         "Semrush Pricing: SEO Plans, Usage Limits, and Toolkit Costs",
         topics,
     ) == []
+
+
+
+def test_topic_registry_write_fsyncs_file_and_parent_directory(tmp_path, monkeypatch):
+    calls = []
+    real_fsync = __import__("os").fsync
+
+    def recording_fsync(descriptor):
+        calls.append(descriptor)
+        return real_fsync(descriptor)
+
+    monkeypatch.setattr("src.topic_manager.os.fsync", recording_fsync)
+    topic_manager.register_topic("Durability Check", tmp_path / "topics.json")
+    assert len(calls) >= 2

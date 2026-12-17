@@ -17,6 +17,15 @@ MAX_CONTENT_RECORD_BYTES = 500_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
 CONTENT_KEYS = {"research", "article"}
 
+
+def _fsync_directory(directory):
+    """Persist directory-entry changes after an atomic rename."""
+    descriptor = os.open(str(directory), os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
 VALID_STATUSES = {
     "in_progress",
     "completed",
@@ -198,6 +207,7 @@ def _write_topic_content(topic_id, content, progress_path):
             temporary_file.flush()
             os.fsync(temporary_file.fileno())
         os.replace(temporary_path, path)
+        _fsync_directory(path.parent)
     finally:
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
@@ -372,8 +382,11 @@ def _write_progress(data, path):
         ) as temporary_file:
             temp_path = Path(temporary_file.name)
             temporary_file.write(serialized)
+            temporary_file.flush()
+            os.fsync(temporary_file.fileno())
 
         os.replace(temp_path, path)
+        _fsync_directory(path.parent)
         _cleanup_orphaned_content(data, path)
 
     finally:

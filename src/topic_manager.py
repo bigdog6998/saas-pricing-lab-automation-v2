@@ -11,6 +11,15 @@ TOPICS_PATH = Path("data/topics.json")
 
 MAX_TOPICS_FILE_BYTES = 5_000_000
 
+def _fsync_directory(directory):
+    """Persist directory-entry changes after an atomic rename."""
+    descriptor = os.open(str(directory), os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 VALID_TOPIC_STATUSES = {
     "new",
     "in_progress",
@@ -263,8 +272,11 @@ def _write_topics(data, path):
         ) as temporary_file:
             temporary_path = Path(temporary_file.name)
             temporary_file.write(serialized)
+            temporary_file.flush()
+            os.fsync(temporary_file.fileno())
 
         os.replace(temporary_path, path)
+        _fsync_directory(path.parent)
 
     finally:
         if temporary_path is not None and temporary_path.exists():
