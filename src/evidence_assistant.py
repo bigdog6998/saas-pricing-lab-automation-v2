@@ -347,7 +347,9 @@ def _select_batch_claim_ledger(sentences, ledger):
                 + entry["qualification"]
             )
             overlap = len(terms & entry_terms)
-            if overlap:
+            # A single shared generic term (for example, "plan") is not
+            # enough to associate an unrelated tier's evidence with a claim.
+            if overlap >= 2:
                 ranked.append((overlap, index, entry))
         ranked.sort(key=lambda item: (-item[0], item[1]))
         for _, index, entry in ranked[:3]:
