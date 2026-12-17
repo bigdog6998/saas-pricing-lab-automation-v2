@@ -689,7 +689,7 @@ def _single_source_disclosure_report(article, research_record, source_quality_au
         and bool(SINGLE_SOURCE_DISCLOSURE_PATTERN.search(article))
     )
     errors = [] if disclosed else [
-        "Single-source article must disclose that it relies on one source and lacks independent corroboration; first-party articles must identify the source as the vendor's own information."
+        "Single-source article must disclose that it relies on one source and is not independently corroborated; first-party articles must identify the source as the vendor's own information."
     ]
     return {
         "required": True,
