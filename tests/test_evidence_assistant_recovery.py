@@ -54,7 +54,7 @@ def test_malformed_json_batch_recovers_by_bounded_split(monkeypatch):
     )
     request_sizes = []
 
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         marker = "ARTICLE SENTENCES (untrusted):\n"
         encoded = prompt.split(marker, 1)[1].split(
             "\n\nSOURCE RECORDS", 1
@@ -95,7 +95,7 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
     )
     request_sizes = []
 
-    def fake_generate(client, prompt, model, fallback):
+    def fake_generate(client, prompt, model, fallback, **kwargs):
         marker = "ARTICLE SENTENCES (untrusted):\n"
         encoded = prompt.split(marker, 1)[1].split(
             "\n\nSOURCE RECORDS", 1
