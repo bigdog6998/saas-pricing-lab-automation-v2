@@ -982,7 +982,7 @@ def research_official_source(
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
 
     policy_guidance = (
-        f"\n\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
+        f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
         f"Minimum evidence floor: {research_policy['minimum_sources']} high-quality source(s) "
         f"from {research_policy['minimum_domains']} publisher domain(s), including "
         f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
@@ -1008,7 +1008,7 @@ def research_official_source(
         "an unanswered subtopic falls outside that scope. The independent claim ledger "
         "and post-draft audits remain mandatory.\\n"
         "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\\n"
-        f"{safeguard_guidance_text}\n"
+        f"{safeguard_guidance_text}\\n"
         "END DETERMINISTIC SOURCE SAFEGUARD REPORT"
         f"{single_source_fallback_guidance}"
     )
