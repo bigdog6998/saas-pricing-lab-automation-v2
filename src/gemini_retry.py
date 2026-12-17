@@ -5,6 +5,7 @@ import time
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
+from google.genai import types as genai_types
 
 
 T = TypeVar("T")
@@ -12,6 +13,7 @@ T = TypeVar("T")
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRY_ATTEMPTS = 5
 MAX_RETRY_DELAY_SECONDS = 60
+MAX_OUTPUT_TOKENS = 8192
 
 _HTTP_TRANSPORT_ERRORS = []
 
@@ -125,8 +127,13 @@ def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     reserve_gemini_request(model, prompt)
     kwargs = {"model": model, "contents": prompt}
-    if config is not None:
-        kwargs["config"] = config
+    if config is None:
+        # Bound generated output as well as request counts and input characters;
+        # response-size checks after generation cannot limit billed output tokens.
+        config = genai_types.GenerateContentConfig(
+            max_output_tokens=MAX_OUTPUT_TOKENS
+        )
+    kwargs["config"] = config
     return client.models.generate_content(**kwargs)
 
 
