@@ -105,10 +105,10 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         "rationale": rationale,
         "decision_rule": (
             "Targets guide discovery; minimums are floors, not proof of sufficiency. "
-            "At least two successfully fetched, URL-validated article URLs are "
-            "required before drafting. Discovery targets remain higher than this "
-            "minimum. First-party vendor facts require two current vendor-primary "
-            "URLs; broader claims require recognized independent source roles. "
+            "At least one successfully fetched, URL-validated, high-quality page is "
+            "the minimum evidence floor before drafting. Discovery targets remain "
+            "higher goals, not gates. One page can support only the claims it directly "
+            "establishes; broader claims must be narrowed or independently corroborated. "
             "Never count failed fetches or duplicate URLs. Claim-level "
             "evidence and Research Readiness still decide READY or HOLD."
         ),
