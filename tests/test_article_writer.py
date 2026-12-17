@@ -157,6 +157,57 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert result["article"] == FakeResponse.text
 
 
+def test_article_writer_accepts_verbatim_quote_with_matching_source_link(monkeypatch):
+    quote = "Official CRM pricing details from the vendor website."
+    response = type("Response", (), {
+        "text": (
+            "# Best CRM Software\\n\\n"
+            + f'The vendor states, "{quote}" '
+            + "[Source: official pricing page](https://example.com/pricing)."
+        )
+    })()
+    setup_fake_client(monkeypatch, response=response)
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+    assert quote in result["article"]
+
+
+def test_article_writer_rejects_quote_that_is_not_verbatim(monkeypatch):
+    response = type("Response", (), {
+        "text": (
+            '# Best CRM Software\\n\\n'
+            '"Official CRM pricing details from the vendor website today." '
+            "[Source](https://example.com/pricing)."
+        )
+    })()
+    setup_fake_client(monkeypatch, response=response)
+    with pytest.raises(ValueError, match="not a verbatim"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+
+def test_article_writer_rejects_verbatim_quote_without_clickable_source_link(monkeypatch):
+    response = type("Response", (), {
+        "text": (
+            '# Best CRM Software\\n\\n'
+            '"Official CRM pricing details from the vendor website."'
+        )
+    })()
+    setup_fake_client(monkeypatch, response=response)
+    with pytest.raises(ValueError, match="clickable reference"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+
 def test_article_writer_rejects_missing_claim_ledger(monkeypatch):
     record = valid_research_record()
     record.pop("claim_evidence_map")
