@@ -515,6 +515,14 @@ SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
   contiguously in that source's original fetched text.
 - COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE. Treat the source passage as
   immutable text: reproduce every word, spelling, capitalization, number,
+  punctuation mark, symbol, and qualifier in the same order. If any character
+  other than whitespace differs, do not publish the quotation. Never correct,
+  normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
+  part of the quoted passage. Do not add words inside quotation marks.
+
+- Preserve the original source passage exactly, including its punctuation and
+  capitalization. A quotation that fails exact comparison must be paraphrased
+  without quotation marks and linked to its numbered source.
   punctuation mark, symbol, and qualifier in the same order. Do not correct,
   normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
   part of the quoted passage. Do not add words inside quotation marks.
