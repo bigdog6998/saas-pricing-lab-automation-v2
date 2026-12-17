@@ -6,6 +6,7 @@ import unicodedata
 import tempfile
 import socket
 import time
+import http.client
 from urllib.error import HTTPError, URLError
 
 from datetime import datetime, timedelta, timezone
@@ -60,24 +61,64 @@ class InsufficientResearchEvidenceError(RuntimeError):
         super().__init__(message)
 
 
+MAX_SOURCE_FETCH_ATTEMPTS = 3
+SOURCE_FETCH_RETRY_BASE_DELAY = 0.5
+SOURCE_FETCH_RETRY_MAX_DELAY = 2.0
+
+
 def _is_retryable_source_error(error: Exception) -> bool:
-    """Retry only transient transport and server-side source failures."""
+    """Retry transient GET failures, but never retry access or validation failures."""
     if isinstance(error, (TimeoutError, ConnectionError, socket.timeout)):
         return True
     if isinstance(error, HTTPError):
-        return error.code in {429, 500, 502, 503, 504}
+        # 403/404 and other client errors are permanent for this URL. Retry
+        # only throttling, timeout, early-data and transient server responses.
+        return error.code in {408, 425, 429, 500, 502, 503, 504}
+    if isinstance(error, (http.client.RemoteDisconnected, http.client.IncompleteRead)):
+        return True
     if isinstance(error, URLError):
         reason = error.reason
-        return isinstance(reason, (TimeoutError, ConnectionError, socket.timeout)) or (
+        if isinstance(reason, (TimeoutError, ConnectionError, socket.timeout)):
+            return True
+        if isinstance(reason, socket.gaierror):
+            return reason.errno == getattr(socket, "EAI_AGAIN", -3)
+        return (
             isinstance(reason, OSError)
-            and getattr(reason, "errno", None) in {  # common transient network errors
-                11,  # EAGAIN
-                104, # ECONNRESET
-                110, # ETIMEDOUT
-                111, # ECONNREFUSED
+            and getattr(reason, "errno", None) in {
+                11,   # EAGAIN
+                101,  # ENETUNREACH
+                104,  # ECONNRESET
+                110,  # ETIMEDOUT
+                111,  # ECONNREFUSED
+                113,  # EHOSTUNREACH
             }
         )
     return False
+
+
+def _fetch_source_with_retry(requested_url, fetch_domains):
+    """Fetch a source with a small, bounded retry budget for transient failures."""
+    for attempt in range(1, MAX_SOURCE_FETCH_ATTEMPTS + 1):
+        try:
+            return fetch_official_page(requested_url, fetch_domains)
+        except EmergencyStopError:
+            raise
+        except Exception as error:
+            if (
+                attempt >= MAX_SOURCE_FETCH_ATTEMPTS
+                or not _is_retryable_source_error(error)
+            ):
+                raise
+            delay = min(
+                SOURCE_FETCH_RETRY_BASE_DELAY * (2 ** (attempt - 1)),
+                SOURCE_FETCH_RETRY_MAX_DELAY,
+            )
+            print(
+                "Transient official source failure; retrying "
+                f"({attempt + 1}/{MAX_SOURCE_FETCH_ATTEMPTS}) "
+                f"after {delay:.1f}s: {type(error).__name__}"
+            )
+            time.sleep(delay)
 
 
 def _reject_json_constant(value):
@@ -605,21 +646,7 @@ def research_official_source(
                 fetch_failure_count += 1
                 return
             attempted_requested_urls.add(canonical_requested_url)
-            for fetch_attempt in range(2):
-                try:
-                    source = fetch_official_page(requested_url, fetch_domains)
-                    break
-                except EmergencyStopError:
-                    raise
-                except Exception as fetch_error:
-                    if fetch_attempt == 0 and _is_retryable_source_error(fetch_error):
-                        print(
-                            "Transient official source failure; retrying once: "
-                            f"{candidate_domain} ({type(fetch_error).__name__})"
-                        )
-                        time.sleep(0.5)
-                        continue
-                    raise
+            source = _fetch_source_with_retry(requested_url, fetch_domains)
         except EmergencyStopError:
             raise
         except Exception as error:
