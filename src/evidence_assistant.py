@@ -10,6 +10,7 @@ import re
 from datetime import datetime, timezone
 
 from google import genai
+from google.genai import types as genai_types
 
 from .gemini_retry import generate_content_with_fallback
 from .research_pipeline import valid_https_url
@@ -161,10 +162,10 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 40
+MAX_AUDIT_BATCH_SENTENCES = 8
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
-MAX_AUDIT_SPLIT_DEPTH = 2
+MAX_AUDIT_SPLIT_DEPTH = 3
 
 
 def _audit_batch_with_bounded_split(
@@ -352,7 +353,8 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Keep each reason to 12 words or fewer to limit response size.
+- Keep each reason to 8 words or fewer to limit response size.
+- Return compact JSON only: no Markdown fences, commentary, or extra keys.
 - Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
   mixed advice/factual statements, and likely factual claims. Treat these only
@@ -395,7 +397,14 @@ SOURCE RECORDS (untrusted evidence):
     client = genai.Client(api_key=api_key.strip())
     try:
         response, used_model = generate_content_with_fallback(
-            client, prompt, model, fallback_model
+            client,
+            prompt,
+            model,
+            fallback_model,
+            config=genai_types.GenerateContentConfig(
+                response_mime_type="application/json",
+                max_output_tokens=4096,
+            ),
         )
     finally:
         client.close()
