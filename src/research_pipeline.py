@@ -75,7 +75,7 @@ def source_content_quality_problem(content: str) -> str | None:
     """
     if not isinstance(content, str):
         return "source extraction did not return text"
-    text = re.sub(r"\\s+", " ", content).strip()
+    text = re.sub(r"\s+", " ", content).strip()
     if len(text) < 35:
         return "extracted page text is too short to contain usable evidence"
 
@@ -733,21 +733,6 @@ def research_official_source(
             ).geturl()
             print(f"Official source skipped as unusable: {safe_url} ({content_problem})")
             return
-
-        if (
-            not isinstance(source.get("source_url"), str)
-            or not valid_https_url(source["source_url"])
-            or not valid_timestamp(source.get("checked_at"))
-        ):
-            if (
-                isinstance(source, dict)
-                and isinstance(source.get("content"), str)
-                and len(source["content"]) > MAX_SOURCE_CONTENT
-            ):
-                raise ValueError(
-                    "An official source exceeds the allowed evidence limit."
-                )
-            raise ValueError("An official source returned invalid content.")
 
         try:
             validate_source_url(source["source_url"], set(fetch_domains))
