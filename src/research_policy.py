@@ -59,8 +59,8 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         target_sources, target_domains = 6, 4
         target_independent_domains = 4
         rationale = (
-            "At least one verified, high-quality page is required, including a "
-            "recognized independent publisher; broader discovery is preferred. "
+            "At least one verified, high-quality page from a publisher appropriate "
+            "to the narrowed claims is required; broader independent discovery is preferred. "
             "Do not claim market consensus beyond the publishers represented."
         )
     elif _COMPARISON.search(text):
@@ -90,7 +90,7 @@ def build_research_policy(title: str = "", prompt: str = "") -> dict:
         minimum_independent_domains = 0
         target_sources, target_domains = 4, 2
         target_independent_domains = 2
-        rationale = "At least one verified article URL from a reputable source appropriate to the specific claims are required; narrow explanations to what those sources directly establish."
+        rationale = "At least one verified article URL from a reputable source appropriate to the specific claims is required; narrow explanations to what those sources directly establish."
 
     return {
         "version": POLICY_VERSION,
