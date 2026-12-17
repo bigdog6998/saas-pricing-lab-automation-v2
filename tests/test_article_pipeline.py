@@ -1786,7 +1786,7 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
     research_record = make_research_record()
     # Simulate the discovery pipeline retaining two usable pages while
     # excluding a browser-challenge candidate from its evidence inventory.
-    accepted_sources = research_record["sources"][:2]
+    accepted_sources = list(research_record["sources"])
     research_record["sources"] = accepted_sources
     research_record["source_urls"] = [
         item["source_url"] for item in accepted_sources
