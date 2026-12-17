@@ -157,6 +157,39 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert result["article"] == FakeResponse.text
 
 
+def test_article_writer_accepts_verbatim_quote_with_matching_source_link():
+    quote = "Official CRM pricing details from the vendor website."
+    article = f'The vendor states, "{quote}" [Source: official pricing page](https://example.com/pricing).'
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official CRM pricing details from the vendor website.",
+    }]
+    article_writer.validate_published_quotations(article, sources)
+
+
+def test_article_writer_rejects_quote_that_is_not_verbatim():
+    article = (
+        '"Official CRM pricing details from the vendor website today." '
+        "[Source](https://example.com/pricing)."
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official CRM pricing details from the vendor website.",
+    }]
+    with pytest.raises(ValueError, match="not a verbatim"):
+        article_writer.validate_published_quotations(article, sources)
+
+
+def test_article_writer_rejects_verbatim_quote_without_clickable_source_link():
+    article = '"Official CRM pricing details from the vendor website."'
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official CRM pricing details from the vendor website.",
+    }]
+    with pytest.raises(ValueError, match="clickable reference"):
+        article_writer.validate_published_quotations(article, sources)
+
+
 def test_article_writer_rejects_missing_claim_ledger(monkeypatch):
     record = valid_research_record()
     record.pop("claim_evidence_map")
