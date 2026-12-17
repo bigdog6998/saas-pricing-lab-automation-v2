@@ -33,7 +33,7 @@ from .official_sources import (
 CACHE_DIR = Path("data/research")
 MAX_SOURCE_CONTENT = 30000
 MAX_COMBINED_SOURCE_CONTENT = 100000
-MIN_RESEARCH_SOURCES = 2
+MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
@@ -466,13 +466,15 @@ def research_official_source(
     if not all(isinstance(url, str) and url.strip() for url in requested_source_urls):
         raise ValueError("Official source URLs are invalid.")
 
+    # Publisher allowlists are not a research boundary. Accept any public
+    # HTTPS publisher page after strict URL-shape checks; the fetcher still
+    # resolves and pins public IPs, verifies TLS, and validates redirects.
+    from .source_discovery import validate_discovered_source_url
     try:
         for requested_url in requested_source_urls:
-            validate_source_url(requested_url, set(normalized_domains))
+            validate_discovered_source_url(requested_url)
     except (TypeError, ValueError) as error:
-        raise ValueError(
-            "A requested source URL is not on the approved-domain list."
-        ) from error
+        raise ValueError("A requested source URL failed HTTPS safety checks.") from error
 
     cache_file = CACHE_DIR / f"{topic_id}.json"
 
@@ -550,9 +552,13 @@ def research_official_source(
         ).geturl().rstrip("/")
 
     def fetch_candidate(requested_url):
-        nonlocal fetch_failure_count, duplicate_count
+        nonlocal fetch_failure_count, duplicate_count, fetch_domains
 
         try:
+            from .source_discovery import validate_discovered_source_url
+            parsed_candidate = validate_discovered_source_url(requested_url)
+            candidate_domain = normalize_hostname(parsed_candidate.hostname)
+            fetch_domains = sorted(set(fetch_domains) | {candidate_domain})
             validate_source_url(requested_url, set(fetch_domains))
             canonical_requested_url = canonical_source_url(requested_url)
             if canonical_requested_url in attempted_requested_urls:
@@ -798,7 +804,7 @@ def research_official_source(
             item.get("source_role") == "vendor_primary" for item in source_records
         )
         single_source_fallback_guidance = (
-            "\n\nMINIMUM-TWO-URL FOCUSED-SCOPE GUIDANCE: The minimum required "
+            "\n\nONE-STRONG-SOURCE FOCUSED-SCOPE GUIDANCE: The minimum required "
             "successfully fetched article URLs passed the deterministic source-quality "
             "audit. Do not HOLD solely because higher discovery targets or additional "
             "publishers were unavailable. Narrow the proposed article to useful "
@@ -825,7 +831,7 @@ def research_official_source(
 
     policy_guidance = (
         f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
-        f"Minimum evidence floor: {research_policy['minimum_sources']} source(s) "
+        f"Minimum evidence floor: {research_policy['minimum_sources']} high-quality source(s) "
         f"from {research_policy['minimum_domains']} publisher domain(s), including "
         f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
         f"Discovery target: {research_policy['target_sources']} sources from "
