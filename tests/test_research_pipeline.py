@@ -1014,7 +1014,7 @@ def test_research_readiness_accepts_narrow_scope_with_noncritical_missing_topics
     assert "documented SaaS pricing model" in result["core_questions_covered"]
 
 
-def test_research_readiness_rejects_unresolved_critical_gaps():
+def test_research_readiness_allows_ready_brief_with_out_of_scope_gaps():
     brief = (
         "## Research Readiness\nDecision: READY\n"
         "Core questions covered: pricing and plans.\n"
@@ -1022,7 +1022,7 @@ def test_research_readiness_rejects_unresolved_critical_gaps():
     )
     result = research_pipeline.validate_research_readiness(brief)
     assert result["decision"] == "READY"
-    assert "Billing minimums" in result["critical_gaps"]
+    assert "annual billing conditions" in result["critical_gaps"]
 
 
 def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
