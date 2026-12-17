@@ -999,6 +999,20 @@ def test_research_readiness_requires_explicit_complete_decision():
         )
 
 
+def test_research_readiness_accepts_narrow_scope_with_noncritical_missing_topics():
+    brief = (
+        "## Missing Information\\n"
+        "Annual billing, discounts, and enterprise contract details are outside "
+        "the supported scope and require additional sources.\\n"
+        "## Research Readiness\\nDecision: READY\\n"
+        "Core questions covered: documented SaaS pricing model and packaging patterns.\\n"
+        "Critical gaps: none"
+    )
+    result = research_pipeline.validate_research_readiness(brief)
+    assert result["decision"] == "READY"
+    assert "documented SaaS pricing model" in result["core_questions_covered"]
+
+
 def test_research_readiness_rejects_unresolved_critical_gaps():
     brief = (
         "## Research Readiness\nDecision: READY\n"
@@ -1518,3 +1532,5 @@ def test_single_reputable_independent_source_gets_scoped_fallback_guidance(
     assert "SINGLE-REPUTABLE-SOURCE FALLBACK" in research_calls[0]
     assert "Do not HOLD solely because more" in research_calls[0]
     assert "disclose that the article relies on one source and lacks" in research_calls[0]
+    assert "Discovery targets are search goals, not minimum gates" in research_calls[0]
+    assert "narrow the article to a useful supported scope" in research_calls[0]
