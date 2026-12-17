@@ -39,7 +39,7 @@ Do not copy this repository into several independent repositories and assume the
 - A hard runner termination can prevent artifact upload. Keep the last completed artifact and use the explicit initialization gate only after investigating the missing history.
 - GitHub concurrency serializes this repository's participating workflows; it does not coordinate other repositories, local computers, or external applications.
 - The ledger counts attempted requests and input characters, not token usage, provider charges, or Search Grounding calls made outside this SDK path.
-- The default request-count limits are 500 attempts per UTC day and 5,000 attempts per UTC month. Input-character defaults are 1,000,000/day and 10,000,000/month; validated maxima are 5,000,000/day and 50,000,000/month. These are local safety ceilings. These are local safety ceilings. They do not raise Google's provider quotas or guarantee API availability.
+- The default request-count limits are 500 attempts per UTC day and 5,000 attempts per UTC month. Input-character defaults are 1,000,000/day and 10,000,000/month; validated maxima are 5,000,000/day and 50,000,000/month. These are local safety ceilings. They do not raise Google's provider quotas or guarantee API availability.
 - The current article-pipeline smoke test remains manual and temporary-storage-only. It does not publish, create WordPress drafts, or activate a schedule.
 - No production schedule, public publishing, WordPress write permission, or automatic updates are enabled by this work.
 
