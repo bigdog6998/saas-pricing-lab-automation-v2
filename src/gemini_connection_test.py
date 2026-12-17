@@ -1,6 +1,7 @@
 import os
 
 from google import genai
+from google.genai import types
 
 from src.ai_controls import reserve_gemini_request
 from src.gemini_retry import run_with_retry
@@ -22,7 +23,11 @@ def main():
     def request():
         # Reserve every attempt, including retries, before network I/O.
         reserve_gemini_request(model, prompt)
-        return client.models.generate_content(model=model, contents=prompt)
+        return client.models.generate_content(
+            model=model,
+            contents=prompt,
+            config=types.GenerateContentConfig(max_output_tokens=16),
+        )
 
     try:
         response = run_with_retry(request)

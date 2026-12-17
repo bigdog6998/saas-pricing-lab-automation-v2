@@ -21,7 +21,7 @@ class FakeClient:
         self.closed = False
         self.received_prompt = None
 
-    def generate_content(self, model, contents):
+    def generate_content(self, model, contents, config=None):
         self.received_prompt = contents
         return FakeResponse()
 
@@ -114,7 +114,7 @@ def test_research_rejects_empty_gemini_response(monkeypatch):
         text = ""
 
     class EmptyClient(FakeClient):
-        def generate_content(self, model, contents):
+        def generate_content(self, model, contents, config=None):
             return EmptyResponse()
 
     fake_client = EmptyClient("test-key")

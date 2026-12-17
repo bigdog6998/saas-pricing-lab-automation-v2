@@ -5,6 +5,7 @@ import time
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
+from google.genai import types as genai_types
 
 
 T = TypeVar("T")
@@ -12,6 +13,7 @@ T = TypeVar("T")
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRY_ATTEMPTS = 5
 MAX_RETRY_DELAY_SECONDS = 60
+MAX_OUTPUT_TOKENS = 8192
 
 _HTTP_TRANSPORT_ERRORS = []
 
@@ -121,13 +123,36 @@ def run_with_retry(
     raise RuntimeError("Retry process ended unexpectedly.")
 
 
+def _bounded_generation_config(config=None):
+    if config is None:
+        return genai_types.GenerateContentConfig(
+            max_output_tokens=MAX_OUTPUT_TOKENS
+        )
+    configured_limit = (
+        config.get("max_output_tokens")
+        if isinstance(config, dict)
+        else getattr(config, "max_output_tokens", None)
+    )
+    if (
+        not isinstance(configured_limit, int)
+        or isinstance(configured_limit, bool)
+        or not 1 <= configured_limit <= MAX_OUTPUT_TOKENS
+    ):
+        raise ValueError(
+            f"Gemini max_output_tokens must be between 1 and {MAX_OUTPUT_TOKENS}."
+        )
+    return config
+
+
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
+    bounded_config = _bounded_generation_config(config)
     reserve_gemini_request(model, prompt)
-    kwargs = {"model": model, "contents": prompt}
-    if config is not None:
-        kwargs["config"] = config
-    return client.models.generate_content(**kwargs)
+    return client.models.generate_content(
+        model=model,
+        contents=prompt,
+        config=bounded_config,
+    )
 
 
 def generate_content_with_fallback(
