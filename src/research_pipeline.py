@@ -691,20 +691,43 @@ def research_official_source(
 
         verified_seed_urls = [item["source_url"] for item in source_records]
         discovery_attempted = True
-        discovered_urls = discover_official_source_urls(
-            topic_id=topic_id,
-            title=title or topic_id.replace("-", " "),
-            research_prompt=prompt,
-            seed_urls=verified_seed_urls,
-            approved_domains=normalized_domains,
-            max_sources=MAX_RESEARCH_SOURCES,
-            target_sources=research_policy["target_sources"],
-            target_domains=research_policy["target_domains"],
-            target_independent_domains=research_policy["target_independent_domains"],
-            vendor_domains=normalized_vendor_domains,
-        )
-        discovery_report = getattr(discovered_urls, "report", {}) or {}
         sources_before_discovery = len(source_records)
+        try:
+            discovered_urls = discover_official_source_urls(
+                topic_id=topic_id,
+                title=title or topic_id.replace("-", " "),
+                research_prompt=prompt,
+                seed_urls=verified_seed_urls,
+                approved_domains=normalized_domains,
+                max_sources=MAX_RESEARCH_SOURCES,
+                target_sources=research_policy["target_sources"],
+                target_domains=research_policy["target_domains"],
+                target_independent_domains=research_policy["target_independent_domains"],
+                vendor_domains=normalized_vendor_domains,
+            )
+            discovery_report = getattr(discovered_urls, "report", {}) or {}
+        except EmergencyStopError:
+            raise
+        except Exception as error:
+            # Discovery is an enhancement, not a reason to discard evidence
+            # already fetched. Continue with verified seeds and let the
+            # topic-specific minimum plus claim-level audit decide readiness.
+            reason = "".join(
+                character for character in str(error)
+                if character.isprintable()
+            )[:200]
+            discovery_report = {
+                "status": "unavailable",
+                "error_type": type(error).__name__,
+                "summary": reason or "Open-web source discovery was unavailable.",
+                "fallback_used": True,
+            }
+            discovered_urls = []
+            print(
+                "Open-web source discovery failed; continuing with "
+                f"{len(source_records)} verified source(s): "
+                f"{type(error).__name__}: {reason or 'no detail supplied'}"
+            )
         print(
             "Official source discovery returned "
             f"{sum(1 for url in discovered_urls if canonical_source_url(url) not in attempted_requested_urls)} additional URL(s)."
