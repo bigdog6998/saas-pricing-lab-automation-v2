@@ -1503,6 +1503,8 @@ def test_single_reputable_independent_source_gets_scoped_fallback_guidance(
     tmp_path, monkeypatch
 ):
     _, _, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src.research_policy import build_research_policy
+    monkeypatch.setattr(research_pipeline, "build_research_policy", build_research_policy)
     result = research_pipeline.research_official_source(
         "single-source-topic",
         "Research SaaS pricing models.",
