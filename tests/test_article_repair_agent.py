@@ -175,7 +175,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         text = "# Repaired Article\\n\\nA useful revised draft."
 
     class FakeModels:
-        def generate_content(self, model, contents):
+        def generate_content(self, model, contents, config=None):
             prompts.append(contents)
             return FakeResponse()
 
