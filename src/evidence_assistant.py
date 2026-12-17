@@ -177,7 +177,7 @@ def audit_article_claims(article, research_record, preflight_report=None):
         batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
         # Newlines preserve sentence boundaries during the normal extractor pass.
         batch_results.append(_audit_article_claims_single_batch(
-            "\\n".join(batch),
+            "\n".join(batch),
             research_record,
             preflight_report=preflight_report,
         ))
