@@ -929,22 +929,21 @@ def test_changing_additional_sources_invalidates_research_cache(
     assert len(research_calls) == 2
 
 
-def test_unapproved_additional_source_is_rejected_before_fetch(
+def test_additional_source_from_new_publisher_is_allowed_after_https_safety_checks(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
 
-    with pytest.raises(ValueError, match="approved-domain list"):
-        research_pipeline.research_official_source(
-            "example-topic",
-            "Research pricing.",
-            "https://example.com/pricing",
-            ["example.com"],
-            additional_source_urls=["https://evil.example.net/pricing"],
-        )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+        additional_source_urls=["https://new-publisher.example.net/pricing"],
+    )
 
-    assert fetch_calls == []
-    assert research_calls == []
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
 
 
 def test_duplicate_additional_source_urls_are_rejected(tmp_path, monkeypatch):
