@@ -626,8 +626,8 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         prompts.append(prompt)
         if len(prompts) == 1:
             return FakeResponse(""), "test-auditor"
-        marker = "ARTICLE SENTENCES (untrusted):\\n"
-        encoded = prompt.split(marker, 1)[1].split("\\n\\nSOURCE RECORDS", 1)[0]
+        marker = "ARTICLE SENTENCES (untrusted):\n"
+        encoded = prompt.split(marker, 1)[1].split("\n\nSOURCE RECORDS", 1)[0]
         batch_sentences = json.loads(encoded)
         payload = audit_payload(*[
             item(sentence, verdict="non_factual", quote="", url="")
@@ -641,15 +641,15 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     )
 
     result = evidence_assistant.audit_article_claims(
-        "\\n".join(sentences),
+        "\n".join(sentences),
         research_record(),
     )
 
     assert len(prompts) == 3
     assert [
         len(json.loads(
-            prompt.split("ARTICLE SENTENCES (untrusted):\\n", 1)[1]
-            .split("\\n\\nSOURCE RECORDS", 1)[0]
+            prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
+            .split("\n\nSOURCE RECORDS", 1)[0]
         ))
         for prompt in prompts
     ] == [4, 2, 2]
