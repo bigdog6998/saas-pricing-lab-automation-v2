@@ -240,3 +240,22 @@ def test_vendor_primary_source_can_satisfy_narrow_first_party_fact_policy():
     })
     assert report["status"] == "pass"
     assert report["independent_domain_count"] == 0
+
+
+@pytest.mark.parametrize(
+    "prompt,expected_class",
+    [
+        ("Customer reviews and user satisfaction for CRM", "customer_sentiment"),
+        ("Compare CRM products and alternatives", "comparison"),
+        ("Security and regulatory compliance requirements", "security_regulatory"),
+        ("How do relational databases work?", "general_research"),
+        ("SaaS pricing models across the market", "market_research"),
+    ],
+)
+def test_every_independent_research_class_has_one_source_minimum(prompt, expected_class):
+    policy = build_research_policy(prompt=prompt)
+    assert policy["topic_class"] == expected_class
+    assert policy["minimum_sources"] == 1
+    assert policy["minimum_domains"] == 1
+    assert policy["minimum_independent_domains"] == 1
+    assert policy["target_sources"] > policy["minimum_sources"]
