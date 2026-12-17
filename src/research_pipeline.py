@@ -788,6 +788,26 @@ def research_official_source(
     safeguard_guidance_text = json.dumps(
         source_quality_audit, ensure_ascii=False, separators=(",", ":")
     )
+    single_source_fallback_guidance = ""
+    if (
+        source_quality_audit.get("status") == "pass"
+        and source_quality_audit.get("independent_domain_count") == 1
+    ):
+        single_source_fallback_guidance = (
+            "\\n\\nSINGLE-REPUTABLE-SOURCE FALLBACK: Exactly one recognized "
+            "independent publisher passed the deterministic source-quality audit. "
+            "The research policy explicitly permits this as the minimum fallback. "
+            "Do not HOLD solely because a second publisher or corroboration is unavailable. "
+            "Instead, narrow the proposed article to useful questions directly answered "
+            "by this source, attribute its findings, and disclose the lack of independent "
+            "corroboration. Put questions outside that narrow scope in Missing Information "
+            "as limitations. Choose READY only if at least one useful, coherent article "
+            "scope is directly supported by the source and has no unresolved contradiction, "
+            "source-integrity issue, or unsupported essential claim. If the source is "
+            "irrelevant, unreliable, or cannot support a useful focused article, choose HOLD. "
+            "This fallback does not authorize invented facts, unsupported claims, or "
+            "market-wide conclusions."
+        )
     if len(safeguard_guidance_text) > 30000:
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
 
@@ -815,6 +835,7 @@ def research_official_source(
         "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\\n"
         f"{safeguard_guidance_text}\\n"
         "END DETERMINISTIC SOURCE SAFEGUARD REPORT"
+        f"{single_source_fallback_guidance}"
     )
     result = research(
         prompt + policy_guidance,

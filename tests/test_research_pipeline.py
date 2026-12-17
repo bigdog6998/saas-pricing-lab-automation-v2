@@ -1498,3 +1498,21 @@ def test_approved_fetch_domains_do_not_automatically_become_vendor_identity(tmp_
     assert result["vendor_domains"] == []
     assert result["sources"][0]["source_role"] == "unclassified_publisher"
     assert result["sources"][1]["source_role"] == "industry_reporting"
+
+def test_single_reputable_independent_source_gets_scoped_fallback_guidance(
+    tmp_path, monkeypatch
+):
+    _, _, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    result = research_pipeline.research_official_source(
+        "single-source-topic",
+        "Research SaaS pricing models.",
+        "https://techcrunch.com/2026/saas-pricing-models",
+        ["techcrunch.com"],
+        vendor_domains=[],
+    )
+    assert result["research_policy"]["minimum_independent_domains"] == 0
+    assert len(result["sources"]) == 1
+    assert research_calls
+    assert "SINGLE-REPUTABLE-SOURCE FALLBACK" in research_calls[0]
+    assert "Do not HOLD solely because a second publisher" in research_calls[0]
+    assert "disclose the lack of independent corroboration" in research_calls[0]
