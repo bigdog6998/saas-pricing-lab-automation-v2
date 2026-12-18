@@ -71,7 +71,7 @@ def configure_auditor(monkeypatch, payload):
     monkeypatch.setattr(
         evidence_assistant.genai,
         "Client",
-        lambda api_key: client,
+        lambda **kwargs: client,
     )
     captured = {}
     def fake_generate(*args, **kwargs):
@@ -566,7 +566,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         def __init__(self):
             super().__init__()
             clients.append(self)
-    monkeypatch.setattr(evidence_assistant.genai, "Client", lambda api_key: BatchClient())
+    monkeypatch.setattr(evidence_assistant.genai, "Client", lambda **kwargs: BatchClient())
     prompts = []
     def fake_generate(client, prompt, model, fallback, **kwargs):
         prompts.append(prompt)
@@ -622,7 +622,7 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     monkeypatch.setattr(
         evidence_assistant.genai,
         "Client",
-        lambda api_key: BatchClient(),
+        lambda **kwargs: BatchClient(),
     )
     prompts = []
     def fake_generate(client, prompt, model, fallback, **kwargs):
@@ -691,7 +691,7 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     monkeypatch.setattr(
         evidence_assistant.genai,
         "Client",
-        lambda api_key: BatchClient(),
+        lambda **kwargs: BatchClient(),
     )
     prompts = []
 
@@ -755,7 +755,7 @@ def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
     monkeypatch.setattr(
         evidence_assistant.genai,
         "Client",
-        lambda api_key: BatchClient(),
+        lambda **kwargs: BatchClient(),
     )
     prompts = []
 
