@@ -35,7 +35,7 @@ def test_pipeline_rechecks_quotes_against_original_source_and_direct_ledger():
         'The vendor states, "The Starter plan costs $20 per month." [Source](https://example.com/pricing)',
         record,
     )
-    with pytest.raises(ValueError, match="fetched source passage"):
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
         _validate_article_quote_integrity(
             'The vendor states, "The Starter plan costs $21 per month." [Source](https://example.com/pricing)',
             record,
