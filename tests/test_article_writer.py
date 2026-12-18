@@ -262,8 +262,14 @@ def test_article_writer_rejects_quote_that_is_not_verbatim():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="fetched source passage"):
+    with pytest.raises(
+        article_writer.PublishedQuotationLedgerMismatchError,
+        match="not_found_in_fetched_source",
+    ) as error:
         article_writer.validate_published_quotations(article, sources)
+    assert error.value.quotation == (
+        "Official CRM pricing details from the vendor website today."
+    )
 
 
 def test_article_writer_rejects_verbatim_quote_without_clickable_source_link():
