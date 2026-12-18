@@ -880,7 +880,7 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
 
 
 def test_long_source_excerpt_prefers_relevant_later_paragraph():
-    boilerplate = ("General company information and navigation links.\\n\\n" * 180)
+    boilerplate = ("General company information and navigation links.\n\n" * 180)
     relevant = (
         "The Enterprise plan includes SAML single sign-on, audit logs, "
         "and advanced access controls for enterprise administrators."
