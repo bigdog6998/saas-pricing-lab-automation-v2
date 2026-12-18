@@ -692,15 +692,19 @@ Do not include commentary about these instructions.
             correction_prompt = (
                 prompt
                 + "\n\nMANDATORY QUOTATION CORRECTION: Your previous draft "
-                "contained a quotation that was not an exact DIRECT claim-ledger "
-                "quotation from the same source. Rewrite the complete article. "
-                "The safest correction is to remove all direct quotations and "
-                "paraphrase only what the DIRECT ledger supports, with the "
-                "matching numbered source link. If a direct quotation is truly "
-                "necessary, copy the complete exact_quote field character-for-"
-                "character and cite that same source immediately. Do not use "
-                "quotation marks around paraphrases. Do not change the factual "
-                "scope, add claims, remove qualifications, or weaken any rule. "
+                "contained a quotation that failed exact source-and-ledger validation. "
+                "Rewrite the complete article while preserving the shared quotation "
+                "contract. First, replace the rejected quotation only with a complete "
+                "exact_quote value copied character-for-character from a matching "
+                "DIRECT claim-ledger entry for the same source URL, and cite that "
+                "same source immediately. Do not explain, annotate, interpret, "
+                "summarize, shorten, or add any words inside quotation marks. "
+                "Do not paraphrase a rejected quotation and present it as a quote. "
+                "If no matching DIRECT ledger passage can be copied exactly, remove "
+                "the quotation marks and do not represent the wording as a direct "
+                "quote; the remaining claim must still pass every evidence check. "
+                "Do not change factual scope, remove qualifications, add claims, "
+                "or weaken any rule. "
                 "The rejected quotation was: "
                 + json.dumps(quote_error.quotation, ensure_ascii=False)
             )
