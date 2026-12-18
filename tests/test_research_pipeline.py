@@ -266,8 +266,8 @@ def test_transient_source_timeout_moves_to_discovered_alternative(tmp_path, monk
     )
 
     assert len(result["sources"]) == 1
-    assert attempts["count"] == 0
-    assert delays == []
+    assert attempts["count"] == 2
+    assert delays == [0.5]
     assert fetch_calls[0][0] == "https://other.example/pricing"
     assert len(research_calls) == 1
 
