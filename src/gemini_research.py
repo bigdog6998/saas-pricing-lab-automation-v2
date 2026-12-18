@@ -35,6 +35,8 @@ def research(prompt: str, source_content: str = "") -> dict:
     if not isinstance(model, str) or not model.strip():
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
+    # research_pipeline appends the authoritative topic-specific evidence floor.
+    # Keep this shared prompt free of a universal source-count minimum.
     full_prompt = f"""
 You are an experienced cross-domain research analyst and SaaS pricing researcher.
 
