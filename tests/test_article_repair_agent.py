@@ -225,7 +225,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     )
     assert result["article"].startswith("# Repaired Article")
     assert retry_settings == [{
-        "max_attempts": 2,
+        "max_attempts": 3,
         "fallback_max_attempts": 1,
         "allow_fallback": False,
     }]
