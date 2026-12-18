@@ -8,6 +8,7 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from google import genai
@@ -165,6 +166,9 @@ def _parse_json_response(value):
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
 MAX_AUDIT_BATCH_SENTENCES = 8
+# Two independent requests overlap slow network/model latency without creating
+# an aggressive burst that could trigger provider throttling.
+MAX_AUDIT_CONCURRENCY = 2
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
 MAX_AUDIT_SPLIT_DEPTH = 3
@@ -218,12 +222,25 @@ def _audit_batch_with_bounded_split(
 def audit_article_claims(article, research_record, preflight_report=None):
     """Audit all article sentences in bounded batches, then combine fail-closed."""
     sentences = article_sentences(article)
-    batch_results = []
-    for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES):
-        batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
-        batch_results.extend(_audit_batch_with_bounded_split(
-            batch, research_record, preflight_report=preflight_report,
+    batches = [
+        sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
+        for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES)
+    ]
+    # Each worker creates and closes its own Gemini client inside the single-
+    # batch audit. executor.map preserves input order, so sentence diagnostics
+    # remain deterministic even when requests finish out of order.
+    with ThreadPoolExecutor(
+        max_workers=min(MAX_AUDIT_CONCURRENCY, len(batches))
+    ) as executor:
+        grouped_results = list(executor.map(
+            lambda batch: _audit_batch_with_bounded_split(
+                batch, research_record, preflight_report=preflight_report,
+            ),
+            batches,
         ))
+    batch_results = [
+        result for group in grouped_results for result in group
+    ]
 
     combined_sentences = []
     combined_errors = []
