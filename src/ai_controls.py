@@ -97,12 +97,18 @@ def reserve_gemini_request(model, prompt):
         raise GeminiBudgetExceeded("GEMINI_SITE_ID must be a short lowercase identifier.")
     now = datetime.now(timezone.utc)
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
-    caps = (
-        _limit("GEMINI_MAX_REQUESTS_PER_DAY", 500, 500),
-        _limit("GEMINI_MAX_REQUESTS_PER_MONTH", 5000, 5000),
-        _limit("GEMINI_MAX_INPUT_CHARS_PER_DAY", 3000000, 5000000),
-        _limit("GEMINI_MAX_INPUT_CHARS_PER_MONTH", 10000000, 50000000),
-    )
+    enforcement = os.getenv("GEMINI_ENFORCE_BUDGET", "true").strip().lower()
+    if enforcement not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:
+        raise GeminiBudgetExceeded("GEMINI_ENFORCE_BUDGET must be a boolean.")
+    enforce_budget = enforcement in {"true", "1", "yes", "on"}
+    caps = None
+    if enforce_budget:
+        caps = (
+            _limit("GEMINI_MAX_REQUESTS_PER_DAY", 500, 500),
+            _limit("GEMINI_MAX_REQUESTS_PER_MONTH", 5000, 5000),
+            _limit("GEMINI_MAX_INPUT_CHARS_PER_DAY", 3000000, 5000000),
+            _limit("GEMINI_MAX_INPUT_CHARS_PER_MONTH", 10000000, 50000000),
+        )
     path = Path(os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"))
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_suffix(path.suffix + ".lock")
@@ -129,28 +135,29 @@ def reserve_gemini_request(model, prompt):
         site_daily = site["days"].get(day, _empty_bucket())
         site_monthly = site["months"].get(month, _empty_bucket())
         size = len(prompt)
-        if daily["requests"] + 1 > caps[0]:
-            raise GeminiBudgetExceeded(
-                f"Daily Gemini request budget reached "
-                f"({daily['requests']}/{caps[0]} requests used)."
-            )
-        if daily["input_chars"] + size > caps[2]:
-            raise GeminiBudgetExceeded(
-                "Daily Gemini input-character budget reached "
-                f"({daily['input_chars']} used + {size} requested > "
-                f"{caps[2]} characters)."
-            )
-        if monthly["requests"] + 1 > caps[1]:
-            raise GeminiBudgetExceeded(
-                f"Monthly Gemini request budget reached "
-                f"({monthly['requests']}/{caps[1]} requests used)."
-            )
-        if monthly["input_chars"] + size > caps[3]:
-            raise GeminiBudgetExceeded(
-                "Monthly Gemini input-character budget reached "
-                f"({monthly['input_chars']} used + {size} requested > "
-                f"{caps[3]} characters)."
-            )
+        if enforce_budget:
+            if daily["requests"] + 1 > caps[0]:
+                raise GeminiBudgetExceeded(
+                    f"Daily Gemini request budget reached "
+                    f"({daily['requests']}/{caps[0]} requests used)."
+                )
+            if daily["input_chars"] + size > caps[2]:
+                raise GeminiBudgetExceeded(
+                    "Daily Gemini input-character budget reached "
+                    f"({daily['input_chars']} used + {size} requested > "
+                    f"{caps[2]} characters)."
+                )
+            if monthly["requests"] + 1 > caps[1]:
+                raise GeminiBudgetExceeded(
+                    f"Monthly Gemini request budget reached "
+                    f"({monthly['requests']}/{caps[1]} requests used)."
+                )
+            if monthly["input_chars"] + size > caps[3]:
+                raise GeminiBudgetExceeded(
+                    "Monthly Gemini input-character budget reached "
+                    f"({monthly['input_chars']} used + {size} requested > "
+                    f"{caps[3]} characters)."
+                )
 
         for bucket in (daily, monthly, site_daily, site_monthly):
             bucket["requests"] += 1
