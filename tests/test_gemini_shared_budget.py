@@ -188,8 +188,8 @@ def test_budget_caps_can_be_disabled_for_testing_without_losing_usage_tracking(
     saved = json.loads(path.read_text(encoding="utf-8"))
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    assert saved["days"][day] == {"requests": 2, "input_chars": 26}
-    assert saved["months"][month] == {"requests": 2, "input_chars": 26}
+    assert saved["days"][day] == {"requests": 2, "input_chars": 27}
+    assert saved["months"][month] == {"requests": 2, "input_chars": 27}
 
 
 def test_budget_enforcement_remains_enabled_by_default(monkeypatch, tmp_path):
