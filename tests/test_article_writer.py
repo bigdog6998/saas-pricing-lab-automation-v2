@@ -186,6 +186,51 @@ def test_article_writer_retries_once_when_quote_is_not_in_direct_ledger(monkeypa
     assert fake_client.closed is True
 
 
+
+def test_article_writer_retries_once_when_quote_is_not_in_fetched_source(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    invalid_article = (
+        "# Best CRM Software\\n\\n"
+        "A useful comparison article.\\n\\n"
+        "## Pricing Considerations\\n\\n"
+        "“A fabricated vendor statement.” [Source 1](https://example.com/pricing)"
+    )
+    corrected_article = (
+        "# Best CRM Software\\n\\n"
+        "A useful comparison article.\\n\\n"
+        "## Pricing Considerations\\n\\n"
+        "The vendor provides pricing details for evaluation. "
+        "[Source 1](https://example.com/pricing)"
+    )
+    responses = [
+        type("Response", (), {"text": invalid_article})(),
+        type("Response", (), {"text": corrected_article})(),
+    ]
+    prompts = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        prompts.append(prompt)
+        return responses.pop(0), primary_model
+
+    monkeypatch.setattr(
+        article_writer,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+
+    assert result["article"] == corrected_article
+    assert len(prompts) == 2
+    assert "MANDATORY QUOTATION CORRECTION" in prompts[1]
+    assert "A fabricated vendor statement." in prompts[1]
+    assert fake_client.closed is True
+
+
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     result = article_writer.write_article(
