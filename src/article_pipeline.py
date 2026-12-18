@@ -1280,12 +1280,12 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow at most two evidence-bounded repair attempts. Each attempt
+        # Allow one evidence-bounded repair attempt. Each attempt
         # receives the latest independent diagnostics and is followed by a
         # completely fresh preflight, evidence audit, fact-check report, and
         # specialist review. The repair agent never approves its own output.
         repair_history = []
-        for repair_attempt in range(1, 3):
+        for repair_attempt in range(1, 2):
             if quality_result["passed"]:
                 break
 
