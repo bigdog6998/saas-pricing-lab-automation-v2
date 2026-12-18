@@ -598,7 +598,7 @@ def _replace_repaired_claim_entry(
         raise ValueError("The bounded quote repair returned an empty claim entry.")
     # Preserve the original entry's trailing line break so the next Markdown
     # heading cannot become attached to the Evidence status field.
-    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\\r\\n"))
+    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\r\n"))
     if trailing_newlines:
         replacement += original_entry[-trailing_newlines:]
 
