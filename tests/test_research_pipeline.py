@@ -1686,14 +1686,14 @@ def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
 ):
     setup_research_mocks(tmp_path, monkeypatch)
     base = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: Monthly price as stated.\\n"
-        "Evidence status: DIRECT\\n"
-        "## Source-Based Findings\\nVerified official information.\\n"
-        "## Pricing and Plans\\nVerified pricing details.\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price as stated.\n"
+        "Evidence status: DIRECT\n"
+        "## Source-Based Findings\nVerified official information.\n"
+        "## Pricing and Plans\nVerified pricing details.\n"
     )
     monkeypatch.setattr(
         research_pipeline, "research",
@@ -1703,9 +1703,9 @@ def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
         },
     )
     recovered = (
-        "## Research Readiness\\n"
-        "Decision: READY\\n"
-        "Core questions covered: plan price and billing period.\\n"
+        "## Research Readiness\n"
+        "Decision: READY\n"
+        "Core questions covered: plan price and billing period.\n"
         "Critical gaps: features and usage limits."
     )
     calls = []
@@ -1731,15 +1731,15 @@ def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
 def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
     setup_research_mocks(tmp_path, monkeypatch)
     held = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: Monthly price as stated.\\n"
-        "Evidence status: DIRECT\\n"
-        "## Research Readiness\\n"
-        "Decision: HOLD\\n"
-        "Core questions covered: price only.\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price as stated.\n"
+        "Evidence status: DIRECT\n"
+        "## Research Readiness\n"
+        "Decision: HOLD\n"
+        "Core questions covered: price only.\n"
         "Critical gaps: insufficient detail for a useful article."
     )
     monkeypatch.setattr(
