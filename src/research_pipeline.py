@@ -547,6 +547,70 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
 
+def _replace_repaired_claim_entry(
+    original_research: str,
+    repaired_research: str,
+    quote_error: ClaimEvidenceQuoteMismatchError,
+) -> str:
+    """Merge only the repaired claim entry, preserving the validated original brief.
+
+    A quote-repair response is not allowed to replace or erase the original
+    Research Readiness decision, source findings, or unrelated claim entries.
+    The merged brief is run through the deterministic evidence-map validator
+    again before it can be cached or used downstream.
+    """
+    section_pattern = re.compile(
+        r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)"
+    )
+
+    def matching_entry(text):
+        section = section_pattern.search(text or "")
+        if not section:
+            return None
+        body = section.group(1)
+        starts = list(re.finditer(r"(?im)^Claim\\s*:\\s*", body))
+        matches = []
+        for index, start in enumerate(starts):
+            end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
+            entry = body[start.start():end]
+            claim_match = re.search(r"(?im)^Claim\\s*:\\s*(.*?)\\s*$", entry)
+            url_match = re.search(r"(?im)^Source URL\\s*:\\s*(\\S+)\\s*$", entry)
+            if (
+                claim_match
+                and url_match
+                and claim_match.group(1).strip() == quote_error.claim
+                and url_match.group(1).strip() == quote_error.source_url
+            ):
+                matches.append((section, body, start.start(), end, entry))
+        return matches[0] if len(matches) == 1 else None
+
+    original = matching_entry(original_research)
+    repaired = matching_entry(repaired_research)
+    if original is None or repaired is None:
+        raise ValueError(
+            "The bounded quote repair did not return exactly one matching claim entry."
+        )
+
+    original_section, original_body, start, end, _ = original
+    _, repaired_body, repaired_start, repaired_end, repaired_entry = repaired
+    replacement = repaired_entry.strip()
+    if not replacement:
+        raise ValueError("The bounded quote repair returned an empty claim entry.")
+
+    merged_body = (
+        original_body[:start]
+        + replacement
+        + original_body[end:]
+    )
+    section_start = original_section.start(1)
+    section_end = original_section.end(1)
+    return (
+        original_research[:section_start]
+        + merged_body
+        + original_research[section_end:]
+    )
+
+
 def research_official_source(
     topic_id: str,
     prompt: str,
@@ -1086,8 +1150,21 @@ def research_official_source(
                 raise ValueError(
                     "The bounded claim-quote repair returned an invalid research result."
                 ) from quote_error
-            result = repaired
-            research_readiness = validate_research_readiness(result["research"])
+            # Keep the original, already validated readiness decision and
+            # every unrelated research section intact. Merge only the one
+            # corrected evidence entry, then re-run exact source verification.
+            merged_research = _replace_repaired_claim_entry(
+                result["research"],
+                repaired["research"],
+                quote_error,
+            )
+            result = dict(result)
+            result["research"] = merged_research
+            result["model"] = repaired["model"]
+            claim_evidence_map = validate_claim_evidence_map(
+                result["research"], source_records
+            )
+            break
 
     record = {
         "title": title,
