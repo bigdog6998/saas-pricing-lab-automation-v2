@@ -244,6 +244,86 @@ def validate_published_quotations(
                 "to its matching source in the article."
             )
 
+
+def remove_unapproved_quote_marks(
+    article: str, source_records: list, claim_evidence_map: list
+) -> str:
+    """Remove delimiters only for source-verbatim wording absent from the DIRECT ledger.
+
+    Wording absent from fetched sources remains quoted so the validator fails
+    closed. Unquoted wording remains subject to every later evidence gate.
+    """
+    if not isinstance(article, str):
+        raise ValueError("Article text is invalid for quotation repair.")
+    if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
+        raise ValueError("Quotation repair evidence is invalid.")
+
+    sources = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not valid_source_url(item.get("source_url"))
+            or not isinstance(item.get("content"), str)
+            or not item["content"].strip()
+        ):
+            raise ValueError("Verified source records are invalid for quotation repair.")
+        sources.append((item["source_url"].strip(), item["content"]))
+
+    direct_quotes = {
+        (item.get("source_url"), item.get("quote"))
+        for item in claim_evidence_map
+        if isinstance(item, dict)
+        and item.get("evidence_status") == "DIRECT"
+        and isinstance(item.get("source_url"), str)
+        and isinstance(item.get("quote"), str)
+    }
+
+    # Replace link syntax with equal-length spaces so quote offsets still
+    # refer to the original article and link-title metadata is ignored.
+    scan = re.sub(
+        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+        lambda match: " " * len(match.group(0)),
+        article,
+    )
+    scan = re.sub(
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+        lambda match: " " * len(match.group(0)),
+        scan,
+    )
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r'“([^”\n]{8,})”',
+        r'„([^”\n]{8,})”',
+        r'‘([^’\n]{8,})’',
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    )
+
+    delimiter_spans = []
+    for pattern in patterns:
+        for match in re.finditer(pattern, scan):
+            quotation = match.group(1)
+            matching_urls = [
+                url for url, source_text in sources
+                if quote_matches_source(quotation, source_text)
+            ]
+            if not matching_urls:
+                continue
+            has_direct_match = any(
+                ledger_url in matching_urls
+                and _normalise_published_quote(ledger_quote)
+                == _normalise_published_quote(quotation)
+                for ledger_url, ledger_quote in direct_quotes
+            )
+            if not has_direct_match:
+                delimiter_spans.append((match.start(1) - 1, match.end(1)))
+
+    repaired = article
+    for start, end in sorted(delimiter_spans, reverse=True):
+        repaired = repaired[:start] + repaired[start + 1:end] + repaired[end + 1:]
+    return repaired
+
+
 def write_article(
     title: str,
     research_record: dict,
@@ -690,6 +770,11 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
+        # Preserve source-verbatim wording but never present it as a direct
+        # quotation unless the matching source has a matching DIRECT ledger entry.
+        article = remove_unapproved_quote_marks(
+            article, publication_sources, claim_ledger
+        )
         try:
             validate_published_quotations(article, publication_sources, claim_ledger)
         except PublishedQuotationLedgerMismatchError as quote_error:
@@ -725,6 +810,9 @@ Do not include commentary about these instructions.
             if not isinstance(corrected_article, str) or not corrected_article.strip():
                 raise RuntimeError("Gemini returned an empty quotation-corrected article.")
             article = corrected_article.strip()
+            article = remove_unapproved_quote_marks(
+                article, publication_sources, claim_ledger
+            )
             if len(article) > MAX_ARTICLE_LENGTH:
                 raise ValueError("The corrected article exceeds the allowed size.")
             if not is_structured_article(article):
