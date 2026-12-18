@@ -387,6 +387,8 @@ def discover_official_source_urls(
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     client = genai.Client(api_key=api_key.strip(), http_options=types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
     candidates = []
+    rejection_reasons = report["rejection_reasons"]
+    rejected_host_examples = report["rejected_host_examples"]
     try:
         for attempt in range(1, MAX_DISCOVERY_ATTEMPTS + 1):
             if len(candidates) >= MAX_DISCOVERY_CANDIDATES:
