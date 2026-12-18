@@ -1,4 +1,6 @@
 import json
+import threading
+import time
 
 import pytest
 
@@ -77,6 +79,7 @@ def configure_auditor(monkeypatch, payload):
     def fake_generate(*args, **kwargs):
         captured["prompt"] = args[1]
         captured["config"] = kwargs.get("config")
+        captured["max_attempts"] = kwargs.get("max_attempts")
         return FakeResponse(payload), "test-auditor"
     monkeypatch.setattr(
         evidence_assistant,
@@ -122,6 +125,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 4096
+    assert client.captured["max_attempts"] == 2
     assert "The Basic plan costs $10 per month." in client.captured["prompt"]
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
     assert result["sentence_count"] == 2
@@ -838,3 +842,38 @@ def test_batch_claim_ledger_is_filtered_to_relevant_entries():
     )
 
     assert selected == [ledger[0]]
+
+
+
+def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypatch):
+    sentences = [str(index) for index in range(1, 25)]
+    active = 0
+    maximum_active = 0
+    lock = threading.Lock()
+
+    def fake_audit_batch(batch, research, preflight_report=None, split_depth=0):
+        nonlocal active, maximum_active
+        with lock:
+            active += 1
+            maximum_active = max(maximum_active, active)
+        time.sleep(0.02)
+        with lock:
+            active -= 1
+        return [{"batch_number": int(batch[0])}]
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_batch_with_bounded_split",
+        fake_audit_batch,
+    )
+    batches = [
+        sentences[index:index + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES]
+        for index in range(0, len(sentences), evidence_assistant.MAX_AUDIT_BATCH_SENTENCES)
+    ]
+
+    results = evidence_assistant._audit_batches_concurrently(
+        batches, research_record()
+    )
+
+    assert maximum_active == 2
+    assert [item["batch_number"] for item in results] == [1, 9, 17]

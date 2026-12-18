@@ -22,7 +22,7 @@ from .approved_sources import (
 
 DISCOVERY_POLICY_VERSION = 3
 MAX_DISCOVERY_CANDIDATES = 30
-MAX_DISCOVERY_ATTEMPTS = 2
+MAX_DISCOVERY_ATTEMPTS = 3
 BLOCKED_DISCOVERY_HOSTS = {
     "google.com", "googleusercontent.com", "bing.com", "search.yahoo.com",
     "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
