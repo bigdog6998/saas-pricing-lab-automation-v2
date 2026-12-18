@@ -184,7 +184,7 @@ def test_article_writer_rejects_quote_that_is_not_verbatim():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="not a verbatim"):
+    with pytest.raises(ValueError, match="not an exact"):
         article_writer.validate_published_quotations(article, sources)
 
 
@@ -551,7 +551,7 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
     assert "Role-based scores are heuristic." in prompt
     assert "independent fact, citation, quality, specialist, and publication checks remain mandatory" in prompt
     assert "STRICT 1:1 VERBATIM QUOTATION POLICY" in prompt
-    assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE" in prompt
+    assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE AND THE DIRECT CLAIM LEDGER" in prompt
     assert "exact_quote" in prompt
     assert "[Source 1](https://the-exact-official-source-url)" in prompt
     assert "If even one character differs" in " ".join(prompt.split())
