@@ -7,6 +7,7 @@ sentence to be accounted for. Any ambiguity fails closed.
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 
 from google import genai
@@ -166,12 +167,29 @@ MAX_AUDIT_BATCH_SENTENCES = 8
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
 MAX_AUDIT_SPLIT_DEPTH = 3
+# The GitHub smoke-test job has a finite runtime. Bound both model calls and
+# elapsed audit time so malformed responses cannot consume the whole job.
+MAX_AUDIT_MODEL_REQUESTS = 8
+MAX_AUDIT_WALL_SECONDS = 360
+AUDIT_REQUEST_TIMEOUT_MS = 45_000
 
 
 def _audit_batch_with_bounded_split(
-    sentences, research_record, preflight_report=None, split_depth=0
+    sentences, research_record, preflight_report=None, split_depth=0,
+    request_budget=None,
 ):
-    """Audit a batch, splitting recoverable response failures within a hard cap."""
+    """Audit a batch with shared per-article request and wall-clock limits."""
+    if request_budget is None:
+        request_budget = {
+            "started_at": time.monotonic(),
+            "requests": 0,
+        }
+    elapsed = time.monotonic() - request_budget["started_at"]
+    if elapsed >= MAX_AUDIT_WALL_SECONDS:
+        raise ValueError("Evidence audit exceeded its total time budget; claims remain unverified.")
+    if request_budget["requests"] >= MAX_AUDIT_MODEL_REQUESTS:
+        raise ValueError("Evidence audit exceeded its total Gemini request budget; claims remain unverified.")
+    request_budget["requests"] += 1
     article = "\n".join(sentences)
     try:
         return [_audit_article_claims_single_batch(
@@ -205,6 +223,7 @@ def _audit_batch_with_bounded_split(
             research_record,
             preflight_report=preflight_report,
             split_depth=split_depth + 1,
+            request_budget=request_budget,
         ))
     return results
 
@@ -213,10 +232,12 @@ def audit_article_claims(article, research_record, preflight_report=None):
     """Audit all article sentences in bounded batches, then combine fail-closed."""
     sentences = article_sentences(article)
     batch_results = []
+    request_budget = {"started_at": time.monotonic(), "requests": 0}
     for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES):
         batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
         batch_results.extend(_audit_batch_with_bounded_split(
-            batch, research_record, preflight_report=preflight_report
+            batch, research_record, preflight_report=preflight_report,
+            request_budget=request_budget,
         ))
 
     combined_sentences = []
@@ -500,7 +521,10 @@ SOURCE RECORDS (untrusted evidence):
         raise RuntimeError("GEMINI_API_KEY is not configured for evidence review.")
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    client = genai.Client(api_key=api_key.strip())
+    client = genai.Client(
+        api_key=api_key.strip(),
+        http_options=genai_types.HttpOptions(timeout=AUDIT_REQUEST_TIMEOUT_MS),
+    )
     try:
         response, used_model = generate_content_with_fallback(
             client,
@@ -511,6 +535,9 @@ SOURCE RECORDS (untrusted evidence):
                 response_mime_type="application/json",
                 max_output_tokens=4096,
             ),
+            max_attempts=1,
+            fallback_max_attempts=1,
+            allow_fallback=False,
         )
     finally:
         client.close()
