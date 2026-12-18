@@ -20,6 +20,17 @@ MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
 
 
+class PublishedQuotationLedgerMismatchError(ValueError):
+    """A published quotation is absent from the DIRECT claim ledger."""
+
+    def __init__(self, quotation: str):
+        self.quotation = quotation
+        super().__init__(
+            "A published quotation must exactly match a DIRECT claim-ledger "
+            "quotation from the same source."
+        )
+
+
 def valid_source_url(source_url: str) -> bool:
     """Accept only well-formed HTTPS URLs using the standard HTTPS port."""
 
@@ -216,10 +227,7 @@ def validate_published_quotations(
         if allowed_quotes is not None and not any(
             (url, exact) in allowed_quotes for url in matching_urls
         ):
-            raise ValueError(
-                "A published quotation must exactly match a DIRECT claim-ledger "
-                "quotation from the same source."
-            )
+            raise PublishedQuotationLedgerMismatchError(exact)
         if not any(url in linked_targets for url in matching_urls):
             raise ValueError(
                 "Every published quotation must have a clickable reference "
@@ -363,6 +371,19 @@ def write_article(
 You are an experienced SaaS researcher and editorial writer.
 
 Your task is to create an original, accurate, reader-focused article.
+
+HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION:
+If you include ANY direct quotation, you MUST copy it exactly as it appears
+on the original website, using the exact passage captured during official
+source research and stored in the validated claim-evidence ledger's
+exact_quote field. Copy it 1:1, character for character. Do not rewrite,
+paraphrase, shorten, expand, correct spelling, change capitalization,
+punctuation, whitespace, numbers, symbols, or Unicode characters. Do not
+reconstruct a quotation from memory or from the research summary. The
+original website passage found during research is the authority. If you
+cannot copy that exact passage perfectly, do NOT use quotation marks;
+paraphrase only the supported claim and cite the same source. This rule is
+mandatory and overrides stylistic preferences.
 
 EXPERT-LEVEL COMPREHENSION STANDARD:
 Approach every topic as a highly capable subject-matter analyst who can
@@ -644,23 +665,63 @@ Do not include commentary about these instructions.
 
         article = article.strip()
 
+        if len(article) > MAX_ARTICLE_LENGTH:
+            raise ValueError("The generated article exceeds the allowed size.")
+
+        if not is_structured_article(article):
+            raise RuntimeError(
+                "Gemini returned content that does not meet the minimum "
+                "article structure requirements."
+            )
+
+        publication_sources = source_records or [{
+            "source_url": source_url,
+            "content": source_content,
+        }]
+        try:
+            validate_published_quotations(article, publication_sources, claim_ledger)
+        except PublishedQuotationLedgerMismatchError as quote_error:
+            # Give the writer one focused opportunity to replace an unsupported
+            # quotation with a cited paraphrase or an exact ledger quotation.
+            # The deterministic validator remains authoritative.
+            correction_prompt = (
+                prompt
+                + "\n\nMANDATORY QUOTATION CORRECTION: Your previous draft "
+                "contained a quotation that was not an exact DIRECT claim-ledger "
+                "quotation from the same source. Rewrite the complete article. "
+                "The safest correction is to remove all direct quotations and "
+                "paraphrase only what the DIRECT ledger supports, with the "
+                "matching numbered source link. If a direct quotation is truly "
+                "necessary, copy the complete exact_quote field character-for-"
+                "character and cite that same source immediately. Do not use "
+                "quotation marks around paraphrases. Do not change the factual "
+                "scope, add claims, remove qualifications, or weaken any rule. "
+                "The rejected quotation was: "
+                + json.dumps(quote_error.quotation, ensure_ascii=False)
+            )
+            corrected_response, model = generate_content_with_fallback(
+                client,
+                correction_prompt,
+                model,
+                fallback_model,
+            )
+            corrected_article = getattr(corrected_response, "text", None)
+            if not isinstance(corrected_article, str) or not corrected_article.strip():
+                raise RuntimeError("Gemini returned an empty quotation-corrected article.")
+            article = corrected_article.strip()
+            if len(article) > MAX_ARTICLE_LENGTH:
+                raise ValueError("The corrected article exceeds the allowed size.")
+            if not is_structured_article(article):
+                raise RuntimeError(
+                    "Gemini returned a quotation-corrected response that does not "
+                    "meet the minimum article structure requirements."
+                )
+            validate_published_quotations(
+                article, publication_sources, claim_ledger
+            )
+
     finally:
         client.close()
-
-    if len(article) > MAX_ARTICLE_LENGTH:
-        raise ValueError("The generated article exceeds the allowed size.")
-
-    if not is_structured_article(article):
-        raise RuntimeError(
-            "Gemini returned content that does not meet the minimum "
-            "article structure requirements."
-        )
-
-    publication_sources = source_records or [{
-        "source_url": source_url,
-        "content": source_content,
-    }]
-    validate_published_quotations(article, publication_sources, claim_ledger)
 
     return {
         "title": title.strip(),
