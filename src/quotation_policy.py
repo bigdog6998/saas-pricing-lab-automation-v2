@@ -10,4 +10,9 @@ SHARED QUOTATION INTEGRITY CONTRACT — ALL PIPELINE STAGES:
 6. A correction may remove an invalid quotation or replace it with an exact ledger passage. It must not relax, reinterpret, or bypass any evidence rule. The corrected article must pass all original deterministic and independent checks again.
 7. The publisher is a final fail-closed handoff, not an editor. It may accept only an article whose complete evidence audit and pipeline gate passed. It must never repair, normalize, or silently publish a failed quotation.
 8. These requirements override stylistic, length, SEO, and fluency preferences. When exact quotation integrity cannot be guaranteed, do not quote.
+9. EVERY AI stage that researches, drafts, repairs, reviews, or approves an article must follow this same contract. No stage may replace it with a weaker or conflicting quotation instruction.
+10. Copy a selected quotation directly from the exact_quote field of its matching DIRECT ledger entry. Reproduce the complete selected passage exactly as stored; do not explain it, introduce explanatory words inside it, add bracketed clarifications, correct it, or change any word or character.
+11. Do not paraphrase, summarize, interpret, or explain text while presenting it as a direct quotation. Quotation marks may contain only the exact source passage, and nothing added by the model.
+12. If a requested quotation cannot be copied exactly from a matching DIRECT ledger entry and verified against that same source, do not manufacture a replacement quotation. Remove the quotation marks and do not claim that the altered wording is a direct quote. The evidence gate must still independently validate the remaining claim.
+13. A quotation correction must first use an exact matching DIRECT ledger passage, copied without modification. It must never instruct the model to paraphrase as a substitute quotation or to explain the quoted passage. All original deterministic checks must run again.
 """.strip()
