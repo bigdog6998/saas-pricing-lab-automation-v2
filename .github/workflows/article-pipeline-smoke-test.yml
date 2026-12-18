@@ -32,6 +32,8 @@ jobs:
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_SITE_ID: saas-pricing-lab
+      # Temporary testing mode: bypass caps but continue recording usage.
+      GEMINI_ENFORCE_BUDGET: "false"
       AUTOMATION_ENABLED: "false"
       ALLOW_WORDPRESS_DRAFTS: "false"
       ALLOW_AUTOPUBLISH: "false"
