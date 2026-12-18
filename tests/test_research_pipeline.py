@@ -1512,19 +1512,19 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
 
 def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
     original = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://example.com/pricing/\\n"
-        "Exact quotation: The Starter plan costs $25 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing/\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     repaired = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20\\n"
-        "per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20\n"
+        "per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     error = research_pipeline.ClaimEvidenceQuoteMismatchError(
         "quote mismatch",
@@ -1536,9 +1536,9 @@ def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
     merged = research_pipeline._replace_repaired_claim_entry(
         original, repaired, error
     )
-    assert "Claim: The Starter plan costs $20 per month.\\n" in merged
-    assert "Source URL: https://example.com/pricing/\\n" in merged
-    assert "Exact quotation: The Starter plan costs $20 per month.\\n" in merged
+    assert "Claim: The Starter plan costs $20 per month.\n" in merged
+    assert "Source URL: https://example.com/pricing/\n" in merged
+    assert "Exact quotation: The Starter plan costs $20 per month.\n" in merged
     verified = research_pipeline.validate_claim_evidence_map(
         merged,
         [{
