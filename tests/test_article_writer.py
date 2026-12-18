@@ -262,7 +262,7 @@ def test_article_writer_rejects_quote_that_is_not_verbatim():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="not an exact"):
+    with pytest.raises(ValueError, match="fetched source passage"):
         article_writer.validate_published_quotations(article, sources)
 
 
