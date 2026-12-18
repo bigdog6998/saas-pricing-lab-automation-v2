@@ -105,8 +105,48 @@ def _normalise_published_quote(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+def _published_link_targets(article: str) -> set:
+    """Extract exact destinations from common clickable Markdown link forms."""
+    targets = set()
+
+    # Inline links, including angle-bracket destinations and optional titles.
+    inline_link = re.compile(
+        r'\[[^\]\n]+\]\(\s*(?:<([^>\n]+)>|([^\s)]+))'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        targets.add(match.group(1) or match.group(2))
+
+    # Reference-style definitions count only when a matching reference is used.
+    definitions = {}
+    for match in re.finditer(
+        r'(?mi)^\s*\[([^\]\n]+)\]:\s*(?:<([^>\n]+)>|(\S+))',
+        article,
+    ):
+        definitions[re.sub(r"\s+", " ", match.group(1)).strip().casefold()] = (
+            match.group(2) or match.group(3)
+        )
+    for label, destination in definitions.items():
+        reference = re.compile(
+            r'\[[^\]\n]+\]\[\s*' + re.escape(label) + r'\s*\]',
+            re.IGNORECASE,
+        )
+        collapsed = re.compile(
+            r'\[' + re.escape(label) + r'\](?!\s*(?:\(|:))',
+            re.IGNORECASE,
+        )
+        if reference.search(article) or collapsed.search(article):
+            targets.add(destination)
+
+    # Markdown autolinks are clickable; bare URLs are not accepted as citations.
+    for match in re.finditer(r'<(https://[^>\s]+)>', article, re.IGNORECASE):
+        targets.add(match.group(1))
+
+    return targets
+
+
 def validate_published_quotations(article: str, source_records: list) -> None:
-    """Require every substantial double-quoted passage to be verbatim and sourced."""
+    """Require every substantial double-quoted passage to be verbatim and linked."""
     if not isinstance(article, str) or not isinstance(source_records, list):
         raise ValueError("Article quotation validation inputs are invalid.")
 
@@ -121,6 +161,19 @@ def validate_published_quotations(article: str, source_records: list) -> None:
             raise ValueError("Verified source records are invalid for quotation validation.")
         sources.append((item["source_url"].strip(), _normalise_published_quote(item["content"])))
 
+    # Remove inline link constructs and reference definitions before scanning
+    # prose. Their quoted titles and destination metadata are not quotations.
+    quote_scan_article = re.sub(
+        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+        "",
+        article,
+    )
+    quote_scan_article = re.sub(
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+        "",
+        quote_scan_article,
+    )
     patterns = (
         r'"([^"\n]{8,})"',
         r"“([^”\n]{8,})”",
@@ -128,8 +181,9 @@ def validate_published_quotations(article: str, source_records: list) -> None:
     )
     quotations = []
     for pattern in patterns:
-        quotations.extend(re.findall(pattern, article))
+        quotations.extend(re.findall(pattern, quote_scan_article))
 
+    linked_targets = _published_link_targets(article)
     for quotation in quotations:
         exact = _normalise_published_quote(quotation)
         if not exact:
@@ -143,19 +197,11 @@ def validate_published_quotations(article: str, source_records: list) -> None:
                 "A published quotation is not a verbatim, contiguous passage "
                 "from any fetched source."
             )
-        if not any(
-            re.search(
-                r"\[[^\]]+\]\(" + re.escape(url) + r"\)",
-                article,
-            )
-            for url in matching_urls
-        ):
+        if not any(url in linked_targets for url in matching_urls):
             raise ValueError(
                 "Every published quotation must have a clickable reference "
                 "to its matching source in the article."
             )
-
-
 
 def write_article(
     title: str,
