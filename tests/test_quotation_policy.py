@@ -1,5 +1,8 @@
+import inspect
+
 import pytest
 
+from src import article_repair_agent, article_writer, evidence_assistant, gemini_research
 from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
 from src.article_pipeline import _validate_article_quote_integrity
 
@@ -51,3 +54,16 @@ def test_shared_contract_explicitly_binds_verbatim_quote_behavior_to_every_stage
         "must never instruct the model to paraphrase as a substitute quotation",
     ):
         assert phrase in policy
+
+
+
+def test_every_ai_stage_injects_the_shared_quotation_contract():
+    for module in (
+        gemini_research,
+        article_writer,
+        article_repair_agent,
+        evidence_assistant,
+    ):
+        source = inspect.getsource(module)
+        assert "from .quotation_policy import QUOTATION_INTEGRITY_POLICY" in source
+        assert "{QUOTATION_INTEGRITY_POLICY}" in source
