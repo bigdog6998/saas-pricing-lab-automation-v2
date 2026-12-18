@@ -337,7 +337,7 @@ def test_article_writer_rejects_case_changed_published_quote():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="character-for-character"):
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
         article_writer.validate_published_quotations(article, sources)
 
 
@@ -681,7 +681,7 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
         "source_url": "https://example.com/pricing",
         "content": "The “Pro” plan costs $20–$30 per month.",
     }]
-    with pytest.raises(ValueError, match="exact"):
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
         article_writer.validate_published_quotations(article, sources)
 
 
