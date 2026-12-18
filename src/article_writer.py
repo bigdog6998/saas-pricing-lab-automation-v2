@@ -101,8 +101,8 @@ def is_structured_article(article: str) -> bool:
 
 
 def _normalise_published_quote(value: str) -> str:
-    """Normalize only whitespace; preserve quote wording, case, and punctuation."""
-    return re.sub(r"\s+", " ", value).strip()
+    """Return quotation text unchanged; quotation verification is character-exact."""
+    return value
 
 
 def _published_link_targets(article: str) -> set:
@@ -145,8 +145,10 @@ def _published_link_targets(article: str) -> set:
     return targets
 
 
-def validate_published_quotations(article: str, source_records: list) -> None:
-    """Require every substantial double-quoted passage to be verbatim and linked."""
+def validate_published_quotations(
+    article: str, source_records: list, claim_evidence_map: list = None
+) -> None:
+    """Require every substantial quotation to match fetched text character-for-character and be linked."""
     if not isinstance(article, str) or not isinstance(source_records, list):
         raise ValueError("Article quotation validation inputs are invalid.")
 
@@ -159,7 +161,7 @@ def validate_published_quotations(article: str, source_records: list) -> None:
             or not item["content"].strip()
         ):
             raise ValueError("Verified source records are invalid for quotation validation.")
-        sources.append((item["source_url"].strip(), _normalise_published_quote(item["content"])))
+        sources.append((item["source_url"].strip(), item["content"]))
 
     # Remove inline link constructs and reference definitions before scanning
     # prose. Their quoted titles and destination metadata are not quotations.
@@ -178,14 +180,28 @@ def validate_published_quotations(article: str, source_records: list) -> None:
         r'"([^"\n]{8,})"',
         r"“([^”\n]{8,})”",
         r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
     )
     quotations = []
     for pattern in patterns:
         quotations.extend(re.findall(pattern, quote_scan_article))
 
+    allowed_quotes = None
+    if claim_evidence_map is not None:
+        if not isinstance(claim_evidence_map, list):
+            raise ValueError("Claim evidence map is invalid for quotation validation.")
+        allowed_quotes = {
+            (item.get("source_url"), item.get("quote"))
+            for item in claim_evidence_map
+            if isinstance(item, dict) and item.get("evidence_status") == "DIRECT"
+            and isinstance(item.get("source_url"), str)
+            and isinstance(item.get("quote"), str)
+        }
+
     linked_targets = _published_link_targets(article)
     for quotation in quotations:
-        exact = _normalise_published_quote(quotation)
+        exact = quotation
         if not exact:
             continue
         matching_urls = [
@@ -194,8 +210,15 @@ def validate_published_quotations(article: str, source_records: list) -> None:
         ]
         if not matching_urls:
             raise ValueError(
-                "A published quotation is not a verbatim, contiguous passage "
-                "from any fetched source."
+                "A published quotation is not an exact, character-for-character "
+                "contiguous passage from any fetched source."
+            )
+        if allowed_quotes is not None and not any(
+            (url, exact) in allowed_quotes for url in matching_urls
+        ):
+            raise ValueError(
+                "A published quotation must exactly match a DIRECT claim-ledger "
+                "quotation from the same source."
             )
         if not any(url in linked_targets for url in matching_urls):
             raise ValueError(
@@ -308,7 +331,6 @@ def write_article(
 
     safe_claim_ledger = []
     allowed_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
-    normalize_quote = lambda value: re.sub(r"\s+", " ", value).strip().casefold()
     for item in claim_ledger:
         if (
             not isinstance(item, dict)
@@ -324,7 +346,7 @@ def write_article(
             if (
                 not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
-                or normalize_quote(item["quote"]) not in normalize_quote(source_text)
+                or item["quote"] not in source_text
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         safe_claim_ledger.append({
@@ -559,16 +581,18 @@ SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
 - A direct quotation is permitted only when the exact complete passage appears
   in the validated claim-level evidence ledger as exact_quote and is present
   contiguously in that source's original fetched text.
-- COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE. Treat the source passage as
-  immutable text: reproduce every word, spelling, capitalization, number,
-  punctuation mark, symbol, and qualifier in the same order. If any character
-  other than whitespace differs, do not publish the quotation. Never correct,
+- COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE AND THE DIRECT CLAIM LEDGER.
+  Treat the source passage as immutable text: reproduce every character,
+  including whitespace, word, spelling, capitalization, number, punctuation
+  mark, symbol, and qualifier in the same order. No normalization is allowed.
+  If even one character differs, do not publish the quotation. Never correct,
   normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
   part of the quoted passage. Do not add words inside quotation marks.
 
-- Preserve the original source passage exactly, including its punctuation and
-  capitalization. A quotation that fails exact comparison must be paraphrased
-  without quotation marks and linked to its numbered source.
+- Preserve the original source passage exactly, including all whitespace,
+  punctuation, capitalization, Unicode characters, and symbols. A quotation
+  that fails character-for-character comparison must be paraphrased without
+  quotation marks and linked to its numbered source.
 - Do not use ellipses or join separate source fragments. If the exact passage
   is too long, choose a different shorter contiguous passage that itself appears
   exactly in the fetched source and validated ledger.
@@ -579,12 +603,16 @@ SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
 - Do not create quotation marks around a paraphrase, summary, heading, or your
   own wording. Paraphrase in your own words without quotation marks and attach
   the matching numbered clickable source label.
+- Only quote text that is an exact character-for-character match for a DIRECT
+  claim-ledger quotation and its corresponding fetched source passage.
 - If you cannot reproduce a validated source passage exactly 1:1, DO NOT QUOTE IT.
   Paraphrase only what the DIRECT ledger entry supports, with a numbered source
   link, or omit the claim. Never invent or approximate a quotation.
 - Before returning the article, compare every quoted character against the
-  corresponding original fetched source passage. If any character other than
-  whitespace differs, remove the quotation marks and use a cited paraphrase.
+  corresponding original fetched source passage. The comparison is exact:
+  do not normalize whitespace, capitalization, Unicode characters, symbols,
+  punctuation, spelling, or wording. If any character differs, remove the
+  quotation marks and use a cited paraphrase.
 - The deterministic publication check rejects any quotation that is not a
   verbatim contiguous passage from a fetched source and any quotation without
   a clickable link to its matching source. These checks are mandatory and
@@ -632,7 +660,7 @@ Do not include commentary about these instructions.
         "source_url": source_url,
         "content": source_content,
     }]
-    validate_published_quotations(article, publication_sources)
+    validate_published_quotations(article, publication_sources, claim_ledger)
 
     return {
         "title": title.strip(),

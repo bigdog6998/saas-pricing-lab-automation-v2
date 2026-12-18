@@ -164,7 +164,15 @@ def test_article_writer_accepts_verbatim_quote_with_matching_source_link():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    article_writer.validate_published_quotations(article, sources)
+    article_writer.validate_published_quotations(
+        article, sources, [{
+            "claim": "Official CRM pricing details are available.",
+            "source_url": "https://example.com/pricing",
+            "quote": quote,
+            "qualification": "Direct statement.",
+            "evidence_status": "DIRECT",
+        }]
+    )
 
 
 def test_article_writer_rejects_quote_that_is_not_verbatim():
@@ -176,7 +184,7 @@ def test_article_writer_rejects_quote_that_is_not_verbatim():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="not a verbatim"):
+    with pytest.raises(ValueError, match="not an exact"):
         article_writer.validate_published_quotations(article, sources)
 
 
@@ -223,19 +231,30 @@ def test_article_writer_rejects_missing_claim_ledger(monkeypatch):
         )
 
 
-def test_article_writer_normalizes_whitespace_in_direct_evidence_quotes(monkeypatch):
-    fake_client = setup_fake_client(monkeypatch)
+def test_article_writer_rejects_whitespace_changed_direct_evidence_quote(monkeypatch):
     record = valid_research_record()
     record["claim_evidence_map"][0]["quote"] = (
         "Official CRM pricing\n details from the vendor website."
     )
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
+    with pytest.raises(ValueError, match="does not match its fetched source"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+
+def test_article_writer_rejects_case_changed_published_quote():
+    article = (
+        '"official CRM pricing details from the vendor website." '
+        "[Source](https://example.com/pricing)."
     )
-    assert result["article"] == FakeResponse.text
-    assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in fake_client.models.contents
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official CRM pricing details from the vendor website.",
+    }]
+    with pytest.raises(ValueError, match="character-for-character"):
+        article_writer.validate_published_quotations(article, sources)
 
 
 def test_article_writer_rejects_direct_claim_quote_not_in_source(monkeypatch):
@@ -532,10 +551,11 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
     assert "Role-based scores are heuristic." in prompt
     assert "independent fact, citation, quality, specialist, and publication checks remain mandatory" in prompt
     assert "STRICT 1:1 VERBATIM QUOTATION POLICY" in prompt
-    assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE" in prompt
+    assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE AND THE DIRECT CLAIM LEDGER" in prompt
     assert "exact_quote" in prompt
     assert "[Source 1](https://the-exact-official-source-url)" in prompt
-    assert "If any character other than whitespace differs" in " ".join(prompt.split())
+    assert "If even one character differs" in " ".join(prompt.split())
+    assert "No normalization is allowed" in " ".join(prompt.split())
 
 
 def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
