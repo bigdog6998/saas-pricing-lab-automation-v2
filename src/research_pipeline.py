@@ -1200,7 +1200,7 @@ def research_official_source(
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
-        repaired_brief = result["research"].rstrip() + "\\n\\n" + readiness_section.strip()
+        repaired_brief = result["research"].rstrip() + "\n\n" + readiness_section.strip()
         if len(repaired_brief) > MAX_RESEARCH_CONTENT:
             raise ValueError("Recovered research brief exceeds the allowed size.")
         result["research"] = repaired_brief
