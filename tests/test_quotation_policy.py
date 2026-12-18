@@ -37,3 +37,17 @@ def test_pipeline_rechecks_quotes_against_original_source_and_direct_ledger():
             'The vendor states, "The Starter plan costs $21 per month." [Source](https://example.com/pricing)',
             record,
         )
+
+
+
+def test_shared_contract_explicitly_binds_verbatim_quote_behavior_to_every_stage():
+    policy = QUOTATION_INTEGRITY_POLICY
+    for phrase in (
+        "EVERY AI stage that researches, drafts, repairs, reviews, or approves",
+        "Copy a selected quotation directly from the exact_quote field",
+        "do not explain it",
+        "Quotation marks may contain only the exact source passage",
+        "A quotation correction must first use an exact matching DIRECT ledger passage",
+        "must never instruct the model to paraphrase as a substitute quotation",
+    ):
+        assert phrase in policy
