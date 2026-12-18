@@ -877,3 +877,22 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
 
     assert maximum_active == 2
     assert [item["batch_number"] for item in results] == [1, 9, 17]
+
+
+def test_long_source_excerpt_prefers_relevant_later_paragraph():
+    boilerplate = ("General company information and navigation links.\\n\\n" * 180)
+    relevant = (
+        "The Enterprise plan includes SAML single sign-on, audit logs, "
+        "and advanced access controls for enterprise administrators."
+    )
+    source = boilerplate + relevant
+    sentence = (
+        "The Enterprise plan includes SAML single sign-on and audit logs."
+    )
+
+    excerpt = evidence_assistant._source_excerpt_for_batch(
+        source, [sentence], []
+    )
+
+    assert len(source) > evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
+    assert relevant in excerpt
