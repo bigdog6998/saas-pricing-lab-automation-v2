@@ -118,19 +118,15 @@ def test_emergency_stop_marker_file(monkeypatch, tmp_path):
     with pytest.raises(EmergencyStopError):
         assert_not_stopped()
 
-def test_gemini_budget_counts_each_attempt_and_enforces_daily_cap(monkeypatch, tmp_path):
+def test_gemini_usage_counts_each_attempt_without_daily_cap(monkeypatch, tmp_path):
     ledger_path = tmp_path / "usage.json"
     ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger_path))
     monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
-    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "5")
-    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "1000")
-    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "1000")
     reserve_gemini_request("fake-model", "first")
-    with pytest.raises(GeminiBudgetExceeded):
-        reserve_gemini_request("fake-model", "second")
-    ledger = json.loads((tmp_path / "usage.json").read_text())
-    assert sum(item["requests"] for item in ledger["days"].values()) == 1
+    reserve_gemini_request("fake-model", "second")
+    ledger = json.loads(ledger_path.read_text())
+    assert sum(item["requests"] for item in ledger["days"].values()) == 2
 
 def test_conflicting_product_versions_require_review():
     result = evaluate_research_sources(record(
@@ -286,30 +282,21 @@ def test_hubspot_prices_are_compared_within_product_scope():
 
 
 
-def test_default_gemini_request_budgets_are_500_daily_and_5000_monthly(monkeypatch, tmp_path):
-    from datetime import datetime, timezone
-
+def test_gemini_request_tracking_continues_past_former_daily_and_monthly_caps(monkeypatch, tmp_path):
     ledger_path = tmp_path / "default-budget.json"
     ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger_path))
-    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_DAY", raising=False)
-    monkeypatch.delenv("GEMINI_MAX_REQUESTS_PER_MONTH", raising=False)
-    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "10000")
-    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "100000")
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "1")
 
-    for index in range(500):
+    for index in range(505):
         reserve_gemini_request("fake-model", f"request {index}")
-    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini request budget reached"):
-        reserve_gemini_request("fake-model", "daily request 501")
 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    ledger["days"] = {}
-    ledger["months"][month] = {"requests": 5000, "input_chars": 0}
-    ledger_path.write_text(json.dumps(ledger), encoding="utf-8")
-    with pytest.raises(GeminiBudgetExceeded, match="Monthly Gemini request budget reached"):
-        reserve_gemini_request("fake-model", "monthly request 5001")
-
+    assert ledger["days"][day]["requests"] == 505
+    assert ledger["months"][month]["requests"] == 505
 
 
 def test_recent_publisher_modified_date_is_reported_but_not_verified():
