@@ -513,5 +513,9 @@ def test_google_grounding_redirect_without_single_https_target_is_rejected(monke
     )
 
     assert result == ["https://vendor.example/pricing"]
-    assert result.report["rejected_unsafe_count"] == 1
-    assert result.report["rejection_reasons"]["Google redirect has no single publisher target"] == 1
+    # The same malformed grounded URL is returned on each configured retry.
+    assert result.report["rejected_unsafe_count"] == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    assert (
+        result.report["rejection_reasons"]["Google redirect has no single publisher target"]
+        == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    )
