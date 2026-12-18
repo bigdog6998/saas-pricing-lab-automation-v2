@@ -26,8 +26,8 @@ class PublishedQuotationLedgerMismatchError(ValueError):
     def __init__(self, quotation: str):
         self.quotation = quotation
         super().__init__(
-            "A published quotation must exactly match a DIRECT claim-ledger "
-            "quotation from the same source."
+            "A published quotation must exactly match a fetched source passage "
+            "and, when a claim ledger is supplied, a DIRECT quotation from that same source."
         )
 
 
@@ -220,10 +220,7 @@ def validate_published_quotations(
             if exact in source_text
         ]
         if not matching_urls:
-            raise ValueError(
-                "A published quotation is not an exact, character-for-character "
-                "contiguous passage from any fetched source."
-            )
+            raise PublishedQuotationLedgerMismatchError(exact)
         if allowed_quotes is not None and not any(
             (url, exact) in allowed_quotes for url in matching_urls
         ):
