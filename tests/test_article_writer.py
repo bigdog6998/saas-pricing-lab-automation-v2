@@ -770,27 +770,22 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
 
 
 
-def test_writer_quote_correction_requires_exact_ledger_copy_not_paraphrase(monkeypatch):
-    fake_client = setup_fake_client(monkeypatch)
+def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_ledger(monkeypatch):
+    setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
-    invalid_article = (
+    source_verbatim_article = (
         "# Best CRM Software\n\n"
         "A useful comparison article.\n\n"
         "## Pricing Considerations\n\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    corrected_article = FakeResponse.text
-    responses = [
-        type("Response", (), {"text": invalid_article})(),
-        type("Response", (), {"text": corrected_article})(),
-    ]
     prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
     result = article_writer.write_article(
@@ -798,9 +793,8 @@ def test_writer_quote_correction_requires_exact_ledger_copy_not_paraphrase(monke
         research_record=record,
         primary_keyword="best CRM software",
     )
-    correction = prompts[1]
-    assert "First, replace the rejected quotation only with a complete" in correction
-    assert "Do not explain, annotate, interpret" in correction
-    assert "Do not paraphrase a rejected quotation and present it as a quote" in correction
-    assert "The safest correction is to remove all direct quotations" not in correction
-    assert result["article"] == corrected_article
+
+    assert len(prompts) == 1
+    assert "Another statement." in result["article"]
+    assert "“Another statement.”" not in result["article"]
+    assert "Another statement." in record["source_content"]
