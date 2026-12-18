@@ -39,7 +39,7 @@ from .official_sources import (
     normalize_hostname,
     validate_source_url,
 )
-from .article_writer import write_article, validate_published_quotations
+from .article_writer import write_article, validate_published_quotations, add_missing_direct_quote_links
 from .evidence_assistant import audit_article_claims
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
@@ -1320,6 +1320,13 @@ def create_article(
                 word_target=word_target,
             )
             repaired_text = repair_report["article"]
+            # Restore a missing citation only when exact quote text maps to a
+            # DIRECT ledger entry and its verified fetched source.
+            repaired_text = add_missing_direct_quote_links(
+                repaired_text,
+                research_record.get("sources", []),
+                research_record.get("claim_evidence_map", []),
+            )
             repaired_count = len(repaired_text.split())
             repair_history.append({
                 "attempt": repair_attempt,
