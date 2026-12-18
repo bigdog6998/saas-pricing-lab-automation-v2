@@ -453,3 +453,69 @@ def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_sho
     assert result == ["https://vendor.example/pricing"]
     assert len(result.report["attempts"]) == 3
     assert result.report["target_met"] is False
+
+
+
+def test_google_grounding_redirect_is_unwrapped_to_safe_publisher_url(monkeypatch):
+    from urllib.parse import quote
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    target = "https://techcrunch.com/research/saas-pricing"
+    redirect = "https://www.google.com/url?q=" + quote(target, safe="")
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(redirect),
+            "test-model",
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent SaaS pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert "https://techcrunch.com/research/saas-pricing" in result
+    assert result.report["rejected_unsafe_count"] == 0
+
+
+def test_google_grounding_redirect_without_single_https_target_is_rejected(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls("https://www.google.com/url?sa=t&source=web"),
+            "test-model",
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent SaaS pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert result == ["https://vendor.example/pricing"]
+    # The same malformed grounded URL is returned on each configured retry.
+    assert result.report["rejected_unsafe_count"] == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    assert (
+        result.report["rejection_reasons"]["Google redirect has no single publisher target"]
+        == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    )

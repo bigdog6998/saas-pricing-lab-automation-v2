@@ -1266,6 +1266,8 @@ def research_official_source(
             "fallback_used": discovery_report.get("fallback_used", False),
             "candidate_count": discovery_report.get("candidate_count", 0),
             "rejected_unsafe_count": discovery_report.get("rejected_unsafe_count", 0),
+            "rejection_reasons": discovery_report.get("rejection_reasons", {}),
+            "rejected_host_examples": discovery_report.get("rejected_host_examples", []),
             "duplicate_candidate_count": discovery_report.get("duplicate_count", 0),
             "additional_candidates_selected": discovery_candidate_count,
             "additional_candidates_attempted": discovery_candidate_count,

@@ -255,6 +255,8 @@ def main() -> int:
             print(f"Discovery fallback used: {discovery.get('fallback_used', False)}")
             print(f"Grounded candidates found: {discovery.get('candidate_count', 0)}")
             print(f"Unsafe candidates rejected: {discovery.get('rejected_unsafe_count', 0)}")
+            print(f"Grounded URL rejection reasons: {discovery.get('rejection_reasons', {})}")
+            print(f"Rejected URL host examples: {discovery.get('rejected_host_examples', [])}")
             print(f"Duplicate candidates skipped: {discovery.get('duplicate_candidate_count', 0)}")
             print(f"Discovery target met: {discovery.get('target_met', False)}")
             print(f"Discovery independent domains selected: {discovery.get('selected_independent_domains', [])}")
