@@ -1,6 +1,7 @@
 import pytest
 
 from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
+from src.article_pipeline import _validate_article_quote_integrity
 
 
 def test_shared_quotation_contract_covers_all_pipeline_roles():
@@ -13,3 +14,26 @@ def test_shared_quotation_contract_covers_all_pipeline_roles():
         "must not relax, reinterpret, or bypass any evidence rule",
     ):
         assert phrase in policy
+
+
+def test_pipeline_rechecks_quotes_against_original_source_and_direct_ledger():
+    record = {
+        "source_url": "https://example.com/pricing",
+        "source_content": "The Starter plan costs $20 per month.",
+        "claim_evidence_map": [{
+            "claim": "Starter costs $20 monthly.",
+            "source_url": "https://example.com/pricing",
+            "quote": "The Starter plan costs $20 per month.",
+            "qualification": "Monthly billing.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+    _validate_article_quote_integrity(
+        'The vendor states, "The Starter plan costs $20 per month." [Source](https://example.com/pricing)',
+        record,
+    )
+    with pytest.raises(ValueError, match="fetched source passage"):
+        _validate_article_quote_integrity(
+            'The vendor states, "The Starter plan costs $21 per month." [Source](https://example.com/pricing)',
+            record,
+        )
