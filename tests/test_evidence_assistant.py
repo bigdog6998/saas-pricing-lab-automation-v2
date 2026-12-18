@@ -864,20 +864,14 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
         "_audit_batch_with_bounded_split",
         fake_audit_batch,
     )
-    batches = [sentences[index:index + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES]
-               for index in range(0, len(sentences), evidence_assistant.MAX_AUDIT_BATCH_SENTENCES)]
+    batches = [
+        sentences[index:index + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES]
+        for index in range(0, len(sentences), evidence_assistant.MAX_AUDIT_BATCH_SENTENCES)
+    ]
 
-    results = []
-    with evidence_assistant.ThreadPoolExecutor(
-        max_workers=min(evidence_assistant.MAX_AUDIT_CONCURRENCY, len(batches))
-    ) as executor:
-        grouped = list(executor.map(
-            lambda batch: evidence_assistant._audit_batch_with_bounded_split(
-                batch, research_record()
-            ),
-            batches,
-        ))
-    results = [item for group in grouped for item in group]
+    results = evidence_assistant._audit_batches_concurrently(
+        batches, research_record()
+    )
 
     assert maximum_active == 2
     assert [item["batch_number"] for item in results] == [1, 9, 17]
