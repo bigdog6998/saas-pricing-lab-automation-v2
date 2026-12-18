@@ -10,7 +10,7 @@ import re
 
 from google import genai
 
-from .gemini_retry import generate_content_with_fallback
+from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import validate_pipeline_contract, validate_word_target
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
@@ -320,13 +320,13 @@ LEDGER CONSTRAINTS:
     from google.genai import types as genai_types
     client = genai.Client(
         api_key=api_key.strip(),
-        http_options=genai_types.HttpOptions(timeout=45_000),
+        http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
     )
     try:
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
             # Keep this to one repair generation, but retry one transient
-            # transport/server failure. A 45-second request can fail with 504
+            # transport/server failure. A request can fail with 504
             # during temporary Gemini load; abandoning the only repair attempt
             # wastes the completed research, draft, and review work.
             max_attempts=2,

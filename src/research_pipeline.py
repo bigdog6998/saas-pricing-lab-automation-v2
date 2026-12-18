@@ -17,6 +17,7 @@ from .gemini_research import research
 from .research_policy import build_research_policy
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
+from .quotation_matching import quote_matches_source
 from .approved_sources import (
     expand_approved_domains,
     distinct_source_domain_count,
@@ -150,10 +151,18 @@ def _fetch_source_with_retry(requested_url, fetch_domains):
         except EmergencyStopError:
             raise
         except Exception as error:
-            if (
-                attempt >= MAX_SOURCE_FETCH_ATTEMPTS
-                or not _is_retryable_source_error(error)
+            # Slow publishers get one retry, then discovery can move to
+            # alternatives. Permanent access denials are never retried.
+            attempt_limit = MAX_SOURCE_FETCH_ATTEMPTS
+            if isinstance(error, (TimeoutError, socket.timeout, ConnectionError)):
+                attempt_limit = min(attempt_limit, 2)
+            if isinstance(error, URLError) and isinstance(
+                error.reason, (TimeoutError, socket.timeout, ConnectionError)
             ):
+                attempt_limit = min(attempt_limit, 2)
+            if isinstance(error, HTTPError) and error.code in {403, 404}:
+                attempt_limit = 1
+            if attempt >= attempt_limit or not _is_retryable_source_error(error):
                 raise
             delay = min(
                 SOURCE_FETCH_RETRY_BASE_DELAY * (2 ** (attempt - 1)),
@@ -161,7 +170,7 @@ def _fetch_source_with_retry(requested_url, fetch_domains):
             )
             print(
                 "Transient official source failure; retrying "
-                f"({attempt + 1}/{MAX_SOURCE_FETCH_ATTEMPTS}) "
+                f"({attempt + 1}/{attempt_limit}) "
                 f"after {delay:.1f}s: {type(error).__name__}"
             )
             time.sleep(delay)
@@ -519,9 +528,9 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
-            # Exact quotation means exact fetched text. Do not normalize case,
-            # whitespace, HTML entities, Unicode typography, punctuation, or symbols.
-            if len(excerpt) < 8 or excerpt not in sources[source_url]:
+            # Accept narrow HTML/typographic representation equivalence only;
+            # altered words, digits, currency values, and substantive content fail.
+            if len(excerpt) < 8 or not quote_matches_source(excerpt, sources[source_url]):
                 raise ClaimEvidenceQuoteMismatchError(
                     "A direct research claim quotation does not match its fetched "
                     f"official source ({source_url}); the claim cannot be treated as verified.",

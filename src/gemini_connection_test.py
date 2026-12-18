@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 from src.ai_controls import reserve_gemini_request
-from src.gemini_retry import run_with_retry
+from src.gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, run_with_retry
 
 
 EXPECTED_CONFIRMATION = "SaaS Pricing Lab connection successful."
@@ -65,7 +65,7 @@ def main():
         "Reply with exactly: "
         "SaaS Pricing Lab connection successful."
     )
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
 
     def request():
         # Reserve every attempt, including retries, before network I/O.

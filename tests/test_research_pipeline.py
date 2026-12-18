@@ -230,30 +230,45 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     assert len(research_calls) == 1
 
 
-def test_transient_source_timeout_is_retried_with_bounded_attempts(tmp_path, monkeypatch):
+def test_transient_source_timeout_moves_to_discovered_alternative(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
-    original_fetch = research_pipeline.fetch_official_page
     attempts = {"count": 0}
     delays = []
 
     def timeout_twice(url, approved_domains):
         attempts["count"] += 1
-        if attempts["count"] < 3:
-            raise TimeoutError("temporary read timeout")
-        return original_fetch(url, approved_domains)
+        raise TimeoutError("temporary read timeout")
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout_twice)
     monkeypatch.setattr(research_pipeline.time, "sleep", delays.append)
+    monkeypatch.setattr(
+        "src.source_discovery.discover_official_source_urls",
+        lambda **kwargs: ["https://other.example/pricing"],
+    )
+    # The discovered alternative is served by the normal test fetcher.
+    def fetch_alternative(url, approved_domains):
+        if url == "https://example.com/pricing":
+            return timeout_twice(url, approved_domains)
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": "Official pricing information. The Starter plan costs $20 per month.",
+        }
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", fetch_alternative)
     result = research_pipeline.research_official_source(
         "transient-timeout-topic",
         "Summarize official pricing.",
-        "https://example.com/pricing",        ["example.com"],
+        "https://example.com/pricing",
+        ["example.com"],
     )
 
     assert len(result["sources"]) == 1
-    assert attempts["count"] == research_pipeline.MAX_SOURCE_FETCH_ATTEMPTS
-    assert delays == [0.5, 1.0]
-    assert len(fetch_calls) == 1
+    assert attempts["count"] == 2
+    assert delays == [0.5]
+    assert fetch_calls[0][0] == "https://other.example/pricing"
     assert len(research_calls) == 1
 
 
@@ -1120,7 +1135,7 @@ def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
         research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
 
 
-def test_claim_evidence_map_rejects_html_and_typographic_quote_normalization():
+def test_claim_evidence_map_accepts_html_and_typographic_representation_equivalents():
     source = [{
         "source_url": "https://example.com/pricing",
         "content": "The Starter plan costs $20&nbsp;per month — billed annually.",
@@ -1131,8 +1146,8 @@ def test_claim_evidence_map_rejects_html_and_typographic_quote_normalization():
         "Exact quotation: The Starter plan costs $20 per month - billed annually.\n"
         "Qualification: Annual billing.\nEvidence status: DIRECT\n"
     )
-    with pytest.raises(ValueError, match="does not match"):
-        research_pipeline.validate_claim_evidence_map(brief, source)
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+    assert result[0]["evidence_status"] == "DIRECT"
 
 
 def test_claim_evidence_map_accepts_exact_contiguous_excerpt_without_sentence_final_period():
@@ -1547,3 +1562,51 @@ def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
         }],
     )
     assert verified[0]["evidence_status"] == "DIRECT"
+
+def test_claim_evidence_map_accepts_html_entity_equivalent_quote():
+    brief = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Pro plan has a monthly price range.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The &ldquo;Pro&rdquo; plan costs $20&#8211;$30 per month.\n"
+        "Qualification: As stated.\nEvidence status: DIRECT\n"
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The “Pro” plan costs $20–$30 per month.",
+    }]
+    result = research_pipeline.validate_claim_evidence_map(brief, sources)
+    assert result[0]["evidence_status"] == "DIRECT"
+
+
+def test_source_fetch_does_not_retry_permanent_403(monkeypatch):
+    from urllib.error import HTTPError
+
+    calls = []
+    def denied(url, domains):
+        calls.append(url)
+        raise HTTPError(url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", denied)
+    with pytest.raises(HTTPError):
+        research_pipeline._fetch_source_with_retry(
+            "https://publisher.example/article", ["publisher.example"]
+        )
+    assert len(calls) == 1
+
+
+def test_source_fetch_retries_timeout_once_then_allows_fallback(monkeypatch):
+    from urllib.error import URLError
+
+    calls = []
+    def timeout(url, domains):
+        calls.append(url)
+        raise URLError(TimeoutError("publisher timed out"))
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout)
+    monkeypatch.setattr(research_pipeline.time, "sleep", lambda delay: None)
+    with pytest.raises(URLError):
+        research_pipeline._fetch_source_with_retry(
+            "https://publisher.example/article", ["publisher.example"]
+        )
+    assert len(calls) == 2

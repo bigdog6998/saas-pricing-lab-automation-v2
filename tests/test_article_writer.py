@@ -37,7 +37,7 @@ class FakeModels:
 
 
 class FakeClient:
-    def __init__(self, api_key, response=None, error=None):
+    def __init__(self, api_key, response=None, error=None, **kwargs):
         self.api_key = api_key
         self.models = FakeModels(response, error)
         self.closed = False
@@ -112,7 +112,7 @@ def setup_fake_client(monkeypatch, response=None, error=None):
     monkeypatch.setattr(
         article_writer.genai,
         "Client",
-        lambda api_key: fake_client,
+        lambda api_key, **kwargs: fake_client,
     )
 
     return fake_client
@@ -645,3 +645,35 @@ def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
             research_record=record,
             primary_keyword="best CRM software",
         )
+
+def test_article_writer_accepts_html_entities_and_typographic_rendering_equivalents():
+    source_quote = "The “Pro” plan costs $20–$30 per month."
+    article = (
+        '"The &ldquo;Pro&rdquo; plan costs&#160;$20&#8211;$30 per month." '
+        "[Source](https://example.com/pricing)"
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": source_quote,
+    }]
+    ledger = [{
+        "claim": "The Pro plan has a monthly price range.",
+        "source_url": "https://example.com/pricing",
+        "quote": source_quote,
+        "qualification": "As stated on the pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+    article_writer.validate_published_quotations(article, sources, ledger)
+
+
+def test_article_writer_still_rejects_changed_numeric_values_after_normalization():
+    article = (
+        '"The &ldquo;Pro&rdquo; plan costs $20&#8211;$31 per month." '
+        "[Source](https://example.com/pricing)"
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The “Pro” plan costs $20–$30 per month.",
+    }]
+    with pytest.raises(ValueError, match="exact"):
+        article_writer.validate_published_quotations(article, sources)
