@@ -320,7 +320,7 @@ def remove_unapproved_quote_marks(
 
     repaired = article
     for start, end in sorted(delimiter_spans, reverse=True):
-        repaired = repaired[:start] + repaired[start + 1:end - 1] + repaired[end:]
+        repaired = repaired[:start] + repaired[start + 1:end] + repaired[end + 1:]
     return repaired
 
 
@@ -770,6 +770,11 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
+        # Preserve source-verbatim wording but never present it as a direct
+        # quotation unless the matching source has a matching DIRECT ledger entry.
+        article = remove_unapproved_quote_marks(
+            article, publication_sources, claim_ledger
+        )
         try:
             validate_published_quotations(article, publication_sources, claim_ledger)
         except PublishedQuotationLedgerMismatchError as quote_error:
@@ -805,6 +810,9 @@ Do not include commentary about these instructions.
             if not isinstance(corrected_article, str) or not corrected_article.strip():
                 raise RuntimeError("Gemini returned an empty quotation-corrected article.")
             article = corrected_article.strip()
+            article = remove_unapproved_quote_marks(
+                article, publication_sources, claim_ledger
+            )
             if len(article) > MAX_ARTICLE_LENGTH:
                 raise ValueError("The corrected article exceeds the allowed size.")
             if not is_structured_article(article):
