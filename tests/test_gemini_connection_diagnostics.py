@@ -2,12 +2,52 @@ from types import SimpleNamespace
 
 import pytest
 
+from src import gemini_connection_test as connection_test
 from src.gemini_connection_test import (
     EXPECTED_CONFIRMATION,
+    MAX_CONNECTION_TEST_OUTPUT_TOKENS,
     MAX_RESPONSE_PREVIEW,
     _response_diagnostics,
     _safe_preview,
 )
+
+
+def test_connection_request_has_reasoning_headroom():
+    assert MAX_CONNECTION_TEST_OUTPUT_TOKENS == 256
+
+
+def test_main_uses_configured_output_token_limit(monkeypatch):
+    observed = {}
+
+    class FakeModels:
+        def generate_content(self, **kwargs):
+            observed.update(kwargs)
+            return SimpleNamespace(
+                text=EXPECTED_CONFIRMATION,
+                candidates=[],
+                prompt_feedback=None,
+            )
+
+    class FakeClient:
+        def __init__(self, api_key):
+            observed["api_key"] = api_key
+            self.models = FakeModels()
+
+        def close(self):
+            observed["closed"] = True
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-api-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+    monkeypatch.setattr(connection_test.genai, "Client", FakeClient)
+    monkeypatch.setattr(connection_test, "reserve_gemini_request", lambda model, prompt: None)
+    monkeypatch.setattr(connection_test, "run_with_retry", lambda operation: operation())
+
+    connection_test.main()
+
+    assert observed["api_key"] == "test-api-key"
+    assert observed["model"] == "test-model"
+    assert observed["config"].max_output_tokens == MAX_CONNECTION_TEST_OUTPUT_TOKENS
+    assert observed["closed"] is True
 
 
 def test_exact_expected_confirmation_is_recognized():
