@@ -50,7 +50,7 @@ def test_malformed_json_batch_recovers_by_bounded_split(monkeypatch):
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
-        evidence_assistant.genai, "Client", lambda api_key: _Client()
+        evidence_assistant.genai, "Client", lambda **kwargs: _Client()
     )
     request_sizes = []
 
@@ -91,7 +91,7 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
-        evidence_assistant.genai, "Client", lambda api_key: _Client()
+        evidence_assistant.genai, "Client", lambda **kwargs: _Client()
     )
     request_sizes = []
 
