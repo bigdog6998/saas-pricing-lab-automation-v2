@@ -3,9 +3,12 @@
 This module deliberately does not import or call WordPress integration code.
 All generated checkpoints and research cache files live in a temporary directory.
 """
+import faulthandler
 import json
 import os
+import sys
 import tempfile
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -20,6 +23,19 @@ from .approved_sources import (
 )
 
 SMOKE_WORD_TARGET = 800
+
+
+def _timed_stage(label, operation):
+    """Log safe start/end timing for one pipeline stage."""
+    def run(*args, **kwargs):
+        started = time.monotonic()
+        print(f"[SMOKE TIMING] START {label}", flush=True)
+        try:
+            return operation(*args, **kwargs)
+        finally:
+            elapsed = time.monotonic() - started
+            print(f"[SMOKE TIMING] END {label}: {elapsed:.1f}s", flush=True)
+    return run
 
 
 def main() -> int:
@@ -144,7 +160,42 @@ def main() -> int:
                 ),
             ),
             patch.object(research_pipeline, "CACHE_DIR", cache_dir),
+            patch.object(
+                article_pipeline, "research_official_source",
+                _timed_stage("official research and source discovery", article_pipeline.research_official_source),
+            ),
+            patch.object(
+                article_pipeline, "write_article",
+                _timed_stage("article drafting", article_pipeline.write_article),
+            ),
+            patch.object(
+                article_pipeline, "analyze_article_draft",
+                _timed_stage("article preflight", article_pipeline.analyze_article_draft),
+            ),
+            patch.object(
+                article_pipeline, "audit_article_claims",
+                _timed_stage("independent evidence audit", article_pipeline.audit_article_claims),
+            ),
+            patch.object(
+                article_pipeline, "build_fact_check_report",
+                _timed_stage("fact-check report", article_pipeline.build_fact_check_report),
+            ),
+            patch.object(
+                article_pipeline, "check_article_for_publication",
+                _timed_stage("editorial quality checks", article_pipeline.check_article_for_publication),
+            ),
+            patch.object(
+                article_pipeline, "run_assistant_suite",
+                _timed_stage("specialist assistant suite", article_pipeline.run_assistant_suite),
+            ),
+            patch.object(
+                article_pipeline, "repair_article",
+                _timed_stage("evidence-bounded article repair", article_pipeline.repair_article),
+            ),
         ):
+            # Periodic stack snapshots reveal the exact Python operation if a
+            # network/API call stalls before a stage can print its END marker.
+            faulthandler.dump_traceback_later(60, repeat=True, file=sys.stderr)
             try:
                 result = article_pipeline.create_article(
                     topic_id=job["topic_id"],
@@ -164,6 +215,8 @@ def main() -> int:
                     print("Structured research failure diagnostics:")
                     print(json.dumps(diagnostics, ensure_ascii=False, indent=2)[:12000])
                 raise
+            finally:
+                faulthandler.cancel_dump_traceback_later()
 
         research_record = result.get("research", {})
         verified_sources = research_record.get("sources", []) if isinstance(research_record, dict) else []
