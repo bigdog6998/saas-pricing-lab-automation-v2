@@ -14,7 +14,7 @@ def legacy_single_domain_discovery(monkeypatch):
 
 
 class FakeClient:
-    def __init__(self, api_key):
+    def __init__(self, api_key, **kwargs):
         self.closed = False
 
     def close(self):
