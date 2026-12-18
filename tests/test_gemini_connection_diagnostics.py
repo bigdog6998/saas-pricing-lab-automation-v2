@@ -29,7 +29,7 @@ def test_main_uses_configured_output_token_limit(monkeypatch):
             )
 
     class FakeClient:
-        def __init__(self, api_key):
+        def __init__(self, api_key, **kwargs):
             observed["api_key"] = api_key
             self.models = FakeModels()
 
