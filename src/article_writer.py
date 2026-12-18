@@ -13,6 +13,7 @@ from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallb
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import validate_pipeline_contract, validate_word_target
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
 MAX_RESEARCH_LENGTH = 30000
@@ -115,8 +116,8 @@ def is_structured_article(article: str) -> bool:
 
 
 def _normalise_published_quote(value: str) -> str:
-    """Return quotation text unchanged; quotation verification is character-exact."""
-    return value
+    """Fold only HTML/typographic representation differences for comparison."""
+    return normalize_quote_text(value)
 
 
 def _published_link_targets(article: str) -> set:
@@ -220,12 +221,14 @@ def validate_published_quotations(
             continue
         matching_urls = [
             url for url, source_text in sources
-            if exact in source_text
+            if quote_matches_source(exact, source_text)
         ]
         if not matching_urls:
             raise PublishedQuotationLedgerMismatchError(exact)
         if allowed_quotes is not None and not any(
-            (url, exact) in allowed_quotes for url in matching_urls
+            ledger_url in matching_urls
+            and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
+            for ledger_url, ledger_quote in allowed_quotes
         ):
             raise PublishedQuotationLedgerMismatchError(exact)
         if not any(url in linked_targets for url in matching_urls):
@@ -354,7 +357,7 @@ def write_article(
             if (
                 not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
-                or item["quote"] not in source_text
+                or not quote_matches_source(item["quote"], source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         safe_claim_ledger.append({
