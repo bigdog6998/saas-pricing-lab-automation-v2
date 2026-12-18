@@ -300,7 +300,7 @@ def test_discovery_reserves_extra_candidates_while_prioritizing_new_domains(monk
     # Discovery targets are met after the first three candidates, but the
     # remaining slot is deliberately retained as a fetch-failure reserve.
     assert result.report["target_met"] is True
-    assert len(urls) == 5
+    assert len(result) == 5
 
 
 def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
