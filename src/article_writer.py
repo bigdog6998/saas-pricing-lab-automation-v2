@@ -11,6 +11,7 @@ from google import genai
 from .gemini_retry import generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import validate_pipeline_contract, validate_word_target
+from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 MAX_RESEARCH_LENGTH = 30000
@@ -371,6 +372,8 @@ def write_article(
 You are an experienced SaaS researcher and editorial writer.
 
 Your task is to create an original, accurate, reader-focused article.
+
+{QUOTATION_INTEGRITY_POLICY}
 
 HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION:
 If you include ANY direct quotation, you MUST copy it exactly as it appears
