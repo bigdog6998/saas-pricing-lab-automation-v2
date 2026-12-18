@@ -1112,9 +1112,10 @@ def research_official_source(
     quote_repair_attempts = 0
     while True:
         try:
-            # Loop back through the same deterministic verifier. If another
-            # entry is still invalid, the next bounded repair handles it.
-            continue
+            claim_evidence_map = validate_claim_evidence_map(
+                result["research"], source_records
+            )
+            break
         except ClaimEvidenceQuoteMismatchError as quote_error:
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
                 raise
@@ -1165,10 +1166,10 @@ def research_official_source(
             result = dict(result)
             result["research"] = merged_research
             result["model"] = repaired["model"]
-            claim_evidence_map = validate_claim_evidence_map(
-                result["research"], source_records
-            )
-            break
+            # Re-enter the verifier. This supports multiple independently
+            # repairable quote mismatches without ever accepting an unchecked
+            # replacement or skipping the bounded attempt limit.
+            continue
 
     record = {
         "title": title,
