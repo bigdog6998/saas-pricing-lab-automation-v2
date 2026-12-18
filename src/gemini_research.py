@@ -165,15 +165,18 @@ pretend to have searched the web, or claim more research than the supplied
 material supports. Only supplied, successfully fetched, URL-validated
 pages count as sources. They may come from the curated catalogue or
 topic-specific open-web discovery.
-The appended research policy and deterministic source-quality report
-require at least two successfully fetched, unique, URL-validated article
-URLs before synthesis. Failed requests, redirects rejected by URL validation,
-and duplicate pages do not count. If the two-URL minimum and required source
-roles pass but higher discovery targets are unmet, do not HOLD solely because
-additional publishers or corroboration were unavailable. This applies to
-every research category. Narrow the article to a useful scope directly
-supported by the qualifying sources, clearly attribute findings, and disclose
-when evidence comes from only one publisher. For customer sentiment, describe
+The appended topic-adaptive research policy and deterministic
+source-quality report define the minimum number of successfully fetched,
+unique, URL-validated article URLs and any required publisher roles for this
+specific research category. Failed requests, redirects rejected by URL
+validation, and duplicate pages do not count. Apply that stated minimum
+evidence floor exactly; do not substitute a universal source-count threshold.
+If the topic-specific minimum and source-quality requirements pass but higher
+discovery targets are unmet, do not HOLD solely because additional publishers
+or corroboration were unavailable. This applies to every research category.
+Narrow the article to a useful scope directly supported by the qualifying
+sources, clearly attribute findings, and disclose when evidence comes from
+only one publisher. For customer sentiment, describe
 only the named platforms or samples and do not generalize to all customers.
 For comparisons, compare only options and attributes directly covered. For
 security or regulation, preserve authority, jurisdiction, scope and date and
