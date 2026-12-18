@@ -38,7 +38,7 @@ def reviewed_article():
             "title": "CRM Pricing Guide",
             "article": text,
         },
-        "quality": {"passed": True},
+        "quality": {"passed": True, "evidence_audit": {"passed": True}, "gate_report": {"passed": True}},
         "approved_for_review": True,
         "published": False,
     }
