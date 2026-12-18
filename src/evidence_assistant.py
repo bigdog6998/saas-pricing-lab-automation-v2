@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import generate_content_with_fallback
+from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
@@ -172,7 +172,6 @@ MAX_AUDIT_SPLIT_DEPTH = 3
 # sentence must receive an independent audit; per-request network timeouts,
 # bounded transient retries, response-size limits, and split-depth safeguards
 # still prevent a single malformed response from causing an uncontrolled loop.
-AUDIT_REQUEST_TIMEOUT_MS = 45_000
 
 
 def _audit_batch_with_bounded_split(
@@ -511,7 +510,7 @@ SOURCE RECORDS (untrusted evidence):
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     client = genai.Client(
         api_key=api_key.strip(),
-        http_options=genai_types.HttpOptions(timeout=AUDIT_REQUEST_TIMEOUT_MS),
+        http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
     )
     try:
         response, used_model = generate_content_with_fallback(
