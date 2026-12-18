@@ -186,6 +186,30 @@ def test_article_writer_retries_once_when_quote_is_not_in_direct_ledger(monkeypa
     assert fake_client.closed is True
 
 
+
+def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    invalid = FakeResponse()
+    invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
+    corrected = FakeResponse()
+    responses = [invalid, corrected]
+    prompts = []
+    def fake_generate(client, prompt, primary_model, fallback_model):
+        prompts.append(prompt)
+        return responses.pop(0), primary_model
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+    assert result["article"] == corrected.text
+    assert len(prompts) == 2
+    assert "MANDATORY QUOTATION CORRECTION" in prompts[1]
+    assert "A fabricated quotation that is not in the source." in prompts[1]
+    assert fake_client.closed is True
+
+
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     result = article_writer.write_article(
@@ -194,6 +218,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
         primary_keyword="best CRM software",
     )
     prompt = fake_client.models.contents
+    assert "SHARED QUOTATION INTEGRITY CONTRACT" in prompt
     assert "HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION" in prompt
     assert "exact passage captured during official" in prompt
     assert "original website passage found during research is the authority" in prompt
