@@ -519,20 +519,9 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
-            def normalize_quote(value: str) -> str:
-                # Normalize presentation-only differences introduced by HTML
-                # entities, Unicode compatibility forms, and publisher typography.
-                # Words, numbers, and substantive punctuation remain significant.
-                value = html.unescape(unicodedata.normalize("NFKC", value))
-                value = value.translate(str.maketrans({
-                    "‘": "'", "’": "'", "‚": "'", "‛": "'",
-                    "“": '"', "”": '"', "„": '"', "‟": '"',
-                    "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "−": "-",
-                }))
-                value = value.replace("\u200b", "").replace("\ufeff", "")
-                return re.sub(r"\s+", " ", value).strip().casefold()
-
-            if len(excerpt) < 8 or normalize_quote(excerpt) not in normalize_quote(sources[source_url]):
+            # Exact quotation means exact fetched text. Do not normalize case,
+            # whitespace, HTML entities, Unicode typography, punctuation, or symbols.
+            if len(excerpt) < 8 or excerpt not in sources[source_url]:
                 raise ClaimEvidenceQuoteMismatchError(
                     "A direct research claim quotation does not match its fetched "
                     f"official source ({source_url}); the claim cannot be treated as verified.",
