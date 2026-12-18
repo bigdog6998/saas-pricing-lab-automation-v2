@@ -339,8 +339,7 @@ def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
     # each word can select irrelevant navigation or boilerplate near the top
     # of a page while omitting the useful evidence farther down.
     paragraph_matches = []
-    cursor = 0
-    for paragraph in re.finditer(r"[^\\n]+(?:\\n(?!\\n)[^\\n]+)*", content):
+    for paragraph in re.finditer(r"[^\n]+(?:\n(?!\n)[^\n]+)*", content):
         text = paragraph.group(0).strip()
         start, end = paragraph.span()
         paragraph_terms = _audit_tokens(text)
@@ -350,7 +349,6 @@ def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
             # win solely because it repeats many words.
             score = overlap / max(1, len(paragraph_terms) ** 0.5)
             paragraph_matches.append((score, start, end))
-        cursor = end
     paragraph_matches.sort(key=lambda item: (-item[0], item[1]))
     for _, start, end in paragraph_matches[:20]:
         windows.append((max(0, start - 250), min(len(content), end + 350)))
