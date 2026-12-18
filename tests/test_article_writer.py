@@ -649,7 +649,7 @@ def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
 def test_article_writer_accepts_html_entities_and_typographic_rendering_equivalents():
     source_quote = "The “Pro” plan costs $20–$30 per month."
     article = (
-        '"The &ldquo;Pro&rdquo; plan costs $20&#8211;$30 per month." '
+        '"The &ldquo;Pro&rdquo; plan costs&#160;$20&#8211;$30 per month." '
         "[Source](https://example.com/pricing)"
     )
     sources = [{
