@@ -169,8 +169,8 @@ MAX_AUDIT_BATCH_SENTENCES = 8
 MAX_AUDIT_SPLIT_DEPTH = 3
 # The GitHub smoke-test job has a finite runtime. Bound both model calls and
 # elapsed audit time so malformed responses cannot consume the whole job.
-MAX_AUDIT_MODEL_REQUESTS = 8
-MAX_AUDIT_WALL_SECONDS = 360
+MAX_AUDIT_MODEL_REQUESTS = 20
+MAX_AUDIT_WALL_SECONDS = 600
 AUDIT_REQUEST_TIMEOUT_MS = 45_000
 
 
