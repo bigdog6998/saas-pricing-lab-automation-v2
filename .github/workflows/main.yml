@@ -39,9 +39,11 @@ permissions:
   contents: read
   actions: read
 
-# Serialize the shared Gemini artifact read/modify/write cycle across this repo.
+# Main-branch runs serialize access to the shared Gemini usage ledger.
+# Pull-request safety tests have no Gemini credentials and never read/write the
+# ledger, so give each PR its own group instead of blocking behind live runs.
 concurrency:
-  group: gemini-global-usage-ledger
+  group: ${{ github.event_name == 'pull_request' && format('gemini-pr-check-{0}', github.event.pull_request.number) || 'gemini-global-usage-ledger' }}
   cancel-in-progress: false
 
 jobs:

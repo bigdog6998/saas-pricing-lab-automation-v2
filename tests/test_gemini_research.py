@@ -99,6 +99,11 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
         "Starter plan costs $20 per month."
     )
     assert "narrow, atomic factual proposition" in fake_client.received_prompt
+    assert "DEEP-DOMAIN EXPERT STANDARD — APPLY TO EVERY SUBJECT" in fake_client.received_prompt
+    assert "EXACT-QUOTATION INTEGRITY — NON-NEGOTIABLE" in fake_client.received_prompt
+    assert "Copy one contiguous passage directly from that text" in fake_client.received_prompt
+    assert "Never quote from model memory" in fake_client.received_prompt
+    assert "The deterministic verifier will reject any DIRECT quotation" in fake_client.received_prompt
     assert "The proposition must be no broader than the quotation" in fake_client.received_prompt
     assert "Do not invent prices" in fake_client.received_prompt
     assert "narrow the article's scope to those supported questions" in fake_client.received_prompt
