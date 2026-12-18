@@ -545,7 +545,7 @@ SOURCE RECORDS (untrusted evidence):
                 response_mime_type="application/json",
                 max_output_tokens=4096,
             ),
-            max_attempts=1,
+            max_attempts=2,
             fallback_max_attempts=1,
             allow_fallback=False,
         )
