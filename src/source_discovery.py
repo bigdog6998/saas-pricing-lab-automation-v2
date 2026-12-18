@@ -460,7 +460,9 @@ def discover_official_source_urls(
             report["attempts"].append({
                 "attempt": attempt,
                 "grounded_candidates": len(attempt_candidates),
-                "rejected_unsafe": rejected_unsafe,\n                "rejection_reasons": rejection_reasons,\n                "rejected_host_examples": rejected_host_examples,
+                "rejected_unsafe": rejected_unsafe,
+                "rejection_reasons": rejection_reasons,
+                "rejected_host_examples": rejected_host_examples,
                 "duplicates": duplicates,
                 "selected_candidates": len(chosen),
                 "achieved_sources": len(combined),
