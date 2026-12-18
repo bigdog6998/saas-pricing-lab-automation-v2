@@ -992,7 +992,7 @@ def research_official_source(
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
 
     policy_guidance = (
-        f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
+        f"\n\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
         f"Minimum evidence floor: {research_policy['minimum_sources']} high-quality source(s) "
         f"from {research_policy['minimum_domains']} publisher domain(s), including "
         f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
@@ -1001,7 +1001,7 @@ def research_official_source(
         f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
         "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
         "from the actual claim-level evidence and critical gaps. If a useful narrower article is supported, choose READY even when broader subtopics remain unanswered; list those as limitations. Choose HOLD only when no useful coherent article can be supported or an in-scope essential claim cannot be verified. "
-        f"Policy rationale: {research_policy['rationale']}\\n\\n"
+        f"Policy rationale: {research_policy['rationale']}\n\n"
         "SAFEGUARD-GUIDED RESEARCH BLUEPRINT: Use the deterministic source "
         "safeguard report below to shape the research synthesis. Match each "
         "claim to the source role and page evidence that can support it; "
@@ -1016,9 +1016,9 @@ def research_official_source(
         "cover only part of a broad prompt, narrow the article to a useful supported "
         "scope and list remaining questions as limitations; do not HOLD solely because "
         "an unanswered subtopic falls outside that scope. The independent claim ledger "
-        "and post-draft audits remain mandatory.\\n"
-        "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\\n"
-        f"{safeguard_guidance_text}\\n"
+        "and post-draft audits remain mandatory.\n"
+        "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\n"
+        f"{safeguard_guidance_text}\n"
         "END DETERMINISTIC SOURCE SAFEGUARD REPORT"
         f"{single_source_fallback_guidance}"
     )
@@ -1056,13 +1056,13 @@ def research_official_source(
             # source-text verifier remains authoritative after every attempt.
             repair_prompt = (
                 prompt + policy_guidance
-                + "\\n\\nBOUNDED CLAIM-QUOTE REPAIR "
+                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
                 f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
                 "The deterministic verifier identified this invalid DIRECT "
-                "entry in your previous response:\\n"
-                f"Claim: {quote_error.claim}\\n"
-                f"Source URL: {quote_error.source_url}\\n"
-                f"Rejected quotation: {quote_error.quotation}\\n"
+                "entry in your previous response:\n"
+                f"Claim: {quote_error.claim}\n"
+                f"Source URL: {quote_error.source_url}\n"
+                f"Rejected quotation: {quote_error.quotation}\n"
                 "Correct only the affected evidence entry and any dependent "
                 "summary. Use the supplied fetched source text as the sole "
                 "authority. Copy a replacement quotation as one complete, "
