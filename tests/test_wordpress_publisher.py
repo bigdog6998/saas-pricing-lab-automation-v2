@@ -74,7 +74,7 @@ def test_publisher_rejects_missing_independent_evidence_gate(monkeypatch):
     result = reviewed_article()
     result["quality"] = {"passed": True}
     client = DraftClient()
-    with pytest.raises(ValueError, match="passing evidence audit and pipeline gates"):
+    with pytest.raises(ValueError, match="including evidence audit and pipeline gates"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
