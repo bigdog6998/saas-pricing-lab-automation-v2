@@ -591,11 +591,16 @@ def _replace_repaired_claim_entry(
             "The bounded quote repair did not return exactly one matching claim entry."
         )
 
-    original_section, original_body, start, end, _ = original
-    _, repaired_body, repaired_start, repaired_end, repaired_entry = repaired
+    original_section, original_body, start, end, original_entry = original
+    _, _, _, _, repaired_entry = repaired
     replacement = repaired_entry.strip()
     if not replacement:
         raise ValueError("The bounded quote repair returned an empty claim entry.")
+    # Preserve the original entry's trailing line break so the next Markdown
+    # heading cannot become attached to the Evidence status field.
+    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\\r\\n"))
+    if trailing_newlines:
+        replacement += original_entry[-trailing_newlines:]
 
     merged_body = (
         original_body[:start]
