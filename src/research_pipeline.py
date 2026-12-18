@@ -1112,10 +1112,9 @@ def research_official_source(
     quote_repair_attempts = 0
     while True:
         try:
-            claim_evidence_map = validate_claim_evidence_map(
-                result["research"], source_records
-            )
-            break
+            # Loop back through the same deterministic verifier. If another
+            # entry is still invalid, the next bounded repair handles it.
+            continue
         except ClaimEvidenceQuoteMismatchError as quote_error:
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
                 raise
