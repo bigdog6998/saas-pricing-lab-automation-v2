@@ -194,6 +194,12 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
         primary_keyword="best CRM software",
     )
     prompt = fake_client.models.contents
+    assert "HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION" in prompt
+    assert "exact passage captured during official" in prompt
+    assert "original website passage found during research is the authority" in prompt
+    assert prompt.index("HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION") < prompt.index(
+        "EXPERT-LEVEL COMPREHENSION STANDARD"
+    )
     assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
     assert "LEDGER-FIRST DRAFTING RULES" in prompt
     assert "AdSense-only publication" in prompt
