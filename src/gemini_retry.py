@@ -162,19 +162,27 @@ def generate_content_with_fallback(
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
     config=None,
+    max_attempts=5,
+    fallback_max_attempts=2,
+    allow_fallback=True,
 ):
-    """Generate with the primary model, then fail over only on transient errors."""
+    """Generate with bounded retries; callers may disable failover for strict stages."""
     primary_model = primary_model.strip()
     fallback_model = fallback_model.strip()
 
     try:
         response = run_with_retry(
             lambda: _budgeted_generate(client, primary_model, prompt, config=config),
+            max_attempts=max_attempts,
             sleep=sleep,
         )
         return response, primary_model
     except Exception as error:
-        if not is_retryable_error(error) or fallback_model == primary_model:
+        if (
+            not allow_fallback
+            or not is_retryable_error(error)
+            or fallback_model == primary_model
+        ):
             raise
 
         print(
@@ -186,7 +194,7 @@ def generate_content_with_fallback(
     try:
         response = run_with_retry(
             lambda: _budgeted_generate(client, fallback_model, prompt, config=config),
-            max_attempts=2,
+            max_attempts=fallback_max_attempts,
             base_delay=5,
             max_delay=10,
             sleep=sleep,
