@@ -188,7 +188,7 @@ def create_wordpress_draft(
         or article_result.get("published") is not False
     ):
         raise ValueError(
-            "Only an unpublished article with passing evidence audit and pipeline gates can be drafted."
+            "Only an unpublished article that passed review, including evidence audit and pipeline gates, can be drafted."
         )
 
     article = article_result.get("article")
