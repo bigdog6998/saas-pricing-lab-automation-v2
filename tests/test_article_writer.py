@@ -37,7 +37,7 @@ class FakeModels:
 
 
 class FakeClient:
-    def __init__(self, api_key, response=None, error=None):
+    def __init__(self, api_key, response=None, error=None, **kwargs):
         self.api_key = api_key
         self.models = FakeModels(response, error)
         self.closed = False
@@ -112,7 +112,7 @@ def setup_fake_client(monkeypatch, response=None, error=None):
     monkeypatch.setattr(
         article_writer.genai,
         "Client",
-        lambda api_key: fake_client,
+        lambda api_key, **kwargs: fake_client,
     )
 
     return fake_client
