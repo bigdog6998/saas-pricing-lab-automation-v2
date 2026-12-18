@@ -1610,3 +1610,71 @@ def test_source_fetch_retries_timeout_once_then_allows_fallback(monkeypatch):
             "https://publisher.example/article", ["publisher.example"]
         )
     assert len(calls) == 2
+
+
+def test_quote_repair_recovers_rephrased_claim_only_when_quote_is_source_verified():
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing/\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    repaired = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Starter monthly pricing is twenty dollars.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    source_records = [{
+        "source_url": "https://example.com/pricing/",
+        "content": "Official pricing. The Starter plan costs $20 per month.",
+    }]
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url="https://example.com/pricing/",
+        quotation="The Starter plan costs $25 per month.",
+    )
+
+    merged = research_pipeline._replace_repaired_claim_entry(
+        original, repaired, error, source_records=source_records
+    )
+    assert "Claim: The Starter plan costs $20 per month.\n" in merged
+    assert "Source URL: https://example.com/pricing/\n" in merged
+    assert "Exact quotation: The Starter plan costs $20 per month.\n" in merged
+    verified = research_pipeline.validate_claim_evidence_map(merged, source_records)
+    assert verified[0]["evidence_status"] == "DIRECT"
+
+
+def test_quote_repair_rephrased_claim_fails_when_no_exact_source_quote_exists():
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    repaired = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Starter monthly pricing is twenty dollars.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 each month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    source_records = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official pricing. The Starter plan costs $20 per month.",
+    }]
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url="https://example.com/pricing",
+        quotation="The Starter plan costs $25 per month.",
+    )
+
+    with pytest.raises(ValueError, match="source-verified"):
+        research_pipeline._replace_repaired_claim_entry(
+            original, repaired, error, source_records=source_records
+        )
