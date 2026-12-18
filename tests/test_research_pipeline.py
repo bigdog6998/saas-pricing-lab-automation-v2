@@ -1547,3 +1547,49 @@ def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
         }],
     )
     assert verified[0]["evidence_status"] == "DIRECT"
+
+def test_claim_evidence_map_accepts_html_entity_equivalent_quote():
+    brief = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Pro plan has a monthly price range.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The &ldquo;Pro&rdquo; plan costs $20&#8211;$30 per month.\n"
+        "Qualification: As stated.\nEvidence status: DIRECT\n"
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The “Pro” plan costs $20–$30 per month.",
+    }]
+    result = research_pipeline.validate_claim_evidence_map(brief, sources)
+    assert result[0]["evidence_status"] == "DIRECT"
+
+
+def test_source_fetch_does_not_retry_permanent_403(monkeypatch):
+    from urllib.error import HTTPError
+
+    calls = []
+    def denied(url, domains):
+        calls.append(url)
+        raise HTTPError(url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", denied)
+    with pytest.raises(HTTPError):
+        research_pipeline._fetch_source_with_retry(
+            "https://publisher.example/article", ["publisher.example"]
+        )
+    assert len(calls) == 1
+
+
+def test_source_fetch_retries_timeout_once_then_allows_fallback(monkeypatch):
+    calls = []
+    def timeout(url, domains):
+        calls.append(url)
+        raise TimeoutError("publisher timed out")
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout)
+    monkeypatch.setattr(research_pipeline.time, "sleep", lambda delay: None)
+    with pytest.raises(TimeoutError):
+        research_pipeline._fetch_source_with_retry(
+            "https://publisher.example/article", ["publisher.example"]
+        )
+    assert len(calls) == 2
