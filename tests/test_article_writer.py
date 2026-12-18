@@ -139,7 +139,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
 
 
 
-def test_article_writer_retries_once_when_quote_is_not_in_direct_ledger(monkeypatch):
+def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct_ledger(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
@@ -179,10 +179,9 @@ def test_article_writer_retries_once_when_quote_is_not_in_direct_ledger(monkeypa
         primary_keyword="best CRM software",
     )
 
-    assert result["article"] == corrected_article
-    assert len(prompts) == 2
-    assert "MANDATORY QUOTATION CORRECTION" in prompts[1]
-    assert "Another statement." in prompts[1]
+    assert result["article"] == invalid_article.replace("“Another statement.”", "Another statement.")
+    assert len(prompts) == 1
+    assert "MANDATORY QUOTATION CORRECTION" not in prompts[0]
     assert fake_client.closed is True
 
 
