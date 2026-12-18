@@ -161,8 +161,14 @@ def validate_published_quotations(article: str, source_records: list) -> None:
             raise ValueError("Verified source records are invalid for quotation validation.")
         sources.append((item["source_url"].strip(), _normalise_published_quote(item["content"])))
 
-    # Quotation marks used as Markdown link titles are metadata, not
-    # article quotations. Remove link constructs before scanning prose.
+    # Remove inline link constructs and reference definitions before scanning
+    # prose. Their quoted titles and destination metadata are not quotations.
+    quote_scan_article = re.sub(
+        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+        "",
+        article,
+    )
     quote_scan_article = re.sub(
         r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
         "",
@@ -170,14 +176,14 @@ def validate_published_quotations(article: str, source_records: list) -> None:
     )
     patterns = (
         r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
     )
     quotations = []
     for pattern in patterns:
         quotations.extend(re.findall(pattern, quote_scan_article))
-    linked_targets = _published_link_targets(article)
 
+    linked_targets = _published_link_targets(article)
     for quotation in quotations:
         exact = _normalise_published_quote(quotation)
         if not exact:
@@ -196,8 +202,6 @@ def validate_published_quotations(article: str, source_records: list) -> None:
                 "Every published quotation must have a clickable reference "
                 "to its matching source in the article."
             )
-
-
 
 def write_article(
     title: str,
