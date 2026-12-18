@@ -163,6 +163,64 @@ def _published_link_targets(article: str) -> set:
     return targets
 
 
+def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
+    """Restore links only for exact quotations already verified as DIRECT evidence."""
+    if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
+        raise ValueError("Quotation link repair inputs are invalid.")
+
+    sources = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not valid_source_url(item.get("source_url"))
+            or not isinstance(item.get("content"), str)
+            or not item["content"].strip()
+        ):
+            raise ValueError("Verified source records are invalid for quotation link repair.")
+        sources.append((item["source_url"].strip(), item["content"]))
+
+    direct_entries = [
+        item for item in claim_evidence_map
+        if isinstance(item, dict)
+        and item.get("evidence_status") == "DIRECT"
+        and isinstance(item.get("source_url"), str)
+        and isinstance(item.get("quote"), str)
+    ]
+    linked_targets = _published_link_targets(article)
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r'“([^”\n]{8,})”',
+        r'„([^”\n]{8,})”',
+        r'‘([^’\n]{8,})’',
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    )
+    insertions = []
+    for pattern in patterns:
+        for match in re.finditer(pattern, article):
+            quotation = match.group(1)
+            matching_urls = [
+                url for url, source_text in sources
+                if quote_matches_source(quotation, source_text)
+            ]
+            direct_urls = [
+                item["source_url"] for item in direct_entries
+                if item["source_url"] in matching_urls
+                and _normalise_published_quote(item["quote"])
+                == _normalise_published_quote(quotation)
+            ]
+            if not direct_urls:
+                continue
+            source_url = direct_urls[0]
+            if source_url not in linked_targets:
+                insertions.append((match.end(), f" [Source]({source_url})"))
+                linked_targets.add(source_url)
+
+    repaired = article
+    for position, link in sorted(insertions, reverse=True):
+        repaired = repaired[:position] + link + repaired[position:]
+    return repaired
+
+
 def validate_published_quotations(
     article: str, source_records: list, claim_evidence_map: list = None
 ) -> None:
