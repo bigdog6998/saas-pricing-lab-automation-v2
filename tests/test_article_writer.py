@@ -840,5 +840,5 @@ def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
     )
 
     assert f'[Source]({source_url})' not in repaired
-    with pytest.raises(ValueError, match="clickable reference"):
+    with pytest.raises(ValueError, match="not_a_DIRECT_quote_for_matching_source"):
         article_writer.validate_published_quotations(repaired, sources, ledger)
