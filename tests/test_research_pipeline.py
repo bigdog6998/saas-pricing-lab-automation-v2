@@ -1203,7 +1203,7 @@ def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
     base = valid_research(
         "initial",
         source_content=(
-            "VERIFIED SOURCE 1: https://example.com/pricing\\n"
+            "VERIFIED SOURCE 1: https://example.com/pricing\n"
             "Official pricing information. The Starter plan costs $20 per month."
         ),
     )
