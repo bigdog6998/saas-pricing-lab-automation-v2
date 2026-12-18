@@ -164,13 +164,21 @@ def validate_published_quotations(article: str, source_records: list) -> None:
     # Quotation marks used as Markdown link titles are metadata, not
     # article quotations. Remove link constructs before scanning prose.
     quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
         "",
-        article,
+        quote_scan_article,
     )
-    quote_scan_article = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*    for quotation in quotations:
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r'“([^”\n]{8,})”',
+        r'„([^”\n]{8,})”',
+    )
+    quotations = []
+    for pattern in patterns:
+        quotations.extend(re.findall(pattern, quote_scan_article))
+    linked_targets = _published_link_targets(article)
+
+    for quotation in quotations:
         exact = _normalise_published_quote(quotation)
         if not exact:
             continue
