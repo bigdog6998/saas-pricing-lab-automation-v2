@@ -1135,14 +1135,6 @@ def test_claim_evidence_map_rejects_html_and_typographic_quote_normalization():
         research_pipeline.validate_claim_evidence_map(brief, source)
 
 
-@pytest.mark.parametrize(
-    "changed_quote",
-    [
-        "the Starter plan costs $20 per month.",
-        "The Starter plan costs $20  per month.",
-        "The Starter plan costs $20 per month!",
-    ],
-)
 def test_claim_evidence_map_accepts_exact_contiguous_excerpt_without_sentence_final_period():
     source = [{
         "source_url": "https://example.com/pricing",
@@ -1159,6 +1151,14 @@ def test_claim_evidence_map_accepts_exact_contiguous_excerpt_without_sentence_fi
     assert result[0]["quote"] == "The Starter plan costs $20 per month"
 
 
+@pytest.mark.parametrize(
+    "changed_quote",
+    [
+        "the Starter plan costs $20 per month.",
+        "The Starter plan costs $20  per month.",
+        "The Starter plan costs $20 per month!",
+    ],
+)
 def test_claim_evidence_map_rejects_any_character_difference(changed_quote):
     source = [{
         "source_url": "https://example.com/pricing",
