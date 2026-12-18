@@ -798,3 +798,47 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
     assert "Another statement." in result["article"]
     assert "“Another statement.”" not in result["article"]
     assert "Another statement." in record["source_content"]
+
+
+
+def test_missing_quote_link_is_restored_only_from_exact_direct_ledger_entry():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = '# Pricing Guide\n\nThe vendor states, "' + quote + '"'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": "The Pro plan costs $20 per month.",
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    repaired = article_writer.add_missing_direct_quote_links(
+        article, sources, ledger
+    )
+
+    assert f'[Source]({source_url})' in repaired
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+
+
+def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = '# Pricing Guide\n\nThe vendor states, "' + quote + '"'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": "The Pro plan costs $20 per month.",
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "Not independently established.",
+        "evidence_status": "AMBIGUOUS",
+    }]
+
+    repaired = article_writer.add_missing_direct_quote_links(
+        article, sources, ledger
+    )
+
+    assert f'[Source]({source_url})' not in repaired
+    with pytest.raises(ValueError, match="clickable reference"):
+        article_writer.validate_published_quotations(repaired, sources, ledger)
