@@ -50,7 +50,7 @@ def test_malformed_json_batch_recovers_by_bounded_split(monkeypatch):
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
-        evidence_assistant.genai, "Client", lambda api_key: _Client()
+        evidence_assistant.genai, "Client", lambda **kwargs: _Client()
     )
     request_sizes = []
 
@@ -91,7 +91,7 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
-        evidence_assistant.genai, "Client", lambda api_key: _Client()
+        evidence_assistant.genai, "Client", lambda **kwargs: _Client()
     )
     request_sizes = []
 
@@ -116,3 +116,40 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
     # The root batch is split once; the first child is split once more.
     assert request_sizes == [4, 2, 1]
     assert len(request_sizes) <= 1 + 2 * evidence_assistant.MAX_AUDIT_SPLIT_DEPTH
+
+
+def test_audit_request_budget_stops_before_an_extra_model_request(monkeypatch):
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_article_claims_single_batch",
+        lambda *args, **kwargs: pytest.fail("Request budget must stop this call."),
+    )
+    budget = {
+        "started_at": evidence_assistant.time.monotonic(),
+        "requests": evidence_assistant.MAX_AUDIT_MODEL_REQUESTS,
+    }
+    with pytest.raises(ValueError, match="total Gemini request budget"):
+        evidence_assistant._audit_batch_with_bounded_split(
+            ["Compare plans before choosing a provider."],
+            _record(),
+            request_budget=budget,
+        )
+
+
+def test_audit_wall_clock_budget_stops_before_an_extra_model_request(monkeypatch):
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_article_claims_single_batch",
+        lambda *args, **kwargs: pytest.fail("Time budget must stop this call."),
+    )
+    budget = {
+        "started_at": evidence_assistant.time.monotonic()
+        - evidence_assistant.MAX_AUDIT_WALL_SECONDS - 1,
+        "requests": 0,
+    }
+    with pytest.raises(ValueError, match="total time budget"):
+        evidence_assistant._audit_batch_with_bounded_split(
+            ["Compare plans before choosing a provider."],
+            _record(),
+            request_budget=budget,
+        )

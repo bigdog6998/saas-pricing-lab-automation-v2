@@ -288,7 +288,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
     assert research_calls == []
 
 
-def test_article_pipeline_stops_after_two_independently_rejected_repairs(
+def test_article_pipeline_stops_after_one_independently_rejected_repair(
     monkeypatch, tmp_path
 ):
     research_record = make_research_record()
@@ -351,10 +351,10 @@ def test_article_pipeline_stops_after_two_independently_rejected_repairs(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert len(repair_calls) == 2
-    assert len(audit_calls) == 3  # initial draft plus a fresh audit after each repair
-    assert result["article"]["repair"]["attempts"] == 2
-    assert len(result["article"]["repair"]["history"]) == 2
+    assert len(repair_calls) == 1
+    assert len(audit_calls) == 2  # initial draft plus one fresh independent audit
+    assert result["article"]["repair"]["attempts"] == 1
+    assert len(result["article"]["repair"]["history"]) == 1
     assert result["article"]["repair"]["approval_granted"] is False
     assert result["approved_for_review"] is False
     assert result["published"] is False

@@ -188,7 +188,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
-        repair_module.genai, "Client", lambda api_key: FakeClient(api_key)
+        repair_module.genai, "Client", lambda **kwargs: FakeClient(kwargs["api_key"])
     )
     report = {
         "passed": False,

@@ -377,3 +377,33 @@ def test_empty_gemini_usage_ledger_fails_closed(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
     with pytest.raises(GeminiBudgetExceeded, match="ledger is empty"):
         reserve_gemini_request("test-model", "test prompt")
+
+
+def test_strict_stage_can_disable_retries_and_fallback():
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def __init__(self):
+            self.calls = []
+
+        def generate_content(self, model, contents, config=None):
+            self.calls.append(model)
+            raise FakeAPIError(503)
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    with pytest.raises(FakeAPIError):
+        generate_content_with_fallback(
+            client,
+            "small evidence audit prompt",
+            "primary-model",
+            "fallback-model",
+            max_attempts=1,
+            fallback_max_attempts=1,
+            allow_fallback=False,
+            sleep=lambda delay: None,
+        )
+    assert client.models.calls == ["primary-model"]
