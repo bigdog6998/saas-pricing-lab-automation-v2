@@ -549,7 +549,7 @@ def _replace_repaired_claim_entry(
     checks the replacement quotation against the original fetched source.
     """
     section_pattern = re.compile(
-        r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)"
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)"
     )
 
     def normalized_claim(value):
@@ -560,16 +560,16 @@ def _replace_repaired_claim_entry(
         if not section:
             return None
         body = section.group(1)
-        starts = list(re.finditer(r"(?im)^Claim\\s*:\\s*", body))
+        starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
         matches = []
         for index, entry_start in enumerate(starts):
             entry_end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
             entry = body[entry_start.start():entry_end]
             claim_match = re.search(
-                r"(?ims)^Claim\\s*:\\s*(.*?)(?=^Source URL\\s*:)",
+                r"(?ims)^Claim\s*:\s*(.*?)(?=^Source URL\s*:)",
                 entry,
             )
-            url_match = re.search(r"(?im)^Source URL\\s*:\\s*(\\S+)\\s*$", entry)
+            url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
             if not claim_match or not url_match:
                 continue
             if normalized_claim(claim_match.group(1)) != normalized_claim(quote_error.claim):
@@ -595,13 +595,13 @@ def _replace_repaired_claim_entry(
     # Restore identity fields from the original invalid entry. This prevents a
     # repair response from silently changing the claim or redirecting its source.
     replacement, claim_count = re.subn(
-        r"(?ims)^Claim\\s*:\\s*.*?(?=^Source URL\\s*:)",
-        lambda _: f"Claim: {quote_error.claim}\\n",
+        r"(?ims)^Claim\s*:\s*.*?(?=^Source URL\s*:)",
+        lambda _: f"Claim: {quote_error.claim}\n",
         replacement,
         count=1,
     )
     replacement, url_count = re.subn(
-        r"(?im)^Source URL\\s*:\\s*\\S+\\s*$",
+        r"(?im)^Source URL\s*:\s*\S+\s*$",
         lambda _: f"Source URL: {quote_error.source_url}",
         replacement,
         count=1,
@@ -609,7 +609,7 @@ def _replace_repaired_claim_entry(
     if claim_count != 1 or url_count != 1:
         raise ValueError("The bounded quote repair omitted a required claim identity field.")
 
-    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\\r\\n"))
+    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\r\n"))
     if trailing_newlines:
         replacement += original_entry[-trailing_newlines:]
 
