@@ -27,8 +27,9 @@ class PublishedQuotationLedgerMismatchError(ValueError):
     def __init__(self, quotation: str):
         self.quotation = quotation
         super().__init__(
-            "A published quotation must exactly match a fetched source passage "
-            "and, when a claim ledger is supplied, a DIRECT quotation from that same source."
+            "A published quotation must be an exact, character-for-character "
+            "contiguous fetched source passage and, when a claim ledger is supplied, "
+            "a DIRECT quotation from that same source."
         )
 
 
