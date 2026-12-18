@@ -43,7 +43,7 @@ permissions:
 # Pull-request safety tests have no Gemini credentials and never read/write the
 # ledger, so give each PR its own group instead of blocking behind live runs.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('gemini-pr-check-{0}', github.event.pull_request.number) || 'gemini-global-usage-ledger' }}
+  group: ${{ github.event_name == 'pull_request' && format('gemini-pr-check-{0}', github.event.pull_request.number) || 'gemini-global-usage-ledger-v2' }}
   cancel-in-progress: false
 
 jobs:
