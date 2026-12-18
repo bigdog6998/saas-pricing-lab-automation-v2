@@ -100,13 +100,10 @@ def _select_candidates(
     remaining = list(candidates)
     chosen = []
     while remaining and len(seed_urls) + len(chosen) < max_sources:
-        combined = seed_urls + chosen
-        if (
-            len(combined) >= target_sources
-            and len({source_domain(url) for url in combined}) >= target_domains
-            and len(_independent_domains(combined, vendor_domains)) >= target_independent_domains
-        ):
-            break
+        # Return a reserve of grounded candidates up to max_sources, even
+        # after discovery targets are met. The fetch pipeline must be able to
+        # replace candidates that fail fetching, are duplicates, or contain
+        # unusable text; only successfully fetched pages count as evidence.
         eligible_new_independent = next(
             (
                 index for index, candidate in enumerate(remaining)

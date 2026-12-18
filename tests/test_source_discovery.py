@@ -263,7 +263,7 @@ def test_discovery_canonicalizes_www_aliases_and_rejects_direct_documents(monkey
     assert result.report["rejected_unsafe_count"] == 1
 
 
-def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monkeypatch):
+def test_discovery_reserves_extra_candidates_while_prioritizing_new_domains(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
     monkeypatch.setattr(
@@ -279,7 +279,7 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
             "test-model",
         ),
     )
-    urls = source_discovery.discover_official_source_urls(
+    result = source_discovery.discover_official_source_urls(
         topic_id="market-research",
         title="SaaS pricing models",
         research_prompt="Find market-wide pricing model research.",
@@ -290,12 +290,17 @@ def test_discovery_preserves_relevance_order_while_prioritizing_new_domains(monk
         target_domains=4,
         target_independent_domains=3,
     )
-    assert urls == [
+    assert result == [
         "https://vendor.example/pricing",
         "https://techcrunch.com/most-relevant",
         "https://g2.com/next-publisher",
         "https://mckinsey.com/third-publisher",
+        "https://techcrunch.com/second-page",
     ]
+    # Discovery targets are met after the first three candidates, but the
+    # remaining slot is deliberately retained as a fetch-failure reserve.
+    assert result.report["target_met"] is True
+    assert len(result) == 5
 
 
 def test_discovery_accepts_new_publisher_domains_outside_catalogue(monkeypatch):
