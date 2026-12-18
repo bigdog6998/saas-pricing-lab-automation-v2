@@ -1203,7 +1203,7 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
     initial = valid_research(
         "initial",
         source_content=(
-            "VERIFIED SOURCE 1: https://example.com/pricing\\n"
+            "VERIFIED SOURCE 1: https://example.com/pricing\n"
             "Official pricing information. The Starter plan costs $20 per month."
         ),
     )
@@ -1217,12 +1217,12 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
     # Gemini to regenerate unrelated sections or the readiness decision.
     repair_only = {
         "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: The Starter plan costs $20 per month.\\n"
-            "Source URL: https://example.com/pricing\\n"
-            "Exact quotation: The Starter plan costs $20 per month.\\n"
-            "Qualification: Monthly price as stated.\\n"
-            "Evidence status: DIRECT\\n"
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Starter plan costs $20 per month.\n"
+            "Source URL: https://example.com/pricing\n"
+            "Exact quotation: The Starter plan costs $20 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n"
         ),
         "model": "repair-model",
     }
