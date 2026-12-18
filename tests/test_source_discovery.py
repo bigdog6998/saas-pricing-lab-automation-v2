@@ -279,7 +279,7 @@ def test_discovery_reserves_extra_candidates_while_prioritizing_new_domains(monk
             "test-model",
         ),
     )
-    urls = source_discovery.discover_official_source_urls(
+    result = source_discovery.discover_official_source_urls(
         topic_id="market-research",
         title="SaaS pricing models",
         research_prompt="Find market-wide pricing model research.",
@@ -290,7 +290,7 @@ def test_discovery_reserves_extra_candidates_while_prioritizing_new_domains(monk
         target_domains=4,
         target_independent_domains=3,
     )
-    assert urls == [
+    assert result == [
         "https://vendor.example/pricing",
         "https://techcrunch.com/most-relevant",
         "https://g2.com/next-publisher",
