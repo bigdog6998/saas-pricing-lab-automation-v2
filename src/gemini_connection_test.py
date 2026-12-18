@@ -11,6 +11,10 @@ from src.gemini_retry import run_with_retry
 
 EXPECTED_CONFIRMATION = "SaaS Pricing Lab connection successful."
 MAX_RESPONSE_PREVIEW = 600
+# Gemini may spend part of its output budget on internal reasoning. Sixteen
+# tokens can therefore be exhausted before the short confirmation is emitted.
+# Keep this diagnostic request small, but leave enough headroom for reasoning.
+MAX_CONNECTION_TEST_OUTPUT_TOKENS = 256
 
 
 def _safe_preview(value, api_key=None):
@@ -20,7 +24,7 @@ def _safe_preview(value, api_key=None):
         text = text.replace(api_key, "[REDACTED]")
     # Remove non-printable control characters before writing diagnostics to CI logs.
     text = "".join(char if char.isprintable() else " " for char in text)
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\\s+", " ", text).strip()
     if len(text) > MAX_RESPONSE_PREVIEW:
         return text[:MAX_RESPONSE_PREVIEW] + "... [truncated]"
     return text
@@ -69,7 +73,9 @@ def main():
         return client.models.generate_content(
             model=model,
             contents=prompt,
-            config=types.GenerateContentConfig(max_output_tokens=16),
+            config=types.GenerateContentConfig(
+                max_output_tokens=MAX_CONNECTION_TEST_OUTPUT_TOKENS
+            ),
         )
 
     try:
