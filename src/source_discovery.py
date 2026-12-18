@@ -5,7 +5,7 @@ untrusted candidates; evidence requires safe fetching, deduplication, and
 claim-appropriate source-quality review.
 """
 import os
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from google import genai
 from google.genai import types
@@ -61,6 +61,27 @@ def validate_discovered_source_url(url):
     ):
         raise ValueError("Search or social platform pages are not research publishers.")
     return parsed
+
+
+def _grounded_publisher_url(uri):
+    """Unwrap Google's documented outbound redirect only when its target is HTTPS.
+
+    Grounding metadata can expose a Google /url redirect rather than the
+    publisher URL. The target remains untrusted and is subjected to the full
+    discovered-URL safety validation before it can become a candidate.
+    """
+    if not isinstance(uri, str):
+        raise ValueError("grounding URL is not text")
+    parsed = urlparse(uri.strip())
+    hostname = normalize_hostname(parsed.hostname) if parsed.hostname else ""
+    if hostname in {"google.com", "www.google.com"} and parsed.path == "/url":
+        params = parse_qs(parsed.query, keep_blank_values=True)
+        targets = params.get("url") or params.get("q") or []
+        if len(targets) != 1 or not targets[0].strip():
+            raise ValueError("Google redirect has no single publisher target")
+        uri = targets[0].strip()
+    validate_discovered_source_url(uri)
+    return uri
 
 
 def _canonical_url(url):
@@ -303,7 +324,7 @@ def discover_official_source_urls(
         "target_domains": target_domains,
         "target_independent_domains": target_independent_domains,
         "candidate_count": 0,
-        "rejected_unsafe_count": 0,
+        "rejected_unsafe_count": 0,\n        "rejection_reasons": {},\n        "rejected_host_examples": [],
         "duplicate_count": 0,
         "fallback_used": False,
         "selected_urls": list(selected),
@@ -397,9 +418,15 @@ def discover_official_source_urls(
                     if not isinstance(uri, str) or not uri.strip():
                         continue
                     try:
+                        uri = _grounded_publisher_url(uri)
                         parsed = validate_discovered_source_url(uri)
-                    except (TypeError, ValueError):
+                    except (TypeError, ValueError) as error:
                         rejected_unsafe += 1
+                        reason = str(error)[:120] or type(error).__name__
+                        rejection_reasons[reason] = rejection_reasons.get(reason, 0) + 1
+                        raw_host = urlparse(uri).hostname if isinstance(uri, str) else None
+                        if raw_host and len(rejected_host_examples) < 5:
+                            rejected_host_examples.append(normalize_hostname(raw_host))
                         continue
                     canonical = _canonical_url(uri)
                     if canonical in seen:
@@ -431,7 +458,7 @@ def discover_official_source_urls(
             report["attempts"].append({
                 "attempt": attempt,
                 "grounded_candidates": len(attempt_candidates),
-                "rejected_unsafe": rejected_unsafe,
+                "rejected_unsafe": rejected_unsafe,\n                "rejection_reasons": rejection_reasons,\n                "rejected_host_examples": rejected_host_examples,
                 "duplicates": duplicates,
                 "selected_candidates": len(chosen),
                 "achieved_sources": len(combined),
