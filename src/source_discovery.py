@@ -8,9 +8,9 @@ import os
 from urllib.parse import urlparse
 
 from google import genai
-from google.genai import types
+from google.genai import types as genai_types
 
-from .gemini_retry import generate_content_with_fallback
+from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
 from .approved_sources import (
     MAX_SOURCES_PER_DOMAIN,
@@ -346,7 +346,7 @@ def discover_official_source_urls(
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    client = genai.Client(api_key=api_key.strip())
+    client = genai.Client(api_key=api_key.strip(), http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
     candidates = []
     try:
         for attempt in range(1, MAX_DISCOVERY_ATTEMPTS + 1):
