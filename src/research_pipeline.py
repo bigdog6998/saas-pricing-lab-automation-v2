@@ -156,6 +156,10 @@ def _fetch_source_with_retry(requested_url, fetch_domains):
             attempt_limit = MAX_SOURCE_FETCH_ATTEMPTS
             if isinstance(error, (TimeoutError, socket.timeout, ConnectionError)):
                 attempt_limit = min(attempt_limit, 2)
+            if isinstance(error, URLError) and isinstance(
+                error.reason, (TimeoutError, socket.timeout, ConnectionError)
+            ):
+                attempt_limit = min(attempt_limit, 2)
             if isinstance(error, HTTPError) and error.code in {403, 404}:
                 attempt_limit = 1
             if attempt >= attempt_limit or not _is_retryable_source_error(error):
