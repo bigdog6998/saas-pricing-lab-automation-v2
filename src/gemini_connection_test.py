@@ -24,7 +24,7 @@ def _safe_preview(value, api_key=None):
         text = text.replace(api_key, "[REDACTED]")
     # Remove non-printable control characters before writing diagnostics to CI logs.
     text = "".join(char if char.isprintable() else " " for char in text)
-    text = re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
     if len(text) > MAX_RESPONSE_PREVIEW:
         return text[:MAX_RESPONSE_PREVIEW] + "... [truncated]"
     return text
