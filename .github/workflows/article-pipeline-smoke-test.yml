@@ -21,7 +21,7 @@ permissions:
 # Every workflow that can call Gemini must use this exact repository-wide
 # concurrency group and the shared gemini-usage-state artifact.
 concurrency:
-  group: gemini-global-usage-ledger
+  group: gemini-global-usage-ledger-v2
   cancel-in-progress: false
 
 jobs:
