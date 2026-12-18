@@ -11,6 +11,7 @@ from google import genai
 from .gemini_retry import generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import validate_pipeline_contract, validate_word_target
+from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 MAX_RESEARCH_LENGTH = 30000
@@ -26,8 +27,9 @@ class PublishedQuotationLedgerMismatchError(ValueError):
     def __init__(self, quotation: str):
         self.quotation = quotation
         super().__init__(
-            "A published quotation must exactly match a DIRECT claim-ledger "
-            "quotation from the same source."
+            "A published quotation must be an exact, character-for-character "
+            "contiguous fetched source passage and, when a claim ledger is supplied, "
+            "a DIRECT quotation from that same source."
         )
 
 
@@ -220,10 +222,7 @@ def validate_published_quotations(
             if exact in source_text
         ]
         if not matching_urls:
-            raise ValueError(
-                "A published quotation is not an exact, character-for-character "
-                "contiguous passage from any fetched source."
-            )
+            raise PublishedQuotationLedgerMismatchError(exact)
         if allowed_quotes is not None and not any(
             (url, exact) in allowed_quotes for url in matching_urls
         ):
@@ -371,6 +370,8 @@ def write_article(
 You are an experienced SaaS researcher and editorial writer.
 
 Your task is to create an original, accurate, reader-focused article.
+
+{QUOTATION_INTEGRITY_POLICY}
 
 HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION:
 If you include ANY direct quotation, you MUST copy it exactly as it appears

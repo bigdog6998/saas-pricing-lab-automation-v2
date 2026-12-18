@@ -3,6 +3,7 @@ import os
 from google import genai
 
 from .gemini_retry import generate_content_with_fallback
+from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 MAX_SOURCE_CONTENT_LENGTH = 100000
@@ -42,6 +43,8 @@ You are an experienced cross-domain research analyst and SaaS pricing researcher
 
 Your task is to extract accurate, useful, evidence-based
 information from the supplied, independently fetched source content.
+
+{QUOTATION_INTEGRITY_POLICY}
 
 DEEP-DOMAIN EXPERT STANDARD — APPLY TO EVERY SUBJECT:
 Act as a rigorous senior practitioner and research specialist in the exact

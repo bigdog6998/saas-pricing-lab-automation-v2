@@ -39,7 +39,7 @@ from .official_sources import (
     normalize_hostname,
     validate_source_url,
 )
-from .article_writer import write_article
+from .article_writer import write_article, validate_published_quotations
 from .evidence_assistant import audit_article_claims
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
@@ -66,6 +66,19 @@ from .progress_store import (
 MAX_ARTICLE_CONTENT = 100_000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
+
+
+def _validate_article_quote_integrity(article_text, research_record):
+    """Re-run exact source and DIRECT-ledger quote checks at every pipeline handoff."""
+    sources = research_record.get("sources")
+    if not isinstance(sources, list) or not sources:
+        sources = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }]
+    validate_published_quotations(
+        article_text, sources, research_record.get("claim_evidence_map")
+    )
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -1223,6 +1236,9 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
+        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
+        _validate_article_quote_integrity(article_record["article"], research_record)
+
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
             article_record["article"],
@@ -1326,6 +1342,9 @@ def create_article(
             validate_article_checkpoint(
                 article_record, title, primary_keyword, research_record
             )
+
+            # Repairs are untrusted: re-run the same exact quote gate before all reviews.
+            _validate_article_quote_integrity(repaired_text, research_record)
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(

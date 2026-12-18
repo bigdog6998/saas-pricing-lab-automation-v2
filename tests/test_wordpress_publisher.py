@@ -38,7 +38,7 @@ def reviewed_article():
             "title": "CRM Pricing Guide",
             "article": text,
         },
-        "quality": {"passed": True},
+        "quality": {"passed": True, "evidence_audit": {"passed": True}, "gate_report": {"passed": True}},
         "approved_for_review": True,
         "published": False,
     }
@@ -66,6 +66,19 @@ def test_only_unpublished_passing_review_can_be_drafted(monkeypatch, result):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=DraftClient()
         )
+
+
+
+def test_publisher_rejects_missing_independent_evidence_gate(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["quality"] = {"passed": True}
+    client = DraftClient()
+    with pytest.raises(ValueError, match="including evidence audit and pipeline gates"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
 
 
 def test_requires_protected_wordpress_secrets_when_no_client_injected(monkeypatch):
