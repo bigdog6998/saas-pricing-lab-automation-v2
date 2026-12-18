@@ -219,16 +219,10 @@ def _audit_batch_with_bounded_split(
     return results
 
 
-def audit_article_claims(article, research_record, preflight_report=None):
-    """Audit all article sentences in bounded batches, then combine fail-closed."""
-    sentences = article_sentences(article)
-    batches = [
-        sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
-        for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES)
-    ]
-    # Each worker creates and closes its own Gemini client inside the single-
-    # batch audit. executor.map preserves input order, so sentence diagnostics
-    # remain deterministic even when requests finish out of order.
+def _audit_batches_concurrently(batches, research_record, preflight_report=None):
+    """Run bounded independent audit batches and preserve their input order."""
+    if not batches:
+        return []
     with ThreadPoolExecutor(
         max_workers=min(MAX_AUDIT_CONCURRENCY, len(batches))
     ) as executor:
@@ -238,9 +232,21 @@ def audit_article_claims(article, research_record, preflight_report=None):
             ),
             batches,
         ))
-    batch_results = [
-        result for group in grouped_results for result in group
+    return [result for group in grouped_results for result in group]
+
+
+def audit_article_claims(article, research_record, preflight_report=None):
+    """Audit all article sentences in bounded batches, then combine fail-closed."""
+    sentences = article_sentences(article)
+    batches = [
+        sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
+        for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES)
     ]
+    # Each worker creates and closes its own Gemini client inside the single-
+    # batch audit. Input order is preserved for deterministic diagnostics.
+    batch_results = _audit_batches_concurrently(
+        batches, research_record, preflight_report=preflight_report,
+    )
 
     combined_sentences = []
     combined_errors = []
