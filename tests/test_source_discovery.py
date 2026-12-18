@@ -395,3 +395,32 @@ def test_unknown_publisher_domains_do_not_meet_independent_target(monkeypatch):
         "independent_publisher_domains": 2,
     }
     assert "0/2 independent publishers" in result.report["summary"]
+
+
+
+def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_short(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    calls = []
+
+    def discover(*args, **kwargs):
+        calls.append(kwargs["config"])
+        return response_with_urls(), "test-model"
+
+    monkeypatch.setattr(source_discovery, "generate_content_with_fallback", discover)
+    result = source_discovery.discover_official_source_urls(
+        topic_id="market-research",
+        title="SaaS pricing models",
+        research_prompt="Find independent pricing research across publishers.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=6,
+        target_sources=6,
+        target_domains=4,
+        target_independent_domains=3,
+    )
+
+    assert len(calls) == 3
+    assert result == ["https://vendor.example/pricing"]
+    assert len(result.report["attempts"]) == 3
+    assert result.report["target_met"] is False
