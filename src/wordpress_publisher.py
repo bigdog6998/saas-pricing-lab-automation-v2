@@ -181,9 +181,15 @@ def create_wordpress_draft(
         article_result.get("approved_for_review") is not True
         or not isinstance(quality, dict)
         or quality.get("passed") is not True
+        or not isinstance(quality.get("evidence_audit"), dict)
+        or quality["evidence_audit"].get("passed") is not True
+        or not isinstance(quality.get("gate_report"), dict)
+        or quality["gate_report"].get("passed") is not True
         or article_result.get("published") is not False
     ):
-        raise ValueError("Only an unpublished article that passed review can be drafted.")
+        raise ValueError(
+            "Only an unpublished article with passing evidence audit and pipeline gates can be drafted."
+        )
 
     article = article_result.get("article")
     if not isinstance(article, dict):
