@@ -560,7 +560,7 @@ def _replace_repaired_claim_entry(
     again before it can be cached or used downstream.
     """
     section_pattern = re.compile(
-        r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)"
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)"
     )
 
     def matching_entry(text):
@@ -568,13 +568,13 @@ def _replace_repaired_claim_entry(
         if not section:
             return None
         body = section.group(1)
-        starts = list(re.finditer(r"(?im)^Claim\\s*:\\s*", body))
+        starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
         matches = []
         for index, start in enumerate(starts):
             end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
             entry = body[start.start():end]
-            claim_match = re.search(r"(?im)^Claim\\s*:\\s*(.*?)\\s*$", entry)
-            url_match = re.search(r"(?im)^Source URL\\s*:\\s*(\\S+)\\s*$", entry)
+            claim_match = re.search(r"(?im)^Claim\s*:\s*(.*?)\s*$", entry)
+            url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
             if (
                 claim_match
                 and url_match
