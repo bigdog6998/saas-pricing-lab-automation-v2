@@ -1,10 +1,53 @@
+import json
 import os
+import re
 
 from google import genai
 from google.genai import types
 
 from src.ai_controls import reserve_gemini_request
 from src.gemini_retry import run_with_retry
+
+
+EXPECTED_CONFIRMATION = "SaaS Pricing Lab connection successful."
+MAX_RESPONSE_PREVIEW = 600
+
+
+def _safe_preview(value, api_key=None):
+    """Return a short, single-line diagnostic preview with secrets/control chars removed."""
+    text = str(value or "")
+    if api_key:
+        text = text.replace(api_key, "[REDACTED]")
+    # Remove non-printable control characters before writing diagnostics to CI logs.
+    text = "".join(char if char.isprintable() else " " for char in text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > MAX_RESPONSE_PREVIEW:
+        return text[:MAX_RESPONSE_PREVIEW] + "... [truncated]"
+    return text
+
+
+def _response_diagnostics(response, api_key=None):
+    """Collect bounded response metadata without exposing prompts or credentials."""
+    raw_text = getattr(response, "text", None) or ""
+    candidates = getattr(response, "candidates", None) or []
+    finish_reasons = []
+    for candidate in candidates[:5]:
+        reason = getattr(candidate, "finish_reason", None)
+        if reason is not None:
+            finish_reasons.append(_safe_preview(reason, api_key=api_key)[:80])
+
+    prompt_feedback = getattr(response, "prompt_feedback", None)
+    block_reason = getattr(prompt_feedback, "block_reason", None)
+    return {
+        "response_empty": not bool(str(raw_text).strip()),
+        "response_preview": _safe_preview(raw_text, api_key=api_key),
+        "candidate_count": len(candidates),
+        "finish_reasons": finish_reasons,
+        "prompt_block_reason": (
+            _safe_preview(block_reason, api_key=api_key)[:120]
+            if block_reason is not None else None
+        ),
+    }
 
 
 def main():
@@ -34,12 +77,18 @@ def main():
     finally:
         client.close()
 
-    result = response.text or ""
+    diagnostics = _response_diagnostics(response, api_key=api_key)
+    result = getattr(response, "text", None) or ""
 
-    if result.strip() != "SaaS Pricing Lab connection successful.":
+    if result.strip() != EXPECTED_CONFIRMATION:
+        print(
+            "Gemini connection response diagnostics: "
+            + json.dumps(diagnostics, ensure_ascii=True, sort_keys=True)
+        )
         raise RuntimeError(
             "Gemini responded, but the connection test did not receive "
-            "the expected confirmation."
+            "the exact expected confirmation. See the bounded response "
+            "diagnostics above; the test remains failed."
         )
 
     print("Gemini connection successful.")
