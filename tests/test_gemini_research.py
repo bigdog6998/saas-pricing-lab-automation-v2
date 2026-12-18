@@ -15,7 +15,7 @@ class FakeResponse:
 
 
 class FakeClient:
-    def __init__(self, api_key):
+    def __init__(self, api_key, **kwargs):
         self.api_key = api_key
         self.models = self
         self.closed = False
@@ -85,7 +85,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     monkeypatch.setattr(
         gemini_research.genai,
         "Client",
-        lambda api_key: fake_client,
+        lambda api_key, **kwargs: fake_client,
     )
 
     result = gemini_research.research(
@@ -130,7 +130,7 @@ def test_research_rejects_empty_gemini_response(monkeypatch):
     monkeypatch.setattr(
         gemini_research.genai,
         "Client",
-        lambda api_key: fake_client,
+        lambda api_key, **kwargs: fake_client,
     )
 
     with pytest.raises(RuntimeError, match="empty research response"):
