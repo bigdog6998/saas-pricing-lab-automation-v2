@@ -24,14 +24,17 @@ MIN_ARTICLE_WORDS = 10
 
 
 class PublishedQuotationLedgerMismatchError(ValueError):
-    """A published quotation is absent from the DIRECT claim ledger."""
+    """A published quotation failed a specific source or ledger check."""
 
-    def __init__(self, quotation: str):
+    def __init__(self, quotation: str, reason: str, matching_urls=None):
         self.quotation = quotation
+        self.reason = reason
+        self.matching_urls = tuple(matching_urls or ())
+        preview = json.dumps(quotation[:240], ensure_ascii=False)
         super().__init__(
-            "A published quotation must be an exact, character-for-character "
-            "contiguous fetched source passage and, when a claim ledger is supplied, "
-            "a DIRECT quotation from that same source."
+            f"Published quotation validation failed ({reason}); "
+            f"quotation_preview={preview}; "
+            f"matching_source_count={len(self.matching_urls)}."
         )
 
 
@@ -224,13 +227,17 @@ def validate_published_quotations(
             if quote_matches_source(exact, source_text)
         ]
         if not matching_urls:
-            raise PublishedQuotationLedgerMismatchError(exact)
+            raise PublishedQuotationLedgerMismatchError(
+                exact, "not_found_in_fetched_source"
+            )
         if allowed_quotes is not None and not any(
             ledger_url in matching_urls
             and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
             for ledger_url, ledger_quote in allowed_quotes
         ):
-            raise PublishedQuotationLedgerMismatchError(exact)
+            raise PublishedQuotationLedgerMismatchError(
+                exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
+            )
         if not any(url in linked_targets for url in matching_urls):
             raise ValueError(
                 "Every published quotation must have a clickable reference "

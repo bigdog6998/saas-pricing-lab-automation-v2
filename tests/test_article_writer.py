@@ -262,8 +262,14 @@ def test_article_writer_rejects_quote_that_is_not_verbatim():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="fetched source passage"):
+    with pytest.raises(
+        article_writer.PublishedQuotationLedgerMismatchError,
+        match="not_found_in_fetched_source",
+    ) as error:
         article_writer.validate_published_quotations(article, sources)
+    assert error.value.quotation == (
+        "Official CRM pricing details from the vendor website today."
+    )
 
 
 def test_article_writer_rejects_verbatim_quote_without_clickable_source_link():
@@ -331,7 +337,7 @@ def test_article_writer_rejects_case_changed_published_quote():
         "source_url": "https://example.com/pricing",
         "content": "Official CRM pricing details from the vendor website.",
     }]
-    with pytest.raises(ValueError, match="character-for-character"):
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
         article_writer.validate_published_quotations(article, sources)
 
 
@@ -675,7 +681,7 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
         "source_url": "https://example.com/pricing",
         "content": "The “Pro” plan costs $20–$30 per month.",
     }]
-    with pytest.raises(ValueError, match="exact"):
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
         article_writer.validate_published_quotations(article, sources)
 
 
