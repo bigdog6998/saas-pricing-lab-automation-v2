@@ -132,7 +132,7 @@ def _published_link_targets(article: str) -> set:
             re.IGNORECASE,
         )
         collapsed = re.compile(
-            r'\[' + re.escape(label) + r'\](?!\s*\()',
+            r'\[' + re.escape(label) + r'\](?!\s*(?:\(|:))',
             re.IGNORECASE,
         )
         if reference.search(article) or collapsed.search(article):
