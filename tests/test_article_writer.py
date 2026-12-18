@@ -190,6 +190,28 @@ def test_article_writer_rejects_verbatim_quote_without_clickable_source_link():
         article_writer.validate_published_quotations(article, sources)
 
 
+@pytest.mark.parametrize(
+    "source_link",
+    [
+        '[Source 1](https://example.com/pricing "Official pricing page")',
+        '[Source 1](<https://example.com/pricing>)',
+        '[Source 1][pricing-source]\n\n[pricing-source]: https://example.com/pricing',
+        '<https://example.com/pricing>',
+    ],
+)
+def test_article_writer_accepts_clickable_markdown_source_link_variants(source_link):
+    article = (
+        '"Official CRM pricing details from the vendor website." '
+        + source_link
+    )
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": "Official CRM pricing details from the vendor website.",
+    }]
+    article_writer.validate_published_quotations(article, sources)
+
+
+
 def test_article_writer_rejects_missing_claim_ledger(monkeypatch):
     record = valid_research_record()
     record.pop("claim_evidence_map")
