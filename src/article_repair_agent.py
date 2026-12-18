@@ -314,10 +314,17 @@ LEDGER CONSTRAINTS:
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    client = genai.Client(api_key=api_key.strip())
+    from google.genai import types as genai_types
+    client = genai.Client(
+        api_key=api_key.strip(),
+        http_options=genai_types.HttpOptions(timeout=45_000),
+    )
     try:
         response, used_model = generate_content_with_fallback(
-            client, prompt, model, fallback_model
+            client, prompt, model, fallback_model,
+            max_attempts=1,
+            fallback_max_attempts=1,
+            allow_fallback=False,
         )
     finally:
         client.close()
