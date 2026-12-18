@@ -243,7 +243,7 @@ def test_transient_source_timeout_moves_to_discovered_alternative(tmp_path, monk
     monkeypatch.setattr(research_pipeline.time, "sleep", delays.append)
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
-        lambda **kwargs: [kwargs["seed_urls"][0], "https://other.example/pricing"],
+        lambda **kwargs: ["https://other.example/pricing"],
     )
     # The discovered alternative is served by the normal test fetcher.
     def fetch_alternative(url, approved_domains):
