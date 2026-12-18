@@ -169,3 +169,44 @@ def test_default_daily_input_character_budget_is_three_million(monkeypatch, tmp_
         match=r"Daily Gemini input-character budget reached \(3000000 used \+ 1 requested > 3000000 characters\)",
     ):
         reserve_gemini_request("model-a", "x")
+
+
+def test_budget_caps_can_be_disabled_for_testing_without_losing_usage_tracking(
+    monkeypatch, tmp_path
+):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_ENFORCE_BUDGET", "false")
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "1")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_DAY", "1")
+    monkeypatch.setenv("GEMINI_MAX_INPUT_CHARS_PER_MONTH", "1")
+
+    reserve_gemini_request("model-a", "first request")
+    reserve_gemini_request("model-a", "second request")
+
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    assert saved["days"][day] == {"requests": 2, "input_chars": 26}
+    assert saved["months"][month] == {"requests": 2, "input_chars": 26}
+
+
+def test_budget_enforcement_remains_enabled_by_default(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.delenv("GEMINI_ENFORCE_BUDGET", raising=False)
+    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
+
+    reserve_gemini_request("model-a", "first")
+    with pytest.raises(GeminiBudgetExceeded, match="Daily Gemini request budget reached"):
+        reserve_gemini_request("model-a", "second")
+
+
+def test_invalid_budget_enforcement_setting_fails_closed(monkeypatch, tmp_path):
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_ENFORCE_BUDGET", "sometimes")
+
+    with pytest.raises(GeminiBudgetExceeded, match="GEMINI_ENFORCE_BUDGET must be a boolean"):
+        reserve_gemini_request("model-a", "prompt")
