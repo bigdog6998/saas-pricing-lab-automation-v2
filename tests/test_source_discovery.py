@@ -346,6 +346,30 @@ def test_discovered_url_shape_rejects_unsafe_destinations(url):
 
 
 
+def test_discovery_retry_prompts_use_distinct_targeted_search_strategies():
+    common = {
+        "topic_id": "saas-market",
+        "title": "SaaS pricing models",
+        "research_prompt": "Research usage-based pricing adoption and market benchmarks.",
+        "seed_urls": ["https://paddle.com/blog/pricing"],
+        "target_sources": 6,
+        "target_domains": 4,
+        "target_independent_domains": 3,
+        "vendor_domains": ["paddle.com"],
+    }
+    first = source_discovery._build_discovery_prompt(attempt=1, **common)
+    second = source_discovery._build_discovery_prompt(attempt=2, **common)
+    third = source_discovery._build_discovery_prompt(attempt=3, **common)
+
+    assert "RECOVERY SEARCH STRATEGY — PASS 2" in second
+    assert "Break the research scope into its most important" in second
+    assert "RECOVERY SEARCH STRATEGY — PASS 3" in third
+    assert "Change both" in third
+    assert "grounding metadata" in third
+    assert "RECOVERY SEARCH STRATEGY" not in first
+    assert second != third
+
+
 def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
     prompt = source_discovery._build_discovery_prompt(
         topic_id="saas-market",

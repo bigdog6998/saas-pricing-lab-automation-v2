@@ -20,7 +20,7 @@ from .approved_sources import (
 )
 
 
-DISCOVERY_POLICY_VERSION = 3
+DISCOVERY_POLICY_VERSION = 4
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 3
 BLOCKED_DISCOVERY_HOSTS = {
@@ -150,13 +150,32 @@ def _build_discovery_prompt(topic_id, title, research_prompt, seed_urls, attempt
         "(No specific vendor roots supplied; the known vendor-publisher registry still applies.)"
     )
     retry_guidance = ""
-    if attempt > 1:
+    if attempt == 2:
         retry_guidance = """
-The first discovery pass did not meet the requested source/domain coverage.
-Broaden the search with different query wording and different publisher types.
-Look for academic papers, public datasets, industry surveys, analyst research,
-regulatory/standards material, and independent specialist reporting where
-relevant. Avoid returning the same publisher under another URL.
+RECOVERY SEARCH STRATEGY — PASS 2:
+The first pass did not produce enough grounded publisher pages. Do not repeat
+the same broad search. Break the research scope into its most important
+subquestions and search each with focused, natural-language queries. Use
+alternative terms and synonyms from the research scope. Prioritize distinct
+independent publishers, including relevant analyst research, academic work,
+industry surveys, specialist reporting, and transparent datasets. Return only
+pages that directly help answer a named subquestion. Avoid every seed publisher
+and every URL already surfaced in earlier passes where alternatives exist.
+"""
+    elif attempt >= 3:
+        retry_guidance = """
+RECOVERY SEARCH STRATEGY — PASS 3:
+Earlier passes did not produce enough grounded publisher pages. Change both
+the search wording and the publisher mix; do not repeat earlier broad queries.
+Search for the topic's core concepts using alternate terminology and narrower
+question phrases. Where relevant, try distinct source categories such as
+government or standards publications, university research, named industry
+surveys, analyst reports, independent product research, and specialist
+publications. Prefer a directly relevant page from a new publisher over
+another page from a publisher already represented. Do not pad results with
+generic home pages, weak commentary, or unrelated pages. Return only URLs
+present in Google Search grounding metadata; search snippets and ungrounded
+model-suggested URLs are not candidates.
 """
     return f"""
 Find additional directly relevant research pages across the open web for the specific research topic.
