@@ -1195,6 +1195,63 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     assert len(fetch_calls) == 1
 
 
+def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
+    valid_research = research_pipeline.research
+    initial = valid_research(
+        "initial",
+        source_content=(
+            "VERIFIED SOURCE 1: https://example.com/pricing\\n"
+            "Official pricing information. The Starter plan costs $20 per month."
+        ),
+    )
+    invalid = dict(initial)
+    invalid["research"] = initial["research"].replace(
+        "Exact quotation: The Starter plan costs $20 per month.",
+        "Exact quotation: The Starter plan costs $25 per month.",
+    )
+    # A focused repair may return only the corrected evidence entry. The
+    # pipeline must merge it into the already validated brief, not require
+    # Gemini to regenerate unrelated sections or the readiness decision.
+    repair_only = {
+        "research": (
+            "## Claim-Level Evidence Map\\n"
+            "Claim: The Starter plan costs $20 per month.\\n"
+            "Source URL: https://example.com/pricing\\n"
+            "Exact quotation: The Starter plan costs $20 per month.\\n"
+            "Qualification: Monthly price as stated.\\n"
+            "Evidence status: DIRECT\\n"
+        ),
+        "model": "repair-model",
+    }
+    responses = [invalid, repair_only]
+    prompts = []
+
+    def research_with_focused_repair(prompt, source_content=""):
+        prompts.append(prompt)
+        return responses.pop(0)
+
+    monkeypatch.setattr(research_pipeline, "research", research_with_focused_repair)
+    result = research_pipeline.research_official_source(
+        "quote-repair-preserve-readiness",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(prompts) == 2
+    assert result["research_readiness"]["decision"] == "READY"
+    assert "## Research Readiness" in result["research"]
+    assert result["model"] == "repair-model"
+    assert result["claim_evidence_map"][0]["quote"] == (
+        "The Starter plan costs $20 per month."
+    )
+    assert "## Source-Based Findings" in result["research"]
+    assert len(fetch_calls) == 1
+
+
 def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
     tmp_path, monkeypatch
 ):
