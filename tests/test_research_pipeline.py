@@ -1678,3 +1678,88 @@ def test_quote_repair_rephrased_claim_fails_when_no_exact_source_quote_exists():
         research_pipeline._replace_repaired_claim_entry(
             original, repaired, error, source_records=source_records
         )
+
+
+
+def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    base = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan costs $20 per month.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan costs $20 per month.\\n"
+        "Qualification: Monthly price as stated.\\n"
+        "Evidence status: DIRECT\\n"
+        "## Source-Based Findings\\nVerified official information.\\n"
+        "## Pricing and Plans\\nVerified pricing details.\\n"
+    )
+    monkeypatch.setattr(
+        research_pipeline, "research",
+        lambda prompt, source_content="": {
+            "research": base, "model": "test-model",
+            "source_content_length": len(source_content),
+        },
+    )
+    recovered = (
+        "## Research Readiness\\n"
+        "Decision: READY\\n"
+        "Core questions covered: plan price and billing period.\\n"
+        "Critical gaps: features and usage limits."
+    )
+    calls = []
+    monkeypatch.setattr(
+        research_pipeline, "complete_research_readiness",
+        lambda brief, sources: calls.append((brief, sources)) or recovered,
+    )
+
+    result = research_pipeline.research_official_source(
+        "readiness-recovery-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(calls) == 1
+    assert calls[0][0] == base
+    assert "The Starter plan costs $20 per month." in result["research"]
+    assert "Decision: READY" in result["research"]
+    assert result["research"].count("## Claim-Level Evidence Map") == 1
+
+
+def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
+    setup_research_mocks(tmp_path, monkeypatch)
+    held = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan costs $20 per month.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan costs $20 per month.\\n"
+        "Qualification: Monthly price as stated.\\n"
+        "Evidence status: DIRECT\\n"
+        "## Research Readiness\\n"
+        "Decision: HOLD\\n"
+        "Core questions covered: price only.\\n"
+        "Critical gaps: insufficient detail for a useful article."
+    )
+    monkeypatch.setattr(
+        research_pipeline, "research",
+        lambda prompt, source_content="": {
+            "research": held, "model": "test-model",
+            "source_content_length": len(source_content),
+        },
+    )
+    recovery_calls = []
+    monkeypatch.setattr(
+        research_pipeline, "complete_research_readiness",
+        lambda *args: recovery_calls.append(args),
+    )
+
+    with pytest.raises(ValueError, match="Research recommends HOLD"):
+        research_pipeline.research_official_source(
+            "readiness-hold-topic",
+            "Research official pricing.",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+    assert recovery_calls == []
