@@ -44,6 +44,7 @@ MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 30000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
+MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
 
 
 class ClaimEvidenceQuoteMismatchError(ValueError):
@@ -991,7 +992,7 @@ def research_official_source(
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
 
     policy_guidance = (
-        f"\\n\\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
+        f"\n\nTOPIC-ADAPTIVE EVIDENCE POLICY: {research_policy['topic_class']}. "
         f"Minimum evidence floor: {research_policy['minimum_sources']} high-quality source(s) "
         f"from {research_policy['minimum_domains']} publisher domain(s), including "
         f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
@@ -1000,7 +1001,7 @@ def research_official_source(
         f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
         "not mandatory gates; do not pad weak evidence. Decide READY or HOLD "
         "from the actual claim-level evidence and critical gaps. If a useful narrower article is supported, choose READY even when broader subtopics remain unanswered; list those as limitations. Choose HOLD only when no useful coherent article can be supported or an in-scope essential claim cannot be verified. "
-        f"Policy rationale: {research_policy['rationale']}\\n\\n"
+        f"Policy rationale: {research_policy['rationale']}\n\n"
         "SAFEGUARD-GUIDED RESEARCH BLUEPRINT: Use the deterministic source "
         "safeguard report below to shape the research synthesis. Match each "
         "claim to the source role and page evidence that can support it; "
@@ -1015,9 +1016,9 @@ def research_official_source(
         "cover only part of a broad prompt, narrow the article to a useful supported "
         "scope and list remaining questions as limitations; do not HOLD solely because "
         "an unanswered subtopic falls outside that scope. The independent claim ledger "
-        "and post-draft audits remain mandatory.\\n"
-        "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\\n"
-        f"{safeguard_guidance_text}\\n"
+        "and post-draft audits remain mandatory.\n"
+        "BEGIN DETERMINISTIC SOURCE SAFEGUARD REPORT\n"
+        f"{safeguard_guidance_text}\n"
         "END DETERMINISTIC SOURCE SAFEGUARD REPORT"
         f"{single_source_fallback_guidance}"
     )
@@ -1039,44 +1040,54 @@ def research_official_source(
         )
 
     research_readiness = validate_research_readiness(result["research"])
-    try:
-        claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
-    except ClaimEvidenceQuoteMismatchError as first_error:
-        # A single focused repair gives the model one chance to correct a
-        # quotation-formatting mistake. The deterministic verifier remains
-        # authoritative; a second mismatch still blocks the research.
-        repair_prompt = (
-            prompt + policy_guidance
-            + "\n\nBOUNDED CLAIM-QUOTE REPAIR: The deterministic verifier identified "
-            "this specific invalid DIRECT entry in your previous response:\n"
-            f"Claim: {first_error.claim}\n"
-            f"Source URL: {first_error.source_url}\n"
-            f"Rejected quotation: {first_error.quotation}\n"
-            "Correct only the affected evidence entry and any dependent summary. "
-            "Use the supplied fetched source text as the sole authority. Copy a "
-            "replacement quotation as one complete, contiguous passage exactly as "
-            "printed, preserving every word, number, qualifier, and punctuation "
-            "mark. Never guess or reconstruct missing words. If no exact passage "
-            "supports the claim, mark that entry AMBIGUOUS or ABSENT and explain "
-            "the limitation; do not keep it DIRECT. Preserve all other valid "
-            "evidence entries, required headings, and Research Readiness section. "
-            "Do not relax any evidence requirement."
-        )
-        repaired = research(repair_prompt, source_content=source_content)
-        if (
-            not isinstance(repaired, dict)
-            or not isinstance(repaired.get("research"), str)
-            or not repaired["research"].strip()
-            or len(repaired["research"]) > MAX_RESEARCH_CONTENT
-            or not isinstance(repaired.get("model"), str)
-            or not repaired["model"].strip()
-        ):
-            raise ValueError(
-                "The bounded claim-quote repair returned an invalid research result."
-            ) from first_error
-        result = repaired
-        research_readiness = validate_research_readiness(result["research"])
-        claim_evidence_map = validate_claim_evidence_map(result["research"], source_records)
+    quote_repair_attempts = 0
+    while True:
+        try:
+            claim_evidence_map = validate_claim_evidence_map(
+                result["research"], source_records
+            )
+            break
+        except ClaimEvidenceQuoteMismatchError as quote_error:
+            if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
+                raise
+            quote_repair_attempts += 1
+            # A bounded, targeted repair may correct more than one independent
+            # quote mismatch across successive responses. The deterministic
+            # source-text verifier remains authoritative after every attempt.
+            repair_prompt = (
+                prompt + policy_guidance
+                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
+                f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
+                "The deterministic verifier identified this invalid DIRECT "
+                "entry in your previous response:\n"
+                f"Claim: {quote_error.claim}\n"
+                f"Source URL: {quote_error.source_url}\n"
+                f"Rejected quotation: {quote_error.quotation}\n"
+                "Correct only the affected evidence entry and any dependent "
+                "summary. Use the supplied fetched source text as the sole "
+                "authority. Copy a replacement quotation as one complete, "
+                "contiguous passage exactly as printed, preserving every word, "
+                "number, qualifier, and punctuation mark. Never guess or "
+                "reconstruct missing words. If no exact passage supports the "
+                "claim, mark that entry AMBIGUOUS or ABSENT and explain the "
+                "limitation; do not keep it DIRECT. Preserve all other valid "
+                "evidence entries, required headings, and Research Readiness "
+                "section. Do not relax any evidence requirement."
+            )
+            repaired = research(repair_prompt, source_content=source_content)
+            if (
+                not isinstance(repaired, dict)
+                or not isinstance(repaired.get("research"), str)
+                or not repaired["research"].strip()
+                or len(repaired["research"]) > MAX_RESEARCH_CONTENT
+                or not isinstance(repaired.get("model"), str)
+                or not repaired["model"].strip()
+            ):
+                raise ValueError(
+                    "The bounded claim-quote repair returned an invalid research result."
+                ) from quote_error
+            result = repaired
+            research_readiness = validate_research_readiness(result["research"])
 
     record = {
         "title": title,

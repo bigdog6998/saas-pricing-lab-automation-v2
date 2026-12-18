@@ -1195,6 +1195,52 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     assert len(fetch_calls) == 1
 
 
+def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
+    valid_research = research_pipeline.research
+    base = valid_research(
+        "initial",
+        source_content=(
+            "VERIFIED SOURCE 1: https://example.com/pricing\n"
+            "Official pricing information. The Starter plan costs $20 per month."
+        ),
+    )
+    invalid_one = dict(base)
+    invalid_one["research"] = base["research"].replace(
+        "Exact quotation: The Starter plan costs $20 per month.",
+        "Exact quotation: The Starter plan costs $25 per month.",
+    )
+    invalid_two = dict(base)
+    invalid_two["research"] = base["research"].replace(
+        "Exact quotation: The Starter plan costs $20 per month.",
+        "Exact quotation: The Starter plan costs $30 per month.",
+    )
+    responses = [invalid_one, invalid_two, base]
+    prompts = []
+
+    def research_with_two_repairs(prompt, source_content=""):
+        prompts.append(prompt)
+        return responses.pop(0)
+
+    monkeypatch.setattr(research_pipeline, "research", research_with_two_repairs)
+    result = research_pipeline.research_official_source(
+        "two-quote-repair-topic",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(prompts) == 3
+    assert "BOUNDED CLAIM-QUOTE REPAIR (1/2)" in prompts[1]
+    assert "BOUNDED CLAIM-QUOTE REPAIR (2/2)" in prompts[2]
+    assert result["claim_evidence_map"][0]["quote"] == (
+        "The Starter plan costs $20 per month."
+    )
+    assert len(fetch_calls) == 1
+
+
 def test_claim_evidence_map_requires_direct_evidence():
     brief = (
         "## Claim-Level Evidence Map\nClaim: Billing is unclear.\n"
