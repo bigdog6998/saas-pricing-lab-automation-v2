@@ -407,3 +407,24 @@ def test_strict_stage_can_disable_retries_and_fallback():
             sleep=lambda delay: None,
         )
     assert client.models.calls == ["primary-model"]
+
+def test_retries_gateway_deadline_timeout_504():
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise FakeAPIError(504)
+        return "success"
+
+    result = run_with_retry(
+        operation,
+        max_attempts=2,
+        sleep=waits.append,
+    )
+
+    assert result == "success"
+    assert len(attempts) == 2
+    assert waits == [5]
+
