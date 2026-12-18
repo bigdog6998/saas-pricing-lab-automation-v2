@@ -334,13 +334,25 @@ def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
                     max(0, position - 350),
                     min(len(content), position + len(quote) + 650),
                 ))
-    for term in sorted(terms, key=lambda item: (-len(item), item)):
-        position = lowered.find(term)
-        if position >= 0:
-            windows.append((
-                max(0, position - 350),
-                min(len(content), position + len(term) + 650),
-            ))
+    # Rank complete source paragraphs by how much of the current batch's
+    # language they actually support. Searching only the first occurrence of
+    # each word can select irrelevant navigation or boilerplate near the top
+    # of a page while omitting the useful evidence farther down.
+    paragraph_matches = []
+    for paragraph in re.finditer(r"[^\n]+(?:\n(?!\n)[^\n]+)*", content):
+        text = paragraph.group(0).strip()
+        start, end = paragraph.span()
+        paragraph_terms = _audit_tokens(text)
+        overlap = len(terms & paragraph_terms)
+        if overlap:
+            # Prefer evidence-dense paragraphs without letting long boilerplate
+            # win solely because it repeats many words.
+            score = overlap / max(1, len(paragraph_terms) ** 0.5)
+            paragraph_matches.append((score, start, end))
+    paragraph_matches.sort(key=lambda item: (-item[0], item[1]))
+    for _, start, end in paragraph_matches[:20]:
+        windows.append((max(0, start - 250), min(len(content), end + 350)))
+
     if not windows:
         return content[:AUDIT_SOURCE_EXCERPT_CHARS]
     windows.sort()
