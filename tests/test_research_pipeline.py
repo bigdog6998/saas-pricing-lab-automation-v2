@@ -1581,14 +1581,16 @@ def test_source_fetch_does_not_retry_permanent_403(monkeypatch):
 
 
 def test_source_fetch_retries_timeout_once_then_allows_fallback(monkeypatch):
+    from urllib.error import URLError
+
     calls = []
     def timeout(url, domains):
         calls.append(url)
-        raise TimeoutError("publisher timed out")
+        raise URLError(TimeoutError("publisher timed out"))
 
     monkeypatch.setattr(research_pipeline, "fetch_official_page", timeout)
     monkeypatch.setattr(research_pipeline.time, "sleep", lambda delay: None)
-    with pytest.raises(TimeoutError):
+    with pytest.raises(URLError):
         research_pipeline._fetch_source_with_retry(
             "https://publisher.example/article", ["publisher.example"]
         )
