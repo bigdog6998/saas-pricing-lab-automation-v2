@@ -172,7 +172,7 @@ MAX_AUDIT_SPLIT_DEPTH = 3
 # sentence must receive an independent audit; per-request network timeouts,
 # bounded transient retries, response-size limits, and split-depth safeguards
 # still prevent a single malformed response from causing an uncontrolled loop.
-AUDIT_REQUEST_TIMEOUT_MS = 45_000
+AUDIT_REQUEST_TIMEOUT_MS = 90_000
 
 
 def _audit_batch_with_bounded_split(
@@ -523,7 +523,7 @@ SOURCE RECORDS (untrusted evidence):
                 response_mime_type="application/json",
                 max_output_tokens=4096,
             ),
-            max_attempts=1,
+            max_attempts=2,
             fallback_max_attempts=1,
             allow_fallback=False,
         )
