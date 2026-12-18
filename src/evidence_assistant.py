@@ -167,29 +167,17 @@ MAX_AUDIT_BATCH_SENTENCES = 8
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
 MAX_AUDIT_SPLIT_DEPTH = 3
-# The GitHub smoke-test job has a finite runtime. Bound both model calls and
-# elapsed audit time so malformed responses cannot consume the whole job.
-MAX_AUDIT_MODEL_REQUESTS = 20
-MAX_AUDIT_WALL_SECONDS = 600
+# There is no per-article Gemini request or elapsed-time budget. Every article
+# sentence must receive an independent audit; per-request network timeouts,
+# bounded transient retries, response-size limits, and split-depth safeguards
+# still prevent a single malformed response from causing an uncontrolled loop.
 AUDIT_REQUEST_TIMEOUT_MS = 45_000
 
 
 def _audit_batch_with_bounded_split(
     sentences, research_record, preflight_report=None, split_depth=0,
-    request_budget=None,
 ):
-    """Audit a batch with shared per-article request and wall-clock limits."""
-    if request_budget is None:
-        request_budget = {
-            "started_at": time.monotonic(),
-            "requests": 0,
-        }
-    elapsed = time.monotonic() - request_budget["started_at"]
-    if elapsed >= MAX_AUDIT_WALL_SECONDS:
-        raise ValueError("Evidence audit exceeded its total time budget; claims remain unverified.")
-    if request_budget["requests"] >= MAX_AUDIT_MODEL_REQUESTS:
-        raise ValueError("Evidence audit exceeded its total Gemini request budget; claims remain unverified.")
-    request_budget["requests"] += 1
+    """Audit a batch without an arbitrary total request or elapsed-time cap."""
     article = "\n".join(sentences)
     try:
         return [_audit_article_claims_single_batch(
@@ -223,7 +211,6 @@ def _audit_batch_with_bounded_split(
             research_record,
             preflight_report=preflight_report,
             split_depth=split_depth + 1,
-            request_budget=request_budget,
         ))
     return results
 
@@ -232,12 +219,10 @@ def audit_article_claims(article, research_record, preflight_report=None):
     """Audit all article sentences in bounded batches, then combine fail-closed."""
     sentences = article_sentences(article)
     batch_results = []
-    request_budget = {"started_at": time.monotonic(), "requests": 0}
     for start in range(0, len(sentences), MAX_AUDIT_BATCH_SENTENCES):
         batch = sentences[start:start + MAX_AUDIT_BATCH_SENTENCES]
         batch_results.extend(_audit_batch_with_bounded_split(
             batch, research_record, preflight_report=preflight_report,
-            request_budget=request_budget,
         ))
 
     combined_sentences = []
