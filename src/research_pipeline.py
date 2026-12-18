@@ -541,39 +541,45 @@ def _replace_repaired_claim_entry(
     repaired_research: str,
     quote_error: ClaimEvidenceQuoteMismatchError,
 ) -> str:
-    """Merge only the repaired claim entry, preserving the validated original brief.
+    """Merge one repaired claim while retaining its original identity and source.
 
-    A quote-repair response is not allowed to replace or erase the original
-    Research Readiness decision, source findings, or unrelated claim entries.
-    The merged brief is run through the deterministic evidence-map validator
-    again before it can be cached or used downstream.
+    The repair model may wrap a long claim across lines or slightly reformat a
+    URL. Match the claim by whitespace-insensitive text, then restore the exact
+    original claim and source URL. The deterministic quote validator still
+    checks the replacement quotation against the original fetched source.
     """
     section_pattern = re.compile(
         r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)"
     )
 
-    def matching_entry(text):
+    def normalized_claim(value):
+        return " ".join((value or "").split())
+
+    def matching_entry(text, require_original_url=False):
         section = section_pattern.search(text or "")
         if not section:
             return None
         body = section.group(1)
         starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
         matches = []
-        for index, start in enumerate(starts):
-            end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
-            entry = body[start.start():end]
-            claim_match = re.search(r"(?im)^Claim\s*:\s*(.*?)\s*$", entry)
+        for index, entry_start in enumerate(starts):
+            entry_end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
+            entry = body[entry_start.start():entry_end]
+            claim_match = re.search(
+                r"(?ims)^Claim\s*:\s*(.*?)(?=^Source URL\s*:)",
+                entry,
+            )
             url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
-            if (
-                claim_match
-                and url_match
-                and claim_match.group(1).strip() == quote_error.claim
-                and url_match.group(1).strip() == quote_error.source_url
-            ):
-                matches.append((section, body, start.start(), end, entry))
+            if not claim_match or not url_match:
+                continue
+            if normalized_claim(claim_match.group(1)) != normalized_claim(quote_error.claim):
+                continue
+            if require_original_url and url_match.group(1).strip() != quote_error.source_url:
+                continue
+            matches.append((section, body, entry_start.start(), entry_end, entry))
         return matches[0] if len(matches) == 1 else None
 
-    original = matching_entry(original_research)
+    original = matching_entry(original_research, require_original_url=True)
     repaired = matching_entry(repaired_research)
     if original is None or repaired is None:
         raise ValueError(
@@ -585,17 +591,29 @@ def _replace_repaired_claim_entry(
     replacement = repaired_entry.strip()
     if not replacement:
         raise ValueError("The bounded quote repair returned an empty claim entry.")
-    # Preserve the original entry's trailing line break so the next Markdown
-    # heading cannot become attached to the Evidence status field.
+
+    # Restore identity fields from the original invalid entry. This prevents a
+    # repair response from silently changing the claim or redirecting its source.
+    replacement, claim_count = re.subn(
+        r"(?ims)^Claim\s*:\s*.*?(?=^Source URL\s*:)",
+        lambda _: f"Claim: {quote_error.claim}\n",
+        replacement,
+        count=1,
+    )
+    replacement, url_count = re.subn(
+        r"(?im)^Source URL\s*:\s*\S+\s*$",
+        lambda _: f"Source URL: {quote_error.source_url}",
+        replacement,
+        count=1,
+    )
+    if claim_count != 1 or url_count != 1:
+        raise ValueError("The bounded quote repair omitted a required claim identity field.")
+
     trailing_newlines = len(original_entry) - len(original_entry.rstrip("\r\n"))
     if trailing_newlines:
         replacement += original_entry[-trailing_newlines:]
 
-    merged_body = (
-        original_body[:start]
-        + replacement
-        + original_body[end:]
-    )
+    merged_body = original_body[:start] + replacement + original_body[end:]
     section_start = original_section.start(1)
     section_end = original_section.end(1)
     return (

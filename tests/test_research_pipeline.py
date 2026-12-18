@@ -1507,3 +1507,43 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
                 )
             ),
         }
+
+
+
+def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing/\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    repaired = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20\n"
+        "per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url="https://example.com/pricing/",
+        quotation="The Starter plan costs $25 per month.",
+    )
+
+    merged = research_pipeline._replace_repaired_claim_entry(
+        original, repaired, error
+    )
+    assert "Claim: The Starter plan costs $20 per month.\n" in merged
+    assert "Source URL: https://example.com/pricing/\n" in merged
+    assert "Exact quotation: The Starter plan costs $20 per month.\n" in merged
+    verified = research_pipeline.validate_claim_evidence_map(
+        merged,
+        [{
+            "source_url": "https://example.com/pricing/",
+            "content": "Official pricing. The Starter plan costs $20 per month.",
+        }],
+    )
+    assert verified[0]["evidence_status"] == "DIRECT"
