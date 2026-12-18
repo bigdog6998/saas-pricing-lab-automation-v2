@@ -322,7 +322,11 @@ LEDGER CONSTRAINTS:
     try:
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
-            max_attempts=1,
+            # Keep this to one repair generation, but retry one transient
+            # transport/server failure. A 45-second request can fail with 504
+            # during temporary Gemini load; abandoning the only repair attempt
+            # wastes the completed research, draft, and review work.
+            max_attempts=2,
             fallback_max_attempts=1,
             allow_fallback=False,
         )

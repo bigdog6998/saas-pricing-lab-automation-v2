@@ -170,6 +170,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     import src.article_repair_agent as repair_module
 
     prompts = []
+    retry_settings = []
 
     class FakeResponse:
         text = "# Repaired Article\\n\\nA useful revised draft."
@@ -189,6 +190,15 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
         repair_module.genai, "Client", lambda **kwargs: FakeClient(kwargs["api_key"])
+    )
+
+    def fake_generate_with_retry(client, prompt, model, fallback, **kwargs):
+        retry_settings.append(kwargs)
+        response = client.models.generate_content(model=model, contents=prompt)
+        return response, model
+
+    monkeypatch.setattr(
+        repair_module, "generate_content_with_fallback", fake_generate_with_retry
     )
     report = {
         "passed": False,
@@ -214,6 +224,11 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         primary_keyword="pricing",
     )
     assert result["article"].startswith("# Repaired Article")
+    assert retry_settings == [{
+        "max_attempts": 2,
+        "fallback_max_attempts": 1,
+        "allow_fallback": False,
+    }]
     assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
     assert "Do not override, relax," in prompts[0]
     assert "or reinterpret any safeguard" in prompts[0]
