@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .gemini_research import research
+from .gemini_research import research, complete_research_readiness
 from .research_policy import build_research_policy
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
@@ -1183,7 +1183,29 @@ def research_official_source(
             "The research provider returned an invalid result."
         )
 
-    research_readiness = validate_research_readiness(result["research"])
+    try:
+        research_readiness = validate_research_readiness(result["research"])
+    except ValueError as readiness_error:
+        # Recover only a missing/malformed readiness block. A valid HOLD
+        # decision is authoritative and must never be retried into READY.
+        recoverable_readiness_errors = {
+            "Research brief is missing its required Research Readiness decision.",
+            "Research brief has no valid READY or HOLD decision.",
+            "Research readiness report is missing core coverage or critical gaps.",
+        }
+        if str(readiness_error) not in recoverable_readiness_errors:
+            raise
+        readiness_section = complete_research_readiness(
+            result["research"], source_content
+        )
+        if not isinstance(readiness_section, str) or not readiness_section.strip():
+            raise ValueError("Research-readiness recovery returned no decision.")
+        repaired_brief = result["research"].rstrip() + "\n\n" + readiness_section.strip()
+        if len(repaired_brief) > MAX_RESEARCH_CONTENT:
+            raise ValueError("Recovered research brief exceeds the allowed size.")
+        result["research"] = repaired_brief
+        research_readiness = validate_research_readiness(result["research"])
+
     quote_repair_attempts = 0
     while True:
         try:

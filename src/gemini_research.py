@@ -1,3 +1,4 @@
+import json
 import os
 
 from google import genai
@@ -362,3 +363,85 @@ Do not include commentary about these instructions.
     }
 
 
+
+
+def complete_research_readiness(research_text: str, source_content: str) -> str:
+    """Ask Gemini for only a missing readiness decision, grounded in existing evidence.
+
+    This bounded recovery does not rewrite the research brief or evidence map.
+    The pipeline still validates the returned decision and every direct quote.
+    """
+    if not isinstance(research_text, str) or not research_text.strip():
+        raise ValueError("A non-empty research brief is required for readiness recovery.")
+    if not isinstance(source_content, str) or not source_content.strip():
+        raise ValueError("Fetched source content is required for readiness recovery.")
+    if len(research_text) > MAX_RESEARCH_LENGTH or len(source_content) > MAX_SOURCE_CONTENT_LENGTH:
+        raise ValueError("Readiness recovery input exceeds the allowed size.")
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    if not isinstance(model, str) or not model.strip():
+        raise RuntimeError("GEMINI_MODEL is invalid.")
+
+    prompt = f"""Assess whether the existing research brief supports a useful, focused article.
+Use ONLY the supplied brief and fetched source text. Do not invent facts or fill evidence gaps.
+Return ONLY valid JSON with exactly these string fields:
+{{"decision":"READY or HOLD","core_questions_covered":"...","critical_gaps":"..."}}
+Choose READY only if the existing brief contains a coherent useful scope directly supported by the sources. A narrower scope is allowed; identify unanswered broader questions as critical gaps. Choose HOLD if no useful coherent scope is supported, sources are unreliable or contradictory, or essential in-scope claims are unverified. Never choose READY merely because sources are official.
+Core questions covered must name concrete questions answered by the evidence. Critical gaps must identify material unanswered questions or say "none".
+Do not rewrite, amend, or validate quotations. This call supplies only the missing readiness assessment; downstream deterministic validation remains authoritative.
+
+EXISTING RESEARCH BRIEF:
+{research_text}
+
+FETCHED OFFICIAL SOURCE TEXT:
+{source_content}
+"""
+    client = genai.Client(
+        api_key=api_key.strip(),
+        http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
+    )
+    try:
+        response, _ = generate_content_with_fallback(
+            client,
+            prompt,
+            model,
+            fallback_model,
+            config=genai_types.GenerateContentConfig(
+                response_mime_type="application/json",
+                max_output_tokens=500,
+            ),
+        )
+    finally:
+        client.close()
+
+    response_text = getattr(response, "text", None)
+    if not isinstance(response_text, str) or not response_text.strip():
+        raise RuntimeError("Gemini returned an empty research-readiness recovery.")
+    try:
+        payload = json.loads(response_text)
+    except json.JSONDecodeError as error:
+        raise ValueError("Gemini returned malformed research-readiness JSON.") from error
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"decision", "core_questions_covered", "critical_gaps"}
+        or payload.get("decision") not in {"READY", "HOLD"}
+        or not isinstance(payload.get("core_questions_covered"), str)
+        or not payload["core_questions_covered"].strip()
+        or not isinstance(payload.get("critical_gaps"), str)
+        or not payload["critical_gaps"].strip()
+    ):
+        raise ValueError("Gemini returned an invalid research-readiness assessment.")
+
+    core = " ".join(payload["core_questions_covered"].split())[:1000]
+    gaps = " ".join(payload["critical_gaps"].split())[:1000]
+    return (
+        "## Research Readiness\\n"
+        f"Decision: {payload['decision']}\\n"
+        f"Core questions covered: {core}\\n"
+        f"Critical gaps: {gaps}"
+    )
