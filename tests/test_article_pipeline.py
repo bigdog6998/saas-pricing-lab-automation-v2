@@ -46,6 +46,12 @@ def _stub_independent_evidence_audit(monkeypatch):
             }],
         },
     )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims_incremental",
+        lambda article, research_record, previous_audit, preflight_report=None:
+            article_pipeline.audit_article_claims(article, research_record, preflight_report),
+    )
 from src.progress_store import get_topic_progress, save_progress
 
 
