@@ -221,7 +221,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert "Published articles must contain NO direct quotations" in prompt
     assert "The claim-evidence ledger may retain exact source excerpts internally" in prompt
     assert "Explain supported information in original wording" in prompt
-    assert prompt.index("NO-DIRECT-QUOTATION RULE") < prompt.index(
+    assert prompt.index("SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT") < prompt.index(
         "EXPERT-LEVEL COMPREHENSION STANDARD"
     )
     assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
