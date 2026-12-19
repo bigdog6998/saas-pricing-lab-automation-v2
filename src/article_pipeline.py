@@ -1065,6 +1065,7 @@ def create_article(
                 additional_source_urls=additional_source_urls,
                 title=title,
                 vendor_domains=normalized_vendor_domains,
+                pipeline_contract=pipeline_contract,
             )
 
             validate_research_checkpoint(
