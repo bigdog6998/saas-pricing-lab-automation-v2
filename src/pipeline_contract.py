@@ -63,8 +63,8 @@ def validate_word_target(word_target: int) -> int:
 def minimum_article_words(word_target: int) -> int:
     """Return a modest evidence-led completeness floor, not the target quota."""
     validate_word_target(word_target)
-    target_floor = (word_target * 2 + 4) // 5
-    return max(MIN_ARTICLE_WORDS, min(800, target_floor))
+    target_floor = (word_target + 1) // 2
+    return max(MIN_ARTICLE_WORDS, min(1200, target_floor))
 
 
 def build_pipeline_contract(
@@ -89,8 +89,8 @@ def build_pipeline_contract(
         "word_count_is_approval_gate": True,
         "principle": (
             "The target remains editorial guidance, not a quota. A separate "
-            "completeness floor of at least 500 words and approximately 40% of "
-            "the target (capped at 800 words) prevents skeletal drafts. This floor "
+            "completeness floor of at least 500 words and approximately 50% of "
+            "the target (capped at 1,200 words) prevents skeletal drafts. This floor "
             "is not permission to pad, repeat, or invent. If evidence cannot support "
             "a useful article of that length, narrow the scope or hold for review. "
             "The 4,000-word ceiling is a safe processing bound."
