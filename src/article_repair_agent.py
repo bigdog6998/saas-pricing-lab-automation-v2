@@ -88,8 +88,8 @@ def _repair_response_diagnostics(response, article_text):
     prompt_tokens = getattr(usage, "prompt_token_count", None)
     output_tokens = getattr(usage, "candidates_token_count", None)
     total_tokens = getattr(usage, "total_token_count", None)
-    word_count = len(re.findall(r"\\b[\\w'-]+\\b", article_text))
-    heading_count = len(re.findall(r"(?m)^#{2,6}\\s+\\S", article_text))
+    word_count = len(re.findall(r"\b[\w'-]+\b", article_text))
+    heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", article_text))
     print(
         "[REPAIR RESPONSE] "
         f"finish_reason={str(finish_reason)[:80]} "
