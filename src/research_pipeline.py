@@ -1186,7 +1186,7 @@ def research_official_source(
         f"{single_source_fallback_guidance}"
     )
     result = research(
-        prompt + "\n\n" + research_stage_instructions + policy_guidance,
+        prompt + research_stage_prefix + policy_guidance,
         source_content=source_content,
     )
 
@@ -1215,7 +1215,7 @@ def research_official_source(
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
         readiness_section = complete_research_readiness(
-            result["research"] + "\n\n" + research_stage_instructions,
+            result["research"] + research_stage_prefix,
             source_content,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
