@@ -115,6 +115,36 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     assert fake_client.closed is True
 
 
+
+def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+
+    expected = "Verified source-backed finding. " * 1250
+    class LargeResponse:
+        text = expected
+
+    class LargeClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            return LargeResponse()
+
+    fake_client = LargeClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    result = gemini_research.research(
+        "Prepare a concise evidence-based research brief.",
+        "Official source content supports the finding.",
+    )
+
+    assert result["research"] == expected.strip()
+    assert len(result["research"]) < gemini_research.MAX_RESEARCH_LENGTH
+    assert fake_client.closed is True
+
+
 def test_research_rejects_empty_gemini_response(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
