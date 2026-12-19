@@ -312,66 +312,102 @@ def _audit_tokens(value):
 
 
 def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
-    """Select bounded source windows around terms used in this sentence batch.
+    """Select evidence windows by relevance, including flattened page text.
 
-    The complete fetched source remains available to deterministic quote
-    verification below. Excerpts only reduce what is repeated in model prompts;
-    they never become the authority for accepting a quotation.
+    The HTML extractor often returns one long space-separated string rather
+    than paragraph-delimited text. Treating that as one paragraph caused the
+    old selector to spend its entire budget on the beginning of a page and
+    miss relevant evidence near the end. Rank bounded overlapping windows
+    across the complete source instead, and reserve highest priority for exact
+    quotations already verified against the fetched page.
     """
     if len(content) <= AUDIT_SOURCE_EXCERPT_CHARS:
         return content
+
     terms = set()
     for sentence in sentences:
         terms.update(_audit_tokens(sentence))
+
+    candidates = []
     lowered = content.casefold()
-    windows = []
+
+    # Verified ledger passages are the strongest retrieval anchors. Keep a
+    # generous surrounding context and rank these ahead of lexical matches.
     for entry in claim_ledger:
         quote = entry.get("exact_quote", "")
         if isinstance(quote, str) and len(quote.strip()) >= 8:
             position = lowered.find(quote.casefold())
             if position >= 0:
-                windows.append((
-                    max(0, position - 350),
-                    min(len(content), position + len(quote) + 650),
+                candidates.append((
+                    1000.0,
+                    max(0, position - 450),
+                    min(len(content), position + len(quote) + 750),
                 ))
-    # Rank complete source paragraphs by how much of the current batch's
-    # language they actually support. Searching only the first occurrence of
-    # each word can select irrelevant navigation or boilerplate near the top
-    # of a page while omitting the useful evidence farther down.
-    paragraph_matches = []
-    for paragraph in re.finditer(r"[^\n]+(?:\n(?!\n)[^\n]+)*", content):
-        text = paragraph.group(0).strip()
-        start, end = paragraph.span()
-        paragraph_terms = _audit_tokens(text)
-        overlap = len(terms & paragraph_terms)
-        if overlap:
-            # Prefer evidence-dense paragraphs without letting long boilerplate
-            # win solely because it repeats many words.
-            score = overlap / max(1, len(paragraph_terms) ** 0.5)
-            paragraph_matches.append((score, start, end))
-    paragraph_matches.sort(key=lambda item: (-item[0], item[1]))
-    for _, start, end in paragraph_matches[:20]:
-        windows.append((max(0, start - 250), min(len(content), end + 350)))
 
-    if not windows:
-        return content[:AUDIT_SOURCE_EXCERPT_CHARS]
-    windows.sort()
-    merged = []
-    for start, end in windows:
-        if merged and start <= merged[-1][1] + 120:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+    # Preserve genuine paragraph boundaries where available. When extraction
+    # flattened the page into one huge paragraph, subdivide it into overlapping
+    # windows so later sections remain eligible for selection.
+    paragraph_spans = [
+        match.span()
+        for match in re.finditer(r"[^\n]+(?:\n(?!\n)[^\n]+)*", content)
+    ]
+    for paragraph_start, paragraph_end in paragraph_spans:
+        if paragraph_end - paragraph_start <= 1800:
+            spans = [(paragraph_start, paragraph_end)]
         else:
-            merged.append((start, end))
-    excerpts = []
+            spans = []
+            window_size = 1200
+            stride = 850
+            position = paragraph_start
+            while position < paragraph_end:
+                window_end = min(paragraph_end, position + window_size)
+                spans.append((position, window_end))
+                if window_end >= paragraph_end:
+                    break
+                position += stride
+
+        for start, end in spans:
+            window_text = content[start:end]
+            window_terms = _audit_tokens(window_text)
+            overlap = len(terms & window_terms)
+            if not overlap:
+                continue
+            # Reward specific overlap while reducing the advantage of long,
+            # repetitive blocks and generic navigation text.
+            score = overlap / max(1, len(window_terms) ** 0.5)
+            candidates.append((score, max(0, start - 180), min(len(content), end + 260)))
+
+    if not candidates:
+        return content[:AUDIT_SOURCE_EXCERPT_CHARS]
+
+    # Select by relevance, not document position. This is essential for
+    # flattened pages: a later exact-evidence window must not be crowded out
+    # by a large generic block at the start of the page.
+    selected = []
     used = 0
-    for start, end in merged:
+    for score, start, end in sorted(
+        candidates, key=lambda item: (-item[0], item[1], item[2])
+    ):
+        if any(start < chosen_end and end > chosen_start
+               for chosen_start, chosen_end in selected):
+            continue
         remaining = AUDIT_SOURCE_EXCERPT_CHARS - used
         if remaining <= 0:
             break
-        piece = content[start:min(end, start + remaining)]
-        if piece:
-            excerpts.append(piece)
-            used += len(piece)
+        if end - start > remaining:
+            end = start + remaining
+        if end <= start:
+            continue
+        selected.append((start, end))
+        used += end - start
+
+    if not selected:
+        return content[:AUDIT_SOURCE_EXCERPT_CHARS]
+
+    excerpts = [
+        content[start:end]
+        for start, end in sorted(selected)
+    ]
     return "\n[...additional source text omitted from this request...]\n".join(excerpts)
 
 

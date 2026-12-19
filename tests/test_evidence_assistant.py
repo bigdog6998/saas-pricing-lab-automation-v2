@@ -896,3 +896,44 @@ def test_long_source_excerpt_prefers_relevant_later_paragraph():
 
     assert len(source) > evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
     assert relevant in excerpt
+
+def test_flattened_long_source_excerpt_finds_relevant_evidence_near_end():
+    boilerplate = "General company background and navigation information. " * 260
+    relevant = (
+        "The Enterprise plan includes SAML single sign-on and audit logs. "
+        "These controls are available to enterprise administrators."
+    )
+    source = boilerplate + relevant
+    sentence = "The Enterprise plan includes SAML single sign-on and audit logs."
+
+    excerpt = evidence_assistant._source_excerpt_for_batch(
+        source, [sentence], []
+    )
+
+    assert len(source) > evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
+    assert relevant in excerpt
+    assert len(excerpt) <= evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
+
+
+def test_later_exact_ledger_evidence_is_prioritized_over_flattened_page_start():
+    boilerplate = "General background about software subscriptions. " * 260
+    quote = "The Enterprise plan includes SAML single sign-on and audit logs."
+    source = boilerplate + quote + " Additional details explain the enterprise controls."
+    sentence = "The Enterprise plan includes SAML single sign-on and audit logs."
+
+    excerpt = evidence_assistant._source_excerpt_for_batch(
+        source,
+        [sentence],
+        [{
+            "claim": sentence,
+            "exact_quote": quote,
+            "qualification": "Enterprise plan only.",
+            "evidence_status": "DIRECT",
+            "source_url": SOURCE_URL,
+        }],
+    )
+
+    assert quote in excerpt
+    assert "Additional details explain the enterprise controls." in excerpt
+    assert len(excerpt) <= evidence_assistant.AUDIT_SOURCE_EXCERPT_CHARS
+

@@ -617,9 +617,10 @@ This is a method for understanding and explaining a topic, not permission
 to invent expertise, personal experience, or factual details. For claims
 about a vendor, product, price, plan, capability, policy, performance, or
 market statistic, the supplied official source evidence remains the only
-permitted factual authority. Use general knowledge only to explain
-well-established concepts at a general level, clearly separated from
-vendor-specific assertions.
+permitted factual authority. Do not use model memory or general knowledge as factual evidence. General
+conceptual explanations are factual too: include them only when the supplied
+fetched source text directly supports them. Reader-directed recommendations
+may be offered as clearly labeled advice, but must not imply unverified facts.
 
 SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT:
 
