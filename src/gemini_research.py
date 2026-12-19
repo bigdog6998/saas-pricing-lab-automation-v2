@@ -5,7 +5,7 @@ import re
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
+from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
@@ -335,7 +335,7 @@ Keep the research factual, structured, and concise.
 Do not include commentary about these instructions.
 """
 
-    client = genai.Client(api_key=api_key.strip(), http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
+    client = genai.Client(api_key=api_key.strip(), http_options=gemini_http_options())
 
     try:
         response, model = generate_content_with_fallback(
@@ -408,7 +408,7 @@ FETCHED OFFICIAL SOURCE TEXT:
 """
     client = genai.Client(
         api_key=api_key.strip(),
-        http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
+        http_options=gemini_http_options(),
     )
     try:
         response, _ = generate_content_with_fallback(

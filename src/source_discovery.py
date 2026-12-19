@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 from google import genai
 from google.genai import types
 
-from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
+from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
 from .approved_sources import (
     MAX_SOURCES_PER_DOMAIN,
@@ -385,7 +385,7 @@ def discover_official_source_urls(
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    client = genai.Client(api_key=api_key.strip(), http_options=types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
+    client = genai.Client(api_key=api_key.strip(), http_options=gemini_http_options())
     candidates = []
     rejection_reasons = report["rejection_reasons"]
     rejected_host_examples = report["rejected_host_examples"]
