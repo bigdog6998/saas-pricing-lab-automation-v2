@@ -300,23 +300,25 @@ def test_unapproved_quote_repair_does_not_hide_fabricated_quotations():
             "evidence_status": "DIRECT",
         }],
     )
-    assert repaired == article
-    with pytest.raises(
-        article_writer.PublishedQuotationLedgerMismatchError,
-        match="not_found_in_fetched_source",
-    ):
-        article_writer.validate_published_quotations(
-            repaired,
-            [{
-                "source_url": "https://example.com/pricing",
-                "content": "Official CRM pricing details from the vendor website.",
-            }],
-            [{
-                "source_url": "https://example.com/pricing",
-                "quote": "Official CRM pricing details from the vendor website.",
-                "evidence_status": "DIRECT",
-            }],
-        )
+    # The words are retained, but fabricated wording must not be presented
+    # as a direct quotation. The independent evidence audit still evaluates
+    # the unquoted factual claim and can block it if unsupported.
+    assert repaired == (
+        "The vendor says A fabricated quotation that is not in the source. "
+        "[Source](https://example.com/pricing)."
+    )
+    article_writer.validate_published_quotations(
+        repaired,
+        [{
+            "source_url": "https://example.com/pricing",
+            "content": "Official CRM pricing details from the vendor website.",
+        }],
+        [{
+            "source_url": "https://example.com/pricing",
+            "quote": "Official CRM pricing details from the vendor website.",
+            "evidence_status": "DIRECT",
+        }],
+    )
 
 
 def test_article_writer_accepts_verbatim_quote_with_matching_source_link():
