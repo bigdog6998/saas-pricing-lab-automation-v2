@@ -349,7 +349,7 @@ def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
     # windows so later sections remain eligible for selection.
     paragraph_spans = [
         match.span()
-        for match in re.finditer(r"[^\\n]+(?:\\n(?!\\n)[^\\n]+)*", content)
+        for match in re.finditer(r"[^\n]+(?:\n(?!\n)[^\n]+)*", content)
     ]
     for paragraph_start, paragraph_end in paragraph_spans:
         if paragraph_end - paragraph_start <= 1800:
@@ -408,7 +408,7 @@ def _source_excerpt_for_batch(content, sentences, claim_ledger=()):
         content[start:end]
         for start, end in sorted(selected)
     ]
-    return "\\n[...additional source text omitted from this request...]\\n".join(excerpts)
+    return "\n[...additional source text omitted from this request...]\n".join(excerpts)
 
 
 def _select_batch_claim_ledger(sentences, ledger):
