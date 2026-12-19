@@ -14,8 +14,8 @@ def test_preflight_flags_mixed_advice_with_vendor_claim_language():
     assert report["candidate_counts"]["reader_advice"] > 0
 
 
-def test_preflight_accepts_short_accurate_articles_without_a_minimum_word_gate():
-    report = analyze_article_draft("Short article. " * 20)
+def test_preflight_allows_an_explicitly_lower_floor_for_narrow_test_scope():
+    report = analyze_article_draft("Short article. " * 20, minimum_words=1)
     assert report["status"] == "pass"
     assert report["word_count"] < 600
     assert report["errors"] == []
