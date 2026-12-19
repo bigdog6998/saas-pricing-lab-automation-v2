@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
+from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import validate_pipeline_contract, validate_word_target
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
@@ -832,7 +832,7 @@ Do not include commentary about these instructions.
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured.")
 
-    client = genai.Client(api_key=api_key, http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS))
+    client = genai.Client(api_key=api_key, http_options=gemini_http_options())
 
     try:
         response, model = generate_content_with_fallback(
