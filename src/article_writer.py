@@ -11,7 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target
+from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -493,6 +493,10 @@ def write_article(
     validate_word_target(word_target)
     minimum_words = minimum_article_words(word_target)
     pipeline_contract = research_record.get("pipeline_contract")
+    if not isinstance(pipeline_contract, dict):
+        raise ValueError("Writer requires the mandatory pipeline contract handoff.")
+    validate_pipeline_contract(pipeline_contract)
+    contract_instructions = render_stage_instructions(pipeline_contract, "article_drafting")
     if pipeline_contract is not None:
         validate_pipeline_contract(pipeline_contract)
         if pipeline_contract["editorial_policy"]["target_words"] != word_target:
@@ -596,6 +600,8 @@ def write_article(
 You are an experienced SaaS researcher and editorial writer.
 
 Your task is to create an original, accurate, reader-focused article.
+
+{contract_instructions}
 
 {QUOTATION_INTEGRITY_POLICY}
 
