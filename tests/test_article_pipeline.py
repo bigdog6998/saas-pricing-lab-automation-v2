@@ -1529,6 +1529,12 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
             "sentences": [],
         },
     )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims_incremental",
+        lambda article, research_record, previous_audit, preflight_report=None:
+            article_pipeline.audit_article_claims(article, research_record, preflight_report),
+    )
 
     result = article_pipeline.create_article(
         topic_id="crm-pricing",
