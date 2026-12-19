@@ -10,12 +10,19 @@ from google.genai import types as genai_types
 
 T = TypeVar("T")
 
-RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
 MAX_RETRY_ATTEMPTS = 5
 MAX_RETRY_DELAY_SECONDS = 60
 MAX_OUTPUT_TOKENS = 8192
 # Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
 GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
+
+def gemini_http_options():
+    """Use one bounded application retry layer, not nested SDK retries."""
+    return genai_types.HttpOptions(
+        timeout=GEMINI_REQUEST_TIMEOUT_MS,
+        retry_options=genai_types.HttpRetryOptions(attempts=1),
+    )
 
 _HTTP_TRANSPORT_ERRORS = []
 
