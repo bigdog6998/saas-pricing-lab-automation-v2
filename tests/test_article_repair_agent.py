@@ -262,3 +262,32 @@ Final supported detail.
     assert "matching DIRECT ledger entry" in prompts[0]
     assert "Exact source passages in the ledger are internal evidence only" in prompts[0]
     assert "If a safe paraphrase is not fully supported, remove the claim" in prompts[0]
+
+
+
+def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
+    import src.article_repair_agent as repair_module
+
+    class FakeResponse:
+        candidates = [type("Candidate", (), {"finish_reason": "STOP"})()]
+        prompt_feedback = type("Feedback", (), {"block_reason": None})()
+        usage_metadata = type(
+            "Usage",
+            (),
+            {
+                "prompt_token_count": 1200,
+                "candidates_token_count": 800,
+                "total_token_count": 2000,
+            },
+        )()
+
+    article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
+    repair_module._repair_response_diagnostics(FakeResponse(), article)
+
+    output = capsys.readouterr().out
+    assert "finish_reason=STOP" in output
+    assert "words=" in output
+    assert "headings=2" in output
+    assert "prompt_tokens=1200" in output
+    assert "output_tokens=800" in output
+    assert "Supported detail" not in output
