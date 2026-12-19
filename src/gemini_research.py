@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 from google import genai
 from google.genai import types as genai_types
@@ -366,10 +367,11 @@ Do not include commentary about these instructions.
 
 
 def complete_research_readiness(research_text: str, source_content: str) -> str:
-    """Ask Gemini for only a missing readiness decision, grounded in existing evidence.
+    """Recover a missing readiness decision using a small, plain-text protocol.
 
-    This bounded recovery does not rewrite the research brief or evidence map.
-    The pipeline still validates the returned decision and every direct quote.
+    JSON mode was unreliable in live Gemini responses even with a constrained
+    schema. This deliberately avoids JSON entirely. The response is accepted
+    only when all three labelled fields are present and valid.
     """
     if not isinstance(research_text, str) or not research_text.strip():
         raise ValueError("A non-empty research brief is required for readiness recovery.")
@@ -389,10 +391,13 @@ def complete_research_readiness(research_text: str, source_content: str) -> str:
 
     prompt = f"""Assess whether the existing research brief supports a useful, focused article.
 Use ONLY the supplied brief and fetched source text. Do not invent facts or fill evidence gaps.
-Return ONLY valid JSON with exactly these string fields:
-{{"decision":"READY or HOLD","core_questions_covered":"...","critical_gaps":"..."}}
-Choose READY only if the existing brief contains a coherent useful scope directly supported by the sources. A narrower scope is allowed; identify unanswered broader questions as critical gaps. Choose HOLD if no useful coherent scope is supported, sources are unreliable or contradictory, or essential in-scope claims are unverified. Never choose READY merely because sources are official.
-Core questions covered must name concrete questions answered by the evidence. Critical gaps must identify material unanswered questions or say "none".
+Return exactly these three plain-text lines, with no JSON, markdown, code fences, introduction, or extra fields:
+DECISION: READY
+CORE: name the concrete core questions answered by the evidence
+GAPS: name material unanswered questions, or write none
+
+DECISION must be exactly READY or HOLD. Choose READY only if the existing brief contains a coherent useful scope directly supported by the sources. A narrower scope is allowed; identify unanswered broader questions as critical gaps. Choose HOLD if no useful coherent scope is supported, sources are unreliable or contradictory, or essential in-scope claims are unverified. Never choose READY merely because sources are official.
+CORE must name concrete questions answered by the evidence. GAPS must identify material unanswered questions or say none.
 Do not rewrite, amend, or validate quotations. This call supplies only the missing readiness assessment; downstream deterministic validation remains authoritative.
 
 EXISTING RESEARCH BRIEF:
@@ -411,37 +416,7 @@ FETCHED OFFICIAL SOURCE TEXT:
             prompt,
             model,
             fallback_model,
-            config=genai_types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema={
-                    "type": "OBJECT",
-                    "properties": {
-                        "decision": {
-                            "type": "STRING",
-                            "enum": ["READY", "HOLD"],
-                        },
-                        "core_questions_covered": {
-                            "type": "STRING",
-                            "maxLength": 500,
-                        },
-                        "critical_gaps": {
-                            "type": "STRING",
-                            "maxLength": 500,
-                        },
-                    },
-                    "required": [
-                        "decision",
-                        "core_questions_covered",
-                        "critical_gaps",
-                    ],
-                    "propertyOrdering": [
-                        "decision",
-                        "core_questions_covered",
-                        "critical_gaps",
-                    ],
-                },
-                max_output_tokens=400,
-            ),
+            config=genai_types.GenerateContentConfig(max_output_tokens=300),
         )
     finally:
         client.close()
@@ -449,26 +424,30 @@ FETCHED OFFICIAL SOURCE TEXT:
     response_text = getattr(response, "text", None)
     if not isinstance(response_text, str) or not response_text.strip():
         raise RuntimeError("Gemini returned an empty research-readiness recovery.")
-    try:
-        payload = json.loads(response_text)
-    except json.JSONDecodeError as error:
-        raise ValueError("Gemini returned malformed research-readiness JSON.") from error
+
+    fields = {}
+    for line in response_text.strip().splitlines():
+        match = re.match(r"^\s*(DECISION|CORE|GAPS)\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
+        if not match:
+            continue
+        key = match.group(1).upper()
+        if key in fields:
+            raise ValueError("Gemini returned duplicate research-readiness fields.")
+        fields[key] = match.group(2).strip()
+
     if (
-        not isinstance(payload, dict)
-        or set(payload) != {"decision", "core_questions_covered", "critical_gaps"}
-        or payload.get("decision") not in {"READY", "HOLD"}
-        or not isinstance(payload.get("core_questions_covered"), str)
-        or not payload["core_questions_covered"].strip()
-        or not isinstance(payload.get("critical_gaps"), str)
-        or not payload["critical_gaps"].strip()
+        set(fields) != {"DECISION", "CORE", "GAPS"}
+        or fields["DECISION"] not in {"READY", "HOLD"}
+        or not fields["CORE"]
+        or not fields["GAPS"]
     ):
         raise ValueError("Gemini returned an invalid research-readiness assessment.")
 
-    core = " ".join(payload["core_questions_covered"].split())[:1000]
-    gaps = " ".join(payload["critical_gaps"].split())[:1000]
+    core = " ".join(fields["CORE"].split())[:1000]
+    gaps = " ".join(fields["GAPS"].split())[:1000]
     return (
-        "## Research Readiness\\n"
-        f"Decision: {payload['decision']}\\n"
-        f"Core questions covered: {core}\\n"
+        "## Research Readiness\n"
+        f"Decision: {fields['DECISION']}\n"
+        f"Core questions covered: {core}\n"
         f"Critical gaps: {gaps}"
     )
