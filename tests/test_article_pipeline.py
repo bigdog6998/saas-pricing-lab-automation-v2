@@ -1748,6 +1748,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
         }
 
     monkeypatch.setattr(article_pipeline, "audit_article_claims", audit)
+    monkeypatch.setattr(article_pipeline, "audit_article_claims_incremental", lambda article, research_record, previous_audit, preflight_report=None: audit(article, research_record, preflight_report))
     monkeypatch.setattr(article_pipeline, "repair_article", repair)
     monkeypatch.setattr(
         article_pipeline,
