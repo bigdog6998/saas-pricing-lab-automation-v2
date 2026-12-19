@@ -39,7 +39,12 @@ from .official_sources import (
     normalize_hostname,
     validate_source_url,
 )
-from .article_writer import write_article, validate_published_quotations, add_missing_direct_quote_links
+from .article_writer import (
+    write_article,
+    validate_published_quotations,
+    add_missing_direct_quote_links,
+    remove_unapproved_quote_marks,
+)
 from .evidence_assistant import audit_article_claims
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
@@ -1323,6 +1328,14 @@ def create_article(
             # Restore a missing citation only when exact quote text maps to a
             # DIRECT ledger entry and its verified fetched source.
             repaired_text = add_missing_direct_quote_links(
+                repaired_text,
+                research_record.get("sources", []),
+                research_record.get("claim_evidence_map", []),
+            )
+            # Keep quotation marks only around exact quotations approved by
+            # the DIRECT evidence ledger. Source-verbatim wording that is
+            # not in that ledger remains unchanged, but is ordinary prose.
+            repaired_text = remove_unapproved_quote_marks(
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
