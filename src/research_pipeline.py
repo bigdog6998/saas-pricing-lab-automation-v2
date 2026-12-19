@@ -788,7 +788,10 @@ def research_official_source(
                 "The saved research cache is invalid."
             ) from error
 
-        if validate_cache_record(
+        if (
+            isinstance(pipeline_contract, dict)
+            and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
+            and validate_cache_record(
             cached,
             topic_id,
             prompt,
@@ -797,6 +800,7 @@ def research_official_source(
             additional_source_urls,
             title=title,
             vendor_domains=normalized_vendor_domains,
+            )
         ):
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
@@ -1205,7 +1209,8 @@ def research_official_source(
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
         readiness_section = complete_research_readiness(
-            result["research"], source_content
+            result["research"] + "\\n\\n" + research_stage_instructions,
+            source_content,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
@@ -1283,6 +1288,7 @@ def research_official_source(
 
     record = {
         "title": title,
+        "pipeline_contract_id": pipeline_contract.get("contract_id") if isinstance(pipeline_contract, dict) else None,
         "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,
