@@ -152,8 +152,8 @@ def validate_pipeline_contract(contract: dict) -> dict:
         "word_count_is_approval_gate": True,
         "principle": (
             "The target remains editorial guidance, not a quota. A separate "
-            "completeness floor of at least 500 words and approximately 40% of "
-            "the target (capped at 800 words) prevents skeletal drafts. This floor "
+            "completeness floor of at least 500 words and approximately 50% of "
+            "the target (capped at 1,200 words) prevents skeletal drafts. This floor "
             "is not permission to pad, repeat, or invent. If evidence cannot support "
             "a useful article of that length, narrow the scope or hold for review. "
             "The 4,000-word ceiling is a safe processing bound."
