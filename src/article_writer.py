@@ -235,9 +235,26 @@ def validate_repair_quotation_continuity(original_article: str, repaired_article
     )
 
     def extract(text):
-        # Ignore quotation marks used only in Markdown link destinations/titles.
-        text = re.sub(r'\[[^\]\n]+\]\([^\n)]*(?:\)[^\n]*)?\)', "", text)
-        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*    article: str, source_records: list, claim_evidence_map: list = None
+        # Ignore Markdown links and reference definitions, including quoted titles.
+        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
+        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
+        return {
+            quote
+            for pattern in patterns
+            for quote in re.findall(pattern, text)
+        }
+
+    introduced_quotes = extract(repaired_article) - extract(original_article)
+    if introduced_quotes:
+        preview = sorted(introduced_quotes)[0][:160]
+        raise ValueError(
+            "Article repair introduced a new or rewritten direct quotation; "
+            f"quotation continuity check failed: {preview!r}"
+        )
+
+
+def validate_published_quotations(
+    article: str, source_records: list, claim_evidence_map: list = None
 ) -> None:
     """Require every substantial quotation to match fetched text character-for-character and be linked."""
     if not isinstance(article, str) or not isinstance(source_records, list):
