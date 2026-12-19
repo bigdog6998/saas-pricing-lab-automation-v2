@@ -562,7 +562,7 @@ def test_oversized_audit_response_reports_actual_and_allowed_sizes(monkeypatch):
 def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monkeypatch):
     sentences = [
         f"Compare plan options carefully before selecting provider {index}."
-        for index in range(1, evidence_assistant.MAX_AUDIT_BATCH_SENTENCES + 2)
+        for index in range(1, evidence_assistant.MAX_AUDIT_BATCH_SENTENCES * 2 + 2)
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     clients = []
@@ -593,17 +593,17 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         research_record(),
     )
 
-    assert len(prompts) == 2
+    assert len(prompts) == 3
     assert [len(json.loads(
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
-        evidence_assistant.MAX_AUDIT_BATCH_SENTENCES, 1
+        4, 4, 1
     ]
     assert result["passed"] is True
     assert result["sentence_count"] == len(sentences)
     assert result["reviewed_count"] == len(sentences)
-    assert result["batch_count"] == 2
+    assert result["batch_count"] == 3
     assert result["non_factual_count"] == len(sentences)
     assert len(result["sentences"]) == len(sentences)
     assert all(client.closed for client in clients)
