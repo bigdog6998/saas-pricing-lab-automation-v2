@@ -792,14 +792,14 @@ def research_official_source(
             isinstance(pipeline_contract, dict)
             and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
             and validate_cache_record(
-            cached,
-            topic_id,
-            prompt,
-            source_url,
-            normalized_domains,
-            additional_source_urls,
-            title=title,
-            vendor_domains=normalized_vendor_domains,
+                cached,
+                topic_id,
+                prompt,
+                source_url,
+                normalized_domains,
+                additional_source_urls,
+                title=title,
+                vendor_domains=normalized_vendor_domains,
             )
         ):
             report = evaluate_research_sources(cached)
@@ -1209,7 +1209,7 @@ def research_official_source(
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
         readiness_section = complete_research_readiness(
-            result["research"] + "\\n\\n" + research_stage_instructions,
+            result["research"] + "\n\n" + research_stage_instructions,
             source_content,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
@@ -1235,7 +1235,7 @@ def research_official_source(
             # quote mismatch across successive responses. The deterministic
             # source-text verifier remains authoritative after every attempt.
             repair_prompt = (
-                prompt + policy_guidance
+                prompt + "\n\n" + research_stage_instructions + policy_guidance
                 + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
                 f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
                 "The deterministic verifier identified this invalid DIRECT "
