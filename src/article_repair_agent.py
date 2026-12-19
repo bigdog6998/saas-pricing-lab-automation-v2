@@ -12,7 +12,7 @@ from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import validate_pipeline_contract, validate_word_target
+from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
@@ -86,11 +86,14 @@ def repair_article(article, research_record, diagnostics, title,
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("Repair agent requires a primary keyword.")
     validate_word_target(word_target)
+    minimum_words = minimum_article_words(word_target)
     pipeline_contract = research_record.get("pipeline_contract")
     if pipeline_contract is not None:
         validate_pipeline_contract(pipeline_contract)
         if pipeline_contract["editorial_policy"]["target_words"] != word_target:
             raise ValueError("Repair target does not match the pipeline contract.")
+        if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
+            raise ValueError("Repair completeness floor does not match the pipeline contract.")
 
     safeguard_guidance = build_safeguard_writing_guidance(research_record)
     safeguard_guidance_text = json.dumps(
@@ -177,7 +180,11 @@ REPAIR-SPECIFIC NO-DIRECT-QUOTATION RULE:
 
 TITLE: {title}
 PRIMARY KEYWORD: {primary_keyword}
-TARGET: approximately {word_target} words as advisory guidance only; no fixed minimum. Hard processing ceiling: 4,000 words.
+TARGET: approximately {word_target} words as editorial guidance. Minimum substantive
+length: {minimum_words} words. This is a completeness floor, not a target to pad.
+Preserve useful supported material and do not invent or repeat facts. If the
+evidence cannot support the minimum, keep the article accurate and let the
+pipeline hold it for review. Hard processing ceiling: 4,000 words.
 
 SUBJECT-MATTER UNDERSTANDING:
 Before editing, reconstruct the topic's conceptual model from the supplied
@@ -254,11 +261,13 @@ REPAIR WORKFLOW:
    section and paragraph that remains accurate and useful. Remove or rewrite
    only the specific unsupported material; do not discard whole sections or
    supported explanations merely because one sentence within them needs repair.
-6. Preserve the original article's useful depth and structure. The configured
-   word target is planning guidance, not a word-count approval gate: aim for
+6. Preserve the original article's useful depth and structure. Aim for
    approximately {word_target} words when the supplied evidence and useful
-   general explanation support that length. Do not collapse a substantive
-   article into a short summary. Do not pad, repeat facts, or invent details.
+   general explanation support that length. The minimum completeness floor is
+   {minimum_words} words; do not compress a substantive article below it merely
+   to shorten the response. Do not pad, repeat facts, or invent details. If
+   evidence cannot support the floor, preserve accuracy and let the pipeline
+   hold the draft for review.
    If evidence genuinely cannot support the original scope, narrow it
    transparently while retaining all supported material and explaining the
    evidence limitations. If more than 4,000 words are genuinely required,
