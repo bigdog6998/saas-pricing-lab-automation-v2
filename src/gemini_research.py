@@ -426,7 +426,7 @@ FETCHED OFFICIAL SOURCE TEXT:
 
     fields = {}
     for line in response_text.strip().splitlines():
-        match = re.match(r"^\\s*(DECISION|CORE|GAPS)\\s*:\\s*(.*?)\\s*$", line, re.IGNORECASE)
+        match = re.match(r"^\s*(DECISION|CORE|GAPS)\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
         if not match:
             continue
         key = match.group(1).upper()
@@ -445,8 +445,8 @@ FETCHED OFFICIAL SOURCE TEXT:
     core = " ".join(fields["CORE"].split())[:1000]
     gaps = " ".join(fields["GAPS"].split())[:1000]
     return (
-        "## Research Readiness\\n"
-        f"Decision: {fields['DECISION']}\\n"
-        f"Core questions covered: {core}\\n"
+        "## Research Readiness\n"
+        f"Decision: {fields['DECISION']}\n"
+        f"Core questions covered: {core}\n"
         f"Critical gaps: {gaps}"
     )
