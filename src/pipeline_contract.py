@@ -55,7 +55,7 @@ def validate_word_target(word_target: int) -> int:
         or not MIN_ARTICLE_WORDS <= word_target <= MAX_ARTICLE_WORDS
     ):
         raise ValueError(
-            f"Word target must be an integer between {MIN_ARTICLE_WORDS} and {MAX_ARTICLE_WORDS}."
+            f"Word target must be an integer no less than {MIN_ARTICLE_WORDS} and no greater than {MAX_ARTICLE_WORDS}."
         )
     return word_target
 
