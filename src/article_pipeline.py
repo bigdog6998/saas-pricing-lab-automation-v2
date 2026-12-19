@@ -44,6 +44,7 @@ from .article_writer import (
     validate_published_quotations,
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
+    validate_repair_quotation_continuity,
 )
 from .evidence_assistant import audit_article_claims
 from .fact_check_assistant import build_fact_check_report
@@ -1325,6 +1326,10 @@ def create_article(
                 word_target=word_target,
             )
             repaired_text = repair_report["article"]
+            # Enforce that repair cannot create or rewrite direct quotations.
+            validate_repair_quotation_continuity(
+                article_record["article"], repaired_text
+            )
             # Restore a missing citation only when exact quote text maps to a
             # DIRECT ledger entry and its verified fetched source.
             repaired_text = add_missing_direct_quote_links(

@@ -842,3 +842,36 @@ def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
     assert f'[Source]({source_url})' not in repaired
     with pytest.raises(ValueError, match="not_a_DIRECT_quote_for_matching_source"):
         article_writer.validate_published_quotations(repaired, sources, ledger)
+
+
+
+def test_repair_quotation_continuity_allows_original_exact_quotation():
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = '# Pricing Guide\n\nAccording to the vendor, “The Basic plan costs $10 monthly.”'
+
+    article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+@pytest.mark.parametrize(
+    "repaired_quote",
+    [
+        "The Basic plan costs $20 monthly.",
+        "The Basic plan costs $10 per month.",
+        "A newly added direct quotation from the vendor.",
+    ],
+)
+def test_repair_quotation_continuity_rejects_new_or_rewritten_quotations(
+    repaired_quote,
+):
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = f'# Pricing Guide\n\nThe vendor states, "{repaired_quote}"'
+
+    with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
+        article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+def test_repair_quotation_continuity_ignores_markdown_link_titles():
+    original = '# Guide\n\nSee [the pricing page](https://example.com "Official pricing").'
+    repaired = '# Guide\n\nSee [the updated pricing page](https://example.com "Official pricing").'
+
+    article_writer.validate_repair_quotation_continuity(original, repaired)
