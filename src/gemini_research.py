@@ -9,7 +9,7 @@ from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 MAX_SOURCE_CONTENT_LENGTH = 100000
-MAX_RESEARCH_LENGTH = 60000
+MAX_RESEARCH_LENGTH = 100000
 
 
 def research(prompt: str, source_content: str = "") -> dict:
