@@ -733,7 +733,7 @@ def research_official_source(
     else:
         research_stage_instructions = ""
     research_stage_prefix = (
-        "\\n\\n" + research_stage_instructions
+        "\n\n" + research_stage_instructions
         if research_stage_instructions else ""
     )
 
