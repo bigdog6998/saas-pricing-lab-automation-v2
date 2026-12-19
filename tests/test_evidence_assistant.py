@@ -174,7 +174,7 @@ def test_claim_with_quote_not_found_in_source_fails(monkeypatch):
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
     assert result["passed"] is False
-    assert any("quotation does not appear" in error for error in result["errors"])
+    assert any("internal evidence excerpt (quotation) does not appear" in error for error in result["errors"])
 
 
 def test_unsupported_claim_fails_even_when_sentence_is_covered(monkeypatch):

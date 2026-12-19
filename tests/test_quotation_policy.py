@@ -1,63 +1,28 @@
 import inspect
 
-import pytest
-
 from src import article_repair_agent, article_writer, evidence_assistant, gemini_research
 from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
-from src.article_pipeline import _validate_article_quote_integrity
 
 
-def test_shared_quotation_contract_covers_all_pipeline_roles():
+def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
     policy = QUOTATION_INTEGRITY_POLICY
     for phrase in (
-        "Research may mark a claim DIRECT only",
-        "The claim ledger is the only permitted source of quotations",
-        "Reviewers must independently compare every article quotation",
-        "The publisher is a final fail-closed handoff",
-        "must not relax, reinterpret, or bypass any evidence rule",
+        "Published articles must contain NO direct quotations",
+        "Explain supported information in original wording",
+        "Cite each vendor-specific factual claim",
+        "exact source excerpts internally",
+        "never be pasted into an article",
+        "verify every DIRECT claim against a contiguous",
+        "Writers and repair agents must paraphrase only",
+        "Independent reviewers must verify each factual sentence",
+        "every stage that researches, drafts, repairs, reviews",
+        "publisher remains a fail-closed handoff",
+        "approval gates remain mandatory",
     ):
         assert phrase in policy
 
 
-def test_pipeline_rechecks_quotes_against_original_source_and_direct_ledger():
-    record = {
-        "source_url": "https://example.com/pricing",
-        "source_content": "The Starter plan costs $20 per month.",
-        "claim_evidence_map": [{
-            "claim": "Starter costs $20 monthly.",
-            "source_url": "https://example.com/pricing",
-            "quote": "The Starter plan costs $20 per month.",
-            "qualification": "Monthly billing.",
-            "evidence_status": "DIRECT",
-        }],
-    }
-    _validate_article_quote_integrity(
-        'The vendor states, "The Starter plan costs $20 per month." [Source](https://example.com/pricing)',
-        record,
-    )
-    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
-        _validate_article_quote_integrity(
-            'The vendor states, "The Starter plan costs $21 per month." [Source](https://example.com/pricing)',
-            record,
-        )
-
-
-
-def test_shared_contract_explicitly_binds_verbatim_quote_behavior_to_every_stage():
-    policy = QUOTATION_INTEGRITY_POLICY
-    for phrase in (
-        "EVERY AI stage that researches, drafts, repairs, reviews, or approves",
-        "Copy a selected quotation directly from the exact_quote field",
-        "do not explain it",
-        "Quotation marks may contain only the exact source passage",
-        "A quotation correction must first use an exact matching DIRECT ledger passage",
-        "must never instruct the model to paraphrase as a substitute quotation",
-    ):
-        assert phrase in policy
-
-
-
-def test_every_ai_stage_injects_the_shared_quotation_contract():
+def test_every_ai_stage_injects_the_shared_no_quotation_contract():
     for module in (
         gemini_research,
         article_writer,
@@ -67,3 +32,21 @@ def test_every_ai_stage_injects_the_shared_quotation_contract():
         source = inspect.getsource(module)
         assert "from .quotation_policy import QUOTATION_INTEGRITY_POLICY" in source
         assert "{QUOTATION_INTEGRITY_POLICY}" in source
+
+
+def test_writer_and_repair_prompts_prohibit_published_quotes():
+    writer_source = inspect.getsource(article_writer)
+    repair_source = inspect.getsource(article_repair_agent)
+
+    assert "NO-DIRECT-QUOTATION RULE" in writer_source
+    assert "no direct quotations" in repair_source.lower()
+    assert "matching DIRECT ledger entry" in repair_source
+    assert "Exact source passages in the ledger are internal evidence only" in repair_source
+
+
+def test_internal_evidence_excerpt_verification_remains_mandatory():
+    evidence_source = inspect.getsource(evidence_assistant)
+
+    assert "A direct claim-ledger quotation does not match its fetched source." in evidence_source
+    assert "An internal evidence excerpt" in evidence_source
+    assert "complete fetched source" in evidence_source

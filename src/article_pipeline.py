@@ -1327,25 +1327,22 @@ def create_article(
                 word_target=word_target,
             )
             repaired_text = repair_report["article"]
-            # Repair cannot create or edit a direct quotation. Remove quote
-            # delimiters from changed/new passages; the remaining wording must
-            # still pass every independent evidence and publication gate.
+            # Direct quotations are prohibited in all published articles.
+            # Remove every quotation delimiter; remaining claims still face
+            # every independent evidence and publication gate.
             repaired_text = remove_repair_changed_quote_marks(
-                article_record["article"], repaired_text
+                "", repaired_text
             )
             validate_repair_quotation_continuity(
                 article_record["article"], repaired_text
             )
-            # Restore a missing citation only when exact quote text maps to a
-            # DIRECT ledger entry and its verified fetched source.
+            # Retain citation repair as a safety net for source-linked claims.
             repaired_text = add_missing_direct_quote_links(
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            # Keep quotation marks only around exact quotations approved by
-            # the DIRECT evidence ledger. Source-verbatim wording that is
-            # not in that ledger remains unchanged, but is ordinary prose.
+            # Defensive cleanup: no direct quotation may survive to approval.
             repaired_text = remove_unapproved_quote_marks(
                 repaired_text,
                 research_record.get("sources", []),
