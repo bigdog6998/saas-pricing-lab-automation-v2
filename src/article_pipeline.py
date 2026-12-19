@@ -47,7 +47,7 @@ from .article_writer import (
     validate_repair_quotation_continuity,
     remove_repair_changed_quote_marks,
 )
-from .evidence_assistant import audit_article_claims
+from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
@@ -1389,8 +1389,8 @@ def create_article(
                 )
                 if preflight_report.get("status") == "pass":
                     preflight_report["status"] = "review"
-            evidence_audit = audit_article_claims(
-                repaired_text, research_record,
+            evidence_audit = audit_article_claims_incremental(
+                repaired_text, research_record, evidence_audit,
                 preflight_report=preflight_report,
             )
             fact_check_report = build_fact_check_report(
