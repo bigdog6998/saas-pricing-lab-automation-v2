@@ -268,7 +268,7 @@ def test_generation_requests_have_a_bounded_output_token_config():
     assert model == "primary-model"
     assert len(client.models.configs) == 1
     assert client.models.configs[0].max_output_tokens == MAX_OUTPUT_TOKENS == 8192
-    assert client.models.configs[0].thinking_config.thinking_level == "low"
+    assert client.models.configs[0].thinking_config.thinking_level.value == "LOW"
 
 
 def test_custom_generation_config_cannot_exceed_output_token_cap():
@@ -459,8 +459,8 @@ def test_shared_gemini_http_options_disable_nested_sdk_retries():
 def test_model_appropriate_thinking_levels_are_selected():
     from src.gemini_retry import thinking_config_for_model
 
-    assert thinking_config_for_model("gemini-3.8-flash").thinking_level == "low"
-    assert thinking_config_for_model("gemini-3.5-flash-lite").thinking_level == "minimal"
+    assert thinking_config_for_model("gemini-3.8-flash").thinking_level.value == "LOW"
+    assert thinking_config_for_model("gemini-3.5-flash-lite").thinking_level.value == "MINIMAL"
 
 
 def test_custom_generation_config_receives_model_appropriate_thinking():
@@ -476,8 +476,8 @@ def test_custom_generation_config_receives_model_appropriate_thinking():
         "gemini-3.5-flash-lite",
     )
 
-    assert flash_config.thinking_config.thinking_level == "low"
-    assert lite_config.thinking_config.thinking_level == "minimal"
+    assert flash_config.thinking_config.thinking_level.value == "LOW"
+    assert lite_config.thinking_config.thinking_level.value == "MINIMAL"
 
 
 def test_explicit_thinking_configuration_is_preserved():
@@ -490,7 +490,7 @@ def test_explicit_thinking_configuration_is_preserved():
     )
     result = _bounded_generation_config(custom, "gemini-3.8-flash")
 
-    assert result.thinking_config.thinking_level == "high"
+    assert result.thinking_config.thinking_level.value == "HIGH"
 
 
 
@@ -502,4 +502,4 @@ def test_dictionary_generation_config_receives_thinking_when_none():
         "gemini-3.5-flash-lite",
     )
 
-    assert result.thinking_config.thinking_level == "minimal"
+    assert result.thinking_config.thinking_level.value == "MINIMAL"
