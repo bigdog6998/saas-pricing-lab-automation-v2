@@ -265,8 +265,8 @@ REPAIR REQUIREMENTS:
 - Aim for approximately the configured word target ({word_target} words) by
   preserving useful supported material and explaining established general
   concepts clearly. The target is advisory, not an approval threshold: never
-  pad, repeat facts, or invent details to reach it. Do not shorten the article
-  more than the required factual corrections justify.
+  pad, repeat facts, or invent details to reach it.
+- Do not shorten the article more than the required factual corrections justify.
 - General educational explanations may be retained when they are accurate,
   clearly general, and do not imply an unsupported fact about a named vendor,
   product, plan, or service. Separate general buying advice from vendor claims.
