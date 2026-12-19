@@ -16,7 +16,7 @@ from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
-MAX_RESEARCH_LENGTH = 30000
+MAX_RESEARCH_LENGTH = 100000
 MAX_ARTICLE_LENGTH = 30000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
