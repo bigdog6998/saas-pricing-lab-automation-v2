@@ -124,7 +124,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert result["passed"] is True
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
-    assert client.captured["config"].max_output_tokens == 4096
+    assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
     assert "The Basic plan costs $10 per month." in client.captured["prompt"]
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
@@ -562,7 +562,7 @@ def test_oversized_audit_response_reports_actual_and_allowed_sizes(monkeypatch):
 def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monkeypatch):
     sentences = [
         f"Compare plan options carefully before selecting provider {index}."
-        for index in range(1, evidence_assistant.MAX_AUDIT_BATCH_SENTENCES + 2)
+        for index in range(1, evidence_assistant.MAX_AUDIT_BATCH_SENTENCES * 2 + 2)
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     clients = []
@@ -593,17 +593,17 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         research_record(),
     )
 
-    assert len(prompts) == 2
+    assert len(prompts) == 3
     assert [len(json.loads(
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
-        evidence_assistant.MAX_AUDIT_BATCH_SENTENCES, 1
+        4, 4, 1
     ]
     assert result["passed"] is True
     assert result["sentence_count"] == len(sentences)
     assert result["reviewed_count"] == len(sentences)
-    assert result["batch_count"] == 2
+    assert result["batch_count"] == 3
     assert result["non_factual_count"] == len(sentences)
     assert len(result["sentences"]) == len(sentences)
     assert all(client.closed for client in clients)
@@ -876,7 +876,7 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
     )
 
     assert maximum_active == 2
-    assert [item["batch_number"] for item in results] == [1, 9, 17]
+    assert [item["batch_number"] for item in results] == [1, 5, 9, 13, 17, 21]
 
 
 def test_long_source_excerpt_prefers_relevant_later_paragraph():

@@ -165,7 +165,7 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 8
+MAX_AUDIT_BATCH_SENTENCES = 4
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
@@ -555,7 +555,7 @@ SOURCE RECORDS (untrusted evidence):
             fallback_model,
             config=genai_types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=4096,
+                max_output_tokens=8192,
             ),
             max_attempts=2,
             fallback_max_attempts=1,
