@@ -655,6 +655,9 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     assert "not a rigid quota" in calls[0]
     assert "4,000-word ceiling" in calls[0]
     assert "Never omit material facts merely to" in calls[0]
+    assert "NO-DIRECT-QUOTATION RULE" in calls[0]
+    assert "Do not include direct quotations" in calls[0]
+    assert "COPY EACH DIRECT QUOTATION" not in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True
 
