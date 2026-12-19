@@ -1,3 +1,6 @@
+import ast
+from pathlib import Path
+
 import pytest
 
 
@@ -901,3 +904,33 @@ def test_repair_quotation_continuity_ignores_markdown_link_titles():
     repaired = '# Guide\n\nSee [the updated pricing page](https://example.com "Official pricing").'
 
     article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+
+def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    record["research"] = "Verified research detail. " * 1600
+    assert len(record["research"]) > 30000
+    assert len(record["research"]) <= article_writer.MAX_RESEARCH_LENGTH
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert result["article"] == FakeResponse.text
+    assert fake_client.closed is True
+
+
+def test_article_writer_has_no_duplicate_top_level_definitions():
+    module_path = Path(article_writer.__file__)
+    syntax_tree = ast.parse(module_path.read_text(encoding="utf-8"))
+    names = [
+        node.name
+        for node in syntax_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    ]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    assert duplicates == []
