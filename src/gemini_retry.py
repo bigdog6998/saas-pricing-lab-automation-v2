@@ -13,7 +13,8 @@ T = TypeVar("T")
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
 MAX_RETRY_ATTEMPTS = 5
 MAX_RETRY_DELAY_SECONDS = 60
-MAX_OUTPUT_TOKENS = 8192
+MAX_OUTPUT_TOKENS = 32768
+DEFAULT_OUTPUT_TOKENS = 8192
 # Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
 GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
 
@@ -144,7 +145,7 @@ def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
     thinking_config = thinking_config_for_model(model)
     if config is None:
         return genai_types.GenerateContentConfig(
-            max_output_tokens=MAX_OUTPUT_TOKENS,
+            max_output_tokens=DEFAULT_OUTPUT_TOKENS,
             thinking_config=thinking_config,
         )
     configured_limit = (
