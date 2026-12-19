@@ -293,6 +293,152 @@ def audit_article_claims(article, research_record, preflight_report=None):
     }
 
 
+def audit_article_claims_incremental(
+    article, research_record, previous_audit, preflight_report=None,
+):
+    """Recheck changed and unresolved sentences after a bounded article repair.
+
+    Exact, previously supported sentences are reused only when their stored
+    source URL and evidence excerpt still validate against the same research
+    record. Previously non-factual sentences are reused only when they remain
+    clear reader advice. Changed, unsupported, uncertain, or unmatched
+    sentences receive a fresh independent audit.
+    """
+    final_sentences = article_sentences(article)
+    if not isinstance(previous_audit, dict) or not isinstance(
+        previous_audit.get("sentences"), list
+    ):
+        return audit_article_claims(
+            article, research_record, preflight_report=preflight_report
+        )
+
+    sources = _source_records(research_record)
+    source_by_url = {item["source_url"]: item["content"] for item in sources}
+    previous_by_text = {}
+    for item in previous_audit["sentences"]:
+        if not isinstance(item, dict) or not isinstance(item.get("text"), str):
+            continue
+        normalized = " ".join(item["text"].split())
+        previous_by_text.setdefault(normalized, []).append(item)
+
+    merged_by_index = {}
+    pending_sentences = []
+    pending_indices = []
+    reused_count = 0
+
+    for index, sentence in enumerate(final_sentences):
+        key = " ".join(sentence.split())
+        candidates = previous_by_text.get(key, [])
+        previous = candidates.pop(0) if candidates else None
+        reusable = False
+        if previous is not None and previous.get("verdict") == "supported":
+            url = previous.get("source_url")
+            quote = previous.get("quote")
+            source_text = source_by_url.get(url)
+            reusable = (
+                isinstance(quote, str)
+                and bool(quote.strip())
+                and isinstance(source_text, str)
+                and _normalise(quote) in _normalise(source_text)
+            )
+        elif previous is not None and previous.get("verdict") == "non_factual":
+            reusable = _is_clear_advice(sentence)
+
+        if reusable:
+            merged_by_index[index] = {
+                **previous,
+                "text": sentence,
+            }
+            reused_count += 1
+        else:
+            pending_sentences.append(sentence)
+            pending_indices.append(index)
+
+    fresh = None
+    if pending_sentences:
+        fresh = audit_article_claims(
+            "\\n".join(pending_sentences),
+            research_record,
+            preflight_report=preflight_report,
+        )
+        fresh_records = fresh.get("sentences", [])
+        if not isinstance(fresh_records, list) or len(fresh_records) != len(pending_sentences):
+            return {
+                **fresh,
+                "passed": False,
+                "errors": sorted(set(list(fresh.get("errors", [])) + [
+                    "Incremental evidence review did not account for every changed or unresolved sentence."
+                ])),
+                "sentence_count": len(final_sentences),
+                "reviewed_count": len(fresh_records) + reused_count,
+                "incremental": True,
+                "reused_sentence_count": reused_count,
+                "rechecked_sentence_count": len(pending_sentences),
+            }
+        for index, item in zip(pending_indices, fresh_records):
+            merged_by_index[index] = item
+
+    merged = [merged_by_index[index] for index in range(len(final_sentences))]
+    fresh_errors = list(fresh.get("errors", [])) if fresh else []
+    failures = []
+    if fresh:
+        for item in fresh.get("failure_diagnostics", []):
+            mapped = dict(item)
+            sentence_index = mapped.get("sentence_index")
+            if isinstance(sentence_index, int) and 1 <= sentence_index <= len(pending_indices):
+                mapped["sentence_index"] = pending_indices[sentence_index - 1] + 1
+            failures.append(mapped)
+
+    supported = sum(item.get("verdict") == "supported" for item in merged)
+    non_factual = sum(item.get("verdict") == "non_factual" for item in merged)
+    passed = (
+        len(merged) == len(final_sentences)
+        and not fresh_errors
+        and all(item.get("verdict") in {"supported", "non_factual"} for item in merged)
+        and (fresh is None or fresh.get("passed") is True)
+    )
+    issue_counts = {}
+    for item in failures:
+        code = item.get("issue_code")
+        if isinstance(code, str):
+            issue_counts[code] = issue_counts.get(code, 0) + 1
+
+    return {
+        "passed": passed,
+        "errors": sorted(set(fresh_errors)),
+        "sentence_count": len(final_sentences),
+        "reviewed_count": len(merged),
+        "coverage_missing_count": 0,
+        "coverage_unexpected_count": 0,
+        "coverage_duplicate_count": 0,
+        "article_duplicate_sentence_count": sum(
+            max(0, count - 1)
+            for count in __import__("collections").Counter(
+                " ".join(sentence.split()).casefold()
+                for sentence in final_sentences
+            ).values()
+        ),
+        "audit_duplicate_sentence_count": 0,
+        "failure_diagnostics": failures[:MAX_SENTENCES],
+        "failure_issue_counts": dict(sorted(issue_counts.items())),
+        "supported_count": supported,
+        "non_factual_count": non_factual,
+        "advisory_count": sum(
+            item.get("verdict") == "non_factual"
+            and str(item.get("reason", "")).startswith("Validated reader-directed editorial advice;")
+            for item in merged
+        ),
+        "model": str(fresh.get("model", "") if fresh else previous_audit.get("model", "reused verified evidence"))[:300],
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "batch_count": fresh.get("batch_count", 0) if fresh else 0,
+        "batch_size": fresh.get("batch_size", MAX_AUDIT_BATCH_SENTENCES) if fresh else MAX_AUDIT_BATCH_SENTENCES,
+        "incremental": True,
+        "reused_sentence_count": reused_count,
+        "rechecked_sentence_count": len(pending_sentences),
+        "sentences": merged,
+    }
+
+
 AUDIT_SOURCE_EXCERPT_CHARS = 5000
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
