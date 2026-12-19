@@ -120,7 +120,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
-    expected = "Verified source-backed finding. " * 1250
+    expected = "Verified source-backed finding. " * 2500
     class LargeResponse:
         text = expected
 
