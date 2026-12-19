@@ -74,6 +74,34 @@ def _source_records(research_record):
     return safe
 
 
+
+def _repair_response_diagnostics(response, article_text):
+    """Log safe completion metadata without exposing article or source content."""
+    candidates = getattr(response, "candidates", None) or []
+    first = candidates[0] if candidates else None
+    finish_reason = getattr(first, "finish_reason", None)
+    finish_reason = getattr(finish_reason, "name", finish_reason) or "UNKNOWN"
+    prompt_feedback = getattr(response, "prompt_feedback", None)
+    block_reason = getattr(prompt_feedback, "block_reason", None)
+    block_reason = getattr(block_reason, "name", block_reason) or "NONE"
+    usage = getattr(response, "usage_metadata", None)
+    prompt_tokens = getattr(usage, "prompt_token_count", None)
+    output_tokens = getattr(usage, "candidates_token_count", None)
+    total_tokens = getattr(usage, "total_token_count", None)
+    word_count = len(re.findall(r"\\b[\\w'-]+\\b", article_text))
+    heading_count = len(re.findall(r"(?m)^#{2,6}\\s+\\S", article_text))
+    print(
+        "[REPAIR RESPONSE] "
+        f"finish_reason={str(finish_reason)[:80]} "
+        f"prompt_block_reason={str(block_reason)[:80]} "
+        f"candidate_count={len(candidates)} "
+        f"chars={len(article_text)} words={word_count} headings={heading_count} "
+        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
+        f"total_tokens={total_tokens}"
+    )
+
+
+
 def repair_article(article, research_record, diagnostics, title,
                    primary_keyword, word_target=2200):
     """Make one evidence-bounded repair attempt; final approval is external."""
@@ -403,6 +431,7 @@ LEDGER CONSTRAINTS:
             return value.strip() if isinstance(value, str) else ""
 
         revised = read_repair_text(response)
+        _repair_response_diagnostics(response, revised)
         original_word_count = len(re.findall(r"\b[\w'-]+\b", article))
         revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
@@ -431,6 +460,7 @@ The target word count remains advisory; do not pad or invent content.
                 allow_fallback=False,
             )
             revised = read_repair_text(response)
+            _repair_response_diagnostics(response, revised)
             revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
             heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
             attempts = 2
