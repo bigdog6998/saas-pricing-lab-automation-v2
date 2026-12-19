@@ -174,15 +174,15 @@ def test_research_rejects_empty_gemini_response(monkeypatch):
 
 
 
-def test_readiness_recovery_uses_constrained_structured_output(monkeypatch):
+def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
     class ReadinessResponse:
         text = (
-            '{"decision":"READY",'
-            '"core_questions_covered":"What plans and prices are documented?",'
-            '"critical_gaps":"Independent market comparison is not covered."}'
+            "DECISION: READY\\n"
+            "CORE: What plans and prices are documented?\\n"
+            "GAPS: Independent market comparison is not covered."
         )
 
     class ReadinessClient(FakeClient):
@@ -199,19 +199,41 @@ def test_readiness_recovery_uses_constrained_structured_output(monkeypatch):
     )
 
     result = gemini_research.complete_research_readiness(
-        "## Claim-Level Evidence Map\nClaim: Plans are documented.",
+        "## Claim-Level Evidence Map\\nClaim: Plans are documented.",
         "Official source: Starter costs $20 per month.",
     )
 
     assert "Decision: READY" in result
     assert "Core questions covered: What plans and prices are documented?" in result
-    assert fake_client.received_config.response_mime_type == "application/json"
-    schema = fake_client.received_config.response_schema
-    assert schema["properties"]["decision"]["enum"] == ["READY", "HOLD"]
-    assert schema["required"] == [
-        "decision",
-        "core_questions_covered",
-        "critical_gaps",
-    ]
-    assert fake_client.received_config.max_output_tokens == 400
+    assert "Critical gaps: Independent market comparison is not covered." in result
+    assert "Return exactly these three plain-text lines" in fake_client.received_prompt
+    assert "Return ONLY valid JSON" not in fake_client.received_prompt
+    assert fake_client.received_config.max_output_tokens == 300
+    assert fake_client.received_config.response_schema is None
+    assert fake_client.closed is True
+
+
+def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class InvalidReadinessResponse:
+        text = '{"decision": READY, "core": "plans"}'
+
+    class InvalidReadinessClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            return InvalidReadinessResponse()
+
+    fake_client = InvalidReadinessClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    with pytest.raises(ValueError, match="invalid research-readiness"):
+        gemini_research.complete_research_readiness(
+            "A source-backed research brief.",
+            "Official source text.",
+        )
+
     assert fake_client.closed is True
