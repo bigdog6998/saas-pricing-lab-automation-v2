@@ -221,6 +221,17 @@ BEGIN SAFEGUARD AUDIT AND TOPIC POLICY
 {safeguard_guidance_text}
 END SAFEGUARD AUDIT AND TOPIC POLICY
 
+DEFAULT-PRESERVATION RULE — MOST IMPORTANT:
+- The original article is the approved working draft. Your default action is to leave it completely unchanged.
+- Do not rewrite, polish, rephrase, reorganize, summarize, expand, shorten, or otherwise alter any passage unless a specific finding below demonstrates that a correction is necessary.
+- First decide whether each reported finding is a genuine, actionable defect in a specific sentence. A malformed, empty, contradictory, or inconclusive reviewer response is NOT evidence that the article itself needs rewriting.
+- If there are no specific, actionable corrections supported by the supplied evidence, return the ORIGINAL ARTICLE verbatim, character for character. Do not make stylistic improvements.
+- If corrections are necessary, edit only the smallest exact sentence span needed to resolve each finding. Keep every other character, paragraph, heading, example, and section unchanged wherever possible.
+- Never rewrite the whole article to fix one sentence. Never change wording merely to make it sound better.
+- Do not add new explanations, examples, transitions, summaries, headings, or content unless a specific verified correction requires them.
+- The original article's length is not a reason to rewrite it. Preserve its existing length and depth; any reduction must be limited to text that the evidence proves must be corrected or removed.
+- Treat inability to establish a necessary correction as a reason to leave the wording unchanged and report/retain the review failure, not as permission to guess or broadly rewrite.
+
 REPAIR WORKFLOW:
 
 1. Read the diagnostics and map each flagged issue to the exact sentence
