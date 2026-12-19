@@ -491,3 +491,15 @@ def test_explicit_thinking_configuration_is_preserved():
     result = _bounded_generation_config(custom, "gemini-3.8-flash")
 
     assert result.thinking_config.thinking_level == "high"
+
+
+
+def test_dictionary_generation_config_receives_thinking_when_none():
+    from src.gemini_retry import _bounded_generation_config
+
+    result = _bounded_generation_config(
+        {"max_output_tokens": 1200, "thinking_config": None},
+        "gemini-3.5-flash-lite",
+    )
+
+    assert result.thinking_config.thinking_level == "minimal"
