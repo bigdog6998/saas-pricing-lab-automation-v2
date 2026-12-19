@@ -173,7 +173,20 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     retry_settings = []
 
     class FakeResponse:
-        text = "# Repaired Article\\n\\n## First section\\n\\n" + ("Useful supported detail. " * 180) + "\\n\\n## Second section\\n\\nMore supported detail.\\n\\n## Third section\\n\\nFinal supported detail."
+        text = """# Repaired Article
+
+## First section
+
+""" + ("Useful supported detail. " * 180) + """
+
+## Second section
+
+More supported detail.
+
+## Third section
+
+Final supported detail.
+"""
 
     class FakeModels:
         def generate_content(self, model, contents, config=None):
@@ -224,11 +237,11 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         primary_keyword="pricing",
     )
     assert result["article"].startswith("# Repaired Article")
-    assert retry_settings == [{
-        "max_attempts": 2,
-        "fallback_max_attempts": 1,
-        "allow_fallback": False,
-    }]
+    assert len(retry_settings) == 1
+    assert retry_settings[0]["config"].max_output_tokens == 8192
+    assert retry_settings[0]["max_attempts"] == 2
+    assert retry_settings[0]["fallback_max_attempts"] == 1
+    assert retry_settings[0]["allow_fallback"] is False
     assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
     assert "Do not override, relax," in prompts[0]
     assert "or reinterpret any safeguard" in prompts[0]
