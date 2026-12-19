@@ -121,7 +121,7 @@ def test_gate_diagnostics_are_bounded():
 
 @pytest.mark.parametrize(
     ("target", "minimum"),
-    [(500, 500), (800, 500), (1500, 600), (1800, 720), (2200, 800), (4000, 800)],
+    [(500, 500), (800, 500), (1500, 750), (1800, 900), (2200, 1100), (4000, 1200)],
 )
 def test_minimum_article_length_is_a_completeness_floor_not_the_full_target(
     target, minimum
