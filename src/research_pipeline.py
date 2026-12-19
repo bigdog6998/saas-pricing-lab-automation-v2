@@ -1241,7 +1241,7 @@ def research_official_source(
             # quote mismatch across successive responses. The deterministic
             # source-text verifier remains authoritative after every attempt.
             repair_prompt = (
-                prompt + "\n\n" + research_stage_instructions + policy_guidance
+                prompt + research_stage_prefix + policy_guidance
                 + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
                 f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
                 "The deterministic verifier identified this invalid DIRECT "
