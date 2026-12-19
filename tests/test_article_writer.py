@@ -630,7 +630,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
 
 
 @pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
-def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
+def test_article_writer_uses_advisory_target_and_completeness_floor(
     monkeypatch,
     word_target,
 ):
@@ -661,6 +661,8 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     assert "not a rigid quota" in normalized_prompt
     assert "4,000-word ceiling" in normalized_prompt
     assert "Never omit material facts merely to" in normalized_prompt
+    assert f"A separate completeness floor of {article_writer.minimum_article_words(word_target)} words applies" in normalized_prompt
+    assert "not a quota to pad" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
     assert "COPY EACH DIRECT QUOTATION" not in calls[0]

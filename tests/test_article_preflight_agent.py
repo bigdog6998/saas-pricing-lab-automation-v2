@@ -14,8 +14,8 @@ def test_preflight_flags_mixed_advice_with_vendor_claim_language():
     assert report["candidate_counts"]["reader_advice"] > 0
 
 
-def test_preflight_accepts_short_accurate_articles_without_a_minimum_word_gate():
-    report = analyze_article_draft("Short article. " * 20)
+def test_preflight_allows_an_explicitly_lower_floor_for_narrow_test_scope():
+    report = analyze_article_draft("Short article. " * 20, minimum_words=1)
     assert report["status"] == "pass"
     assert report["word_count"] < 600
     assert report["errors"] == []
@@ -38,3 +38,35 @@ def test_preflight_does_not_certify_factual_claims():
 def test_preflight_rejects_invalid_input():
     with pytest.raises(ValueError):
         analyze_article_draft("")
+
+
+
+def test_preflight_blocks_skeletal_article_below_completeness_floor():
+    article = (
+        "# SaaS Pricing Guide\n\n"
+        "## Overview\n\n"
+        "A short summary.\n\n"
+        "## Pricing\n\n"
+        "A few more words.\n\n"
+        "## Considerations\n\n"
+        "A final short paragraph."
+    )
+    report = analyze_article_draft(article, minimum_words=500, maximum_words=4000)
+
+    assert report["status"] == "blocked"
+    assert report["minimum_words"] == 500
+    assert any("editorial completeness floor is 500" in error for error in report["errors"])
+
+
+def test_preflight_accepts_article_that_meets_completeness_floor():
+    paragraph = "Useful evidence-led explanation for software buyers. " * 100
+    article = (
+        "# SaaS Pricing Guide\n\n"
+        "## Overview\n\n" + paragraph + "\n\n"
+        "## Pricing\n\n" + paragraph + "\n\n"
+        "## Considerations\n\n" + paragraph
+    )
+    report = analyze_article_draft(article, minimum_words=500, maximum_words=4000)
+
+    assert report["status"] == "pass"
+    assert report["word_count"] >= 500

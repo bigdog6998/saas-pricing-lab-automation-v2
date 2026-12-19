@@ -112,8 +112,8 @@ def main() -> int:
         "vendor_domains": ["paddle.com"],
         "primary_keyword": "SaaS pricing models",
         # Use a short advisory target to keep this isolated test bounded.
-        # There is no editorial minimum; only empty output and the 4,000-word
-        # processing-safety cap are checked.
+        # The shared contract still requires its 500-word completeness floor;
+        # the 4,000-word limit remains a processing-safety ceiling.
         "word_target": SMOKE_WORD_TARGET,
     }
 

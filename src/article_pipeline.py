@@ -1225,9 +1225,9 @@ def create_article(
 
         existing_articles = list(iter_existing_articles())
 
-        # Pre-review agent runs before the model-backed evidence audit. It
-        # flags mixed advice/factual language and enforces only the non-empty
-        # / 4,000-word processing bounds, never an editorial minimum.
+        # Pre-review runs before the model-backed evidence audit. It flags
+        # mixed advice/factual language and enforces the contract's modest
+        # completeness floor plus the 4,000-word processing ceiling.
         editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],

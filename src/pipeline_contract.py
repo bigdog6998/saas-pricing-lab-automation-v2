@@ -13,9 +13,9 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 1
-EDITORIAL_POLICY_VERSION = 1
-MIN_ARTICLE_WORDS = 1
+CONTRACT_SCHEMA_VERSION = 2
+EDITORIAL_POLICY_VERSION = 2
+MIN_ARTICLE_WORDS = 500
 MAX_ARTICLE_WORDS = 4000
 DEFAULT_WORD_TARGET = 2200
 
@@ -48,19 +48,23 @@ def _digest(value: dict) -> str:
 
 
 def validate_word_target(word_target: int) -> int:
-    """Validate advisory guidance and a hard processing-safety ceiling.
-
-    This does not impose a minimum article length or make the target a quality gate.
-    """
+    """Validate the advisory target and its hard processing-safety ceiling."""
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
         or not MIN_ARTICLE_WORDS <= word_target <= MAX_ARTICLE_WORDS
     ):
         raise ValueError(
-            f"Word target must be a positive integer no greater than {MAX_ARTICLE_WORDS}."
+            f"Word target must be an integer no less than {MIN_ARTICLE_WORDS} and no greater than {MAX_ARTICLE_WORDS}."
         )
     return word_target
+
+
+def minimum_article_words(word_target: int) -> int:
+    """Return a modest evidence-led completeness floor, not the target quota."""
+    validate_word_target(word_target)
+    target_floor = (word_target + 1) // 2
+    return max(MIN_ARTICLE_WORDS, min(1200, target_floor))
 
 
 def build_pipeline_contract(
@@ -78,16 +82,18 @@ def build_pipeline_contract(
     research_policy = build_research_policy(title=title, prompt=research_prompt)
     editorial_policy = {
         "version": EDITORIAL_POLICY_VERSION,
-        "minimum_words": MIN_ARTICLE_WORDS,
+        "minimum_words": minimum_article_words(word_target),
         "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": word_target,
         "target_is_advisory": True,
-        "word_count_is_approval_gate": False,
+        "word_count_is_approval_gate": True,
         "principle": (
-            "Length is determined by reader need and verified evidence. The target "
-            "is planning guidance, not a minimum or approval threshold. Never pad "
-            "or omit material facts to hit it. The 4,000-word ceiling is a safe "
-            "processing bound; a topic needing more must be held for editorial review."
+            "The target remains editorial guidance, not a quota. A separate "
+            "completeness floor of at least 500 words and approximately 50% of "
+            "the target (capped at 1,200 words) prevents skeletal drafts. This floor "
+            "is not permission to pad, repeat, or invent. If evidence cannot support "
+            "a useful article of that length, narrow the scope or hold for review. "
+            "The 4,000-word ceiling is a safe processing bound."
         ),
     }
     research_policy_id = _digest(research_policy)
@@ -139,16 +145,18 @@ def validate_pipeline_contract(contract: dict) -> dict:
     validate_word_target(target)
     expected_editorial = {
         "version": EDITORIAL_POLICY_VERSION,
-        "minimum_words": MIN_ARTICLE_WORDS,
+        "minimum_words": minimum_article_words(target),
         "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": target,
         "target_is_advisory": True,
-        "word_count_is_approval_gate": False,
+        "word_count_is_approval_gate": True,
         "principle": (
-            "Length is determined by reader need and verified evidence. The target "
-            "is planning guidance, not a minimum or approval threshold. Never pad "
-            "or omit material facts to hit it. The 4,000-word ceiling is a safe "
-            "processing bound; a topic needing more must be held for editorial review."
+            "The target remains editorial guidance, not a quota. A separate "
+            "completeness floor of at least 500 words and approximately 50% of "
+            "the target (capped at 1,200 words) prevents skeletal drafts. This floor "
+            "is not permission to pad, repeat, or invent. If evidence cannot support "
+            "a useful article of that length, narrow the scope or hold for review. "
+            "The 4,000-word ceiling is a safe processing bound."
         ),
     }
     if editorial != expected_editorial:

@@ -11,7 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import validate_pipeline_contract, validate_word_target
+from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -491,11 +491,14 @@ def write_article(
         raise ValueError("Research verification date is invalid.")
 
     validate_word_target(word_target)
+    minimum_words = minimum_article_words(word_target)
     pipeline_contract = research_record.get("pipeline_contract")
     if pipeline_contract is not None:
         validate_pipeline_contract(pipeline_contract)
         if pipeline_contract["editorial_policy"]["target_words"] != word_target:
             raise ValueError("Writer target does not match the pipeline contract.")
+        if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
+            raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
@@ -675,8 +678,12 @@ Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
 the evidence supports only a narrower scope, state that scope clearly and do
 not invent material to reach the target. Never omit material facts merely to
-stay short. The hard 4,000-word ceiling is a processing-safety bound; if the
-topic genuinely needs more space, stop and flag it for editorial review.
+stay short. A separate completeness floor of {minimum_words} words applies; this
+prevents a skeletal draft but is not a quota to pad. If verified evidence
+cannot support a useful article of at least that length, do not invent or
+repeat material; the pipeline will hold the draft for review. The hard
+4,000-word ceiling is a processing-safety bound; if the topic genuinely
+needs more space, stop and flag it for editorial review.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}
