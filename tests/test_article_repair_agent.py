@@ -251,4 +251,5 @@ Final supported detail.
     assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
     assert "Do not introduce any new direct quotation" in prompts[0]
     assert "exactly matches a DIRECT claim-ledger quote" in prompts[0]
+    assert "A quote that is changed during repair must not remain a quote" in prompts[0]
     assert "remove the claim rather than paraphrasing it as fact" in prompts[0]
