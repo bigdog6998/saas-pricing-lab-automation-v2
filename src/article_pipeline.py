@@ -45,6 +45,7 @@ from .article_writer import (
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
+    remove_repair_changed_quote_marks,
 )
 from .evidence_assistant import audit_article_claims
 from .fact_check_assistant import build_fact_check_report
@@ -1326,7 +1327,12 @@ def create_article(
                 word_target=word_target,
             )
             repaired_text = repair_report["article"]
-            # Enforce that repair cannot create or rewrite direct quotations.
+            # Repair cannot create or edit a direct quotation. Remove quote
+            # delimiters from changed/new passages; the remaining wording must
+            # still pass every independent evidence and publication gate.
+            repaired_text = remove_repair_changed_quote_marks(
+                article_record["article"], repaired_text
+            )
             validate_repair_quotation_continuity(
                 article_record["article"], repaired_text
             )

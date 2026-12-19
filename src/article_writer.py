@@ -221,6 +221,38 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     return repaired
 
 
+def remove_repair_changed_quote_marks(original_article: str, repaired_article: str) -> str:
+    """Remove quote delimiters from any quote added or edited by repair."""
+    if not isinstance(original_article, str) or not isinstance(repaired_article, str):
+        raise ValueError("Article repair quotation inputs are invalid.")
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r'“([^”\n]{8,})”',
+        r'„([^”\n]{8,})”',
+        r'‘([^’\n]{8,})’',
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    )
+    def scan_text(value):
+        value = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', lambda m: ' ' * len(m.group(0)), value)
+        value = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', lambda m: ' ' * len(m.group(0)), value)
+        return value
+    original_scan = scan_text(original_article)
+    original_quotes = {
+        match.group(1)
+        for pattern in patterns
+        for match in re.finditer(pattern, original_scan)
+    }
+    repaired_scan = scan_text(repaired_article)
+    positions = []
+    for pattern in patterns:
+        for match in re.finditer(pattern, repaired_scan):
+            if match.group(1) not in original_quotes:
+                positions.extend((match.start(), match.end() - 1))
+    result = repaired_article
+    for position in sorted(set(positions), reverse=True):
+        result = result[:position] + result[position + 1:]
+    return result
+
 def validate_repair_quotation_continuity(original_article: str, repaired_article: str) -> None:
     """Reject direct quotations introduced or rewritten by the repair stage."""
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):

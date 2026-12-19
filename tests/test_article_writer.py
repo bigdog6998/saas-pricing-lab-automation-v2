@@ -845,6 +845,28 @@ def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
 
 
 
+def test_repair_changed_quote_loses_quote_marks_but_keeps_wording():
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = '# Pricing Guide\n\nThe vendor states, “The Basic plan costs $12 monthly.”'
+    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
+    assert result == '# Pricing Guide\n\nThe vendor states, The Basic plan costs $12 monthly.'
+    article_writer.validate_repair_quotation_continuity(original, result)
+
+
+def test_repair_new_quote_loses_quote_marks_but_keeps_wording():
+    original = '# Pricing Guide\n\nExisting article text.'
+    repaired = '# Pricing Guide\n\nThe vendor says, “A newly introduced statement from repair.”'
+    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
+    assert result == '# Pricing Guide\n\nThe vendor says, A newly introduced statement from repair.'
+    article_writer.validate_repair_quotation_continuity(original, result)
+
+
+def test_repair_unchanged_original_quote_keeps_quote_marks():
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    assert article_writer.remove_repair_changed_quote_marks(original, repaired) == repaired
+
+
 def test_repair_quotation_continuity_allows_original_exact_quotation():
     original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
     repaired = '# Pricing Guide\n\nAccording to the vendor, “The Basic plan costs $10 monthly.”'
