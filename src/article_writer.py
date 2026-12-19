@@ -665,14 +665,18 @@ PRIMARY KEYWORD:
 {primary_keyword}
 
 EDITORIAL LENGTH GUIDANCE:
-Use approximately {word_target} words only as a planning estimate, not a
-minimum, maximum target, or publishing requirement. Write as long as the
-verified evidence and reader's question genuinely require. A concise article
-is acceptable when the topic is narrow; a detailed article is appropriate
-when the evidence supports useful depth. Never pad, repeat, or invent facts
-to reach a target, and never omit material facts to stay short. The hard
-4,000-word ceiling is a processing-safety bound, not an editorial goal. If
-the topic genuinely needs more space, stop and flag it for editorial review.
+Aim for approximately {word_target} words when that length is justified by
+the reader's question and the verified evidence. Treat this as a meaningful
+editorial target, not a rigid quota or an approval threshold. For a broad
+guide, do not stop after a short overview when the research supports useful
+depth. Develop the relevant models, decision factors, practical implications,
+trade-offs, limitations, and reader questions that the evidence can answer.
+Use clear explanations and distinct sections rather than padding or repeating
+the same point. A genuinely narrow topic may warrant a shorter article; if
+the evidence supports only a narrower scope, state that scope clearly and do
+not invent material to reach the target. Never omit material facts merely to
+stay short. The hard 4,000-word ceiling is a processing-safety bound; if the
+topic genuinely needs more space, stop and flag it for editorial review.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}
