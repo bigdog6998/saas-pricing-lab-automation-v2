@@ -238,7 +238,8 @@ Final supported detail.
     )
     assert result["article"].startswith("# Repaired Article")
     assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 8192
+    assert retry_settings[0]["config"].max_output_tokens == 32768
+    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "HIGH"
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
