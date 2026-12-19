@@ -363,8 +363,15 @@ LEDGER CONSTRAINTS:
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    # Repair is at least as reasoning-intensive as drafting. Do not silently
+    # downgrade this quality-critical stage when the frontier model is unavailable.
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-carbon").strip()
+    fallback_model = os.getenv(
+        "GEMINI_REPAIR_FALLBACK_MODEL",
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+    ).strip()
+    if not model or not fallback_model:
+        raise RuntimeError("Gemini repair model configuration is invalid.")
     from google.genai import types as genai_types
     client = genai.Client(
         api_key=api_key.strip(),
@@ -372,7 +379,8 @@ LEDGER CONSTRAINTS:
     )
     try:
         generation_config = genai_types.GenerateContentConfig(
-            max_output_tokens=8192,
+            max_output_tokens=32768,
+            thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
         )
         # Preserve the full article rather than allowing a short default
         # completion to silently replace a substantive draft with a summary.
