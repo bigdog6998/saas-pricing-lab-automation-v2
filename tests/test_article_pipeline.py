@@ -128,7 +128,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
     )
     record = {
         "topic_id": "crm-pricing",
-        "prompt": "Research official CRM pricing.",
+        "prompt": research_prompt,
         "requested_source_url": primary_url,
         "requested_source_urls": urls,
         "seed_source_urls": [primary_url],
