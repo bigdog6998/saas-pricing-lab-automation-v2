@@ -358,7 +358,7 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
     )
 
     assert len(repair_calls) == 1
-    assert len(audit_calls) == 3  # initial audit, pre-repair recheck, and post-repair verification
+    assert len(audit_calls) == 2  # initial audit plus post-repair incremental verification
     assert result["article"]["repair"]["attempts"] == 1
     assert len(result["article"]["repair"]["history"]) == 1
     assert result["article"]["repair"]["approval_granted"] is False
