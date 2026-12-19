@@ -12,7 +12,7 @@ from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
@@ -215,10 +215,11 @@ REPAIR-SPECIFIC NO-DIRECT-QUOTATION RULE:
 TITLE: {title}
 PRIMARY KEYWORD: {primary_keyword}
 TARGET: approximately {word_target} words as editorial guidance. Minimum substantive
-length: {minimum_words} words. This is a completeness floor, not a target to pad.
-Preserve useful supported material and do not invent or repeat facts. If the
-evidence cannot support the minimum, keep the article accurate and let the
-pipeline hold it for review. Hard processing ceiling: 4,000 words.
+length: {minimum_words} words. Require one section heading for 300–499 words,
+two for 500–1,199 words, and three for 1,200 words or more. 1,200+ words is
+preferred, not mandatory. There is no maximum article length. Preserve useful
+supported material; never pad, repeat, or invent facts. If evidence cannot
+support a useful article, narrow the scope or let the pipeline hold it.
 
 SUBJECT-MATTER UNDERSTANDING:
 Before editing, reconstruct the topic's conceptual model from the supplied
@@ -327,8 +328,9 @@ REPAIR REQUIREMENTS:
 - Retain a natural human editorial voice throughout; do not make the article sound like a checklist or chatbot response.
 - Fix sentence-boundary and sentence-coverage issues by using clear, complete
   prose sentences. Do not hide claims in headings, lists, FAQs, or footnotes.
-- Keep a meaningful article structure with a title and at least three distinct
-  section headings. Retain the original outline where it remains relevant;
+- Keep a meaningful article structure with a title and the tiered heading
+  requirement: one for 300–499 words, two for 500–1,199, and three for 1,200+.
+  Retain the original outline where it remains relevant;
   create a replacement section only when needed to keep the explanation coherent.
 - Aim for approximately the configured word target ({word_target} words) by
   preserving useful supported material and explaining established general
@@ -438,7 +440,7 @@ LEDGER CONSTRAINTS:
         # The target remains advisory. This catches only a repair that has
         # collapsed the original into a short summary or lost article structure.
         collapsed = revised_word_count < max(120, int(original_word_count * 0.5))
-        structurally_incomplete = heading_count < 3
+        structurally_incomplete = heading_count < required_section_headings(revised_word_count)
         attempts = 1
         if collapsed or structurally_incomplete:
             recovery_prompt = prompt + """
@@ -449,7 +451,7 @@ the required section structure. Re-read the ORIGINAL ARTICLE, every
 fact-check finding, the evidence ledger, and all source records above.
 Return the complete revised article, not a summary or outline. Preserve
 all supported sections and useful explanations, correct or remove only
-unsupported claims, and include at least three meaningful section headings.
+unsupported claims, and include the required tiered section-heading count for the revised length.
 The target word count remains advisory; do not pad or invent content.
 """
             response, used_model = generate_content_with_fallback(
@@ -469,7 +471,7 @@ The target word count remains advisory; do not pad or invent content.
             if collapsed or structurally_incomplete:
                 raise RuntimeError(
                     "Repair agent could not preserve substantive article depth "
-                    "and at least three section headings."
+                    "and the required tiered section-heading count."
                 )
     finally:
         client.close()
