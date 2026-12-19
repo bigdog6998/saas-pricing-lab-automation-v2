@@ -13,7 +13,7 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 2
+CONTRACT_SCHEMA_VERSION = 3
 EDITORIAL_POLICY_VERSION = 2
 MIN_ARTICLE_WORDS = 500
 MAX_ARTICLE_WORDS = 4000
