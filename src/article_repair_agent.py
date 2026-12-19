@@ -344,23 +344,65 @@ LEDGER CONSTRAINTS:
         http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
     )
     try:
+        generation_config = genai_types.GenerateContentConfig(
+            max_output_tokens=8192,
+        )
+        # Preserve the full article rather than allowing a short default
+        # completion to silently replace a substantive draft with a summary.
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
-            # Keep this to one repair generation, but retry one transient
-            # transport/server failure. A request can fail with 504
-            # during temporary Gemini load; abandoning the only repair attempt
-            # wastes the completed research, draft, and review work.
+            config=generation_config,
             max_attempts=2,
             fallback_max_attempts=1,
             allow_fallback=False,
         )
+
+        def read_repair_text(candidate):
+            value = getattr(candidate, "text", None)
+            return value.strip() if isinstance(value, str) else ""
+
+        revised = read_repair_text(response)
+        original_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+        revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
+        heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
+        # The target remains advisory. This catches only a repair that has
+        # collapsed the original into a short summary or lost article structure.
+        collapsed = revised_word_count < max(120, int(original_word_count * 0.5))
+        structurally_incomplete = heading_count < 3
+        attempts = 1
+        if collapsed or structurally_incomplete:
+            recovery_prompt = prompt + """
+
+REQUIRED RECOVERY: Your previous completion was not a complete article.
+It either removed too much of the original's supported depth or omitted
+the required section structure. Re-read the ORIGINAL ARTICLE, every
+fact-check finding, the evidence ledger, and all source records above.
+Return the complete revised article, not a summary or outline. Preserve
+all supported sections and useful explanations, correct or remove only
+unsupported claims, and include at least three meaningful section headings.
+The target word count remains advisory; do not pad or invent content.
+"""
+            response, used_model = generate_content_with_fallback(
+                client, recovery_prompt, model, fallback_model,
+                config=generation_config,
+                max_attempts=2,
+                fallback_max_attempts=1,
+                allow_fallback=False,
+            )
+            revised = read_repair_text(response)
+            revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
+            heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
+            attempts = 2
+            collapsed = revised_word_count < max(120, int(original_word_count * 0.5))
+            structurally_incomplete = heading_count < 3
+            if collapsed or structurally_incomplete:
+                raise RuntimeError(
+                    "Repair agent could not preserve substantive article depth "
+                    "and at least three section headings."
+                )
     finally:
         client.close()
 
-    revised = getattr(response, "text", None)
-    if not isinstance(revised, str):
-        raise RuntimeError("Repair agent returned no article text.")
-    revised = revised.strip()
     if not revised or len(revised) > MAX_REPAIR_ARTICLE_CHARS:
         raise RuntimeError("Repair agent returned empty or oversized article text.")
     if not re.search(r"(?m)^#{1,6}\s+\S", revised):
@@ -368,7 +410,7 @@ LEDGER CONSTRAINTS:
     return {
         "article": revised,
         "model": str(used_model)[:100],
-        "word_count": len(re.findall(r"\b[\w'-]+\b", revised)),
-        "attempts": 1,
+        "word_count": revised_word_count,
+        "attempts": attempts,
         "approval_granted": False,
     }
