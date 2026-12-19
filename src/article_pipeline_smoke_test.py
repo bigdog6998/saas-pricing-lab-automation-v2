@@ -13,10 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-from .pipeline_contract import (
-    MIN_ARTICLE_WORDS,
-    MAX_ARTICLE_WORDS,
-)
+from .pipeline_contract import MIN_ARTICLE_WORDS
 from .approved_sources import (
     distinct_source_domain_count,
     distinct_independent_source_domain_count,
@@ -112,8 +109,8 @@ def main() -> int:
         "vendor_domains": ["paddle.com"],
         "primary_keyword": "SaaS pricing models",
         # Use a short advisory target to keep this isolated test bounded.
-        # The shared contract still requires its 500-word completeness floor;
-        # the 4,000-word limit remains a processing-safety ceiling.
+        # The shared contract requires at least 300 words; 1,200+ is preferred.
+        # There is no maximum article length.
         "word_target": SMOKE_WORD_TARGET,
     }
 
@@ -275,11 +272,6 @@ def main() -> int:
         if word_count < MIN_ARTICLE_WORDS:
             quality.setdefault("errors", []).append(
                 "Smoke test returned empty article content."
-            )
-            result["approved_for_review"] = False
-        elif word_count > MAX_ARTICLE_WORDS:
-            quality.setdefault("errors", []).append(
-                f"Article exceeds the {MAX_ARTICLE_WORDS}-word processing-safety limit."
             )
             result["approved_for_review"] = False
 
