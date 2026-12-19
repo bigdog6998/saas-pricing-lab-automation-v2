@@ -586,18 +586,13 @@ Your task is to create an original, accurate, reader-focused article.
 
 {QUOTATION_INTEGRITY_POLICY}
 
-HIGHEST-PRIORITY DIRECT QUOTATION INSTRUCTION:
-If you include ANY direct quotation, you MUST copy it exactly as it appears
-on the original website, using the exact passage captured during official
-source research and stored in the validated claim-evidence ledger's
-exact_quote field. Copy it 1:1, character for character. Do not rewrite,
-paraphrase, shorten, expand, correct spelling, change capitalization,
-punctuation, whitespace, numbers, symbols, or Unicode characters. Do not
-reconstruct a quotation from memory or from the research summary. The
-original website passage found during research is the authority. If you
-cannot copy that exact passage perfectly, do NOT use quotation marks;
-paraphrase only the supported claim and cite the same source. This rule is
-mandatory and overrides stylistic preferences.
+NO-DIRECT-QUOTATION RULE:
+Do not include direct quotations, blockquotes, testimonials, or source wording
+inside quotation marks anywhere in the article. Explain supported facts in
+original wording and cite the matching source. Exact source excerpts in the
+evidence ledger are internal verification material only, never article copy.
+If a sentence cannot be paraphrased without changing or overstating its
+meaning, omit it. All factual claims remain subject to the full evidence audit.
 
 EXPERT-LEVEL COMPREHENSION STANDARD:
 Approach every topic as a highly capable subject-matter analyst who can
@@ -806,52 +801,22 @@ SEO REQUIREMENTS:
 - Answer the likely search intent directly.
 - Prioritize usefulness and clarity over keyword frequency.
 
-SOURCE TRANSPARENCY AND STRICT 1:1 VERBATIM QUOTATION POLICY:
+SOURCE TRANSPARENCY AND CITATION POLICY:
 
 - Include a clearly labelled "Sources and References" section near the end.
 - Give every source a stable numbered label, such as [Source 1], [Source 2], and
   use that same label consistently wherever the source is cited in the article.
 - In the reference section, list each numbered label, publisher or page title
   where available, verification date, and the exact clickable official URL.
-- A direct quotation is permitted only when the exact complete passage appears
-  in the validated claim-level evidence ledger as exact_quote and is present
-  contiguously in that source's original fetched text.
-- COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE AND THE DIRECT CLAIM LEDGER.
-  Treat the source passage as immutable text: reproduce every character,
-  including whitespace, word, spelling, capitalization, number, punctuation
-  mark, symbol, and qualifier in the same order. No normalization is allowed.
-  If even one character differs, do not publish the quotation. Never correct,
-  normalize, rewrite, summarize, translate, reconstruct, combine, or omit any
-  part of the quoted passage. Do not add words inside quotation marks.
-
-- Preserve the original source passage exactly, including all whitespace,
-  punctuation, capitalization, Unicode characters, and symbols. A quotation
-  that fails character-for-character comparison must be paraphrased without
-  quotation marks and linked to its numbered source.
-- Do not use ellipses or join separate source fragments. If the exact passage
-  is too long, choose a different shorter contiguous passage that itself appears
-  exactly in the fetched source and validated ledger.
-- Immediately after each quotation, add a clickable numbered attribution in this
-  exact form: [Source 1](https://the-exact-official-source-url). The number must
-  correspond to that URL in the "Sources and References" section. Do not rely
-  only on the reference list at the end.
-- Do not create quotation marks around a paraphrase, summary, heading, or your
-  own wording. Paraphrase in your own words without quotation marks and attach
-  the matching numbered clickable source label.
-- Only quote text that is an exact character-for-character match for a DIRECT
-  claim-ledger quotation and its corresponding fetched source passage.
-- If you cannot reproduce a validated source passage exactly 1:1, DO NOT QUOTE IT.
-  Paraphrase only what the DIRECT ledger entry supports, with a numbered source
-  link, or omit the claim. Never invent or approximate a quotation.
-- Before returning the article, compare every quoted character against the
-  corresponding original fetched source passage. The comparison is exact:
-  do not normalize whitespace, capitalization, Unicode characters, symbols,
-  punctuation, spelling, or wording. If any character differs, remove the
-  quotation marks and use a cited paraphrase.
-- The deterministic publication check rejects any quotation that is not a
-  verbatim contiguous passage from a fetched source and any quotation without
-  a clickable link to its matching source. These checks are mandatory and
-  must never be bypassed.
+- Do not include direct quotations, quotation callouts, testimonials, or source
+  wording in quotation marks anywhere in the published article.
+- Paraphrase supported findings in original wording. Preserve figures, units,
+  dates, conditions, qualifications, scope, and limitations exactly.
+- Attach the matching numbered clickable source link to factual claims.
+- Exact source passages in the claim ledger are internal evidence only.
+  They must never be copied into the article.
+- If evidence cannot support a precise paraphrase, omit the claim.
+- The deterministic evidence audit remains mandatory and authoritative.
 
 OUTPUT:
 
@@ -892,11 +857,9 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
-        # Preserve source-verbatim wording but never present it as a direct
-        # quotation unless the matching source has a matching DIRECT ledger entry.
-        article = remove_unapproved_quote_marks(
-            article, publication_sources, claim_ledger
-        )
+        # No direct quotations are permitted in published prose. Strip quote
+        # delimiters; the remaining claims still face every evidence gate.
+        article = remove_repair_changed_quote_marks("", article)
         try:
             validate_published_quotations(article, publication_sources, claim_ledger)
         except PublishedQuotationLedgerMismatchError as quote_error:
@@ -932,9 +895,7 @@ Do not include commentary about these instructions.
             if not isinstance(corrected_article, str) or not corrected_article.strip():
                 raise RuntimeError("Gemini returned an empty quotation-corrected article.")
             article = corrected_article.strip()
-            article = remove_unapproved_quote_marks(
-                article, publication_sources, claim_ledger
-            )
+            article = remove_repair_changed_quote_marks("", article)
             if len(article) > MAX_ARTICLE_LENGTH:
                 raise ValueError("The corrected article exceeds the allowed size.")
             if not is_structured_article(article):
