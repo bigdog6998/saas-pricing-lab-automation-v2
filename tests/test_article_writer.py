@@ -218,7 +218,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     )
     prompt = fake_client.models.contents
     assert "SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT" in prompt
-    assert "NO-DIRECT-QUOTATION RULE" in prompt
+    assert "Do not include direct quotations, blockquotes, testimonials" in prompt
     assert "Exact source excerpts in the claim-evidence ledger" in prompt
     assert "Explain supported facts in" in prompt
     assert prompt.index("NO-DIRECT-QUOTATION RULE") < prompt.index(
