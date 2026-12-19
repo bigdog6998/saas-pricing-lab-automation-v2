@@ -281,7 +281,7 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
             },
         )()
 
-    article = "# Draft\\n\\n## First\\n\\nSupported detail.\\n\\n## Second\\n\\nMore detail."
+    article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
     repair_module._repair_response_diagnostics(FakeResponse(), article)
 
     output = capsys.readouterr().out
