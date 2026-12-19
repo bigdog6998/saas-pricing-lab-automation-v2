@@ -699,6 +699,7 @@ def research_official_source(
     additional_source_urls: list[str] = None,
     title: str = "",
     vendor_domains: list[str] = None,
+    pipeline_contract: dict = None,
 ) -> dict:
     """Discover, fetch, and verify multiple approved official resources."""
 
@@ -723,6 +724,18 @@ def research_official_source(
     if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
         raise ValueError("Vendor source domains must also be approved source domains.")
     research_policy = build_research_policy(title=title, prompt=prompt)
+    if pipeline_contract is not None:
+        from .pipeline_contract import validate_pipeline_contract, render_stage_instructions
+        validate_pipeline_contract(pipeline_contract)
+        if pipeline_contract.get("research_policy") != research_policy:
+            raise ValueError("Research stage contract does not match its topic evidence policy.")
+        research_stage_instructions = render_stage_instructions(pipeline_contract, "official_source_research")
+    else:
+        research_stage_instructions = ""
+    research_stage_prefix = (
+        "\n\n" + research_stage_instructions
+        if research_stage_instructions else ""
+    )
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -779,15 +792,21 @@ def research_official_source(
                 "The saved research cache is invalid."
             ) from error
 
-        if validate_cache_record(
-            cached,
-            topic_id,
-            prompt,
-            source_url,
-            normalized_domains,
-            additional_source_urls,
-            title=title,
-            vendor_domains=normalized_vendor_domains,
+        if (
+            (pipeline_contract is None or (
+                isinstance(pipeline_contract, dict)
+                and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
+            ))
+            and validate_cache_record(
+                cached,
+                topic_id,
+                prompt,
+                source_url,
+                normalized_domains,
+                additional_source_urls,
+                title=title,
+                vendor_domains=normalized_vendor_domains,
+            )
         ):
             report = evaluate_research_sources(cached)
             if report["status"] != "pass":
@@ -1167,7 +1186,7 @@ def research_official_source(
         f"{single_source_fallback_guidance}"
     )
     result = research(
-        prompt + policy_guidance,
+        prompt + research_stage_prefix + policy_guidance,
         source_content=source_content,
     )
 
@@ -1196,7 +1215,8 @@ def research_official_source(
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
         readiness_section = complete_research_readiness(
-            result["research"], source_content
+            result["research"] + research_stage_prefix,
+            source_content,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
@@ -1221,7 +1241,7 @@ def research_official_source(
             # quote mismatch across successive responses. The deterministic
             # source-text verifier remains authoritative after every attempt.
             repair_prompt = (
-                prompt + policy_guidance
+                prompt + research_stage_prefix + policy_guidance
                 + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
                 f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
                 "The deterministic verifier identified this invalid DIRECT "
@@ -1274,6 +1294,7 @@ def research_official_source(
 
     record = {
         "title": title,
+        "pipeline_contract_id": pipeline_contract.get("contract_id") if isinstance(pipeline_contract, dict) else None,
         "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,

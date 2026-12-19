@@ -11,6 +11,7 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
 from src import article_writer
+from src.pipeline_contract import build_pipeline_contract
 
 
 class FakeResponse:
@@ -51,8 +52,8 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record():
-    return {
+def valid_research_record(word_target=2200):
+    record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-05T12:00:00+00:00",
@@ -104,6 +105,10 @@ def valid_research_record():
             "evidence_status": "DIRECT",
         }],
     }
+    record["pipeline_contract"] = build_pipeline_contract(
+        "Best CRM Software", "Research official CRM pricing.", word_target=word_target
+    )
+    return record
 
 
 def setup_fake_client(monkeypatch, response=None, error=None):
@@ -233,6 +238,9 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert prompt.index("SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT") < prompt.index(
         "EXPERT-LEVEL COMPREHENSION STANDARD"
     )
+    assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompt
+    assert "HANDOFF REQUIREMENT" in prompt
+    assert "Contract ID:" in prompt
     assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
     assert "LEDGER-FIRST DRAFTING RULES" in prompt
     assert "AdSense-only publication" in prompt
@@ -653,7 +661,7 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
 
     result = article_writer.write_article(
         title="Best CRM Software",
-        research_record=valid_research_record(),
+        research_record=valid_research_record(word_target=word_target),
         primary_keyword="best CRM software",
         word_target=word_target,
     )

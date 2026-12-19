@@ -8,6 +8,8 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
     ledger.write_text(json.dumps({"version": 1, "days": {}, "months": {}}), encoding="utf-8")
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
+from src.pipeline_contract import build_pipeline_contract
+
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
     _serialize_fact_check_report,
@@ -84,7 +86,7 @@ def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
 
 
 def _repair_inputs():
-    return {
+    record = {
         "sources": [{
             "source_url": "https://vendor.example/pricing",
             "checked_at": "2026-12-10T00:00:00Z",
@@ -119,6 +121,10 @@ def _repair_inputs():
             "evidence_status": "DIRECT",
         }],
     }
+    record["pipeline_contract"] = build_pipeline_contract(
+        "Pricing Guide", "Research official vendor pricing."
+    )
+    return record
 
 
 def test_repair_agent_requires_claim_level_evidence_map():
@@ -244,6 +250,8 @@ Final supported detail.
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
     assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
+    assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompts[0]
+    assert "HANDOFF REQUIREMENT" in prompts[0]
     assert "Do not override, relax," in prompts[0]
     assert "or reinterpret any safeguard" in prompts[0]
     assert "Do not collapse a substantive" in prompts[0]

@@ -11,6 +11,9 @@ from src.pipeline_contract import (
     validate_pipeline_contract,
     validate_word_target,
     minimum_article_words,
+    render_stage_instructions,
+    STAGE_SEQUENCE,
+    MANDATORY_STAGE_INSTRUCTIONS,
 )
 
 
@@ -127,3 +130,32 @@ def test_minimum_article_length_is_a_completeness_floor_not_the_full_target(
     target, minimum
 ):
     assert minimum_article_words(target) == minimum
+
+
+def test_contract_contains_one_strict_rule_set_for_every_stage():
+    contract = build_pipeline_contract(
+        "SaaS Pricing Models",
+        "Explain market-wide SaaS pricing models and buyer trade-offs.",
+    )
+    assert contract["stage_sequence"] == list(STAGE_SEQUENCE)
+    assert contract["mandatory_instructions"] == list(MANDATORY_STAGE_INSTRUCTIONS)
+    assert contract["mandatory_instructions_id"]
+    rendered = [render_stage_instructions(contract, stage) for stage in STAGE_SEQUENCE]
+    assert all(contract["contract_id"] in prompt for prompt in rendered)
+    assert all("mandatory" in prompt.casefold() for prompt in rendered)
+    assert all("HANDOFF REQUIREMENT" in prompt for prompt in rendered)
+    assert all("Never invent" in prompt for prompt in rendered)
+
+
+def test_contract_rejects_missing_or_changed_mandatory_rules():
+    contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
+    changed = copy.deepcopy(contract)
+    changed["mandatory_instructions"] = changed["mandatory_instructions"][:-1]
+    with pytest.raises(ValueError, match="mandatory instructions"):
+        validate_pipeline_contract(changed)
+
+
+def test_unknown_stage_cannot_receive_a_partial_contract_prompt():
+    contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
+    with pytest.raises(ValueError, match="Unknown pipeline stage"):
+        render_stage_instructions(contract, "invented_stage")

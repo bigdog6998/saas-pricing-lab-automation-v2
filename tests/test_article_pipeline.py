@@ -6,6 +6,7 @@ from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
+from src.pipeline_contract import build_pipeline_contract
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -90,7 +91,7 @@ Review official pricing information before choosing a plan.
 """
 
 
-def make_research_record():
+def make_research_record(title="CRM Software Pricing Guide", research_prompt="Research official CRM pricing.", contract_id=None):
     primary_url = "https://example.com/pricing"
     urls = [
         primary_url,
@@ -125,9 +126,10 @@ def make_research_record():
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
-    return {
+    record = {
         "topic_id": "crm-pricing",
-        "prompt": "Research official CRM pricing.",
+        "title": title,
+        "prompt": research_prompt,
         "requested_source_url": primary_url,
         "requested_source_urls": urls,
         "seed_source_urls": [primary_url],
@@ -161,8 +163,8 @@ def make_research_record():
         "source_content": source_content,
         "source_content_length": len(source_content),
         "research_policy": build_research_policy(
-            title="CRM Software Pricing Guide",
-            prompt="Research official CRM pricing.",
+            title=title,
+            prompt=research_prompt,
         ),
         "research_readiness": {
             "decision": "READY",
@@ -177,6 +179,10 @@ def make_research_record():
             "evidence_status": "DIRECT",
         }],
     }
+    record["pipeline_contract_id"] = contract_id or build_pipeline_contract(
+        title, research_prompt
+    )["contract_id"]
+    return record
 
 def make_article_record():
     article_text = make_article()
@@ -753,7 +759,7 @@ def test_published_status_is_preserved_when_article_is_reprocessed(
     assert saved["article_id"] == "123"
 
 
-def test_changed_title_does_not_reuse_old_article_checkpoint(
+def test_changed_title_refreshes_research_and_article_checkpoint(
     monkeypatch,
     tmp_path,
 ):
@@ -796,7 +802,11 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
         "research_official_source",
         lambda **kwargs: calls.update(
             research=calls["research"] + 1
-        ) or research_record,
+        ) or make_research_record(
+            title=kwargs["pipeline_contract"]["title"],
+            research_prompt=kwargs["prompt"],
+            contract_id=kwargs["pipeline_contract"]["contract_id"],
+        ),
     )
 
     def fake_writer(**kwargs):
@@ -828,7 +838,7 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
         progress_path=progress_path,
     )
 
-    assert calls["research"] == 0
+    assert calls["research"] == 1
     assert calls["writing"] == 1
     assert result["title"] == "Updated CRM Pricing Guide"
 
@@ -870,7 +880,11 @@ def test_changed_research_prompt_refreshes_research_and_article(
     def fake_research(**kwargs):
         calls["research"] += 1
         assert kwargs["prompt"] == "Updated research prompt."
-        return make_research_record()
+        return make_research_record(
+            title=kwargs["pipeline_contract"]["title"],
+            research_prompt=kwargs["prompt"],
+            contract_id=kwargs["pipeline_contract"]["contract_id"],
+        )
 
     def fake_writer(**kwargs):
         calls["writing"] += 1

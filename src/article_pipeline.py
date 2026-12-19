@@ -887,6 +887,7 @@ def create_article(
         "vendor_domains",
         "source_role_version",
         "discovery_policy_version",
+        "pipeline_contract_id",
     )
 
     article_input_keys = (
@@ -1065,7 +1066,9 @@ def create_article(
                 additional_source_urls=additional_source_urls,
                 title=title,
                 vendor_domains=normalized_vendor_domains,
+                pipeline_contract=pipeline_contract,
             )
+            research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
 
             validate_research_checkpoint(
                 research_record,
@@ -1079,6 +1082,8 @@ def create_article(
             )
             if research_record.get("research_policy") != pipeline_contract["research_policy"]:
                 raise ValueError("Saved research policy does not match the current pipeline contract.")
+            if research_record.get("pipeline_contract_id") != pipeline_contract["contract_id"]:
+                raise ValueError("Research stage did not preserve the mandatory pipeline contract ID.")
         except Exception as error:
             _record_stage_failure(
                 topic_id, "research", error, checkpoint,
@@ -1109,6 +1114,8 @@ def create_article(
         )
         if research_record.get("research_policy") != pipeline_contract["research_policy"]:
             raise ValueError("Saved research policy does not match the current pipeline contract.")
+        if research_record.get("pipeline_contract_id") != pipeline_contract["contract_id"]:
+            raise ValueError("Saved research checkpoint has a missing or stale pipeline contract ID.")
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
