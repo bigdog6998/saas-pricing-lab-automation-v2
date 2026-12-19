@@ -52,7 +52,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record():
+def valid_research_record(word_target=2200):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -106,7 +106,7 @@ def valid_research_record():
         }],
     }
     record["pipeline_contract"] = build_pipeline_contract(
-        "Best CRM Software", "Research official CRM pricing."
+        "Best CRM Software", "Research official CRM pricing.", word_target=word_target
     )
     return record
 
@@ -661,7 +661,7 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
 
     result = article_writer.write_article(
         title="Best CRM Software",
-        research_record=valid_research_record(),
+        research_record=valid_research_record(word_target=word_target),
         primary_keyword="best CRM software",
         word_target=word_target,
     )
