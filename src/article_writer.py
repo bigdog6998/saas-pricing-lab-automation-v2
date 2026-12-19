@@ -863,26 +863,17 @@ Do not include commentary about these instructions.
         try:
             validate_published_quotations(article, publication_sources, claim_ledger)
         except PublishedQuotationLedgerMismatchError as quote_error:
-            # Give the writer one focused opportunity to replace an unsupported
-            # quotation with a cited paraphrase or an exact ledger quotation.
-            # The deterministic validator remains authoritative.
+            # Defensive recovery: regenerate without direct quotations.
             correction_prompt = (
                 prompt
-                + "\n\nMANDATORY QUOTATION CORRECTION: Your previous draft "
-                "contained a quotation that failed exact source-and-ledger validation. "
-                "Rewrite the complete article while preserving the shared quotation "
-                "contract. First, replace the rejected quotation only with a complete "
-                "exact_quote value copied character-for-character from a matching "
-                "DIRECT claim-ledger entry for the same source URL, and cite that "
-                "same source immediately. Do not explain, annotate, interpret, "
-                "summarize, shorten, or add any words inside quotation marks. "
-                "Do not paraphrase a rejected quotation and present it as a quote. "
-                "If no matching DIRECT ledger passage can be copied exactly, remove "
-                "the quotation marks and do not represent the wording as a direct "
-                "quote; the remaining claim must still pass every evidence check. "
-                "Do not change factual scope, remove qualifications, add claims, "
-                "or weaken any rule. "
-                "The rejected quotation was: "
+                + "\n\nMANDATORY NO-QUOTATION CORRECTION: Rewrite the complete "
+                "article with no direct quotations, blockquotes, testimonials, or "
+                "source wording inside quotation marks. Paraphrase only claims "
+                "supported by the matching DIRECT evidence, preserve every "
+                "qualification and limitation, and cite the matching source. "
+                "If a claim cannot be safely paraphrased, omit it. Do not add "
+                "facts or weaken any evidence, citation, quality, or approval rule. "
+                "Rejected quoted wording (for identification only; do not reuse): "
                 + json.dumps(quote_error.quotation, ensure_ascii=False)
             )
             corrected_response, model = generate_content_with_fallback(
