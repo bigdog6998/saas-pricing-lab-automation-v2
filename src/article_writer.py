@@ -222,32 +222,19 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
 
 
 def remove_repair_changed_quote_marks(original_article: str, repaired_article: str) -> str:
-    """Turn every new or edited repair-stage quotation into ordinary prose.
-
-    Exact quotations already present in the original draft retain their marks.
-    A quote introduced or changed by repair loses only its delimiters; its
-    wording remains subject to the normal evidence audit and publication gates.
-    """
+    """Remove quote delimiters from any quote added or edited by repair."""
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation inputs are invalid.")
-
     patterns = (
         r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
+        r'“([^”\n]{8,})”',
+        r'„([^”\n]{8,})”',
+        r'‘([^’\n]{8,})’',
         r"(?<!\w)'([^'\n]{8,})'(?!\w)",
     )
-
-    def blank_link_metadata(value):
-        value = re.sub(
-            r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-            r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-            lambda match: " " * len(match.group(0)),
-            value,
-        )
-        return re.sub(
-            r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*    """Reject direct quotations introduced or rewritten by the repair stage."""
+    def scan_text(value):
+        value = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', lambda m: ' ' * len(m.group(0)), value)
+        value = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*    """Reject direct quotations introduced or rewritten by the repair stage."""
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
@@ -1679,32 +1666,24 @@ Do not include commentary about these instructions.
 
 
 
-,
-            lambda match: " " * len(match.group(0)),
-            value,
-        )
-
-    def quote_texts(value):
-        scan = blank_link_metadata(value)
-        return {
-            match.group(1)
-            for pattern in patterns
-            for match in re.finditer(pattern, scan)
-        }
-
-    original_quotes = quote_texts(original_article)
-    scan = blank_link_metadata(repaired_article)
-    delimiter_positions = []
+, lambda m: ' ' * len(m.group(0)), value)
+        return value
+    original_scan = scan_text(original_article)
+    original_quotes = {
+        match.group(1)
+        for pattern in patterns
+        for match in re.finditer(pattern, original_scan)
+    }
+    repaired_scan = scan_text(repaired_article)
+    positions = []
     for pattern in patterns:
-        for match in re.finditer(pattern, scan):
+        for match in re.finditer(pattern, repaired_scan):
             if match.group(1) not in original_quotes:
-                delimiter_positions.extend((match.start(), match.end() - 1))
-
+                positions.extend((match.start(), match.end() - 1))
     result = repaired_article
-    for position in sorted(set(delimiter_positions), reverse=True):
+    for position in sorted(set(positions), reverse=True):
         result = result[:position] + result[position + 1:]
     return result
-
 
 def validate_repair_quotation_continuity(original_article: str, repaired_article: str) -> None:
     """Reject direct quotations introduced or rewritten by the repair stage."""
