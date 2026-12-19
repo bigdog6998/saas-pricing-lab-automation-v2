@@ -9,7 +9,7 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
     ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
-from src.gemini_retry import run_with_retry
+from src.gemini_retry import gemini_http_options, run_with_retry
 
 
 class FakeAPIError(Exception):
@@ -428,3 +428,27 @@ def test_retries_gateway_deadline_timeout_504():
     assert len(attempts) == 2
     assert waits == [5]
 
+
+
+
+@pytest.mark.parametrize("status_code", [408, 529])
+def test_retries_additional_google_documented_transient_status_codes(status_code):
+    attempts = []
+    waits = []
+
+    def operation():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise FakeAPIError(status_code)
+        return "success"
+
+    assert run_with_retry(operation, sleep=waits.append) == "success"
+    assert len(attempts) == 2
+    assert waits == [5]
+
+
+def test_shared_gemini_http_options_disable_nested_sdk_retries():
+    options = gemini_http_options()
+
+    assert options.timeout == 15 * 60 * 1000
+    assert options.retry_options.attempts == 1
