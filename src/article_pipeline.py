@@ -1040,7 +1040,6 @@ def create_article(
     research_record = checkpoint.get("research")
     if research_record is not None:
         try:
-            research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
             validate_research_checkpoint(
                 research_record,
                 topic_id,
@@ -1069,6 +1068,7 @@ def create_article(
                 vendor_domains=normalized_vendor_domains,
                 pipeline_contract=pipeline_contract,
             )
+            research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
 
             validate_research_checkpoint(
                 research_record,
