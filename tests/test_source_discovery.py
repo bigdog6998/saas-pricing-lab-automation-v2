@@ -519,3 +519,88 @@ def test_google_grounding_redirect_without_single_https_target_is_rejected(monke
         result.report["rejection_reasons"]["Google redirect has no single publisher target"]
         == source_discovery.MAX_DISCOVERY_ATTEMPTS
     )
+
+
+
+def test_discovery_uses_fallback_model_when_grounding_metadata_is_missing(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "primary-model")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "fallback-model")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    requested_models = []
+
+    def discover(*args, **kwargs):
+        requested_models.append(args[2])
+        if args[2] == "primary-model":
+            return SimpleNamespace(
+                candidates=[SimpleNamespace(grounding_metadata=None)]
+            ), "primary-model"
+        return response_with_urls(
+            "https://techcrunch.com/independent-pricing-research"
+        ), "fallback-model"
+
+    monkeypatch.setattr(
+        source_discovery, "generate_content_with_fallback", discover
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert requested_models[:2] == ["primary-model", "fallback-model"]
+    assert "https://techcrunch.com/independent-pricing-research" in result
+    assert result.report["attempts"][0]["diagnostic_code"] == "no_grounding_metadata"
+    assert result.report["attempts"][0]["grounding_metadata_count"] == 0
+    assert result.report["attempts"][1]["diagnostic_code"] == "grounded_urls_found"
+    assert result.report["attempts"][1]["model"] == "fallback-model"
+
+
+def test_discovery_distinguishes_search_queries_without_grounding_chunks(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "primary-model")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "fallback-model")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    requested_models = []
+
+    def discover(*args, **kwargs):
+        requested_models.append(args[2])
+        if args[2] == "primary-model":
+            response = SimpleNamespace(candidates=[SimpleNamespace(
+                grounding_metadata=SimpleNamespace(
+                    grounding_chunks=[],
+                    web_search_queries=["SaaS pricing independent research"],
+                )
+            )])
+            return response, "primary-model"
+        return response_with_urls(
+            "https://techcrunch.com/independent-pricing-research"
+        ), "fallback-model"
+
+    monkeypatch.setattr(
+        source_discovery, "generate_content_with_fallback", discover
+    )
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert requested_models[:2] == ["primary-model", "fallback-model"]
+    first_attempt = result.report["attempts"][0]
+    assert first_attempt["diagnostic_code"] == "grounding_queries_without_web_chunks"
+    assert first_attempt["web_search_query_count"] == 1
+    assert first_attempt["grounding_chunk_count"] == 0
+    assert "https://techcrunch.com/independent-pricing-research" in result

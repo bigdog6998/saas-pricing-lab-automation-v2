@@ -389,6 +389,8 @@ def discover_official_source_urls(
     candidates = []
     rejection_reasons = report["rejection_reasons"]
     rejected_host_examples = report["rejected_host_examples"]
+    active_model = model.strip()
+    fallback_model = fallback_model.strip()
     try:
         for attempt in range(1, MAX_DISCOVERY_ATTEMPTS + 1):
             if len(candidates) >= MAX_DISCOVERY_CANDIDATES:
@@ -398,10 +400,10 @@ def discover_official_source_urls(
                 target_sources, target_domains, target_independent_domains,
                 vendor_domains,
             )
-            response, _ = generate_content_with_fallback(
+            response, used_model = generate_content_with_fallback(
                 client,
                 prompt,
-                model,
+                active_model,
                 fallback_model,
                 config=types.GenerateContentConfig(
                     tools=[types.Tool(google_search=types.GoogleSearch())],
@@ -413,14 +415,25 @@ def discover_official_source_urls(
             rejected_unsafe = 0
             duplicates = 0
             response_candidates = getattr(response, "candidates", None) or []
+            metadata_count = 0
+            grounding_chunk_count = 0
+            web_chunk_count = 0
+            search_query_count = 0
             for response_candidate in response_candidates:
                 metadata = getattr(response_candidate, "grounding_metadata", None)
+                if metadata is None:
+                    continue
+                metadata_count += 1
                 chunks = getattr(metadata, "grounding_chunks", None) or []
+                grounding_chunk_count += len(chunks)
+                queries = getattr(metadata, "web_search_queries", None) or []
+                search_query_count += len(queries)
                 for chunk in chunks:
                     web = getattr(chunk, "web", None)
                     uri = getattr(web, "uri", None) if web is not None else None
                     if not isinstance(uri, str) or not uri.strip():
                         continue
+                    web_chunk_count += 1
                     try:
                         uri = _grounded_publisher_url(uri)
                         parsed = validate_discovered_source_url(uri)
@@ -443,6 +456,21 @@ def discover_official_source_urls(
                 if len(candidates) + len(attempt_candidates) >= MAX_DISCOVERY_CANDIDATES:
                     break
 
+            if metadata_count == 0:
+                diagnostic_code = "no_grounding_metadata"
+            elif search_query_count and web_chunk_count == 0:
+                diagnostic_code = "grounding_queries_without_web_chunks"
+            elif web_chunk_count == 0:
+                diagnostic_code = "no_web_grounding_chunks"
+            elif not attempt_candidates and rejected_unsafe:
+                diagnostic_code = "grounded_urls_rejected_as_unsafe"
+            elif not attempt_candidates and duplicates:
+                diagnostic_code = "only_duplicate_grounded_urls"
+            elif not attempt_candidates:
+                diagnostic_code = "no_new_usable_grounded_urls"
+            else:
+                diagnostic_code = "grounded_urls_found"
+
             candidates.extend(attempt_candidates)
             chosen = _select_candidates(
                 selected,
@@ -461,6 +489,13 @@ def discover_official_source_urls(
             report["duplicate_count"] += duplicates
             report["attempts"].append({
                 "attempt": attempt,
+                "model": used_model,
+                "response_candidate_count": len(response_candidates),
+                "grounding_metadata_count": metadata_count,
+                "grounding_chunk_count": grounding_chunk_count,
+                "web_grounding_chunk_count": web_chunk_count,
+                "web_search_query_count": search_query_count,
+                "diagnostic_code": diagnostic_code,
                 "grounded_candidates": len(attempt_candidates),
                 "rejected_unsafe": rejected_unsafe,
                 "rejection_reasons": rejection_reasons,
@@ -476,6 +511,17 @@ def discover_official_source_urls(
                     and len(achieved_independent_domains) >= target_independent_domains
                 ),
             })
+
+            # A successful API response can still omit grounding metadata or
+            # return search queries without publisher chunks. The generic
+            # transport fallback cannot detect this semantic failure, so use
+            # the configured fallback model on the next focused search pass.
+            if diagnostic_code in {
+                "no_grounding_metadata",
+                "grounding_queries_without_web_chunks",
+                "no_web_grounding_chunks",
+            } and active_model != fallback_model:
+                active_model = fallback_model
             if (
                 len(combined) >= target_sources
                 and len(achieved_domains) >= target_domains
