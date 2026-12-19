@@ -54,7 +54,7 @@ def make_article():
         "Businesses should compare software features, pricing terms, "
         "support options, integrations, and practical requirements "
         "before choosing a product for their teams. "
-    ) * 10
+    ) * 14
 
     return f"""# CRM Software Pricing Guide
 
