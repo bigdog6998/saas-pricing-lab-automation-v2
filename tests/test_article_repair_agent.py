@@ -236,3 +236,6 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "at least three distinct" in prompts[0]
     assert "Preserve every supported, decision-useful fact" in prompts[0]
     assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
+    assert "Do not introduce any new direct quotation" in prompts[0]
+    assert "exactly matches a DIRECT claim-ledger quote" in prompts[0]
+    assert "remove the claim rather than paraphrasing it as fact" in prompts[0]
