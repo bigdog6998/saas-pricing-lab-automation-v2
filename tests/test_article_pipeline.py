@@ -1484,9 +1484,9 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert result["article"]["word_count"] < 2000
+    assert 500 <= result["article"]["word_count"] < 2000
     assert result["approved_for_review"] is True
-    assert not any("word minimum" in error for error in result["quality"]["errors"])
+    assert not any("editorial completeness floor" in error for error in result["quality"]["errors"])
 
 
 def test_independent_evidence_audit_failure_prevents_topic_registration(
