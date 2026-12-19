@@ -500,11 +500,21 @@ def write_article(
         if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
             raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    # Article drafting is a high-value editorial task: use Google's current
+    # frontier analytical model with its strongest supported reasoning level.
+    # Keep the faster Flash model as a transient-error fallback only.
+    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
+    fallback_model = os.getenv(
+        "GEMINI_WRITER_FALLBACK_MODEL",
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+    ).strip()
+    generation_config = genai_types.GenerateContentConfig(
+        max_output_tokens=32768,
+        thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
+    )
 
-    if not isinstance(model, str) or not model.strip():
-        raise RuntimeError("GEMINI_MODEL is invalid.")
+    if not model or not fallback_model:
+        raise RuntimeError("Gemini writer model configuration is invalid.")
 
     verification_date = checked_at.strip()
     source_records = research_record.get("sources", [])
@@ -848,6 +858,7 @@ Do not include commentary about these instructions.
             prompt,
             model,
             fallback_model,
+            config=generation_config,
         )
         article = getattr(response, "text", None)
 
@@ -893,6 +904,7 @@ Do not include commentary about these instructions.
                 correction_prompt,
                 model,
                 fallback_model,
+                config=generation_config,
             )
             corrected_article = getattr(corrected_response, "text", None)
             if not isinstance(corrected_article, str) or not corrected_article.strip():
