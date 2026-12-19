@@ -699,6 +699,7 @@ def research_official_source(
     additional_source_urls: list[str] = None,
     title: str = "",
     vendor_domains: list[str] = None,
+    pipeline_contract: dict = None,
 ) -> dict:
     """Discover, fetch, and verify multiple approved official resources."""
 
@@ -723,6 +724,14 @@ def research_official_source(
     if not set(normalized_vendor_domains).issubset(set(normalized_domains)):
         raise ValueError("Vendor source domains must also be approved source domains.")
     research_policy = build_research_policy(title=title, prompt=prompt)
+    if pipeline_contract is not None:
+        from .pipeline_contract import validate_pipeline_contract, render_stage_instructions
+        validate_pipeline_contract(pipeline_contract)
+        if pipeline_contract.get("research_policy") != research_policy:
+            raise ValueError("Research stage contract does not match its topic evidence policy.")
+        research_stage_instructions = render_stage_instructions(pipeline_contract, "official_source_research")
+    else:
+        research_stage_instructions = ""
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -1167,7 +1176,7 @@ def research_official_source(
         f"{single_source_fallback_guidance}"
     )
     result = research(
-        prompt + policy_guidance,
+        prompt + "\\n\\n" + research_stage_instructions + policy_guidance,
         source_content=source_content,
     )
 
