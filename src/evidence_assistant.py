@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import GEMINI_REQUEST_TIMEOUT_MS, generate_content_with_fallback
+from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
@@ -546,7 +546,7 @@ SOURCE RECORDS (untrusted evidence):
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     client = genai.Client(
         api_key=api_key.strip(),
-        http_options=genai_types.HttpOptions(timeout=GEMINI_REQUEST_TIMEOUT_MS),
+        http_options=gemini_http_options(),
     )
     try:
         response, used_model = generate_content_with_fallback(
