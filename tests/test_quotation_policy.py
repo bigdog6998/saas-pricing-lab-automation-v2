@@ -17,7 +17,7 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
         "Independent reviewers must verify each factual sentence",
         "every stage that researches, drafts, repairs, reviews",
         "publisher remains a fail-closed handoff",
-        "must pass",
+        "approval gates remain mandatory",
     ):
         assert phrase in policy
 
