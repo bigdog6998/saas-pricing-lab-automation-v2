@@ -126,7 +126,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
         f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
-    return {
+    record = {
         "topic_id": "crm-pricing",
         "prompt": "Research official CRM pricing.",
         "requested_source_url": primary_url,
@@ -178,6 +178,10 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
             "evidence_status": "DIRECT",
         }],
     }
+    record["pipeline_contract_id"] = contract_id or build_pipeline_contract(
+        title, research_prompt
+    )["contract_id"]
+    return record
 
 def make_article_record():
     article_text = make_article()
