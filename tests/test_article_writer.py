@@ -1,3 +1,6 @@
+import ast
+from pathlib import Path
+
 import pytest
 
 
@@ -202,10 +205,12 @@ def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch)
         research_record=valid_research_record(),
         primary_keyword="best CRM software",
     )
-    assert result["article"] == corrected.text
-    assert len(prompts) == 2
-    assert "MANDATORY QUOTATION CORRECTION" in prompts[1]
-    assert "A fabricated quotation that is not in the source." in prompts[1]
+    expected = invalid.text.replace("“", "").replace("”", "")
+    assert result["article"] == expected
+    assert len(prompts) == 1
+    assert "MANDATORY NO-QUOTATION CORRECTION" not in prompts[0]
+    assert "A fabricated quotation that is not in the source." in result["article"]
+    assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
 
 
@@ -650,10 +655,15 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     )
 
     assert len(calls) == 1
-    assert "planning estimate" in calls[0]
-    assert "not a" in calls[0] and "minimum" in calls[0]
-    assert "4,000-word ceiling" in calls[0]
-    assert "Never pad" in calls[0]
+    assert f"Aim for approximately {word_target} words" in calls[0]
+    normalized_prompt = " ".join(calls[0].split())
+    assert "meaningful editorial target" in normalized_prompt
+    assert "not a rigid quota" in normalized_prompt
+    assert "4,000-word ceiling" in normalized_prompt
+    assert "Never omit material facts merely to" in normalized_prompt
+    assert "NO-DIRECT-QUOTATION RULE" in calls[0]
+    assert "Do not include direct quotations" in calls[0]
+    assert "COPY EACH DIRECT QUOTATION" not in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True
 
@@ -718,12 +728,13 @@ def test_article_writer_uses_safeguards_as_an_editorial_blueprint(monkeypatch):
     assert "A retrieval timestamp is not a publisher update date." in prompt
     assert "Role-based scores are heuristic." in prompt
     assert "independent fact, citation, quality, specialist, and publication checks remain mandatory" in prompt
-    assert "STRICT 1:1 VERBATIM QUOTATION POLICY" in prompt
-    assert "COPY EACH DIRECT QUOTATION 1:1 FROM THAT SOURCE AND THE DIRECT CLAIM LEDGER" in prompt
+    assert "SOURCE TRANSPARENCY AND CITATION POLICY" in prompt
+    assert "Do not include direct quotations" in prompt
+    assert "Exact source passages in the claim ledger are internal evidence only" in " ".join(prompt.split())
     assert "exact_quote" in prompt
-    assert "[Source 1](https://the-exact-official-source-url)" in prompt
-    assert "If even one character differs" in " ".join(prompt.split())
-    assert "No normalization is allowed" in " ".join(prompt.split())
+    assert "COPY EACH DIRECT QUOTATION" not in prompt
+    assert "If even one character differs" not in prompt
+    assert "No normalization is allowed" not in prompt
 
 
 def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
@@ -897,3 +908,33 @@ def test_repair_quotation_continuity_ignores_markdown_link_titles():
     repaired = '# Guide\n\nSee [the updated pricing page](https://example.com "Official pricing").'
 
     article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+
+def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    record["research"] = "Verified research detail. " * 1600
+    assert len(record["research"]) > 30000
+    assert len(record["research"]) <= article_writer.MAX_RESEARCH_LENGTH
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert result["article"] == FakeResponse.text
+    assert fake_client.closed is True
+
+
+def test_article_writer_has_no_duplicate_top_level_definitions():
+    module_path = Path(article_writer.__file__)
+    syntax_tree = ast.parse(module_path.read_text(encoding="utf-8"))
+    names = [
+        node.name
+        for node in syntax_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    ]
+    duplicates = sorted({name for name in names if names.count(name) > 1})
+    assert duplicates == []
