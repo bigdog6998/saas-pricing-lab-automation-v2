@@ -650,10 +650,11 @@ def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
     )
 
     assert len(calls) == 1
-    assert "planning estimate" in calls[0]
-    assert "not a" in calls[0] and "minimum" in calls[0]
+    assert f"Aim for approximately {word_target} words" in calls[0]
+    assert "meaningful editorial target" in calls[0]
+    assert "not a rigid quota" in calls[0]
     assert "4,000-word ceiling" in calls[0]
-    assert "Never pad" in calls[0]
+    assert "Never omit material facts merely to" in calls[0]
     assert result["word_count"] < 500
     assert fake_client.closed is True
 
