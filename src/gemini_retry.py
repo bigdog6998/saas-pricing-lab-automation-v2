@@ -162,7 +162,8 @@ def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
         )
     if isinstance(config, dict):
         values = dict(config)
-        values.setdefault("thinking_config", thinking_config)
+        if values.get("thinking_config") is None:
+            values["thinking_config"] = thinking_config
         return genai_types.GenerateContentConfig(**values)
     if getattr(config, "thinking_config", None) is not None:
         return config
