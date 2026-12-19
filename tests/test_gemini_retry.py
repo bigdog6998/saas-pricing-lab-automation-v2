@@ -267,8 +267,21 @@ def test_generation_requests_have_a_bounded_output_token_config():
     assert response.text == "bounded response"
     assert model == "primary-model"
     assert len(client.models.configs) == 1
-    assert client.models.configs[0].max_output_tokens == MAX_OUTPUT_TOKENS == 8192
+    assert client.models.configs[0].max_output_tokens == 8192
+    assert MAX_OUTPUT_TOKENS == 32768
     assert client.models.configs[0].thinking_config.thinking_level.value == "LOW"
+
+
+def test_writer_sized_generation_config_is_allowed_within_hard_cap():
+    from google.genai import types
+    from src.gemini_retry import _bounded_generation_config
+
+    config = _bounded_generation_config(
+        types.GenerateContentConfig(max_output_tokens=32768),
+        "gemini-4-carbon",
+    )
+
+    assert config.max_output_tokens == 32768
 
 
 def test_custom_generation_config_cannot_exceed_output_token_cap():
