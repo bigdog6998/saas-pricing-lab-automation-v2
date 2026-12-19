@@ -180,8 +180,8 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
 
     class ReadinessResponse:
         text = (
-            "DECISION: READY\\n"
-            "CORE: What plans and prices are documented?\\n"
+            "DECISION: READY\n"
+            "CORE: What plans and prices are documented?\n"
             "GAPS: Independent market comparison is not covered."
         )
 
@@ -199,7 +199,7 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     )
 
     result = gemini_research.complete_research_readiness(
-        "## Claim-Level Evidence Map\\nClaim: Plans are documented.",
+        "## Claim-Level Evidence Map\nClaim: Plans are documented.",
         "Official source: Starter costs $20 per month.",
     )
 
