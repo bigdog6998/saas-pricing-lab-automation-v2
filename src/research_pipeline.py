@@ -732,6 +732,10 @@ def research_official_source(
         research_stage_instructions = render_stage_instructions(pipeline_contract, "official_source_research")
     else:
         research_stage_instructions = ""
+    research_stage_prefix = (
+        "\\n\\n" + research_stage_instructions
+        if research_stage_instructions else ""
+    )
 
     if additional_source_urls is None:
         additional_source_urls = []
@@ -789,8 +793,10 @@ def research_official_source(
             ) from error
 
         if (
-            isinstance(pipeline_contract, dict)
-            and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
+            (pipeline_contract is None or (
+                isinstance(pipeline_contract, dict)
+                and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
+            ))
             and validate_cache_record(
                 cached,
                 topic_id,
