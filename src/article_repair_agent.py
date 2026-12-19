@@ -265,7 +265,8 @@ REPAIR WORKFLOW:
    approximately {word_target} words when the supplied evidence and useful
    general explanation support that length. The minimum completeness floor is
    {minimum_words} words; do not compress a substantive article below it merely
-   to shorten the response. Do not pad, repeat facts, or invent details. If
+   to shorten the response. Do not collapse a substantive article into a short
+   summary. Do not pad, repeat facts, or invent details. If
    evidence cannot support the floor, preserve accuracy and let the pipeline
    hold the draft for review.
    If evidence genuinely cannot support the original scope, narrow it
