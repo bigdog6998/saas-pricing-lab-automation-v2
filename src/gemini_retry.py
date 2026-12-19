@@ -132,10 +132,20 @@ def run_with_retry(
     raise RuntimeError("Retry process ended unexpectedly.")
 
 
-def _bounded_generation_config(config=None):
+def thinking_config_for_model(model):
+    """Choose low thinking for Flash and minimal thinking for Flash-Lite."""
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError("Gemini model name is required for thinking configuration.")
+    level = "minimal" if "flash-lite" in model.casefold() else "low"
+    return genai_types.ThinkingConfig(thinking_level=level)
+
+
+def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
+    thinking_config = thinking_config_for_model(model)
     if config is None:
         return genai_types.GenerateContentConfig(
-            max_output_tokens=MAX_OUTPUT_TOKENS
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+            thinking_config=thinking_config,
         )
     configured_limit = (
         config.get("max_output_tokens")
@@ -150,12 +160,21 @@ def _bounded_generation_config(config=None):
         raise ValueError(
             f"Gemini max_output_tokens must be between 1 and {MAX_OUTPUT_TOKENS}."
         )
-    return config
+    if isinstance(config, dict):
+        values = dict(config)
+        if values.get("thinking_config") is None:
+            values["thinking_config"] = thinking_config
+        return genai_types.GenerateContentConfig(**values)
+    if getattr(config, "thinking_config", None) is not None:
+        return config
+    values = config.model_dump(exclude_none=True)
+    values["thinking_config"] = thinking_config
+    return genai_types.GenerateContentConfig(**values)
 
 
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
-    bounded_config = _bounded_generation_config(config)
+    bounded_config = _bounded_generation_config(config, model)
     reserve_gemini_request(model, prompt)
     return client.models.generate_content(
         model=model,

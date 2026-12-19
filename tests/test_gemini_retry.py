@@ -268,6 +268,7 @@ def test_generation_requests_have_a_bounded_output_token_config():
     assert model == "primary-model"
     assert len(client.models.configs) == 1
     assert client.models.configs[0].max_output_tokens == MAX_OUTPUT_TOKENS == 8192
+    assert client.models.configs[0].thinking_config.thinking_level.value == "LOW"
 
 
 def test_custom_generation_config_cannot_exceed_output_token_cap():
@@ -452,3 +453,53 @@ def test_shared_gemini_http_options_disable_nested_sdk_retries():
 
     assert options.timeout == 15 * 60 * 1000
     assert options.retry_options.attempts == 1
+
+
+
+def test_model_appropriate_thinking_levels_are_selected():
+    from src.gemini_retry import thinking_config_for_model
+
+    assert thinking_config_for_model("gemini-3.8-flash").thinking_level.value == "LOW"
+    assert thinking_config_for_model("gemini-3.5-flash-lite").thinking_level.value == "MINIMAL"
+
+
+def test_custom_generation_config_receives_model_appropriate_thinking():
+    from google.genai import types
+    from src.gemini_retry import _bounded_generation_config
+
+    flash_config = _bounded_generation_config(
+        types.GenerateContentConfig(max_output_tokens=1200),
+        "gemini-3.8-flash",
+    )
+    lite_config = _bounded_generation_config(
+        types.GenerateContentConfig(max_output_tokens=1200),
+        "gemini-3.5-flash-lite",
+    )
+
+    assert flash_config.thinking_config.thinking_level.value == "LOW"
+    assert lite_config.thinking_config.thinking_level.value == "MINIMAL"
+
+
+def test_explicit_thinking_configuration_is_preserved():
+    from google.genai import types
+    from src.gemini_retry import _bounded_generation_config
+
+    custom = types.GenerateContentConfig(
+        max_output_tokens=1200,
+        thinking_config=types.ThinkingConfig(thinking_level="high"),
+    )
+    result = _bounded_generation_config(custom, "gemini-3.8-flash")
+
+    assert result.thinking_config.thinking_level.value == "HIGH"
+
+
+
+def test_dictionary_generation_config_receives_thinking_when_none():
+    from src.gemini_retry import _bounded_generation_config
+
+    result = _bounded_generation_config(
+        {"max_output_tokens": 1200, "thinking_config": None},
+        "gemini-3.5-flash-lite",
+    )
+
+    assert result.thinking_config.thinking_level.value == "MINIMAL"
