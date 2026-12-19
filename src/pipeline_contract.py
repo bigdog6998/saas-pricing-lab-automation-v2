@@ -147,7 +147,7 @@ def validate_pipeline_contract(contract: dict) -> dict:
         "version": EDITORIAL_POLICY_VERSION,
         "minimum_words": minimum_article_words(target),
         "maximum_words": MAX_ARTICLE_WORDS,
-        "target_words": word_target,
+        "target_words": target,
         "target_is_advisory": True,
         "word_count_is_approval_gate": True,
         "principle": (
