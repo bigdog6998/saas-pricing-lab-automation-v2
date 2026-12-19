@@ -413,7 +413,34 @@ FETCHED OFFICIAL SOURCE TEXT:
             fallback_model,
             config=genai_types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=500,
+                response_schema={
+                    "type": "OBJECT",
+                    "properties": {
+                        "decision": {
+                            "type": "STRING",
+                            "enum": ["READY", "HOLD"],
+                        },
+                        "core_questions_covered": {
+                            "type": "STRING",
+                            "maxLength": 500,
+                        },
+                        "critical_gaps": {
+                            "type": "STRING",
+                            "maxLength": 500,
+                        },
+                    },
+                    "required": [
+                        "decision",
+                        "core_questions_covered",
+                        "critical_gaps",
+                    ],
+                    "propertyOrdering": [
+                        "decision",
+                        "core_questions_covered",
+                        "critical_gaps",
+                    ],
+                },
+                max_output_tokens=400,
             ),
         )
     finally:

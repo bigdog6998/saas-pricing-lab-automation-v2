@@ -23,6 +23,7 @@ class FakeClient:
 
     def generate_content(self, model, contents, config=None):
         self.received_prompt = contents
+        self.received_config = config
         return FakeResponse()
 
     def close(self):
@@ -169,4 +170,48 @@ def test_research_rejects_empty_gemini_response(monkeypatch):
             "Official pricing content.",
         )
 
+    assert fake_client.closed is True
+
+
+
+def test_readiness_recovery_uses_constrained_structured_output(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+
+    class ReadinessResponse:
+        text = (
+            '{"decision":"READY",'
+            '"core_questions_covered":"What plans and prices are documented?",'
+            '"critical_gaps":"Independent market comparison is not covered."}'
+        )
+
+    class ReadinessClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            self.received_prompt = contents
+            self.received_config = config
+            return ReadinessResponse()
+
+    fake_client = ReadinessClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    result = gemini_research.complete_research_readiness(
+        "## Claim-Level Evidence Map\nClaim: Plans are documented.",
+        "Official source: Starter costs $20 per month.",
+    )
+
+    assert "Decision: READY" in result
+    assert "Core questions covered: What plans and prices are documented?" in result
+    assert fake_client.received_config.response_mime_type == "application/json"
+    schema = fake_client.received_config.response_schema
+    assert schema["properties"]["decision"]["enum"] == ["READY", "HOLD"]
+    assert schema["required"] == [
+        "decision",
+        "core_questions_covered",
+        "critical_gaps",
+    ]
+    assert fake_client.received_config.max_output_tokens == 400
     assert fake_client.closed is True
