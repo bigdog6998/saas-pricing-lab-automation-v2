@@ -1785,7 +1785,8 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
     assert len(repair_calls) == 1
     assert len(audit_calls) == 3  # initial audit, pre-repair recheck, and post-repair verification
     assert audit_calls[0] == original_article
-    assert audit_calls[1] == repaired_article
+    assert audit_calls[1] == original_article  # second audit is immediately before repair
+    assert audit_calls[2] == repaired_article  # post-repair verification checks the repaired draft
     assert "500 users" not in result["article"]["article"]
     assert result["quality"]["evidence_audit"]["passed"] is True
     assert result["quality"]["gate_report"]["passed"] is True
