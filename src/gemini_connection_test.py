@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 from src.ai_controls import reserve_gemini_request
-from src.gemini_retry import gemini_http_options, run_with_retry
+from src.gemini_retry import gemini_http_options, run_with_retry, thinking_config_for_model
 
 
 EXPECTED_CONFIRMATION = "SaaS Pricing Lab connection successful."
