@@ -28,10 +28,12 @@ class FakeModels:
         self.error = error
         self.model = None
         self.contents = None
+        self.config = None
 
     def generate_content(self, model, contents, config=None):
         self.model = model
         self.contents = contents
+        self.config = config
 
         if self.error:
             raise self.error
@@ -136,7 +138,9 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_url"] == "https://example.com/pricing"
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
-    assert result["model"] == "gemini-3.8-flash"
+    assert result["model"] == "gemini-4-carbon"
+    assert fake_client.models.config.max_output_tokens == 32768
+    assert fake_client.models.config.thinking_config.thinking_level.value == "HIGH"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
 
@@ -166,7 +170,7 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
     ]
     prompts = []
 
-    def fake_generate(client, prompt, primary_model, fallback_model):
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
         return responses.pop(0), primary_model
 
@@ -196,7 +200,7 @@ def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch)
     corrected = FakeResponse()
     responses = [invalid, corrected]
     prompts = []
-    def fake_generate(client, prompt, primary_model, fallback_model):
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
         return responses.pop(0), primary_model
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
@@ -637,7 +641,7 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     fake_client = setup_fake_client(monkeypatch)
     calls = []
 
-    def fake_generate(client, prompt, primary_model, fallback_model):
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         calls.append(prompt)
         return FakeResponse(), primary_model
 
@@ -796,7 +800,7 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
     )
     prompts = []
 
-    def fake_generate(client, prompt, primary_model, fallback_model):
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
         return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
