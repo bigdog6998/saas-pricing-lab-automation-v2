@@ -630,7 +630,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
 
 
 @pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
-def test_article_writer_uses_word_target_as_guidance_not_a_minimum(
+def test_article_writer_uses_advisory_target_and_completeness_floor(
     monkeypatch,
     word_target,
 ):
