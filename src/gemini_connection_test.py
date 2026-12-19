@@ -74,7 +74,8 @@ def main():
             model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                max_output_tokens=MAX_CONNECTION_TEST_OUTPUT_TOKENS
+                max_output_tokens=MAX_CONNECTION_TEST_OUTPUT_TOKENS,
+                thinking_config=thinking_config_for_model(model),
             ),
         )
 
