@@ -128,6 +128,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
     )
     record = {
         "topic_id": "crm-pricing",
+        "title": title,
         "prompt": research_prompt,
         "requested_source_url": primary_url,
         "requested_source_urls": urls,
@@ -758,7 +759,7 @@ def test_published_status_is_preserved_when_article_is_reprocessed(
     assert saved["article_id"] == "123"
 
 
-def test_changed_title_does_not_reuse_old_article_checkpoint(
+def test_changed_title_refreshes_research_and_article_checkpoint(
     monkeypatch,
     tmp_path,
 ):
@@ -837,7 +838,7 @@ def test_changed_title_does_not_reuse_old_article_checkpoint(
         progress_path=progress_path,
     )
 
-    assert calls["research"] == 0
+    assert calls["research"] == 1
     assert calls["writing"] == 1
     assert result["title"] == "Updated CRM Pricing Guide"
 
