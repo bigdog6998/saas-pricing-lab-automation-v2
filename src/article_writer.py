@@ -931,12 +931,38 @@ Do not include commentary about these instructions.
     }
 
 
+def validate_repair_quotation_continuity(
+    original_article: str, repaired_article: str
+) -> None:
+    """Reject any direct quotation introduced or rewritten during article repair."""
+    if not isinstance(original_article, str) or not isinstance(repaired_article, str):
+        raise ValueError("Article repair quotation continuity inputs are invalid.")
 
-, "", text)
+    def extract(text: str) -> set:
+        # Ignore Markdown link labels/titles and reference definitions; they are
+        # navigation metadata, not prose quotations.
+        text = re.sub(
+            r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+            r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+            "",
+            text,
+        )
+        text = re.sub(
+            r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+            "",
+            text,
+        )
+        patterns = (
+            r'"([^"\n]{8,})"',
+            r'“([^”\n]{8,})”',
+            r'„([^”\n]{8,})”',
+            r'‘([^’\n]{8,})’',
+        )
         return {
-            quote
+            quote.strip()
             for pattern in patterns
             for quote in re.findall(pattern, text)
+            if quote.strip()
         }
 
     original_quotes = extract(original_article)
