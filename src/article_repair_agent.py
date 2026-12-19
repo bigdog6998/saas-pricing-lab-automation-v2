@@ -228,14 +228,19 @@ REPAIR WORKFLOW:
 4. Where the source does not answer a buyer question, state that the
    information is not stated in the supplied source, or omit the point.
    Do not infer that the vendor does or does not offer it.
-5. Re-check the outline for evidence coverage. Each section must answer
-   a real reader question and contain useful source-backed detail or
-   clearly labelled general advice.
-6. Treat the word target as advisory, never as a minimum or approval gate.
-   Do not chase it by repeating facts, padding, adding generic filler, or
-   inventing details. Return the length that best serves the reader and the
-   evidence. If more than 4,000 words are genuinely required, stop and flag
-   the topic for editorial review rather than compressing material facts.
+5. Re-check the complete outline for evidence coverage. Preserve every
+   section and paragraph that remains accurate and useful. Remove or rewrite
+   only the specific unsupported material; do not discard whole sections or
+   supported explanations merely because one sentence within them needs repair.
+6. Preserve the original article's useful depth and structure. The configured
+   word target is planning guidance, not a word-count approval gate: aim for
+   approximately {word_target} words when the supplied evidence and useful
+   general explanation support that length. Do not collapse a substantive
+   article into a short summary. Do not pad, repeat facts, or invent details.
+   If evidence genuinely cannot support the original scope, narrow it
+   transparently while retaining all supported material and explaining the
+   evidence limitations. If more than 4,000 words are genuinely required,
+   stop and flag the topic for editorial review rather than compressing facts.
 
 REPAIR REQUIREMENTS:
 - Correct every flagged issue that can be corrected from the supplied sources.
@@ -248,14 +253,23 @@ REPAIR REQUIREMENTS:
 - Do not invent prices, features, limits, policies, dates, sources, quotations,
   statistics, guarantees, integrations, or plan entitlements.
 - Do not invent new research or cite URLs absent from the supplied records.
-- Preserve useful supported detail. Improve clarity and remove repetition.
+- Preserve every supported, decision-useful fact, qualification, example, and
+  explanation from the original draft unless it is genuinely redundant. Do not
+  remove a supported paragraph just because nearby claims need correction.
 - Retain a natural human editorial voice throughout; do not make the article sound like a checklist or chatbot response.
 - Fix sentence-boundary and sentence-coverage issues by using clear, complete
   prose sentences. Do not hide claims in headings, lists, FAQs, or footnotes.
-- Use the configured word target only as a planning hint. There is no fixed
-  editorial minimum or 1,000-word ceiling. Never pad or omit material facts.
-  The 4,000-word cap is only a processing-safety limit; if more is needed,
-  flag the topic for editorial review.
+- Keep a meaningful article structure with a title and at least three distinct
+  section headings. Retain the original outline where it remains relevant;
+  create a replacement section only when needed to keep the explanation coherent.
+- Aim for approximately the configured word target ({word_target} words) by
+  preserving useful supported material and explaining established general
+  concepts clearly. The target is advisory, not an approval threshold: never
+  pad, repeat facts, or invent details to reach it. Do not shorten the article
+  more than the required factual corrections justify.
+- General educational explanations may be retained when they are accurate,
+  clearly general, and do not imply an unsupported fact about a named vendor,
+  product, plan, or service. Separate general buying advice from vendor claims.
 - Keep source notes accurate and list only supplied official source URLs and
   verification dates.
 - Return ONLY the complete revised Markdown article, with a title heading.
