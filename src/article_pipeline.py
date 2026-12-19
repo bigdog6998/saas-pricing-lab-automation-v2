@@ -1040,6 +1040,8 @@ def create_article(
     research_record = checkpoint.get("research")
     if research_record is not None:
         try:
+            if "pipeline_contract_id" not in research_record:
+                research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
             validate_research_checkpoint(
                 research_record,
                 topic_id,
