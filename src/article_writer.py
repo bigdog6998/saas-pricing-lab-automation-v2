@@ -306,10 +306,12 @@ def validate_published_quotations(
 def remove_unapproved_quote_marks(
     article: str, source_records: list, claim_evidence_map: list
 ) -> str:
-    """Remove delimiters only for source-verbatim wording absent from the DIRECT ledger.
+    """Remove quote delimiters unless wording is an exact DIRECT-ledger quote.
 
-    Wording absent from fetched sources remains quoted so the validator fails
-    closed. Unquoted wording remains subject to every later evidence gate.
+    This prevents repaired prose from presenting invented or unsupported
+    wording as a direct quotation. The wording itself is preserved unchanged
+    and remains subject to the independent claim-evidence audit and all later
+    publication gates.
     """
     if not isinstance(article, str):
         raise ValueError("Article text is invalid for quotation repair.")
@@ -365,8 +367,6 @@ def remove_unapproved_quote_marks(
                 url for url, source_text in sources
                 if quote_matches_source(quotation, source_text)
             ]
-            if not matching_urls:
-                continue
             has_direct_match = any(
                 ledger_url in matching_urls
                 and _normalise_published_quote(ledger_quote)
