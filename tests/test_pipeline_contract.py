@@ -10,6 +10,7 @@ from src.pipeline_contract import (
     make_gate_result,
     validate_pipeline_contract,
     validate_word_target,
+    minimum_article_words,
 )
 
 
@@ -27,8 +28,8 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["research_policy"]["topic_class"] == "market_research"
     assert first["editorial_policy"]["target_words"] == DEFAULT_WORD_TARGET
     assert first["editorial_policy"]["target_is_advisory"] is True
-    assert first["editorial_policy"]["word_count_is_approval_gate"] is False
-    assert first["editorial_policy"]["minimum_words"] == 1
+    assert first["editorial_policy"]["word_count_is_approval_gate"] is True
+    assert first["editorial_policy"]["minimum_words"] == 800
     assert first["editorial_policy"]["maximum_words"] == 4000
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
@@ -51,13 +52,13 @@ def test_contract_fingerprints_reject_tampering():
         validate_pipeline_contract(changed)
 
 
-@pytest.mark.parametrize("value", [True, False, 0, 4001, "800", None])
+@pytest.mark.parametrize("value", [True, False, 0, 499, 4001, "800", None])
 def test_word_target_rejects_invalid_or_unsafe_guidance_targets(value):
     with pytest.raises(ValueError):
         validate_word_target(value)
 
 
-@pytest.mark.parametrize("value", [1, 800, 1800, 2200, 4000])
+@pytest.mark.parametrize("value", [500, 800, 1800, 2200, 4000])
 def test_word_target_accepts_advisory_guidance_targets(value):
     assert validate_word_target(value) == value
 
@@ -115,3 +116,14 @@ def test_duplicate_gate_reports_are_rejected():
 def test_gate_diagnostics_are_bounded():
     report = make_gate_result("source_evidence", "BLOCKED", errors=["x" * 600])
     assert len(report["errors"][0]) == 500
+
+
+
+@pytest.mark.parametrize(
+    ("target", "minimum"),
+    [(500, 500), (800, 500), (1500, 600), (1800, 720), (2200, 800), (4000, 800)],
+)
+def test_minimum_article_length_is_a_completeness_floor_not_the_full_target(
+    target, minimum
+):
+    assert minimum_article_words(target) == minimum
