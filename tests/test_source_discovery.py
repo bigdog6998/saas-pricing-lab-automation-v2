@@ -604,3 +604,36 @@ def test_discovery_distinguishes_search_queries_without_grounding_chunks(monkeyp
     assert first_attempt["web_search_query_count"] == 1
     assert first_attempt["grounding_chunk_count"] == 0
     assert "https://techcrunch.com/independent-pricing-research" in result
+
+
+
+def test_discovery_attempt_diagnostics_are_immutable_snapshots(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "same-model")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "same-model")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(),
+            "same-model",
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    attempts = result.report["attempts"]
+    assert len(attempts) >= 2
+    assert attempts[0]["rejection_reasons"] is not attempts[1]["rejection_reasons"]
+    assert attempts[0]["rejected_host_examples"] is not attempts[1]["rejected_host_examples"]

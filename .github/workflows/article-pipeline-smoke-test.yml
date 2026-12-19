@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_article_pipeline_test:
-        description: "I approve one Gemini-powered test article using temporary storage only."
+        description: "I approve one Gemini-powered test article using temporary storage only; API usage may incur charges."
         required: true
         type: boolean
         default: false
@@ -32,8 +32,8 @@ jobs:
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_SITE_ID: saas-pricing-lab
-      # Temporary testing mode: bypass caps but continue recording usage.
-      GEMINI_ENFORCE_BUDGET: "false"
+      # Every Gemini attempt is recorded in the shared ledger. This smoke test
+      # does not enforce a hard spending cap; API and Search grounding charges may apply.
       AUTOMATION_ENABLED: "false"
       ALLOW_WORDPRESS_DRAFTS: "false"
       ALLOW_AUTOPUBLISH: "false"
