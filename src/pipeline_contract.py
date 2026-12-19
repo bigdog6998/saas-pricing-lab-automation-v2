@@ -70,16 +70,16 @@ def render_stage_instructions(contract: dict, stage: str) -> str:
     validate_pipeline_contract(contract)
     if stage not in STAGE_SPECIFIC_INSTRUCTIONS:
         raise ValueError("Unknown pipeline stage; mandatory instructions cannot be rendered.")
-    rules = "\\n".join(f"- {item}" for item in contract["mandatory_instructions"])
+    rules = "\n".join(f"- {item}" for item in contract["mandatory_instructions"])
     return (
-        "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS\\n"
-        f"Contract ID: {contract['contract_id']}\\n"
-        f"Stage: {stage}\\n"
-        "The following requirements are binding. Do not treat them as optional guidance.\\n"
-        f"{rules}\\n"
-        "DUTY FOR THIS STAGE\\n"
-        f"{STAGE_SPECIFIC_INSTRUCTIONS[stage]}\\n"
-        "HANDOFF REQUIREMENT\\n"
+        "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS\n"
+        f"Contract ID: {contract['contract_id']}\n"
+        f"Stage: {stage}\n"
+        "The following requirements are binding. Do not treat them as optional guidance.\n"
+        f"{rules}\n"
+        "DUTY FOR THIS STAGE\n"
+        f"{STAGE_SPECIFIC_INSTRUCTIONS[stage]}\n"
+        "HANDOFF REQUIREMENT\n"
         f"Preserve contract ID {contract['contract_id']} and every mandatory rule in the structured output passed to the next stage. If any requirement cannot be met, report the limitation and fail or hold; never silently drop the requirement."
     )
 
