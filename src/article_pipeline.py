@@ -1312,28 +1312,13 @@ def create_article(
             if quality_result["passed"]:
                 break
 
-            # Experimental second independent fact-check: run it on the
-            # unchanged draft immediately before repair, so the repair agent
-            # receives the freshest sentence-level findings. The post-repair
-            # incremental audit remains mandatory and is based on this audit.
-            pre_repair_evidence_audit = audit_article_claims(
-                article_record["article"],
-                research_record,
-                preflight_report=preflight_report,
-            )
-            pre_repair_fact_check_report = build_fact_check_report(
-                article_record["article"],
-                pre_repair_evidence_audit,
-                research_record,
-            )
-
             repair_report = repair_article(
                 article=article_record["article"],
                 research_record=assistant_research_record,
                 diagnostics={
                     "quality": quality_result,
-                    "evidence_audit": pre_repair_evidence_audit,
-                    "fact_check_report": pre_repair_fact_check_report,
+                    "evidence_audit": evidence_audit,
+                    "fact_check_report": fact_check_report,
                     "assistant_suite": assistant_report,
                     "preflight": preflight_report,
                 },
@@ -1405,7 +1390,7 @@ def create_article(
                 if preflight_report.get("status") == "pass":
                     preflight_report["status"] = "review"
             evidence_audit = audit_article_claims_incremental(
-                repaired_text, research_record, pre_repair_evidence_audit,
+                repaired_text, research_record, evidence_audit,
                 preflight_report=preflight_report,
             )
             fact_check_report = build_fact_check_report(
