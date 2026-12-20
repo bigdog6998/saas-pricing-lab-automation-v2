@@ -1334,14 +1334,14 @@ def create_article(
                 word_target=word_target,
             )
             repaired_text = repair_report["article"]
-            # Direct quotations are prohibited in all published articles.
-            # Remove every quotation delimiter; remaining claims still face
-            # every independent evidence and publication gate.
-            repaired_text = remove_repair_changed_quote_marks(
-                "", repaired_text
-            )
+            # Compare repaired quotations with the original draft. Any changed
+            # wording must be an exact DIRECT-ledger quotation from the same
+            # fetched source; the publication validator independently checks it.
             validate_repair_quotation_continuity(
-                article_record["article"], repaired_text
+                article_record["article"],
+                repaired_text,
+                research_record.get("sources", []),
+                research_record.get("claim_evidence_map", []),
             )
             # Retain citation repair as a safety net for source-linked claims.
             repaired_text = add_missing_direct_quote_links(
