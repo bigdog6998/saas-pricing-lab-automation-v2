@@ -7,6 +7,7 @@ approves the article.
 import json
 import os
 import re
+from collections import Counter
 
 from google import genai
 from google.genai import types as genai_types
@@ -215,6 +216,30 @@ def _repair_response_diagnostics(response, prompt_tokens):
     )
 
 
+def _citation_tokens(text):
+    tokens = []
+    for match in re.finditer(
+        r"\[([^\]\n]+)\]\(\s*(https?://[^\s)]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)",
+        text,
+        re.IGNORECASE,
+    ):
+        tokens.append(("inline", match.group(1).strip(), match.group(2).rstrip(".,;!?")))
+    for match in re.finditer(r"\[([^\]\n]+)\]\[([^\]\n]+)\]", text):
+        tokens.append(("reference", match.group(1).strip(), match.group(2).strip().casefold()))
+    for match in re.finditer(r"<(https?://[^>\s]+)>", text, re.IGNORECASE):
+        tokens.append(("autolink", match.group(1).rstrip(".,;!?")))
+    for match in re.finditer(r"\[\^([^\]\n]+)\]", text):
+        tokens.append(("footnote", match.group(1).strip()))
+    return tokens
+
+
+def _urls_in_text(text):
+    return {
+        url.rstrip(".,;!?")
+        for url in re.findall(r"https?://[^\s)\]]+", text, re.IGNORECASE)
+    }
+
+
 def _apply_repair_patches(article, payload, actionable_sentences=None):
     """Apply exact, unique, non-overlapping patches only inside flagged sentences."""
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
@@ -243,6 +268,15 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
             raise ValueError("Repair agent returned an incomplete or oversized patch.")
         if original == replacement:
             raise ValueError("Repair agent returned a no-op patch.")
+        if _urls_in_text(replacement) - _urls_in_text(original):
+            raise ValueError("Repair patches may not introduce new URLs.")
+        original_citations = Counter(_citation_tokens(original))
+        replacement_citations = Counter(_citation_tokens(replacement))
+        if any(
+            replacement_citations[token] > original_citations[token]
+            for token in replacement_citations
+        ):
+            raise ValueError("Repair patches may not introduce new citations.")
         if not isinstance(actionable_sentences, list) or not any(
             original in sentence for sentence in actionable_sentences
         ):
