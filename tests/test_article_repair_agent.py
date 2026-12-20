@@ -15,6 +15,7 @@ from src.article_repair_agent import (
     _build_compact_repair_brief,
     _apply_repair_patches,
     _normalise_quote,
+    _original_quote_reference,
     _source_records,
     repair_article,
 )
@@ -588,3 +589,38 @@ def test_compact_repair_brief_carries_every_quote_issue_and_matching_source():
 
     assert brief[0]["quotation_integrity_issues"] == quote_issues
     assert {item["source_url"] for item in brief[0]["evidence"]} == {url_a, url_b}
+
+
+
+def test_repair_engine_receives_exact_first_draft_quotes_and_direct_status():
+    source_url = "https://vendor.example/pricing"
+    verified_quote = "The Basic plan costs $10 monthly."
+    unverified_quote = "The Premium plan includes 10 seats."
+    original_article = (
+        f'The vendor states, "{verified_quote}".\\n\\n'
+        f'The draft also says, "{unverified_quote}".'
+    )
+    sources = [{
+        "source_url": source_url,
+        "content": verified_quote,
+    }]
+    ledger = [{
+        "source_url": source_url,
+        "quote": verified_quote,
+        "evidence_status": "DIRECT",
+    }]
+
+    reference = json.loads(
+        _original_quote_reference(original_article, sources, ledger)
+    )
+
+    assert reference == [
+        {
+            "original_quote": verified_quote,
+            "verified_direct_source_urls": [source_url],
+        },
+        {
+            "original_quote": unverified_quote,
+            "verified_direct_source_urls": [],
+        },
+    ]
