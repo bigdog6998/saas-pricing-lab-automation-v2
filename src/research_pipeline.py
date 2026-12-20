@@ -577,11 +577,17 @@ def _replace_repaired_claim_entry(
         except (AttributeError, TypeError, ValueError):
             return ""
 
-    def entries_in(text):
+    def entries_in(text, allow_standalone=False):
         section = section_pattern.search(text or "")
-        if not section:
+        if section:
+            body = section.group(1)
+        elif allow_standalone:
+            # The repair prompt explicitly requests one entry and nothing else.
+            # Accept that standalone format as well as a headed evidence-map
+            # section; the source verifier below remains authoritative.
+            body = text or ""
+        else:
             return None, []
-        body = section.group(1)
         starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
         entries = []
         for index, entry_start in enumerate(starts):
@@ -607,7 +613,7 @@ def _replace_repaired_claim_entry(
         return section, entries
 
     original_section, original_entries = entries_in(original_research)
-    _, repaired_entries = entries_in(repaired_research)
+    _, repaired_entries = entries_in(repaired_research, allow_standalone=True)
     original_matches = [
         item for item in original_entries
         if item["claim"] == normalized_claim(quote_error.claim)
