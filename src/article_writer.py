@@ -1200,6 +1200,7 @@ Do not include commentary about these instructions.
             f"ledger_chars={len(claim_ledger_text)} safeguard_chars={len(safeguard_guidance_text)} "
             f"source_content_chars_held_locally={len(source_content)} "
             f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+            f"cached_input_tokens={getattr(usage, 'cached_content_token_count', None)} "
             f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
             f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
             f"total_tokens={getattr(usage, 'total_token_count', None)}"
