@@ -485,7 +485,7 @@ def write_article(
     safeguard_guidance_text = json.dumps(
         safeguard_guidance, ensure_ascii=False, separators=(",", ":")
     )
-    if len(safeguard_guidance_text) > 30000:
+    if len(safeguard_guidance_text) > 12000:
         raise ValueError("Safeguard writing guidance exceeds the allowed size.")
 
     # The structured research ledger is the writer's factual contract.
