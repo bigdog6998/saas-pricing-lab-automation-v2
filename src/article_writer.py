@@ -891,8 +891,11 @@ LEDGER-FIRST DRAFTING RULES:
 - AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
   them as facts; explain the uncertainty only where useful to the reader.
 - Every vendor-specific factual sentence must be traceable to one or more DIRECT
-  ledger entries and the exact source quotation they identify. Resolve each
-   Each source_id maps to the same-numbered Source label in the verified inventory above.
+  ledger entries and the exact source quotation they identify.
+- Each source_id maps to the same-numbered Source label in the verified inventory.
+- The full fetched source pages are validated in application memory and are not
+  repeated in this prompt. Use only the research notes and DIRECT ledger excerpts;
+  do not use model memory or infer facts absent from those records.
 - Do not turn a quotation's existence into proof of a broader interpretation.
   If the quotation does not directly establish the proposed wording, narrow
   the wording or omit the claim.
