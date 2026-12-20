@@ -305,7 +305,7 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
 
 
 def repair_article(article, research_record, diagnostics, title,
-                   primary_keyword, word_target=2200):
+                   primary_keyword, word_target=1800):
     """Apply every evidence-backed correction in small, independently validated batches."""
     if not isinstance(article, str) or not article.strip() or len(article) > MAX_REPAIR_ARTICLE_CHARS:
         raise ValueError("Repair agent received invalid article text.")
