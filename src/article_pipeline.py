@@ -91,57 +91,102 @@ def _validate_article_quote_integrity(article_text, research_record):
         article_text, sources, research_record.get("claim_evidence_map")
     )
 
+def _collect_quote_integrity_errors(article_text, research_record):
+    """Collect every original quotation defect so one repair can address them all."""
+    sources = research_record.get("sources")
+    if not isinstance(sources, list) or not sources:
+        sources = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }]
+    working_article = article_text
+    errors = []
+    quote_delimiters = (('"', '"'), ("“", "”"), ("„", "”"), ("‘", "’"), ("'", "'"))
+    for _ in range(100):
+        try:
+            validate_published_quotations(
+                working_article, sources, research_record.get("claim_evidence_map")
+            )
+            return errors
+        except PublishedQuotationLedgerMismatchError as error:
+            errors.append(error)
+            masked = False
+            for left, right in quote_delimiters:
+                wrapped = left + error.quotation + right
+                if wrapped in working_article:
+                    working_article = working_article.replace(
+                        wrapped, error.quotation, 1
+                    )
+                    masked = True
+                    break
+            if not masked:
+                raise ValueError(
+                    "An invalid quotation could not be isolated for targeted repair."
+                ) from error
+    raise ValueError("Article contains too many quotation-integrity failures.")
+
+
 def _attach_quote_integrity_failure(article_text, evidence_audit, error):
-    """Route an original quote defect into targeted repair without approving it."""
-    if not isinstance(evidence_audit, dict) or not isinstance(error, PublishedQuotationLedgerMismatchError):
+    """Route all original quote defects into targeted repair without approving them."""
+    if not isinstance(evidence_audit, dict):
+        raise ValueError("Quotation repair handoff is invalid.")
+    quote_errors = error if isinstance(error, list) else [error]
+    if not quote_errors or not all(
+        isinstance(item, PublishedQuotationLedgerMismatchError)
+        for item in quote_errors
+    ):
         raise ValueError("Quotation repair handoff is invalid.")
 
-    quotation = error.quotation
-    normalized_quote = " ".join(quotation.split()).casefold()
-    matched_index = next(
-        (
-            index for index, sentence in enumerate(article_sentences(article_text))
-            if normalized_quote in " ".join(sentence.split()).casefold()
-        ),
-        None,
-    )
-    if matched_index is None:
-        raise ValueError(
-            "The invalid original quotation could not be mapped to an exact article sentence."
+    article_items = article_sentences(article_text)
+    matched_indexes = set()
+    for quote_error in quote_errors:
+        normalized_quote = " ".join(quote_error.quotation.split()).casefold()
+        matched_index = next(
+            (
+                index for index, sentence in enumerate(article_items)
+                if normalized_quote in " ".join(sentence.split()).casefold()
+            ),
+            None,
         )
+        if matched_index is None:
+            raise ValueError(
+                "An invalid original quotation could not be mapped to an exact article sentence."
+            )
+        matched_indexes.add(matched_index)
 
     records = evidence_audit.get("sentences")
-    if not isinstance(records, list) or matched_index >= len(records):
+    if not isinstance(records, list) or any(index >= len(records) for index in matched_indexes):
         raise ValueError(
-            "The invalid original quotation has no matching evidence-audit sentence."
+            "An invalid original quotation has no matching evidence-audit sentence."
         )
-
-    record = records[matched_index]
-    if not isinstance(record, dict):
-        raise ValueError("The quotation's evidence-audit record is malformed.")
-    record["verdict"] = "unsupported"
-    record["source_url"] = ""
-    record["quote"] = ""
-    record["reason"] = (
-        "Original quotation failed exact source, DIRECT-ledger, or citation validation."
-    )
-    evidence_audit["passed"] = False
     errors = evidence_audit.setdefault("errors", [])
-    if not isinstance(errors, list):
-        raise ValueError("Evidence-audit errors are malformed.")
-    errors.append(
-        "An original article quotation failed exact source, DIRECT-ledger, or citation validation."
-    )
     diagnostics = evidence_audit.setdefault("failure_diagnostics", [])
-    if isinstance(diagnostics, list):
+    counts = evidence_audit.setdefault("failure_issue_counts", {})
+    if not isinstance(errors, list) or not isinstance(diagnostics, list) or not isinstance(counts, dict):
+        raise ValueError("Evidence-audit diagnostics are malformed.")
+
+    for matched_index in sorted(matched_indexes):
+        record = records[matched_index]
+        if not isinstance(record, dict):
+            raise ValueError("A quotation's evidence-audit record is malformed.")
+        record["verdict"] = "unsupported"
+        record["source_url"] = ""
+        record["quote"] = ""
+        record["reason"] = (
+            "Original quotation failed exact source, DIRECT-ledger, or citation validation."
+        )
         diagnostics.append({
             "sentence_index": matched_index + 1,
             "audit_record_index": matched_index + 1,
             "issue_code": "quote_integrity_failure",
         })
-    counts = evidence_audit.setdefault("failure_issue_counts", {})
-    if isinstance(counts, dict):
-        counts["quote_integrity_failure"] = counts.get("quote_integrity_failure", 0) + 1
+    evidence_audit["passed"] = False
+    errors.append(
+        "One or more original article quotations failed exact source, DIRECT-ledger, or citation validation."
+    )
+    counts["quote_integrity_failure"] = (
+        counts.get("quote_integrity_failure", 0) + len(matched_indexes)
+    )
     return evidence_audit
 
 REQUIRED_QUALITY_FIELDS = (
@@ -1310,11 +1355,9 @@ def create_article(
         # Detect original quotation defects before model review, but route a
         # specific mismatch into the correction-only repair stage. Final quote
         # validation remains mandatory after repair and before approval.
-        quote_integrity_error = None
-        try:
-            _validate_article_quote_integrity(article_record["article"], research_record)
-        except PublishedQuotationLedgerMismatchError as error:
-            quote_integrity_error = error
+        quote_integrity_errors = _collect_quote_integrity_errors(
+            article_record["article"], research_record
+        )
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
@@ -1322,9 +1365,9 @@ def create_article(
             research_record,
             preflight_report=preflight_report,
         )
-        if quote_integrity_error is not None:
+        if quote_integrity_errors:
             evidence_audit = _attach_quote_integrity_failure(
-                article_record["article"], evidence_audit, quote_integrity_error
+                article_record["article"], evidence_audit, quote_integrity_errors
             )
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
