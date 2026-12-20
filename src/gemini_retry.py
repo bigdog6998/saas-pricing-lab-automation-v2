@@ -109,8 +109,12 @@ def is_model_access_error(error: Exception) -> bool:
 
 
 def is_permanent_quota_error(error: Exception) -> bool:
-    """Avoid retries when the project cannot spend or its daily quota is exhausted."""
-    if get_status_code(error) not in {402, 403, 429}:
+    """Avoid retries when payment, project spend, or quota requires user action."""
+    status = get_status_code(error)
+    # HTTP 402 is Payment Required, including depleted Gemini prepayment credits.
+    if status == 402:
+        return True
+    if status not in {403, 429}:
         return False
     message = _error_text_for_classification(error)
     permanent_markers = (
@@ -118,6 +122,10 @@ def is_permanent_quota_error(error: Exception) -> bool:
         "project spend cap",
         "prepay balance is depleted",
         "prepay funds depleted",
+        "prepayment credits are depleted",
+        "prepayment credit is depleted",
+        "prepaid credits are depleted",
+        "prepaid balance is depleted",
         "insufficient funds",
         "payment required",
         "check your plan and billing details",
