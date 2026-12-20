@@ -408,3 +408,24 @@ def test_published_topic_is_blocked_before_featured_image_upload(monkeypatch, tm
 
     assert upload_calls == []
     assert client.calls == []
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://vendor.example/pricing",
+        "javascript:alert(1)",
+        "data:text/html,unsafe",
+        "ftp://vendor.example/pricing",
+    ],
+)
+def test_markdown_renderer_rejects_non_https_or_executable_links(url):
+    with pytest.raises(ValueError, match="affiliate, referral, or tracking link"):
+        wordpress_publisher.render_markdown_for_wordpress(f"[Unsafe link]({url})")
+
+
+def test_markdown_renderer_allows_mailto_contact_links():
+    rendered = wordpress_publisher.render_markdown_for_wordpress(
+        "[Contact the publisher](mailto:contact@example.com)"
+    )
+    assert 'href="mailto:contact@example.com"' in rendered
