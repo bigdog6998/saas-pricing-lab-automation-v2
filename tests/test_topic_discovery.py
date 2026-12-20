@@ -4,6 +4,7 @@ import pytest
 
 from src import topic_discovery
 from src.job_runner import load_article_jobs
+from src.pipeline_contract import DEFAULT_WORD_TARGET
 
 
 def test_discovery_generates_distinct_two_vendor_comparisons():
@@ -15,6 +16,8 @@ def test_discovery_generates_distinct_two_vendor_comparisons():
     assert all(len(job["additional_source_urls"]) == 1 for job in candidates)
     assert all(len(job["approved_domains"]) == 2 for job in candidates)
     assert all(" vs " in job["title"] for job in candidates)
+    assert all(job["word_target"] == DEFAULT_WORD_TARGET for job in candidates)
+    assert all(len(job["vendor_domains"]) == 2 for job in candidates)
     assert all("both supplied official vendor pricing pages" in job["research_prompt"] for job in candidates)
 
 
@@ -56,3 +59,20 @@ def test_discovery_does_not_repeat_a_pair_candidate():
     first = topic_discovery.discover_comparison_jobs(base_jobs)
     second = topic_discovery.discover_comparison_jobs(base_jobs + first)
     assert second == []
+
+
+
+def test_discovery_rejects_self_comparison_pair(tmp_path):
+    pair_file = tmp_path / "pairs.json"
+    pair_file.write_text(
+        json.dumps([{
+            "left_topic_id": "hubspot-pricing",
+            "right_topic_id": "hubspot-pricing",
+        }]),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="two distinct vendor topics"):
+        topic_discovery.discover_comparison_jobs(
+            load_article_jobs(),
+            pairs_path=pair_file,
+        )
