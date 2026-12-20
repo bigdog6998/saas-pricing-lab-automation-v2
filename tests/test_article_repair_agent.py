@@ -234,6 +234,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         "fact_check_report": report,
     }
     record = _repair_inputs()
+    record["sources"][0]["content"] += " RAW_SOURCE_SENTINEL_NOT_FOR_MODEL"
     result = repair_article(
         article="# Draft\\n\\nA short draft.",
         research_record=record,
@@ -265,6 +266,9 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "matching DIRECT ledger entry" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
     assert "Every patch must be contained within the exact sentence" in prompts[0]
+    assert "VALIDATED OFFICIAL SOURCE INVENTORY" in prompts[0]
+    assert "The Basic plan costs $10 monthly." in prompts[0]
+    assert "RAW_SOURCE_SENTINEL_NOT_FOR_MODEL" not in prompts[0]
 
 
 
