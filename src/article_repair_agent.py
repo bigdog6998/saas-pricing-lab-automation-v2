@@ -30,13 +30,13 @@ MAX_REPAIR_ARTICLE_CHARS = 100000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
 MAX_REPAIR_BRIEF_CHARS = 24000
-MAX_REPAIR_FINDINGS = 12
+MAX_REPAIR_FINDINGS = 6
 MAX_REPAIR_CONTEXT_CHARS = 900
 MAX_REPAIR_EVIDENCE_ITEMS = 2
 MAX_REPAIR_EVIDENCE_CHARS = MAX_CLAIM_QUOTE_CHARS
 MAX_REPAIR_PROMPT_CHARS = 30000
 MAX_REPAIR_OUTPUT_TOKENS = 8192
-MAX_REPAIR_PATCHES = 12
+MAX_REPAIR_PATCHES = 6
 MAX_REPAIR_PATCH_REPLACEMENT_CHARS = 1200
 MAX_REPAIR_PATCH_REASON_CHARS = 300
 
@@ -305,8 +305,8 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
 
 
 def repair_article(article, research_record, diagnostics, title,
-                   primary_keyword, word_target=1100):
-    """Make one compact evidence-bounded correction attempt; approval is external."""
+                   primary_keyword, word_target=2200):
+    """Apply every evidence-backed correction in small, independently validated batches."""
     if not isinstance(article, str) or not article.strip() or len(article) > MAX_REPAIR_ARTICLE_CHARS:
         raise ValueError("Repair agent received invalid article text.")
     if not isinstance(diagnostics, dict):
@@ -315,6 +315,7 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent requires an article title.")
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("Repair agent requires a primary keyword.")
+
     fact_check_report = diagnostics.get("fact_check_report")
     if not isinstance(fact_check_report, dict):
         raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
@@ -329,20 +330,6 @@ def repair_article(article, research_record, diagnostics, title,
             "attempts": 0,
             "repair_required": False,
             "skip_reason": "No sentence-level unsupported or uncertain finding requires correction.",
-            "approval_granted": False,
-        }
-    if len(actionable_sentences) > MAX_REPAIR_FINDINGS:
-        return {
-            "article": article,
-            "model": "not-run",
-            "word_count": current_word_count,
-            "patch_count": 0,
-            "attempts": 0,
-            "repair_required": False,
-            "skip_reason": (
-                f"{len(actionable_sentences)} findings exceed the safe single-pass limit "
-                f"of {MAX_REPAIR_FINDINGS}; article remains blocked."
-            ),
             "approval_granted": False,
         }
 
@@ -364,37 +351,85 @@ def repair_article(article, research_record, diagnostics, title,
     claim_ledger = research_record.get("claim_evidence_map")
     if not isinstance(claim_ledger, list) or not claim_ledger:
         raise ValueError("Repair agent requires the validated claim-level evidence map.")
-    compact_brief = _build_compact_repair_brief(
-        article, fact_check_report, sources, claim_ledger
-    )
-    if compact_brief is None:
-        return {
-            "article": article,
-            "model": "not-run",
-            "word_count": current_word_count,
-            "patch_count": 0,
-            "attempts": 0,
-            "repair_required": False,
-            "skip_reason": "Repair finding count exceeds the safe single-pass limit.",
-            "approval_granted": False,
-        }
 
-    fact_check_text = json.dumps(
-        compact_brief, ensure_ascii=False, separators=(",", ":")
-    )
-    if len(fact_check_text) > MAX_REPAIR_BRIEF_CHARS:
-        return {
-            "article": article,
-            "model": "not-run",
-            "word_count": current_word_count,
-            "patch_count": 0,
-            "attempts": 0,
-            "repair_required": False,
-            "skip_reason": "Compact repair brief exceeds the safe prompt budget.",
-            "approval_granted": False,
-        }
+    findings = [
+        item for item in fact_check_report["findings"]
+        if isinstance(item, dict) and item.get("verdict") in {"unsupported", "uncertain"}
+    ]
+    if len(findings) != len(actionable_sentences):
+        raise ValueError("Repair findings do not match the actionable sentence inventory.")
 
-    prompt = f"""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.8-flash").strip()
+    if not model:
+        raise RuntimeError("Gemini repair model configuration is invalid.")
+
+    from google.genai import types as genai_types
+
+    repair_patch_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "patches": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "original_text": {"type": "STRING"},
+                        "replacement_text": {"type": "STRING"},
+                        "reason": {"type": "STRING"},
+                    },
+                    "required": ["original_text", "replacement_text", "reason"],
+                },
+            },
+        },
+        "required": ["patches"],
+    }
+    generation_config = genai_types.GenerateContentConfig(
+        max_output_tokens=MAX_REPAIR_OUTPUT_TOKENS,
+        response_mime_type="application/json",
+        response_schema=repair_patch_schema,
+        thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
+    )
+
+    # The complete original draft is kept intact for every batch. Only the
+    # flagged sentence and its local context/evidence are sent to Gemini.
+    original_article = article
+    revised = article
+    total_patches = 0
+    batch_count = 0
+    client = genai.Client(
+        api_key=api_key.strip(),
+        http_options=gemini_http_options(),
+    )
+    try:
+        for start_index in range(0, len(findings), MAX_REPAIR_FINDINGS):
+            batch_findings = findings[start_index:start_index + MAX_REPAIR_FINDINGS]
+            batch_sentences = [
+                item["sentence"] for item in batch_findings
+            ]
+            batch_report = {
+                **fact_check_report,
+                "passed": False,
+                "findings": batch_findings,
+            }
+            compact_brief = _build_compact_repair_brief(
+                original_article, batch_report, sources, claim_ledger
+            )
+            if compact_brief is None:
+                raise ValueError(
+                    "Repair batch exceeded its safe finding limit; no corrections were committed."
+                )
+            fact_check_text = json.dumps(
+                compact_brief, ensure_ascii=False, separators=(",", ":")
+            )
+            if len(fact_check_text) > MAX_REPAIR_BRIEF_CHARS:
+                raise ValueError(
+                    "A bounded repair batch exceeds the safe evidence brief size; no corrections were committed."
+                )
+
+            prompt = f"""
 You are a precision correction agent, not a writer.
 The complete original article is retained by the application and is authoritative.
 You receive only exact flagged sentence text and its original paragraph context.
@@ -417,6 +452,9 @@ STRICT CORRECTION RULES:
   examples, quotations, or plan entitlements.
 - ORIGINAL-QUOTATION CORRECTION RULE:
 {QUOTATION_INTEGRITY_POLICY}
+- The original article is the quotation reference. Any original quotation changed
+  by this repair must be restored only to exact wording verified against both its
+  matching fetched source and matching DIRECT ledger entry; otherwise remove it.
 - Do not alter quotations or supported material outside flagged sentences.
 - Every original_text must be copied character-for-character from the original
   article, occur exactly once, and be wholly contained in one flagged sentence.
@@ -427,8 +465,10 @@ STRICT CORRECTION RULES:
 
 ARTICLE TITLE: {title}
 PRIMARY KEYWORD: {primary_keyword}
-ARTICLE LENGTH: 300–{MAX_ARTICLE_WORDS} words inclusive. The configured target is
-{word_target} words. Never exceed the hard maximum.
+ARTICLE LENGTH: minimum 300 words. Require one section heading for 300–499
+words, two for 500–1,199 words, and three for 1,200 words or more.
+1,200+ words is preferred, not mandatory. There is no maximum article word count.
+Configured target: {word_target} words; it is advisory, never a reason to cut content.
 
 COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:
 {fact_check_text}
@@ -436,109 +476,64 @@ COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:
 JSON OUTPUT SHAPE:
 {{"patches":[{{"original_text":"exact original span","replacement_text":"minimal verified correction or empty string","reason":"brief evidence-based reason"}}]}}
 """
-    if len(prompt) > MAX_REPAIR_PROMPT_CHARS:
-        return {
-            "article": article,
-            "model": "not-run",
-            "word_count": current_word_count,
-            "patch_count": 0,
-            "attempts": 0,
-            "repair_required": False,
-            "skip_reason": "Repair prompt exceeds the safe character budget; article remains blocked.",
-            "approval_granted": False,
-        }
+            if len(prompt) > MAX_REPAIR_PROMPT_CHARS:
+                raise ValueError(
+                    "A bounded repair prompt exceeds the safe character budget; no corrections were committed."
+                )
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not isinstance(api_key, str) or not api_key.strip():
-        raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
-    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.8-flash").strip()
-    # Precision repair is intentionally single-model: no silent model switch.
-    if not model:
-        raise RuntimeError("Gemini repair model configuration is invalid.")
-
-    from google.genai import types as genai_types
-
-    client = genai.Client(
-        api_key=api_key.strip(),
-        http_options=gemini_http_options(),
-    )
-    try:
-        repair_patch_schema = {
-            "type": "OBJECT",
-            "properties": {
-                "patches": {
-                    "type": "ARRAY",
-                    "items": {
-                        "type": "OBJECT",
-                        "properties": {
-                            "original_text": {"type": "STRING"},
-                            "replacement_text": {"type": "STRING"},
-                            "reason": {"type": "STRING"},
-                        },
-                        "required": ["original_text", "replacement_text", "reason"],
-                    },
-                },
-            },
-            "required": ["patches"],
-        }
-        generation_config = genai_types.GenerateContentConfig(
-            max_output_tokens=MAX_REPAIR_OUTPUT_TOKENS,
-            response_mime_type="application/json",
-            response_schema=repair_patch_schema,
-            thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
-        )
-        response, used_model = generate_content_with_fallback(
-            client,
-            prompt,
-            model,
-            model,
-            config=generation_config,
-            max_attempts=2,
-            fallback_max_attempts=1,
-            allow_fallback=False,
-        )
-        raw_response = getattr(response, "text", None)
-        raw_response = raw_response.strip() if isinstance(raw_response, str) else ""
-        _repair_response_diagnostics(response, raw_response, len(prompt))
-        if not raw_response:
-            raise RuntimeError(
-                "Repair agent returned an empty patch response; see finish-reason diagnostics."
+            response, used_model = generate_content_with_fallback(
+                client,
+                prompt,
+                model,
+                model,
+                config=generation_config,
+                max_attempts=2,
+                fallback_max_attempts=1,
+                allow_fallback=False,
             )
-        cleaned = raw_response.strip()
-        fence = chr(96) * 3
-        if cleaned.startswith(fence):
-            cleaned = re.sub(
-                r"^" + re.escape(fence) + r"(?:json)?\s*|\s*" + re.escape(fence) + r"$",
-                "",
-                cleaned,
-                flags=re.IGNORECASE,
+            raw_response = getattr(response, "text", None)
+            raw_response = raw_response.strip() if isinstance(raw_response, str) else ""
+            _repair_response_diagnostics(response, raw_response, len(prompt))
+            if not raw_response:
+                raise RuntimeError(
+                    "Repair agent returned an empty patch response; see finish-reason diagnostics."
+                )
+            cleaned = raw_response.strip()
+            fence = chr(96) * 3
+            if cleaned.startswith(fence):
+                cleaned = re.sub(
+                    r"^" + re.escape(fence) + r"(?:json)?\s*|\s*" + re.escape(fence) + r"$",
+                    "",
+                    cleaned,
+                    flags=re.IGNORECASE,
+                )
+            try:
+                patch_payload = json.loads(cleaned)
+            except json.JSONDecodeError as error:
+                raise RuntimeError("Repair agent did not return valid JSON patches.") from error
+
+            revised, patch_count = _apply_repair_patches(
+                revised,
+                patch_payload,
+                actionable_sentences=batch_sentences,
             )
-        try:
-            patch_payload = json.loads(cleaned)
-        except json.JSONDecodeError as error:
-            raise RuntimeError("Repair agent did not return valid JSON patches.") from error
-        revised, patch_count = _apply_repair_patches(
-            article,
-            patch_payload,
-            actionable_sentences=actionable_sentences,
-        )
-        revised_word_count = count_article_words(revised)
-        if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
-            raise RuntimeError("Patched article is not a structured Markdown article.")
+            total_patches += patch_count
+            batch_count += 1
+            if len(revised) > MAX_REPAIR_ARTICLE_CHARS:
+                raise RuntimeError("Patched article exceeds the supported processing size.")
     finally:
         client.close()
 
-    if (
-        not revised
-        or len(revised) > MAX_REPAIR_ARTICLE_CHARS
-    ):
-        raise RuntimeError("Patched article is empty or exceeds a supported processing limit.")
+    revised_word_count = count_article_words(revised)
+    if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
+        raise RuntimeError("Patched article is not a structured Markdown article.")
     return {
         "article": revised,
-        "model": str(used_model)[:100],
+        "model": model,
         "word_count": revised_word_count,
-        "patch_count": patch_count,
-        "attempts": 1,
+        "patch_count": total_patches,
+        "attempts": batch_count,
         "repair_required": True,
         "approval_granted": False,
     }
+
