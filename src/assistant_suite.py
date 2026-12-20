@@ -148,13 +148,22 @@ def source_monitor_assistant(research_record, previous_research=None, stale_afte
                 "source_url": previous_research.get("source_url"),
                 "content": previous_research.get("source_content"),
             }]
-        previous = {
-            item.get("source_url"): hashlib.sha256(_text(item.get("content")).encode()).hexdigest()
-            for item in old_records
-            if isinstance(item, dict)
-            and isinstance(item.get("source_url"), str)
-            and item.get("source_url")
-        }
+        for item in old_records:
+            if (
+                not isinstance(item, dict)
+                or not isinstance(item.get("source_url"), str)
+                or not item["source_url"]
+            ):
+                continue
+            digest = item.get("content_sha256")
+            if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+                previous[item["source_url"]] = digest
+                continue
+            content = _text(item.get("content"))
+            if content:
+                previous[item["source_url"]] = hashlib.sha256(
+                    content.encode("utf-8")
+                ).hexdigest()
 
     current_urls = {record["source_url"] for record in records}
     previous_urls = set(previous)
