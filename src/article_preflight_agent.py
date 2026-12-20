@@ -7,7 +7,7 @@ claims or overrides evidence requirements.
 """
 import re
 
-from .pipeline_contract import MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS, required_section_headings
+from .pipeline_contract import MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS, count_article_words, required_section_headings
 MAX_CANDIDATES = 25
 MAX_SENTENCE_CHARS = 240
 
@@ -62,7 +62,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
             ))):
         raise ValueError("Pre-review word-count limits are invalid.")
 
-    words = re.findall(r"\b[\w'-]+\b", article)
+    word_count = count_article_words(article)
     sentences = _sentences(article)
     advice, mixed, factual = [], [], []
     for sentence in sentences:
@@ -77,7 +77,6 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
         elif has_product_subject and has_fact_predicate:
             factual.append(candidate)
 
-    word_count = len(words)
     heading_count = len(re.findall(r"(?m)^#{2,3}\s+.+$", article))
     required_headings = required_section_headings(word_count)
     errors = []
