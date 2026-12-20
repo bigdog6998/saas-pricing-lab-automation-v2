@@ -105,7 +105,7 @@ def test_does_not_retry_permanent_error():
     assert len(attempts) == 1
 
 
-def test_stops_after_five_failed_attempts():
+def test_stops_after_four_failed_attempts():
     attempts = []
     waits = []
 
