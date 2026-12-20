@@ -343,7 +343,10 @@ the source pages are official. A HOLD decision means the pipeline must not
 draft the article.
 Do not hide gaps in other sections or use general knowledge to fill them.
 
-Keep the research factual, structured, and concise.
+Keep the research factual, structured, and concise. Keep the complete brief
+within 60,000 characters and keep the narrative sections outside the claim map
+within 40,000 characters. Prioritize high-value facts and decision-relevant
+qualifications; do not pad or repeat the same evidence across sections.
 Do not include commentary about these instructions.
 """
 
