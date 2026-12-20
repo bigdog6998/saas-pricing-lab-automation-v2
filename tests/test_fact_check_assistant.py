@@ -98,6 +98,25 @@ def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
     assert any("audit_issues" in item for item in report["rewriter_instructions"])
 
 
+def test_fact_checker_preserves_complete_long_sentence_for_exact_repair_matching():
+    sentence = "The product claim is " + ("not supported by the official source " * 30) + "so it must be removed."
+    report = build_fact_check_report(
+        sentence,
+        {
+            "passed": False,
+            "sentences": [{
+                "text": sentence,
+                "verdict": "unsupported",
+                "source_url": "",
+                "quote": "",
+                "reason": "The source does not establish this claim.",
+            }],
+        },
+        {"sources": []},
+    )
+    assert report["findings"][0]["sentence"] == sentence
+
+
 def test_fact_checker_supports_the_evidence_auditors_full_sentence_limit():
     sentences = [f"Sentence number {index}." for index in range(1, 151)]
     article = " ".join(sentences)
