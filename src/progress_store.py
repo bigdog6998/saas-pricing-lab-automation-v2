@@ -254,6 +254,12 @@ def _read_topic_content(topic_id, content_ref, progress_path):
         raise ValueError("Saved research content has an invalid format.")
     if "article" in result and not isinstance(result["article"], dict):
         raise ValueError("Saved article content has an invalid format.")
+    if "original_article" in result and (
+        not isinstance(result["original_article"], str)
+        or not result["original_article"].strip()
+        or len(result["original_article"]) > 100000
+    ):
+        raise ValueError("Saved original-draft quotation reference has an invalid format.")
     return result
 
 
@@ -272,7 +278,7 @@ def _rehydrate_topic_record(topic_id, record, progress_path):
 
 
 def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
-    """Load just one topic's research/article payload for streaming checks."""
+    """Load one topic's research, article, and original-draft content."""
     _validate_topic_id(topic_id)
     if record is None:
         data = load_progress(progress_path, include_content=False)
@@ -303,7 +309,7 @@ def verify_progress_content(progress, progress_path=DEFAULT_PATH):
     return True
 
 def _externalize_progress_content(data, progress_path):
-    """Move large research/article fields into per-topic integrity-checked files."""
+    """Move research, current-article, and original-draft text into checked files."""
     for topic_id, record in data["topics"].items():
         checkpoint = record.get("checkpoint_data")
         if not isinstance(checkpoint, dict):
