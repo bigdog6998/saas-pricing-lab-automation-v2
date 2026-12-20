@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 from .research_guardrails import citation_integrity_assistant, confidence_score
 from .pipeline_contract import count_article_words, validate_pipeline_contract
+from .evidence_assistant import article_sentences
 from .quality_checks import MAX_KEYWORD_DENSITY
 
 
@@ -60,12 +61,11 @@ def _source_records(research_record):
 
 
 def _sentences(article):
-    # A lightweight deterministic approximation, not a linguistic parser.
-    return [
-        part.strip()
-        for part in re.split(r"(?<=[.!?])\s+", re.sub(r"https?://\S+", "", article))
-        if part.strip() and re.search(r"[A-Za-z0-9]", part)
-    ]
+    """Use the same prose extraction rules as the independent evidence auditor."""
+    try:
+        return article_sentences(article)
+    except ValueError:
+        return []
 
 
 def editorial_assistant(article):
@@ -238,7 +238,11 @@ def pricing_change_assistant(source_report):
 
 
 def compliance_assistant(article, evidence_audit):
-    risky = RISKY_COMPLIANCE_TERMS.findall(article)
+    sentences = _sentences(article)
+    risky = [
+        phrase for sentence in sentences
+        for phrase in RISKY_COMPLIANCE_TERMS.findall(sentence)
+    ]
     # High-risk assertions are not automatically declared false. They are
     # held for explicit claim-level evidence and human review.
     supported_sentences = {
@@ -247,7 +251,7 @@ def compliance_assistant(article, evidence_audit):
         if isinstance(item, dict) and item.get("verdict") == "supported"
     }
     unsupported = []
-    for sentence in _sentences(article):
+    for sentence in sentences:
         if not RISKY_COMPLIANCE_TERMS.search(sentence):
             continue
         if re.sub(r"\s+", " ", sentence).strip().casefold() not in supported_sentences:
