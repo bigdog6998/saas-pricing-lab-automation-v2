@@ -67,7 +67,7 @@ def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
 
 def test_job_json_rejects_nonstandard_nan_value():
     raw = json.dumps(valid_job()).replace(
-        '"word_target": 800',
+        '"word_target": 1100',
         '"word_target": NaN',
     )
     with pytest.raises(ValueError, match="not valid JSON"):
@@ -591,8 +591,8 @@ def test_curated_production_queue_uses_editorial_word_targets():
 
 
 def test_custom_job_word_target_must_match_editorial_range():
-    for target in (0, 4001):
-        with pytest.raises(ValueError, match="no greater than 4000"):
+    for target in (0, 1201):
+        with pytest.raises(ValueError, match="between 500 and 1200"):
             job_runner.validate_article_job({**valid_job(), "word_target": target})
 
 
@@ -600,7 +600,7 @@ def test_custom_job_word_target_defaults_to_eleven_hundred():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 1100
 
 
 def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
