@@ -1189,7 +1189,7 @@ def create_article(
             )
         except (TypeError, ValueError):
             research_record = None
-            for key in ("research", "article", "quality", "registration"):
+            for key in ("research", "article", "original_article", "quality", "registration"):
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
