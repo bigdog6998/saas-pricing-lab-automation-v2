@@ -222,7 +222,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         "passed": False,
         "findings": [{
             "sentence_number": 1,
-            "sentence": "The Basic plan costs $10 monthly.",
+            "sentence": "A short draft.",
             "verdict": "unsupported",
             "source_url": "https://vendor.example/pricing",
             "evidence_quote": "",
