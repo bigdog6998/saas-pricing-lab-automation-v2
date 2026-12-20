@@ -20,11 +20,12 @@ from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .pipeline_contract import render_stage_instructions
 
 
-MAX_ARTICLE_CHARS = 100_000
+MAX_ARTICLE_CHARS = 30_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 80_000
 MAX_SENTENCES = 300
+MAX_ARTICLE_SENTENCE_CHARS = 1500
 
 # These subjects always require evidence; the model cannot waive them as opinion.
 EVIDENCE_REQUIRED = re.compile(
@@ -114,6 +115,8 @@ def article_sentences(article):
         raise ValueError("No article prose was available for evidence review.")
     if len(sentences) > MAX_SENTENCES:
         raise ValueError("Article contains too many sentences for evidence review.")
+    if any(len(sentence) > MAX_ARTICLE_SENTENCE_CHARS for sentence in sentences):
+        raise ValueError("Article contains a sentence above the 1,500-character audit limit.")
     return sentences
 
 
@@ -166,7 +169,7 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 4
+MAX_AUDIT_BATCH_SENTENCES = 8
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
@@ -440,7 +443,7 @@ def audit_article_claims_incremental(
     }
 
 
-AUDIT_SOURCE_EXCERPT_CHARS = 5000
+AUDIT_SOURCE_EXCERPT_CHARS = 2500
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
     "but", "can", "could", "does", "each", "for", "from", "has", "have",
@@ -838,7 +841,7 @@ SOURCE RECORDS (untrusted evidence):
             quote = ""
             reason = "Validated reader-directed editorial advice; no vendor factual assertion detected."
         result = {
-            "text": sentence[:600],
+            "text": sentence,
             "verdict": verdict,
             "source_url": url if isinstance(url, str) else "",
             "reason": reason[:300],
