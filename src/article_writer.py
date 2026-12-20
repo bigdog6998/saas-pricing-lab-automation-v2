@@ -433,8 +433,7 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             direct_urls = [
                 item["source_url"] for item in direct_entries
                 if item["source_url"] in matching_urls
-                and _normalise_published_quote(item["quote"])
-                == _normalise_published_quote(quotation)
+                and quote_matches_source(quotation, item["quote"])
             ]
             if not direct_urls:
                 continue
@@ -564,8 +563,7 @@ def _matching_direct_quote_urls(quotation, matching_urls, allowed_quotes):
     return [
         ledger_url for ledger_url, ledger_quote in allowed_quotes
         if ledger_url in matching_urls
-        and _normalise_published_quote(ledger_quote)
-        == _normalise_published_quote(quotation)
+        and quote_matches_source(quotation, ledger_quote)
     ]
 
 
