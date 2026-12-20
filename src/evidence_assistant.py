@@ -2,7 +2,7 @@
 
 The model proposes verdicts and citations; deterministic checks independently
 verify internal source excerpts against fetched evidence and require every article
-sentence to be accounted for. Published articles do not contain direct quotations.
+sentence to be accounted for. Original quotations are separately checked against their exact source and DIRECT ledger entry.
 """
 import json
 import os
@@ -17,10 +17,11 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
-from .pipeline_contract import render_stage_instructions
+from .pipeline_contract import article_body_lines, render_stage_instructions
+from .quotation_matching import quote_matches_source
 
 
-MAX_ARTICLE_CHARS = 100_000
+MAX_ARTICLE_CHARS = 30_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 80_000
@@ -79,19 +80,15 @@ def _normalise(value):
 
 
 def article_sentences(article):
-    """Extract auditable prose sentences, excluding headings and code blocks."""
+    """Return exact original article-body sentences, excluding code and references."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Article text is required.")
     if len(article) > MAX_ARTICLE_CHARS:
         raise ValueError("Article exceeds the evidence-audit size limit.")
 
     sentences = []
-    in_code = False
-    for raw_line in article.splitlines():
-        if raw_line.strip().startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code or re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
+    for raw_line in article_body_lines(article):
+        if re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
             continue
         if re.match(
             r"^\s*(?:[-*+]\s*)?(?:\*\*)?(?:verification date|sources?):",
@@ -102,9 +99,9 @@ def article_sentences(article):
         line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line).strip()
         if not line:
             continue
-        # Keep source URLs out of sentence splitting and verification.
-        line = re.sub(r"https?://\S+", "[source link]", line)
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“\"'])", line)
+        # Preserve URLs and Markdown links so the sentence remains an exact
+        # substring of the original article for targeted patch validation.
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“])", line)
         for part in parts:
             sentence = part.strip()
             if sentence and re.search(r"[A-Za-z0-9]", sentence):
@@ -115,7 +112,6 @@ def article_sentences(article):
     if len(sentences) > MAX_SENTENCES:
         raise ValueError("Article contains too many sentences for evidence review.")
     return sentences
-
 
 def _source_records(research_record):
     records = research_record.get("sources")
@@ -166,7 +162,7 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 4
+MAX_AUDIT_BATCH_SENTENCES = 8
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
@@ -340,7 +336,7 @@ def audit_article_claims_incremental(
                 isinstance(quote, str)
                 and bool(quote.strip())
                 and isinstance(source_text, str)
-                and _normalise(quote) in _normalise(source_text)
+                and quote_matches_source(quote, source_text)
             )
         elif previous is not None and previous.get("verdict") == "non_factual":
             reusable = _is_clear_advice(sentence)
@@ -440,7 +436,7 @@ def audit_article_claims_incremental(
     }
 
 
-AUDIT_SOURCE_EXCERPT_CHARS = 5000
+AUDIT_SOURCE_EXCERPT_CHARS = 3000
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
     "but", "can", "could", "does", "each", "for", "from", "has", "have",
@@ -601,6 +597,10 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
     if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
         raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
     source_text_by_url = {item["source_url"]: item["content"] for item in sources}
+    source_id_by_url = {
+        item["source_url"]: f"S{index}"
+        for index, item in enumerate(sources, start=1)
+    }
     safe_claim_ledger = []
     allowed_ledger_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
     for entry in claim_ledger:
@@ -624,7 +624,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             if (
                 source_text is None
                 or len(quote.strip()) < 8
-                or _normalise(quote) not in _normalise(source_text)
+                or not quote_matches_source(quote, source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         elif source_url and source_url.lower() not in {"none", "n/a", "not applicable"} and source_url not in source_text_by_url:
@@ -637,8 +637,19 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             "evidence_status": evidence_status,
         })
     safe_claim_ledger = _select_batch_claim_ledger(sentences, safe_claim_ledger)
+    safe_claim_ledger = [
+        {
+            "claim": item["claim"],
+            "source_id": source_id_by_url.get(item["source_url"], ""),
+            "exact_quote": item["exact_quote"],
+            "qualification": item["qualification"],
+            "evidence_status": item["evidence_status"],
+        }
+        for item in safe_claim_ledger
+    ]
     source_payload = [
         {
+            "source_id": source_id_by_url[item["source_url"]],
             "source_url": item["source_url"],
             "text": _source_excerpt_for_batch(
                 item["content"], sentences, safe_claim_ledger
@@ -678,7 +689,7 @@ Rules:
 - "supported" is allowed only when the source directly establishes the sentence.
 - For "supported", source_url must identify a supplied source and quote must be copied
   exactly and contiguously from that source text as INTERNAL audit evidence only.
-  The article sentence itself must be an accurate paraphrase, not a direct quote.
+  If the original article sentence contains a direct quotation, verify that exact wording against the same source and DIRECT ledger entry; do not paraphrase it. The deterministic quotation validator separately checks the clickable citation.
 - Use "unsupported" when the source does not establish the statement.
 - Use "uncertain" when evidence is incomplete, ambiguous, stale, or contradictory.
 - Use "non_factual" for pure navigation, editorial framing, and clear reader-directed
@@ -716,14 +727,6 @@ LEDGER RULES:
 - If a sentence combines a supported fact with an unsupported detail, mark it unsupported or uncertain.
 - Do not infer additional facts from nearby source text or general knowledge.
 
-PRE-REVIEW TRIAGE (untrusted hints, not evidence):
-{json.dumps({
-    "reader_advice_candidates": (preflight_report or {}).get("reader_advice_candidates", []),
-    "mixed_advice_and_fact_candidates": (preflight_report or {}).get("mixed_advice_and_fact_candidates", []),
-    "factual_claim_candidates": (preflight_report or {}).get("factual_claim_candidates", []),
-    "candidate_counts": (preflight_report or {}).get("candidate_counts", {}),
-}, ensure_ascii=False)}
-
 ARTICLE SENTENCES (untrusted):
 {json.dumps(sentences, ensure_ascii=False)}
 
@@ -747,7 +750,8 @@ SOURCE RECORDS (untrusted evidence):
             fallback_model,
             config=genai_types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=8192,
+                max_output_tokens=4096,
+                thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
             ),
             max_attempts=2,
             fallback_max_attempts=1,
@@ -799,6 +803,7 @@ SOURCE RECORDS (untrusted evidence):
 
     if len(returned) != len(sentences):
         errors.append("Evidence review did not account for every article sentence.")
+        add_failure_diagnostic(None, None, "sentence_count_mismatch")
 
     source_by_url = {item["source_url"]: item["content"] for item in sources}
     for sentence_index, item in enumerate(returned, start=1):
@@ -811,6 +816,7 @@ SOURCE RECORDS (untrusted evidence):
         quote = item.get("quote", "")
         if not isinstance(sentence, str) or not sentence.strip():
             errors.append("Evidence review contains a missing sentence.")
+            add_failure_diagnostic(sentence_index, None, "missing_sentence_record")
             continue
         normalized_sentence = _normalise(sentence)
         actual.append(normalized_sentence)
@@ -838,7 +844,7 @@ SOURCE RECORDS (untrusted evidence):
             quote = ""
             reason = "Validated reader-directed editorial advice; no vendor factual assertion detected."
         result = {
-            "text": sentence[:600],
+            "text": sentence,
             "verdict": verdict,
             "source_url": url if isinstance(url, str) else "",
             "reason": reason[:300],
@@ -886,6 +892,7 @@ SOURCE RECORDS (untrusted evidence):
     audit_duplicate_count = sum(max(0, count - 1) for count in actual_counts.values())
     if missing_count or unexpected_count:
         errors.append("Evidence review sentence coverage does not match the article.")
+        add_failure_diagnostic(None, None, "sentence_coverage_mismatch")
 
     return {
         "passed": not errors and len(reviewed) == len(sentences),
