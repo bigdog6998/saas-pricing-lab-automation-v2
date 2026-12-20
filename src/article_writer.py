@@ -800,12 +800,12 @@ drafting, build an internal topic model:
 - Prefer a clear explanation of how and why something works over a shallow
   list of features or generic statements.
 This is a method for understanding and explaining a topic, not permission
-to invent expertise, personal experience, or factual details. For claims
-about a vendor, product, price, plan, capability, policy, performance, or
-market statistic, the supplied official source evidence remains the only
-permitted factual authority. Do not use model memory or general knowledge as factual evidence.
-General conceptual explanations are factual too: include them only when the verified research notes and DIRECT ledger excerpts support them.
-may be offered as clearly labeled advice, but must not imply unverified facts.
+to invent expertise, personal experience, or factual details. For claims about
+a vendor, product, price, plan, capability, policy, performance, or market
+statistic, the verified research notes and DIRECT claim-ledger excerpts are the
+only permitted factual authority. General conceptual explanations are factual
+too: include them only when those verified notes and excerpts support them.
+Advice may be offered when clearly labeled, but must not imply unverified facts.
 
 SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT:
 
@@ -902,9 +902,6 @@ LEDGER-FIRST DRAFTING RULES:
 - Do not turn a quotation's existence into proof of a broader interpretation.
   If the quotation does not directly establish the proposed wording, narrow
   the wording or omit the claim.
- - The full fetched source pages are validated in application memory and are not
-   repeated in this prompt. Use only the research notes and DIRECT ledger excerpts.
-  the ledger.
 
 ARTICLE PLANNING BEFORE DRAFTING:
 
