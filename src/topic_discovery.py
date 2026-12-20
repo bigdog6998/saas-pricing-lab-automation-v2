@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from .official_sources import normalize_approved_domains, validate_source_url
+from .pipeline_contract import DEFAULT_WORD_TARGET
 
 
 DEFAULT_COMPARISON_PAIRS_PATH = (
@@ -73,6 +74,9 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
             raise ValueError("Comparison discovery contains a duplicate pair.")
         seen_pairs.add(pair_key)
 
+        if left_id == right_id:
+            raise ValueError("A comparison pair must contain two distinct vendor topics.")
+
         left = catalog.get(left_id)
         right = catalog.get(right_id)
         if left is None or right is None:
@@ -105,8 +109,13 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         source_url = left.get("source_url")
         additional_source_url = right.get("source_url")
+        if source_url == additional_source_url:
+            continue
         domains = sorted(set(
             left.get("approved_domains", []) + right.get("approved_domains", [])
+        ))
+        vendor_domains = sorted(set(
+            left.get("vendor_domains", []) + right.get("vendor_domains", [])
         ))
         try:
             approved = normalize_approved_domains(domains)
@@ -137,7 +146,8 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
             "additional_source_urls": [additional_source_url],
             "approved_domains": domains,
             "primary_keyword": f"{left_vendor} vs {right_vendor} pricing",
-            "word_target": 1100,
+            "word_target": DEFAULT_WORD_TARGET,
+            "vendor_domains": vendor_domains,
         }
         candidates.append(candidate)
         existing_ids.add(topic_id)
