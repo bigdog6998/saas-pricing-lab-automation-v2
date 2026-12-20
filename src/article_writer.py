@@ -213,6 +213,8 @@ def _quote_occurrence_has_source_link(article, quote_start, quote_end, matching_
     for url, link_start, link_end in _published_links_with_positions(article):
         if url not in matching_urls:
             continue
+        if link_start <= quote_start and quote_end <= link_end:
+            return True
         if link_end <= quote_start and quote_start - link_end <= 500:
             between = article[link_end:quote_start]
             if not re.search(r"[.!?](?:\s|$)", between):
@@ -412,9 +414,9 @@ def find_unverified_published_quotations(
     # Remove inline link constructs and reference definitions before scanning
     # prose. Their quoted titles and destination metadata are not quotations.
     quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
         r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        "",
+        r"\1",
         article,
     )
     quote_scan_article = re.sub(
@@ -452,10 +454,6 @@ def find_unverified_published_quotations(
 
     errors = []
     seen = set()
-    link_spans = [
-        (start, end)
-        for _, start, end in _published_links_with_positions(article)
-    ]
     for quotation in quotations:
         exact = quotation
         normalized = _normalise_published_quote(exact)
@@ -484,10 +482,7 @@ def find_unverified_published_quotations(
                 "matching_urls": matching_urls,
             })
             continue
-        occurrences = [
-            match for match in re.finditer(re.escape(exact), article)
-            if not any(start <= match.start() and match.end() <= end for start, end in link_spans)
-        ]
+        occurrences = list(re.finditer(re.escape(exact), article))
         if not occurrences or any(
             not _quote_occurrence_has_source_link(
                 article, match.start(), match.end(), matching_urls
