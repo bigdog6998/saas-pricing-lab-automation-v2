@@ -616,12 +616,12 @@ def test_repair_engine_receives_exact_first_draft_quotes_and_direct_status():
 
     assert reference == [
         {
-            "original_quote": verified_quote,
-            "verified_direct_source_urls": [source_url],
+            "q": verified_quote,
+            "direct": [source_url],
         },
         {
-            "original_quote": unverified_quote,
-            "verified_direct_source_urls": [],
+            "q": unverified_quote,
+            "direct": [],
         },
     ]
 
