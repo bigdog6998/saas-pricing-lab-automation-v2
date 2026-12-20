@@ -29,10 +29,15 @@ MAX_CLAIM_LEDGER_CHARS = 24_000
 class PublishedQuotationLedgerMismatchError(ValueError):
     """A published quotation failed a specific source or ledger check."""
 
-    def __init__(self, quotation: str, reason: str, matching_urls=None):
+    def __init__(self, quotation: str, reason: str, matching_urls=None, errors=None):
         self.quotation = quotation
         self.reason = reason
         self.matching_urls = tuple(matching_urls or ())
+        self.errors = errors or [{
+            "quotation": quotation,
+            "reason": reason,
+            "matching_urls": list(self.matching_urls),
+        }]
         preview = json.dumps(quotation[:240], ensure_ascii=False)
         super().__init__(
             f"Published quotation validation failed ({reason}); "
@@ -300,10 +305,10 @@ def validate_repair_quotation_continuity(
             )
 
 
-def validate_published_quotations(
+def find_unverified_published_quotations(
     article: str, source_records: list, claim_evidence_map: list = None
-) -> None:
-    """Require every substantial quotation to match fetched text character-for-character and be linked."""
+) -> list:
+    """Return every substantial quote that is not exact, DIRECT and source-linked."""
     if not isinstance(article, str) or not isinstance(source_records, list):
         raise ValueError("Article quotation validation inputs are invalid.")
 
@@ -349,37 +354,73 @@ def validate_published_quotations(
         allowed_quotes = {
             (item.get("source_url"), item.get("quote"))
             for item in claim_evidence_map
-            if isinstance(item, dict) and item.get("evidence_status") == "DIRECT"
+            if isinstance(item, dict)
+            and item.get("evidence_status") == "DIRECT"
             and isinstance(item.get("source_url"), str)
             and isinstance(item.get("quote"), str)
         }
 
     linked_targets = _published_link_targets(article)
+    errors = []
+    seen = set()
     for quotation in quotations:
         exact = quotation
-        if not exact:
+        normalized = _normalise_published_quote(exact)
+        if not exact or normalized in seen:
             continue
+        seen.add(normalized)
         matching_urls = [
             url for url, source_text in sources
             if quote_matches_source(exact, source_text)
         ]
         if not matching_urls:
-            raise PublishedQuotationLedgerMismatchError(
-                exact, "not_found_in_fetched_source"
-            )
+            errors.append({
+                "quotation": exact,
+                "reason": "not_found_in_fetched_source",
+                "matching_urls": [],
+            })
+            continue
         if allowed_quotes is not None and not any(
             ledger_url in matching_urls
-            and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
+            and _normalise_published_quote(ledger_quote) == normalized
             for ledger_url, ledger_quote in allowed_quotes
         ):
-            raise PublishedQuotationLedgerMismatchError(
-                exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
-            )
+            errors.append({
+                "quotation": exact,
+                "reason": "not_a_DIRECT_quote_for_matching_source",
+                "matching_urls": matching_urls,
+            })
+            continue
         if not any(url in linked_targets for url in matching_urls):
-            raise ValueError(
-                "Every published quotation must have a clickable reference "
-                "to its matching source in the article."
-            )
+            errors.append({
+                "quotation": exact,
+                "reason": "missing_clickable_source_link",
+                "matching_urls": matching_urls,
+            })
+    return errors
+
+
+def validate_published_quotations(
+    article: str, source_records: list, claim_evidence_map: list = None
+) -> None:
+    """Require every substantial quotation to match fetched text, DIRECT ledger and link."""
+    errors = find_unverified_published_quotations(
+        article, source_records, claim_evidence_map
+    )
+    if not errors:
+        return
+    first = errors[0]
+    if first["reason"] == "missing_clickable_source_link":
+        raise ValueError(
+            "Every published quotation must have a clickable reference "
+            "to its matching source in the article."
+        )
+    raise PublishedQuotationLedgerMismatchError(
+        first["quotation"],
+        first["reason"],
+        first["matching_urls"],
+        errors=errors,
+    )
 
 
 def write_article(
