@@ -11,7 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import (minimum_article_words, count_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions)
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -494,7 +494,7 @@ def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1100,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -984,5 +984,5 @@ Do not include commentary about these instructions.
             item["source_url"] for item in source_records
         ] if source_records else [source_url],
         "source_checked_at": verification_date,
-        "word_count": len(article.split()),
+        "word_count": count_article_words(article),
     }
