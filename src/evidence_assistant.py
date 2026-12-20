@@ -2,7 +2,7 @@
 
 The model proposes verdicts and citations; deterministic checks independently
 verify internal source excerpts against fetched evidence and require every article
-sentence to be accounted for. Published articles do not contain direct quotations.
+sentence to be accounted for. The writer does not introduce direct quotations; any original quotation retained or corrected by repair must pass deterministic source, DIRECT-ledger, and citation validation.
 """
 import json
 import os
