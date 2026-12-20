@@ -1,8 +1,8 @@
 """Narrow equivalence rules for publisher text extraction and HTML rendering.
 
 Only representation-level differences are folded: HTML character references,
-non-breaking spaces, zero-width formatting marks, canonical Unicode composition,
-and typographic quote/dash glyphs. Letters, words, digits, currency values,
+non-breaking spaces, zero-width formatting marks, and canonical Unicode
+composition. Quotation marks, dashes, letters, digits, and punctuation remain exact. Letters, words, digits, currency values,
 operators, and substantive punctuation remain significant.
 """
 import html
@@ -17,7 +17,7 @@ _TRANSLATION = str.maketrans({
 
 
 def normalize_quote_text(value: str) -> str:
-    """Normalize only known HTML/typographic representation differences."""
+    """Normalize HTML entities and layout-only Unicode differences; preserve punctuation."""
     if not isinstance(value, str):
         raise TypeError("Quotation text must be a string.")
     decoded = html.unescape(value)
