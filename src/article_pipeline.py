@@ -806,6 +806,7 @@ def _build_pipeline_gate_report(
     source_quality_audit,
     preflight_report,
     evidence_audit,
+    quote_integrity_report,
     assistant_report,
     quality_result,
     editorial_quality_passed,
@@ -833,6 +834,10 @@ def _build_pipeline_gate_report(
         "PASS" if isinstance(evidence_audit, dict) and evidence_audit.get("passed") is True
         else "BLOCKED"
     )
+    quote_gate = (
+        "PASS" if isinstance(quote_integrity_report, dict) and quote_integrity_report.get("passed") is True
+        else "BLOCKED"
+    )
     citation = assistant_report.get("citation_integrity", {}) if isinstance(assistant_report, dict) else {}
     citation_gate = (
         "PASS" if isinstance(citation, dict) and citation.get("status") == "pass"
@@ -855,6 +860,7 @@ def _build_pipeline_gate_report(
         make_gate_result("claim_ledger", ledger_gate),
         make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
         make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_audit.get("errors", []) if isinstance(evidence_audit, dict) else []),
+        make_gate_result("quotation_integrity", quote_gate, errors=quote_integrity_report.get("errors", []) if isinstance(quote_integrity_report, dict) else []),
         make_gate_result("citation_integrity", citation_gate, errors=citation.get("errors", []) if isinstance(citation, dict) else []),
         make_gate_result("specialist_review", specialist_gate),
         make_gate_result("editorial_quality", editorial_gate, errors=quality_result.get("errors", [])),
