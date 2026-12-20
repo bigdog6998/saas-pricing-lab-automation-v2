@@ -559,6 +559,24 @@ def test_oversized_audit_response_reports_actual_and_allowed_sizes(monkeypatch):
         )
 
 
+def test_evidence_audit_preserves_complete_long_sentence_for_repair(monkeypatch):
+    sentence = "The product statement " + ("is unsupported by the official source " * 24) + "and must be removed."
+    assert len(sentence) > 600
+    payload = audit_payload(item(
+        sentence,
+        verdict="unsupported",
+        quote="",
+        url="",
+        reason="No supporting source evidence.",
+    ))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["text"] == sentence
+
+
 def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monkeypatch):
     sentences = [
         f"Compare plan options carefully before selecting provider {index}."
