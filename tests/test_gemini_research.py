@@ -114,7 +114,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     assert "useful narrower article is supported" in fake_client.received_prompt
     assert "list broader unanswered questions as limitations" in fake_client.received_prompt
     assert "topic-adaptive minimum evidence floor" in fake_client.received_prompt
-    assert "Apply that stated minimum evidence floor exactly" in " ".join(fake_client.received_prompt.split())
+    assert "Apply the appended topic-adaptive minimum evidence floor exactly" in fake_client.received_prompt
     assert "require at least two successfully fetched" not in fake_client.received_prompt
     assert "Starter plan costs $20 per month." in fake_client.received_prompt
     assert fake_client.closed is True
