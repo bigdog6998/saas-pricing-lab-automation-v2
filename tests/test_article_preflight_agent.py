@@ -4,8 +4,7 @@ from src.article_preflight_agent import analyze_article_draft
 
 
 def test_preflight_flags_mixed_advice_with_vendor_claim_language():
-    article = (
-        "# Software Plan Review\n\n## Buyer Considerations\n\n"
+    article = "# Software Plan Review\n\n## Buyer Considerations\n\n" + (
         "Review the vendor's plan and confirm whether the product includes SSO. "
         "Compare contract terms before choosing a service. "
     ) * 45
