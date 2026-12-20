@@ -272,12 +272,22 @@ def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     bounded_config = _bounded_generation_config(config, model)
-    reserve_gemini_request(model, prompt)
-    return client.models.generate_content(
+    reservation = reserve_gemini_request(model, prompt)
+    response = client.models.generate_content(
         model=model,
         contents=prompt,
         config=bounded_config,
     )
+    try:
+        record_gemini_response_usage(reservation, response)
+    except Exception as error:
+        # The request reservation remains recorded. Do not discard a successful
+        # article/research response because optional token telemetry failed.
+        print(
+            "Gemini response token telemetry could not be saved: "
+            + type(error).__name__
+        )
+    return response
 
 
 def generate_content_with_fallback(
