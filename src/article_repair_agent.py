@@ -1,8 +1,8 @@
-"""One-pass evidence-led article repair agent.
+"""Evidence-led correction agent for targeted article patches.
 
-The agent may rewrite or remove claims using only already-fetched, validated
-official source evidence. It cannot invent evidence, approve its own work, or
-bypass the independent evidence and specialist reviews.
+This stage is not a second writer. It may correct or remove only specific,
+verified errors in the original article through exact text patches. It cannot
+rewrite, expand, restructure, or approve the article.
 """
 import json
 import os
@@ -362,68 +362,46 @@ REPAIR WORKFLOW:
    evidence limitations. If more than 4,000 words are genuinely required,
    stop and flag the topic for editorial review rather than compressing facts.
 
-REPAIR REQUIREMENTS:
-- Correct every flagged issue that can be corrected from the supplied sources.
-- For every factual/product-specific claim, ensure the source directly supports
-  the exact product, plan, feature, price, condition, and limitation asserted.
-- If a claim is unsupported, uncertain, or not explicitly established, remove it
-  or rewrite it as clearly general advice without implying a vendor fact.
-- Advice that contains a factual product/vendor assertion must not be treated
-  as purely non-factual. Separate the advice from the factual assertion.
+CORRECTION-ONLY REQUIREMENTS:
+- Treat the supplied original article as the authoritative draft.
+- Read every fact-check finding and every audit issue. Correct only the exact
+  sentence or claim identified by a finding that can be resolved from supplied
+  validated official evidence.
+- If evidence does not establish the claim, remove that exact unsupported
+  sentence or narrow only that sentence to what the evidence proves. Never guess.
+- Preserve all supported wording, explanations, examples, headings, paragraph
+  order, structure, and article length. Do not rewrite, expand, summarize,
+  reorganize, polish, or regenerate any part of the article.
+- Do not create replacement sections, new claims, new research, or new citations.
 - Do not invent prices, features, limits, policies, dates, sources, quotations,
   statistics, guarantees, integrations, or plan entitlements.
-- Do not invent new research or cite URLs absent from the supplied records.
-- Preserve every supported, decision-useful fact, qualification, example, and
-  explanation from the original draft unless it is genuinely redundant. Do not
-  remove a supported paragraph just because nearby claims need correction.
-- Retain a natural human editorial voice throughout; do not make the article sound like a checklist or chatbot response.
-- Fix sentence-boundary and sentence-coverage issues by using clear, complete
-  prose sentences. Do not hide claims in headings, lists, FAQs, or footnotes.
-- Keep a meaningful article structure with a title and the tiered heading
-  requirement: one for 300–499 words, two for 500–1,199, and three for 1,200+.
-  Retain the original outline where it remains relevant;
-  create a replacement section only when needed to keep the explanation coherent.
-- Aim for approximately the configured word target ({word_target} words) by
-  preserving useful supported material and explaining established general
-  concepts clearly. The target is advisory, not an approval threshold: never
-  pad, repeat facts, or invent details to reach it.
-- Do not shorten the article more than the required factual corrections justify.
-- General educational explanations may be retained when they are accurate,
-  clearly general, and do not imply an unsupported fact about a named vendor,
-  product, plan, or service. Separate general buying advice from vendor claims.
-- Keep source notes accurate and list only supplied official source URLs and
-  verification dates.
-- Return ONLY a compact JSON object with this exact shape:
-  {"patches":[{"original_text":"EXACT contiguous text copied from the original article",
-  "replacement_text":"corrected text or empty string to remove it",
-  "reason":"brief finding identifier and evidence-based reason"}]}
-- Return an empty patches array when no specific correction is required.
-- Each original_text must occur exactly once in the original article, copied
-  character-for-character including punctuation and whitespace. Do not return
-  the whole article, a rewritten section, a summary, or an explanation outside JSON.
-- Keep each patch as small as possible: normally one sentence. Do not modify
-  surrounding paragraphs, headings, or any text not specifically flagged.
-- The caller will apply these exact patches to the original article and reject
-  ambiguous, repeated, overlapping, or malformed patches.
+- Do not change quotations except to restore exact wording verified in the
+  supplied original source and DIRECT evidence-ledger excerpt. If exact wording
+  cannot be verified, remove the quotation and misleading attribution.
+- Return only the compact JSON patch object described below. Each patch must
+  target the smallest exact contiguous span needed, normally one sentence.
+- If no specific evidence-backed correction is required, return an empty
+  patches array. Never return a rewritten article or section.
 
 MANDATORY FACT-CHECKER CORRECTION BRIEF:
-This is a dedicated, independent fact-checker's report on the first writer's
-draft. It is NOT optional feedback, a suggestion, or ordinary background
+This is a dedicated, independent fact-checker's report on the original
+article. It is NOT optional feedback, a suggestion, or ordinary background
 diagnostics. You must process it before editing:
 1. Read every finding in the report, not just the summary.
-2. For every FIX finding, correct or remove that exact sentence/claim using
+2. For every FIX finding, correct or remove only that exact sentence/claim using
    only the supplied validated official source records. If those records do
-   not establish the claim, remove it or state that the supplied source does
-   not say. Never guess.
+   not establish the claim, remove that sentence or narrow it only to what the supplied source
+   establishes. Never guess.
 3. For every KEEP finding, preserve the supported meaning and qualifications;
    do not broaden, embellish, or silently drop it.
 4. For KEEP AS GENERAL ADVICE, retain it only if it does not imply a vendor or
    product-specific fact.
 5. Do not skip, dismiss, override, or relabel a finding because it is awkward,
    reduces word count, or conflicts with your preferred wording.
-6. Before returning the article, internally account for every finding and
-   ensure each FIX has been addressed. Do not claim approval.
-7. The revised article will be independently fact-checked again. Any remaining
+6. Before returning patches, account for every finding and ensure each FIX has
+   either been addressed by a minimal patch or explicitly remains unresolved.
+   Do not claim approval.
+7. The patched original article will be independently fact-checked again. Any remaining
    unsupported or uncertain claim will keep the article blocked.
 8. Read and address every item in the report's audit_issues list. These are
    required corrections, not optional metadata. Fix article sentence-coverage
