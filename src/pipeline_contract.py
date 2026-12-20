@@ -108,6 +108,7 @@ REQUIRED_GATES = (
     "claim_ledger",
     "article_preflight",
     "independent_evidence_audit",
+    "quotation_integrity",
     "citation_integrity",
     "specialist_review",
     "editorial_quality",
