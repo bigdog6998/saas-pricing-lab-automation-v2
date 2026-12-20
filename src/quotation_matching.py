@@ -2,8 +2,8 @@
 
 Only representation-level differences are folded: HTML character references,
 non-breaking spaces, zero-width formatting marks, and canonical Unicode
-composition. Quotation marks, dashes, letters, digits, and punctuation remain exact. Letters, words, digits, currency values,
-operators, and substantive punctuation remain significant.
+composition and whitespace layout. Quotation marks, dashes, letters, digits,
+currency values, operators, and substantive punctuation remain exact.
 """
 import html
 import unicodedata
@@ -22,7 +22,8 @@ def normalize_quote_text(value: str) -> str:
         raise TypeError("Quotation text must be a string.")
     decoded = html.unescape(value)
     decoded = unicodedata.normalize("NFC", decoded).translate(_TRANSLATION)
-    return decoded.replace("\u200b", "").replace("\u2060", "").replace("\ufeff", "").replace("\u00ad", "")
+    decoded = decoded.replace("\u200b", "").replace("\u2060", "").replace("\ufeff", "").replace("\u00ad", "")
+    return " ".join(decoded.split())
 
 
 def quote_matches_source(quotation: str, source_text: str) -> bool:
