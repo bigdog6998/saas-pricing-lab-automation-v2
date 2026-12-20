@@ -265,7 +265,7 @@ Do not add commentary outside these sections.
 
 
 
-def complete_research_readiness(research_text: str, source_content: str) -> str:
+def complete_research_readiness(research_text: str, source_context: str) -> str:
     """Recover a missing readiness decision using a small, plain-text protocol.
 
     JSON mode was unreliable in live Gemini responses even with a constrained
@@ -274,9 +274,9 @@ def complete_research_readiness(research_text: str, source_content: str) -> str:
     """
     if not isinstance(research_text, str) or not research_text.strip():
         raise ValueError("A non-empty research brief is required for readiness recovery.")
-    if not isinstance(source_content, str) or not source_content.strip():
-        raise ValueError("Fetched source content is required for readiness recovery.")
-    if len(research_text) > MAX_RESEARCH_LENGTH or len(source_content) > MAX_SOURCE_CONTENT_LENGTH:
+    if not isinstance(source_context, str) or not source_context.strip():
+        raise ValueError("Verified source reference context is required for readiness recovery.")
+    if len(research_text) > MAX_RESEARCH_LENGTH or len(source_context) > 12_000:
         raise ValueError("Readiness recovery input exceeds the allowed size.")
 
     api_key = os.getenv("GEMINI_API_KEY")
@@ -302,20 +302,28 @@ Do not rewrite, amend, or validate quotations. This call supplies only the missi
 EXISTING RESEARCH BRIEF:
 {research_text}
 
-FETCHED OFFICIAL SOURCE TEXT:
-{source_content}
+VERIFIED SOURCE REFERENCES (URLs, roles and checked dates only):
+{source_context}
 """
     client = genai.Client(
         api_key=api_key.strip(),
         http_options=gemini_http_options(),
     )
     try:
+        _count_prompt_tokens(
+            client, model, prompt, "readiness", MAX_READINESS_PROMPT_TOKENS
+        )
         response, _ = generate_content_with_fallback(
             client,
             prompt,
             model,
             fallback_model,
-            config=genai_types.GenerateContentConfig(max_output_tokens=300),
+            config=genai_types.GenerateContentConfig(
+                max_output_tokens=1024,
+                thinking_config=genai_types.ThinkingConfig(thinking_level="minimal"),
+            ),
+            max_attempts=2,
+            fallback_max_attempts=1,
         )
     finally:
         client.close()
