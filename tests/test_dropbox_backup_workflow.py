@@ -324,3 +324,19 @@ def test_main_reports_restored_snapshot_file_count(monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "Restored snapshot: saas-pricing-lab-12345-1.zip" in output
     assert "Verified snapshot file count: 4" in output
+
+
+
+def test_restore_latest_rejects_symlinked_live_data_directory(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    real_data = _state(tmp_path / "real-data")
+    linked_data = tmp_path / "data-link"
+    try:
+        linked_data.symlink_to(real_data, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="Progress directory must not be a symbolic link"):
+        workflow.restore_latest(linked_data)
+
+    assert (real_data / "progress.json").is_file()
