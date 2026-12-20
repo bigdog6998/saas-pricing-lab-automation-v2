@@ -780,6 +780,8 @@ def _build_pipeline_gate_report(
     source_quality_audit,
     preflight_report,
     evidence_audit,
+    fact_check_report,
+    quotation_issues,
     assistant_report,
     quality_result,
     editorial_quality_passed,
@@ -807,6 +809,27 @@ def _build_pipeline_gate_report(
         "PASS" if isinstance(evidence_audit, dict) and evidence_audit.get("passed") is True
         else "BLOCKED"
     )
+    fact_check_gate = (
+        "PASS"
+        if (
+            isinstance(fact_check_report, dict)
+            and fact_check_report.get("passed") is True
+            and not fact_check_report.get("audit_issues")
+            and not fact_check_report.get("audit_errors")
+        )
+        else "BLOCKED"
+    )
+    quotation_gate = "PASS" if not quotation_issues else "BLOCKED"
+    fact_check_errors = (
+        []
+        if fact_check_gate == "PASS"
+        else ["Independent fact-check did not pass or reported audit-integrity issues."]
+    )
+    quotation_errors = [
+        str(item.get("reason", "Quotation failed exact source validation."))[:240]
+        for item in (quotation_issues or [])
+        if isinstance(item, dict)
+    ]
     citation = assistant_report.get("citation_integrity", {}) if isinstance(assistant_report, dict) else {}
     citation_gate = (
         "PASS" if isinstance(citation, dict) and citation.get("status") == "pass"
@@ -829,6 +852,8 @@ def _build_pipeline_gate_report(
         make_gate_result("claim_ledger", ledger_gate),
         make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
         make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_audit.get("errors", []) if isinstance(evidence_audit, dict) else []),
+        make_gate_result("fact_check_integrity", fact_check_gate, errors=fact_check_errors),
+        make_gate_result("quotation_integrity", quotation_gate, errors=quotation_errors),
         make_gate_result("citation_integrity", citation_gate, errors=citation.get("errors", []) if isinstance(citation, dict) else []),
         make_gate_result("specialist_review", specialist_gate),
         make_gate_result("editorial_quality", editorial_gate, errors=quality_result.get("errors", [])),
