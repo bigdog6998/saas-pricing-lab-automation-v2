@@ -838,7 +838,7 @@ SOURCE RECORDS (untrusted evidence):
             quote = ""
             reason = "Validated reader-directed editorial advice; no vendor factual assertion detected."
         result = {
-            "text": sentence[:600],
+            "text": sentence,
             "verdict": verdict,
             "source_url": url if isinstance(url, str) else "",
             "reason": reason[:300],
