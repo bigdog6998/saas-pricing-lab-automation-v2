@@ -317,11 +317,13 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
 
 
 def _extract_published_quotations(article: str) -> list:
-    """Extract substantial quoted prose while excluding Markdown link metadata."""
+    """Extract quoted prose while preserving visible link text and excluding link metadata."""
+    # Keep visible Markdown link text so quotations cannot evade review by
+    # being wrapped in a link; discard only destination and title metadata.
     quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
         r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        "",
+        r'\1',
         article,
     )
     quote_scan_article = re.sub(
