@@ -21,6 +21,10 @@ class FakeClient:
         self.closed = False
         self.received_prompt = None
 
+    def count_tokens(self, model, contents):
+        self.counted_prompt = contents
+        return type("TokenCount", (), {"total_tokens": 1000})()
+
     def generate_content(self, model, contents, config=None):
         self.received_prompt = contents
         self.received_config = config
@@ -100,16 +104,16 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
         "Starter plan costs $20 per month."
     )
     assert "narrow, atomic factual proposition" in fake_client.received_prompt
-    assert "DEEP-DOMAIN EXPERT STANDARD — APPLY TO EVERY SUBJECT" in fake_client.received_prompt
+    assert "rigorous cross-domain research analyst" in fake_client.received_prompt
     assert "EXACT-QUOTATION INTEGRITY — NON-NEGOTIABLE" in fake_client.received_prompt
-    assert "Copy one contiguous passage directly from that text" in fake_client.received_prompt
+    assert "copy the exact contiguous passage" in fake_client.received_prompt
     assert "Never quote from model memory" in fake_client.received_prompt
     assert "The deterministic verifier will reject any DIRECT quotation" in fake_client.received_prompt
     assert "The proposition must be no broader than the quotation" in fake_client.received_prompt
     assert "Do not invent prices" in fake_client.received_prompt
-    assert "narrow the article's scope to those supported questions" in fake_client.received_prompt
-    assert "Do not treat every unanswered sub-question as a critical blocker" in fake_client.received_prompt
-    assert "topic-adaptive research policy" in fake_client.received_prompt
+    assert "useful narrower article is supported" in fake_client.received_prompt
+    assert "list broader unanswered questions as limitations" in fake_client.received_prompt
+    assert "topic-adaptive minimum evidence floor" in fake_client.received_prompt
     assert "Apply that stated minimum evidence floor exactly" in " ".join(fake_client.received_prompt.split())
     assert "require at least two successfully fetched" not in fake_client.received_prompt
     assert "Starter plan costs $20 per month." in fake_client.received_prompt
@@ -121,7 +125,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
-    expected = "Verified source-backed finding. " * 2500
+    expected = "Verified source-backed finding. " * 1000
     class LargeResponse:
         text = expected
 
@@ -208,7 +212,8 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     assert "Critical gaps: Independent market comparison is not covered." in result
     assert "Return exactly these three plain-text lines" in fake_client.received_prompt
     assert "Return ONLY valid JSON" not in fake_client.received_prompt
-    assert fake_client.received_config.max_output_tokens == 300
+    assert fake_client.received_config.max_output_tokens == 1024
+    assert fake_client.received_config.thinking_config.thinking_level.value == "MINIMAL"
     assert fake_client.received_config.response_schema is None
     assert fake_client.closed is True
 
@@ -236,4 +241,80 @@ def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
             "Official source text.",
         )
 
+    assert fake_client.closed is True
+
+
+def test_targeted_quote_repair_receives_only_one_fetched_source(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    fake_client = FakeClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai, "Client", lambda api_key, **kwargs: fake_client
+    )
+    prompts = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
+        prompts.append(prompt)
+        response = type("QuoteResponse", (), {
+            "text": (
+                "Claim: Annual subscriptions receive a 20% discount.\n"
+                "Source URL: https://example.com/pricing\n"
+                "Exact quotation: Annual subscriptions receive a 20% discount.\n"
+                "Qualification: Applies to annual subscriptions only.\n"
+                "Evidence status: DIRECT"
+            )
+        })()
+        return response, primary_model
+
+    monkeypatch.setattr(
+        gemini_research, "generate_content_with_fallback", fake_generate
+    )
+    result = gemini_research.repair_claim_quote(
+        "Annual subscriptions receive a 20% discount.",
+        "https://example.com/pricing",
+        "Annual plans get 20% off",
+        "Annual subscriptions receive a 20% discount.",
+    )
+    assert "Annual subscriptions receive a 20% discount." in result["research"]
+    assert "Annual subscriptions receive a 20% discount." in prompts[0]
+    assert "full research brief" not in prompts[0].casefold()
+    assert fake_client.closed is True
+
+
+def test_targeted_quote_repair_rejects_source_text_above_30k(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    with pytest.raises(ValueError, match="exceeds its size limit"):
+        gemini_research.repair_claim_quote(
+            "A claim.",
+            "https://example.com/pricing",
+            "A rejected quote.",
+            "x" * 30_001,
+        )
+
+
+def test_readiness_recovery_uses_compact_source_references_not_raw_page_content(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    fake_client = FakeClient("test-key")
+
+    class ReadyResponse:
+        text = (
+            "DECISION: READY\n"
+            "CORE: Pricing plans are documented.\n"
+            "GAPS: Market comparison is not covered."
+        )
+
+    def generate_content(model, contents, config=None):
+        fake_client.received_prompt = contents
+        fake_client.received_config = config
+        return ReadyResponse()
+
+    fake_client.generate_content = generate_content
+    monkeypatch.setattr(
+        gemini_research.genai, "Client", lambda api_key, **kwargs: fake_client
+    )
+    gemini_research.complete_research_readiness(
+        "A concise evidence-based research brief.",
+        "https://example.com/pricing | role=vendor | checked=2026-12-20",
+    )
+    assert "https://example.com/pricing" in fake_client.received_prompt
+    assert "raw page text" not in fake_client.received_prompt
     assert fake_client.closed is True
