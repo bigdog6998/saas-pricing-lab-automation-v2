@@ -39,7 +39,7 @@ MAX_REPAIR_OUTPUT_TOKENS = 8192
 
 def _normalise_quote(value):
     """Normalize whitespace consistently when matching a quote to source text."""
-    return re.sub(r"\s+", " ", value).strip().casefold()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _actionable_repair_findings(report):
@@ -463,12 +463,12 @@ JSON OUTPUT SHAPE:
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
-    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-carbon").strip()
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-hydrogen").strip()
     fallback_model = os.getenv(
         "GEMINI_REPAIR_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+        os.getenv("GEMINI_FALLBACK_MODEL", model),
     ).strip()
-    if not model or not fallback_model:
+    if not model:
         raise RuntimeError("Gemini repair model configuration is invalid.")
 
     from google.genai import types as genai_types
@@ -508,7 +508,7 @@ JSON OUTPUT SHAPE:
             model,
             fallback_model,
             config=generation_config,
-            max_attempts=1,
+            max_attempts=2,
             fallback_max_attempts=1,
             allow_fallback=False,
         )
