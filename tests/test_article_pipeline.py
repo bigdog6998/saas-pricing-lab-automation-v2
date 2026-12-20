@@ -1881,3 +1881,200 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
         item["source_url"] for item in accepted_sources
     ]
     assert result["published"] is False
+
+
+def test_unverified_verbatim_quote_is_routed_to_precision_repair_and_must_pass_quote_gate(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    quote_sentence = "The vendor states, “Both plans include customer support.”"
+    original_article = make_article().replace(
+        "This guide explains how businesses can evaluate CRM software.",
+        quote_sentence,
+    )
+    registration_calls = configure_new_topic(monkeypatch)
+    audit_calls = []
+    repair_calls = []
+
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline, "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": original_article,
+            "model": "test-writer",
+            "source_url": research_record["source_url"],
+            "word_count": article_pipeline.count_article_words(original_article),
+        },
+    )
+
+    def audit_all_sentences(article, research, preflight_report=None):
+        audit_calls.append(article)
+        sentences = article_sentences(article)
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": len(sentences),
+            "reviewed_count": len(sentences),
+            "supported_count": len(sentences),
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-20T00:00:00+00:00",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": research_record["source_url"],
+                "quote": research_record["claim_evidence_map"][0]["quote"],
+            } for sentence in sentences],
+        }
+
+    def precision_repair(article, research, diagnostics, title, keyword, word_target=1100):
+        repair_calls.append(diagnostics)
+        quote_findings = [
+            item for item in diagnostics["fact_check_report"]["findings"]
+            if item.get("issue_type") == "quotation_integrity"
+        ]
+        assert len(quote_findings) == 1
+        assert quote_findings[0]["sentence"] == quote_sentence
+        repaired = article.replace(
+            quote_sentence,
+            "The official pricing page lists published plan details.",
+            1,
+        )
+        return {
+            "article": repaired,
+            "model": "test-precision-repair",
+            "word_count": article_pipeline.count_article_words(repaired),
+            "patch_count": 1,
+            "attempts": 1,
+            "repair_required": True,
+            "approval_granted": False,
+        }
+
+    monkeypatch.setattr(article_pipeline, "audit_article_claims", audit_all_sentences)
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims_incremental",
+        lambda article, research_record, previous_audit, preflight_report=None:
+            audit_all_sentences(article, research_record, preflight_report),
+    )
+    monkeypatch.setattr(article_pipeline, "repair_article", precision_repair)
+    monkeypatch.setattr(
+        article_pipeline,
+        "run_assistant_suite",
+        lambda **kwargs: {
+            "passed": True,
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert len(repair_calls) == 1
+    assert len(audit_calls) == 2
+    assert "Both plans include customer support." not in result["article"]["article"]
+    assert result["quality"]["quotation_integrity"]["passed"] is True
+    assert result["quality"]["gate_report"]["passed"] is True
+    assert result["approved_for_review"] is True
+    assert result["published"] is False
+    assert registration_calls["registration"] == 1
+
+
+def test_unrepairable_quote_integrity_failure_blocks_approval_and_registration(
+    monkeypatch, tmp_path
+):
+    research_record = make_research_record()
+    quote_sentence = "The vendor states, “Both plans include customer support.”"
+    original_article = make_article().replace(
+        "This guide explains how businesses can evaluate CRM software.",
+        quote_sentence,
+    )
+    registration_calls = configure_new_topic(monkeypatch)
+    monkeypatch.setattr(
+        article_pipeline, "research_official_source",
+        lambda **kwargs: research_record,
+    )
+    monkeypatch.setattr(
+        article_pipeline, "write_article",
+        lambda **kwargs: {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": original_article,
+            "model": "test-writer",
+            "source_url": research_record["source_url"],
+            "word_count": article_pipeline.count_article_words(original_article),
+        },
+    )
+
+    def audit_all_sentences(article, research, preflight_report=None):
+        sentences = article_sentences(article)
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": len(sentences),
+            "reviewed_count": len(sentences),
+            "supported_count": len(sentences),
+            "non_factual_count": 0,
+            "model": "test-auditor",
+            "checked_at": "2026-12-20T00:00:00+00:00",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": research_record["source_url"],
+                "quote": research_record["claim_evidence_map"][0]["quote"],
+            } for sentence in sentences],
+        }
+
+    monkeypatch.setattr(article_pipeline, "audit_article_claims", audit_all_sentences)
+    monkeypatch.setattr(
+        article_pipeline,
+        "repair_article",
+        lambda article, research_record, diagnostics, title, keyword, word_target=1100: {
+            "article": article,
+            "model": "not-run",
+            "word_count": article_pipeline.count_article_words(article),
+            "patch_count": 0,
+            "attempts": 0,
+            "repair_required": False,
+            "skip_reason": "No safe correction was available.",
+            "approval_granted": False,
+        },
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "run_assistant_suite",
+        lambda **kwargs: {
+            "passed": True,
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+    )
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert result["quality"]["quotation_integrity"]["passed"] is False
+    assert result["quality"]["gate_report"]["passed"] is False
+    assert result["approved_for_review"] is False
+    assert result["published"] is False
+    assert registration_calls["registration"] == 0
