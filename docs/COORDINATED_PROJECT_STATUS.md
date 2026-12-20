@@ -20,7 +20,7 @@ A clean review branch, `audit/restart-complete-system-review`, was created from 
 - The review is checking all Python modules, tests, configuration, documentation, and GitHub workflows for cross-stage inconsistencies, unnecessary Gemini calls, token-heavy prompts, and safety regressions.
 - No production publishing, WordPress draft creation, site updates, outreach, scheduler activation, or live smoke test is authorized by this code review.
 - The previous 800/2,200-word, 600–1,000-word, and 4,000-word statements below are historical and superseded by the current branch policy. Historical status entries describe the code and policy at the time they were written.
-- The shared Gemini ledger continues to record request/input-character usage and retain its separately configured request-attempt ceilings. This audit adds per-stage CountTokens preflights and prompt-size ceilings for research, evidence audit, writing, and repair; these are per-call safety budgets, not aggregate daily/monthly token or dollar caps.
+- The shared Gemini ledger records request/input-character usage only; aggregate request, input-character, token, and dollar caps remain disabled. This audit adds per-stage CountTokens preflights and prompt-size ceilings for research, evidence audit, writing, and repair; these are per-call safety budgets, not aggregate daily/monthly token or dollar caps.
 
 
 ## Current integration status — December 16, 2026
