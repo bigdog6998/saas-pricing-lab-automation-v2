@@ -844,6 +844,7 @@ SOURCE RECORDS (untrusted evidence):
     prompt_tokens = getattr(usage, "prompt_token_count", None)
     output_tokens = getattr(usage, "candidates_token_count", None)
     cached_input_tokens = getattr(usage, "cached_content_token_count", None)
+    tool_use_prompt_tokens = getattr(usage, "tool_use_prompt_token_count", None)
     thought_tokens = getattr(usage, "thoughts_token_count", None)
     total_tokens = getattr(usage, "total_token_count", None)
     print(
@@ -853,7 +854,8 @@ SOURCE RECORDS (untrusted evidence):
         f"source_excerpt_chars={sum(len(item['text']) for item in source_payload)} "
         f"prompt_chars={len(prompt)} response_chars={len(response_text) if isinstance(response_text, str) else 0} "
         f"prompt_tokens={prompt_tokens} cached_input_tokens={cached_input_tokens} "
-        f"output_tokens={output_tokens} thought_tokens={thought_tokens} total_tokens={total_tokens}"
+        f"output_tokens={output_tokens} tool_use_prompt_tokens={tool_use_prompt_tokens} "
+        f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
     )
     if not isinstance(response_text, str) or not response_text.strip():
         feedback = getattr(response, "prompt_feedback", None)
