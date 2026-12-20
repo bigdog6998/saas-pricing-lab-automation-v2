@@ -664,7 +664,7 @@ def _replace_repaired_claim_entry(
 
     if len(repaired_matches) != 1:
         raise ValueError(
-            "The bounded quote repair did not return exactly one source-verified matching claim entry."
+            "The bounded quote repair did not return exactly one source-verified entry with the exact original claim identity."
         )
 
     repaired_entry = repaired_matches[0]["entry"]
