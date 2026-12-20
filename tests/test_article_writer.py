@@ -1151,3 +1151,32 @@ def test_html_encoded_quote_issue_preserves_original_paragraph_span():
 
     assert len(issues) == 1
     assert issues[0]["sentence"] == paragraph
+
+
+
+def test_quote_link_must_match_the_direct_ledger_source_url():
+    quote = "The Basic plan costs $10 monthly."
+    source_a = "https://vendor.example/pricing"
+    source_b = "https://publisher.example/vendor-pricing"
+    sources = [
+        {"source_url": source_a, "content": quote},
+        {"source_url": source_b, "content": quote},
+    ]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_a,
+        "quote": quote,
+        "qualification": "As stated on the vendor pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+    article = f'# Pricing Guide\\n\\nThe vendor states, "{quote}" [Source]({source_b})'
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "matching fetched source" in issues[0]["reason"]
+    with pytest.raises(ValueError, match="clickable reference"):
+        article_writer.validate_published_quotations(article, sources, ledger)
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert source_a in repaired
