@@ -80,7 +80,7 @@ Conflicting sources remain conflicting until resolved by claim-specific authorit
 
 ### E. One editorial specification
 
-The default production planning target is 2,200 words, advisory only. There is no fixed minimum word count or 1,000-word ceiling. The 4,000-word maximum is a processing-safety bound, not an editorial goal; a topic that genuinely needs more must be held for editorial review. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
+The default production planning target is 1,100 words, advisory within a hard 1,200-word maximum. Articles must contain 300–1,200 words inclusive, with one section heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. A topic that needs more space must be narrowed or held for editorial review. Job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
 
 A later editorial-depth review may propose topic-specific ranges, but that is a separate policy decision and must include budget analysis and regression tests.
 
@@ -92,19 +92,19 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 - Dropbox and GitHub artifacts are recovery mechanisms for automation state, not a full WordPress/database/media backup.
 - Production inventory remains read-only and separate from the staging draft destination.
 - The WordPress handoff remains draft-only and staging-only. Public auto-publishing is not implemented.
-- Automatic updates, outreach, and six-hour scheduling remain disabled and require separate launch approval.
+- Automatic updates, outreach, and six-hour processing remain disabled behind separate launch approval. The main workflow has a six-hour cron trigger, but scheduled processing is skipped unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`.
 
 ## Initial audit findings
 
-1. The research-policy classifier treats any prompt containing “pricing” as first-party product facts unless an earlier keyword branch matches. A broad topic such as “SaaS Pricing Models” can therefore receive the narrow one-source floor. This is a policy-classification defect.
-2. Research-policy versioning exists, but policy consumers and explanatory comments still describe fixed five-source behavior in places. Comments and documentation need to be reconciled with the actual topic-adaptive floors.
-3. Editorial length was represented in multiple places with conflicting ranges. The rebuild now makes the word target advisory across the writer, repair agent, preflight, and job runner; only a non-empty-content check and 4,000-word processing cap remain.
+1. Historical research-policy defect: broad pricing topics could be classified as narrow first-party product facts. This is fixed: market-wide pricing patterns are classified before first-party product facts, and regression tests cover “SaaS Pricing Models,” general pricing strategies, and vendor-specific pricing. The policy version and contract fingerprint invalidate stale research checkpoints.
+2. Historical documentation/test names overstated fixed multi-source minimums. The active policy uses topic-adaptive sufficiency floors and higher discovery targets; tests now describe the actual one-source minimum plus broader discovery targets.
+3. Editorial length was represented in multiple places with conflicting ranges. The active contract now requires 300–1,200 words, sets a 1,100-word default target, and enforces the cap in the writer, repair agent, preflight, quality gate, and job runner.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
 7. The current assistant suite mixes blocking, review, and advisory outcomes. Its aggregation rules need a shared gate schema so no stage accidentally interprets a review result as a pass.
 8. Several responsibilities have parallel validators and checkpoint schemas. The rebuild must reduce duplicated policy logic while retaining independent defense-in-depth checks.
-9. The main entry point invokes the job runner only when `AUTOMATION_ENABLED` is true; that flag defaults false. The main GitHub workflow has push and manual triggers but no six-hour schedule. The repository is therefore not currently an autonomous six-hour publisher.
+9. The main entry point invokes the job runner only when `AUTOMATION_ENABLED` is true; that flag defaults false. The main GitHub workflow has push, manual, pull-request, and six-hour cron triggers. Scheduled processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`; the cron trigger alone does not activate article processing.
 10. The configured job runner uses a static vendor/comparison job queue. Topic overlap and comparison generation exist, but there is not yet a complete adaptive editorial planner that chooses a balanced market, educational, buyer, and vendor content mix from coverage gaps.
 11. The article pipeline expands the approved-domain allowlist before passing it to research. The source-role helper also interprets its domain argument as vendor roots. Those concepts must be separated so an independently approved seed publisher is not accidentally labelled a vendor-primary source.
 12. Dropbox backups include automation state, research cache, and generated article content, but do not include the WordPress database, media library, themes, or plugins. They are valuable automation-state backups, not a complete website backup.
@@ -149,7 +149,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Broad market topics cannot be misclassified as narrow vendor facts.
 - Source discovery is not limited to a fixed catalogue, but no discovered source bypasses transport/security/content checks.
 - Claims are traceable to original source evidence and independently audited after every draft or repair.
-- The advisory word target and processing-safety ceiling are consistent across every entry point; no fixed minimum word count is an approval gate.
+- The 1,100-word advisory target, 300-word minimum, 1,200-word hard maximum, and heading tiers are consistent across every entry point.
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
@@ -163,8 +163,8 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - The isolated smoke test now checks the topic's configured minimum source and domain floors rather than a hard-coded five-source count.
 - A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
 - The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
-- Writer, repair, preflight, job validation, smoke-test reporting, and the specialist suite now share the contract's editorial bounds or validate the same contract snapshot.
-- The default production planning target is now 2,200 words, advisory only. There is no fixed minimum or 1,000-word ceiling; 4,000 words is a processing-safety limit. The isolated smoke test retains an 800-word advisory target.
+- Writer, repair, preflight, job validation, smoke-test reporting, and quality checks now share the 300–1,200-word contract or validate the same contract snapshot.
+- The default production planning target is now 1,100 words, advisory within a hard 1,200-word ceiling. The minimum is 300 words with tiered heading requirements; the isolated smoke test uses a 1,000-word target.
 
 ### Live smoke-test diagnostic — 16 December 2026
 

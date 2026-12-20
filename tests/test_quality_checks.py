@@ -12,7 +12,7 @@ def make_valid_article():
         "Businesses should compare available features, pricing terms, "
         "support options, and integrations before choosing software "
         "for their teams. "
-    ) * 40
+    ) * 10
 
     return f"""# Best CRM Software
 
@@ -173,15 +173,16 @@ def test_300_to_499_word_article_passes_with_one_section_heading():
     assert result["errors"] == []
 
 
-def test_long_article_is_not_rejected_only_for_its_word_count():
+def test_article_above_1200_words_is_rejected_by_hard_ceiling():
     article = make_valid_article() + (
         "\n\nAdditional useful information about software. " * 500
     )
 
     result = check_article(article, "CRM software")
 
-    assert result["passed"] is True
-    assert not any("too long" in error for error in result["errors"])
+    assert result["passed"] is False
+    assert result["word_count"] > 1200
+    assert "Article must not exceed 1200 words." in result["errors"]
 
 
 def test_excessive_keyword_repetition_creates_warning():

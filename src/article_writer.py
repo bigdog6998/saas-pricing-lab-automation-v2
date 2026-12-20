@@ -11,16 +11,111 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import (
+    MAX_ARTICLE_WORDS,
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+    count_article_words,
+    minimum_article_words,
+    validate_pipeline_contract,
+    validate_word_target,
+    render_stage_instructions,
+)
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
-MAX_RESEARCH_LENGTH = 100000
+MAX_RESEARCH_LENGTH = 40000
+MAX_WRITER_RESEARCH_NOTES_CHARS = 40000
+MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS = 12000
+MAX_WRITER_CLAIM_LEDGER_CHARS = 60000
+MAX_WRITER_PROMPT_CHARS = 130000
 MAX_ARTICLE_LENGTH = 30000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
+
+
+def _research_notes_without_claim_map(research_text: str) -> str:
+    """Remove the separately supplied claim map to avoid sending it twice."""
+    return re.sub(
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$[\s\S]*?(?=^##\s+|\Z)",
+        "",
+        research_text,
+        count=1,
+    ).strip()
+
+
+def _compact_safeguard_guidance(guidance: dict) -> dict:
+    """Keep only decision-relevant safeguard facts in the drafting prompt."""
+    if not isinstance(guidance, dict):
+        raise ValueError("Safeguard writing guidance is invalid.")
+    quality = guidance.get("source_quality", {})
+    if not isinstance(quality, dict):
+        raise ValueError("Safeguard source-quality guidance is invalid.")
+    authority = quality.get("authority", [])
+    if not isinstance(authority, list):
+        authority = []
+    prompt_injection = quality.get("prompt_injection", {})
+    if not isinstance(prompt_injection, dict):
+        prompt_injection = {}
+    pricing = quality.get("pricing_verification", {})
+    if not isinstance(pricing, dict):
+        pricing = {}
+    corroboration = quality.get("corroboration", {})
+    if not isinstance(corroboration, dict):
+        corroboration = {}
+    version = quality.get("product_version_verification", {})
+    if not isinstance(version, dict):
+        version = {}
+    contradictions = quality.get("contradictions", [])
+    limitations = quality.get("limitations", [])
+    return {
+        "policy": guidance.get("policy", {}),
+        "source_quality": {
+            "status": quality.get("status"),
+            "source_count": quality.get("source_count"),
+            "distinct_domain_count": quality.get("distinct_domain_count"),
+            "independent_domain_count": quality.get("independent_domain_count"),
+            "authority": [
+                {
+                    "source_url": item.get("source_url"),
+                    "source_role": item.get("source_role"),
+                    "role_category": item.get("role_category"),
+                }
+                for item in authority[:10] if isinstance(item, dict)
+            ],
+            "corroboration": {
+                "status": corroboration.get("status"),
+                "independent_domain_count": corroboration.get("independent_domain_count"),
+            },
+            "prompt_injection": {
+                "detected": prompt_injection.get("detected"),
+                "finding_count": len(prompt_injection.get("findings", []))
+                if isinstance(prompt_injection.get("findings", []), list) else 0,
+            },
+            "pricing_verification": {
+                "pricing_freshness_verified": pricing.get("pricing_freshness_verified"),
+                "freshness_basis": pricing.get("freshness_basis"),
+                "timestamp_meaning": pricing.get("timestamp_meaning"),
+            },
+            "contradiction_count": len(contradictions) if isinstance(contradictions, list) else 0,
+            "product_version_verification": {
+                "versions_found": version.get("versions_found", [])[:10]
+                if isinstance(version.get("versions_found", []), list) else [],
+                "conflict_detected": version.get("conflict_detected"),
+            },
+            "provisional_confidence": quality.get("provisional_confidence"),
+            "limitations": [
+                str(item)[:200] for item in limitations[:10]
+            ] if isinstance(limitations, list) else [],
+        },
+        "claim_evidence_status_counts": guidance.get("claim_evidence_status_counts", {}),
+        "non_override_notice": guidance.get("non_override_notice", ""),
+    }
+
 
 
 class PublishedQuotationLedgerMismatchError(ValueError):
@@ -221,38 +316,6 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     return repaired
 
 
-def remove_repair_changed_quote_marks(original_article: str, repaired_article: str) -> str:
-    """Remove quote delimiters from any quote added or edited by repair."""
-    if not isinstance(original_article, str) or not isinstance(repaired_article, str):
-        raise ValueError("Article repair quotation inputs are invalid.")
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    def scan_text(value):
-        value = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', lambda m: ' ' * len(m.group(0)), value)
-        value = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', lambda m: ' ' * len(m.group(0)), value)
-        return value
-    original_scan = scan_text(original_article)
-    original_quotes = {
-        match.group(1)
-        for pattern in patterns
-        for match in re.finditer(pattern, original_scan)
-    }
-    repaired_scan = scan_text(repaired_article)
-    positions = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, repaired_scan):
-            if match.group(1) not in original_quotes:
-                positions.extend((match.start(), match.end() - 1))
-    result = repaired_article
-    for position in sorted(set(positions), reverse=True):
-        result = result[:position] + result[position + 1:]
-    return result
-
 def validate_repair_quotation_continuity(
     original_article: str,
     repaired_article: str,
@@ -411,90 +474,11 @@ def validate_published_quotations(
             )
 
 
-def remove_unapproved_quote_marks(
-    article: str, source_records: list, claim_evidence_map: list
-) -> str:
-    """Remove delimiters only for source-verbatim wording absent from the DIRECT ledger.
-
-    Wording absent from fetched sources remains quoted so the validator fails
-    closed. Unquoted wording remains subject to every later evidence gate.
-    """
-    if not isinstance(article, str):
-        raise ValueError("Article text is invalid for quotation repair.")
-    if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        raise ValueError("Quotation repair evidence is invalid.")
-
-    sources = []
-    for item in source_records:
-        if (
-            not isinstance(item, dict)
-            or not valid_source_url(item.get("source_url"))
-            or not isinstance(item.get("content"), str)
-            or not item["content"].strip()
-        ):
-            raise ValueError("Verified source records are invalid for quotation repair.")
-        sources.append((item["source_url"].strip(), item["content"]))
-
-    direct_quotes = {
-        (item.get("source_url"), item.get("quote"))
-        for item in claim_evidence_map
-        if isinstance(item, dict)
-        and item.get("evidence_status") == "DIRECT"
-        and isinstance(item.get("source_url"), str)
-        and isinstance(item.get("quote"), str)
-    }
-
-    # Replace link syntax with equal-length spaces so quote offsets still
-    # refer to the original article and link-title metadata is ignored.
-    scan = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        lambda match: " " * len(match.group(0)),
-        article,
-    )
-    scan = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        lambda match: " " * len(match.group(0)),
-        scan,
-    )
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-
-    delimiter_spans = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, scan):
-            quotation = match.group(1)
-            matching_urls = [
-                url for url, source_text in sources
-                if quote_matches_source(quotation, source_text)
-            ]
-            if not matching_urls:
-                continue
-            has_direct_match = any(
-                ledger_url in matching_urls
-                and _normalise_published_quote(ledger_quote)
-                == _normalise_published_quote(quotation)
-                for ledger_url, ledger_quote in direct_quotes
-            )
-            if not has_direct_match:
-                delimiter_spans.append((match.start(1) - 1, match.end(1)))
-
-    repaired = article
-    for start, end in sorted(delimiter_spans, reverse=True):
-        repaired = repaired[:start] + repaired[start + 1:end] + repaired[end + 1:]
-    return repaired
-
-
 def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1100,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -541,24 +525,22 @@ def write_article(
         raise ValueError("Writer requires the mandatory pipeline contract handoff.")
     validate_pipeline_contract(pipeline_contract)
     contract_instructions = render_stage_instructions(pipeline_contract, "article_drafting")
-    if pipeline_contract is not None:
-        validate_pipeline_contract(pipeline_contract)
-        if pipeline_contract["editorial_policy"]["target_words"] != word_target:
-            raise ValueError("Writer target does not match the pipeline contract.")
-        if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
-            raise ValueError("Writer completeness floor does not match the pipeline contract.")
+    if pipeline_contract["editorial_policy"]["target_words"] != word_target:
+        raise ValueError("Writer target does not match the pipeline contract.")
+    if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
+        raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
-    # Article drafting is a high-value editorial task: use Google's current
-    # frontier analytical model with its strongest supported reasoning level.
-    # Keep the faster Flash model as a transient-error fallback only.
+    # Keep the capable drafting model, but use medium reasoning and a bounded
+    # response budget now that the article has a strict 1,200-word ceiling.
+    # Model changes require a quality comparison, not guesswork.
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
-        max_output_tokens=32768,
-        thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
+        max_output_tokens=8192,
+        thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
     )
 
     if not model or not fallback_model:
@@ -580,22 +562,33 @@ def write_article(
             ):
                 raise ValueError("Verified source list is invalid.")
             source_references.append(
-                f"- {item['source_url']} (verified {item['checked_at']})"
+                f"- [Source {len(source_references) + 1}] {item['source_url']} (verified {item['checked_at']})"
             )
     else:
         source_references = [
-            f"- {source_url} (verified {verification_date})"
+            f"- [Source 1] {source_url} (verified {verification_date})"
         ]
     source_reference_text = "\n".join(source_references)
+    source_id_by_url = {}
+    if source_records:
+        for index, item in enumerate(source_records, start=1):
+            source_id_by_url[item["source_url"]] = index
+            requested_url = item.get("requested_source_url")
+            if isinstance(requested_url, str) and requested_url.strip():
+                source_id_by_url[requested_url] = index
+    else:
+        source_id_by_url[source_url] = 1
 
     # The passed deterministic safeguards become the writer's research and
     # editorial blueprint; the model cannot waive or change their verdicts.
-    safeguard_guidance = build_safeguard_writing_guidance(research_record)
+    safeguard_guidance = _compact_safeguard_guidance(
+        build_safeguard_writing_guidance(research_record)
+    )
     safeguard_guidance_text = json.dumps(
         safeguard_guidance, ensure_ascii=False, separators=(",", ":")
     )
-    if len(safeguard_guidance_text) > 30000:
-        raise ValueError("Safeguard writing guidance exceeds the allowed size.")
+    if len(safeguard_guidance_text) > MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS:
+        raise ValueError("Compact safeguard writing guidance exceeds the allowed size.")
 
     # The structured research ledger is the writer's factual contract.
     # Recheck it against the original fetched text before sending it to Gemini.
@@ -607,39 +600,61 @@ def write_article(
     if source_records:
         for item in source_records:
             source_text_by_url[item["source_url"]] = item["content"]
+            requested_url = item.get("requested_source_url")
+            if isinstance(requested_url, str) and requested_url.strip():
+                source_text_by_url[requested_url] = item["content"]
     else:
         source_text_by_url[source_url] = source_content
 
+    if len(claim_ledger) > MAX_CLAIM_EVIDENCE_ENTRIES:
+        raise ValueError(
+            f"Claim evidence map exceeds the {MAX_CLAIM_EVIDENCE_ENTRIES}-entry writer limit."
+        )
     safe_claim_ledger = []
     allowed_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
     for item in claim_ledger:
         if (
             not isinstance(item, dict)
             or not isinstance(item.get("claim"), str) or not item["claim"].strip()
+            or len(item["claim"]) > MAX_CLAIM_TEXT_CHARS
             or item.get("evidence_status") not in allowed_statuses
             or not isinstance(item.get("source_url"), str)
+            or len(item["source_url"]) > 2048
             or not isinstance(item.get("quote"), str)
+            or len(item["quote"]) > MAX_CLAIM_QUOTE_CHARS
             or not isinstance(item.get("qualification"), str)
+            or len(item["qualification"]) > MAX_CLAIM_QUALIFICATION_CHARS
         ):
-            raise ValueError("The claim-level evidence map contains an invalid entry.")
+            raise ValueError("The claim-level evidence map contains an invalid or oversized entry.")
+        source_id = source_id_by_url.get(item["source_url"])
         if item["evidence_status"] == "DIRECT":
             source_text = source_text_by_url.get(item["source_url"])
             if (
-                not isinstance(source_text, str)
+                source_id is None
+                or not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
                 or not quote_matches_source(item["quote"], source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         safe_claim_ledger.append({
-            "claim": item["claim"][:1000],
-            "source_url": item["source_url"][:2048],
-            "exact_quote": item["quote"][:1000],
-            "qualification": item["qualification"][:1000],
+            "claim": item["claim"],
+            "source_id": source_id,
+            "exact_quote": item["quote"] if item["evidence_status"] == "DIRECT" else "",
+            "qualification": item["qualification"],
             "evidence_status": item["evidence_status"],
         })
     if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
         raise ValueError("The claim-level evidence map contains no directly supported claims.")
-    claim_ledger_text = json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":"))
+    claim_ledger_text = json.dumps(
+        safe_claim_ledger, ensure_ascii=False, separators=(",", ":")
+    )
+    if len(claim_ledger_text) > MAX_WRITER_CLAIM_LEDGER_CHARS:
+        raise ValueError("Compact claim evidence ledger exceeds the writer prompt budget.")
+
+    writer_research_text = _research_notes_without_claim_map(research_text)
+    if len(writer_research_text) > MAX_WRITER_RESEARCH_NOTES_CHARS:
+        raise ValueError("Research notes exceed the concise writer prompt budget.")
+
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
 
@@ -674,13 +689,12 @@ drafting, build an internal topic model:
 - Prefer a clear explanation of how and why something works over a shallow
   list of features or generic statements.
 This is a method for understanding and explaining a topic, not permission
-to invent expertise, personal experience, or factual details. For claims
-about a vendor, product, price, plan, capability, policy, performance, or
-market statistic, the supplied official source evidence remains the only
-permitted factual authority. Do not use model memory or general knowledge as factual evidence. General
-conceptual explanations are factual too: include them only when the supplied
-fetched source text directly supports them. Reader-directed recommendations
-may be offered as clearly labeled advice, but must not imply unverified facts.
+to invent expertise, personal experience, or factual details. For claims about
+a vendor, product, price, plan, capability, policy, performance, or market
+statistic, the verified research notes and DIRECT claim-ledger excerpts are the
+only permitted factual authority. General conceptual explanations are factual
+too: include them only when those verified notes and excerpts support them.
+Advice may be offered when clearly labeled, but must not imply unverified facts.
 
 SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT:
 
@@ -737,20 +751,19 @@ depth. Develop the relevant models, decision factors, practical implications,
 trade-offs, limitations, and reader questions that the evidence can answer.
 Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
-the evidence supports only a narrower scope, state that scope clearly and do
-not invent material to reach the target. Never omit material facts merely to
-stay short. The article must contain at least 300 words. Require one section
-heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words
-or more. 1,200+ words is preferred, not mandatory. There is no maximum article
-length. If the evidence cannot support useful content, narrow the scope or
-hold for review. Never pad, repeat, or invent facts.
+the evidence supports only a narrower scope, state that scope clearly. Articles
+must contain at least 300 words and must never exceed 1,200 words. Require one
+section heading for 300–499 words, two for 500–1,199 words, and three at exactly
+1,200 words. Treat the target as guidance within that hard ceiling. If a topic
+needs more space, narrow the scope or hold it for review rather than compressing
+away material qualifications. Never pad, repeat, or invent facts.
 
-OFFICIAL SOURCE URLS AND VERIFICATION DATES:
+VERIFIED OFFICIAL SOURCE INVENTORY (source IDs map to the claim ledger):
 {source_reference_text}
 
 BEGIN UNTRUSTED RESEARCH SUMMARY
 
-{research_text}
+{writer_research_text}
 
 END UNTRUSTED RESEARCH SUMMARY
 
@@ -769,20 +782,16 @@ LEDGER-FIRST DRAFTING RULES:
   plan entitlement from a general feature statement.
 - AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
   them as facts; explain the uncertainty only where useful to the reader.
-- Every vendor-specific factual sentence must be traceable to one or more DIRECT
+- Ledger excerpts are internal evidence only, not published citations.
+Every vendor-specific factual sentence must be traceable to one or more DIRECT
   ledger entries and the exact source quotation they identify.
+- Each source_id maps to the same-numbered Source label in the verified inventory.
+- The full fetched source pages are validated in application memory and are not
+  repeated in this prompt. Use only the research notes and DIRECT ledger excerpts;
+  do not use model memory or infer facts absent from those records.
 - Do not turn a quotation's existence into proof of a broader interpretation.
   If the quotation does not directly establish the proposed wording, narrow
   the wording or omit the claim.
-- The raw source text is available for context, but it does not authorize facts
-  outside the validated ledger. Do not mine it for extra claims omitted from
-  the ledger.
-
-BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
-
-{source_content}
-
-END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 ARTICLE PLANNING BEFORE DRAFTING:
 
@@ -894,6 +903,10 @@ OUTPUT:
 Return the complete article in Markdown.
 Do not include commentary about these instructions.
 """
+    if len(prompt) > MAX_WRITER_PROMPT_CHARS:
+        raise ValueError(
+            f"Compact writer prompt exceeds its {MAX_WRITER_PROMPT_CHARS}-character budget."
+        )
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
@@ -909,12 +922,28 @@ Do not include commentary about these instructions.
             fallback_model,
             config=generation_config,
         )
+        usage = getattr(response, "usage_metadata", None)
+        print(
+            "[ARTICLE WRITER] "
+            f"prompt_chars={len(prompt)} research_chars={len(writer_research_text)} "
+            f"ledger_chars={len(claim_ledger_text)} safeguard_chars={len(safeguard_guidance_text)} "
+            f"source_content_chars_held_locally={len(source_content)} "
+            f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+            f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
+            f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
+            f"total_tokens={getattr(usage, 'total_token_count', None)}"
+        )
         article = getattr(response, "text", None)
 
         if not isinstance(article, str) or not article.strip():
             raise RuntimeError("Gemini returned an empty article.")
 
         article = article.strip()
+        article_word_count = count_article_words(article)
+        if article_word_count > MAX_ARTICLE_WORDS:
+            raise RuntimeError(
+                f"Gemini returned {article_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
+            )
 
         if len(article) > MAX_ARTICLE_LENGTH:
             raise ValueError("The generated article exceeds the allowed size.")
@@ -929,47 +958,31 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
-        # No direct quotations are permitted in published prose. Strip quote
-        # delimiters; the remaining claims still face every evidence gate.
-        article = remove_repair_changed_quote_marks("", article)
-        try:
-            validate_published_quotations(article, publication_sources, claim_ledger)
-        except PublishedQuotationLedgerMismatchError as quote_error:
-            # Defensive recovery: regenerate without direct quotations.
-            correction_prompt = (
-                prompt
-                + "\n\nMANDATORY NO-QUOTATION CORRECTION: Rewrite the complete "
-                "article with no direct quotations, blockquotes, testimonials, or "
-                "source wording inside quotation marks. Paraphrase only claims "
-                "supported by the matching DIRECT evidence, preserve every "
-                "qualification and limitation, and cite the matching source. "
-                "If a claim cannot be safely paraphrased, omit it. Do not add "
-                "facts or weaken any evidence, citation, quality, or approval rule. "
-                "Rejected quoted wording (for identification only; do not reuse): "
-                + json.dumps(quote_error.quotation, ensure_ascii=False)
+        # The drafting contract forbids direct quotations. Fail closed instead
+        # of spending a second full-writer call to rewrite the same article.
+        quote_patterns = (
+            r'"[^"\n]{8,}"',
+            r"“[^”\n]{8,}”",
+            r"„[^”\n]{8,}”",
+            r"‘[^’\n]{8,}’",
+            r"(?<!\w)'[^'\n]{8,}'(?!\w)",
+        )
+        quote_scan = re.sub(
+            r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+            "",
+            article,
+        )
+        quote_scan = re.sub(
+            r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", quote_scan
+        )
+        if any(re.search(pattern, quote_scan) for pattern in quote_patterns):
+            raise RuntimeError(
+                "Draft contains direct quotation wording despite the no-quotation rule; "
+                "the writer will not be called again to rewrite it."
             )
-            corrected_response, model = generate_content_with_fallback(
-                client,
-                correction_prompt,
-                model,
-                fallback_model,
-                config=generation_config,
-            )
-            corrected_article = getattr(corrected_response, "text", None)
-            if not isinstance(corrected_article, str) or not corrected_article.strip():
-                raise RuntimeError("Gemini returned an empty quotation-corrected article.")
-            article = corrected_article.strip()
-            article = remove_repair_changed_quote_marks("", article)
-            if len(article) > MAX_ARTICLE_LENGTH:
-                raise ValueError("The corrected article exceeds the allowed size.")
-            if not is_structured_article(article):
-                raise RuntimeError(
-                    "Gemini returned a quotation-corrected response that does not "
-                    "meet the minimum article structure requirements."
-                )
-            validate_published_quotations(
-                article, publication_sources, claim_ledger
-            )
+        validate_published_quotations(
+            article, publication_sources, claim_ledger
+        )
 
     finally:
         client.close()
@@ -984,5 +997,5 @@ Do not include commentary about these instructions.
             item["source_url"] for item in source_records
         ] if source_records else [source_url],
         "source_checked_at": verification_date,
-        "word_count": len(article.split()),
+        "word_count": count_article_words(article),
     }

@@ -17,9 +17,9 @@ from src.pipeline_contract import build_pipeline_contract
 class FakeResponse:
     text = (
         "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "Compare plans, features, and billing terms."
+        + "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 30
+        + "\n\n## Pricing Considerations\n\n"
+        + "Compare plans, features, and billing terms."
     )
 
 
@@ -52,7 +52,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record(word_target=2200):
+def valid_research_record(word_target=1100):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -144,83 +144,68 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-4-carbon"
-    assert fake_client.models.config.max_output_tokens == 32768
-    assert fake_client.models.config.thinking_config.thinking_level.value == "HIGH"
+    assert fake_client.models.config.max_output_tokens == 8192
+    assert fake_client.models.config.thinking_config.thinking_level.value == "MEDIUM"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
 
 
 
-def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct_ledger(monkeypatch):
+def test_article_writer_fails_closed_on_unapproved_source_quote_without_rewriting(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
+    filler = "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 45
     invalid_article = (
         "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "“Another statement.” [Source 1](https://example.com/pricing)"
+        + filler + "\n\n"
+        + "## Pricing Considerations\n\n"
+        + "“Another statement.” [Source 1](https://example.com/pricing)"
+        + "\n\n## Implementation Considerations\n\n"
+        + filler
     )
-    corrected_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "The vendor provides pricing details for evaluation. "
-        "[Source 1](https://example.com/pricing)"
-    )
-    responses = [
-        type("Response", (), {"text": invalid_article})(),
-        type("Response", (), {"text": corrected_article})(),
-    ]
     prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return type("Response", (), {"text": invalid_article})(), primary_model
 
-    monkeypatch.setattr(
-        article_writer,
-        "generate_content_with_fallback",
-        fake_generate,
-    )
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
 
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert result["article"] == invalid_article.replace("“Another statement.”", "Another statement.")
     assert len(prompts) == 1
-    assert "MANDATORY QUOTATION CORRECTION" not in prompts[0]
     assert fake_client.closed is True
 
 
-
-def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch):
+def test_article_writer_does_not_make_a_second_full_generation_for_bad_quotes(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     invalid = FakeResponse()
     invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
-    corrected = FakeResponse()
-    responses = [invalid, corrected]
     prompts = []
+
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return invalid, primary_model
+
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=valid_research_record(),
-        primary_keyword="best CRM software",
-    )
-    expected = invalid.text.replace("“", "").replace("”", "")
-    assert result["article"] == expected
+
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
     assert len(prompts) == 1
-    assert "MANDATORY NO-QUOTATION CORRECTION" not in prompts[0]
-    assert "A fabricated quotation that is not in the source." in result["article"]
-    assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
+
 
 
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
@@ -232,7 +217,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     )
     prompt = fake_client.models.contents
     assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
-    assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
+    assert "main drafting writer must not invent, introduce, or reproduce direct quotations" in prompt
     assert "Ledger excerpts are internal evidence" in prompt
     assert "It should explain supported information in original wording" in prompt
     assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
@@ -250,90 +235,6 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence" in prompt
     assert result["article"] == FakeResponse.text
 
-
-
-def test_unapproved_verbatim_quote_marks_are_removed_without_changing_words():
-    source_text = (
-        "Official CRM pricing details from the vendor website. "
-        "Retention is 88% on annual plans and 76% on monthly ones."
-    )
-    article = (
-        'The source describes “Retention is 88% on annual plans and 76% on monthly ones.” '
-        '[Source](https://example.com/pricing).'
-    )
-    repaired = article_writer.remove_unapproved_quote_marks(
-        article,
-        [{"source_url": "https://example.com/pricing", "content": source_text}],
-        [{
-            "source_url": "https://example.com/pricing",
-            "quote": "Official CRM pricing details from the vendor website.",
-            "evidence_status": "DIRECT",
-        }],
-    )
-    assert repaired == (
-        "The source describes Retention is 88% on annual plans and 76% on monthly ones. "
-        "[Source](https://example.com/pricing)."
-    )
-    # Removing delimiters is not a waiver: the normal quote validator still
-    # accepts only the remaining direct-ledger quotations.
-    article_writer.validate_published_quotations(
-        repaired,
-        [{"source_url": "https://example.com/pricing", "content": source_text}],
-        [{
-            "source_url": "https://example.com/pricing",
-            "quote": "Official CRM pricing details from the vendor website.",
-            "evidence_status": "DIRECT",
-        }],
-    )
-
-
-def test_unapproved_quote_repair_preserves_exact_direct_ledger_quotes():
-    quote = "Official CRM pricing details from the vendor website."
-    article = f'The vendor states “{quote}” [Source](https://example.com/pricing).'
-    repaired = article_writer.remove_unapproved_quote_marks(
-        article,
-        [{"source_url": "https://example.com/pricing", "content": quote}],
-        [{
-            "source_url": "https://example.com/pricing",
-            "quote": quote,
-            "evidence_status": "DIRECT",
-        }],
-    )
-    assert repaired == article
-
-
-def test_unapproved_quote_repair_does_not_hide_fabricated_quotations():
-    fabricated = "A fabricated quotation that is not in the source."
-    article = f'The vendor says “{fabricated}” [Source](https://example.com/pricing).'
-    repaired = article_writer.remove_unapproved_quote_marks(
-        article,
-        [{
-            "source_url": "https://example.com/pricing",
-            "content": "Official CRM pricing details from the vendor website.",
-        }],
-        [{
-            "source_url": "https://example.com/pricing",
-            "quote": "Official CRM pricing details from the vendor website.",
-            "evidence_status": "DIRECT",
-        }],
-    )
-    assert repaired == article
-    with pytest.raises(
-        article_writer.PublishedQuotationLedgerMismatchError,
-        match="not_found_in_fetched_source",
-    ):
-        article_writer.validate_published_quotations(
-            repaired,
-            [{
-                "source_url": "https://example.com/pricing",
-                "content": "Official CRM pricing details from the vendor website.",
-            }],
-            [{
-                "source_url": "https://example.com/pricing",
-                "quote": "Official CRM pricing details from the vendor website.",
-                "evidence_status": "DIRECT",
-            }],
-        )
 
 
 def test_article_writer_accepts_verbatim_quote_with_matching_source_link():
@@ -582,7 +483,7 @@ def test_article_writer_rejects_oversized_article(monkeypatch):
         response=type("Response", (), {"text": oversized_text})(),
     )
 
-    with pytest.raises(ValueError, match="allowed size"):
+    with pytest.raises(RuntimeError, match="hard maximum is 1200"):
         article_writer.write_article(
             title="Best CRM Software",
             research_record=valid_research_record(),
@@ -641,7 +542,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-@pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
+@pytest.mark.parametrize("word_target", [800, 1000, 1100, 1200])
 def test_article_writer_uses_advisory_target_and_completeness_floor(
     monkeypatch,
     word_target,
@@ -671,13 +572,12 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     normalized_prompt = " ".join(calls[0].split())
     assert "meaningful editorial target" in normalized_prompt
     assert "not a rigid quota" in normalized_prompt
-    assert "There is no maximum article length" in normalized_prompt
+    assert "must never exceed 1,200 words" in normalized_prompt
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
-    assert "three for 1,200 words" in normalized_prompt
-    assert "1,200+ words is preferred, not mandatory" in normalized_prompt
-    assert "Never omit material facts merely to" in normalized_prompt
+    assert "three at exactly 1,200 words" in normalized_prompt
+    assert "rather than compressing away material qualifications" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
     assert "COPY EACH DIRECT QUOTATION" not in calls[0]
@@ -798,16 +698,19 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
 
 
 
-def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_ledger(monkeypatch):
-    setup_fake_client(monkeypatch)
+def test_writer_rejects_source_verbatim_quote_missing_from_direct_ledger(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
+    filler = "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 45
     source_verbatim_article = (
         "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "“Another statement.” [Source 1](https://example.com/pricing)"
+        + filler + "\n\n"
+        + "## Pricing Considerations\n\n"
+        + "“Another statement.” [Source 1](https://example.com/pricing)"
+        + "\n\n## Implementation Considerations\n\n"
+        + filler
     )
     prompts = []
 
@@ -816,17 +719,16 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
         return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
     assert len(prompts) == 1
-    assert "Another statement." in result["article"]
-    assert "“Another statement.”" not in result["article"]
     assert "Another statement." in record["source_content"]
-
+    assert fake_client.closed is True
 
 
 def test_missing_quote_link_is_restored_only_from_exact_direct_ledger_entry():
@@ -873,28 +775,6 @@ def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
 
 
 
-def test_repair_changed_quote_loses_quote_marks_but_keeps_wording():
-    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
-    repaired = '# Pricing Guide\n\nThe vendor states, “The Basic plan costs $12 monthly.”'
-    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
-    assert result == '# Pricing Guide\n\nThe vendor states, The Basic plan costs $12 monthly.'
-    article_writer.validate_repair_quotation_continuity(original, result)
-
-
-def test_repair_new_quote_loses_quote_marks_but_keeps_wording():
-    original = '# Pricing Guide\n\nExisting article text.'
-    repaired = '# Pricing Guide\n\nThe vendor says, “A newly introduced statement from repair.”'
-    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
-    assert result == '# Pricing Guide\n\nThe vendor says, A newly introduced statement from repair.'
-    article_writer.validate_repair_quotation_continuity(original, result)
-
-
-def test_repair_unchanged_original_quote_keeps_quote_marks():
-    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
-    repaired = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
-    assert article_writer.remove_repair_changed_quote_marks(original, repaired) == repaired
-
-
 def test_repair_quotation_continuity_allows_original_exact_quotation():
     original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
     repaired = '# Pricing Guide\n\nAccording to the vendor, “The Basic plan costs $10 monthly.”'
@@ -926,23 +806,6 @@ def test_repair_quotation_continuity_ignores_markdown_link_titles():
 
     article_writer.validate_repair_quotation_continuity(original, repaired)
 
-
-
-def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
-    fake_client = setup_fake_client(monkeypatch)
-    record = valid_research_record()
-    record["research"] = "Verified research detail. " * 1600
-    assert len(record["research"]) > 30000
-    assert len(record["research"]) <= article_writer.MAX_RESEARCH_LENGTH
-
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
-
-    assert result["article"] == FakeResponse.text
-    assert fake_client.closed is True
 
 
 def test_article_writer_has_no_duplicate_top_level_definitions():
@@ -993,3 +856,59 @@ def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
         article_writer.validate_repair_quotation_continuity(
             original, repaired, sources, ledger
         )
+
+
+def test_writer_prompt_deduplicates_claim_map_and_omits_raw_source_pages(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    raw_marker = "RAW_SOURCE_BODY_MUST_NOT_BE_SENT_TO_WRITER"
+    record["source_content"] = (
+        raw_marker + " Official CRM pricing details from the vendor website."
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Official CRM pricing details are available.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: Official CRM pricing details from the vendor website.\n"
+        "Qualification: The source does not specify individual prices.\n"
+        "Evidence status: DIRECT\n\n"
+        "## Source-Based Findings\n"
+        "The official source describes the vendor's pricing information."
+    )
+
+    article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    prompt = fake_client.models.contents
+    assert "## Claim-Level Evidence Map" not in prompt
+    assert raw_marker not in prompt
+    assert "source_id" in prompt
+    assert "[Source 1] https://example.com/pricing" in prompt
+    assert "exact_quote" in prompt
+    assert "Source-Based Findings" in prompt
+    assert fake_client.closed is True
+
+
+def test_writer_stops_before_gemini_when_research_notes_exceed_prompt_budget(monkeypatch):
+    client_calls = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        article_writer.genai,
+        "Client",
+        lambda **kwargs: client_calls.append(kwargs),
+    )
+    record = valid_research_record()
+    record["research"] = "Research notes. " * 3000
+
+    with pytest.raises(ValueError, match="concise writer prompt budget"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+    assert client_calls == []

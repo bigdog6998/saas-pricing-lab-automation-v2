@@ -101,7 +101,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     )
     assert "narrow, atomic factual proposition" in fake_client.received_prompt
     assert "DEEP-DOMAIN EXPERT STANDARD — APPLY TO EVERY SUBJECT" in fake_client.received_prompt
-    assert "EXACT-QUOTATION INTEGRITY — NON-NEGOTIABLE" in fake_client.received_prompt
+    assert "SHARED QUOTATION-INTEGRITY CONTRACT" in fake_client.received_prompt
     assert "Copy one contiguous passage directly from that text" in fake_client.received_prompt
     assert "Never quote from model memory" in fake_client.received_prompt
     assert "The deterministic verifier will reject any DIRECT quotation" in fake_client.received_prompt
@@ -121,7 +121,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
-    expected = "Verified source-backed finding. " * 2500
+    expected = "Verified source-backed finding. " * 1000
     class LargeResponse:
         text = expected
 
@@ -142,7 +142,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     )
 
     assert result["research"] == expected.strip()
-    assert len(result["research"]) < gemini_research.MAX_RESEARCH_LENGTH
+    assert len(result["research"]) <= gemini_research.MAX_RESEARCH_LENGTH
     assert fake_client.closed is True
 
 
@@ -234,6 +234,32 @@ def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
         gemini_research.complete_research_readiness(
             "A source-backed research brief.",
             "Official source text.",
+        )
+
+    assert fake_client.closed is True
+
+
+def test_research_rejects_response_above_shared_brief_budget(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class OversizedResponse:
+        text = "x" * (gemini_research.MAX_RESEARCH_LENGTH + 1)
+
+    class OversizedClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            return OversizedResponse()
+
+    fake_client = OversizedClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    with pytest.raises(ValueError, match="research exceeds the allowed size"):
+        gemini_research.research(
+            "Prepare a concise evidence-based research brief.",
+            "Official source content supports the finding.",
         )
 
     assert fake_client.closed is True

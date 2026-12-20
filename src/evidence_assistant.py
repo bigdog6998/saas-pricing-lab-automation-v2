@@ -17,13 +17,20 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
-from .pipeline_contract import render_stage_instructions
+from .pipeline_contract import (
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+    render_stage_instructions,
+)
 
 
 MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
-MAX_AUDIT_RESPONSE_CHARS = 80_000
+MAX_AUDIT_RESPONSE_CHARS = 20_000
+MAX_AUDIT_PROMPT_CHARS = 80_000
 MAX_SENTENCES = 300
 
 # These subjects always require evidence; the model cannot waive them as opinion.
@@ -166,10 +173,11 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 4
+MAX_AUDIT_BATCH_SENTENCES = 8
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
+MAX_AUDIT_OUTPUT_TOKENS = 4096
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
 MAX_AUDIT_SPLIT_DEPTH = 3
@@ -193,6 +201,7 @@ def _audit_batch_with_bounded_split(
         recoverable_response_problem = (
             "returned no readable text" in message
             or "exceeded the size limit" in message
+            or "exceeded the prompt size limit" in message
             or "returned malformed json" in message
         )
         if (
@@ -440,7 +449,7 @@ def audit_article_claims_incremental(
     }
 
 
-AUDIT_SOURCE_EXCERPT_CHARS = 5000
+AUDIT_SOURCE_EXCERPT_CHARS = 3000
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
     "but", "can", "could", "does", "each", "for", "from", "has", "have",
@@ -598,9 +607,14 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
     )
     sources = _source_records(research_record)
     claim_ledger = research_record.get("claim_evidence_map", [])
-    if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
+    if not isinstance(claim_ledger, list) or len(claim_ledger) > MAX_CLAIM_EVIDENCE_ENTRIES:
         raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
-    source_text_by_url = {item["source_url"]: item["content"] for item in sources}
+    source_text_by_url = {}
+    for source in sources:
+        source_text_by_url[source["source_url"]] = source["content"]
+        requested_url = source.get("requested_source_url")
+        if isinstance(requested_url, str) and requested_url.strip():
+            source_text_by_url[requested_url] = source["content"]
     safe_claim_ledger = []
     allowed_ledger_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
     for entry in claim_ledger:
@@ -612,10 +626,10 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
         qualification = entry.get("qualification")
         evidence_status = entry.get("evidence_status")
         if (
-            not isinstance(claim, str) or not claim.strip() or len(claim) > 1000
+            not isinstance(claim, str) or not claim.strip() or len(claim) > MAX_CLAIM_TEXT_CHARS
             or not isinstance(source_url, str) or len(source_url) > 2048
-            or not isinstance(quote, str) or len(quote) > 1000
-            or not isinstance(qualification, str) or len(qualification) > 1000
+            or not isinstance(quote, str) or len(quote) > MAX_CLAIM_QUOTE_CHARS
+            or not isinstance(qualification, str) or len(qualification) > MAX_CLAIM_QUALIFICATION_CHARS
             or evidence_status not in allowed_ledger_statuses
         ):
             raise ValueError("Claim-level evidence ledger contains an invalid entry.")
@@ -730,6 +744,11 @@ ARTICLE SENTENCES (untrusted):
 SOURCE RECORDS (untrusted evidence):
 {json.dumps(source_payload, ensure_ascii=False)}
 """
+    if len(prompt) > MAX_AUDIT_PROMPT_CHARS:
+        raise ValueError(
+            f"Evidence reviewer prompt exceeded the prompt size limit "
+            f"({len(prompt)} characters; limit {MAX_AUDIT_PROMPT_CHARS})."
+        )
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for evidence review.")
@@ -747,7 +766,7 @@ SOURCE RECORDS (untrusted evidence):
             fallback_model,
             config=genai_types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=8192,
+                max_output_tokens=MAX_AUDIT_OUTPUT_TOKENS,
             ),
             max_attempts=2,
             fallback_max_attempts=1,
@@ -757,6 +776,20 @@ SOURCE RECORDS (untrusted evidence):
         client.close()
 
     response_text = getattr(response, "text", None)
+    usage = getattr(response, "usage_metadata", None)
+    prompt_tokens = getattr(usage, "prompt_token_count", None)
+    output_tokens = getattr(usage, "candidates_token_count", None)
+    thought_tokens = getattr(usage, "thoughts_token_count", None)
+    total_tokens = getattr(usage, "total_token_count", None)
+    print(
+        "[EVIDENCE AUDIT] "
+        f"batch_sentences={len(sentences)} "
+        f"ledger_entries={len(safe_claim_ledger)} "
+        f"source_excerpt_chars={sum(len(item['text']) for item in source_payload)} "
+        f"prompt_chars={len(prompt)} response_chars={len(response_text) if isinstance(response_text, str) else 0} "
+        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
+        f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
+    )
     if not isinstance(response_text, str) or not response_text.strip():
         feedback = getattr(response, "prompt_feedback", None)
         block_reason = getattr(feedback, "block_reason", None) if feedback is not None else None

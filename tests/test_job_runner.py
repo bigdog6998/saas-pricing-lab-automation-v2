@@ -569,7 +569,7 @@ def test_default_word_target_is_only_an_editorial_estimate():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 1100
 
 
 def test_job_accepts_a_topic_specific_editorial_target():
@@ -583,24 +583,24 @@ def test_curated_production_queue_uses_editorial_word_targets():
         json.dumps([
             {
                 **valid_job(),
-                "word_target": 2200,
+                "word_target": 1100,
             }
         ])
     )
-    assert jobs[0]["word_target"] == 2200
+    assert jobs[0]["word_target"] == 1100
 
 
 def test_custom_job_word_target_must_match_editorial_range():
-    for target in (0, 4001):
-        with pytest.raises(ValueError, match="no greater than 4000"):
+    for target in (0, 1201):
+        with pytest.raises(ValueError, match="no greater than 1200"):
             job_runner.validate_article_job({**valid_job(), "word_target": target})
 
 
-def test_custom_job_word_target_defaults_to_twenty_two_hundred():
+def test_custom_job_word_target_defaults_to_eleven_hundred():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 1100
 
 
 def test_queue_topic_distinctness_rejects_same_subject_before_pipeline():
@@ -662,3 +662,34 @@ def test_approved_domains_do_not_become_vendor_identity_by_default():
     validated = job_runner.validate_article_job(job)
     assert validated["vendor_domains"] == []
     assert "independent.example" in validated["approved_domains"]
+
+
+def test_discovered_comparison_jobs_use_1100_word_target_and_correct_source_roles(tmp_path):
+    from src.topic_discovery import discover_comparison_jobs
+
+    pairs_path = tmp_path / "pairs.json"
+    pairs_path.write_text(
+        '[{"left_topic_id":"vendor-a","right_topic_id":"vendor-b"}]',
+        encoding="utf-8",
+    )
+    base_jobs = [
+        {
+            "topic_id": "vendor-a",
+            "primary_keyword": "Vendor A pricing",
+            "source_url": "https://vendor-a.example/pricing",
+            "approved_domains": ["vendor-a.example"],
+        },
+        {
+            "topic_id": "vendor-b",
+            "primary_keyword": "Vendor B pricing",
+            "source_url": "https://vendor-b.example/pricing",
+            "approved_domains": ["vendor-b.example"],
+        },
+    ]
+
+    jobs = discover_comparison_jobs(base_jobs, pairs_path=pairs_path)
+
+    assert len(jobs) == 1
+    assert jobs[0]["word_target"] == 1100
+    assert "first-party evidence for that vendor" in jobs[0]["research_prompt"]
+    assert "Do not treat the two vendors' own pages as independent publisher corroboration" in jobs[0]["research_prompt"]

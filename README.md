@@ -49,20 +49,17 @@ python -m src.main
 
 ## People-first article length
 
-Each job's `word_target` is an advisory planning estimate, not a required
-minimum or an article approval threshold. The default production target is
-2,200 words, but the writer should use the length the evidence and reader's
-question actually require. Concise articles are acceptable when they fully
-answer a narrow question; complex subjects should receive enough space for
-useful detail, qualifications, and limitations.
+Each job's `word_target` is an advisory planning estimate within a hard
+article-length limit. The default production target is **1,100 words**; topics
+may use a target from 500 to 1,200 words. The writer must produce a useful,
+evidence-supported article rather than pad to hit the target.
 
-Articles must contain at least 300 words. Require one section heading for
-300–499 words, two for 500–1,199 words, and three for 1,200 words or more.
-1,200+ words is preferred, not mandatory. There is no maximum article length.
-The 2,200-word default and the isolated smoke test's 800-word target are
-advisory planning targets, not approval thresholds. All other evidence,
-factual, originality, editorial, SEO, and safety checks remain mandatory.
-
+Articles must contain **300–1,200 words inclusive**. Require one section
+heading for 300–499 words, two for 500–1,199 words, and three at exactly
+1,200 words. Articles that need more space must be narrowed or held for review;
+the system must not exceed the 1,200-word maximum. The isolated smoke test uses
+a 1,000-word target. All evidence, factual, originality, editorial, SEO, and
+safety checks remain mandatory.
 See `docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md` for the active policy,
 topic-specific planning ranges, and evidence standards.
 

@@ -16,7 +16,7 @@ def make_source(url, content, vendor_domains=None):
     }
 
 
-def test_pricing_policy_requires_two_first_party_article_urls():
+def test_narrow_vendor_pricing_policy_uses_one_source_floor_and_higher_targets():
     policy = build_research_policy(
         title="Acme CRM Pricing",
         prompt="Current Acme CRM pricing and plan costs",
@@ -72,7 +72,7 @@ def test_broad_pricing_strategy_is_market_research():
     assert policy["minimum_independent_domains"] == 0
 
 
-def test_customer_sentiment_policy_requires_two_verified_article_urls():
+def test_customer_sentiment_policy_uses_one_source_floor_and_broader_discovery_targets():
     policy = build_research_policy(prompt="Customer reviews and satisfaction with CRM tools")
     assert policy["topic_class"] == "customer_sentiment"
     assert policy["minimum_sources"] == 1
@@ -91,7 +91,7 @@ def test_comparison_and_market_policies_use_stronger_evidence_floors():
     assert market["minimum_independent_domains"] == 0
 
 
-def test_general_policy_requires_two_reputable_article_urls():
+def test_general_policy_uses_one_source_floor_and_independent_discovery_targets():
     policy = build_research_policy(prompt="How do relational databases work?")
     assert policy["topic_class"] == "general_research"
     assert policy["minimum_sources"] == 1

@@ -1800,3 +1800,41 @@ def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
             ["example.com"],
         )
     assert recovery_calls == []
+
+
+def test_claim_evidence_map_rejects_more_than_forty_entries():
+    source_url = "https://example.com/pricing"
+    source_text = "The Starter plan costs $20 per month."
+    entry = (
+        "Claim: Starter costs $20 monthly.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\n"
+        "Evidence status: DIRECT\n"
+    )
+    research_text = "## Claim-Level Evidence Map\n" + "\n".join([entry] * 41)
+
+    with pytest.raises(ValueError, match="40-entry article budget"):
+        research_pipeline.validate_claim_evidence_map(
+            research_text,
+            [{"source_url": source_url, "content": source_text}],
+        )
+
+
+def test_claim_evidence_map_rejects_oversized_quote_and_qualification():
+    source_url = "https://example.com/pricing"
+    long_quote = "A" * 501
+    research_text = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The source contains a long passage.\n"
+        f"Source URL: {source_url}\n"
+        f"Exact quotation: {long_quote}\n"
+        "Qualification: Monthly price.\n"
+        "Evidence status: DIRECT\n"
+    )
+
+    with pytest.raises(ValueError, match="concise article evidence limits"):
+        research_pipeline.validate_claim_evidence_map(
+            research_text,
+            [{"source_url": source_url, "content": long_quote}],
+        )

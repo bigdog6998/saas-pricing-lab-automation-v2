@@ -11,8 +11,6 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
 from src.pipeline_contract import build_pipeline_contract
 
 from src.article_repair_agent import (
-    MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
-    _serialize_fact_check_report,
     _actionable_repair_findings,
     _apply_repair_patches,
     _normalise_quote,
@@ -53,37 +51,6 @@ def test_repair_agent_rejects_non_https_source():
                 "checked_at": "2026-12-10T00:00:00Z",
                 "content": "Pricing details.",
             }]
-        })
-
-
-def test_repair_agent_accepts_complete_large_fact_check_reports():
-    report = {
-        "passed": False,
-        "findings": [
-            {
-                "sentence_number": index,
-                "sentence": "A factual statement that needs checking. " * 2,
-                "verdict": "unsupported",
-                "source_url": "https://vendor.example/pricing",
-                "evidence_quote": "Evidence excerpt. " * 10,
-                "reason": "The official source does not establish the claim. " * 3,
-                "instruction": "FIX this claim using supplied evidence or remove it.",
-            }
-            for index in range(1, 151)
-        ],
-    }
-
-    serialized = _serialize_fact_check_report(report)
-
-    assert len(serialized) > 24000
-    assert len(serialized) <= MAX_REPAIR_FACT_CHECK_REPORT_CHARS
-    assert serialized.count('"sentence_number"') == 150
-
-
-def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
-    with pytest.raises(ValueError, match="exceeds the repair limit"):
-        _serialize_fact_check_report({
-            "findings": [{"sentence": "x" * (MAX_REPAIR_FACT_CHECK_REPORT_CHARS + 1)}]
         })
 
 
@@ -184,11 +151,12 @@ def test_repair_agent_retains_more_than_five_source_records():
 
 
 
-def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
+def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypatch):
     import src.article_repair_agent as repair_module
 
     prompts = []
     retry_settings = []
+    selected_models = []
 
     class FakeResponse:
         text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
@@ -211,6 +179,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     )
 
     def fake_generate_with_retry(client, prompt, model, fallback, **kwargs):
+        selected_models.append((model, fallback))
         retry_settings.append(kwargs)
         response = client.models.generate_content(model=model, contents=prompt)
         return response, model
@@ -244,27 +213,28 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert result["article"].endswith("A short draft with the verified correction.")
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 32768
+    assert selected_models == [("gemini-3.8-flash", "gemini-3.8-flash")]
+    assert retry_settings[0]["config"].max_output_tokens == 8192
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
     assert schema["properties"]["patches"]["items"]["required"] == [
         "original_text", "replacement_text", "reason"
     ]
-    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "MEDIUM"
+    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
-    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
-    assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
+    assert "precision correction agent, not a writer" in prompts[0]
+    assert "Do not rewrite, polish, summarize, expand, shorten" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
-    assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
-    assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
-    assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
-    assert "correct it to the exact" in prompts[0]
-    assert "matching DIRECT ledger entry" in prompts[0]
-    assert "internal evidence for this correction" in prompts[0]
-    assert "Every patch must be contained within the exact sentence" in prompts[0]
+    assert "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE" in prompts[0]
+    assert "ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
+    assert "complete original article is retained by the application" in prompts[0]
+    assert "match BOTH the" in prompts[0]
+    assert "matching DIRECT ledger excerpt" in prompts[0]
+    assert "exact_direct_excerpt" not in prompts[0] or "directly matched DIRECT evidence" in prompts[0]
+    assert "wholly contained in one flagged sentence" in prompts[0]
 
 
 
@@ -386,12 +356,12 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
         )()
 
     article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
-    repair_module._repair_response_diagnostics(FakeResponse(), article)
+    repair_module._repair_response_diagnostics(FakeResponse(), "{}", 1200)
 
     output = capsys.readouterr().out
     assert "finish_reason=STOP" in output
-    assert "words=" in output
-    assert "headings=2" in output
+    assert "response_chars=2" in output
+    assert "prompt_chars=1200" in output
     assert "prompt_tokens=1200" in output
     assert "output_tokens=800" in output
     assert "Supported detail" not in output
@@ -421,3 +391,40 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
         }]}, actionable_sentences=["Repeated sentence."])
+
+
+@pytest.mark.parametrize(
+    "replacement, message",
+    [
+        ("A corrected sentence.\nA new paragraph.", "incomplete or oversized patch"),
+        ("A corrected sentence. [New](https://evil.example/source)", "cannot introduce new source URLs"),
+        ("## A new heading", "cannot introduce or restructure Markdown headings"),
+    ],
+)
+def test_repair_patch_rejects_structure_or_citation_changes(replacement, message):
+    article = "# Draft\n\nA short draft."
+    payload = {
+        "patches": [{
+            "original_text": "A short draft.",
+            "replacement_text": replacement,
+            "reason": "Attempted change.",
+        }]
+    }
+
+    with pytest.raises(ValueError, match=message):
+        _apply_repair_patches(
+            article,
+            payload,
+            actionable_sentences=["A short draft."],
+        )
+
+
+def test_repair_fails_closed_when_passed_report_contains_unsupported_findings():
+    with pytest.raises(ValueError, match="passed=true includes unsupported"):
+        _actionable_repair_findings({
+            "passed": True,
+            "findings": [{
+                "sentence": "This claim is unsupported.",
+                "verdict": "unsupported",
+            }],
+        })

@@ -61,7 +61,7 @@ def test_seo_assistant_does_not_invent_search_metrics():
 def test_seo_assistant_flags_missing_keyword_and_headings():
     result = seo_assistant("Plain article text.", "Guide", "CRM pricing")
     assert result["status"] == "review"
-    assert len(result["warnings"]) >= 2
+    assert len(result["errors"]) >= 2
 
 
 def test_source_monitor_accepts_valid_https_and_timestamp():
@@ -363,3 +363,18 @@ def test_source_monitor_accepts_full_ten_source_research_inventory():
     result = source_monitor_assistant(research)
     assert result["status"] == "pass"
     assert result["source_count"] == 10
+
+
+def test_seo_keyword_density_warning_does_not_block_when_quality_gate_treats_it_as_advisory():
+    article = "# CRM pricing guide\\n\\n## Overview\\n\\n" + ("CRM pricing helps compare plans. " * 8)
+    result = seo_assistant(article, "CRM pricing guide", "CRM pricing")
+    assert result["keyword_count"] == 8
+    assert result["approximate_keyword_density"] > 0.03
+    assert result["status"] == "pass"
+    assert result["warnings"]
+
+
+def test_seo_assistant_does_not_count_main_title_as_section_heading():
+    result = seo_assistant("# CRM pricing guide\\n\\nUseful article text.", "CRM pricing guide", "CRM pricing")
+    assert result["heading_count"] == 0
+    assert result["status"] == "review"

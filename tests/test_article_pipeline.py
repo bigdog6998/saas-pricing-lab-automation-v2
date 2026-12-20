@@ -6,7 +6,7 @@ from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
-from src.pipeline_contract import build_pipeline_contract
+from src.pipeline_contract import build_pipeline_contract, count_article_words
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -19,10 +19,10 @@ def _stub_independent_evidence_audit(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "repair_article",
-        lambda article, research_record, diagnostics, title, primary_keyword, word_target=800: {
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1100: {
             "article": article,
             "model": "test-repair-agent",
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
             "attempts": 1,
             "approval_granted": False,
         },
@@ -194,7 +194,7 @@ def make_article_record():
         "model": "test-model",
         "source_url": "https://example.com/pricing",
         "source_urls": make_research_record()["source_urls"],
-        "word_count": len(article_text.split()),
+        "word_count": count_article_words(article_text),
     }
 
 
@@ -243,7 +243,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(
@@ -286,7 +286,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
         "research_official_source",
         lambda **kwargs: research_calls.append(kwargs),
     )
-    with pytest.raises(ValueError, match="no greater than 4000"):
+    with pytest.raises(ValueError, match="no greater than 1200"):
         article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
@@ -294,7 +294,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
             primary_keyword="CRM software",
-            word_target=4001,
+            word_target=1201,
             progress_path=tmp_path / "progress.json",
         )
     assert research_calls == []
@@ -321,7 +321,7 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -345,7 +345,7 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
         return {
             "article": article,
             "model": "test-repair-agent",
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
             "attempts": len(repair_calls),
             "approval_granted": False,
         }
@@ -397,7 +397,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -784,7 +784,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
-                "word_target": 1800,
+                "word_target": 1100,
             },
         },
         path=progress_path,
@@ -819,7 +819,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(
@@ -1304,7 +1304,7 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
             "model": "test-model",
             "source_url": seed_urls[0],
             "source_urls": seed_urls,
-            "word_count": len(make_article().split()),
+            "word_count": count_article_words(make_article()),
         },
     )
 
@@ -1418,7 +1418,7 @@ def test_changing_additional_sources_invalidates_saved_research(
             "model": "test-model",
             "source_url": source_urls[0],
             "source_urls": source_urls,
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
@@ -1489,7 +1489,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
             "article": article_text,
             "model": "test-model",
             "source_url": "https://example.com/pricing",
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -1504,7 +1504,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert 500 <= result["article"]["word_count"] < 2000
+    assert 500 <= result["article"]["word_count"] <= 1200
     assert result["approved_for_review"] is True
     assert not any("editorial completeness floor" in error for error in result["quality"]["errors"])
 
@@ -1531,7 +1531,7 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
     monkeypatch.setattr(
@@ -1736,7 +1736,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
             "article": original_article,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(original_article.split()),
+            "word_count": count_article_words(original_article),
         },
     )
 
@@ -1762,13 +1762,13 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
         }
 
     def repair(article, research_record, diagnostics, title,
-               primary_keyword, word_target=2200):
+               primary_keyword, word_target=1100):
         repair_calls.append(diagnostics)
         assert diagnostics["evidence_audit"]["passed"] is False
         return {
             "article": repaired_article,
             "model": "test-repair-agent",
-            "word_count": len(repaired_article.split()),
+            "word_count": count_article_words(repaired_article),
             "attempts": 1,
             "approval_granted": False,
         }
@@ -1853,7 +1853,7 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
             "model": "test-writer",
             "source_url": research_record["source_url"],
             "source_urls": list(research_record["source_urls"]),
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(article_pipeline, "write_article", capture_writer)
