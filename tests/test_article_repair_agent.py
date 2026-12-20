@@ -214,7 +214,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
     assert selected_models == [("gemini-3.8-flash", "gemini-3.8-flash")]
-    assert retry_settings[0]["config"].max_output_tokens == 8192
+    assert retry_settings[0]["config"].max_output_tokens == 16384
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
