@@ -131,6 +131,7 @@ def _repair_response_diagnostics(response, response_text, prompt_chars):
         f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
         f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
     )
+    return str(finish_reason).upper()
 
 
 def _context_for_finding(article, sentence):
@@ -628,7 +629,26 @@ JSON OUTPUT SHAPE:
             )
             raw_response = getattr(response, "text", None)
             raw_response = raw_response.strip() if isinstance(raw_response, str) else ""
-            _repair_response_diagnostics(response, raw_response, len(prompt))
+            finish_reason = _repair_response_diagnostics(
+                response, raw_response, len(prompt)
+            )
+            if finish_reason in {"MAX_TOKENS", "MAX_OUTPUT_TOKENS"}:
+                if len(batch_findings) > 1:
+                    midpoint = len(batch_findings) // 2
+                    pending_batches[0:0] = [
+                        batch_findings[:midpoint],
+                        batch_findings[midpoint:],
+                    ]
+                    print(
+                        "Repair response reached the Gemini output-token limit. "
+                        f"Splitting {len(batch_findings)} findings into "
+                        f"{midpoint} and {len(batch_findings) - midpoint}."
+                    )
+                    continue
+                raise RuntimeError(
+                    "Gemini reached the output-token limit for one repair finding; "
+                    "no article changes were committed."
+                )
             if not raw_response:
                 raise RuntimeError(
                     "Repair agent returned an empty patch response; see finish-reason diagnostics."
