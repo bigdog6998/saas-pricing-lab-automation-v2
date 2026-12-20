@@ -75,9 +75,14 @@ NAMED_ENTITY_FACT = re.compile(
 
 def _is_clear_advice(sentence):
     """Recognize narrow imperative recommendations without excusing vendor facts."""
-    if not ADVICE_OPENING.search(sentence.strip()):
+    candidate = re.sub(
+        r"^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)",
+        "",
+        sentence.strip(),
+    )
+    if not ADVICE_OPENING.search(candidate):
         return False
-    if ASSERTED_VENDOR_FACT.search(sentence) or NAMED_ENTITY_FACT.search(sentence):
+    if ASSERTED_VENDOR_FACT.search(candidate) or NAMED_ENTITY_FACT.search(candidate):
         return False
     return True
 
@@ -94,7 +99,7 @@ def article_sentences(article):
         raise ValueError("Article exceeds the evidence-audit size limit.")
 
     article = re.sub(
-        r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
+        r"(?is)<(pre|script|style)\b[^>]*>.*?</\1\s*>",
         "",
         article,
     )
@@ -120,23 +125,21 @@ def article_sentences(article):
                 code_fence_char = None
                 code_fence_length = 0
                 continue
-        if code_fence_char is not None or re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
+        if code_fence_char is not None or not raw_line.strip():
             continue
-        raw_line = re.sub(r"(\x60+)[^\n]*?\1", "", raw_line)
         if re.match(
             r"^\s*(?:[-*+]\s*)?(?:\*\*)?(?:verification date|sources?):",
             raw_line,
             re.IGNORECASE,
         ):
             continue
-        line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line).strip()
-        if not line:
-            continue
-        # Preserve original Markdown links so findings remain exact repair spans.
+        # Keep Markdown headings, list markers, inline code, and source links
+        # intact: each returned text span must be locatable in the original draft.
+        line = raw_line.rstrip()
         parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“\"'])", line)
         for part in parts:
-            sentence = part.strip()
-            if sentence and re.search(r"[A-Za-z0-9]", sentence):
+            sentence = part.rstrip()
+            if sentence.strip() and re.search(r"[A-Za-z0-9]", sentence):
                 sentences.append(sentence)
 
     if not sentences:
