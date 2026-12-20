@@ -226,7 +226,11 @@ def repair_article(article, research_record, diagnostics, title,
             "source_url": item["source_url"],
             "checked_at": item["checked_at"],
             "direct_excerpt_count": sum(
-                1 for entry in research_record.get("claim_evidence_map", [])
+                1 for entry in (
+                    research_record.get("claim_evidence_map")
+                    if isinstance(research_record.get("claim_evidence_map"), list)
+                    else []
+                )
                 if isinstance(entry, dict)
                 and entry.get("evidence_status") == "DIRECT"
                 and entry.get("source_url") == item["source_url"]
