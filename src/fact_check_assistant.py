@@ -1,8 +1,7 @@
-"""Actionable bridge between the first writer, evidence checker, and repair editor.
+"""Structured handoff from independent sentence audit to precision repair.
 
-This module turns the independent sentence-level evidence audit into explicit,
-bounded instructions for the second-pass rewriter. It never upgrades a verdict,
-creates evidence, or grants approval.
+This module preserves exact original sentences and never rewrites, upgrades a
+verdict, creates evidence, or grants approval.
 """
 from collections import Counter
 
@@ -10,10 +9,10 @@ from .evidence_assistant import article_sentences
 
 
 MAX_FINDINGS = 300
-MAX_SENTENCE_CHARS = 600
-MAX_QUOTE_CHARS = 300
-MAX_SOURCE_URL_CHARS = 512
-MAX_REASON_CHARS = 200
+MAX_SENTENCE_CHARS = 30_000
+MAX_QUOTE_CHARS = 1_000
+MAX_SOURCE_URL_CHARS = 2_048
+MAX_REASON_CHARS = 400
 
 
 def _normalise(sentence):
@@ -47,7 +46,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
         finding = {
             "sentence_number": index,
-            "sentence": sentence[:MAX_SENTENCE_CHARS],
+            "sentence": sentence,
             "verdict": verdict,
             "source_url": item.get("source_url", "")[:MAX_SOURCE_URL_CHARS] if isinstance(item.get("source_url"), str) else "",
             "evidence_quote": item.get("quote", "")[:MAX_QUOTE_CHARS]
@@ -63,8 +62,8 @@ def build_fact_check_report(article, evidence_audit, research_record):
         }[verdict]
         finding["repair_action"] = {
             "supported": "preserve",
-            "unsupported": "remove_or_rewrite_from_direct_evidence",
-            "uncertain": "verify_or_remove",
+            "unsupported": "correct_exact_sentence_or_remove",
+            "uncertain": "verify_exact_sentence_or_remove",
             "non_factual": "retain_only_without_vendor_assertion",
         }[verdict]
 
@@ -102,9 +101,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "missing_article_sentences": missing,
             "unexpected_audit_sentences": unexpected,
             "instruction": (
-                "FIX SENTENCE COVERAGE: revise the article into clear, complete prose "
-                "so every intended article sentence can be matched exactly once by the "
-                "next independent audit. Do not hide claims in headings, lists, or notes."
+                "HOLD: sentence coverage is incomplete. Do not rewrite the article to "
+                "hide or reshape claims. Repair the audit handoff, then rerun the "
+                "independent evidence audit before any approval."
             ),
         })
     if audit_duplicates:
@@ -112,9 +111,8 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "type": "duplicate_audit_records",
             "duplicate_records": audit_duplicates,
             "instruction": (
-                "AUDIT INTEGRITY: the evidence ledger repeated sentence records. "
-                "Keep the article's intended meaning clear and avoid accidental repeated "
-                "sentences; the next independent audit must account for each sentence once."
+                "HOLD: the evidence auditor repeated sentence records. Do not rewrite "
+                "the article to compensate. Correct the audit record and rerun it."
             ),
         })
     if article_duplicates:
@@ -122,8 +120,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "type": "duplicate_article_sentences",
             "duplicate_sentences": article_duplicates,
             "instruction": (
-                "EDITORIAL DUPLICATION: review repeated article sentences and remove "
-                "only accidental repetition. Preserve distinct explanations and supported facts."
+                "HOLD: duplicate article sentences require a separate editorial decision. "
+                "Do not delete or rewrite factual claims automatically; preserve the draft "
+                "and require a fresh independent audit after any approved edit."
             ),
         })
     if audit_errors:
@@ -131,9 +130,8 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "type": "evidence_audit_errors",
             "errors": audit_errors,
             "instruction": (
-                "AUDIT ERRORS: address the listed evidence-audit errors where they concern "
-                "article wording or sentence structure. Never invent evidence. The next "
-                "independent audit remains the approval authority."
+                "HOLD: the independent evidence audit reported errors. Do not repair the "
+                "article or treat the report as approval; correct the audit process and rerun it."
             ),
         })
 
@@ -146,10 +144,16 @@ def build_fact_check_report(article, evidence_audit, research_record):
             if isinstance(item, dict) and isinstance(item.get("source_url"), str)
         ]
 
+    passed = bool(evidence_audit["passed"] and not audit_issues and not audit_errors)
+    status = (
+        "pass" if passed
+        else "review_required" if audit_issues or audit_errors
+        else "corrections_required"
+    )
     return {
         "agent": "fact_check_feedback_bridge",
-        "status": "pass" if evidence_audit["passed"] else "corrections_required",
-        "passed": evidence_audit["passed"],
+        "status": status,
+        "passed": passed,
         "summary": {
             "article_sentences": len(article_items),
             "reviewed_sentences": len(findings),
@@ -169,12 +173,12 @@ def build_fact_check_report(article, evidence_audit, research_record):
         "audit_issues": audit_issues,
         "audit_errors": audit_errors,
         "rewriter_instructions": [
-            "Address every FIX finding before returning the revised article.",
-            "Address every audit_issues item; do not treat coverage or duplicate-record errors as harmless metadata.",
+            "Address every unsupported or uncertain finding with an exact sentence-level patch only.",
+            "If audit_issues or audit_errors exist, do not repair the article; hold approval and correct the audit-integrity problem.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",
             "Do not treat general advice as proof of a vendor feature, price, policy, or guarantee.",
             "If the approved sources cannot verify a claim, remove it or label the information as not stated.",
             "Never invent a quotation, source URL, price, feature, plan limit, date, statistic, or entitlement.",
-            "The revised article will be independently fact-checked again; this report is not approval.",
+            "The corrected article will be independently fact-checked again; this report is not approval.",
         ],
     }
