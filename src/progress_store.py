@@ -15,7 +15,7 @@ DEFAULT_PATH = Path("data/progress.json")
 MAX_CHECKPOINT_BYTES = 1_000_000
 MAX_CONTENT_RECORD_BYTES = 500_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
-CONTENT_KEYS = {"research", "article"}
+CONTENT_KEYS = {"research", "article", "original_article"}
 
 
 def _fsync_directory(directory):
