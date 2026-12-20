@@ -78,7 +78,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
             factual.append(candidate)
 
     word_count = len(words)
-    heading_count = len(re.findall(r"(?m)^#{2,3}\\s+.+$", article))
+    heading_count = len(re.findall(r"(?m)^#{2,3}\s+.+$", article))
     required_headings = required_section_headings(word_count)
     errors = []
     if word_count < minimum_words:
