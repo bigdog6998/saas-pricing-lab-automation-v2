@@ -391,3 +391,40 @@ def test_canonical_word_count_is_used_in_repair_diagnostics():
     article = valid_article()
     assert article_repair_agent.count_article_words(article) == count_article_words(article)
     assert count_article_words(article) <= 1200
+
+
+def test_repair_patch_cannot_add_reference_citation_even_if_definition_exists_elsewhere():
+    article = (
+        valid_article()
+        + "\n\nThe source is listed here [Source 1][source-1]."
+        + "\n\n[source-1]: https://example.com/pricing"
+    )
+    replacement = "The source confirms a 20% annual discount. [Source 1][source-1]"
+    with pytest.raises(ValueError, match="new citations"):
+        article_repair_agent._apply_repair_patches(
+            article,
+            {"patches": [{
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": replacement,
+                "reason": "Add a citation not present in the flagged sentence.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
+        )
+
+
+def test_repair_patch_cannot_add_bare_url_that_exists_elsewhere_in_article():
+    article = valid_article() + "\n\n[Pricing page](https://example.com/pricing)"
+    replacement = (
+        "The source confirms a 20% annual discount at "
+        "https://example.com/pricing."
+    )
+    with pytest.raises(ValueError, match="new URLs"):
+        article_repair_agent._apply_repair_patches(
+            article,
+            {"patches": [{
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": replacement,
+                "reason": "Add a URL to the correction.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
+        )
