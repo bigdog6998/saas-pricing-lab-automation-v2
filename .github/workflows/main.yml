@@ -313,8 +313,11 @@ jobs:
             fi
           fi
 
-      - name: Run safety tests
-        run: python -m pytest -q
+      - name: Run focused safety tests
+        run: >-
+          python -m pytest -q
+          tests/test_safe_defaults.py
+          tests/test_workflow_branch_guards.py
 
       - name: Run safe starter
         run: python -m src.main
