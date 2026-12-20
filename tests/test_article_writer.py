@@ -314,7 +314,7 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
 
 
 
-def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_ledger(monkeypatch):
+def test_writer_leaves_source_verbatim_unapproved_quote_for_pipeline_gate(monkeypatch):
     setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
@@ -325,10 +325,8 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
         "## Pricing Considerations\n\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
-        prompts.append(prompt)
         return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
@@ -338,10 +336,10 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
         primary_keyword="best CRM software",
     )
 
-    assert len(prompts) == 1
-    assert "Another statement." in result["article"]
-    assert "“Another statement.”" not in result["article"]
-    assert "Another statement." in record["source_content"]
+    assert result["article"] == source_verbatim_article
+    assert "“Another statement.”" in result["article"]
+
+
 
 
 
