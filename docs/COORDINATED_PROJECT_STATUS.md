@@ -7,6 +7,16 @@ Last reviewed: 2026-12-20
 A clean review branch, `audit/restart-complete-system-review`, was created from the current `main` branch after the earlier interrupted review. Changes in this branch are not live on `main` until the new pull request passes CI and is merged.
 
 - Active branch policy: 300-word minimum, 1,100-word target, 1,200-word hard maximum; one heading for 300–499 words, two for 500–1,199, and three at exactly 1,200.
+- Writer cost profile: Gemini 3.8 Flash is the default writer (medium reasoning, 12,288 output tokens); Gemini 4 Hydrogen is the one-attempt fallback. The former Carbon default is removed to reduce generation cost.
+- Research uses Gemini 3.8 Flash with medium reasoning and a 12,288-token output ceiling. Research brief generation/cache/pipeline/writer handoff share a 40,000-character limit.
+- Per-stage CountTokens ceilings are enforced before generation: research 36,000; readiness 16,000; source discovery 10,000; evidence audit 18,000; writer 24,000; targeted quote correction 10,000; repair 12,000.
+- Repair is a precision-only corrector: exact unsupported/uncertain sentence spans plus matching DIRECT evidence only; no full fact-check report, full source inventory, unrelated claim ledger, second full-article rewrite, or new URLs/citations.
+- Quote correction is source-specific and bounded. It rechecks only the rejected claim against its one fetched source, preserves the original claim identity, and may downgrade to ABSENT rather than invent a quotation.
+- Quotation integrity is now an explicit required approval gate. Every quotation occurrence must match fetched source text, the DIRECT evidence ledger, and a nearby citation in the same sentence. Quote delimiters are never stripped to disguise unsupported wording.
+- Evidence audit batches up to eight sentences, selects at most two relevant ledger entries per sentence, bounds source excerpts, and checks prompt tokens before each generation.
+- Gemini SDK-internal retries are disabled so the shared wrapper owns up to three total attempts (two retries), bounded exponential backoff with jitter, and at most one distinct fallback attempt.
+- Workflow checks are less duplicative: the full unit suite remains on PR/push, the research suite is path-filtered, combined pipeline checks are scoped to relevant files, and the stateful main workflow no longer runs on PRs.
+
 - The review is checking all Python modules, tests, configuration, documentation, and GitHub workflows for cross-stage inconsistencies, unnecessary Gemini calls, token-heavy prompts, and safety regressions.
 - No production publishing, WordPress draft creation, site updates, outreach, scheduler activation, or live smoke test is authorized by this code review.
 - The previous 800/2,200-word, 600–1,000-word, and 4,000-word statements below are historical and superseded by the current branch policy. Historical status entries describe the code and policy at the time they were written.
