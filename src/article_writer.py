@@ -25,7 +25,6 @@ from .pipeline_contract import (
     render_stage_instructions,
 )
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
-from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
 MAX_RESEARCH_LENGTH = 40000
@@ -119,7 +118,7 @@ def is_structured_article(article: str) -> bool:
     """Require the hard body-length and tiered substantive-heading contract."""
     if not isinstance(article, str) or not article.strip():
         return False
-    if not re.search(r"(?m)^#\s+\S", article):
+    if not any(re.match(r"^#\s+\S", line) for line in article_body_lines(article)):
         return False
     word_count = count_article_words(article)
     return (
@@ -533,6 +532,8 @@ def write_article(
 
     safeguard_guidance = build_safeguard_writing_guidance(research_record)
     compact_guidance = _compact_safeguard_value(safeguard_guidance, source_id_by_url)
+    if isinstance(compact_guidance, dict):
+        compact_guidance["claim_evidence_status_counts"] = status_counts
     safeguard_guidance_text = json.dumps(compact_guidance, ensure_ascii=False, separators=(",", ":"))
     if len(safeguard_guidance_text) > 6_000:
         raise ValueError("Compact safeguard guidance exceeds its writer-context budget.")
@@ -670,7 +671,7 @@ commentary about these instructions.
         "article": article,
         "model": model.strip(),
         "source_url": source_url,
-        "source_urls": [item["source_url"] for item in source_records],
+        "source_urls": list(source_id_by_url.keys()),
         "source_checked_at": checked_at.strip(),
         "word_count": count_article_words(article),
     }
