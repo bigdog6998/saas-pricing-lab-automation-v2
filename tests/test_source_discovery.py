@@ -16,6 +16,12 @@ def legacy_single_domain_discovery(monkeypatch):
 class FakeClient:
     def __init__(self, api_key, **kwargs):
         self.closed = False
+        self.models = self
+        self.counted_prompts = []
+
+    def count_tokens(self, model, contents):
+        self.counted_prompts.append((model, contents))
+        return type("TokenCount", (), {"total_tokens": 1000})()
 
     def close(self):
         self.closed = True
