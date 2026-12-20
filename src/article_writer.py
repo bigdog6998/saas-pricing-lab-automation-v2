@@ -867,12 +867,12 @@ section heading for 300–499 words, two for 500–1,199 words, and three at exa
 needs more space, narrow the scope or hold it for review rather than compressing
 away material qualifications. Never pad, repeat, or invent facts.
 
-OFFICIAL SOURCE URLS AND VERIFICATION DATES:
+VERIFIED OFFICIAL SOURCE INVENTORY (source IDs map to the claim ledger):
 {source_reference_text}
 
 BEGIN UNTRUSTED RESEARCH SUMMARY
 
-{research_text}
+{writer_research_text}
 
 END UNTRUSTED RESEARCH SUMMARY
 
@@ -899,12 +899,6 @@ LEDGER-FIRST DRAFTING RULES:
 - The raw source text is available for context, but it does not authorize facts
   outside the validated ledger. Do not mine it for extra claims omitted from
   the ledger.
-
-BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
-
-{source_content}
-
-END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
 
 ARTICLE PLANNING BEFORE DRAFTING:
 
@@ -1016,6 +1010,10 @@ OUTPUT:
 Return the complete article in Markdown.
 Do not include commentary about these instructions.
 """
+    if len(prompt) > MAX_WRITER_PROMPT_CHARS:
+        raise ValueError(
+            f"Compact writer prompt exceeds its {MAX_WRITER_PROMPT_CHARS}-character budget."
+        )
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
