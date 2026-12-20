@@ -1046,3 +1046,62 @@ def test_published_quote_scanner_decodes_html_entities():
     }]
 
     article_writer.validate_published_quotations(article, sources, ledger)
+
+
+
+def test_missing_quote_link_repair_does_not_modify_code_blocks():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = (
+        "# Pricing Guide\\n\\n"
+        "\x60\x60\x60python\\n"
+        f'example = "{quote}"\\n'
+        "\x60\x60\x60\\n\\n"
+        "No direct quotation appears in the prose."
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    assert article_writer.add_missing_direct_quote_links(article, sources, ledger) == article
+
+
+def test_missing_quote_link_repair_inserts_after_existing_markdown_link():
+    source_url = "https://example.com/pricing"
+    wrong_url = "https://example.org/overview"
+    quote = "The Pro plan costs $20 per month."
+    article = f'# Pricing Guide\\n\\n["{quote}"]({wrong_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+
+    assert repaired == article + f" [Source]({source_url})"
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+
+
+def test_quote_in_markdown_link_title_is_not_treated_as_article_quote():
+    source_url = "https://example.com/pricing"
+    title = "The Pro plan costs $20 per month."
+    article = f'[pricing]({source_url} "{title}")'
+    sources = [{"source_url": source_url, "content": title}]
+    ledger = [{
+        "claim": title,
+        "source_url": source_url,
+        "quote": title,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    assert article_writer.collect_published_quotation_issues(article, sources, ledger) == []
