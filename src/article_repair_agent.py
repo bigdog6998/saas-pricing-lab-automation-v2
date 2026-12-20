@@ -441,12 +441,7 @@ STRICT CORRECTION RULES:
 - Do not add facts, claims, prices, features, dates, statistics, sources, citations,
   examples, quotations, or plan entitlements.
 - ORIGINAL-QUOTATION CORRECTION RULE:
-{QUOTATION_INTEGRITY_POLICY} only a quotation already present in a flagged original
-  sentence may be corrected. Retain or restore it only when its complete wording,
-  punctuation, numbers, units, conditions, and qualifications match BOTH the
-  matching fetched source and matching DIRECT ledger excerpt exactly. If exact
-  wording cannot be verified, remove the quoted wording and misleading attribution;
-  do not merely remove quotation marks, paraphrase it, or guess.
+{QUOTATION_INTEGRITY_POLICY}
 - Do not alter quotations or supported material outside flagged sentences.
 - Every original_text must be copied character-for-character from the original
   article, occur exactly once, and be wholly contained in one flagged sentence.
