@@ -88,8 +88,8 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
         )
     for lock_name in TRANSIENT_LOCK_FILES:
         lock_path = root / lock_name
-        if lock_path.exists() and (
-            lock_path.is_symlink() or not lock_path.is_file()
+        if lock_path.is_symlink() or (
+            lock_path.exists() and not lock_path.is_file()
         ):
             raise BackupError("Backup source contains an invalid transient lock file.")
 
