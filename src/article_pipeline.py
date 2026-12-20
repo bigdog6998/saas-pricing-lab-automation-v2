@@ -44,6 +44,7 @@ from .article_writer import (
     write_article,
     validate_published_quotations,
     add_missing_direct_quote_links,
+    collect_published_quotation_issues,
     validate_repair_quotation_continuity,
 )
 from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
@@ -85,6 +86,86 @@ def _validate_article_quote_integrity(article_text, research_record):
     validate_published_quotations(
         article_text, sources, research_record.get("claim_evidence_map")
     )
+
+def _append_quotation_issues(fact_check_report, quotation_issues):
+    """Merge exact quotation failures into the correction-only fact-check queue."""
+    if not isinstance(fact_check_report, dict):
+        raise ValueError("Fact-check report is invalid for quotation review.")
+    if not isinstance(quotation_issues, list):
+        raise ValueError("Quotation integrity findings are invalid.")
+    if not quotation_issues:
+        return fact_check_report
+
+    findings = fact_check_report.get("findings")
+    if not isinstance(findings, list):
+        raise ValueError("Fact-check report has no structured findings.")
+    summary = fact_check_report.get("summary")
+    if not isinstance(summary, dict):
+        summary = {}
+        fact_check_report["summary"] = summary
+
+    for issue in quotation_issues:
+        if not isinstance(issue, dict):
+            raise ValueError("Quotation integrity finding is malformed.")
+        quotation = issue.get("quotation")
+        flagged_span = issue.get("sentence")
+        if not isinstance(quotation, str) or not quotation.strip():
+            raise ValueError("Quotation integrity finding has no exact quotation.")
+        if not isinstance(flagged_span, str) or not flagged_span.strip():
+            raise ValueError("Quotation integrity finding has no original article span.")
+
+        existing = next(
+            (
+                item for item in findings
+                if isinstance(item, dict)
+                and isinstance(item.get("sentence"), str)
+                and quotation in item["sentence"]
+            ),
+            None,
+        )
+        if existing is not None:
+            previous_verdict = existing.get("verdict")
+            if previous_verdict == "supported":
+                summary["supported"] = max(0, summary.get("supported", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
+            elif previous_verdict == "uncertain":
+                summary["uncertain"] = max(0, summary.get("uncertain", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
+            existing["verdict"] = "unsupported"
+            existing["issue_type"] = "quotation_integrity"
+            existing["reason"] = (
+                str(existing.get("reason", ""))[:240]
+                + " "
+                + str(issue.get("reason", ""))[:300]
+            )[:600]
+            existing["source_url"] = issue.get("source_url") or existing.get("source_url", "")
+            existing["evidence_quote"] = issue.get("evidence_quote", "")
+            existing["quotation"] = quotation[:500]
+            continue
+
+        findings.append({
+            "sentence_number": len(findings) + 1,
+            "sentence": flagged_span,
+            "verdict": "unsupported",
+            "source_url": issue.get("source_url", ""),
+            "evidence_quote": issue.get("evidence_quote", ""),
+            "reason": issue.get("reason", "Quotation failed source verification.")[:300],
+            "issue_type": "quotation_integrity",
+            "quotation": quotation[:500],
+        })
+        summary["unsupported"] = summary.get("unsupported", 0) + 1
+
+    summary["reviewed_sentences"] = len(findings)
+    summary["unsupported_facts"] = sum(
+        item.get("issue_type") in {"unsupported_fact", "quotation_integrity"}
+        for item in findings if isinstance(item, dict)
+    )
+    fact_check_report["findings"] = findings
+    fact_check_report["passed"] = False
+    fact_check_report["status"] = "corrections_required"
+    fact_check_report["quotation_integrity_issues"] = quotation_issues
+    return fact_check_report
+
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -1252,6 +1333,22 @@ def create_article(
         # mixed advice/factual language and enforces the contract's modest
         # completeness floor and tiered heading requirements; no word maximum.
         editorial_policy = pipeline_contract["editorial_policy"]
+        # Add deterministic source links to exact DIRECT quotations before review.
+        linked_article = add_missing_direct_quote_links(
+            article_record["article"],
+            research_record.get("sources", []),
+            research_record.get("claim_evidence_map", []),
+        )
+        if linked_article != article_record["article"]:
+            article_record = {
+                **article_record,
+                "article": linked_article,
+                "word_count": count_article_words(linked_article),
+            }
+            validate_article_checkpoint(
+                article_record, title, primary_keyword, research_record
+            )
+
         preflight_report = analyze_article_draft(
             article_record["article"],
             minimum_words=editorial_policy["minimum_words"],
@@ -1266,8 +1363,13 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
-        _validate_article_quote_integrity(article_record["article"], research_record)
+        # Collect exact quote failures for the correction agent. Do not reject
+        # an incorrect quotation before the repair stage has a chance to fix it.
+        quotation_issues = collect_published_quotation_issues(
+            article_record["article"],
+            research_record.get("sources", []),
+            research_record.get("claim_evidence_map", []),
+        )
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
@@ -1278,6 +1380,11 @@ def create_article(
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
         )
+        fact_check_report = _append_quotation_issues(
+            fact_check_report, quotation_issues
+        )
+        if not quotation_issues:
+            _validate_article_quote_integrity(article_record["article"], research_record)
 
         quality_result = check_article_for_publication(
             article=article_record["article"],
@@ -1294,6 +1401,11 @@ def create_article(
             quality_result["passed"] = False
         quality_result["evidence_audit"] = evidence_audit
         quality_result["fact_check_report"] = fact_check_report
+        if not fact_check_report.get("passed"):
+            quality_result["errors"].append(
+                "Fact-check or quotation-integrity review found unresolved issues."
+            )
+            quality_result["passed"] = False
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
@@ -1454,6 +1566,14 @@ def create_article(
             fact_check_report = build_fact_check_report(
                 repaired_text, evidence_audit, research_record
             )
+            quotation_issues = collect_published_quotation_issues(
+                repaired_text,
+                research_record.get("sources", []),
+                research_record.get("claim_evidence_map", []),
+            )
+            fact_check_report = _append_quotation_issues(
+                fact_check_report, quotation_issues
+            )
             quality_result = check_article_for_publication(
                 article=repaired_text,
                 primary_keyword=primary_keyword,
@@ -1468,6 +1588,11 @@ def create_article(
                 quality_result["passed"] = False
             quality_result["evidence_audit"] = evidence_audit
             quality_result["fact_check_report"] = fact_check_report
+            if not fact_check_report.get("passed"):
+                quality_result["errors"].append(
+                    "Fact-check or quotation-integrity review found unresolved issues."
+                )
+                quality_result["passed"] = False
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
