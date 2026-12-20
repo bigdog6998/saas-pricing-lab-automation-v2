@@ -56,11 +56,12 @@ question actually require. Concise articles are acceptable when they fully
 answer a narrow question; complex subjects should receive enough space for
 useful detail, qualifications, and limitations.
 
-There is no fixed 500-word or 2,000-word minimum. Preflight only rejects empty
-content and enforces a 4,000-word processing-safety ceiling. That ceiling is
-not an editorial goal; topics that genuinely need more space are held for
-editorial review rather than compressed. The isolated smoke test uses a shorter
-800-word advisory target.
+Articles must contain at least 300 words. Require one section heading for
+300–499 words, two for 500–1,199 words, and three for 1,200 words or more.
+1,200+ words is preferred, not mandatory. There is no maximum article length.
+The 2,200-word default and the isolated smoke test's 800-word target are
+advisory planning targets, not approval thresholds. All other evidence,
+factual, originality, editorial, SEO, and safety checks remain mandatory.
 
 See `docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md` for the active policy,
 topic-specific planning ranges, and evidence standards.
