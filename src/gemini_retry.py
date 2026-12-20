@@ -133,6 +133,22 @@ def is_permanent_quota_error(error: Exception) -> bool:
     return any(marker in message for marker in permanent_markers)
 
 
+def is_model_daily_quota_error(error: Exception) -> bool:
+    """Identify a per-model daily quota so a distinct model can be tried once."""
+    if get_status_code(error) != 429:
+        return False
+    message = _error_text_for_classification(error)
+    model_quota_markers = (
+        "generaterequestsperdayperprojectpermodel",
+        "requestsperdayperprojectpermodel",
+        "generate_content_free_tier_requests",
+        "daily request limit for this model",
+        "daily quota for this model",
+        "model-specific daily quota",
+    )
+    return any(marker in message for marker in model_quota_markers)
+
+
 def is_retryable_error(error: Exception) -> bool:
     """Retry transient failures, not exhausted model/tier entitlements."""
     if is_model_access_error(error) or is_permanent_quota_error(error):
@@ -277,9 +293,14 @@ def generate_content_with_fallback(
         return response, primary_model
     except Exception as error:
         model_access_failure = is_model_access_error(error)
+        model_daily_quota_failure = is_model_daily_quota_error(error)
         if (
             not allow_fallback
-            or not (is_retryable_error(error) or model_access_failure)
+            or not (
+                is_retryable_error(error)
+                or model_access_failure
+                or model_daily_quota_failure
+            )
             or fallback_model == primary_model
         ):
             raise
@@ -289,6 +310,12 @@ def generate_content_with_fallback(
                 "Primary Gemini model is unavailable to this API tier "
                 f"({_safe_error_label(error)}). "
                 f"Trying fallback model: {fallback_model}."
+            )
+        elif model_daily_quota_failure:
+            print(
+                "Primary Gemini model daily quota is exhausted "
+                f"({_safe_error_label(error)}). "
+                f"Trying the distinct fallback model once within its own quota."
             )
         else:
             print(
