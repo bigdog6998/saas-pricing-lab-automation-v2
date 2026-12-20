@@ -23,12 +23,13 @@ def test_preflight_allows_custom_minimum_when_heading_tier_is_met():
     assert report["errors"] == []
 
 
-def test_preflight_does_not_reject_articles_above_4000_words():
+def test_preflight_blocks_articles_above_1200_words():
     article = "# Long Guide\n\n## Overview\n\n## Details\n\n## Cost Implications\n\n" + ("Long article. " * 2500)
     report = analyze_article_draft(article)
-    assert report["status"] == "pass"
-    assert report["word_count"] > 4000
-    assert report["maximum_words"] is None
+    assert report["status"] == "blocked"
+    assert report["word_count"] > 1200
+    assert report["maximum_words"] == 1200
+    assert any("hard maximum of 1200 words" in error for error in report["errors"])
 
 
 def test_preflight_does_not_certify_factual_claims():
@@ -55,7 +56,7 @@ def test_preflight_blocks_skeletal_article_below_completeness_floor():
         "## Considerations\n\n"
         "A final short paragraph."
     )
-    report = analyze_article_draft(article, minimum_words=500, maximum_words=4000)
+    report = analyze_article_draft(article, minimum_words=500, maximum_words=1200)
 
     assert report["status"] == "blocked"
     assert report["minimum_words"] == 500
