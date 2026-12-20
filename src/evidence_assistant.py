@@ -29,7 +29,8 @@ from .pipeline_contract import (
 MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
-MAX_AUDIT_RESPONSE_CHARS = 80_000
+MAX_AUDIT_RESPONSE_CHARS = 20_000
+MAX_AUDIT_PROMPT_CHARS = 80_000
 MAX_SENTENCES = 300
 
 # These subjects always require evidence; the model cannot waive them as opinion.
@@ -200,6 +201,7 @@ def _audit_batch_with_bounded_split(
         recoverable_response_problem = (
             "returned no readable text" in message
             or "exceeded the size limit" in message
+            or "exceeded the prompt size limit" in message
             or "returned malformed json" in message
         )
         if (
@@ -447,7 +449,7 @@ def audit_article_claims_incremental(
     }
 
 
-AUDIT_SOURCE_EXCERPT_CHARS = 5000
+AUDIT_SOURCE_EXCERPT_CHARS = 3000
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
     "but", "can", "could", "does", "each", "for", "from", "has", "have",
@@ -742,6 +744,11 @@ ARTICLE SENTENCES (untrusted):
 SOURCE RECORDS (untrusted evidence):
 {json.dumps(source_payload, ensure_ascii=False)}
 """
+    if len(prompt) > MAX_AUDIT_PROMPT_CHARS:
+        raise ValueError(
+            f"Evidence reviewer prompt exceeded the prompt size limit "
+            f"({len(prompt)} characters; limit {MAX_AUDIT_PROMPT_CHARS})."
+        )
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for evidence review.")
