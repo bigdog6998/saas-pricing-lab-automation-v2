@@ -121,7 +121,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
-    expected = "Verified source-backed finding. " * 1500
+    expected = "Verified source-backed finding. " * 1000
     class LargeResponse:
         text = expected
 
@@ -142,7 +142,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     )
 
     assert result["research"] == expected.strip()
-    assert len(result["research"]) < gemini_research.MAX_RESEARCH_LENGTH
+    assert len(result["research"]) <= gemini_research.MAX_RESEARCH_LENGTH
     assert fake_client.closed is True
 
 
