@@ -12,6 +12,7 @@ from src.pipeline_contract import build_pipeline_contract
 
 from src.article_repair_agent import (
     _actionable_repair_findings,
+    _build_compact_repair_brief,
     _apply_repair_patches,
     _normalise_quote,
     _source_records,
@@ -502,3 +503,31 @@ def test_repair_processes_all_findings_in_separate_bounded_batches(monkeypatch):
     assert result["patch_count"] == 7
     assert result["article"].count("The Basic plan costs $10 monthly.") == 7
     assert clients[0].closed is True
+
+
+
+def test_repair_brief_rejects_word_prefix_as_direct_source_quote():
+    url = "https://vendor.example/pricing"
+    source_text = "The Basic plans cost $10 monthly."
+    records = [{"source_url": url, "content": source_text}]
+    ledger = [{
+        "claim": "The Basic plan costs $10 monthly.",
+        "source_url": url,
+        "quote": "The Basic plan",
+        "qualification": "Plan name only.",
+        "evidence_status": "DIRECT",
+    }]
+    sentence = "The Basic plan costs $10 monthly."
+    report = {
+        "passed": False,
+        "findings": [{
+            "verdict": "unsupported",
+            "sentence": sentence,
+            "source_url": url,
+            "evidence_quote": "",
+            "reason": "The price is not supported by this excerpt.",
+        }],
+    }
+
+    with pytest.raises(ValueError, match="without matching source evidence"):
+        _build_compact_repair_brief(sentence, report, records, ledger)
