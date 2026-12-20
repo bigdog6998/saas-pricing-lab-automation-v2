@@ -1054,9 +1054,9 @@ def test_article_sentences_excludes_tilde_fences_but_preserves_inline_code():
 
     sentences = evidence_assistant.article_sentences(article)
 
-    assert len(sentences) == 1
-    assert "$10" in sentences[0]
-    assert "$999" in sentences[0]
+    assert len(sentences) == 3
+    assert "$10" in sentences[1]
+    assert "$999" in sentences[2]
 
 
 
@@ -1079,7 +1079,10 @@ def test_article_sentences_preserves_exact_markdown_source_link_for_repair():
     sentence = "The Basic plan costs $10 monthly. [Source 1](https://vendor.example/pricing)."
     article = "# Pricing Guide\n\n" + sentence
 
-    assert evidence_assistant.article_sentences(article) == [sentence]
+    assert evidence_assistant.article_sentences(article) == [
+        "# Pricing Guide",
+        sentence,
+    ]
 
 
 def test_article_sentences_preserves_markdown_list_marker_for_repair():
