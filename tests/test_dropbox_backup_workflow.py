@@ -371,3 +371,39 @@ def test_upload_skips_duplicate_canonical_snapshot_without_uploading(monkeypatch
     assert result["status"] == "unchanged_and_verified"
     assert result["path"] == existing_path
     assert result["file_count"] >= 2
+
+
+
+def test_restore_uses_baseline_when_no_canonical_snapshot_or_artifact_exists(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    baseline_state = _state(tmp_path / "baseline-state")
+    (baseline_state / "progress.json").write_text(
+        '{"version":1,"topics":{"baseline":{"status":"in_progress","completed_steps":[]}}}',
+        encoding="utf-8",
+    )
+    archive = tmp_path / "baseline.zip"
+    create_backup_archive(baseline_state, archive)
+
+    class FakeClient:
+        def list_backups(self, include_baseline=False):
+            if include_baseline:
+                return [{
+                    "name": "saas-pricing-lab-baseline-1.zip",
+                    "path": "/snapshots/saas-pricing-lab-baseline-1.zip",
+                }]
+            return []
+
+        def download(self, remote_path, destination):
+            assert remote_path == "/snapshots/saas-pricing-lab-baseline-1.zip"
+            shutil.copyfile(archive, destination)
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+
+    result = workflow.restore_latest(data, minimum_run_id=0)
+
+    assert result["status"] == "restored"
+    assert result["snapshot"] == "saas-pricing-lab-baseline-1.zip"
+    assert '"baseline"' in (data / "progress.json").read_text(encoding="utf-8")
