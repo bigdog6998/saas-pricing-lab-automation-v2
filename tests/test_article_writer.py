@@ -1169,7 +1169,7 @@ def test_quote_link_must_match_the_direct_ledger_source_url():
         "qualification": "As stated on the vendor pricing page.",
         "evidence_status": "DIRECT",
     }]
-    article = f'# Pricing Guide\\n\\nThe vendor states, "{quote}" [Source]({source_b})'
+    article = f'# Pricing Guide\n\nThe vendor states, "{quote}" [Source]({source_b})'
 
     issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
     assert len(issues) == 1
