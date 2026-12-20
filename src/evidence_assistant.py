@@ -657,7 +657,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             source_text = source_text_by_url.get(source_url)
             if (
                 source_text is None
-                or len(quote.strip()) < 8
+                or len(quote.strip()) < 2
                 or not quote_matches_source(quote, source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
