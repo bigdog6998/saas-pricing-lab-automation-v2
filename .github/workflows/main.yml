@@ -163,13 +163,13 @@ jobs:
               printf '{"version": 1, "topics": {}}\n' > data/progress.json
               printf '{"version": 1, "topics": {}}\n' > data/topics.json
             else
-              echo "::error::No valid previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
-              exit 1
+              echo "::notice::No GitHub progress artifact was found. Leaving the data directory ready for the protected Dropbox recovery step."
+              mkdir -p data
             fi
           fi
 
       - name: Restore newest Dropbox snapshot when connected
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.initialize_state == true)
         env:
           DROPBOX_BACKUP_ACTION: restore
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
