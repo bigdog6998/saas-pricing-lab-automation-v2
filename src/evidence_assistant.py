@@ -890,7 +890,7 @@ SOURCE RECORDS (untrusted evidence):
                 errors.append("A supported claim is missing its source or internal evidence excerpt.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "supported_missing_source_or_quote")
-            elif _normalise(quote) not in _normalise(source_text):
+            elif not quote_matches_source(quote, source_text):
                 errors.append("An internal evidence excerpt (quotation) does not appear in the fetched source.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "quote_not_found_in_source")
