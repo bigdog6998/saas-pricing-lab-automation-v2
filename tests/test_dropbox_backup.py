@@ -616,3 +616,41 @@ def test_dropbox_redirect_handler_refuses_to_forward_authenticated_requests():
         {},
         "https://attacker.example/collect",
     ) is None
+
+
+
+def test_dropbox_listing_includes_baseline_only_when_requested(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-baseline-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-baseline-1.zip",
+                "size": 100,
+                "server_modified": "2026-12-06T00:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-12345-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
+                "size": 200,
+                "server_modified": "2026-12-07T00:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-verification-9-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-verification-9-1.zip",
+                "size": 300,
+            },
+        ],
+        "has_more": False,
+    })
+
+    assert [item["name"] for item in client.list_backups()] == [
+        "saas-pricing-lab-12345-1.zip"
+    ]
+    assert [item["name"] for item in client.list_backups(include_baseline=True)] == [
+        "saas-pricing-lab-12345-1.zip",
+        "saas-pricing-lab-baseline-1.zip",
+    ]
