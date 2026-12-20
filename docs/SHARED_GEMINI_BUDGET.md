@@ -8,7 +8,10 @@
 - Automatic in-memory migration of a valid version-1 ledger to version 2 without discarding aggregate day/month counters.
 - A required shared GitHub Actions artifact named `gemini-usage-state`.
 - Repository-wide workflow serialization through the concurrency group `gemini-global-usage-ledger-v2`.
-- Retry attempts and model fallbacks are counted before each network request.
+- Retry attempts and model fallbacks are counted before each generation request.
+- SDK-internal retries are disabled (`HttpRetryOptions(attempts=1)`); the shared retry wrapper owns up to three total attempts (two retries), uses bounded exponential backoff with jitter, and permits at most one distinct fallback attempt.
+- CountTokens preflights are used before research, readiness recovery, source discovery, evidence audit, article writing, quote correction, and article repair. They are not generation requests and do not consume billed model input/output tokens.
+- Per-stage prompt ceilings are: research 36,000 tokens; readiness 16,000; source discovery 10,000; evidence audit 18,000; article writer 24,000; quote correction 10,000; article repair 12,000. An unverified or oversized prompt fails closed before generation.
 - A read-only usage report that never reads or prints API credentials.
 - A validated, secret-free site registry with SaaS Pricing Lab as the only entry and all activation permissions disabled.
 
@@ -16,7 +19,7 @@
 
 Every GitHub Actions workflow that can make a Gemini request in this repository MUST:
 
-1. Use the exact concurrency group `gemini-global-usage-ledger` with `cancel-in-progress: false`.
+1. Use the exact concurrency group `gemini-global-usage-ledger-v2` with `cancel-in-progress: false`.
 2. Restore the newest valid `gemini-usage-state` artifact from completed runs on the `main` branch before making any Gemini request.
 3. Refuse to run if no ledger exists, unless a human explicitly approves the one-time initialization.
 4. Set a deliberate `GEMINI_SITE_ID` for the site/job (lowercase letters, digits, dot, underscore, hyphen; 1–64 characters).
@@ -38,8 +41,8 @@ Do not copy this repository into several independent repositories and assume the
 - The shared artifact is retained for 90 days. A missing/expired artifact fails closed; it must never be silently replaced with an empty ledger.
 - A hard runner termination can prevent artifact upload. Keep the last completed artifact and use the explicit initialization gate only after investigating the missing history.
 - GitHub concurrency serializes this repository's participating workflows; it does not coordinate other repositories, local computers, or external applications.
-- The ledger counts attempted requests and input characters for visibility, not token usage or provider charges. It does not impose a hard spending cap and does not account for Search Grounding charges outside this SDK path.
-- The local ledger is accounting and attribution only. It does not limit request counts, input characters, tokens, or dollars. Google provider quotas and billing still apply.
+- The ledger counts attempted generation requests and input characters for visibility, not token usage or provider charges. Per-stage prompt ceilings are safety limits, not aggregate daily/monthly token or dollar caps. The ledger does not account for Search Grounding charges outside this SDK path.
+- The local ledger is accounting and attribution only. It does not limit aggregate request counts, input characters, tokens, or dollars. Per-call token ceilings are enforced separately in the model stages. Google provider quotas and billing still apply.
 - The current article-pipeline smoke test remains manual and temporary-storage-only. It does not publish, create WordPress drafts, or activate a schedule.
 - No production schedule, public publishing, WordPress write permission, or automatic updates are enabled by this work.
 
