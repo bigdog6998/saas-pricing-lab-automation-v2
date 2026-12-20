@@ -34,7 +34,7 @@ Introduce a deterministic, versioned contract assembled from the topic, prompt, 
 - Topic intent and research-policy version.
 - Evidence minimums and discovery targets, with a human-readable rationale.
 - Required source roles for the claims being investigated.
-- Advisory editorial target and a hard processing-safety ceiling (not an article-length approval gate).
+- Advisory 1,100-word editorial target and hard 1,200-word article-length approval gate, with tiered section-heading minimums.
 - Required research, source, claim-ledger, article, and quality artifact schemas.
 - Required gate sequence and the exact meaning of PASS, REVIEW, BLOCKED, and NOT_RUN.
 - Publication permissions and destination restrictions.
