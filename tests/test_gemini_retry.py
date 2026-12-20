@@ -51,7 +51,7 @@ def test_retries_temporary_error_then_succeeds():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 def test_retries_status_code_error():
@@ -70,7 +70,7 @@ def test_retries_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 def test_retries_response_status_code_error():
@@ -89,7 +89,7 @@ def test_retries_response_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 def test_does_not_retry_permanent_error():
@@ -116,8 +116,8 @@ def test_stops_after_five_failed_attempts():
     with pytest.raises(FakeAPIError):
         run_with_retry(operation, sleep=waits.append)
 
-    assert len(attempts) == 5
-    assert waits == [5, 10, 20, 30]
+    assert len(attempts) == 4
+    assert waits == [2, 4, 8]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -131,14 +131,14 @@ def test_retry_delay_does_not_exceed_maximum():
     with pytest.raises(FakeAPIError):
         run_with_retry(
             operation,
-            max_attempts=5,
+            max_attempts=4,
             base_delay=10,
             max_delay=15,
             sleep=waits.append,
         )
 
-    assert len(attempts) == 5
-    assert waits == [10, 15, 15, 15]
+    assert len(attempts) == 4
+    assert waits == [10, 15, 15]
 
 
 def test_rejects_zero_attempts():
@@ -146,8 +146,8 @@ def test_rejects_zero_attempts():
         run_with_retry(lambda: "success", max_attempts=0)
 
 def test_rejects_excessive_attempt_count():
-    with pytest.raises(ValueError, match="must not exceed 5"):
-        run_with_retry(lambda: "success", max_attempts=6)
+    with pytest.raises(ValueError, match="must not exceed 4"):
+        run_with_retry(lambda: "success", max_attempts=5)
 
 
 @pytest.mark.parametrize("setting", [
@@ -180,7 +180,7 @@ def test_retries_temporary_connection_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 @pytest.mark.parametrize(
@@ -219,7 +219,7 @@ def test_retries_google_genai_http_transport_errors(error_name):
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 
@@ -240,7 +240,7 @@ def test_retries_http_transport_base_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 
@@ -340,10 +340,9 @@ def test_falls_back_to_secondary_model_after_primary_503():
         "primary-model",
         "primary-model",
         "primary-model",
-        "primary-model",
         "fallback-model",
     ]
-    assert waits == [5, 10, 20, 30]
+    assert waits == [2, 4, 8]
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
@@ -440,7 +439,7 @@ def test_retries_gateway_deadline_timeout_504():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 
@@ -458,13 +457,13 @@ def test_retries_additional_google_documented_transient_status_codes(status_code
 
     assert run_with_retry(operation, sleep=waits.append) == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert waits == [2]
 
 
 def test_shared_gemini_http_options_disable_nested_sdk_retries():
     options = gemini_http_options()
 
-    assert options.timeout == 15 * 60 * 1000
+    assert options.timeout == 5 * 60 * 1000
     assert options.retry_options.attempts == 1
 
 
