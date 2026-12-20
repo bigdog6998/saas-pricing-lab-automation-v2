@@ -37,6 +37,28 @@ def _serialize_fact_check_report(report):
     return serialized
 
 
+def _actionable_repair_findings(report):
+    """Return only sentence-level findings explicitly marked for correction."""
+    if not isinstance(report, dict) or not isinstance(report.get("passed"), bool):
+        raise ValueError("Repair agent received an invalid fact-checker verdict.")
+    findings = report.get("findings")
+    if not isinstance(findings, list):
+        raise ValueError("Repair agent requires a structured finding list.")
+    actionable = []
+    for item in findings:
+        if not isinstance(item, dict):
+            raise ValueError("Repair agent received a malformed fact-check finding.")
+        verdict = item.get("verdict")
+        sentence = item.get("sentence")
+        if verdict in {"unsupported", "uncertain"}:
+            if not isinstance(sentence, str) or not sentence.strip():
+                raise ValueError("Actionable fact-check finding has no exact article sentence.")
+            actionable.append(sentence)
+    # A passed report is authoritative: never invoke a model just to make
+    # stylistic changes or to satisfy non-blocking review suggestions.
+    return actionable if report["passed"] is False else []
+
+
 def _normalise_quote(value):
     """Normalize whitespace consistently when matching a quote to source text."""
     return re.sub(r"\s+", " ", value).strip().casefold()
@@ -102,8 +124,8 @@ def _repair_response_diagnostics(response, article_text):
 
 
 
-def _apply_repair_patches(article, payload):
-    """Apply exact, non-overlapping sentence patches; never accept a rewritten article."""
+def _apply_repair_patches(article, payload, actionable_sentences=None):
+    """Apply exact, non-overlapping patches only inside fact-checker FIX sentences."""
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
         raise ValueError("Repair agent returned an invalid patch document.")
     patches = payload["patches"]
@@ -127,6 +149,12 @@ def _apply_repair_patches(article, payload):
             raise ValueError("Repair agent returned an incomplete patch.")
         if original == replacement:
             raise ValueError("Repair agent returned a no-op patch.")
+        if not isinstance(actionable_sentences, list) or not any(
+            original in sentence for sentence in actionable_sentences
+        ):
+            raise ValueError(
+                "Repair patch is not contained in an explicitly actionable fact-check sentence."
+            )
         first = article.find(original)
         if first < 0 or article.find(original, first + 1) >= 0:
             raise ValueError(
@@ -154,6 +182,23 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent requires an article title.")
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("Repair agent requires a primary keyword.")
+    if not isinstance(diagnostics, dict):
+        raise ValueError("Repair agent requires structured review diagnostics.")
+    fact_check_report = diagnostics.get("fact_check_report")
+    if not isinstance(fact_check_report, dict):
+        raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
+    actionable_sentences = _actionable_repair_findings(fact_check_report)
+    if not actionable_sentences:
+        return {
+            "article": article,
+            "model": "not-run",
+            "word_count": len(re.findall(r"\\b[\\w'-]+\\b", article)),
+            "patch_count": 0,
+            "attempts": 0,
+            "repair_required": False,
+            "skip_reason": "No sentence-level unsupported or uncertain finding requires correction.",
+            "approval_granted": False,
+        }
     validate_word_target(word_target)
     minimum_words = minimum_article_words(word_target)
     pipeline_contract = research_record.get("pipeline_contract")
@@ -214,14 +259,9 @@ def repair_article(article, research_record, diagnostics, title,
     if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
         raise ValueError("Repair agent requires at least one directly supported claim.")
 
-    fact_check_report = diagnostics.get("fact_check_report")
-    if not isinstance(fact_check_report, dict):
-        raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
-    if fact_check_report.get("passed") is not False and fact_check_report.get("passed") is not True:
-        raise ValueError("Repair agent received an invalid fact-checker verdict.")
     findings = fact_check_report.get("findings")
-    if not isinstance(findings, list) or not findings:
-        raise ValueError("Repair agent requires sentence-level fact-check findings.")
+    if not isinstance(findings, list):
+        raise ValueError("Repair agent requires a structured sentence-level finding list.")
 
     # Keep the correction brief separate and intact. General diagnostics are
     # lower priority and may be shortened, but fact-check instructions may not.
@@ -438,7 +478,9 @@ LEDGER CONSTRAINTS:
             patch_payload = json.loads(cleaned)
         except json.JSONDecodeError as error:
             raise RuntimeError("Repair agent did not return valid JSON patches.") from error
-        revised, patch_count = _apply_repair_patches(article, patch_payload)
+        revised, patch_count = _apply_repair_patches(
+            article, patch_payload, actionable_sentences=actionable_sentences
+        )
         revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
         if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
@@ -455,5 +497,6 @@ LEDGER CONSTRAINTS:
         "word_count": revised_word_count,
         "patch_count": patch_count,
         "attempts": attempts,
+        "repair_required": True,
         "approval_granted": False,
     }
