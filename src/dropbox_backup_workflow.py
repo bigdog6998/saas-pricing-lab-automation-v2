@@ -161,6 +161,36 @@ def upload_verified_snapshot(
         archive = root / "snapshot.zip"
         details = create_backup_archive(data_dir, archive)
         client = client_from_environment()
+        local_content_hash = dropbox_content_hash(archive)
+
+        # Production snapshots use numeric GitHub run IDs. If the newest
+        # canonical snapshot has identical Dropbox content, avoid another
+        # upload; manual baseline/verification snapshots remain independent.
+        if run_id.isdigit():
+            try:
+                existing_backups = client.list_backups()
+            except BackupError:
+                existing_backups = []
+            if (
+                existing_backups
+                and existing_backups[0].get("content_hash") == local_content_hash
+            ):
+                manifest = verify_backup_archive(archive)
+                snapshot_files = [
+                    item["path"] for item in manifest["files"]
+                ]
+                return {
+                    "status": "unchanged_and_verified",
+                    "path": existing_backups[0]["path"],
+                    "size": details["archive_bytes"],
+                    "file_count": details["file_count"],
+                    "files": snapshot_files,
+                    "retention": {
+                        "status": "unchanged_snapshot",
+                        "deletion_performed": False,
+                    },
+                }
+
         usage = client.storage_usage()
         required = archive.stat().st_size
         if usage["available_bytes"] < required:
