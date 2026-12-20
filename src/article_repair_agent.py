@@ -382,8 +382,8 @@ def _original_quote_reference(original_article, sources, claim_ledger, relevant_
             if source_text and quote_matches_source(quotation, source_text):
                 verified_urls.append(item["source_url"])
         entries.append({
-            "original_quote": quotation,
-            "verified_direct_source_urls": sorted(set(verified_urls)),
+            "q": quotation,
+            "direct": sorted(set(verified_urls)),
         })
     return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
 
@@ -599,7 +599,7 @@ words, two for 500–1,199 words, and three for 1,200 words or more.
 1,200+ words is preferred, not mandatory. There is no maximum article word count.
 Configured target: {word_target} words; it is advisory, never a reason to cut content.
 
-ORIGINAL WRITER-DRAFT QUOTATIONS (verbatim; empty source list means unverified):
+ORIGINAL WRITER-DRAFT QUOTATIONS (q is verbatim; direct lists verified source URLs):
 {original_quote_reference}
 
 COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:
