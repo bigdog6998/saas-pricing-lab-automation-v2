@@ -323,6 +323,7 @@ def article_body_lines(article: str) -> list[str]:
 def article_body_text(article: str) -> str:
     """Return body prose with Markdown link destinations and bare URLs removed."""
     text = "\n".join(article_body_lines(article))
+    text = re.sub(r"\[(?:S\d+|Source(?:\s+\d+)?)\](?:\([^)]+\))?", "", text, flags=re.IGNORECASE)
     text = re.sub(r"\[([^\]]+)\]\((?:<[^>]+>|[^)]+)\)", r"\1", text)
     text = re.sub(r"https?://\S+", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"`([^`]+)`", r"\1", text)
