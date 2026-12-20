@@ -5,6 +5,10 @@ import pytest
 from src.pipeline_contract import (
     DEFAULT_WORD_TARGET,
     MAX_ARTICLE_WORDS,
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
     count_article_words,
     REQUIRED_GATES,
     aggregate_gate_results,
@@ -163,3 +167,10 @@ def test_unknown_stage_cannot_receive_a_partial_contract_prompt():
 
 def test_article_word_count_is_consistent_for_hyphens_and_punctuation():
     assert count_article_words("Evidence-led guidance—without padding.") == 4
+
+
+def test_claim_evidence_limits_are_sized_for_focused_articles():
+    assert MAX_CLAIM_EVIDENCE_ENTRIES == 40
+    assert MAX_CLAIM_TEXT_CHARS == 300
+    assert MAX_CLAIM_QUOTE_CHARS == 500
+    assert MAX_CLAIM_QUALIFICATION_CHARS == 200
