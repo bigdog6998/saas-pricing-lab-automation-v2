@@ -280,9 +280,19 @@ def validate_repair_quotation_continuity(
             for quote in re.findall(pattern, text)
         }
 
-    introduced_quotes = extract(repaired_article) - extract(original_article)
+    original_quotes = extract(original_article)
+    repaired_quotes = extract(repaired_article)
+    introduced_quotes = repaired_quotes - original_quotes
+    removed_quotes = original_quotes - repaired_quotes
     if not introduced_quotes:
         return
+    # A replacement quote is permitted only as a one-for-one correction of
+    # wording that actually appeared in the original article.
+    if len(introduced_quotes) > len(removed_quotes):
+        raise ValueError(
+            "Article repair introduced quotations that do not correspond to "
+            "quotations in the original article."
+        )
     if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
         preview = sorted(introduced_quotes)[0][:160]
         raise ValueError(
