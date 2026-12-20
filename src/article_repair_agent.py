@@ -35,6 +35,9 @@ MAX_REPAIR_EVIDENCE_ITEMS = 2
 MAX_REPAIR_EVIDENCE_CHARS = MAX_CLAIM_QUOTE_CHARS
 MAX_REPAIR_PROMPT_CHARS = 16000
 MAX_REPAIR_OUTPUT_TOKENS = 8192
+MAX_REPAIR_PATCHES = 12
+MAX_REPAIR_PATCH_REPLACEMENT_CHARS = 1200
+MAX_REPAIR_PATCH_REASON_CHARS = 300
 
 
 def _normalise_quote(value):
@@ -270,8 +273,8 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
         raise ValueError("Repair agent returned an invalid patch document.")
     patches = payload["patches"]
-    if not isinstance(patches, list):
-        raise ValueError("Repair agent patch list is invalid.")
+    if not isinstance(patches, list) or len(patches) > MAX_REPAIR_PATCHES:
+        raise ValueError("Repair agent patch list is invalid or exceeds its safe patch limit.")
     validated = []
     occupied = []
     for patch in patches:
@@ -285,9 +288,18 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
         if (
             not isinstance(original, str) or not original.strip()
             or not isinstance(replacement, str)
+            or len(replacement) > MAX_REPAIR_PATCH_REPLACEMENT_CHARS
+            or "\\n" in replacement or "\\r" in replacement
             or not isinstance(reason, str) or not reason.strip()
+            or len(reason) > MAX_REPAIR_PATCH_REASON_CHARS
         ):
-            raise ValueError("Repair agent returned an incomplete patch.")
+            raise ValueError("Repair agent returned an incomplete or oversized patch.")
+        if re.search(r"(?m)^#{1,6}\\s+", replacement):
+            raise ValueError("Repair patch cannot introduce or restructure Markdown headings.")
+        original_urls = set(re.findall(r"https?://[^\\s)]+", original))
+        replacement_urls = set(re.findall(r"https?://[^\\s)]+", replacement))
+        if not replacement_urls.issubset(original_urls):
+            raise ValueError("Repair patch cannot introduce new source URLs or citations.")
         if original == replacement:
             raise ValueError("Repair agent returned a no-op patch.")
         if not isinstance(actionable_sentences, list) or not any(
