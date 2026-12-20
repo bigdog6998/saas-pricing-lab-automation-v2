@@ -1,7 +1,7 @@
 import re
 
 from .fact_checker import check_article_against_research
-from .pipeline_contract import MIN_ARTICLE_WORDS, required_section_headings
+from .pipeline_contract import MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS, required_section_headings
 
 
 MIN_HEADINGS = 1
@@ -40,8 +40,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
         }
 
     text = article.strip()
-    words = text.split()
-    word_count = len(words)
+    word_count = len(re.findall(r"\\b[\\w'-]+\\b", text))
 
     headings = re.findall(
         r"^#{2,3}\s+.+$",
@@ -51,6 +50,9 @@ def check_article(article: str, primary_keyword: str) -> dict:
 
     if word_count < MIN_ARTICLE_WORDS:
         errors.append(f"Article must contain at least {MIN_ARTICLE_WORDS} words.")
+
+    if word_count > MAX_ARTICLE_WORDS:
+        errors.append(f"Article must not exceed {MAX_ARTICLE_WORDS} words.")
 
     required_headings = required_section_headings(word_count)
     if len(headings) < required_headings:
