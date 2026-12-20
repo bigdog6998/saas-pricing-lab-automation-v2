@@ -1,4 +1,5 @@
 import ipaddress
+from collections import Counter
 import json
 import os
 import re
@@ -315,6 +316,32 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     return repaired
 
 
+def _extract_published_quotations(article: str) -> list:
+    """Extract substantial quoted prose while excluding Markdown link metadata."""
+    quote_scan_article = re.sub(
+        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
+        "",
+        article,
+    )
+    quote_scan_article = re.sub(
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+        "",
+        quote_scan_article,
+    )
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    )
+    quotations = []
+    for pattern in patterns:
+        quotations.extend(re.findall(pattern, quote_scan_article))
+    return quotations
+
+
 def validate_repair_quotation_continuity(
     original_article: str,
     repaired_article: str,
@@ -325,28 +352,11 @@ def validate_repair_quotation_continuity(
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-
-    def extract(text):
-        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
-        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
-        return {
-            quote
-            for pattern in patterns
-            for quote in re.findall(pattern, text)
-        }
-
-    original_quotes = extract(original_article)
-    repaired_quotes = extract(repaired_article)
-    introduced_quotes = repaired_quotes - original_quotes
-    removed_quotes = original_quotes - repaired_quotes
-    if not introduced_quotes:
+    original_counts = Counter(_extract_published_quotations(original_article))
+    repaired_counts = Counter(_extract_published_quotations(repaired_article))
+    introduced_quotes = list((repaired_counts - original_counts).elements())
+    removed_quotes = list((original_counts - repaired_counts).elements())
+    if not introduced_quotes and not removed_quotes:
         return
     # A replacement quote is permitted only as a one-for-one correction of
     # wording that actually appeared in the original article.
@@ -356,10 +366,8 @@ def validate_repair_quotation_continuity(
             "quotations in the original article."
         )
     if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        preview = sorted(introduced_quotes)[0][:160]
         raise ValueError(
-            "Article repair introduced a new or rewritten direct quotation "
-            "without source verification: " + repr(preview)
+            "Article repair changed quotations without source and DIRECT-ledger verification."
         )
 
     sources = {
@@ -376,6 +384,20 @@ def validate_repair_quotation_continuity(
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
+    for quotation in removed_quotes:
+        verified = any(
+            sources.get(entry["source_url"])
+            and normalize_quote_text(entry["quote"]) == normalize_quote_text(quotation)
+            and quote_matches_source(quotation, sources[entry["source_url"]])
+            for entry in direct_entries
+        )
+        if verified:
+            raise ValueError(
+                "Article repair removed an original quotation that was already "
+                "verified against its fetched source and DIRECT ledger: "
+                f"{quotation[:160]!r}"
+            )
+
     for quotation in introduced_quotes:
         verified = any(
             sources.get(entry["source_url"])
