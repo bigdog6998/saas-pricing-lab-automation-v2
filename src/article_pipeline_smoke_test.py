@@ -19,7 +19,7 @@ from .approved_sources import (
     distinct_independent_source_domain_count,
 )
 
-SMOKE_WORD_TARGET = 800
+SMOKE_WORD_TARGET = 1000
 
 
 def _timed_stage(label, operation):
@@ -109,8 +109,8 @@ def main() -> int:
         "vendor_domains": ["paddle.com"],
         "primary_keyword": "SaaS pricing models",
         # Use a short advisory target to keep this isolated test bounded.
-        # The shared contract requires at least 300 words; 1,200+ is preferred.
-        # There is no maximum article length.
+        # The shared contract requires 300–1,200 words inclusive.
+        # A 1,000-word target exercises the two-heading tier.
         "word_target": SMOKE_WORD_TARGET,
     }
 
