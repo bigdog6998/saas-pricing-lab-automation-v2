@@ -180,6 +180,7 @@ def test_repair_uses_only_exact_flagged_sentence_and_matching_direct_evidence(mo
     assert DIRECT_QUOTE in prompts[0]
     assert FLAGGED_SENTENCE in prompts[0]
     assert "ORIGINAL ARTICLE" in prompts[0]
+    assert "unquoted verbatim source text" in prompts[0]
     assert "complete fact-check report" not in prompts[0].casefold()
     assert "Do not rewrite" not in prompts[0] or "not a writer" in prompts[0]
     assert client.closed is True
