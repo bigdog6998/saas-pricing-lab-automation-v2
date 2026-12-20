@@ -340,3 +340,34 @@ def test_restore_latest_rejects_symlinked_live_data_directory(monkeypatch, tmp_p
         workflow.restore_latest(linked_data)
 
     assert (real_data / "progress.json").is_file()
+
+
+
+def test_upload_skips_duplicate_canonical_snapshot_without_uploading(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    source = _state(tmp_path / "data")
+    existing_path = "/snapshots/saas-pricing-lab-100-1.zip"
+    content_hash = "a" * 64
+
+    class FakeClient:
+        def list_backups(self):
+            return [{"path": existing_path, "content_hash": content_hash}]
+
+        def storage_usage(self):
+            pytest.fail("Unchanged snapshots must not query upload capacity.")
+
+        def upload(self, *args, **kwargs):
+            pytest.fail("Unchanged snapshots must not be uploaded again.")
+
+    monkeypatch.setattr(workflow, "client_from_environment", lambda: FakeClient())
+    monkeypatch.setattr(workflow, "dropbox_content_hash", lambda path: content_hash)
+
+    result = workflow.upload_verified_snapshot(
+        data_dir=source,
+        run_id="200",
+        run_attempt="1",
+    )
+
+    assert result["status"] == "unchanged_and_verified"
+    assert result["path"] == existing_path
+    assert result["file_count"] >= 2
