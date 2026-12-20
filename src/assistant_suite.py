@@ -78,7 +78,7 @@ def editorial_assistant(article):
         if len(re.findall(r"\b[\w'-]+\b", sentence)) > 40
     )
     warnings = []
-    if len(words) < 350:
+    if word_count < 350:
         warnings.append("Article is short; confirm it fully answers the reader's question.")
     if avg_sentence_words > 28:
         warnings.append("Average sentence length is high; consider simplifying.")
