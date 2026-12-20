@@ -800,9 +800,8 @@ This is a method for understanding and explaining a topic, not permission
 to invent expertise, personal experience, or factual details. For claims
 about a vendor, product, price, plan, capability, policy, performance, or
 market statistic, the supplied official source evidence remains the only
-permitted factual authority. Do not use model memory or general knowledge as factual evidence. General
-conceptual explanations are factual too: include them only when the supplied
-fetched source text directly supports them. Reader-directed recommendations
+permitted factual authority. Do not use model memory or general knowledge as factual evidence. General conceptual explanations are factual too: include them only when the
+verified research notes and DIRECT ledger excerpts support them. Reader-directed recommendations
 may be offered as clearly labeled advice, but must not imply unverified facts.
 
 SAFEGUARD-GUIDED RESEARCH AND EDITORIAL BLUEPRINT:
@@ -892,7 +891,8 @@ LEDGER-FIRST DRAFTING RULES:
 - AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
   them as facts; explain the uncertainty only where useful to the reader.
 - Every vendor-specific factual sentence must be traceable to one or more DIRECT
-  ledger entries and the exact source quotation they identify.
+  ledger entries and the exact source quotation they identify. Resolve each
+   entry's source_id using the verified official source inventory above.
 - Do not turn a quotation's existence into proof of a broader interpretation.
   If the quotation does not directly establish the proposed wording, narrow
   the wording or omit the claim.
