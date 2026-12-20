@@ -513,6 +513,18 @@ def validate_repair_quotation_continuity(
             )
 
 
+def _matching_direct_quote_urls(quotation, matching_urls, allowed_quotes):
+    """Return only source URLs whose DIRECT ledger quote matches this quotation."""
+    if allowed_quotes is None:
+        return list(matching_urls)
+    return [
+        ledger_url for ledger_url, ledger_quote in allowed_quotes
+        if ledger_url in matching_urls
+        and _normalise_published_quote(ledger_quote)
+        == _normalise_published_quote(quotation)
+    ]
+
+
 def validate_published_quotations(
     article: str, source_records: list, claim_evidence_map: list = None
 ) -> None:
@@ -558,15 +570,15 @@ def validate_published_quotations(
             raise PublishedQuotationLedgerMismatchError(
                 exact, "not_found_in_fetched_source"
             )
-        if allowed_quotes is not None and not any(
-            ledger_url in matching_urls
-            and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
-            for ledger_url, ledger_quote in allowed_quotes
-        ):
+        direct_urls = _matching_direct_quote_urls(
+            exact, matching_urls, allowed_quotes
+        )
+        if allowed_quotes is not None and not direct_urls:
             raise PublishedQuotationLedgerMismatchError(
                 exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
             )
-        if not any(url in linked_targets for url in matching_urls):
+        citation_urls = direct_urls if allowed_quotes is not None else matching_urls
+        if not any(url in linked_targets for url in citation_urls):
             raise ValueError(
                 "Every published quotation must have a clickable reference "
                 "to its matching source in the article."
@@ -617,13 +629,12 @@ def collect_published_quotation_issues(
             url for url, source_text in sources
             if quote_matches_source(quotation, source_text)
         ]
-        direct_match = allowed_quotes is None or any(
-            ledger_url in matching_urls
-            and _normalise_published_quote(ledger_quote)
-            == _normalise_published_quote(quotation)
-            for ledger_url, ledger_quote in allowed_quotes
+        direct_urls = _matching_direct_quote_urls(
+            quotation, matching_urls, allowed_quotes
         )
-        has_matching_link = any(url in linked_targets for url in matching_urls)
+        direct_match = allowed_quotes is None or bool(direct_urls)
+        citation_urls = direct_urls if allowed_quotes is not None else matching_urls
+        has_matching_link = any(url in linked_targets for url in citation_urls)
 
         if not matching_urls:
             reason = (
@@ -657,7 +668,7 @@ def collect_published_quotation_issues(
             issues.append({
                 "sentence": paragraph,
                 "verdict": "unsupported",
-                "source_url": matching_urls[0] if matching_urls else "",
+                "source_url": (direct_urls[0] if direct_urls else matching_urls[0]) if matching_urls else "",
                 "evidence_quote": quotation[:500],
                 "reason": reason[:300],
                 "issue_type": "quotation_integrity",
