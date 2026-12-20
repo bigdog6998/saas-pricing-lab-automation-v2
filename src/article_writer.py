@@ -1032,6 +1032,17 @@ Do not include commentary about these instructions.
             fallback_model,
             config=generation_config,
         )
+        usage = getattr(response, "usage_metadata", None)
+        print(
+            "[ARTICLE WRITER] "
+            f"prompt_chars={len(prompt)} research_chars={len(writer_research_text)} "
+            f"ledger_chars={len(claim_ledger_text)} safeguard_chars={len(safeguard_guidance_text)} "
+            f"source_content_chars_held_locally={len(source_content)} "
+            f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+            f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
+            f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
+            f"total_tokens={getattr(usage, 'total_token_count', None)}"
+        )
         article = getattr(response, "text", None)
 
         if not isinstance(article, str) or not article.strip():
