@@ -16,7 +16,21 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from urllib.request import HTTPRedirectHandler, build_opener
 from pathlib import Path, PurePosixPath
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Never forward Dropbox credentials or file payloads through redirects."""
+
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        return None
+
+
+def _open_no_redirect(request, timeout):
+    """Open one Dropbox request without following an HTTP redirect."""
+    opener = build_opener(_NoRedirectHandler())
+    return opener.open(request, timeout=timeout)
+
 
 MANIFEST_NAME = "backup-manifest.json"
 REQUIRED_FILES = ("progress.json", "topics.json")
@@ -352,7 +366,7 @@ class DropboxClient:
     def _request(self, url: str, data: bytes, headers: dict) -> bytes:
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with _open_no_redirect(request, timeout=self.timeout) as response:
                 raw = response.read(MAX_API_RESPONSE_BYTES + 1)
                 if len(raw) > MAX_API_RESPONSE_BYTES:
                     raise BackupError("Dropbox API response exceeded the safe size limit.")
