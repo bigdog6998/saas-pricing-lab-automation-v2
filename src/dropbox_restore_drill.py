@@ -26,7 +26,15 @@ def run_restore_drill() -> dict:
     client = client_from_environment()
     snapshots = client.list_backups()
     if not snapshots:
-        raise BackupError("No canonical Dropbox snapshot is available for restoration.")
+        all_recovery_snapshots = client.list_backups(include_baseline=True)
+        snapshots = [
+            item for item in all_recovery_snapshots
+            if isinstance(item, dict)
+            and isinstance(item.get("name"), str)
+            and item["name"].startswith("saas-pricing-lab-baseline-")
+        ]
+    if not snapshots:
+        raise BackupError("No canonical or baseline Dropbox snapshot is available for restoration.")
 
     selected = snapshots[0]
     with tempfile.TemporaryDirectory(prefix="saas-pricing-restore-drill-") as temporary:
