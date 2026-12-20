@@ -23,6 +23,7 @@ from .pipeline_contract import (
     build_pipeline_contract,
     validate_pipeline_contract,
     validate_word_target,
+    count_article_words,
     make_gate_result,
     aggregate_gate_results,
 )
@@ -459,7 +460,7 @@ def validate_article_checkpoint(
         not isinstance(word_count, int)
         or isinstance(word_count, bool)
         or word_count <= 0
-        or word_count != len(article.split())
+        or word_count != count_article_words(article)
     ):
         raise ValueError(
             "Saved article checkpoint contains an invalid word count."
@@ -1233,7 +1234,7 @@ def create_article(
 
         # Pre-review runs before the model-backed evidence audit. It flags
         # mixed advice/factual language and enforces the contract's modest
-        # completeness floor plus the 4,000-word processing ceiling.
+        # completeness floor plus the hard 1,200-word maximum.
         editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],
@@ -1342,6 +1343,12 @@ def create_article(
                     "skip_reason": repair_report["skip_reason"],
                     "approval_granted": False,
                 })
+                quality_result["repair_agent"] = {
+                    "agent": "article_repair",
+                    "attempts": repair_attempt,
+                    "history": repair_history,
+                    "approval_granted": False,
+                }
                 # The failed quality gates remain failed. Do not ask an AI to
                 # polish or rewrite an article when no sentence-level FIX exists.
                 break
@@ -1351,12 +1358,18 @@ def create_article(
                 repair_history.append({
                     "attempt": repair_attempt,
                     "model": repair_report.get("model", "not-run"),
-                    "word_count": repair_report.get("word_count", len(repaired_text.split())),
+                    "word_count": repair_report.get("word_count", count_article_words(repaired_text)),
                     "patch_count": 0,
                     "skipped": True,
                     "skip_reason": "The correction agent returned no validated article changes; original quality failures remain.",
                     "approval_granted": False,
                 })
+                quality_result["repair_agent"] = {
+                    "agent": "article_repair",
+                    "attempts": repair_attempt,
+                    "history": repair_history,
+                    "approval_granted": False,
+                }
                 # Do not spend more Gemini calls re-auditing an unchanged draft.
                 # The existing failed gates remain authoritative and block registration.
                 break
@@ -1381,7 +1394,7 @@ def create_article(
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            repaired_count = len(repaired_text.split())
+            repaired_count = count_article_words(repaired_text)
             repair_history.append({
                 "attempt": repair_attempt,
                 "model": repair_report["model"],
