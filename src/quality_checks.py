@@ -17,6 +17,15 @@ def _normalize_heading(heading: str) -> str:
     return heading.strip().casefold()
 
 
+def _mask_non_prose_for_placeholder_scan(text: str) -> str:
+    """Ignore code samples and comments when checking for unfinished placeholders."""
+    text = re.sub(r"(?is)```.*?```|~~~.*?~~~", " ", text)
+    text = re.sub(r"`[^`\\n]*`", " ", text)
+    text = re.sub(r"(?is)<(pre|code)\\b[^>]*>.*?</\\1\\s*>", " ", text)
+    text = re.sub(r"(?is)<!--.*?-->", " ", text)
+    return text
+
+
 def check_article(article: str, primary_keyword: str) -> dict:
     """Run editorial, structure, readability, and SEO checks."""
 
@@ -118,12 +127,13 @@ def check_article(article: str, primary_keyword: str) -> dict:
             "Some paragraphs are very long. Consider improving readability."
         )
 
-    if "lorem ipsum" in text.lower():
+    placeholder_text = _mask_non_prose_for_placeholder_scan(text)
+    if "lorem ipsum" in placeholder_text.lower():
         errors.append("Placeholder text was detected.")
 
     if re.search(
         r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b",
-        text,
+        placeholder_text,
         re.IGNORECASE,
     ):
         errors.append("Unfinished placeholder text was detected.")
