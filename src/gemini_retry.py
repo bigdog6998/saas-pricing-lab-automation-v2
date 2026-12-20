@@ -11,12 +11,12 @@ from google.genai import types as genai_types
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
-MAX_RETRY_ATTEMPTS = 5
+MAX_RETRY_ATTEMPTS = 4
 MAX_RETRY_DELAY_SECONDS = 60
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
 # Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
-GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
+GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
@@ -93,8 +93,8 @@ def validate_delay(name: str, value: float) -> None:
 
 def run_with_retry(
     operation: Callable[[], T],
-    max_attempts: int = 5,
-    base_delay: float = 5,
+    max_attempts: int = 4,
+    base_delay: float = 2,
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
@@ -191,7 +191,7 @@ def generate_content_with_fallback(
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
     config=None,
-    max_attempts=5,
+    max_attempts=4,
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
