@@ -182,8 +182,6 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent requires an article title.")
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         raise ValueError("Repair agent requires a primary keyword.")
-    if not isinstance(diagnostics, dict):
-        raise ValueError("Repair agent requires structured review diagnostics.")
     fact_check_report = diagnostics.get("fact_check_report")
     if not isinstance(fact_check_report, dict):
         raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
@@ -192,7 +190,7 @@ def repair_article(article, research_record, diagnostics, title,
         return {
             "article": article,
             "model": "not-run",
-            "word_count": len(re.findall(r"\\b[\\w'-]+\\b", article)),
+            "word_count": len(re.findall(r"\b[\w'-]+\b", article)),
             "patch_count": 0,
             "attempts": 0,
             "repair_required": False,
@@ -346,6 +344,8 @@ editing, polishing, or rewriting pass.
 - Return only the compact JSON patch object specified below. Every
   original_text must be copied character-for-character from the original
   article and occur exactly once. Keep patches non-overlapping and minimal.
+- Every patch must be contained within the exact sentence of an unsupported or
+  uncertain finding. Never patch a supported or general-advice sentence.
 - Return an empty patches array when no specific evidence-backed correction
   is required. Do not return the original article, a revised article, a section,
   a summary, or commentary.
