@@ -8,20 +8,36 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Iterable
 
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 3
-EDITORIAL_POLICY_VERSION = 3
+CONTRACT_SCHEMA_VERSION = 4
+EDITORIAL_POLICY_VERSION = 4
 MIN_ARTICLE_WORDS = 300
-MAX_ARTICLE_WORDS = None
+MAX_ARTICLE_WORDS = 1200
 MIN_WORD_TARGET = 500
-MAX_WORD_TARGET = 4000
-DEFAULT_WORD_TARGET = 2200
+MAX_WORD_TARGET = MAX_ARTICLE_WORDS
+DEFAULT_WORD_TARGET = 1100
 
 GATE_STATUSES = {"PASS", "REVIEW", "BLOCKED", "NOT_RUN"}
+
+def count_article_words(article: str) -> int:
+    """Count article body words consistently, excluding code, URLs and references."""
+    if not isinstance(article, str):
+        raise ValueError("Article content must be text.")
+    text = re.sub(r"(?is)\x60{3}.*?\x60{3}", " ", article)
+    text = re.split(
+        r"(?im)^\s*#{1,6}\s+(?:sources(?:\s+and\s+references)?|references)\s*$",
+        text,
+        maxsplit=1,
+    )[0]
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"(?im)^\s*\[[^\]]+\]:.*$", " ", text)
+    text = re.sub(r"https?://\S+", " ", text, flags=re.IGNORECASE)
+    return len(re.findall(r"\b[\w]+(?:['’][\w]+)*(?:-[\w]+)*\b", text))
 
 
 STAGE_SEQUENCE = (
@@ -46,7 +62,7 @@ MANDATORY_STAGE_INSTRUCTIONS = (
     "Do not treat a passing source audit as proof that every article claim is true. Independent claim-level fact-checking and citation verification remain mandatory.",
     "Do not turn unknown, ambiguous, conflicting, stale, or unsupported information into a factual assertion. Disclose a material gap or omit the claim.",
     "Preserve useful, supported detail and the reader's decision context. Do not create filler, repeat points, or shorten a substantive article into a skeletal summary.",
-    "The minimum article length is 300 words. Require one section heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. 1,200+ words is preferred, not mandatory. The target is advisory; never pad or invent.",
+    "The article body must contain 300–1,200 words. 1,200 is a hard maximum; the 1,100-word target is advisory. Require one section heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. Never pad or invent.",
     "Maintain a clear title and the required tiered section-heading count: one for 300–499 words, two for 500–1,199 words, and three for 1,200+ words. Preserve supported sections during repair.",
     "Repair only demonstrated defects using supplied evidence. Keep unaffected supported wording and depth. A repair agent cannot approve its own work.",
     "A stage must stop if the contract is missing, invalid, changed, or inconsistent. No model may waive, weaken, reinterpret, or override deterministic checks or a previous stage's failure.",
@@ -58,7 +74,7 @@ STAGE_SPECIFIC_INSTRUCTIONS = {
     "research_readiness": "Return an evidence-based READY or HOLD decision with coverage and critical gaps. Never manufacture readiness to move the workflow forward.",
     "claim_evidence_ledger": "Map each material factual claim to a specific source and exact supporting passage. Mark unsupported, ambiguous, conflicting, or absent evidence honestly.",
     "article_drafting": "Write a complete, original, useful article from the validated evidence. Answer the reader's main question early and explain relevant mechanisms, trade-offs, limitations, and decision factors only where supported.",
-    "article_preflight": "Check the 300-word minimum, tiered heading requirements, sentence coverage, source attribution, and clarity. There is no maximum article length. Flag defects; do not waive factual checks.",
+    "article_preflight": "Check the 300–1,200-word body limit, tiered heading requirements, sentence coverage, source attribution, and clarity. The 1,200-word maximum is a hard approval gate. Flag defects; do not waive factual checks.",
     "independent_fact_check": "Evaluate every factual sentence independently against fetched source text and the claim ledger. Distinguish supported, unsupported, uncertain, and non-factual content accurately.",
     "targeted_repair": "Process every fact-check finding. Correct or remove only the specific unsupported material, preserve all unaffected supported content, and retain meaningful article depth and section structure.",
     "post_repair_evidence_audit": "Re-audit the repaired article independently, including changed claims and unchanged claims where required. Do not inherit the repair agent's verdict.",
@@ -114,7 +130,7 @@ def _digest(value: dict) -> str:
 
 
 def validate_word_target(word_target: int) -> int:
-    """Validate the advisory target; it is not an article length limit."""
+    """Validate the advisory target within the hard article-length ceiling."""
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
@@ -127,7 +143,7 @@ def validate_word_target(word_target: int) -> int:
 
 
 def minimum_article_words(word_target: int) -> int:
-    """Return the fixed minimum; the target is preferred guidance only."""
+    """Return the fixed minimum; the target is guidance within the hard maximum."""
     validate_word_target(word_target)
     return MIN_ARTICLE_WORDS
 
@@ -159,18 +175,16 @@ def build_pipeline_contract(
     editorial_policy = {
         "version": EDITORIAL_POLICY_VERSION,
         "minimum_words": minimum_article_words(word_target),
-        "maximum_words": None,
+        "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": word_target,
         "target_is_advisory": True,
         "word_count_is_approval_gate": True,
         "principle": (
-            "Articles must contain at least 300 words. Require one section heading "
-            "for 300–499 words, two for 500–1,199 words, and three for 1,200 "
-            "words or more. 1,200+ words is preferred but is not an approval "
-            "threshold. The configured word target is advisory. There is no "
-            "maximum article word count. Never pad, repeat, or invent; all "
-            "other evidence, factual, editorial, SEO, and safety gates remain "
-            "mandatory."
+            "Article body must contain 300–1,200 words. 1,200 words is a hard "
+            "maximum. Require one section heading for 300–499 words, two for "
+            "500–1,199 words, and three at exactly 1,200 words. The 1,100-word "
+            "target is advisory. Never pad, repeat, or invent; all other "
+            "evidence, factual, editorial, SEO, and safety gates remain mandatory."
         ),
     }
     research_policy_id = _digest(research_policy)
