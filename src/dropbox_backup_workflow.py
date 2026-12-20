@@ -45,8 +45,13 @@ def restore_latest(
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
-    target = Path(data_dir).resolve()
+    target_path = Path(data_dir)
+    if target_path.is_symlink():
+        raise BackupError("Progress directory must not be a symbolic link.")
+    target = target_path.resolve()
     previous = target.with_name(target.name + ".pre-dropbox")
+    if previous.is_symlink():
+        raise BackupError("Previous recovery directory must not be a symbolic link.")
 
     # If the process stopped immediately after moving the live directory aside,
     # restore the original directory before attempting any new recovery.
