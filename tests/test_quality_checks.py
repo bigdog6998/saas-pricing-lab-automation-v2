@@ -434,9 +434,9 @@ def test_duplicate_content_blocks_publication(monkeypatch):
 
 def test_placeholder_words_inside_code_examples_do_not_fail_article_quality():
     article = make_valid_article() + (
-        "\\n\\n```python\\n"
-        'TODO = "lorem ipsum PLACEHOLDER"\\n'
-        "```\\n"
+        "\n\n```python\n"
+        'TODO = "lorem ipsum PLACEHOLDER"\n'
+        "```\n"
     )
 
     result = check_article(article, "CRM software")
