@@ -1795,3 +1795,44 @@ def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
             ["example.com"],
         )
     assert recovery_calls == []
+
+
+def test_quote_repair_can_downgrade_unverifiable_claim_to_absent_without_fabricating_quote():
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+    )
+    repaired = (
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: none\n"
+        "Qualification: No exact supporting passage was found.\n"
+        "Evidence status: ABSENT\n"
+    )
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url="https://example.com/pricing",
+        quotation="The Starter plan costs $25 per month.",
+    )
+    merged = research_pipeline._replace_repaired_claim_entry(
+        original,
+        repaired,
+        error,
+        source_records=[{
+            "source_url": "https://example.com/pricing",
+            "content": "Official pricing. No price is published.",
+        }],
+    )
+    verified = research_pipeline.validate_claim_evidence_map(
+        merged,
+        [{
+            "source_url": "https://example.com/pricing",
+            "content": "Official pricing. No price is published.",
+        }],
+    )
+    assert verified[0]["evidence_status"] == "ABSENT"
+    assert verified[0]["quote"] == "none"
