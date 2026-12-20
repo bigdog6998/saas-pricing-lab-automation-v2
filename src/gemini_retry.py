@@ -120,6 +120,7 @@ def is_permanent_quota_error(error: Exception) -> bool:
         "prepay funds depleted",
         "insufficient funds",
         "payment required",
+        "check your plan and billing details",
         "billing account is disabled",
         "billing account disabled",
         "daily request limit",
