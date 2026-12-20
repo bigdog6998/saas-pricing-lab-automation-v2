@@ -653,3 +653,14 @@ def test_transient_rate_limit_remains_retryable():
     error = FakeAPIError(429, "Requests per minute rate limit exceeded.")
     assert gemini_retry.is_permanent_quota_error(error) is False
     assert gemini_retry.is_retryable_error(error) is True
+
+
+
+def test_gemini_http_402_prepaid_credit_exhaustion_is_permanent():
+    error = FakeAPIError(
+        402,
+        "Your prepayment credits are depleted. Please manage billing in AI Studio.",
+    )
+
+    assert gemini_retry.is_permanent_quota_error(error) is True
+    assert gemini_retry.is_retryable_error(error) is False
