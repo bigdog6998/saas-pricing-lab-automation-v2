@@ -262,11 +262,11 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
         "original_text", "replacement_text", "reason"
     ]
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
-    assert retry_settings[0]["max_attempts"] == 1
+    assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
     assert "precision correction agent, not a writer" in prompts[0]
-    assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
+    assert "Do not rewrite, polish, summarize, expand, shorten" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
     assert "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE" in prompts[0]
     assert "Original quotation rule" in prompts[0]
@@ -396,13 +396,13 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
         )()
 
     article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
-    repair_module._repair_response_diagnostics(FakeResponse(), article, 1200)
+    repair_module._repair_response_diagnostics(FakeResponse(), "{}", 1200)
 
     output = capsys.readouterr().out
     assert "finish_reason=STOP" in output
-    assert "words=" in output
-    assert "headings=2" in output
-    assert "prompt_chars=1200" in output\n    assert "prompt_tokens=1200" in output
+    assert "response_chars=2" in output
+    assert "prompt_chars=1200" in output
+    assert "prompt_tokens=1200" in output
     assert "output_tokens=800" in output
     assert "Supported detail" not in output
 
