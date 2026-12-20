@@ -622,7 +622,7 @@ def _replace_repaired_claim_entry(
     original_matches = [
         item for item in original_entries
         if item["claim"] == normalized_claim(quote_error.claim)
-        and item["url"] == quote_error.source_url
+        and canonical_url(item["url"]) == expected_source
     ]
     if len(original_matches) != 1:
         raise ValueError(
