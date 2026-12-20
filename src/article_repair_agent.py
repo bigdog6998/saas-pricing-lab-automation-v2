@@ -13,7 +13,7 @@ from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
-from .quotation_matching import quote_matches_source
+from .quotation_matching import normalize_quote_text, quote_matches_source
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
     MAX_CLAIM_EVIDENCE_ENTRIES,
@@ -43,8 +43,8 @@ MAX_REPAIR_PATCH_REASON_CHARS = 300
 
 
 def _normalise_quote(value):
-    """Normalize whitespace consistently when matching a quote to source text."""
-    return re.sub(r"\s+", " ", value).strip()
+    """Use the same narrow, punctuation-preserving quote normalization everywhere."""
+    return normalize_quote_text(value)
 
 
 def _actionable_repair_findings(report):
@@ -339,6 +339,44 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
     return revised, len(validated)
 
 
+def _original_quote_reference(original_article, sources, claim_ledger):
+    """Describe first-draft quotations and whether each is exact DIRECT evidence."""
+    from .article_writer import _extract_published_quotations
+
+    source_text_by_url = {
+        item["source_url"]: item["content"]
+        for item in sources
+        if isinstance(item, dict)
+        and isinstance(item.get("source_url"), str)
+        and isinstance(item.get("content"), str)
+    }
+    entries = []
+    seen = set()
+    for quotation in _extract_published_quotations(original_article):
+        normalized = normalize_quote_text(quotation)
+        if not normalized or normalized in seen:
+            continue
+        seen.add(normalized)
+        verified_urls = []
+        for item in claim_ledger:
+            if (
+                not isinstance(item, dict)
+                or item.get("evidence_status") != "DIRECT"
+                or not isinstance(item.get("source_url"), str)
+                or not isinstance(item.get("quote"), str)
+                or normalize_quote_text(item["quote"]) != normalized
+            ):
+                continue
+            source_text = source_text_by_url.get(item["source_url"])
+            if source_text and quote_matches_source(quotation, source_text):
+                verified_urls.append(item["source_url"])
+        entries.append({
+            "original_quote": quotation,
+            "verified_direct_source_urls": sorted(set(verified_urls)),
+        })
+    return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
+
+
 def repair_article(article, research_record, diagnostics, title,
                    primary_keyword, word_target=1800):
     """Apply every evidence-backed correction in small, independently validated batches."""
@@ -346,6 +384,13 @@ def repair_article(article, research_record, diagnostics, title,
         raise ValueError("Repair agent received invalid article text.")
     if not isinstance(diagnostics, dict):
         raise ValueError("Repair agent requires structured review diagnostics.")
+    original_article = diagnostics.get("original_article", article)
+    if (
+        not isinstance(original_article, str)
+        or not original_article.strip()
+        or len(original_article) > MAX_REPAIR_ARTICLE_CHARS
+    ):
+        raise ValueError("Repair agent received an invalid original-draft quotation reference.")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("Repair agent requires an article title.")
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
@@ -386,6 +431,9 @@ def repair_article(article, research_record, diagnostics, title,
     claim_ledger = research_record.get("claim_evidence_map")
     if not isinstance(claim_ledger, list) or not claim_ledger:
         raise ValueError("Repair agent requires the validated claim-level evidence map.")
+    original_quote_reference = _original_quote_reference(
+        original_article, sources, claim_ledger
+    )
 
     findings = [
         item for item in fact_check_report["findings"]
@@ -428,9 +476,9 @@ def repair_article(article, research_record, diagnostics, title,
         thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
     )
 
-    # The complete original draft is kept intact for every batch. Only the
-    # flagged sentence and its local context/evidence are sent to Gemini.
-    original_article = article
+    # The first writer draft remains the quotation baseline across resumed runs.
+    # Only flagged current-article context, original quote references, and matched
+    # evidence are sent to Gemini; the full article and source corpus stay local.
     revised = article
     total_patches = 0
     batch_count = 0
@@ -454,7 +502,7 @@ def repair_article(article, research_record, diagnostics, title,
                 "findings": batch_findings,
             }
             compact_brief = _build_compact_repair_brief(
-                original_article, batch_report, sources, claim_ledger
+                revised, batch_report, sources, claim_ledger
             )
             if compact_brief is None:
                 if len(batch_findings) > 1:
@@ -505,9 +553,10 @@ STRICT CORRECTION RULES:
   examples, quotations, or plan entitlements.
 - ORIGINAL-QUOTATION CORRECTION RULE:
 {QUOTATION_INTEGRITY_POLICY}
-- The original article is the quotation reference. Any original quotation changed
-  by this repair must be restored only to exact wording verified against both its
-  matching fetched source and matching DIRECT ledger entry; otherwise remove it.
+- The first writer draft is the quotation reference across all repair runs.
+  The exact original quotations and their DIRECT-source verification status are
+  listed below. Preserve verified original wording exactly; remove unverified
+  quotations. A correction may use only exact source wording from the DIRECT ledger.
 - Do not alter quotations or supported material outside flagged sentences.
 - Every original_text must be copied character-for-character from the original
   article, occur exactly once, and be wholly contained in one flagged sentence
@@ -529,6 +578,9 @@ ARTICLE LENGTH: minimum 300 words. Require one section heading for 300–499
 words, two for 500–1,199 words, and three for 1,200 words or more.
 1,200+ words is preferred, not mandatory. There is no maximum article word count.
 Configured target: {word_target} words; it is advisory, never a reason to cut content.
+
+ORIGINAL WRITER-DRAFT QUOTATIONS (verbatim; empty source list means unverified):
+{original_quote_reference}
 
 COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:
 {fact_check_text}
