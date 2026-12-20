@@ -558,3 +558,20 @@ def test_dictionary_generation_config_receives_thinking_when_none():
     )
 
     assert result.thinking_config.thinking_level.value == "MINIMAL"
+
+
+@pytest.mark.parametrize("message", [
+    "Project spend cap exceeded.",
+    "Prepay balance is depleted.",
+    "You exceeded the daily request limit.",
+])
+def test_permanent_quota_failures_are_not_retried(message):
+    error = FakeHTTPError(429, message)
+    assert gemini_retry.is_permanent_quota_error(error) is True
+    assert gemini_retry.is_retryable_error(error) is False
+
+
+def test_transient_rate_limit_remains_retryable():
+    error = FakeHTTPError(429, "Requests per minute rate limit exceeded.")
+    assert gemini_retry.is_permanent_quota_error(error) is False
+    assert gemini_retry.is_retryable_error(error) is True
