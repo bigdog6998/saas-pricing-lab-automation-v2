@@ -1,5 +1,6 @@
 
 import copy
+import hashlib
 import os
 import re
 
@@ -905,6 +906,37 @@ def _build_pipeline_gate_report(
     return aggregate_gate_results(reports)
 
 
+def _compact_research_source_snapshot(research_record):
+    """Keep only source URLs and hashes for change detection across runs."""
+    if not isinstance(research_record, dict):
+        return None
+    source_records = research_record.get("sources")
+    if not isinstance(source_records, list):
+        source_url = research_record.get("source_url")
+        source_content = research_record.get("source_content")
+        source_records = (
+            [{"source_url": source_url, "content": source_content}]
+            if isinstance(source_url, str) and isinstance(source_content, str)
+            else []
+        )
+    snapshots = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("source_url"), str)
+            or not item["source_url"].strip()
+            or not isinstance(item.get("content"), str)
+        ):
+            continue
+        snapshots.append({
+            "source_url": item["source_url"],
+            "content_sha256": hashlib.sha256(
+                item["content"].encode("utf-8")
+            ).hexdigest(),
+        })
+    return {"sources": snapshots} if snapshots else None
+
+
 def create_article(
     topic_id: str,
     title: str,
@@ -1073,7 +1105,9 @@ def create_article(
             # product monitor can compare it with newly fetched evidence.
             prior_research = checkpoint.get("research")
             if isinstance(prior_research, dict):
-                checkpoint["previous_research"] = copy.deepcopy(prior_research)
+                checkpoint["previous_research"] = _compact_research_source_snapshot(
+                prior_research
+            )
             for key in (
                 "research",
                 "article",
