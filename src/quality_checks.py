@@ -40,7 +40,6 @@ def check_article(article: str, primary_keyword: str) -> dict:
         }
 
     text = article.strip()
-    words = text.split()
     word_count = count_article_words(text)
 
     headings = re.findall(
