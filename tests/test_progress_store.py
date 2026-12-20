@@ -817,3 +817,31 @@ def test_progress_write_fsyncs_file_and_parent_directory(tmp_path, monkeypatch):
     monkeypatch.setattr("src.progress_store.os.fsync", recording_fsync)
     save_progress("durability-check", ["research"], path=tmp_path / "progress.json")
     assert len(calls) >= 2
+
+
+
+def test_large_pipeline_reports_are_externalized_from_progress_metadata(tmp_path):
+    progress_path = tmp_path / "progress.json"
+    evidence_audit = {"passed": True, "details": "e" * 250000}
+    repair_history = [{"batch": 1, "diagnostic": "r" * 5000}]
+
+    save_progress(
+        "crm-pricing",
+        ["article_written"],
+        checkpoint_data={
+            "evidence_audit": evidence_audit,
+            "repair_history": repair_history,
+            "pipeline_inputs": {"word_target": 1800},
+        },
+        path=progress_path,
+    )
+
+    raw = load_progress(progress_path, include_content=False)
+    checkpoint = raw["topics"]["crm-pricing"]["checkpoint_data"]
+    assert "evidence_audit" not in checkpoint
+    assert "repair_history" not in checkpoint
+    assert "content_ref" in checkpoint
+
+    restored = get_topic_progress("crm-pricing", progress_path)
+    assert restored["checkpoint_data"]["evidence_audit"] == evidence_audit
+    assert restored["checkpoint_data"]["repair_history"] == repair_history
