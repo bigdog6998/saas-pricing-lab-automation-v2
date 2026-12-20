@@ -174,6 +174,8 @@ def _parse_json_response(value):
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
 MAX_AUDIT_BATCH_SENTENCES = 8
+MAX_AUDIT_PROMPT_TOKENS = 18_000
+MAX_AUDIT_LEDGER_ENTRIES_PER_BATCH = 16
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
@@ -201,6 +203,7 @@ def _audit_batch_with_bounded_split(
             "returned no readable text" in message
             or "exceeded the size limit" in message
             or "returned malformed json" in message
+            or "prompt exceeded the safe input budget" in message
         )
         if (
             not recoverable_response_problem
@@ -447,7 +450,7 @@ def audit_article_claims_incremental(
     }
 
 
-AUDIT_SOURCE_EXCERPT_CHARS = 2500
+AUDIT_SOURCE_EXCERPT_CHARS = 1800
 _AUDIT_STOPWORDS = {
     "about", "after", "also", "and", "are", "before", "being", "between",
     "but", "can", "could", "does", "each", "for", "from", "has", "have",
@@ -583,11 +586,11 @@ def _select_batch_claim_ledger(sentences, ledger):
             if overlap >= 2:
                 ranked.append((overlap, index, entry))
         ranked.sort(key=lambda item: (-item[0], item[1]))
-        for _, index, entry in ranked[:3]:
+        for _, index, entry in ranked[:2]:
             if index not in seen:
                 selected.append(entry)
                 seen.add(index)
-    return selected[:24]
+    return selected[:MAX_AUDIT_LEDGER_ENTRIES_PER_BATCH]
 
 
 def _audit_article_claims_single_batch(article, research_record, preflight_report=None):
@@ -747,6 +750,23 @@ SOURCE RECORDS (untrusted evidence):
         http_options=gemini_http_options(),
     )
     try:
+        try:
+            token_result = client.models.count_tokens(model=model, contents=prompt)
+        except Exception as error:
+            raise RuntimeError(
+                "Evidence-audit prompt token count could not be verified; no generation request was sent."
+            ) from error
+        prompt_tokens = getattr(token_result, "total_tokens", None)
+        if not isinstance(prompt_tokens, int) or isinstance(prompt_tokens, bool) or prompt_tokens <= 0:
+            raise RuntimeError("Gemini returned an invalid evidence-audit prompt token count.")
+        print(
+            f"[EVIDENCE AUDIT PROMPT] chars={len(prompt)} "
+            f"counted_tokens={prompt_tokens} limit={MAX_AUDIT_PROMPT_TOKENS}"
+        )
+        if prompt_tokens > MAX_AUDIT_PROMPT_TOKENS:
+            raise ValueError(
+                "Evidence reviewer returned no readable text because the prompt exceeded the safe input budget."
+            )
         response, used_model = generate_content_with_fallback(
             client,
             prompt,
