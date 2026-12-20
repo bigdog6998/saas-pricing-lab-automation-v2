@@ -893,7 +893,8 @@ LEDGER-FIRST DRAFTING RULES:
   plan entitlement from a general feature statement.
 - AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence. Do not present
   them as facts; explain the uncertainty only where useful to the reader.
-- Every vendor-specific factual sentence must be traceable to one or more DIRECT
+- Ledger excerpts are internal evidence only, not published citations.
+Every vendor-specific factual sentence must be traceable to one or more DIRECT
   ledger entries and the exact source quotation they identify.
 - Each source_id maps to the same-numbered Source label in the verified inventory.
 - The full fetched source pages are validated in application memory and are not
