@@ -123,7 +123,7 @@ def _attach_quote_integrity_failure(article_text, evidence_audit, error):
     record["source_url"] = ""
     record["quote"] = ""
     record["reason"] = (
-        "Original quotation failed exact fetched-source and DIRECT-ledger validation."
+        "Original quotation failed exact source, DIRECT-ledger, or citation validation."
     )
     evidence_audit["passed"] = False
     errors = evidence_audit.setdefault("errors", [])
