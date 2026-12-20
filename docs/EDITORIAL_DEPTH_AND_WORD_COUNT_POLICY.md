@@ -14,7 +14,7 @@ Status: active policy, enforced by the versioned pipeline contract.
 
 The target is guidance, not a reason to pad. The 1,200-word maximum is a real approval gate. If a topic cannot be answered accurately and usefully within 1,200 words, narrow the scope, split it into distinct topics where justified, or hold it for editorial review. Do not omit a critical qualification simply to fit the limit.
 
-Word counts are computed by one shared function across drafting, preflight, repair, quality checks, checkpoints, and reporting. It excludes code blocks, bare URLs, and a terminal Sources/References section; Markdown link labels remain countable.
+Word counts are computed by one shared function across drafting, preflight, repair, quality checks, checkpoints, and reporting. It excludes the H1 title, code blocks, bare URLs, citation-only [Source] labels, and a terminal Sources/References section; descriptive Markdown link labels and section headings remain countable.
 
 ## 2. Editorial principles
 
