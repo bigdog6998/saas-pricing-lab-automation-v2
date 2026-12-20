@@ -43,12 +43,11 @@ from .official_sources import (
 )
 from .article_writer import (
     write_article,
-    validate_published_quotations,
+    find_unverified_published_quotations,
     add_missing_direct_quote_links,
-    remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
 )
-from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
+from .evidence_assistant import article_sentences, audit_article_claims, audit_article_claims_incremental
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
@@ -76,17 +75,98 @@ MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 
 
-def _validate_article_quote_integrity(article_text, research_record):
-    """Re-run exact source and DIRECT-ledger quote checks at every pipeline handoff."""
+def _quote_integrity_report(article_text, research_record):
+    """Collect all quote failures without stopping before the correction stage."""
     sources = research_record.get("sources")
     if not isinstance(sources, list) or not sources:
         sources = [{
             "source_url": research_record.get("source_url"),
             "content": research_record.get("source_content"),
         }]
-    validate_published_quotations(
-        article_text, sources, research_record.get("claim_evidence_map")
-    )
+    ledger = research_record.get("claim_evidence_map")
+    try:
+        linked_article = add_missing_direct_quote_links(
+            article_text, sources, ledger
+        )
+        findings = find_unverified_published_quotations(
+            linked_article, sources, ledger
+        )
+        return linked_article, {
+            "passed": not findings,
+            "repairable": bool(findings),
+            "errors": [
+                {
+                    "reason": item["reason"],
+                    "matching_source_count": len(item.get("matching_urls", [])),
+                }
+                for item in findings
+            ],
+            "findings": findings,
+        }
+    except Exception as error:
+        return article_text, {
+            "passed": False,
+            "repairable": False,
+            "errors": [str(error)[:500]],
+            "findings": [],
+        }
+
+
+def _attach_quote_integrity_findings(article_text, fact_check_report, quote_report):
+    """Convert every quote failure into an exact sentence-level correction finding."""
+    if quote_report.get("passed") is True:
+        return fact_check_report
+    findings = quote_report.get("findings")
+    if not quote_report.get("repairable") or not isinstance(findings, list):
+        quote_report["repairable"] = False
+        fact_check_report.setdefault("audit_issues", []).append({
+            "type": "evidence_audit_errors",
+            "detail": "Quotation integrity could not be mapped to unique original article sentences.",
+        })
+        fact_check_report["passed"] = False
+        fact_check_report["status"] = "corrections_required"
+        return fact_check_report
+
+    sentences = article_sentences(article_text)
+    report_findings = fact_check_report.setdefault("findings", [])
+    for issue in findings:
+        quotation = issue.get("quotation")
+        if not isinstance(quotation, str) or not quotation:
+            quote_report["repairable"] = False
+            fact_check_report.setdefault("audit_issues", []).append({
+                "type": "evidence_audit_errors",
+                "detail": "A quotation integrity finding has no exact quotation span.",
+            })
+            fact_check_report["passed"] = False
+            fact_check_report["status"] = "corrections_required"
+            return fact_check_report
+        matching_sentences = [sentence for sentence in sentences if quotation in sentence]
+        if len(matching_sentences) != 1:
+            quote_report["repairable"] = False
+            fact_check_report.setdefault("audit_issues", []).append({
+                "type": "evidence_audit_errors",
+                "detail": "A quotation integrity failure did not map to one unique article sentence.",
+            })
+            fact_check_report["passed"] = False
+            fact_check_report["status"] = "corrections_required"
+            return fact_check_report
+        matching_urls = issue.get("matching_urls", [])
+        source_url = matching_urls[0] if isinstance(matching_urls, list) and len(matching_urls) == 1 else ""
+        report_findings.append({
+            "sentence_number": len(report_findings) + 1,
+            "sentence": matching_sentences[0],
+            "verdict": "unsupported",
+            "source_url": source_url,
+            "evidence_quote": "",
+            "reason": "Quotation integrity failure: " + str(issue.get("reason", "unverified quotation")),
+            "issue_type": "quotation_integrity",
+        })
+    fact_check_report["passed"] = False
+    fact_check_report["status"] = "corrections_required"
+    summary = fact_check_report.setdefault("summary", {})
+    if isinstance(summary, dict):
+        summary["quotation_integrity_errors"] = len(findings)
+    return fact_check_report
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
