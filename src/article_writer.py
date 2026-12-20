@@ -711,6 +711,9 @@ def write_article(
     if source_records:
         for item in source_records:
             source_text_by_url[item["source_url"]] = item["content"]
+            requested_url = item.get("requested_source_url")
+            if isinstance(requested_url, str) and requested_url.strip():
+                source_text_by_url[requested_url] = item["content"]
     else:
         source_text_by_url[source_url] = source_content
 
