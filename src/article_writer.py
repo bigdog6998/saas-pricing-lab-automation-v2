@@ -323,11 +323,11 @@ def _extract_published_quotations(article: str) -> list:
     # being wrapped in a link; discard only destination and title metadata.
     quote_scan_article = html.unescape(article)
     quote_scan_article = re.sub(
-        r"(?ms)^[ \\t]*(?:\\x60{3}|~~~)[^\\n]*\\n.*?^[ \\t]*(?:\\x60{3}|~~~)[ \\t]*$",
+        r"(?ms)^[ \t]*(?:\x60{3}|~~~)[^\n]*\n.*?^[ \t]*(?:\x60{3}|~~~)[ \t]*$",
         "",
         quote_scan_article,
     )
-    quote_scan_article = re.sub(r"`[^`\\n]*`", "", quote_scan_article)
+    quote_scan_article = re.sub(r"`[^`\n]*`", "", quote_scan_article)
     quote_scan_article = re.sub(
         r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
         r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
