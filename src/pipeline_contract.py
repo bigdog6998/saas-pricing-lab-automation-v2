@@ -287,10 +287,10 @@ def is_reference_section_heading(line: str) -> bool:
     """Return True for a Markdown heading that begins a reference-only section."""
     if not isinstance(line, str):
         return False
-    match = re.match(r"^\\s{0,3}#{1,6}\\s+(.+?)\\s*#*\\s*$", line)
+    match = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
     if not match:
         return False
-    heading = re.sub(r"\\s+", " ", match.group(1).strip().casefold())
+    heading = re.sub(r"\s+", " ", match.group(1).strip().casefold())
     return heading in REFERENCE_SECTION_HEADINGS
 
 
@@ -302,12 +302,12 @@ def article_body_lines(article: str) -> list[str]:
     in_code = False
     in_references = False
     for line in article.splitlines():
-        if re.match(r"^\\s{0,3}(```|~~~)", line):
+        if re.match(r"^\s{0,3}(```|~~~)", line):
             in_code = not in_code
             continue
         if in_code:
             continue
-        if re.match(r"^\\s{0,3}#{1,6}\\s+", line):
+        if re.match(r"^\s{0,3}#{1,6}\s+", line):
             if is_reference_section_heading(line):
                 in_references = True
                 continue
@@ -321,12 +321,12 @@ def article_body_lines(article: str) -> list[str]:
 
 def article_body_text(article: str) -> str:
     """Return body prose with Markdown link destinations and bare URLs removed."""
-    text = "\\n".join(article_body_lines(article))
-    text = re.sub(r"\\[([^\\]]+)\\]\\((?:<[^>]+>|[^)]+)\\)", r"\\1", text)
-    text = re.sub(r"https?://\\S+", " ", text, flags=re.IGNORECASE)
-    text = re.sub(r"`([^`]+)`", r"\\1", text)
-    text = re.sub(r"(?m)^\\s{0,3}#{1,6}\\s+", "", text)
-    text = re.sub(r"(?m)^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)", "", text)
+    text = "\n".join(article_body_lines(article))
+    text = re.sub(r"\[([^\]]+)\]\((?:<[^>]+>|[^)]+)\)", r"\1", text)
+    text = re.sub(r"https?://\S+", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s+", "", text)
+    text = re.sub(r"(?m)^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", text)
     text = re.sub(r"[*_~]", "", text)
     return text
 
@@ -334,7 +334,7 @@ def article_body_text(article: str) -> str:
 def count_article_words(article: str) -> int:
     """Count article-body words, excluding references, code, URLs, and link targets."""
     body = article_body_text(article)
-    return len(re.findall(r"\\b[\\w]+(?:[-‐‑][\\w]+)*\\b", body, flags=re.UNICODE))
+    return len(re.findall(r"\b[\w]+(?:[-‐‑][\w]+)*\b", body, flags=re.UNICODE))
 
 
 def count_section_headings(article: str) -> int:
@@ -342,7 +342,7 @@ def count_section_headings(article: str) -> int:
     return sum(
         1
         for line in article_body_lines(article)
-        if re.match(r"^\\s{0,3}#{2,3}\\s+\\S", line)
+        if re.match(r"^\s{0,3}#{2,3}\s+\S", line)
     )
 
 
