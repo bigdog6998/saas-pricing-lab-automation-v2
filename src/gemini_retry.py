@@ -129,6 +129,9 @@ def is_permanent_quota_error(error: Exception) -> bool:
         "rpd limit",
         "daily quota exhausted",
         "daily quota exceeded",
+        "generaterequestsperdayperprojectpermodel",
+        "requestsperdayperprojectpermodel",
+        "generate_content_free_tier_requests",
     )
     return any(marker in message for marker in permanent_markers)
 
