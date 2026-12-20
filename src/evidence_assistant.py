@@ -132,8 +132,7 @@ def article_sentences(article):
         line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line).strip()
         if not line:
             continue
-        # Keep source URLs out of sentence splitting and verification.
-        line = re.sub(r"https?://\S+", "[source link]", line)
+        # Preserve original Markdown links so findings remain exact repair spans.
         parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“\"'])", line)
         for part in parts:
             sentence = part.strip()
