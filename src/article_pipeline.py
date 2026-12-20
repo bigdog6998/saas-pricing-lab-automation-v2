@@ -41,12 +41,17 @@ from .official_sources import (
 )
 from .article_writer import (
     write_article,
+    PublishedQuotationLedgerMismatchError,
     validate_published_quotations,
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
 )
-from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
+from .evidence_assistant import (
+    article_sentences,
+    audit_article_claims,
+    audit_article_claims_incremental,
+)
 from .fact_check_assistant import build_fact_check_report
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
@@ -85,6 +90,59 @@ def _validate_article_quote_integrity(article_text, research_record):
     validate_published_quotations(
         article_text, sources, research_record.get("claim_evidence_map")
     )
+
+def _attach_quote_integrity_failure(article_text, evidence_audit, error):
+    """Route an original quote defect into targeted repair without approving it."""
+    if not isinstance(evidence_audit, dict) or not isinstance(error, PublishedQuotationLedgerMismatchError):
+        raise ValueError("Quotation repair handoff is invalid.")
+
+    quotation = error.quotation
+    normalized_quote = " ".join(quotation.split()).casefold()
+    matched_index = next(
+        (
+            index for index, sentence in enumerate(article_sentences(article_text))
+            if normalized_quote in " ".join(sentence.split()).casefold()
+        ),
+        None,
+    )
+    if matched_index is None:
+        raise ValueError(
+            "The invalid original quotation could not be mapped to an exact article sentence."
+        )
+
+    records = evidence_audit.get("sentences")
+    if not isinstance(records, list) or matched_index >= len(records):
+        raise ValueError(
+            "The invalid original quotation has no matching evidence-audit sentence."
+        )
+
+    record = records[matched_index]
+    if not isinstance(record, dict):
+        raise ValueError("The quotation's evidence-audit record is malformed.")
+    record["verdict"] = "unsupported"
+    record["source_url"] = ""
+    record["quote"] = ""
+    record["reason"] = (
+        "Original quotation failed exact fetched-source and DIRECT-ledger validation."
+    )
+    evidence_audit["passed"] = False
+    errors = evidence_audit.setdefault("errors", [])
+    if not isinstance(errors, list):
+        raise ValueError("Evidence-audit errors are malformed.")
+    errors.append(
+        "An original article quotation failed exact source and DIRECT-ledger validation."
+    )
+    diagnostics = evidence_audit.setdefault("failure_diagnostics", [])
+    if isinstance(diagnostics, list):
+        diagnostics.append({
+            "sentence_index": matched_index + 1,
+            "audit_record_index": matched_index + 1,
+            "issue_code": "quote_integrity_failure",
+        })
+    counts = evidence_audit.setdefault("failure_issue_counts", {})
+    if isinstance(counts, dict):
+        counts["quote_integrity_failure"] = counts.get("quote_integrity_failure", 0) + 1
+    return evidence_audit
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -1249,8 +1307,14 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
-        _validate_article_quote_integrity(article_record["article"], research_record)
+        # Detect original quotation defects before model review, but route a
+        # specific mismatch into the correction-only repair stage. Final quote
+        # validation remains mandatory after repair and before approval.
+        quote_integrity_error = None
+        try:
+            _validate_article_quote_integrity(article_record["article"], research_record)
+        except PublishedQuotationLedgerMismatchError as error:
+            quote_integrity_error = error
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
@@ -1258,6 +1322,10 @@ def create_article(
             research_record,
             preflight_report=preflight_report,
         )
+        if quote_integrity_error is not None:
+            evidence_audit = _attach_quote_integrity_failure(
+                article_record["article"], evidence_audit, quote_integrity_error
+            )
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
         )
