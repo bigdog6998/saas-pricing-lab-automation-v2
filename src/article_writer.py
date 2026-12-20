@@ -327,7 +327,7 @@ def _extract_published_quotations(article: str) -> list:
         "",
         quote_scan_article,
     )
-    quote_scan_article = re.sub(r"`[^`\n]*`", "", quote_scan_article)
+    quote_scan_article = re.sub(r"(`+)[^\n]*?\1", "", quote_scan_article)
     quote_scan_article = re.sub(
         r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
         r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
