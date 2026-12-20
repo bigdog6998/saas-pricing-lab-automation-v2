@@ -653,7 +653,7 @@ def test_repair_splits_batch_after_gemini_max_tokens_and_completes_each_finding(
     import src.article_repair_agent as repair_module
 
     article = (
-        "# Pricing Guide\\n\\n"
+        "# Pricing Guide\n\n"
         "The Basic plan costs $20 monthly. The Pro plan costs $30 monthly."
     )
     sentences = [
@@ -695,8 +695,8 @@ def test_repair_splits_batch_after_gemini_max_tokens_and_completes_each_finding(
         prompts.append(prompt)
         if len(prompts) == 1:
             return FakeResponse("", "MAX_TOKENS"), model
-        marker = "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:\\n"
-        brief_text = prompt.split(marker, 1)[1].split("\\n\\nJSON OUTPUT SHAPE", 1)[0]
+        marker = "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:\n"
+        brief_text = prompt.split(marker, 1)[1].split("\n\nJSON OUTPUT SHAPE", 1)[0]
         brief = json.loads(brief_text)
         original = brief[0]["original_sentence"]
         replacement = (
