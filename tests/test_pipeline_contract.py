@@ -39,7 +39,8 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["editorial_policy"]["target_is_advisory"] is True
     assert first["editorial_policy"]["word_count_is_approval_gate"] is True
     assert first["editorial_policy"]["minimum_words"] == 300
-    assert first["editorial_policy"]["maximum_words"] is MAX_ARTICLE_WORDS is None
+    assert first["editorial_policy"]["maximum_words"] is None
+    assert MAX_ARTICLE_WORDS is None
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
 
