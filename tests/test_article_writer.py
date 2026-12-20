@@ -671,10 +671,13 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     normalized_prompt = " ".join(calls[0].split())
     assert "meaningful editorial target" in normalized_prompt
     assert "not a rigid quota" in normalized_prompt
-    assert "4,000-word ceiling" in normalized_prompt
+    assert "There is no maximum article length" in normalized_prompt
+    assert "at least 300 words" in normalized_prompt
+    assert "one section heading for 300–499 words" in normalized_prompt
+    assert "two for 500–1,199 words" in normalized_prompt
+    assert "three for 1,200 words" in normalized_prompt
+    assert "1,200+ words is preferred, not mandatory" in normalized_prompt
     assert "Never omit material facts merely to" in normalized_prompt
-    assert f"A separate completeness floor of {article_writer.minimum_article_words(word_target)} words applies" in normalized_prompt
-    assert "not a quota to pad" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
     assert "COPY EACH DIRECT QUOTATION" not in calls[0]
