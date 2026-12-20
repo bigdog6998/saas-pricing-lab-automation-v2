@@ -48,7 +48,7 @@ MANDATORY_STAGE_INSTRUCTIONS = (
     "Do not turn unknown, ambiguous, conflicting, stale, or unsupported information into a factual assertion. Disclose a material gap or omit the claim.",
     "Preserve useful, supported detail and the reader's decision context. Do not create filler, repeat points, or shorten a substantive article into a skeletal summary.",
     "Articles must contain 300–1,200 words inclusive. Require one section heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. The target is advisory within the hard maximum; never pad or invent.",
-    "Maintain a clear title and the required tiered section-heading count: one for 300–499 words, two for 500–1,199 words, and three for 1,200+ words. Preserve supported sections during repair.",
+    "Maintain a clear title and the required tiered section-heading count: one for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. Never exceed the hard 1,200-word maximum; preserve supported sections during repair.",
     "Repair only demonstrated defects using supplied evidence. Keep unaffected supported wording and depth. A repair agent cannot approve its own work.",
     "A stage must stop if the contract is missing, invalid, changed, or inconsistent. No model may waive, weaken, reinterpret, or override deterministic checks or a previous stage's failure.",
     "No stage may authorize WordPress publishing, production updates, outreach, scheduling, or other external actions. Those require separate explicit permissions and independent gates.",
