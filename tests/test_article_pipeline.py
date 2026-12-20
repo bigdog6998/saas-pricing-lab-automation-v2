@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 
@@ -2057,3 +2059,25 @@ def test_multiple_distinct_quote_issues_in_one_paragraph_are_aggregated():
     assert {
         item["quotation"] for item in merged["findings"][0]["quotation_integrity_issues"]
     } == {first, second}
+
+
+
+def test_compact_previous_research_snapshot_stores_only_source_hashes():
+    source_url = "https://vendor.example/pricing"
+    source_content = "The Basic plan costs $10 monthly."
+
+    snapshot = article_pipeline._compact_research_source_snapshot({
+        "sources": [{
+            "source_url": source_url,
+            "content": source_content,
+            "checked_at": "2026-12-20T00:00:00+00:00",
+        }]
+    })
+
+    assert snapshot == {
+        "sources": [{
+            "source_url": source_url,
+            "content_sha256": hashlib.sha256(source_content.encode("utf-8")).hexdigest(),
+        }]
+    }
+    assert "content" not in snapshot["sources"][0]
