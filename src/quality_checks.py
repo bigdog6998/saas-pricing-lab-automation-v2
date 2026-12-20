@@ -50,7 +50,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
     headings = [
         line.strip()
         for line in body_lines
-        if re.match(r"^#{2,3}\\s+.+$", line.strip())
+        if re.match(r"^#{2,3}\s+.+$", line.strip())
     ]
     if word_count < MIN_ARTICLE_WORDS:
         errors.append(f"Article body must contain at least {MIN_ARTICLE_WORDS} words.")
@@ -61,7 +61,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
         errors.append(f"Article has {heading_count} substantive section headings; {required_headings} are required for {word_count} words.")
     main_titles = [
         line for line in body_lines
-        if re.match(r"^#\\s+.+$", line.strip())
+        if re.match(r"^#\s+.+$", line.strip())
     ]
     if len(main_titles) == 0:
         errors.append("Article must have one main title.")
@@ -70,28 +70,28 @@ def check_article(article: str, primary_keyword: str) -> dict:
     normalized_headings = [_normalize_heading(heading) for heading in headings]
     if len(normalized_headings) != len(set(normalized_headings)):
         errors.append("Duplicate section headings were detected.")
-    keyword_pattern = r"(?<![\\w-])" + re.escape(primary_keyword.strip()) + r"(?![\\w-])"
+    keyword_pattern = r"(?<![\w-])" + re.escape(primary_keyword.strip()) + r"(?![\w-])"
     keyword_count = len(re.findall(keyword_pattern, body_text, flags=re.IGNORECASE))
     if keyword_count == 0:
         errors.append("The primary keyword is missing from the article body.")
     keyword_density = keyword_count / max(word_count, 1)
     if keyword_density > MAX_KEYWORD_DENSITY:
         warnings.append("The primary keyword may be repeated too often.")
-    body_for_paragraphs = "\\n".join(body_lines)
+    body_for_paragraphs = "\n".join(body_lines)
     paragraphs = [
         paragraph.strip()
-        for paragraph in re.split(r"\\n\\s*\\n", body_for_paragraphs)
+        for paragraph in re.split(r"\n\s*\n", body_for_paragraphs)
         if paragraph.strip()
     ]
     long_paragraphs = [
         paragraph for paragraph in paragraphs
-        if len(re.findall(r"\\b[\\w]+(?:[-‐‑][\\w]+)*\\b", paragraph)) > MAX_PARAGRAPH_WORDS
+        if len(re.findall(r"\b[\w]+(?:[-‐‑][\w]+)*\b", paragraph)) > MAX_PARAGRAPH_WORDS
     ]
     if long_paragraphs:
         warnings.append("Some paragraphs are very long. Consider improving readability.")
     if "lorem ipsum" in body_text.lower():
         errors.append("Placeholder text was detected.")
-    if re.search(r"\\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\\b", body_text, re.IGNORECASE):
+    if re.search(r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b", body_text, re.IGNORECASE):
         errors.append("Unfinished placeholder text was detected.")
     return {
         "passed": len(errors) == 0,
