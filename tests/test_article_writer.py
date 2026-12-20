@@ -990,3 +990,20 @@ def test_quote_issue_collector_accepts_exact_direct_quote_with_source_link():
     }]
 
     assert article_writer.collect_published_quotation_issues(article, sources, ledger) == []
+
+
+
+def test_published_quotation_inside_markdown_link_is_still_verified():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = f'# Pricing Guide\\n\\n["{quote}"]({source_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
