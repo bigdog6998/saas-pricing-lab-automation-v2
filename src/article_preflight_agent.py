@@ -7,7 +7,14 @@ claims or overrides evidence requirements.
 """
 import re
 
-from .pipeline_contract import MIN_ARTICLE_WORDS, required_section_headings
+from .pipeline_contract import (
+    MAX_ARTICLE_WORDS,
+    MIN_ARTICLE_WORDS,
+    article_body_lines,
+    count_article_words,
+    count_section_headings,
+    required_section_headings,
+)
 MAX_CANDIDATES = 25
 MAX_SENTENCE_CHARS = 240
 
@@ -31,26 +38,22 @@ _FACT_PREDICATE = re.compile(
 
 def _sentences(article):
     prose = []
-    in_code = False
-    for line in article.splitlines():
-        if line.strip().startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code or re.match(r"^\s{0,3}#{1,6}\s+", line):
+    for line in article_body_lines(article):
+        if re.match(r"^\s{0,3}#{1,6}\s+", line):
             continue
         line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", line).strip()
         if not line:
             continue
         prose.extend(
             part.strip()
-            for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])", line)
+            for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“])", line)
             if part.strip() and re.search(r"[A-Za-z0-9]", part)
         )
     return prose
 
 
 def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
-                          maximum_words=None):
+                          maximum_words=MAX_ARTICLE_WORDS):
     """Return a bounded preflight report; never approves factual claims."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Pre-review agent requires non-empty article text.")
@@ -62,7 +65,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
             ))):
         raise ValueError("Pre-review word-count limits are invalid.")
 
-    words = re.findall(r"\b[\w'-]+\b", article)
+    word_count = count_article_words(article)
     sentences = _sentences(article)
     advice, mixed, factual = [], [], []
     for sentence in sentences:
@@ -77,14 +80,13 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
         elif has_product_subject and has_fact_predicate:
             factual.append(candidate)
 
-    word_count = len(words)
-    heading_count = len(re.findall(r"(?m)^#{2,3}\s+.+$", article))
+    heading_count = count_section_headings(article)
     required_headings = required_section_headings(word_count)
     errors = []
     if word_count < minimum_words:
         errors.append(f"Article has {word_count} words; the minimum is {minimum_words}.")
     if maximum_words is not None and word_count > maximum_words:
-        errors.append(f"Article exceeds the configured processing limit of {maximum_words} words.")
+        errors.append(f"Article exceeds the hard maximum of {maximum_words} words.")
     if heading_count < required_headings:
         errors.append(
             f"Article has {heading_count} section headings; {required_headings} are required for {word_count} words."
