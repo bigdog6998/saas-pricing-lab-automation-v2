@@ -1130,3 +1130,24 @@ def test_quote_link_inside_code_block_does_not_satisfy_published_citation():
     issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
     assert len(issues) == 1
     assert "clickable link" in issues[0]["reason"]
+
+
+
+def test_html_encoded_quote_issue_preserves_original_paragraph_span():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    paragraph = f'The vendor states: &quot;{quote}&quot;.'
+    issues = article_writer.collect_published_quotation_issues(
+        paragraph,
+        [{"source_url": source_url, "content": quote}],
+        [{
+            "claim": quote,
+            "source_url": source_url,
+            "quote": quote,
+            "qualification": "As stated on the official pricing page.",
+            "evidence_status": "DIRECT",
+        }],
+    )
+
+    assert len(issues) == 1
+    assert issues[0]["sentence"] == paragraph
