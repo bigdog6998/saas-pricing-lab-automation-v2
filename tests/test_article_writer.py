@@ -235,7 +235,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
     assert "Ledger excerpts are internal evidence" in prompt
     assert "It should explain supported information in original wording" in prompt
-    assert prompt.index("SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT") < prompt.index(
+    assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
         "EXPERT-LEVEL COMPREHENSION STANDARD"
     )
     assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompt
