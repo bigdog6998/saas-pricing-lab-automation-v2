@@ -8,16 +8,16 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
     policy = QUOTATION_INTEGRITY_POLICY
     for phrase in (
         "main drafting writer must not invent, introduce, or reproduce direct",
-        "Explain supported information in original wording",
-        "Cite each vendor-specific factual claim",
-        "exact source excerpts internally",
-        "never be pasted into an article",
-        "verify every DIRECT claim against a contiguous",
+        "It should explain supported information in original wording",
+        "Every retained quotation must have a clickable citation",
+        "Ledger excerpts are internal evidence.",
+        "restore an original quotation verbatim",
+        "matching fetched source text and a DIRECT ledger entry",
         "repair stage MUST re-read the complete ORIGINAL ARTICLE",
-        "Independent reviewers must verify each factual sentence",
-        "research, independent fact-checking, citation verification, specialist",
-        "publisher remains a fail-closed handoff",
-        "approval gates remain mandatory",
+        "The deterministic quotation validator is authoritative",
+        "Research, independent fact-checking, citation verification, specialist",
+        "final approval remain mandatory",
+        "Repair cannot approve its own work",
     ):
         assert phrase in policy
 
