@@ -221,6 +221,7 @@ def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
         '<a href="javascript:alert(1)" onclick="steal()">bad link</a>'
     )
     assert "<script" not in rendered.lower()
+    assert "alert(1)" not in rendered.lower()
     assert "javascript:" not in rendered.lower()
     assert "onclick=" not in rendered.lower()
 
