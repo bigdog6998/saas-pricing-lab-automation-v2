@@ -974,3 +974,59 @@ def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
         article_writer.validate_repair_quotation_continuity(
             original, repaired, sources, ledger
         )
+
+
+def test_writer_prompt_deduplicates_claim_map_and_omits_raw_source_pages(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    raw_marker = "RAW_SOURCE_BODY_MUST_NOT_BE_SENT_TO_WRITER"
+    record["source_content"] = (
+        raw_marker + " Official CRM pricing details from the vendor website."
+    )
+    record["source_content_length"] = len(record["source_content"])
+    record["research"] = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Official CRM pricing details are available.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: Official CRM pricing details from the vendor website.\n"
+        "Qualification: The source does not specify individual prices.\n"
+        "Evidence status: DIRECT\n\n"
+        "## Source-Based Findings\n"
+        "The official source describes the vendor's pricing information."
+    )
+
+    article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    prompt = fake_client.models.contents
+    assert "## Claim-Level Evidence Map" not in prompt
+    assert raw_marker not in prompt
+    assert "source_id" in prompt
+    assert "[Source 1] https://example.com/pricing" in prompt
+    assert "exact_quote" in prompt
+    assert "Source-Based Findings" in prompt
+    assert fake_client.closed is True
+
+
+def test_writer_stops_before_gemini_when_research_notes_exceed_prompt_budget(monkeypatch):
+    client_calls = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        article_writer.genai,
+        "Client",
+        lambda **kwargs: client_calls.append(kwargs),
+    )
+    record = valid_research_record()
+    record["research"] = "Research notes. " * 3000
+
+    with pytest.raises(ValueError, match="concise writer prompt budget"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+    assert client_calls == []
