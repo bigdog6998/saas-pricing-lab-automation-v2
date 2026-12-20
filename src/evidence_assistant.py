@@ -661,7 +661,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             if (
                 source_text is None
                 or len(quote.strip()) < 8
-                or _normalise(quote) not in _normalise(source_text)
+                or not quote_matches_source(quote, source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         elif source_url and source_url.lower() not in {"none", "n/a", "not applicable"} and source_url not in source_text_by_url:
@@ -906,7 +906,7 @@ SOURCE RECORDS (untrusted evidence):
                 errors.append("A supported claim is missing its source or internal evidence excerpt.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "supported_missing_source_or_quote")
-            elif _normalise(quote) not in _normalise(source_text):
+            elif not quote_matches_source(quote, source_text):
                 errors.append("An internal evidence excerpt (quotation) does not appear in the fetched source.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "quote_not_found_in_source")
