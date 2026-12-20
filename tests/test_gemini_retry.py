@@ -1,5 +1,6 @@
 import socket
 
+import httpx
 import pytest
 
 
@@ -200,8 +201,7 @@ def test_rejects_invalid_retry_delays(setting):
 
 @pytest.mark.parametrize("error_name", ["TimeoutException", "ConnectError"])
 def test_retries_google_genai_http_transport_errors(error_name):
-    httpx2 = pytest.importorskip("httpx2")
-    error_class = getattr(httpx2, error_name)
+    error_class = getattr(httpx, error_name)
     attempts = []
     waits = []
 
@@ -224,7 +224,6 @@ def test_retries_google_genai_http_transport_errors(error_name):
 
 
 def test_retries_http_transport_base_error():
-    httpx2 = pytest.importorskip("httpx2")
     attempts = []
     waits = []
 
@@ -232,7 +231,7 @@ def test_retries_http_transport_base_error():
         attempts.append(1)
 
         if len(attempts) == 1:
-            raise httpx2.TransportError("temporary transport failure")
+            raise httpx.TransportError("temporary transport failure")
 
         return "success"
 
