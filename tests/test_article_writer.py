@@ -914,21 +914,21 @@ def test_repair_quotation_continuity_ignores_markdown_link_titles():
 
 
 
-def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
+def test_article_writer_blocks_research_notes_over_writer_budget_before_gemini(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["research"] = "Verified research detail. " * 1600
     assert len(record["research"]) > 30000
     assert len(record["research"]) <= article_writer.MAX_RESEARCH_LENGTH
 
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(ValueError, match="concise writer prompt budget"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert result["article"] == FakeResponse.text
-    assert fake_client.closed is True
+    assert fake_client.closed is False
 
 
 def test_article_writer_has_no_duplicate_top_level_definitions():
