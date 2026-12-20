@@ -280,7 +280,7 @@ def _read_topic_content(topic_id, content_ref, progress_path):
         raise ValueError("Saved research content has an invalid format.")
     if "article" in result and not isinstance(result["article"], dict):
         raise ValueError("Saved article content has an invalid format.")
-    if "original_article" in result and (
+    if "original_article" in result and result["original_article"] is not None and (
         not isinstance(result["original_article"], str)
         or not result["original_article"].strip()
         or len(result["original_article"]) > 100000
@@ -288,9 +288,13 @@ def _read_topic_content(topic_id, content_ref, progress_path):
         raise ValueError("Saved original-draft quotation reference has an invalid format.")
     dictionary_content_keys = CONTENT_KEYS - {"original_article", "repair_history"}
     for key in dictionary_content_keys:
-        if key in result and not isinstance(result[key], dict):
+        if key in result and result[key] is not None and not isinstance(result[key], dict):
             raise ValueError(f"Saved {key.replace('_', ' ')} content has an invalid format.")
-    if "repair_history" in result and not isinstance(result["repair_history"], list):
+    if (
+        "repair_history" in result
+        and result["repair_history"] is not None
+        and not isinstance(result["repair_history"], list)
+    ):
         raise ValueError("Saved repair history has an invalid format.")
     return result
 
