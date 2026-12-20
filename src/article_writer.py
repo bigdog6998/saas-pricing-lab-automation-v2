@@ -729,8 +729,9 @@ STRICT EVIDENCE RULES:
 - Every material factual sentence must be traceable to one or more DIRECT entries.
 - Do not imply a plan includes a feature unless the matching source says so.
 - If a material detail is not established, say it is not stated or omit it.
-- Do not introduce direct quotations, testimonials, or blockquotes. Exact source
-  excerpts are internal evidence only; paraphrase accurately or omit.
+- Do not introduce direct quotations, testimonials, or blockquotes. Do not copy
+  long source sentences verbatim without quote marks. Exact source excerpts are
+  internal evidence only; paraphrase accurately in original wording or omit.
 - Use only the supplied direct official HTTPS URLs for citations. Do not add
   affiliate, referral, tracking, sponsored, shortened, or invented links.
 - SaaS Pricing Lab is AdSense-only; do not imply a commercial relationship with vendors.
