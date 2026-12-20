@@ -598,7 +598,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
-        4, 4, 1
+        8, 8, 2
     ]
     assert result["passed"] is True
     assert result["sentence_count"] == len(sentences)
