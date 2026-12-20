@@ -428,3 +428,77 @@ def test_repair_fails_closed_when_passed_report_contains_unsupported_findings():
                 "verdict": "unsupported",
             }],
         })
+
+
+
+def test_repair_processes_all_findings_in_separate_bounded_batches(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    sentences = [
+        f"The Basic plan costs $20 monthly for scenario {index}."
+        for index in range(1, 8)
+    ]
+    article = "# Pricing Guide\\n\\n## Pricing\\n\\n" + "\\n\\n".join(sentences)
+    prompts = []
+    batches = [sentences[:6], sentences[6:]]
+
+    class FakeResponse:
+        def __init__(self, text):
+            self.text = text
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            batch = batches[len(prompts)]
+            prompts.append(contents)
+            return FakeResponse(json.dumps({
+                "patches": [{
+                    "original_text": sentence,
+                    "replacement_text": "The Basic plan costs $10 monthly.",
+                    "reason": "The matching official source confirms the $10 monthly price.",
+                } for sentence in batch]
+            }))
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.models = FakeModels()
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+
+    clients = []
+    def make_client(**kwargs):
+        client = FakeClient(**kwargs)
+        clients.append(client)
+        return client
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(repair_module.genai, "Client", make_client)
+
+    def fake_generate(client, prompt, model, fallback, **kwargs):
+        return client.models.generate_content(model=model, contents=prompt), model
+
+    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fake_generate)
+
+    record = _repair_inputs()
+    findings = [{
+        "sentence_number": index,
+        "sentence": sentence,
+        "verdict": "unsupported",
+        "source_url": "https://vendor.example/pricing",
+        "evidence_quote": "The Basic plan costs $10 monthly.",
+        "reason": "The sentence states an unsupported $20 amount.",
+    } for index, sentence in enumerate(sentences, start=1)]
+    result = repair_article(
+        article=article,
+        research_record=record,
+        diagnostics={"fact_check_report": {"passed": False, "findings": findings}},
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+
+    assert len(prompts) == 2
+    assert result["attempts"] == 2
+    assert result["patch_count"] == 7
+    assert result["article"].count("The Basic plan costs $10 monthly.") == 7
+    assert clients[0].closed is True
