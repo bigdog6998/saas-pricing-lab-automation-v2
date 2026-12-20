@@ -362,3 +362,19 @@ PR #134 (`Harden adaptive research discovery and evidence roles`) is open for CI
 - Source-role and discovery-policy versions invalidate stale caches and checkpoints.
 - Evidence shortfalls now carry structured source/discovery diagnostics into failure checkpoints and isolated smoke-test logs.
 - The smoke test has five distinct publisher seeds and remains isolated. No live Gemini smoke test, WordPress draft, or website action was run during this phase.
+
+
+### 2026-12-20 full-system audit addendum — current status
+
+This addendum supersedes earlier statements in this file about the active article length, repair prompt design, and whether a six-hour cron trigger exists.
+
+- The main workflow **does contain** a six-hour cron trigger. Scheduled processing is skipped unless the repository variable SIX_HOUR_AUTOMATION_ENABLED is explicitly set to true. The trigger itself does not enable processing. Public auto-publishing, automatic updates, and outreach remain hard-disabled in the workflow.
+- The latest user-run isolated smoke test before this audit was run #87. It failed in article repair with Gemini MAX_TOKENS; the repair request contained approximately 34,140 prompt tokens and returned no usable patch. No WordPress or website action occurred.
+- The audit branch audit/full-system-repair-cost-reduction is based on the merged main revision after PR #255. It is not merged and has not changed the live site, WordPress, scheduler settings, or main-branch runtime.
+- Proposed editorial contract on this branch: 300-word minimum, 1,200-word hard maximum, 1,100-word default target, one heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. The isolated smoke test target is 1,000 words.
+- Proposed repair redesign: Gemini receives only exact flagged sentence context and up to two directly matched DIRECT ledger excerpts per finding, not the full article, full source corpus, complete evidence ledger, full fact-check report, or broad diagnostics. The original article remains in application memory for exact-span and uniqueness validation. The correction response is constrained JSON; unresolved findings remain blocking.
+- The repair request is bounded by a 16,000-character prompt ceiling, an 8,192-token output ceiling, and low reasoning. The repair agent is limited to one compact correction pass and does not silently fall back to a second model. A no-op correction skips unnecessary downstream re-audits and leaves the original failed gates in force.
+- A canonical word-count function is being applied across drafting, preflight, quality checks, repair, and saved checkpoints to prevent mismatched article word counts.
+- The writer's redundant second full-article quotation rewrite has been removed on the audit branch. A draft that violates the no-direct-quotation rule now fails closed instead of spending another full generation to rewrite the article.
+- The current audit has identified and patched these issues on the branch, but the full repository review and CI validation are still in progress. No live Gemini smoke test has been run as part of this code review.
+- Publishing remains disabled. No article was published, no WordPress draft was created, no website update was made, and no six-hour activation variable was changed.
