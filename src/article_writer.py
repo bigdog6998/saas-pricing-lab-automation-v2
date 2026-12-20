@@ -11,6 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
+from .evidence_assistant import article_sentences
 from .pipeline_contract import (MAX_ARTICLE_WORDS, minimum_article_words, count_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions)
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -495,6 +496,41 @@ def find_unverified_published_quotations(
             errors.append({
                 "quotation": exact,
                 "reason": "missing_clickable_source_link",
+                "matching_urls": matching_urls,
+            })
+    # Long exact source sentences must not be copied without quotation marks.
+    # Short factual phrases are intentionally excluded to avoid flagging ordinary
+    # plan names, prices, labels, and common boilerplate.
+    seen_unquoted = set()
+    for sentence in article_sentences(article):
+        if sentence.lstrip().startswith(">") or re.search(r'["“”„‘’].+["“”„‘’]', sentence):
+            continue
+        plain = re.sub(
+            r"\[Source(?:\s+\d+)?\]\([^)]*\)",
+            " ",
+            sentence,
+            flags=re.IGNORECASE,
+        )
+        plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", plain)
+        plain = re.sub(r"https?://\S+", " ", plain, flags=re.IGNORECASE)
+        plain = re.sub(r"[*_#]", "", plain).replace(chr(96), "")
+        plain = re.sub(r"\s+", " ", plain).strip()
+        normalized_plain = _normalise_published_quote(plain)
+        if (
+            len(plain) < 80
+            or len(re.findall(r"\b[\w'-]+\b", plain)) < 12
+            or normalized_plain in seen_unquoted
+        ):
+            continue
+        seen_unquoted.add(normalized_plain)
+        matching_urls = [
+            url for url, source_text in sources
+            if quote_matches_source(plain, source_text)
+        ]
+        if matching_urls:
+            errors.append({
+                "quotation": sentence,
+                "reason": "unquoted_verbatim_source_text",
                 "matching_urls": matching_urls,
             })
     return errors
