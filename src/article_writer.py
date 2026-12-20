@@ -277,7 +277,6 @@ def add_missing_direct_quote_links(
             # Duplicate sentence integrity is reported by the independent
             # fact-check gate; do not fail before that report can be built.
             continue
-            continue
         insertions.append((occurrences[0] + len(sentence), f" [Source]({source_url})"))
 
     repaired = article
