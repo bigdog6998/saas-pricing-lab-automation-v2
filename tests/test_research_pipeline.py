@@ -1253,6 +1253,9 @@ def test_invalid_research_quote_uses_one_source_targeted_repair(tmp_path, monkey
     assert quote_calls[0][1] == "https://example.com/pricing"
     assert "The Starter plan costs $20 per month." in quote_calls[0][3]
     assert result["model"] == "repair-model"
+    assert "## Source-Based Findings" in result["research"]
+    assert "## Research Readiness" in result["research"]
+    assert "Decision: READY" in result["research"]
     assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
     assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
     assert len(fetch_calls) == 1
