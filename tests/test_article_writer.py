@@ -698,3 +698,33 @@ def test_source_link_in_previous_paragraph_does_not_validate_quote():
     }]
     errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
     assert errors[0]["reason"] == "missing_clickable_source_link"
+
+
+def test_long_verbatim_source_sentence_without_quote_marks_is_blocked():
+    copied = (
+        "Businesses can compare the published plan features, billing terms, "
+        "support options, usage limits, and contract conditions before making "
+        "a purchasing decision."
+    )
+    article = "# Pricing Guide\n\n" + copied + " [Source](https://example.com/pricing)."
+    sources = [{"source_url": "https://example.com/pricing", "content": copied}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": "Official CRM pricing details from the vendor website.",
+        "evidence_status": "DIRECT",
+    }]
+    errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
+    assert errors[0]["reason"] == "unquoted_verbatim_source_text"
+    assert copied in errors[0]["quotation"]
+
+
+def test_short_exact_price_sentence_is_not_mistaken_for_long_verbatim_copying():
+    sentence = "The Basic plan costs $10 per month."
+    article = f"# Pricing Guide\n\n{sentence}"
+    sources = [{"source_url": "https://example.com/pricing", "content": sentence}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": sentence,
+        "evidence_status": "DIRECT",
+    }]
+    assert article_writer.find_unverified_published_quotations(article, sources, ledger) == []
