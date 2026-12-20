@@ -123,13 +123,14 @@ def render_markdown_for_wordpress(article_markdown):
             output_format="html5",
         )
         _reject_affiliate_links(rendered)
-        sanitized = bleach.clean(
+        sanitized = nh3.clean(
             rendered,
             tags=ALLOWED_HTML_TAGS,
+            clean_content_tags={"script", "style", "iframe", "object", "embed"},
             attributes=ALLOWED_HTML_ATTRIBUTES,
-            protocols={"http", "https", "mailto"},
-            strip=True,
+            url_schemes={"http", "https", "mailto"},
             strip_comments=True,
+            link_rel=None,
         )
     except ValueError:
         raise
