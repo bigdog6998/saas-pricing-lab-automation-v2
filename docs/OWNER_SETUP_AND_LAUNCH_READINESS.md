@@ -6,7 +6,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 
 - The core application is integrated on `main`; PR #72 added exact least-privilege WordPress role enforcement. PR #73's Gemini budget, regression-test, documentation, and GitHub Actions maintenance changes are merged into `main`.
 - Automation and all website-facing permissions remain disabled by default.
-- The current workflow is a safety check; it has no six-hour publishing schedule.
+- The main workflow has a six-hour cron trigger, but scheduled processing is skipped unless the owner explicitly sets `SIX_HOUR_AUTOMATION_ENABLED=true`. The trigger alone does not activate article processing.
 - WordPress integration is staging-only and draft-only. A separately approved staging end-to-end test created and remotely verified one unpublished draft with a featured image. No production WordPress writes or public publishing have been performed.
 - A separate staging copy is available at `https://staging.saaspricinglab.com`; the production site is `https://saaspricinglab.com`.
 - The first staging end-to-end draft test has already passed. Any additional staging write test still requires separate approval and must be limited to a specific operation. No production-site write, public publishing, updating, or scheduled content is authorized.
@@ -147,5 +147,5 @@ The staging environment and dedicated `saas_automation` account are already conf
 - PR #73 is merged into `main` (merge commit `aabef2b4db84eefb8cfaac7596d77b8d14470439`). Its reviewed head passed 707 automated tests, the safety check, 246 quality-gate tests, and 27 retry/recovery tests. Post-merge Automated tests (run 49112975715) and Safety check (run 49112975660) both passed.
 - Gemini request-count defaults remain exactly 160 attempts per UTC day and 3,200 per UTC month. Validated configuration maxima remain 500/day and 5,000/month. No live Gemini API request was made during these code checks.
 - The verified staging draft test is historical approval for that one test only. No repeat staging write is authorized by this status note.
-- Public publishing, auto-updates, outreach, and the six-hour schedule remain disabled. The schedule is design-only; no cron trigger is configured.
+- Public publishing, auto-updates, outreach, and six-hour article processing remain disabled behind separate owner-controlled gates. A six-hour cron trigger is configured, but it skips unless `SIX_HOUR_AUTOMATION_ENABLED=true`.
 - Dropbox backup code and isolated restore tests exist. A synthetic Dropbox verification was successful, but a full populated project snapshot and a complete website/database/media backup are not yet verified.
