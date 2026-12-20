@@ -237,3 +237,29 @@ def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
         )
 
     assert fake_client.closed is True
+
+
+def test_research_rejects_response_above_shared_brief_budget(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class OversizedResponse:
+        text = "x" * (gemini_research.MAX_RESEARCH_LENGTH + 1)
+
+    class OversizedClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            return OversizedResponse()
+
+    fake_client = OversizedClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    with pytest.raises(ValueError, match="research exceeds the allowed size"):
+        gemini_research.research(
+            "Prepare a concise evidence-based research brief.",
+            "Official source content supports the finding.",
+        )
+
+    assert fake_client.closed is True
