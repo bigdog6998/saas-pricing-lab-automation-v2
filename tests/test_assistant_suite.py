@@ -388,3 +388,16 @@ def test_editorial_assistant_runs_and_reports_short_article_warning():
     assert report["word_count"] > 0
     assert report["status"] == "review"
     assert any("Article is short" in warning for warning in report["warnings"])
+
+
+def test_compliance_assistant_ignores_high_risk_phrase_in_code_fence():
+    article = (
+        "Review the vendor's security documentation before choosing.\n\n"
+        "\x60\x60\x60text\n"
+        "The vendor is HIPAA certified.\n"
+        "\x60\x60\x60"
+    )
+    report = compliance_assistant(article, {"sentences": []})
+
+    assert report["status"] == "pass"
+    assert report["high_risk_phrases"] == []
