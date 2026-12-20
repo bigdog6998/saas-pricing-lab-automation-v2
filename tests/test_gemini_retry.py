@@ -14,8 +14,8 @@ from src.gemini_retry import gemini_http_options, run_with_retry
 
 
 class FakeAPIError(Exception):
-    def __init__(self, code):
-        super().__init__(f"API error {code}")
+    def __init__(self, code, message=None):
+        super().__init__(message or f"API error {code}")
         self.code = code
 
 
@@ -342,6 +342,50 @@ def test_falls_back_to_secondary_model_after_primary_503():
         "fallback-model",
     ]
     assert waits == [2, 4, 8]
+
+
+def test_free_tier_model_limit_zero_falls_back_without_wasted_retries():
+    from src.gemini_retry import (
+        generate_content_with_fallback,
+        is_model_access_error,
+        is_retryable_error,
+    )
+
+    class FakeModels:
+        def __init__(self):
+            self.models_called = []
+
+        def generate_content(self, model, contents, config=None):
+            self.models_called.append(model)
+            if model == "gemini-4-carbon":
+                raise FakeAPIError(
+                    429,
+                    "RESOURCE_EXHAUSTED: limit: 0 on Free Tier for gemini-4-carbon",
+                )
+            return type("Response", (), {"text": "flash fallback response"})()
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    waits = []
+    error = FakeAPIError(429, "RESOURCE_EXHAUSTED: limit: 0 on Free Tier")
+    assert is_model_access_error(error) is True
+    assert is_retryable_error(error) is False
+
+    response, used_model = generate_content_with_fallback(
+        client,
+        "small writer test prompt",
+        "gemini-4-carbon",
+        "gemini-3.8-flash",
+        sleep=waits.append,
+    )
+
+    assert response.text == "flash fallback response"
+    assert used_model == "gemini-3.8-flash"
+    assert client.models.models_called == ["gemini-4-carbon", "gemini-3.8-flash"]
+    assert waits == []
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
