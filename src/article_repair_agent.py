@@ -339,7 +339,7 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
     return revised, len(validated)
 
 
-def _original_quote_reference(original_article, sources, claim_ledger):
+def _original_quote_reference(original_article, sources, claim_ledger, relevant_quotations=None):
     """Describe first-draft quotations and whether each is exact DIRECT evidence."""
     from .article_writer import _extract_published_quotations
 
@@ -352,9 +352,16 @@ def _original_quote_reference(original_article, sources, claim_ledger):
     }
     entries = []
     seen = set()
+    relevant = None
+    if relevant_quotations is not None:
+        relevant = {
+            normalize_quote_text(item)
+            for item in relevant_quotations
+            if isinstance(item, str) and normalize_quote_text(item)
+        }
     for quotation in _extract_published_quotations(original_article):
         normalized = normalize_quote_text(quotation)
-        if not normalized or normalized in seen:
+        if not normalized or normalized in seen or (relevant is not None and normalized not in relevant):
             continue
         seen.add(normalized)
         verified_urls = []
@@ -431,10 +438,6 @@ def repair_article(article, research_record, diagnostics, title,
     claim_ledger = research_record.get("claim_evidence_map")
     if not isinstance(claim_ledger, list) or not claim_ledger:
         raise ValueError("Repair agent requires the validated claim-level evidence map.")
-    original_quote_reference = _original_quote_reference(
-        original_article, sources, claim_ledger
-    )
-
     findings = [
         item for item in fact_check_report["findings"]
         if isinstance(item, dict) and item.get("verdict") in {"unsupported", "uncertain"}
@@ -496,6 +499,18 @@ def repair_article(article, research_record, diagnostics, title,
             batch_sentences = [
                 item["sentence"] for item in batch_findings
             ]
+            from .article_writer import _extract_published_quotations
+            batch_quotations = [
+                quotation
+                for sentence in batch_sentences
+                for quotation in _extract_published_quotations(sentence)
+            ]
+            original_quote_reference = _original_quote_reference(
+                original_article,
+                sources,
+                claim_ledger,
+                relevant_quotations=batch_quotations,
+            )
             batch_report = {
                 **fact_check_report,
                 "passed": False,
