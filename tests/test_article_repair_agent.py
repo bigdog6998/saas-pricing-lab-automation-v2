@@ -179,20 +179,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     retry_settings = []
 
     class FakeResponse:
-        text = """# Repaired Article
-
-## First section
-
-""" + ("Useful supported detail. " * 180) + """
-
-## Second section
-
-More supported detail.
-
-## Third section
-
-Final supported detail.
-"""
+        text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
 
     class FakeModels:
         def generate_content(self, model, contents, config=None):
@@ -242,22 +229,18 @@ Final supported detail.
         title="Pricing Guide",
         primary_keyword="pricing",
     )
-    assert result["article"].startswith("# Repaired Article")
+    assert result["article"].endswith("A short draft with the verified correction.")
+    assert result["patch_count"] == 1
     assert len(retry_settings) == 1
     assert retry_settings[0]["config"].max_output_tokens == 32768
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "MEDIUM"
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
-    assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
-    assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompts[0]
-    assert "HANDOFF REQUIREMENT" in prompts[0]
-    assert "Do not override, relax," in prompts[0]
-    assert "or reinterpret any safeguard" in prompts[0]
-    assert "Do not collapse a substantive" in prompts[0]
-    assert "tiered heading" in prompts[0]
-    assert "Preserve every supported, decision-useful fact" in prompts[0]
-    assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
+    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
+    assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
+    assert "Return an empty patches array" in prompts[0]
+    assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
     assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
     assert "correct it to the exact" in prompts[0]
@@ -292,3 +275,29 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
     assert "prompt_tokens=1200" in output
     assert "output_tokens=800" in output
     assert "Supported detail" not in output
+
+
+
+def test_repair_agent_applies_only_unique_exact_patches():
+    from src.article_repair_agent import _apply_repair_patches
+
+    original = "# Title\\n\\n## Section\\n\\nThe plan costs $10.\\n\\nAnother paragraph."
+    revised, count = _apply_repair_patches(original, {"patches": [{
+        "original_text": "The plan costs $10.",
+        "replacement_text": "The plan costs $12.",
+        "reason": "The supplied official source verifies $12."
+    }]})
+    assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
+    assert count == 1
+
+
+def test_repair_agent_rejects_ambiguous_patch_text():
+    from src.article_repair_agent import _apply_repair_patches
+
+    original = "Repeated sentence.\\n\\nRepeated sentence."
+    with pytest.raises(ValueError, match="one unique exact span"):
+        _apply_repair_patches(original, {"patches": [{
+            "original_text": "Repeated sentence.",
+            "replacement_text": "Corrected sentence.",
+            "reason": "A verified correction."
+        }]})
