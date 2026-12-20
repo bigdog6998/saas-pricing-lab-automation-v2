@@ -6,7 +6,7 @@ def valid_article():
         "Businesses should compare available features, pricing terms, "
         "support options, and integrations before choosing software "
         "for their teams. "
-    ) * 35
+    ) * 20
 
     return f"""# CRM Software Pricing Guide
 
