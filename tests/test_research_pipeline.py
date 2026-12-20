@@ -1204,50 +1204,7 @@ def test_claim_evidence_map_still_rejects_substantively_inaccurate_quotes():
         research_pipeline.validate_claim_evidence_map(brief, source)
 
 
-def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkeypatch):
-    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
-    valid_research = research_pipeline.research
-    first_result = valid_research(
-        "initial",
-        source_content=(
-            "VERIFIED SOURCE 1: https://example.com/pricing\n"
-            "Official pricing information. The Starter plan costs $20 per month."
-        ),
-    )
-    first_result["research"] = first_result["research"].replace(
-        "Exact quotation: The Starter plan costs $20 per month.",
-        "Exact quotation: The Starter plan costs $25 per month.",
-    )
-    responses = [first_result]
-    attempt_prompts = []
-
-    def research_with_one_repair(prompt, source_content=""):
-        attempt_prompts.append(prompt)
-        if responses:
-            return responses.pop(0)
-        return valid_research(prompt, source_content=source_content)
-
-    monkeypatch.setattr(research_pipeline, "research", research_with_one_repair)
-    result = research_pipeline.research_official_source(
-        "quote-repair-topic",
-        "Research official pricing.",
-        "https://example.com/pricing",
-        ["example.com"],
-    )
-
-    assert len(attempt_prompts) == 2
-    assert "BOUNDED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
-    assert "https://example.com/pricing" in attempt_prompts[1]
-    assert "The Starter plan costs $25 per month." in attempt_prompts[1]
-    assert "do not keep it DIRECT" in attempt_prompts[1]
-    assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
-    assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
-    assert len(fetch_calls) == 1
-
-
-def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
-    tmp_path, monkeypatch
-):
+def test_invalid_research_quote_uses_one_source_targeted_repair(tmp_path, monkeypatch):
     _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
     valid_research = research_pipeline.research
     initial = valid_research(
@@ -1262,75 +1219,116 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
         "Exact quotation: The Starter plan costs $20 per month.",
         "Exact quotation: The Starter plan costs $25 per month.",
     )
-    # A focused repair may return only the corrected evidence entry. The
-    # pipeline must merge it into the already validated brief, not require
-    # Gemini to regenerate unrelated sections or the readiness decision.
-    repair_only = {
-        "research": (
-            "## Claim-Level Evidence Map\n"
-            "Claim: The Starter plan costs $20 per month.\n"
-            "Source URL: https://example.com/pricing\n"
-            "Exact quotation: The Starter plan costs $20 per month.\n"
-            "Qualification: Monthly price as stated.\n"
-            "Evidence status: DIRECT\n"
-        ),        "model": "repair-model",
-    }
-    responses = [invalid, repair_only]
-    prompts = []
+    monkeypatch.setattr(
+        research_pipeline, "research",
+        lambda prompt, source_content="": invalid,
+    )
+    quote_calls = []
 
-    def research_with_focused_repair(prompt, source_content=""):
-        prompts.append(prompt)
-        return responses.pop(0)
+    def targeted_quote_repair(claim, source_url, rejected_quote, source_content):
+        quote_calls.append((claim, source_url, rejected_quote, source_content))
+        return {
+            "research": (
+                f"Claim: {claim}\n"
+                f"Source URL: {source_url}\n"
+                "Exact quotation: The Starter plan costs $20 per month.\n"
+                "Qualification: Monthly price as stated.\n"
+                "Evidence status: DIRECT"
+            ),
+            "model": "repair-model",
+        }
 
-    monkeypatch.setattr(research_pipeline, "research", research_with_focused_repair)
+    monkeypatch.setattr(
+        research_pipeline, "repair_claim_quote", targeted_quote_repair
+    )
     result = research_pipeline.research_official_source(
-        "quote-repair-preserve-readiness",
+        "quote-repair-topic",
         "Research official pricing.",
         "https://example.com/pricing",
         ["example.com"],
     )
 
-    assert len(prompts) == 2
-    assert result["research_readiness"]["decision"] == "READY"
-    assert "## Research Readiness" in result["research"]
+    assert len(quote_calls) == 1
+    assert quote_calls[0][0] == "The Starter plan costs $20 per month."
+    assert quote_calls[0][1] == "https://example.com/pricing"
+    assert "The Starter plan costs $20 per month." in quote_calls[0][3]
     assert result["model"] == "repair-model"
-    assert result["claim_evidence_map"][0]["quote"] == (
-        "The Starter plan costs $20 per month."
-    )
-    assert "## Source-Based Findings" in result["research"]
+    assert result["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
+    assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
     assert len(fetch_calls) == 1
 
 
-def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
+def test_two_invalid_quotes_are_repaired_individually_without_repeating_full_research(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
-    valid_research = research_pipeline.research
-    base = valid_research(
-        "initial",
-        source_content=(
-            "VERIFIED SOURCE 1: https://example.com/pricing\n"
-            "Official pricing information. The Starter plan costs $20 per month."
-        ),
+    source_text = (
+        "Official pricing information. The Starter plan costs $20 per month. "
+        "The Pro plan costs $50 per month."
     )
-    invalid_one = dict(base)
-    invalid_one["research"] = base["research"].replace(
-        "Exact quotation: The Starter plan costs $20 per month.",
-        "Exact quotation: The Starter plan costs $25 per month.",
+    monkeypatch.setattr(
+        research_pipeline,
+        "fetch_official_page",
+        lambda url, approved_domains: {
+            "source_url": url,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": source_text,
+        },
     )
-    invalid_two = dict(base)
-    invalid_two["research"] = base["research"].replace(
-        "Exact quotation: The Starter plan costs $20 per month.",
-        "Exact quotation: The Starter plan costs $30 per month.",
+    base = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n\n"
+        "Claim: The Pro plan costs $50 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Pro plan costs $55 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+        "## Source-Based Findings\nVerified pricing information.\n"
+        "## Pricing and Plans\nPlan prices are stated.\n"
+        "## Features and Limitations\nNo unsupported feature claims.\n"
+        "## Missing Information\nNone.\n"
+        "## Conflicting Information\nNone.\n"
+        "## General Observations\nNone.\n"
+        "## Research Readiness\nDecision: READY\n"
+        "Core questions covered: plan prices.\n"
+        "Critical gaps: none"
     )
-    responses = [invalid_one, invalid_two, base]
-    prompts = []
+    research_calls = []
 
-    def research_with_two_repairs(prompt, source_content=""):
-        prompts.append(prompt)
-        return responses.pop(0)
+    def fake_research(prompt, source_content=""):
+        research_calls.append(prompt)
+        return {
+            "research": base,
+            "model": "research-model",
+            "source_content_length": len(source_content),
+        }
 
-    monkeypatch.setattr(research_pipeline, "research", research_with_two_repairs)
+    monkeypatch.setattr(research_pipeline, "research", fake_research)
+    quote_calls = []
+
+    def targeted_quote_repair(claim, source_url, rejected_quote, fetched_source):
+        quote_calls.append(claim)
+        exact = (
+            "The Starter plan costs $20 per month."
+            if "Starter" in claim else "The Pro plan costs $50 per month."
+        )
+        return {
+            "research": (
+                f"Claim: {claim}\n"
+                f"Source URL: {source_url}\n"
+                f"Exact quotation: {exact}\n"
+                "Qualification: Monthly price.\nEvidence status: DIRECT"
+            ),
+            "model": "quote-repair-model",
+        }
+
+    monkeypatch.setattr(
+        research_pipeline, "repair_claim_quote", targeted_quote_repair
+    )
     result = research_pipeline.research_official_source(
         "two-quote-repair-topic",
         "Research official pricing.",
@@ -1338,15 +1336,12 @@ def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
         ["example.com"],
     )
 
-    assert len(prompts) == 3
-    assert "BOUNDED CLAIM-QUOTE REPAIR (1/2)" in prompts[1]
-    assert "BOUNDED CLAIM-QUOTE REPAIR (2/2)" in prompts[2]
-    assert result["claim_evidence_map"][0]["quote"] == (
-        "The Starter plan costs $20 per month."
-    )
-    assert len(fetch_calls) == 1
-
-
+    assert len(research_calls) == 1
+    assert len(quote_calls) == 2
+    assert result["claim_evidence_map"][0]["quote"] == "The Starter plan costs $20 per month."
+    assert result["claim_evidence_map"][1]["quote"] == "The Pro plan costs $50 per month."
+    assert result["research_readiness"]["decision"] == "READY"
+    assert len(fetch_calls) == 0
 def test_claim_evidence_map_requires_direct_evidence():
     brief = (
         "## Claim-Level Evidence Map\nClaim: Billing is unclear.\n"
