@@ -959,9 +959,9 @@ def test_article_writer_has_no_duplicate_top_level_definitions():
 
 def test_repair_quotation_continuity_accepts_exact_source_verified_correction():
     source_url = "https://example.com/pricing"
-    original = '# Pricing Guide\\n\\nThe vendor states, "The Basic plan costs $10 monthly."'
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
     corrected_quote = "The Basic plan costs $12 monthly."
-    repaired = f'# Pricing Guide\\n\\nThe vendor states, "{corrected_quote}"'
+    repaired = f'# Pricing Guide\n\nThe vendor states, "{corrected_quote}"'
     sources = [{"source_url": source_url, "content": corrected_quote}]
     ledger = [{
         "claim": corrected_quote,
@@ -978,8 +978,8 @@ def test_repair_quotation_continuity_accepts_exact_source_verified_correction():
 
 def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
     source_url = "https://example.com/pricing"
-    original = '# Pricing Guide\\n\\nThe vendor states, "The Basic plan costs $10 monthly."'
-    repaired = '# Pricing Guide\\n\\nThe vendor states, "The Basic plan costs $12 monthly."'
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $12 monthly."'
     sources = [{"source_url": source_url, "content": "The Basic plan costs $12 per month."}]
     ledger = [{
         "claim": "The Basic plan costs $12 monthly.",
