@@ -108,7 +108,7 @@ def seo_assistant(article, title, primary_keyword):
     word_count = count_article_words(article)
     keyword_count = len(keyword_pattern.findall(article)) if keyword_pattern else 0
     density = keyword_count / max(word_count, 1)
-    headings = re.findall(r"^\s{0,3}#{1,6}\s+(.+)$", article, re.MULTILINE)
+    headings = re.findall(r"^\s{0,3}#{2,3}\s+(.+)$", article, re.MULTILINE)
     errors, warnings = [], []
     if not keyword:
         errors.append("Primary keyword was not supplied; search-intent review is limited.")
