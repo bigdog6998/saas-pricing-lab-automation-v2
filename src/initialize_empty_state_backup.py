@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .dropbox_backup import BackupError
+from .dropbox_backup import BackupError, client_from_environment
 from .dropbox_backup_workflow import upload_verified_snapshot
 from .progress_store import load_progress
 from .topic_manager import load_topics
@@ -80,7 +80,25 @@ def main() -> None:
         raise BackupError("Explicit empty-history confirmation is required.")
 
     data_dir = initialize_empty_state()
-    result = upload_verified_snapshot(data_dir=data_dir)
+
+    # Never create an empty baseline when a canonical project snapshot already
+    # exists. The baseline uses a distinct filename prefix so normal recovery
+    # cannot mistake it for a later production progress snapshot.
+    client = client_from_environment()
+    if client.list_backups():
+        raise BackupError(
+            "A canonical project backup already exists; refusing to create an empty baseline."
+        )
+
+    run_id = os.getenv("GITHUB_RUN_ID", "manual")
+    run_attempt = os.getenv("GITHUB_RUN_ATTEMPT", "1")
+    if not run_id.isalnum() or not run_attempt.isalnum():
+        raise BackupError("Empty baseline run identifier is invalid.")
+    result = upload_verified_snapshot(
+        data_dir=data_dir,
+        run_id=f"baseline{run_id}",
+        run_attempt=run_attempt,
+    )
 
     if result.get("status") != "uploaded_and_verified":
         raise BackupError("A verified Dropbox baseline backup was not confirmed.")
@@ -94,6 +112,7 @@ def main() -> None:
     print("Article pipeline: not run")
     print("WordPress requests or writes: 0")
     print("Public publishing: 0")
+    print("Baseline snapshot excluded from automatic project restore")
     print("Remote backup deletion: 0")
 
 
