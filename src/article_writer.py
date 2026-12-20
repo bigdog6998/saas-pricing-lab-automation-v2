@@ -219,8 +219,26 @@ def _normalise_published_quote(value: str) -> str:
     return normalize_quote_text(value)
 
 
+def _mask_code_spans(article: str) -> str:
+    """Remove code, comments, and non-rendered source blocks before link checks."""
+    masked = list(article)
+    patterns = (
+        r"(?ms)^[ \\t]*(?:\\x60{3,}|~{3,})[^\\n]*\\n.*?^[ \\t]*(?:\\x60{3,}|~{3,})[ \\t]*$",
+        r"(\\x60+)[^\\n]*?\\1",
+        r"(?is)<(pre|code|script|style)\\b[^>]*>.*?</\\1\\s*>",
+        r"(?s)<!--.*?-->",
+    )
+    for pattern in patterns:
+        for match in re.finditer(pattern, article):
+            for position in range(*match.span()):
+                if article[position] != "\\n":
+                    masked[position] = " "
+    return "".join(masked)
+
+
 def _published_link_targets(article: str) -> set:
-    """Extract exact destinations from common clickable Markdown link forms."""
+    """Extract exact rendered destinations, excluding links inside code samples."""
+    article = _mask_code_spans(article)
     targets = set()
 
     # Inline links, including angle-bracket destinations and optional titles.
