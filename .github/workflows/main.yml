@@ -44,7 +44,9 @@ permissions:
 # ledger, so give each PR its own group instead of blocking behind live runs.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('gemini-pr-check-{0}', github.event.pull_request.number) || 'gemini-global-usage-ledger-v2' }}
-  cancel-in-progress: false
+  # Cancel stale PR-only safety runs when a newer commit arrives. Main runs
+  # retain their ledger lock and are never cancelled mid-checkpoint.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
