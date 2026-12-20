@@ -592,7 +592,7 @@ class DropboxClient:
                 temporary = Path(handle.name)
                 total = 0
                 try:
-                    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    with _open_no_redirect(request, timeout=self.timeout) as response:
                         while True:
                             # Read at most one bounded chunk beyond the limit.
                             chunk = response.read(min(1024 * 1024, MAX_ARCHIVE_BYTES - total + 1))
