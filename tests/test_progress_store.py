@@ -664,7 +664,11 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     save_progress(
         "crm-pricing",
         ["research", "draft"],
-        checkpoint_data={"research": research, "article": article},
+        checkpoint_data={
+            "research": research,
+            "article": article,
+            "original_article": "# CRM Pricing Guide\\n\\nFirst writer draft.",
+        },
         path=path,
     )
 
@@ -672,6 +676,7 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     checkpoint = raw["topics"]["crm-pricing"]["checkpoint_data"]
     assert "research" not in checkpoint
     assert "article" not in checkpoint
+    assert "original_article" not in checkpoint
     assert checkpoint["content_ref"]["version"] == 1
     assert len(checkpoint["content_ref"]["sha256"]) == 64
 
@@ -688,6 +693,7 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     restored = get_topic_progress("crm-pricing", path)
     assert restored["checkpoint_data"]["research"] == research
     assert restored["checkpoint_data"]["article"] == article
+    assert restored["checkpoint_data"]["original_article"] == "# CRM Pricing Guide\\n\\nFirst writer draft."
     assert "content_ref" not in restored["checkpoint_data"]
 
 
@@ -701,6 +707,7 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         checkpoint_data={
             "research": {"research": "Research text."},
             "article": {"title": "CRM Pricing Guide", "article": "Article text."},
+            "original_article": "First writer draft.",
         },
         path=path,
     )
@@ -709,6 +716,7 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
     checkpoint = metadata["topics"]["crm-pricing"]["checkpoint_data"]
     assert "article" not in checkpoint
     assert "research" not in checkpoint
+    assert "original_article" not in checkpoint
     assert "content_ref" in checkpoint
 
     content = load_topic_content(
@@ -717,6 +725,7 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         metadata["topics"]["crm-pricing"],
     )
     assert content["article"]["article"] == "Article text."
+    assert content["original_article"] == "First writer draft."
 
 
 def test_missing_external_content_fails_closed(tmp_path):
