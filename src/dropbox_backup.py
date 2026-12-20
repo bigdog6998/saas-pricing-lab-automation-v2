@@ -21,6 +21,18 @@ from pathlib import Path, PurePosixPath
 MANIFEST_NAME = "backup-manifest.json"
 REQUIRED_FILES = ("progress.json", "topics.json")
 OPTIONAL_STATE_FILES = ("gemini_usage.json",)
+TRANSIENT_LOCK_FILES = frozenset({
+    "progress.json.lock",
+    "topics.json.lock",
+    "gemini_usage.json.lock",
+})
+ALLOWED_ROOT_ENTRIES = frozenset({
+    *REQUIRED_FILES,
+    *OPTIONAL_STATE_FILES,
+    "content",
+    "research",
+    *TRANSIENT_LOCK_FILES,
+})
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 10_001  # Includes the manifest entry.
@@ -68,6 +80,18 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
     output = Path(archive_path)
     if not root.is_dir():
         raise BackupError("Backup source directory is unavailable.")
+
+    unexpected = {item.name for item in root.iterdir()} - ALLOWED_ROOT_ENTRIES
+    if unexpected:
+        raise BackupError(
+            "Backup source contains unrecognized data entries; refusing to omit them."
+        )
+    for lock_name in TRANSIENT_LOCK_FILES:
+        lock_path = root / lock_name
+        if lock_path.exists() and (
+            lock_path.is_symlink() or not lock_path.is_file()
+        ):
+            raise BackupError("Backup source contains an invalid transient lock file.")
 
     selected = []
     for required in REQUIRED_FILES:
