@@ -367,7 +367,7 @@ def validate_repair_quotation_continuity(
         )
     if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
         raise ValueError(
-            "Article repair changed quotations without source and DIRECT-ledger verification."
+            "Article repair introduced a new or rewritten direct quotation or removed an original quotation without source and DIRECT-ledger verification."
         )
 
     sources = {
