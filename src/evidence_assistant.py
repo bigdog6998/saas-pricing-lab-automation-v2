@@ -115,8 +115,12 @@ def article_sentences(article):
         raise ValueError("No article prose was available for evidence review.")
     if len(sentences) > MAX_SENTENCES:
         raise ValueError("Article contains too many sentences for evidence review.")
-    if any(len(sentence) > MAX_ARTICLE_SENTENCE_CHARS for sentence in sentences):
-        raise ValueError("Article contains a sentence above the 1,500-character audit limit.")
+    if any(
+        len(re.sub(r"https?://\S+", "", sentence, flags=re.IGNORECASE))
+        > MAX_ARTICLE_SENTENCE_CHARS
+        for sentence in sentences
+    ):
+        raise ValueError("Article contains a sentence above the 1,500-character prose audit limit.")
     return sentences
 
 
