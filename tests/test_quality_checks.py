@@ -162,26 +162,14 @@ def test_missing_keyword_argument_fails():
     assert "A primary keyword is required." in result["errors"]
 
 
-def test_short_complete_article_can_pass_without_a_word_count_threshold():
-    article = """# CRM Software
-
-## Introduction
-
-A short introduction to CRM software.
-
-## Pricing
-
-Compare the published pricing details.
-
-## Conclusion
-
-Choose based on your needs.
-"""
+def test_300_to_499_word_article_passes_with_one_section_heading():
+    article = "# CRM Software\\n\\n## Introduction\\n\\n" + ("CRM software helps teams organize customer information and compare workflows. " * 8)
 
     result = check_article(article, "CRM software")
 
     assert result["passed"] is True
-    assert result["word_count"] < 500
+    assert 300 <= result["word_count"] < 500
+    assert result["heading_count"] == 1
     assert result["errors"] == []
 
 
