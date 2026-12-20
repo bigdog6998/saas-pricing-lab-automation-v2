@@ -205,7 +205,7 @@ REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE — STRICT:
 - Before editing, re-read the complete ORIGINAL ARTICLE below and identify every
   quotation that was already present in that original draft.
 - For each original quotation, locate its matching validated official source and
-  matching DIRECT claim-ledger excerpt. Compare the complete quotation.
+  matching DIRECT claim-ledger excerpt (the matching DIRECT ledger entry). Compare the complete quotation.
 - If the original quotation differs from the source, correct it to the exact
   source wording. Preserve every word, number, unit, punctuation mark, condition,
   and qualification. Do not paraphrase or silently improve quoted wording.
