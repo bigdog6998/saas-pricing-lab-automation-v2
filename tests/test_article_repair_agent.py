@@ -646,3 +646,85 @@ def test_repair_quote_reference_filters_to_quotes_in_current_batch():
         "original_quote": second,
         "verified_direct_source_urls": [],
     }]
+
+
+
+def test_repair_splits_batch_after_gemini_max_tokens_and_completes_each_finding(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    article = (
+        "# Pricing Guide\\n\\n"
+        "The Basic plan costs $20 monthly. The Pro plan costs $30 monthly."
+    )
+    sentences = [
+        "The Basic plan costs $20 monthly.",
+        "The Pro plan costs $30 monthly.",
+    ]
+    findings = [{
+        "sentence_number": index,
+        "sentence": sentence,
+        "verdict": "unsupported",
+        "source_url": "https://vendor.example/pricing",
+        "evidence_quote": "The Basic plan costs $10 monthly.",
+        "reason": "The stated price is unsupported.",
+    } for index, sentence in enumerate(sentences, start=1)]
+
+    class FakeResponse:
+        def __init__(self, text, finish_reason):
+            self.text = text
+            self.candidates = [type("Candidate", (), {"finish_reason": finish_reason})()]
+            self.prompt_feedback = None
+            self.usage_metadata = None
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.closed = False
+            self.models = type("Models", (), {})()
+
+        def close(self):
+            self.closed = True
+
+    clients = []
+    def make_client(**kwargs):
+        client = FakeClient(**kwargs)
+        clients.append(client)
+        return client
+
+    prompts = []
+    def fake_generate(client, prompt, model, fallback, **kwargs):
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return FakeResponse("", "MAX_TOKENS"), model
+        marker = "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:\\n"
+        brief_text = prompt.split(marker, 1)[1].split("\\n\\nJSON OUTPUT SHAPE", 1)[0]
+        brief = json.loads(brief_text)
+        original = brief[0]["original_sentence"]
+        replacement = (
+            "The Basic plan costs $10 monthly."
+            if original == sentences[0]
+            else ""
+        )
+        return FakeResponse(json.dumps({"patches": [{
+            "original_text": original,
+            "replacement_text": replacement,
+            "reason": "The supplied source does not support the original claim.",
+        }]}), "STOP"), model
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(repair_module.genai, "Client", make_client)
+    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fake_generate)
+
+    result = repair_article(
+        article=article,
+        research_record=_repair_inputs(),
+        diagnostics={"fact_check_report": {"passed": False, "findings": findings}},
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+
+    assert len(prompts) == 3
+    assert result["attempts"] == 2
+    assert result["patch_count"] == 2
+    assert "The Basic plan costs $10 monthly." in result["article"]
+    assert "The Pro plan costs $30 monthly." not in result["article"]
+    assert clients[0].closed is True
