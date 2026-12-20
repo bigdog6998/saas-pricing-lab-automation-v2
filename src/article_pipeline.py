@@ -1388,12 +1388,8 @@ def create_article(
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            # Defensive cleanup: no direct quotation may survive to approval.
-            repaired_text = remove_unapproved_quote_marks(
-                repaired_text,
-                research_record.get("sources", []),
-                research_record.get("claim_evidence_map", []),
-            )
+            # Exact source/ledger/link verification below rejects every
+            # unapproved quotation; never strip delimiters and leave copied wording.
             repaired_count = count_article_words(repaired_text)
             repair_history.append({
                 "attempt": repair_attempt,
