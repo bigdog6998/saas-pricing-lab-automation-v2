@@ -1495,6 +1495,12 @@ def create_article(
             repaired_text, quote_integrity_report = _quote_integrity_report(
                 repaired_text, research_record
             )
+            article_record["article"] = repaired_text
+            article_record["word_count"] = count_article_words(repaired_text)
+            checkpoint["article"] = article_record
+            validate_article_checkpoint(
+                article_record, title, primary_keyword, research_record
+            )
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(
