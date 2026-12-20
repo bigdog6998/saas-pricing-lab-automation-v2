@@ -318,21 +318,26 @@ def validate_repair_quotation_continuity(
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
     patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"]{8,})"',
+        r"“([^”]{8,})”",
+        r"„([^”]{8,})”",
+        r"‘([^’]{8,})’",
+        r"(?<!\w)'([^']{8,})'(?!\w)",
     )
 
     def extract(text):
         text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
         text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
-        return {
+        quotes = {
             quote
             for pattern in patterns
             for quote in re.findall(pattern, text)
         }
+        quotes.update(
+            quotation
+            for quotation, _, _ in _blockquote_quote_occurrences(text)
+        )
+        return quotes
 
     original_quotes = extract(original_article)
     repaired_quotes = extract(repaired_article)
@@ -415,15 +420,19 @@ def find_unverified_published_quotations(
         quote_scan_article,
     )
     patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"]{8,})"',
+        r"“([^”]{8,})”",
+        r"„([^”]{8,})”",
+        r"‘([^’]{8,})’",
+        r"(?<!\w)'([^']{8,})'(?!\w)",
     )
     quotations = []
     for pattern in patterns:
         quotations.extend(re.findall(pattern, quote_scan_article))
+    quotations.extend(
+        quotation
+        for quotation, _, _ in _blockquote_quote_occurrences(article)
+    )
 
     allowed_quotes = None
     if claim_evidence_map is not None:
