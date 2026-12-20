@@ -102,6 +102,47 @@ def _repair_response_diagnostics(response, article_text):
 
 
 
+def _apply_repair_patches(article, payload):
+    """Apply exact, non-overlapping sentence patches; never accept a rewritten article."""
+    if not isinstance(payload, dict) or set(payload) != {"patches"}:
+        raise ValueError("Repair agent returned an invalid patch document.")
+    patches = payload["patches"]
+    if not isinstance(patches, list):
+        raise ValueError("Repair agent patch list is invalid.")
+    validated = []
+    occupied = []
+    for patch in patches:
+        if not isinstance(patch, dict) or set(patch) != {
+            "original_text", "replacement_text", "reason"
+        }:
+            raise ValueError("Repair agent returned an invalid patch entry.")
+        original = patch["original_text"]
+        replacement = patch["replacement_text"]
+        reason = patch["reason"]
+        if (
+            not isinstance(original, str) or not original.strip()
+            or not isinstance(replacement, str)
+            or not isinstance(reason, str) or not reason.strip()
+        ):
+            raise ValueError("Repair agent returned an incomplete patch.")
+        if original == replacement:
+            raise ValueError("Repair agent returned a no-op patch.")
+        first = article.find(original)
+        if first < 0 or article.find(original, first + 1) >= 0:
+            raise ValueError(
+                "Repair patch does not identify one unique exact span in the original article."
+            )
+        end = first + len(original)
+        if any(first < prior_end and prior_start < end for prior_start, prior_end in occupied):
+            raise ValueError("Repair agent returned overlapping article patches.")
+        occupied.append((first, end))
+        validated.append((first, original, replacement))
+    revised = article
+    for _, original, replacement in sorted(validated, reverse=True):
+        revised = revised.replace(original, replacement, 1)
+    return revised, len(validated)
+
+
 def repair_article(article, research_record, diagnostics, title,
                    primary_keyword, word_target=2200):
     """Make one evidence-bounded repair attempt; final approval is external."""
@@ -352,7 +393,18 @@ REPAIR REQUIREMENTS:
   product, plan, or service. Separate general buying advice from vendor claims.
 - Keep source notes accurate and list only supplied official source URLs and
   verification dates.
-- Return ONLY the complete revised Markdown article, with a title heading.
+- Return ONLY a compact JSON object with this exact shape:
+  {"patches":[{"original_text":"EXACT contiguous text copied from the original article",
+  "replacement_text":"corrected text or empty string to remove it",
+  "reason":"brief finding identifier and evidence-based reason"}]}
+- Return an empty patches array when no specific correction is required.
+- Each original_text must occur exactly once in the original article, copied
+  character-for-character including punctuation and whitespace. Do not return
+  the whole article, a rewritten section, a summary, or an explanation outside JSON.
+- Keep each patch as small as possible: normally one sentence. Do not modify
+  surrounding paragraphs, headings, or any text not specifically flagged.
+- The caller will apply these exact patches to the original article and reject
+  ambiguous, repeated, overlapping, or malformed patches.
 
 MANDATORY FACT-CHECKER CORRECTION BRIEF:
 This is a dedicated, independent fact-checker's report on the first writer's
@@ -448,58 +500,33 @@ LEDGER CONSTRAINTS:
             value = getattr(candidate, "text", None)
             return value.strip() if isinstance(value, str) else ""
 
-        revised = read_repair_text(response)
-        _repair_response_diagnostics(response, revised)
-        original_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+        raw_response = read_repair_text(response)
+        _repair_response_diagnostics(response, raw_response)
+        if not raw_response:
+            raise RuntimeError("Repair agent returned an empty patch response.")
+        cleaned = raw_response.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^\`\`\`(?:json)?\s*|\s*\`\`\`$", "", cleaned, flags=re.IGNORECASE)
+        try:
+            patch_payload = json.loads(cleaned)
+        except json.JSONDecodeError as error:
+            raise RuntimeError("Repair agent did not return valid JSON patches.") from error
+        revised, patch_count = _apply_repair_patches(article, patch_payload)
         revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
-        # The target remains advisory. This catches only a repair that has
-        # collapsed the original into a short summary or lost article structure.
-        collapsed = revised_word_count < max(120, int(original_word_count * 0.5))
-        structurally_incomplete = heading_count < required_section_headings(revised_word_count)
+        if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
+            raise RuntimeError("Patched article is not a structured Markdown article.")
         attempts = 1
-        if collapsed or structurally_incomplete:
-            recovery_prompt = prompt + """
-
-REQUIRED RECOVERY: Your previous completion was not a complete article.
-It either removed too much of the original's supported depth or omitted
-the required section structure. Re-read the ORIGINAL ARTICLE, every
-fact-check finding, the evidence ledger, and all source records above.
-Return the complete revised article, not a summary or outline. Preserve
-all supported sections and useful explanations, correct or remove only
-unsupported claims, and include the required tiered section-heading count for the revised length.
-The target word count remains advisory; do not pad or invent content.
-"""
-            response, used_model = generate_content_with_fallback(
-                client, recovery_prompt, model, fallback_model,
-                config=generation_config,
-                max_attempts=2,
-                fallback_max_attempts=1,
-                allow_fallback=False,
-            )
-            revised = read_repair_text(response)
-            _repair_response_diagnostics(response, revised)
-            revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
-            heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
-            attempts = 2
-            collapsed = revised_word_count < max(120, int(original_word_count * 0.5))
-            structurally_incomplete = heading_count < 3
-            if collapsed or structurally_incomplete:
-                raise RuntimeError(
-                    "Repair agent could not preserve substantive article depth "
-                    "and the required tiered section-heading count."
-                )
     finally:
         client.close()
 
     if not revised or len(revised) > MAX_REPAIR_ARTICLE_CHARS:
-        raise RuntimeError("Repair agent returned empty or oversized article text.")
-    if not re.search(r"(?m)^#{1,6}\s+\S", revised):
-        raise RuntimeError("Repair agent output is not a structured Markdown article.")
+        raise RuntimeError("Patched article is empty or exceeds the supported processing size.")
     return {
         "article": revised,
         "model": str(used_model)[:100],
         "word_count": revised_word_count,
+        "patch_count": patch_count,
         "attempts": attempts,
         "approval_granted": False,
     }
