@@ -2015,3 +2015,45 @@ def test_repeated_unverified_quote_in_separate_paragraphs_creates_separate_findi
     assert merged["passed"] is False
     assert len(merged["findings"]) == 2
     assert merged["summary"]["unsupported"] == 2
+
+
+def test_multiple_distinct_quote_issues_in_one_paragraph_are_aggregated():
+    first = "The Basic plan costs $999 monthly."
+    second = "The Pro plan includes unlimited seats."
+    paragraph = f'The vendor states "{first}" and also "{second}".'
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {
+            "reviewed_sentences": 0,
+            "supported": 0,
+            "unsupported": 0,
+            "uncertain": 0,
+            "general_advice": 0,
+            "unsupported_facts": 0,
+        },
+    }
+    issues = [
+        {
+            "sentence": paragraph,
+            "quotation": first,
+            "source_url": "https://vendor.example/basic",
+            "evidence_quote": first,
+            "reason": "Not recorded as DIRECT evidence.",
+        },
+        {
+            "sentence": paragraph,
+            "quotation": second,
+            "source_url": "https://vendor.example/pro",
+            "evidence_quote": second,
+            "reason": "Not recorded as DIRECT evidence.",
+        },
+    ]
+
+    merged = article_pipeline._append_quotation_issues(report, issues)
+
+    assert len(merged["findings"]) == 1
+    assert len(merged["findings"][0]["quotation_integrity_issues"]) == 2
+    assert {
+        item["quotation"] for item in merged["findings"][0]["quotation_integrity_issues"]
+    } == {first, second}
