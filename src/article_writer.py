@@ -548,7 +548,7 @@ def write_article(
 
     # The 1,100-word format needs clear synthesis, not maximum hidden reasoning.
     # Keep the frontier writer with medium thinking and a smaller output ceiling.
-    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
+    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-3.8-flash").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
