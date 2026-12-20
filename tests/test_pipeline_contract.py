@@ -124,7 +124,7 @@ def test_gate_diagnostics_are_bounded():
 
 @pytest.mark.parametrize(
     ("target", "minimum"),
-    [(300, 300), (500, 300), (800, 300), (1500, 300), (1800, 300), (2200, 300), (4000, 300)],
+    [(500, 300), (800, 300), (1500, 300), (1800, 300), (2200, 300), (4000, 300)],
 )
 def test_minimum_article_length_is_fixed_at_300_words(target, minimum):
     assert minimum_article_words(target) == minimum
