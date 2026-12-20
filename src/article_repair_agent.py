@@ -62,6 +62,10 @@ def _actionable_repair_findings(report):
             if not isinstance(sentence, str) or not sentence.strip():
                 raise ValueError("Actionable fact-check finding has no exact article sentence.")
             actionable.append(sentence)
+    if report["passed"] is True and actionable:
+        raise ValueError(
+            "Fact-check report is inconsistent: passed=true includes unsupported or uncertain findings."
+        )
     return actionable if report["passed"] is False else []
 
 
