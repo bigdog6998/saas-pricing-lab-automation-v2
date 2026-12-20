@@ -96,6 +96,7 @@ REQUIRED_GATES = (
     "article_preflight",
     "independent_evidence_audit",
     "fact_check_integrity",
+    "quotation_integrity",
     "citation_integrity",
     "specialist_review",
     "editorial_quality",
