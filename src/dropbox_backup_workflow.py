@@ -15,6 +15,7 @@ from .dropbox_backup import (
     dropbox_content_hash,
     restore_backup_archive,
     verify_backup_archive,
+    _sha256_file,
 )
 from .dropbox_retention import plan_backup_retention
 
@@ -218,8 +219,8 @@ def upload_verified_snapshot(
         downloaded = root / "verified-download.zip"
         client.download(remote_path, downloaded)
         verify_backup_archive(downloaded)
-        local_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
-        remote_hash = hashlib.sha256(downloaded.read_bytes()).hexdigest()
+        local_hash = _sha256_file(archive)
+        remote_hash = _sha256_file(downloaded)
         if local_hash != remote_hash:
             raise BackupError("Dropbox backup verification did not match the uploaded file.")
         # The just-uploaded archive is the verified safety anchor. Listing and
