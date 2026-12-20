@@ -1105,3 +1105,28 @@ def test_quote_in_markdown_link_title_is_not_treated_as_article_quote():
     }]
 
     assert article_writer.collect_published_quotation_issues(article, sources, ledger) == []
+
+
+
+def test_quote_link_inside_code_block_does_not_satisfy_published_citation():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = (
+        "# Pricing Guide\\n\\n"
+        f'The vendor states, "{quote}".\\n\\n'
+        "\x60\x60\x60markdown\\n"
+        f'[Source]({source_url})\\n'
+        "\x60\x60\x60"
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "clickable link" in issues[0]["reason"]
