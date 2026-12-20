@@ -579,9 +579,15 @@ def _replace_repaired_claim_entry(
 
     def entries_in(text):
         section = section_pattern.search(text or "")
-        if not section:
-            return None, []
-        body = section.group(1)
+        if section:
+            body = section.group(1)
+        else:
+            # The repair prompt requests one entry only, not a full research
+            # brief. Accept that strict standalone format as well as a headed
+            # evidence-map section; never scan unrelated prose for candidates.
+            body = (text or "").strip()
+            if not re.match(r"(?im)^Claim\s*:\s*\S", body):
+                return None, []
         starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
         entries = []
         for index, entry_start in enumerate(starts):
@@ -1250,7 +1256,9 @@ def research_official_source(
                 f"Source URL: {quote_error.source_url}\n"
                 f"Rejected quotation: {quote_error.quotation}\n"
                 "Return exactly ONE corrected Claim-Level Evidence Map entry and "
-                "nothing else. Use the exact original claim text and exact "
+                "nothing else. Begin with the exact heading "
+                "'## Claim-Level Evidence Map' on its own line, then provide "
+                "the single entry. Use the exact original claim text and exact "
                 "original source URL shown above; do not rephrase either field. "
                 "Use the supplied fetched source text as the sole authority. "
                 "Copy a replacement quotation as one complete, contiguous "
