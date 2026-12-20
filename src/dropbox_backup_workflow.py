@@ -69,12 +69,27 @@ def restore_latest(
 
     client = client_from_environment()
     snapshots = client.list_backups()
+    baseline_fallback = False
+    if not snapshots and minimum_run_id == 0:
+        all_recovery_snapshots = client.list_backups(include_baseline=True)
+        snapshots = [
+            item for item in all_recovery_snapshots
+            if re.fullmatch(
+                r"saas-pricing-lab-baseline-\d+\.zip",
+                item.get("name", "") if isinstance(item, dict) else "",
+            )
+        ]
+        baseline_fallback = bool(snapshots)
     if not snapshots:
         return {"status": "no_remote_snapshot"}
 
     eligible = []
     for snapshot in snapshots:
         name = snapshot.get("name") if isinstance(snapshot, dict) else None
+        if baseline_fallback:
+            if re.fullmatch(r"saas-pricing-lab-baseline-\d+\.zip", name or ""):
+                eligible.append(snapshot)
+            continue
         match = re.fullmatch(r"saas-pricing-lab-(\d+)-(\d+)\.zip", name or "")
         if match and int(match.group(1)) >= minimum_run_id:
             eligible.append(snapshot)
