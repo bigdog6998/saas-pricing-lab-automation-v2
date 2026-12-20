@@ -13,20 +13,6 @@ _TRANSLATION = str.maketrans({
     "\u00a0": " ",
     "\u202f": " ",
     "\u2007": " ",
-    "\u2010": "-",
-    "\u2011": "-",
-    "\u2012": "-",
-    "\u2013": "-",
-    "\u2014": "-",
-    "\u2015": "-",
-    "\u2018": "'",
-    "\u2019": "'",
-    "\u201a": "'",
-    "\u201b": "'",
-    "\u201c": '"',
-    "\u201d": '"',
-    "\u201e": '"',
-    "\u201f": '"',
 })
 
 
@@ -45,4 +31,17 @@ def quote_matches_source(quotation: str, source_text: str) -> bool:
         return False
     needle = normalize_quote_text(quotation)
     haystack = normalize_quote_text(source_text)
-    return bool(needle) and needle in haystack
+    if not needle:
+        return False
+
+    position = haystack.find(needle)
+    while position >= 0:
+        end = position + len(needle)
+        before = haystack[position - 1] if position else ""
+        after = haystack[end] if end < len(haystack) else ""
+        left_boundary = not (needle[0].isalnum() and before and before.isalnum())
+        right_boundary = not (needle[-1].isalnum() and after and after.isalnum())
+        if left_boundary and right_boundary:
+            return True
+        position = haystack.find(needle, position + 1)
+    return False
