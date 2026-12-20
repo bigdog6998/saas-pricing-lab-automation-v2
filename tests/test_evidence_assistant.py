@@ -1115,4 +1115,7 @@ def test_evidence_audit_prompt_includes_only_current_batch_preflight_hints(monke
     assert sentence in prompt
     assert unrelated not in prompt
     assert "Compare the plans before choosing." not in prompt
-    assert '"factual_claim_candidates": ["The Basic plan costs $10 per month."]' in prompt
+    triage_text = prompt.split("PRE-REVIEW TRIAGE (untrusted hints, not evidence):\n", 1)[1].split("\n\nARTICLE SENTENCES", 1)[0]
+    triage = json.loads(triage_text)
+    assert triage["factual_claim_candidates"] == [sentence]
+    assert triage["candidate_counts"]["factual_claim_candidates"] == 1
