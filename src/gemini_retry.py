@@ -108,9 +108,33 @@ def is_model_access_error(error: Exception) -> bool:
     return any(marker in message for marker in permanent_markers)
 
 
+def is_permanent_quota_error(error: Exception) -> bool:
+    """Avoid retries when the project cannot spend or its daily quota is exhausted."""
+    if get_status_code(error) not in {402, 403, 429}:
+        return False
+    message = _error_text_for_classification(error)
+    permanent_markers = (
+        "spend cap exceeded",
+        "project spend cap",
+        "prepay balance is depleted",
+        "prepay funds depleted",
+        "insufficient funds",
+        "payment required",
+        "billing account is disabled",
+        "billing account disabled",
+        "daily request limit",
+        "requests per day",
+        "request limit per day",
+        "rpd limit",
+        "daily quota exhausted",
+        "daily quota exceeded",
+    )
+    return any(marker in message for marker in permanent_markers)
+
+
 def is_retryable_error(error: Exception) -> bool:
     """Retry transient failures, not exhausted model/tier entitlements."""
-    if is_model_access_error(error):
+    if is_model_access_error(error) or is_permanent_quota_error(error):
         return False
     return (
         get_status_code(error) in RETRYABLE_STATUS_CODES
