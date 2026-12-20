@@ -1038,3 +1038,20 @@ def test_incremental_audit_does_not_reuse_word_prefix_quote_evidence(monkeypatch
     assert result["reused_sentence_count"] == 0
     assert result["rechecked_sentence_count"] == 1
     assert result["passed"] is False
+
+
+def test_article_sentences_excludes_tilde_fenced_and_inline_code():
+    article = (
+        "# Pricing Guide\n\n"
+        "~~~text\n"
+        'The Basic plan costs "$999" per month.\n'
+        "~~~\n\n"
+        'The vendor states the Basic plan costs "$10" per month.\n'
+        "Inline example: \x60The Pro plan costs $999 monthly.\x60."
+    )
+
+    sentences = evidence_assistant.article_sentences(article)
+
+    assert len(sentences) == 1
+    assert "$10" in sentences[0]
+    assert "$999" not in sentences[0]
