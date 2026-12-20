@@ -1549,10 +1549,11 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow one evidence-bounded repair attempt. Each attempt
-        # receives the latest independent diagnostics and is followed by a
-        # completely fresh preflight, evidence audit, fact-check report, and
-        # specialist review. The repair agent never approves its own output.
+        # Allow up to three evidence-bounded correction rounds. Each round
+        # receives the latest diagnostics and is followed by fresh preflight,
+        # incremental evidence verification, fact-checking, and specialist
+        # review. Stop early when the article passes or factual findings do
+        # not decrease; the repair agent never approves its own output.
         repair_history = []
         for repair_attempt in range(1, MAX_REPAIR_ROUNDS + 1):
             if quality_result["passed"]:
@@ -1589,6 +1590,7 @@ def create_article(
                 quality_result["repair_agent"] = {
                     "agent": "article_repair",
                     "attempts": repair_attempt,
+                    "maximum_rounds": MAX_REPAIR_ROUNDS,
                     "history": repair_history,
                     "approval_granted": False,
                 }
@@ -1648,6 +1650,7 @@ def create_article(
                     "agent": "article_repair",
                     "model": repair_report["model"],
                     "attempts": repair_attempt,
+                    "maximum_rounds": MAX_REPAIR_ROUNDS,
                     "history": repair_history,
                     "approval_granted": False,
                 },
