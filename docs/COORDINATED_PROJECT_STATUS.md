@@ -9,8 +9,8 @@ A clean review branch, `audit/restart-complete-system-review`, was created from 
 - Active branch policy: 300-word minimum, 1,100-word target, 1,200-word hard maximum; one heading for 300–499 words, two for 500–1,199, and three at exactly 1,200.
 - The review is checking all Python modules, tests, configuration, documentation, and GitHub workflows for cross-stage inconsistencies, unnecessary Gemini calls, token-heavy prompts, and safety regressions.
 - No production publishing, WordPress draft creation, site updates, outreach, scheduler activation, or live smoke test is authorized by this code review.
-- The previous 800/2,200-word and 4,000-word statements below are historical and superseded by the current branch policy.
-- The shared Gemini ledger records request/input-character usage but does not impose hard local request, token, character, or dollar caps.
+- The previous 800/2,200-word, 600–1,000-word, and 4,000-word statements below are historical and superseded by the current branch policy. Historical status entries describe the code and policy at the time they were written.
+- The shared Gemini ledger continues to record request/input-character usage and retain its separately configured request-attempt ceilings. This audit adds per-stage CountTokens preflights and prompt-size ceilings for research, evidence audit, writing, and repair; these are per-call safety budgets, not aggregate daily/monthly token or dollar caps.
 
 
 ## Current integration status — December 16, 2026
