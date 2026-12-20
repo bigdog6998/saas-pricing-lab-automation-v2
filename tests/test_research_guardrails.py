@@ -460,3 +460,22 @@ def test_community_directory_is_reported_but_not_counted_as_independent():
     assert result["independent_domain_count"] == 0
     assert result["community_directory_domain_count"] == 1
     assert result["unclassified_domain_count"] == 0
+
+
+
+def test_citation_integrity_rejects_partial_word_source_quote():
+    url = "https://vendor.example/pricing"
+    data = record(source(
+        url=url,
+        content="The Basic plans cost $10 monthly.",
+    ))
+    audit = {"passed": True, "sentences": [{
+        "verdict": "supported",
+        "source_url": url,
+        "quote": "The Basic plan",
+    }]}
+
+    result = citation_integrity_assistant(audit, data)
+
+    assert result["status"] == "blocked"
+    assert result["valid_citations"] == 0
