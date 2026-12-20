@@ -372,3 +372,9 @@ def test_seo_keyword_density_warning_does_not_block_when_quality_gate_treats_it_
     assert result["approximate_keyword_density"] > 0.03
     assert result["status"] == "pass"
     assert result["warnings"]
+
+
+def test_seo_assistant_does_not_count_main_title_as_section_heading():
+    result = seo_assistant("# CRM pricing guide\\n\\nUseful article text.", "CRM pricing guide", "CRM pricing")
+    assert result["heading_count"] == 0
+    assert result["status"] == "review"
