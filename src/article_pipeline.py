@@ -1354,9 +1354,6 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
-        _validate_article_quote_integrity(article_record["article"], research_record)
-
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
             article_record["article"],
@@ -1365,6 +1362,12 @@ def create_article(
         )
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
+        )
+        quotation_issues = _collect_article_quote_issues(
+            article_record["article"], research_record
+        )
+        fact_check_report = _attach_quotation_issues(
+            fact_check_report, quotation_issues
         )
 
         quality_result = check_article_for_publication(
@@ -1385,6 +1388,11 @@ def create_article(
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
+            )
+            quality_result["passed"] = False
+        if not fact_check_report.get("passed"):
+            quality_result["errors"].append(
+                "Independent fact-check or quotation-integrity review did not pass."
             )
             quality_result["passed"] = False
 
