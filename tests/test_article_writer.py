@@ -502,3 +502,123 @@ def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
         article_writer.validate_repair_quotation_continuity(
             original, repaired, sources, ledger
         )
+
+
+@pytest.mark.parametrize("word_target", [500, 800, 1100, 1200])
+def test_writer_uses_shared_target_and_hard_maximum(monkeypatch, word_target):
+    fake_client = setup_fake_client(monkeypatch)
+    prompts = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
+        prompts.append(prompt)
+        return FakeResponse(), primary_model
+
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(word_target=word_target),
+        primary_keyword="best CRM software",
+        word_target=word_target,
+    )
+    assert len(prompts) == 1
+    assert f"Write approximately {word_target} words" in prompts[0]
+    assert "must never exceed 1,200 words" in prompts[0]
+    assert "300–499 words requires one section heading" in prompts[0]
+    assert "500–1,199 requires two" in prompts[0]
+    assert "exactly 1,200 requires three" in prompts[0]
+    assert result["word_count"] < 300
+    assert fake_client.closed is True
+
+
+def test_writer_rejects_target_above_hard_maximum_before_api_call(monkeypatch):
+    record = valid_research_record(word_target=1100)
+    with pytest.raises(ValueError, match="between 500 and 1200"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+            word_target=1201,
+        )
+
+
+def test_writer_count_tokens_preflight_blocks_oversized_prompt(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    fake_client.models.total_tokens = article_writer.MAX_WRITER_PROMPT_TOKENS + 1
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
+        calls.append(prompt)
+        return FakeResponse(), primary_model
+
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
+    with pytest.raises(ValueError, match="24,000-token input budget"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+    assert calls == []
+    assert fake_client.closed is True
+
+
+def test_writer_rejects_source_quality_review_instead_of_drafting(monkeypatch):
+    record = valid_research_record()
+    record["source_quality_audit"]["status"] = "review"
+    with pytest.raises(ValueError, match="passed source-quality audit"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+
+def test_writer_accepts_ten_valid_sources_without_passing_raw_source_pages_to_model(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    source_records = []
+    for index in range(10):
+        url = "https://example.com/pricing" if index == 0 else f"https://example.com/source-{index}"
+        body = SOURCE_TEXT if index == 0 else f"Supplemental source body {index}."
+        source_records.append({
+            "source_url": url,
+            "checked_at": f"2026-12-20T12:{index:02d}:00+00:00",
+            "content": body,
+        })
+    record["sources"] = source_records
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+    assert len(result["source_urls"]) == 10
+    assert SOURCE_TEXT not in fake_client.models.contents
+    assert "https://example.com/source-9" in fake_client.models.contents
+    assert fake_client.closed is True
+
+
+def test_writer_rejects_research_over_40k_characters(monkeypatch):
+    record = valid_research_record()
+    record["research"] = "x" * (article_writer.MAX_RESEARCH_LENGTH + 1)
+    with pytest.raises(ValueError, match="Research content exceeds"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+
+def test_quote_link_is_required_for_each_occurrence_of_a_repeated_quote():
+    quote = "Official CRM pricing details from the vendor website."
+    article = (
+        f'The vendor states “{quote}” [Source](https://example.com/pricing). '
+        f'The same wording appears again: “{quote}”.'
+    )
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": quote,
+        "evidence_status": "DIRECT",
+    }]
+    errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
+    assert len(errors) == 1
+    assert errors[0]["reason"] == "missing_clickable_source_link"
