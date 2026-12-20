@@ -52,7 +52,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record(word_target=1100):
+def valid_research_record(word_target=1800):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -472,24 +472,24 @@ def test_article_writer_rejects_non_article_responses(
     assert fake_client.closed is True
 
 
-def test_article_writer_rejects_oversized_article(monkeypatch):
-    oversized_text = (
-        "# Best CRM Software\n\n"
-        + ("Useful article content. " * 5000)
+def test_article_writer_accepts_articles_above_1200_words(monkeypatch):
+    long_text = (
+        "# Best CRM Software\n\n## Overview\n\n## Features\n\n## Buyer Considerations\n\n"
+        + ("Useful article content. " * 2500)
     )
 
     fake_client = setup_fake_client(
         monkeypatch,
-        response=type("Response", (), {"text": oversized_text})(),
+        response=type("Response", (), {"text": long_text})(),
     )
 
-    with pytest.raises(RuntimeError, match="hard maximum is 1200"):
-        article_writer.write_article(
-            title="Best CRM Software",
-            research_record=valid_research_record(),
-            primary_keyword="best CRM software",
-        )
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
 
+    assert result["word_count"] > 1200
     assert fake_client.closed is True
 
 
@@ -572,11 +572,11 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     normalized_prompt = " ".join(calls[0].split())
     assert "meaningful editorial target" in normalized_prompt
     assert "not a rigid quota" in normalized_prompt
-    assert "must never exceed 1,200 words" in normalized_prompt
+    assert "There is no maximum article word count" in normalized_prompt
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
-    assert "three at exactly 1,200 words" in normalized_prompt
+    assert "three for 1,200 words or more" in normalized_prompt
     assert "rather than compressing away material qualifications" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
