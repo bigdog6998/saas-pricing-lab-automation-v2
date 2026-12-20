@@ -1338,8 +1338,13 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
-        _validate_article_quote_integrity(article_record["article"], research_record)
+        # Collect quote failures without stopping before the sentence-level
+        # corrector. Exact quote/source/DIRECT-ledger checks remain a hard gate.
+        article_record["article"], quote_integrity_report = _quote_integrity_report(
+            article_record["article"], research_record
+        )
+        article_record["word_count"] = count_article_words(article_record["article"])
+        checkpoint["article"] = article_record
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
@@ -1349,6 +1354,9 @@ def create_article(
         )
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
+        )
+        fact_check_report = _attach_quote_integrity_findings(
+            article_record["article"], fact_check_report, quote_integrity_report
         )
 
         quality_result = check_article_for_publication(
@@ -1366,6 +1374,12 @@ def create_article(
             quality_result["passed"] = False
         quality_result["evidence_audit"] = evidence_audit
         quality_result["fact_check_report"] = fact_check_report
+        quality_result["quotation_integrity"] = quote_integrity_report
+        if not quote_integrity_report.get("passed"):
+            quality_result["errors"].append(
+                "Exact quotation, fetched-source, DIRECT-ledger, or same-sentence citation validation failed."
+            )
+            quality_result["passed"] = False
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
@@ -1391,7 +1405,7 @@ def create_article(
             quality_result["passed"] = False
         gate_report = _build_pipeline_gate_report(
             research_record, source_quality_audit, preflight_report,
-            evidence_audit, assistant_report, quality_result,
+            evidence_audit, quote_integrity_report, assistant_report, quality_result,
             editorial_quality_passed,
         )
         quality_result["gate_report"] = gate_report
@@ -1451,12 +1465,8 @@ def create_article(
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            # Defensive cleanup: no direct quotation may survive to approval.
-            repaired_text = remove_unapproved_quote_marks(
-                repaired_text,
-                research_record.get("sources", []),
-                research_record.get("claim_evidence_map", []),
-            )
+            # Never strip quote delimiters: the exact quotation gate below
+            # verifies each corrected quote against its fetched source and DIRECT ledger.
             repaired_count = count_article_words(repaired_text)
             repair_history.append({
                 "attempt": repair_attempt,
@@ -1480,8 +1490,11 @@ def create_article(
                 article_record, title, primary_keyword, research_record
             )
 
-            # Repairs are untrusted: re-run the same exact quote gate before all reviews.
-            _validate_article_quote_integrity(repaired_text, research_record)
+            # Repairs are untrusted: collect every remaining quote error and
+            # retain it as a blocking gate/fact-check finding.
+            repaired_text, quote_integrity_report = _quote_integrity_report(
+                repaired_text, research_record
+            )
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(
@@ -1505,6 +1518,9 @@ def create_article(
             fact_check_report = build_fact_check_report(
                 repaired_text, evidence_audit, research_record
             )
+            fact_check_report = _attach_quote_integrity_findings(
+                repaired_text, fact_check_report, quote_integrity_report
+            )
             quality_result = check_article_for_publication(
                 article=repaired_text,
                 primary_keyword=primary_keyword,
@@ -1519,6 +1535,12 @@ def create_article(
                 quality_result["passed"] = False
             quality_result["evidence_audit"] = evidence_audit
             quality_result["fact_check_report"] = fact_check_report
+            quality_result["quotation_integrity"] = quote_integrity_report
+            if not quote_integrity_report.get("passed"):
+                quality_result["errors"].append(
+                    "Exact quotation, fetched-source, DIRECT-ledger, or same-sentence citation validation failed after repair."
+                )
+                quality_result["passed"] = False
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
@@ -1540,7 +1562,7 @@ def create_article(
                 quality_result["passed"] = False
             gate_report = _build_pipeline_gate_report(
                 research_record, source_quality_audit, preflight_report,
-                evidence_audit, assistant_report, quality_result,
+                evidence_audit, quote_integrity_report, assistant_report, quality_result,
                 editorial_quality_passed,
             )
             quality_result["gate_report"] = gate_report
