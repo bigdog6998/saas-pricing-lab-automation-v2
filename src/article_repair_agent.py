@@ -29,12 +29,12 @@ from .pipeline_contract import (
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
-MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 24000
+MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 12000
 MAX_REPAIR_FINDINGS = 12
 MAX_REPAIR_CONTEXT_CHARS = 900
 MAX_REPAIR_EVIDENCE_ITEMS = 2
 MAX_REPAIR_EVIDENCE_CHARS = MAX_CLAIM_QUOTE_CHARS
-MAX_REPAIR_PROMPT_CHARS = 30000
+MAX_REPAIR_PROMPT_CHARS = 16000
 MAX_REPAIR_OUTPUT_TOKENS = 8192
 MAX_REPAIR_PATCHES = 12
 MAX_REPAIR_PATCH_REPLACEMENT_CHARS = 1200
@@ -476,11 +476,8 @@ JSON OUTPUT SHAPE:
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
-    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-hydrogen").strip()
-    fallback_model = os.getenv(
-        "GEMINI_REPAIR_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", model),
-    ).strip() or model
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.8-flash").strip()
+    # Precision repair is intentionally single-model: no silent model switch.
     if not model:
         raise RuntimeError("Gemini repair model configuration is invalid.")
 
@@ -519,7 +516,7 @@ JSON OUTPUT SHAPE:
             client,
             prompt,
             model,
-            fallback_model,
+            model,
             config=generation_config,
             max_attempts=2,
             fallback_max_attempts=1,
