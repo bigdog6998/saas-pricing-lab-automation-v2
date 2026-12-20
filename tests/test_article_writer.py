@@ -1180,3 +1180,58 @@ def test_quote_link_must_match_the_direct_ledger_source_url():
     repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
     article_writer.validate_published_quotations(repaired, sources, ledger)
     assert source_a in repaired
+
+
+def test_quote_link_in_sources_section_does_not_satisfy_inline_paragraph():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\n\n"
+        f'The vendor states, "{quote}"\n\n'
+        "## Sources\n"
+        f"[Source 1]({source_url})"
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "same paragraph" in issues[0]["reason"]
+    with pytest.raises(ValueError, match="same paragraph"):
+        article_writer.validate_published_quotations(article, sources, ledger)
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert repaired.count(source_url) == 2
+
+
+def test_repeated_quote_requires_a_source_link_in_each_paragraph():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\n\n"
+        f'First paragraph: "{quote}" [Source 1]({source_url}).\n\n'
+        f'Second paragraph repeats "{quote}".'
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert issues[0]["sentence"].startswith("Second paragraph")
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert repaired.count(source_url) == 2
