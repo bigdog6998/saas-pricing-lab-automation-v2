@@ -1,3 +1,4 @@
+import hashlib
 import json
 import zipfile
 
@@ -8,6 +9,7 @@ from src.dropbox_backup import (
     DropboxClient,
     DropboxNotFoundError,
     create_backup_archive,
+    dropbox_content_hash,
     restore_backup_archive,
     verify_backup_archive,
 )
@@ -572,3 +574,24 @@ def test_backup_allows_but_does_not_archive_transient_lock_files(tmp_path):
     manifest = verify_backup_archive(archive)
 
     assert "progress.json.lock" not in {item["path"] for item in manifest["files"]}
+
+
+
+def test_dropbox_content_hash_uses_block_hashes(tmp_path):
+    path = tmp_path / "small.bin"
+    payload = b"SaaS Pricing Lab backup test"
+    path.write_bytes(payload)
+    expected = hashlib.sha256(hashlib.sha256(payload).digest()).hexdigest()
+
+    assert dropbox_content_hash(path) == expected
+
+
+def test_backup_archive_is_byte_for_byte_deterministic_when_data_is_unchanged(tmp_path):
+    source = _source(tmp_path)
+    first = tmp_path / "first.zip"
+    second = tmp_path / "second.zip"
+
+    create_backup_archive(source, first)
+    create_backup_archive(source, second)
+
+    assert first.read_bytes() == second.read_bytes()
