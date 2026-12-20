@@ -1077,6 +1077,7 @@ def create_article(
             for key in (
                 "research",
                 "article",
+                "original_article",
                 "quality",
                 "registration",
             ):
@@ -1086,6 +1087,7 @@ def create_article(
         elif article_content_changed:
             for key in (
                 "article",
+                "original_article",
                 "quality",
                 "registration",
             ):
@@ -1284,7 +1286,7 @@ def create_article(
             )
         except (TypeError, ValueError):
             article_record = None
-            for key in ("article", "quality", "registration"):
+            for key in ("article", "original_article", "quality", "registration"):
                 checkpoint.pop(key, None)
 
     if article_record is None:
@@ -1308,6 +1310,7 @@ def create_article(
                 primary_keyword,
                 research_record,
             )
+            checkpoint["original_article"] = article_record["article"]
         except Exception as error:
             _record_stage_failure(
                 topic_id, "draft", error, checkpoint,
@@ -1333,6 +1336,20 @@ def create_article(
             primary_keyword,
             research_record,
         )
+
+    # Keep the first writer draft as an immutable quotation reference across
+    # resumed repair runs. Older checkpoints are upgraded from their best
+    # available article version exactly once.
+    original_article = checkpoint.get("original_article")
+    if original_article is None:
+        original_article = article_record["article"]
+        checkpoint["original_article"] = original_article
+    elif (
+        not isinstance(original_article, str)
+        or not original_article.strip()
+        or len(original_article) > 100000
+    ):
+        raise ValueError("Saved original article quotation reference is invalid.")
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
@@ -1500,6 +1517,7 @@ def create_article(
                     "fact_check_report": fact_check_report,
                     "assistant_suite": assistant_report,
                     "preflight": preflight_report,
+                    "original_article": original_article,
                 },
                 title=article_record["title"],
                 primary_keyword=primary_keyword,
@@ -1549,7 +1567,7 @@ def create_article(
             # wording must be an exact DIRECT-ledger quotation from the same
             # fetched source; the publication validator independently checks it.
             validate_repair_quotation_continuity(
-                article_record["article"],
+                original_article,
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
@@ -1707,6 +1725,7 @@ def create_article(
         "research": research_record,
         "source_quality_audit": source_quality_audit,
         "article": article_record,
+        "original_article": original_article,
         "quality": quality_result,
         "evidence_audit": evidence_audit,
         "pipeline_inputs": current_inputs,
