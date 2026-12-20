@@ -1451,9 +1451,9 @@ def create_article(
                     "attempt": repair_attempt,
                     "model": "not-run",
                     "word_count": repair_report["word_count"],
-                    "patch_count": repair_report.get("patch_count", 0),
-                    "prompt_chars": repair_report.get("prompt_chars", 0),
-                    "brief_chars": repair_report.get("brief_chars", 0),
+                    "patch_count": 0,
+
+
                     "patch_count": 0,
                     "skipped": True,
                     "skip_reason": repair_report["skip_reason"],
@@ -1484,6 +1484,9 @@ def create_article(
                 "attempt": repair_attempt,
                 "model": repair_report["model"],
                 "word_count": repair_report["word_count"],
+                "patch_count": repair_report.get("patch_count", 0),
+                "prompt_chars": repair_report.get("prompt_chars", 0),
+                "brief_chars": repair_report.get("brief_chars", 0),
                 "approval_granted": False,
             })
             article_record = {
