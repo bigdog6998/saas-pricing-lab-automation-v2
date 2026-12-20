@@ -117,6 +117,8 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     assert "Apply the appended topic-adaptive minimum evidence floor exactly" in fake_client.received_prompt
     assert "require at least two successfully fetched" not in fake_client.received_prompt
     assert "Starter plan costs $20 per month." in fake_client.received_prompt
+    assert fake_client.received_config.max_output_tokens == 12_288
+    assert fake_client.received_config.thinking_config.thinking_level.value == "MEDIUM"
     assert fake_client.closed is True
 
 
