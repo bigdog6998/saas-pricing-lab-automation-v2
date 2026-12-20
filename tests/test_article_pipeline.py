@@ -1995,3 +1995,23 @@ def test_unverified_quote_is_a_repair_finding_and_blocks_final_evidence_gate():
         editorial_quality_passed=True,
     )
     assert gate["passed"] is False
+
+
+
+def test_repeated_unverified_quote_in_separate_paragraphs_creates_separate_findings():
+    quotation = "The Basic plan costs $999 monthly."
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {"reviewed_sentences": 0, "supported": 0, "unsupported": 0, "uncertain": 0, "general_advice": 0, "unsupported_facts": 0},
+    }
+    issues = [
+        {"sentence": f'First paragraph says "{quotation}".', "quotation": quotation, "reason": "Not verified."},
+        {"sentence": f'Second paragraph repeats "{quotation}".', "quotation": quotation, "reason": "Not verified."},
+    ]
+
+    merged = article_pipeline._append_quotation_issues(report, issues)
+
+    assert merged["passed"] is False
+    assert len(merged["findings"]) == 2
+    assert merged["summary"]["unsupported"] == 2
