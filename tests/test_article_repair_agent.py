@@ -179,20 +179,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     retry_settings = []
 
     class FakeResponse:
-        text = """# Repaired Article
-
-## First section
-
-""" + ("Useful supported detail. " * 180) + """
-
-## Second section
-
-More supported detail.
-
-## Third section
-
-Final supported detail.
-"""
+        text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
 
     class FakeModels:
         def generate_content(self, model, contents, config=None):
