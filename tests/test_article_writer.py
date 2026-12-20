@@ -30,6 +30,13 @@ class FakeModels:
         self.model = None
         self.contents = None
         self.config = None
+        self.counted_model = None
+        self.counted_contents = None
+
+    def count_tokens(self, model, contents):
+        self.counted_model = model
+        self.counted_contents = contents
+        return type("TokenCount", (), {"total_tokens": 1000})()
 
     def generate_content(self, model, contents, config=None):
         self.model = model
@@ -52,7 +59,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record(word_target=2200):
+def valid_research_record(word_target=1100):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -144,9 +151,10 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-4-carbon"
-    assert fake_client.models.config.max_output_tokens == 32768
-    assert fake_client.models.config.thinking_config.thinking_level.value == "HIGH"
-    assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
+    assert fake_client.models.config.max_output_tokens == 12288
+    assert fake_client.models.config.thinking_config.thinking_level.value == "MEDIUM"
+    assert "Official CRM pricing details from the vendor website." not in fake_client.models.contents
+    assert fake_client.models.counted_contents == fake_client.models.contents
     assert fake_client.closed is True
 
 
@@ -641,7 +649,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-@pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
+@pytest.mark.parametrize("word_target", [500, 800, 1100, 1200])
 def test_article_writer_uses_advisory_target_and_completeness_floor(
     monkeypatch,
     word_target,
@@ -667,18 +675,17 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     )
 
     assert len(calls) == 1
-    assert f"Aim for approximately {word_target} words" in calls[0]
+    assert f"Write approximately {word_target} words" in calls[0]
     normalized_prompt = " ".join(calls[0].split())
-    assert "meaningful editorial target" in normalized_prompt
-    assert "not a rigid quota" in normalized_prompt
-    assert "There is no maximum article length" in normalized_prompt
+    assert "target is advisory" in normalized_prompt
+    assert "hard approval gate" in normalized_prompt
+    assert "must never exceed 1,200 words" in normalized_prompt
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
-    assert "three for 1,200 words" in normalized_prompt
-    assert "1,200+ words is preferred, not mandatory" in normalized_prompt
+    assert "exactly 1,200 requires three" in normalized_prompt
     assert "Never omit material facts merely to" in normalized_prompt
-    assert "NO-DIRECT-QUOTATION RULE" in calls[0]
+    assert "Do not introduce direct quotations" in calls[0]
     assert "Do not include direct quotations" in calls[0]
     assert "COPY EACH DIRECT QUOTATION" not in calls[0]
     assert result["word_count"] < 500
@@ -931,7 +938,7 @@ def test_repair_quotation_continuity_ignores_markdown_link_titles():
 def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
-    record["research"] = "Verified research detail. " * 1600
+    record["research"] = "Verified research detail. " * 1400
     assert len(record["research"]) > 30000
     assert len(record["research"]) <= article_writer.MAX_RESEARCH_LENGTH
 
