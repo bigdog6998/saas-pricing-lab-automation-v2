@@ -17,6 +17,7 @@ CONTRACT_SCHEMA_VERSION = 3
 EDITORIAL_POLICY_VERSION = 3
 MIN_ARTICLE_WORDS = 300
 MAX_ARTICLE_WORDS = None
+MIN_WORD_TARGET = 500
 MAX_WORD_TARGET = 4000
 DEFAULT_WORD_TARGET = 2200
 
@@ -117,10 +118,10 @@ def validate_word_target(word_target: int) -> int:
     if (
         not isinstance(word_target, int)
         or isinstance(word_target, bool)
-        or not MIN_ARTICLE_WORDS <= word_target <= MAX_WORD_TARGET
+        or not MIN_WORD_TARGET <= word_target <= MAX_WORD_TARGET
     ):
         raise ValueError(
-            f"Word target must be an integer between {MIN_ARTICLE_WORDS} and {MAX_WORD_TARGET}."
+            f"Word target must be an integer no less than {MIN_WORD_TARGET} and no greater than {MAX_WORD_TARGET}."
         )
     return word_target
 
