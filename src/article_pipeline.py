@@ -130,7 +130,7 @@ def _attach_quote_integrity_failure(article_text, evidence_audit, error):
     if not isinstance(errors, list):
         raise ValueError("Evidence-audit errors are malformed.")
     errors.append(
-        "An original article quotation failed exact source and DIRECT-ledger validation."
+        "An original article quotation failed exact source, DIRECT-ledger, or citation validation."
     )
     diagnostics = evidence_audit.setdefault("failure_diagnostics", [])
     if isinstance(diagnostics, list):
