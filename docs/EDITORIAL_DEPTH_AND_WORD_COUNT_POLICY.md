@@ -89,4 +89,4 @@ Do not infer a cost-per-credit or consumption forecast unless the official sourc
 
 ## 8. Regression requirements
 
-Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 4,000-word processing cap distinct from editorial quality decisions. Do not raise or reset Gemini budgets as a workaround for larger articles.
+Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 300-word minimum and tiered heading requirements synchronized across the contract, writer, repair agent, preflight, quality checks, smoke test, tests, and documentation. There is no article word-count ceiling. Do not raise or reset Gemini budgets as a workaround for larger articles.
