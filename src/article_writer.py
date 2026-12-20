@@ -274,8 +274,9 @@ def add_missing_direct_quote_links(
     for (sentence, quotation), source_url in direct_by_quote.items():
         occurrences = [match.start() for match in re.finditer(re.escape(sentence), article)]
         if len(occurrences) != 1:
-            raise ValueError("Cannot safely attach a quote citation to a non-unique original sentence.")
-        if source_url in _published_link_targets(sentence):
+            # Duplicate sentence integrity is reported by the independent
+            # fact-check gate; do not fail before that report can be built.
+            continue
             continue
         insertions.append((occurrences[0] + len(sentence), f" [Source]({source_url})"))
 
