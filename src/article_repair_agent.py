@@ -354,6 +354,7 @@ def repair_article(article, research_record, diagnostics, title,
         "- Change the smallest exact span necessary. Preserve every other character, paragraph, heading, section, order, and supported claim.\n"
         "- Use only the DIRECT evidence excerpts supplied for that finding. AMBIGUOUS, CONFLICTING, ABSENT, missing, or unrelated evidence is not proof.\n"
         "- If DIRECT evidence does not establish a correction, remove the unsupported sentence/claim. Never replace it with model memory or a plausible guess.\n"
+        "- If a finding identifies unquoted verbatim source text, paraphrase only that flagged sentence in original wording using directly matched evidence, or remove it.\n"
         "- If an original quotation is inaccurate, restore the exact contiguous wording from its matching DIRECT evidence, preserving every word, number, unit, punctuation mark, condition, and qualification. If exact wording cannot be verified, remove the quotation and misleading attribution.\n"
         "- Never introduce a quotation or Markdown blockquote that was not in the original article. Never remove quotation marks merely to disguise copied source wording as paraphrase.\n"
         "- Do not add new claims, facts, prices, features, limits, dates, statistics, sources, URLs, citations, headings, or examples.\n"
