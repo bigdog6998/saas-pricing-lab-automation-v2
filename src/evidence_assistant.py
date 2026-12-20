@@ -76,7 +76,7 @@ NAMED_ENTITY_FACT = re.compile(
 def _is_clear_advice(sentence):
     """Recognize narrow imperative recommendations without excusing vendor facts."""
     candidate = re.sub(
-        r"^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)",
+        r"^\s*(?:[-*+]\s+|\d+[.)]\s+)",
         "",
         sentence.strip(),
     )
@@ -92,7 +92,7 @@ def _normalise(value):
 
 
 def article_sentences(article):
-    """Extract auditable prose sentences, excluding headings and code blocks."""
+    """Extract exact auditable article text spans, excluding fenced code blocks."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Article text is required.")
     if len(article) > MAX_ARTICLE_CHARS:
