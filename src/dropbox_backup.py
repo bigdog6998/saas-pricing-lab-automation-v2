@@ -467,8 +467,17 @@ class DropboxClient:
         except (ValueError, TypeError, json.JSONDecodeError) as error:
             raise BackupError("Dropbox returned an invalid API response.") from error
 
-    def list_backups(self, folder: str = "/snapshots") -> list[dict]:
-        """List all backup metadata pages; never downloads or deletes remote files."""
+    def list_backups(
+        self, folder: str = "/snapshots", include_baseline: bool = False
+    ) -> list[dict]:
+        """List canonical snapshots; optionally include the one-time baseline."""
+        if not isinstance(include_baseline, bool):
+            raise BackupError("Dropbox snapshot listing options are invalid.")
+        snapshot_pattern = (
+            r"saas-pricing-lab-(?:[0-9]+-[0-9]+|baseline-[0-9]+)\.zip"
+            if include_baseline
+            else r"saas-pricing-lab-[0-9]+-[0-9]+\.zip"
+        )
         if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
             raise BackupError("Dropbox backup folder is invalid.")
         listing_payload = {
@@ -501,7 +510,7 @@ class DropboxClient:
                     isinstance(entry, dict)
                     and entry.get(".tag") == "file"
                     and isinstance(entry.get("name"), str)
-                    and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\.zip", entry["name"])
+                    and re.fullmatch(snapshot_pattern, entry["name"])
                     and isinstance(entry.get("path_display"), str)
                     and isinstance(entry.get("size"), int)
                     and not isinstance(entry.get("size"), bool)
