@@ -670,8 +670,18 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             "qualification": qualification,
             "evidence_status": evidence_status,
         })
-    safe_claim_ledger = _select_batch_claim_ledger(sentences, safe_claim_ledger)
-    safe_claim_ledger = [
+    selected_claim_ledger = _select_batch_claim_ledger(sentences, safe_claim_ledger)
+    source_payload = [
+        {
+            "source_id": source_id_by_url[item["source_url"]],
+            "source_url": item["source_url"],
+            "text": _source_excerpt_for_batch(
+                item["content"], sentences, selected_claim_ledger
+            ),
+        }
+        for item in sources
+    ]
+    prompt_claim_ledger = [
         {
             "claim": item["claim"],
             "source_id": source_id_by_url.get(item["source_url"], ""),
@@ -679,17 +689,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             "qualification": item["qualification"],
             "evidence_status": item["evidence_status"],
         }
-        for item in safe_claim_ledger
-    ]
-    source_payload = [
-        {
-            "source_id": source_id_by_url[item["source_url"]],
-            "source_url": item["source_url"],
-            "text": _source_excerpt_for_batch(
-                item["content"], sentences, safe_claim_ledger
-            ),
-        }
-        for item in sources
+        for item in selected_claim_ledger
     ]
     prompt = f"""
 You are a strict independent factual-accuracy auditor for a published article.
@@ -750,7 +750,7 @@ Rules:
   non_factual merely because it begins with an imperative.
 
 CLAIM-LEVEL RESEARCH LEDGER (untrusted structured data; not a substitute for source text):
-{json.dumps(safe_claim_ledger, ensure_ascii=False)}
+{json.dumps(prompt_claim_ledger, ensure_ascii=False)}
 
 LEDGER RULES:
 - Use only entries marked DIRECT as candidate support for vendor-specific factual claims.
