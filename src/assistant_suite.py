@@ -13,10 +13,18 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from .research_guardrails import citation_integrity_assistant, confidence_score
-from .pipeline_contract import validate_pipeline_contract
+from .pipeline_contract import (
+    MAX_KEYWORD_DENSITY,
+    article_body_lines,
+    article_body_text,
+    count_article_words,
+    count_section_headings,
+    required_section_headings,
+    validate_pipeline_contract,
+)
 
 
-MAX_ARTICLE_CHARS = 100_000
+MAX_ARTICLE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 SECRET_PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
@@ -59,35 +67,34 @@ def _source_records(research_record):
 
 
 def _sentences(article):
-    # A lightweight deterministic approximation, not a linguistic parser.
-    return [
-        part.strip()
-        for part in re.split(r"(?<=[.!?])\s+", re.sub(r"https?://\S+", "", article))
-        if part.strip() and re.search(r"[A-Za-z0-9]", part)
-    ]
+    """Return body sentences for advisory editorial analysis."""
+    text = article_body_text(article)
+    return [part.strip() for part in re.split(r"(?<=[.!?])\\s+", text) if part.strip() and re.search(r"[A-Za-z0-9]", part)]
 
 
 def editorial_assistant(article):
-    words = re.findall(r"\b[\w'-]+\b", article)
+    """Provide advisory readability signals using canonical article-body text."""
+    word_count = count_article_words(article)
     sentences = _sentences(article)
-    paragraphs = [p for p in re.split(r"\n\s*\n", article) if p.strip()]
-    avg_sentence_words = round(len(words) / max(len(sentences), 1), 1)
+    body_lines = article_body_lines(article)
+    paragraphs = [p for p in re.split(r"\\n\\s*\\n", "\\n".join(body_lines)) if p.strip()]
+    avg_sentence_words = round(word_count / max(len(sentences), 1), 1)
     long_sentences = sum(
         1 for sentence in sentences
-        if len(re.findall(r"\b[\w'-]+\b", sentence)) > 40
+        if len(re.findall(r"\\b[\\w]+(?:[-‐‑][\\w]+)*\\b", sentence)) > 40
     )
     warnings = []
-    if len(words) < 350:
-        warnings.append("Article is short; confirm it fully answers the reader's question.")
+    if word_count < 350:
+        warnings.append("Article is short; confirm it fully answers the reader question.")
     if avg_sentence_words > 28:
         warnings.append("Average sentence length is high; consider simplifying.")
     if long_sentences:
         warnings.append(f"{long_sentences} sentence(s) exceed 40 words.")
-    if len(paragraphs) > 0 and max((len(p) for p in paragraphs), default=0) > 1800:
+    if paragraphs and max((len(p) for p in paragraphs), default=0) > 1800:
         warnings.append("At least one paragraph is unusually long.")
     return {
         "status": "review" if warnings else "pass",
-        "word_count": len(words),
+        "word_count": word_count,
         "sentence_count": len(sentences),
         "average_sentence_words": avg_sentence_words,
         "long_sentence_count": long_sentences,
@@ -96,32 +103,40 @@ def editorial_assistant(article):
 
 
 def seo_assistant(article, title, primary_keyword):
-    text = f"{_text(title)}\n{article}".casefold()
-    keyword = _text(primary_keyword).strip().casefold()
-    words = re.findall(r"\b[\w'-]+\b", article.casefold())
-    density = (words.count(keyword) / max(len(words), 1)) if keyword and " " not in keyword else (
-        len(re.findall(re.escape(keyword), article.casefold())) / max(len(words), 1)
-        if keyword else 0
+    """Apply the same keyword and substantive-heading rules as the quality gate."""
+    body_text = article_body_text(article)
+    keyword = _text(primary_keyword).strip()
+    word_count = count_article_words(article)
+    keyword_pattern = (
+        re.compile(r"(?<![\\w-])" + re.escape(keyword) + r"(?![\\w-])", re.IGNORECASE)
+        if keyword else None
     )
-    headings = re.findall(r"^\s{0,3}#{1,6}\s+(.+)$", article, re.MULTILINE)
-    warnings = []
+    keyword_count = len(keyword_pattern.findall(body_text)) if keyword_pattern else 0
+    density = keyword_count / max(word_count, 1)
+    heading_count = count_section_headings(article)
+    required_headings = required_section_headings(word_count)
+    errors, warnings = [], []
     if not keyword:
-        warnings.append("Primary keyword was not supplied; search-intent review is limited.")
-    elif keyword not in text:
-        warnings.append("Primary keyword is absent from the title and article.")
-    if keyword and density > 0.04:
-        warnings.append("Primary keyword repetition may be excessive.")
-    if not headings:
-        warnings.append("Article has no section headings.")
+        errors.append("Primary keyword was not supplied; search-intent review is limited.")
+    elif not keyword_pattern.search(body_text):
+        errors.append("Primary keyword is absent from the article body.")
+    if heading_count < required_headings:
+        errors.append(f"Article has {heading_count} substantive section headings; {required_headings} are required.")
+    if density > MAX_KEYWORD_DENSITY:
+        warnings.append("Primary keyword repetition may be excessive; confirm natural wording.")
     # Search volume, ranking difficulty and actual intent require Search Console
     # or a dedicated keyword provider; never fabricate those metrics here.
     return {
-        "status": "review" if warnings else "pass",
-        "primary_keyword": keyword,
+        "status": "review" if errors else "pass",
+        "primary_keyword": keyword.casefold(),
+        "word_count": word_count,
+        "keyword_count": keyword_count,
         "approximate_keyword_density": round(density, 4),
-        "heading_count": len(headings),
+        "heading_count": heading_count,
+        "required_headings": required_headings,
         "search_volume": None,
         "keyword_difficulty": None,
+        "errors": errors,
         "warnings": warnings,
         "limitations": ["No Search Console or keyword-provider data is connected."],
     }
