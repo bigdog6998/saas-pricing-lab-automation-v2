@@ -507,15 +507,19 @@ def validate_article_checkpoint(
             )
 
     word_count = article_record.get("word_count")
+    actual_word_count = count_article_words(article)
+    heading_count = count_section_headings(article)
 
     if (
         not isinstance(word_count, int)
         or isinstance(word_count, bool)
-        or word_count <= 0
-        or word_count != len(article.split())
+        or word_count != actual_word_count
+        or not MIN_ARTICLE_WORDS <= actual_word_count <= MAX_ARTICLE_WORDS
+        or heading_count < required_section_headings(actual_word_count)
     ):
         raise ValueError(
-            "Saved article checkpoint contains an invalid word count."
+            "Saved article checkpoint violates the canonical 300–1,200-word "
+            "body count or tiered substantive-heading policy."
         )
 
 
