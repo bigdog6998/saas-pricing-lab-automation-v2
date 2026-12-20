@@ -13,6 +13,7 @@ from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .quotation_matching import quote_matches_source
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
     MAX_CLAIM_EVIDENCE_ENTRIES,
@@ -185,7 +186,7 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
             if (
                 not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
-                or _normalise_quote(item["quote"]) not in _normalise_quote(source_text)
+                or not quote_matches_source(item["quote"], source_text)
             ):
                 raise ValueError("Repair agent received a direct claim without matching source evidence.")
             direct_by_url.setdefault(item["source_url"], []).append(item)
