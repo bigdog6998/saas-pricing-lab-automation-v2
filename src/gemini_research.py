@@ -16,7 +16,7 @@ from .pipeline_contract import (
 
 
 MAX_SOURCE_CONTENT_LENGTH = 100000
-MAX_RESEARCH_LENGTH = 80000
+MAX_RESEARCH_LENGTH = 60000
 
 
 def research(prompt: str, source_content: str = "") -> dict:
@@ -355,6 +355,16 @@ Do not include commentary about these instructions.
             full_prompt,
             model,
             fallback_model,
+            config=genai_types.GenerateContentConfig(max_output_tokens=16384),
+        )
+        usage = getattr(response, "usage_metadata", None)
+        print(
+            "[RESEARCH] "
+            f"prompt_chars={len(full_prompt)} source_content_chars={len(source_content)} "
+            f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+            f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
+            f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
+            f"total_tokens={getattr(usage, 'total_token_count', None)}"
         )
     finally:
         client.close()
