@@ -120,6 +120,7 @@ def _repair_response_diagnostics(response, response_text, prompt_chars):
     usage = getattr(response, "usage_metadata", None)
     prompt_tokens = getattr(usage, "prompt_token_count", None)
     output_tokens = getattr(usage, "candidates_token_count", None)
+    cached_input_tokens = getattr(usage, "cached_content_token_count", None)
     thought_tokens = getattr(usage, "thoughts_token_count", None)
     total_tokens = getattr(usage, "total_token_count", None)
     print(
@@ -128,8 +129,8 @@ def _repair_response_diagnostics(response, response_text, prompt_chars):
         f"prompt_block_reason={str(block_reason)[:80]} "
         f"candidate_count={len(candidates)} "
         f"prompt_chars={prompt_chars} response_chars={len(response_text)} "
-        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
-        f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
+        f"prompt_tokens={prompt_tokens} cached_input_tokens={cached_input_tokens} "
+        f"output_tokens={output_tokens} thought_tokens={thought_tokens} total_tokens={total_tokens}"
     )
     return str(finish_reason).upper()
 
