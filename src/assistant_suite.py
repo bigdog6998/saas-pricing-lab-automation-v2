@@ -69,7 +69,7 @@ def _source_records(research_record):
 def _sentences(article):
     """Return body sentences for advisory editorial analysis."""
     text = article_body_text(article)
-    return [part.strip() for part in re.split(r"(?<=[.!?])\\s+", text) if part.strip() and re.search(r"[A-Za-z0-9]", part)]
+    return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip() and re.search(r"[A-Za-z0-9]", part)]
 
 
 def editorial_assistant(article):
@@ -77,11 +77,11 @@ def editorial_assistant(article):
     word_count = count_article_words(article)
     sentences = _sentences(article)
     body_lines = article_body_lines(article)
-    paragraphs = [p for p in re.split(r"\\n\\s*\\n", "\\n".join(body_lines)) if p.strip()]
+    paragraphs = [p for p in re.split(r"\n\s*\n", "\n".join(body_lines)) if p.strip()]
     avg_sentence_words = round(word_count / max(len(sentences), 1), 1)
     long_sentences = sum(
         1 for sentence in sentences
-        if len(re.findall(r"\\b[\\w]+(?:[-‐‑][\\w]+)*\\b", sentence)) > 40
+        if len(re.findall(r"\b[\w]+(?:[-‐‑][\w]+)*\b", sentence)) > 40
     )
     warnings = []
     if word_count < 350:
@@ -108,7 +108,7 @@ def seo_assistant(article, title, primary_keyword):
     keyword = _text(primary_keyword).strip()
     word_count = count_article_words(article)
     keyword_pattern = (
-        re.compile(r"(?<![\\w-])" + re.escape(keyword) + r"(?![\\w-])", re.IGNORECASE)
+        re.compile(r"(?<![\w-])" + re.escape(keyword) + r"(?![\w-])", re.IGNORECASE)
         if keyword else None
     )
     keyword_count = len(keyword_pattern.findall(body_text)) if keyword_pattern else 0
