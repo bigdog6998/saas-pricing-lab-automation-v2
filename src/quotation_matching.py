@@ -1,48 +1,35 @@
-"""Narrow equivalence rules for publisher text extraction and HTML rendering.
+"""Strict source-quotation matching with only non-substantive text normalization."""
 
-Only representation-level differences are folded: HTML character references,
-non-breaking spaces, zero-width formatting marks, canonical Unicode composition,
-and typographic quote/dash glyphs. Letters, words, digits, currency values,
-operators, and substantive punctuation remain significant.
-"""
+from __future__ import annotations
+
 import html
+import re
 import unicodedata
 
 
-_TRANSLATION = str.maketrans({
-    "\u00a0": " ",
-    "\u202f": " ",
-    "\u2007": " ",
-    "\u2010": "-",
-    "\u2011": "-",
-    "\u2012": "-",
-    "\u2013": "-",
-    "\u2014": "-",
-    "\u2015": "-",
-    "\u2018": "'",
-    "\u2019": "'",
-    "\u201a": "'",
-    "\u201b": "'",
-    "\u201c": '"',
-    "\u201d": '"',
-    "\u201e": '"',
-    "\u201f": '"',
-})
+_ZERO_WIDTH = ("\u200b", "\u200c", "\u200d", "\ufeff")
+_NONBREAKING_SPACES = ("\u00a0", "\u202f", "\u2007")
 
 
 def normalize_quote_text(value: str) -> str:
-    """Normalize only known HTML/typographic representation differences."""
+    """Normalize HTML entities, canonical Unicode, and whitespace only.
+
+    Case, spelling, punctuation, quotation glyphs, and dash glyphs remain
+    significant so a quote cannot pass after a substantive wording change.
+    """
     if not isinstance(value, str):
-        raise TypeError("Quotation text must be a string.")
-    decoded = html.unescape(value)
-    decoded = unicodedata.normalize("NFC", decoded).translate(_TRANSLATION)
-    return decoded.replace("\u200b", "").replace("\u2060", "").replace("\ufeff", "").replace("\u00ad", "")
+        return ""
+    text = html.unescape(value)
+    text = unicodedata.normalize("NFC", text)
+    for character in _ZERO_WIDTH:
+        text = text.replace(character, "")
+    for character in _NONBREAKING_SPACES:
+        text = text.replace(character, " ")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def quote_matches_source(quotation: str, source_text: str) -> bool:
-    """Compare a quotation without forgiving altered words, digits, or values."""
-    if not isinstance(quotation, str) or not isinstance(source_text, str):
-        return False
-    needle = normalize_quote_text(quotation)
-    haystack = normalize_quote_text(source_text)
-    return bool(needle) and needle in haystack
+    """Return True only when exact case-sensitive wording is contiguous in source."""
+    normalized_quote = normalize_quote_text(quotation)
+    normalized_source = normalize_quote_text(source_text)
+    return bool(normalized_quote and normalized_quote in normalized_source)
