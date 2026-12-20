@@ -644,7 +644,8 @@ def collect_published_quotation_issues(
             continue
 
         matching_paragraphs = [
-            paragraph for paragraph in paragraphs if quotation in paragraph
+            paragraph for paragraph in paragraphs
+            if quotation in html.unescape(paragraph)
         ]
         if not matching_paragraphs:
             matching_paragraphs = [quotation]
