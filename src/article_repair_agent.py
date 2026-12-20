@@ -297,7 +297,7 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
         if re.search(r"(?m)^#{1,6}\s+", replacement):
             raise ValueError("Repair patch cannot introduce or restructure Markdown headings.")
         original_urls = set(re.findall(r"https?://[^\s)]+", original))
-        replacement_urls = set(re.findall(r"https?://[^\\s)]+", replacement))
+        replacement_urls = set(re.findall(r"https?://[^\s)]+", replacement))
         if not replacement_urls.issubset(original_urls):
             raise ValueError("Repair patch cannot introduce new source URLs or citations.")
         if original == replacement:
