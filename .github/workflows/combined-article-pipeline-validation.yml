@@ -37,8 +37,9 @@ permissions:
   actions: read
 
 concurrency:
-  group: combined-article-pipeline-validation
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('combined-article-pr-{0}', github.event.pull_request.number) || 'combined-article-manual' }}
+  # A newer PR commit supersedes stale offline validation; manual runs remain stable.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-rejection:
