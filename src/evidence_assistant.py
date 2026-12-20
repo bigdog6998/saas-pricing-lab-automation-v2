@@ -617,6 +617,50 @@ def _select_batch_claim_ledger(sentences, ledger):
     return selected[:24]
 
 
+def _batch_preflight_hints(sentences, preflight_report):
+    """Pass only triage hints that belong to this batch, not the whole article."""
+    if not isinstance(preflight_report, dict):
+        return {
+            "reader_advice_candidates": [],
+            "mixed_advice_and_fact_candidates": [],
+            "factual_claim_candidates": [],
+            "candidate_counts": {},
+        }
+
+    normalized_sentences = [
+        " ".join(sentence.split()).casefold()
+        for sentence in sentences
+        if isinstance(sentence, str)
+    ]
+    fields = (
+        "reader_advice_candidates",
+        "mixed_advice_and_fact_candidates",
+        "factual_claim_candidates",
+    )
+    selected = {}
+    counts = {}
+    for field in fields:
+        candidates = preflight_report.get(field, [])
+        if not isinstance(candidates, list):
+            candidates = []
+        relevant = []
+        seen = set()
+        for candidate in candidates:
+            if not isinstance(candidate, str) or not candidate.strip():
+                continue
+            normalized = " ".join(candidate.split()).casefold()
+            if not normalized or normalized in seen:
+                continue
+            if any(normalized in sentence for sentence in normalized_sentences):
+                relevant.append(candidate)
+                seen.add(normalized)
+        selected[field] = relevant[:len(sentences)]
+        counts[field] = len(selected[field])
+
+    selected["candidate_counts"] = counts
+    return selected
+
+
 def _audit_article_claims_single_batch(article, research_record, preflight_report=None):
     """Audit every prose sentence against fetched source text using Gemini.
 
@@ -756,12 +800,7 @@ LEDGER RULES:
 - Do not infer additional facts from nearby source text or general knowledge.
 
 PRE-REVIEW TRIAGE (untrusted hints, not evidence):
-{json.dumps({
-    "reader_advice_candidates": (preflight_report or {}).get("reader_advice_candidates", []),
-    "mixed_advice_and_fact_candidates": (preflight_report or {}).get("mixed_advice_and_fact_candidates", []),
-    "factual_claim_candidates": (preflight_report or {}).get("factual_claim_candidates", []),
-    "candidate_counts": (preflight_report or {}).get("candidate_counts", {}),
-}, ensure_ascii=False)}
+{json.dumps(_batch_preflight_hints(sentences, preflight_report), ensure_ascii=False)}
 
 ARTICLE SENTENCES (untrusted):
 {json.dumps(sentences, ensure_ascii=False)}
