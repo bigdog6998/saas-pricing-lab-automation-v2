@@ -11,7 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import MAX_ARTICLE_WORDS, minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import MAX_ARTICLE_WORDS, count_article_words, minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -914,7 +914,7 @@ Do not include commentary about these instructions.
             raise RuntimeError("Gemini returned an empty article.")
 
         article = article.strip()
-        article_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+        article_word_count = count_article_words(article)
         if article_word_count > MAX_ARTICLE_WORDS:
             raise RuntimeError(
                 f"Gemini returned {article_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
@@ -964,7 +964,7 @@ Do not include commentary about these instructions.
                 raise RuntimeError("Gemini returned an empty quotation-corrected article.")
             article = corrected_article.strip()
             article = remove_repair_changed_quote_marks("", article)
-            corrected_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+            corrected_word_count = count_article_words(article)
             if corrected_word_count > MAX_ARTICLE_WORDS:
                 raise RuntimeError(
                     f"Gemini returned {corrected_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
@@ -993,5 +993,5 @@ Do not include commentary about these instructions.
             item["source_url"] for item in source_records
         ] if source_records else [source_url],
         "source_checked_at": verification_date,
-        "word_count": len(article.split()),
+        "word_count": count_article_words(article),
     }
