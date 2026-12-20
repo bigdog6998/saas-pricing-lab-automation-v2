@@ -431,29 +431,7 @@ def validate_published_quotations(
             raise ValueError("Verified source records are invalid for quotation validation.")
         sources.append((item["source_url"].strip(), item["content"]))
 
-    # Remove inline link constructs and reference definitions before scanning
-    # prose. Their quoted titles and destination metadata are not quotations.
-    quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        "",
-        article,
-    )
-    quote_scan_article = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        "",
-        quote_scan_article,
-    )
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    quotations = []
-    for pattern in patterns:
-        quotations.extend(re.findall(pattern, quote_scan_article))
+    quotations = _extract_published_quotations(article)
 
     allowed_quotes = None
     if claim_evidence_map is not None:
@@ -493,6 +471,93 @@ def validate_published_quotations(
                 "Every published quotation must have a clickable reference "
                 "to its matching source in the article."
             )
+
+
+def collect_published_quotation_issues(
+    article: str, source_records: list, claim_evidence_map: list = None
+) -> list:
+    """Return repairable quotation findings instead of blocking before correction."""
+    if not isinstance(article, str) or not isinstance(source_records, list):
+        raise ValueError("Article quotation issue inputs are invalid.")
+
+    sources = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not valid_source_url(item.get("source_url"))
+            or not isinstance(item.get("content"), str)
+            or not item["content"].strip()
+        ):
+            raise ValueError("Verified source records are invalid for quotation review.")
+        sources.append((item["source_url"].strip(), item["content"]))
+
+    allowed_quotes = None
+    if claim_evidence_map is not None:
+        if not isinstance(claim_evidence_map, list):
+            raise ValueError("Claim evidence map is invalid for quotation review.")
+        allowed_quotes = {
+            (item.get("source_url"), item.get("quote"))
+            for item in claim_evidence_map
+            if isinstance(item, dict)
+            and item.get("evidence_status") == "DIRECT"
+            and isinstance(item.get("source_url"), str)
+            and isinstance(item.get("quote"), str)
+        }
+
+    linked_targets = _published_link_targets(article)
+    paragraphs = [
+        paragraph.strip()
+        for paragraph in re.split(r"\n\s*\n", article)
+        if paragraph.strip()
+    ]
+    issues = []
+    for quotation in _extract_published_quotations(article):
+        matching_urls = [
+            url for url, source_text in sources
+            if quote_matches_source(quotation, source_text)
+        ]
+        direct_match = allowed_quotes is None or any(
+            ledger_url in matching_urls
+            and _normalise_published_quote(ledger_quote)
+            == _normalise_published_quote(quotation)
+            for ledger_url, ledger_quote in allowed_quotes
+        )
+        has_matching_link = any(url in linked_targets for url in matching_urls)
+
+        if not matching_urls:
+            reason = (
+                "This quotation does not match the wording in any fetched source. "
+                "Remove it or replace it only with an exact verified DIRECT quotation."
+            )
+        elif not direct_match:
+            reason = (
+                "This quotation appears in a fetched source but is not recorded as "
+                "a matching DIRECT evidence-ledger quotation. Verify it or remove it."
+            )
+        elif not has_matching_link:
+            reason = (
+                "This quotation lacks a clickable link to its matching fetched source. "
+                "Add the exact source link or remove the quotation."
+            )
+        else:
+            continue
+
+        matching_paragraphs = [
+            paragraph for paragraph in paragraphs if quotation in paragraph
+        ]
+        if not matching_paragraphs:
+            matching_paragraphs = [quotation]
+        for paragraph in matching_paragraphs:
+            issues.append({
+                "sentence": paragraph,
+                "verdict": "unsupported",
+                "source_url": matching_urls[0] if matching_urls else "",
+                "evidence_quote": quotation[:500],
+                "reason": reason[:300],
+                "issue_type": "quotation_integrity",
+                "quotation": quotation[:500],
+            })
+    return issues
 
 
 def write_article(
