@@ -457,3 +457,14 @@ def test_repair_patch_rejects_structure_or_citation_changes(replacement, message
             payload,
             actionable_sentences=["A short draft."],
         )
+
+
+def test_repair_fails_closed_when_passed_report_contains_unsupported_findings():
+    with pytest.raises(ValueError, match="passed=true includes unsupported"):
+        _actionable_repair_findings({
+            "passed": True,
+            "findings": [{
+                "sentence": "This claim is unsupported.",
+                "verdict": "unsupported",
+            }],
+        })
