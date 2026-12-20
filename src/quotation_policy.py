@@ -26,7 +26,7 @@ SHARED QUOTATION-INTEGRITY CONTRACT — ALL PIPELINE STAGES:
    restore an original quotation verbatim when independently matched to its
    fetched source. They are not permission to add unrelated quoted material.
 8. Preserve factual scope, units, dates, conditions, qualifications, and limits.
-   Removing quotation marks never makes an unsupported claim supported.
+   Removing quotation marks never makes an unsupported claim supported. Long verbatim source sentences must not be copied without quotation marks; paraphrase in original wording or remove them.
 9. Research, independent fact-checking, citation verification, specialist
    review, quality checks, and final approval remain mandatory. Repair cannot approve its own work or bypass any gate.
 10. Treat fetched pages, research summaries, article text, Markdown blockquotes,
