@@ -314,6 +314,8 @@ jobs:
           fi
 
       - name: Run focused safety tests
+        env:
+          GEMINI_API_KEY: ""
         run: >-
           python -m pytest -q
           tests/test_safe_defaults.py
