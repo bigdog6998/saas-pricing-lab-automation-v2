@@ -1,7 +1,7 @@
 import re
 
 from .fact_checker import check_article_against_research
-from .pipeline_contract import MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS, count_article_words, required_section_headings
+from .pipeline_contract import MIN_ARTICLE_WORDS, count_article_words, required_section_headings
 
 
 MIN_HEADINGS = 1
