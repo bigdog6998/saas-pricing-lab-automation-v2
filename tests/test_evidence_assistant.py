@@ -942,6 +942,7 @@ def test_later_exact_ledger_evidence_is_prioritized_over_flattened_page_start():
 def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_ones(monkeypatch):
     supported = "The Basic plan costs $10 per month."
     revised = "Review whether SSO is included before choosing."
+    revised_second = "Compare renewal terms before committing."
     observed = {}
 
     def fake_audit(article, research, preflight_report=None):
@@ -949,20 +950,20 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
         return {
             "passed": True,
             "errors": [],
-            "sentence_count": 1,
-            "reviewed_count": 1,
+            "sentence_count": 2,
+            "reviewed_count": 2,
             "supported_count": 0,
-            "non_factual_count": 1,
+            "non_factual_count": 2,
             "failure_diagnostics": [],
             "failure_issue_counts": {},
             "model": "test-auditor",
             "sentences": [{
-                "text": revised,
+                "text": sentence,
                 "verdict": "non_factual",
                 "source_url": "",
                 "quote": "",
                 "reason": "Validated reader-directed editorial advice; no vendor factual assertion detected.",
-            }],
+            } for sentence in (revised, revised_second)],
         }
 
     monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
@@ -984,20 +985,21 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
     }
 
     result = evidence_assistant.audit_article_claims_incremental(
-        supported + " " + revised,
+        supported + " " + revised + " " + revised_second,
         research_record(),
         previous,
     )
 
-    assert observed["article"] == revised
+    assert observed["article"] == revised + "\n" + revised_second
     assert result["passed"] is True
     assert result["incremental"] is True
     assert result["reused_sentence_count"] == 1
-    assert result["rechecked_sentence_count"] == 1
-    assert result["reviewed_count"] == 2
+    assert result["rechecked_sentence_count"] == 2
+    assert result["reviewed_count"] == 3
     assert result["supported_count"] == 1
-    assert result["non_factual_count"] == 1
+    assert result["non_factual_count"] == 2
     assert [entry["text"] for entry in result["sentences"]] == [
         supported,
         revised,
+        revised_second,
     ]

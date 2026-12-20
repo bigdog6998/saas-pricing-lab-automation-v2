@@ -358,7 +358,7 @@ def audit_article_claims_incremental(
     fresh = None
     if pending_sentences:
         fresh = audit_article_claims(
-            "\\n".join(pending_sentences),
+            "\n".join(pending_sentences),
             research_record,
             preflight_report=preflight_report,
         )
