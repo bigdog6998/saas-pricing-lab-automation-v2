@@ -259,6 +259,85 @@ def _published_link_targets(article: str) -> set:
     return targets
 
 
+def _quote_link_ranges(article: str) -> list:
+    """Return visible link-label spans and their complete Markdown link ends."""
+    ranges = []
+    inline_link = re.compile(
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        label_start, label_end = match.span(1)
+        ranges.append((label_start, label_end, match.end()))
+
+    reference_link = re.compile(r'\[([^\]\n]+)\]\[\s*([^\]\n]*)\]')
+    for match in reference_link.finditer(article):
+        label_start, label_end = match.span(1)
+        ranges.append((label_start, label_end, match.end()))
+
+    definitions = {}
+    for match in re.finditer(
+        r'(?mi)^\s*\[([^\]\n]+)\]:\s*(?:<[^>\n]+>|[^\s]+)',
+        article,
+    ):
+        label = re.sub(r'\s+', ' ', match.group(1)).strip().casefold()
+        definitions[label] = True
+    for label in definitions:
+        collapsed = re.compile(
+            r'\[(' + re.escape(label) + r')\](?!\s*(?:\(|:|\[))',
+            re.IGNORECASE,
+        )
+        for match in collapsed.finditer(article):
+            label_start, label_end = match.span(1)
+            ranges.append((label_start, label_end, match.end()))
+
+    return ranges
+
+
+def _mask_quote_metadata(article: str) -> str:
+    """Mask code and Markdown destinations while preserving visible link text."""
+    masked = list(article)
+
+    def mask_range(start: int, end: int, keep=None):
+        for position in range(start, end):
+            if keep and keep[0] <= position < keep[1]:
+                continue
+            if article[position] != "\n":
+                masked[position] = " "
+
+    code_patterns = (
+        r"(?ms)^[ \t]*(?:\x60{3}|~~~)[^\n]*\n.*?^[ \t]*(?:\x60{3}|~~~)[ \t]*$",
+        r"(\x60+)[^\n]*?\1",
+        r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
+        r"(?s)<!--.*?-->",
+    )
+    for pattern in code_patterns:
+        for match in re.finditer(pattern, article):
+            mask_range(*match.span())
+
+    inline_link = re.compile(
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        mask_range(*match.span(), keep=match.span(1))
+
+    reference_link = re.compile(r'\[([^\]\n]+)\]\[\s*([^\]\n]*)\]')
+    for match in reference_link.finditer(article):
+        mask_range(*match.span(), keep=match.span(1))
+
+    for match in re.finditer(
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+        article,
+    ):
+        mask_range(*match.span())
+
+    for match in re.finditer(r"</?[A-Za-z][^>\n]*>", article):
+        mask_range(*match.span())
+
+    return "".join(masked)
+
+
 def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
     """Restore links only for exact quotations already verified as DIRECT evidence."""
     if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
@@ -283,16 +362,18 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
         and isinstance(item.get("quote"), str)
     ]
     linked_targets = _published_link_targets(article)
+    link_ranges = _quote_link_ranges(article)
+    masked_article = _mask_quote_metadata(article)
     patterns = (
         r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
         r"(?<!\w)'([^'\n]{8,})'(?!\w)",
     )
     insertions = []
     for pattern in patterns:
-        for match in re.finditer(pattern, article):
+        for match in re.finditer(pattern, masked_article):
             quotation = match.group(1)
             matching_urls = [
                 url for url, source_text in sources
@@ -307,9 +388,19 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             if not direct_urls:
                 continue
             source_url = direct_urls[0]
-            if source_url not in linked_targets:
-                insertions.append((match.end(), f" [Source]({source_url})"))
-                linked_targets.add(source_url)
+            if source_url in linked_targets:
+                continue
+
+            insertion_position = match.end()
+            containing_links = [
+                link_end for label_start, label_end, link_end in link_ranges
+                if label_start <= match.start() and match.end() <= label_end
+            ]
+            if containing_links:
+                insertion_position = max(containing_links)
+
+            insertions.append((insertion_position, f" [Source]({source_url})"))
+            linked_targets.add(source_url)
 
     repaired = article
     for position, link in sorted(insertions, reverse=True):
@@ -319,26 +410,7 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
 
 def _extract_published_quotations(article: str) -> list:
     """Extract quoted prose while preserving visible link text and excluding link metadata."""
-    # Keep visible Markdown link text so quotations cannot evade review by
-    # being wrapped in a link; discard only destination and title metadata.
-    quote_scan_article = html.unescape(article)
-    quote_scan_article = re.sub(
-        r"(?ms)^[ \t]*(?:\x60{3}|~~~)[^\n]*\n.*?^[ \t]*(?:\x60{3}|~~~)[ \t]*$",
-        "",
-        quote_scan_article,
-    )
-    quote_scan_article = re.sub(r"(`+)[^\n]*?\1", "", quote_scan_article)
-    quote_scan_article = re.sub(
-        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        r'\1',
-        quote_scan_article,
-    )
-    quote_scan_article = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        "",
-        quote_scan_article,
-    )
+    quote_scan_article = _mask_quote_metadata(html.unescape(article))
     patterns = (
         r'"([^"\n]{8,})"',
         r"“([^”\n]{8,})”",
