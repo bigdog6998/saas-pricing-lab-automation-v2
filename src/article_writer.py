@@ -264,16 +264,16 @@ def validate_repair_quotation_continuity(
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
     patterns = (
-        r'"([^"\\n]{8,})"',
-        r"“([^”\\n]{8,})”",
-        r"„([^”\\n]{8,})”",
-        r"‘([^’\\n]{8,})’",
-        r"(?<!\\w)'([^'\\n]{8,})'(?!\\w)",
+        r'"([^"\n]{8,})"',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
     )
 
     def extract(text):
-        text = re.sub(r'\\[[^\\]\\n]+\\]\\([^\\n]*\\)', "", text)
-        text = re.sub(r'(?mi)^\\s*\\[[^\\]\\n]+\\]:\\s*(?:<[^>\\n]+>|\\S+).*$', "", text)
+        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
+        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
         return {
             quote
             for pattern in patterns
