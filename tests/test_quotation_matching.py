@@ -20,3 +20,14 @@ def test_quote_matching_rejects_word_prefix_matches():
 def test_quote_matching_accepts_exact_source_wording():
     quote = "The Basic plan costs $10 monthly."
     assert quote_matches_source(quote, "Current pricing: " + quote + " Contact sales.") is True
+
+
+def test_quote_matching_normalizes_line_wrapping_but_preserves_punctuation():
+    assert quote_matches_source(
+        "The Basic plan costs $10 monthly.",
+        "The Basic\n    plan costs $10 monthly.",
+    ) is True
+    assert quote_matches_source(
+        "The Basic plan costs $10 monthly.",
+        "The Basic plan costs $10 monthly",
+    ) is False
