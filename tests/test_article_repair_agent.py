@@ -242,7 +242,7 @@ Final supported detail.
         title="Pricing Guide",
         primary_keyword="pricing",
     )
-    assert result["article"].startswith("# Repaired Article")
+    assert result["article"].endswith("A short draft with the verified correction.")\n    assert result["patch_count"] == 1
     assert len(retry_settings) == 1
     assert retry_settings[0]["config"].max_output_tokens == 32768
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "MEDIUM"
@@ -292,3 +292,29 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
     assert "prompt_tokens=1200" in output
     assert "output_tokens=800" in output
     assert "Supported detail" not in output
+
+
+
+def test_repair_agent_applies_only_unique_exact_patches():
+    from src.article_repair_agent import _apply_repair_patches
+
+    original = "# Title\\n\\n## Section\\n\\nThe plan costs $10.\\n\\nAnother paragraph."
+    revised, count = _apply_repair_patches(original, {"patches": [{
+        "original_text": "The plan costs $10.",
+        "replacement_text": "The plan costs $12.",
+        "reason": "The supplied official source verifies $12."
+    }]})
+    assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
+    assert count == 1
+
+
+def test_repair_agent_rejects_ambiguous_patch_text():
+    from src.article_repair_agent import _apply_repair_patches
+
+    original = "Repeated sentence.\\n\\nRepeated sentence."
+    with pytest.raises(ValueError, match="one unique exact span"):
+        _apply_repair_patches(original, {"patches": [{
+            "original_text": "Repeated sentence.",
+            "replacement_text": "Corrected sentence.",
+            "reason": "A verified correction."
+        }]})
