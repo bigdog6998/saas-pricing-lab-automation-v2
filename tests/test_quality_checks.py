@@ -163,7 +163,7 @@ def test_missing_keyword_argument_fails():
 
 
 def test_300_to_499_word_article_passes_with_one_section_heading():
-    article = "# CRM Software\\n\\n## Introduction\\n\\n" + ("CRM software helps teams organize customer information and compare workflows. " * 30)
+    article = "# CRM Software\n\n## Introduction\n\n" + ("CRM software helps teams organize customer information and compare workflows. " * 30)
 
     result = check_article(article, "CRM software")
 
