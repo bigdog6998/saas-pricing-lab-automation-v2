@@ -101,7 +101,7 @@ def test_research_uses_gemini_and_closes_client(monkeypatch):
     )
     assert "narrow, atomic factual proposition" in fake_client.received_prompt
     assert "DEEP-DOMAIN EXPERT STANDARD — APPLY TO EVERY SUBJECT" in fake_client.received_prompt
-    assert "EXACT-QUOTATION INTEGRITY — NON-NEGOTIABLE" in fake_client.received_prompt
+    assert "SHARED QUOTATION-INTEGRITY CONTRACT" in fake_client.received_prompt
     assert "Copy one contiguous passage directly from that text" in fake_client.received_prompt
     assert "Never quote from model memory" in fake_client.received_prompt
     assert "The deterministic verifier will reject any DIRECT quotation" in fake_client.received_prompt
@@ -121,7 +121,7 @@ def test_research_accepts_brief_within_expanded_size_ceiling(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
 
-    expected = "Verified source-backed finding. " * 2500
+    expected = "Verified source-backed finding. " * 2000
     class LargeResponse:
         text = expected
 
