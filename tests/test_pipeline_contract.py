@@ -4,6 +4,8 @@ import pytest
 
 from src.pipeline_contract import (
     DEFAULT_WORD_TARGET,
+    MAX_ARTICLE_WORDS,
+    count_article_words,
     REQUIRED_GATES,
     aggregate_gate_results,
     build_pipeline_contract,
@@ -33,7 +35,7 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["editorial_policy"]["target_is_advisory"] is True
     assert first["editorial_policy"]["word_count_is_approval_gate"] is True
     assert first["editorial_policy"]["minimum_words"] == 300
-    assert first["editorial_policy"]["maximum_words"] is None
+    assert first["editorial_policy"]["maximum_words"] == MAX_ARTICLE_WORDS == 1200
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
 
@@ -55,13 +57,13 @@ def test_contract_fingerprints_reject_tampering():
         validate_pipeline_contract(changed)
 
 
-@pytest.mark.parametrize("value", [True, False, 0, 499, 4001, "800", None])
+@pytest.mark.parametrize("value", [True, False, 0, 499, 1201, 4001, "800", None])
 def test_word_target_rejects_invalid_or_unsafe_guidance_targets(value):
     with pytest.raises(ValueError):
         validate_word_target(value)
 
 
-@pytest.mark.parametrize("value", [500, 800, 1800, 2200, 4000])
+@pytest.mark.parametrize("value", [500, 800, 1000, 1100, 1200])
 def test_word_target_accepts_advisory_guidance_targets(value):
     assert validate_word_target(value) == value
 
@@ -124,7 +126,7 @@ def test_gate_diagnostics_are_bounded():
 
 @pytest.mark.parametrize(
     ("target", "minimum"),
-    [(500, 300), (800, 300), (1500, 300), (1800, 300), (2200, 300), (4000, 300)],
+    [(500, 300), (800, 300), (1000, 300), (1100, 300), (1200, 300)],
 )
 def test_minimum_article_length_is_fixed_at_300_words(target, minimum):
     assert minimum_article_words(target) == minimum
@@ -157,3 +159,7 @@ def test_unknown_stage_cannot_receive_a_partial_contract_prompt():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     with pytest.raises(ValueError, match="Unknown pipeline stage"):
         render_stage_instructions(contract, "invented_stage")
+
+
+def test_article_word_count_is_consistent_for_hyphens_and_punctuation():
+    assert count_article_words("Evidence-led guidance—without padding.") == 5
