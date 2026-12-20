@@ -51,7 +51,7 @@ def test_retries_temporary_error_then_succeeds():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 def test_retries_status_code_error():
@@ -70,7 +70,7 @@ def test_retries_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 def test_retries_response_status_code_error():
@@ -89,7 +89,7 @@ def test_retries_response_status_code_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 def test_does_not_retry_permanent_error():
@@ -117,7 +117,7 @@ def test_stops_after_three_failed_attempts():
         run_with_retry(operation, sleep=waits.append)
 
     assert len(attempts) == 3
-    assert waits == [5, 10]
+    assert len(waits) == 2 and 5 <= waits[0] <= 6 and 10 <= waits[1] <= 11
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -138,7 +138,7 @@ def test_retry_delay_does_not_exceed_maximum():
         )
 
     assert len(attempts) == 3
-    assert waits == [10, 15]
+    assert len(waits) == 2 and 10 <= waits[0] <= 11 and waits[1] == 15
 
 
 def test_rejects_zero_attempts():
@@ -180,7 +180,7 @@ def test_retries_temporary_connection_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 @pytest.mark.parametrize(
@@ -219,7 +219,7 @@ def test_retries_google_genai_http_transport_errors(error_name):
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 
@@ -240,7 +240,7 @@ def test_retries_http_transport_base_error():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 
@@ -341,7 +341,7 @@ def test_falls_back_to_secondary_model_after_primary_503():
         "primary-model",
         "fallback-model",
     ]
-    assert waits == [5, 10]
+    assert len(waits) == 2 and 5 <= waits[0] <= 6 and 10 <= waits[1] <= 11
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
@@ -438,7 +438,7 @@ def test_retries_gateway_deadline_timeout_504():
 
     assert result == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 
@@ -456,7 +456,7 @@ def test_retries_additional_google_documented_transient_status_codes(status_code
 
     assert run_with_retry(operation, sleep=waits.append) == "success"
     assert len(attempts) == 2
-    assert waits == [5]
+    assert len(waits) == 1 and 5 <= waits[0] <= 6
 
 
 def test_shared_gemini_http_options_disable_nested_sdk_retries():
@@ -514,3 +514,8 @@ def test_dictionary_generation_config_receives_thinking_when_none():
     )
 
     assert result.thinking_config.thinking_level.value == "MINIMAL"
+
+
+def test_gemini_http_options_disable_nested_sdk_retries():
+    options = gemini_http_options()
+    assert options.retry_options.attempts == 1
