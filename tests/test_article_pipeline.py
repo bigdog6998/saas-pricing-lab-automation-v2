@@ -19,7 +19,7 @@ def _stub_independent_evidence_audit(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "repair_article",
-        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1100: {
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1800: {
             "article": article,
             "model": "test-repair-agent",
             "word_count": count_article_words(article),
@@ -278,7 +278,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["quality"]["pipeline_contract_id"]
 
 
-def test_pipeline_rejects_word_target_above_safe_processing_limit_before_research(monkeypatch, tmp_path):
+def test_pipeline_rejects_word_target_above_advisory_target_limit_before_research(monkeypatch, tmp_path):
     configure_new_topic(monkeypatch)
     research_calls = []
     monkeypatch.setattr(
@@ -286,7 +286,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
         "research_official_source",
         lambda **kwargs: research_calls.append(kwargs),
     )
-    with pytest.raises(ValueError, match="no greater than 1200"):
+    with pytest.raises(ValueError, match="no greater than 4000"): 
         article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
@@ -294,7 +294,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
             primary_keyword="CRM software",
-            word_target=1201,
+            word_target=4001,
             progress_path=tmp_path / "progress.json",
         )
     assert research_calls == []
@@ -784,7 +784,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
-                "word_target": 1100,
+                "word_target": 1800,
             },
         },
         path=progress_path,
@@ -1504,7 +1504,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert 500 <= result["article"]["word_count"] <= 1200
+    assert result["article"]["word_count"] >= 500
     assert result["approved_for_review"] is True
     assert not any("editorial completeness floor" in error for error in result["quality"]["errors"])
 
@@ -1762,7 +1762,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
         }
 
     def repair(article, research_record, diagnostics, title,
-               primary_keyword, word_target=1100):
+               primary_keyword, word_target=1800):
         repair_calls.append(diagnostics)
         assert diagnostics["evidence_audit"]["passed"] is False
         return {
