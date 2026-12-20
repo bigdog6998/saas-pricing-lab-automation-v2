@@ -1003,3 +1003,38 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
         revised,
         revised_second,
     ]
+
+
+
+def test_incremental_audit_does_not_reuse_word_prefix_quote_evidence(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    previous = {
+        "passed": True,
+        "sentences": [item(sentence, quote="The Basic plans")],
+    }
+    observed = {}
+
+    def fake_audit(article, research, preflight_report=None):
+        observed["article"] = article
+        return {
+            "passed": False,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 0,
+            "non_factual_count": 0,
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "model": "test-auditor",
+            "sentences": [item(article, verdict="unsupported", quote="", url="")],
+        }
+
+    monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
+    result = evidence_assistant.audit_article_claims_incremental(
+        sentence, research_record(), previous
+    )
+
+    assert observed["article"] == sentence
+    assert result["reused_sentence_count"] == 0
+    assert result["rechecked_sentence_count"] == 1
+    assert result["passed"] is False
