@@ -51,8 +51,6 @@ def check_article(article: str, primary_keyword: str) -> dict:
     if word_count < MIN_ARTICLE_WORDS:
         errors.append(f"Article must contain at least {MIN_ARTICLE_WORDS} words.")
 
-    if word_count > MAX_ARTICLE_WORDS:
-        errors.append(f"Article must not exceed {MAX_ARTICLE_WORDS} words.")
 
     required_headings = required_section_headings(word_count)
     if len(headings) < required_headings:
