@@ -20,7 +20,13 @@ from .research_pipeline import (
 from .research_policy import build_research_policy
 from .source_discovery import DISCOVERY_POLICY_VERSION
 from .pipeline_contract import (
+    DEFAULT_WORD_TARGET,
+    MAX_ARTICLE_WORDS,
+    MIN_ARTICLE_WORDS,
     build_pipeline_contract,
+    count_article_words,
+    count_section_headings,
+    required_section_headings,
     validate_pipeline_contract,
     validate_word_target,
     make_gate_result,
@@ -41,9 +47,8 @@ from .official_sources import (
 )
 from .article_writer import (
     write_article,
-    validate_published_quotations,
+    collect_published_quotation_issues,
     add_missing_direct_quote_links,
-    remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
 )
 from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
@@ -69,22 +74,70 @@ from .progress_store import (
 )
 
 
-MAX_ARTICLE_CONTENT = 100_000
+MAX_ARTICLE_CONTENT = 30_000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 
 
-def _validate_article_quote_integrity(article_text, research_record):
-    """Re-run exact source and DIRECT-ledger quote checks at every pipeline handoff."""
+def _collect_article_quote_issues(article_text, research_record):
+    """Collect quote failures for the blocking fact-check and quotation gates."""
     sources = research_record.get("sources")
     if not isinstance(sources, list) or not sources:
         sources = [{
             "source_url": research_record.get("source_url"),
+            "checked_at": research_record.get("checked_at"),
             "content": research_record.get("source_content"),
         }]
-    validate_published_quotations(
-        article_text, sources, research_record.get("claim_evidence_map")
+    return collect_published_quotation_issues(
+        article_text,
+        sources,
+        research_record.get("claim_evidence_map"),
     )
+
+
+def _attach_quotation_issues(fact_check_report, quotation_issues):
+    """Add deterministic quotation failures as exact actionable fact-check findings."""
+    if not isinstance(fact_check_report, dict):
+        raise ValueError("Fact-check report is required for quotation validation.")
+    report = copy.deepcopy(fact_check_report)
+    report["quotation_issues"] = list(quotation_issues or [])
+    if not quotation_issues:
+        return report
+
+    findings = report.get("findings")
+    summary = report.get("summary")
+    if not isinstance(findings, list) or not isinstance(summary, dict):
+        raise ValueError("Fact-check report cannot accept quotation-integrity findings.")
+    for issue in quotation_issues:
+        findings.append({
+            "sentence_number": len(findings) + 1,
+            "sentence": issue["sentence"],
+            "verdict": "uncertain",
+            "source_url": issue["source_url"],
+            "evidence_quote": issue["evidence_quote"],
+            "quotation": issue["quotation"],
+            "reason": (
+                "Original quotation failed deterministic source/DIRECT-ledger validation: "
+                + issue["reason"]
+            ),
+            "issue_type": "quotation_integrity_failure",
+            "repair_action": "restore_exact_original_quote_or_remove",
+            "instruction": (
+                "FIX: restore the exact original quotation only from the same fetched "
+                "source and DIRECT ledger entry. Otherwise remove the quotation and "
+                "misleading attribution. Do not invent replacement wording."
+            ),
+        })
+    summary["uncertain"] = int(summary.get("uncertain", 0)) + len(quotation_issues)
+    summary["insufficient_evidence"] = int(summary.get("insufficient_evidence", 0)) + len(quotation_issues)
+    summary["quotation_issues"] = len(quotation_issues)
+    report["passed"] = False
+    report["status"] = (
+        "review_required"
+        if report.get("audit_issues") or report.get("audit_errors")
+        else "corrections_required"
+    )
+    return report
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -787,7 +840,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = DEFAULT_WORD_TARGET,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
     vendor_domains: list[str] = None,
