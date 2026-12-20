@@ -16,7 +16,7 @@
 
 Every GitHub Actions workflow on `main` that can make a Gemini request in this repository MUST:
 
-1. Use the exact concurrency group `gemini-global-usage-ledger` with `cancel-in-progress: false`.
+1. Use the exact concurrency group `gemini-global-usage-ledger-v2` with `cancel-in-progress: false`.
 2. Restore the newest valid `gemini-usage-state` artifact from completed runs on the `main` branch before making any Gemini request.
 3. Refuse to run if no ledger exists, unless a human explicitly approves the one-time initialization.
 4. Set a deliberate `GEMINI_SITE_ID` for the site/job (lowercase letters, digits, dot, underscore, hyphen; 1–64 characters).
@@ -38,7 +38,7 @@ Do not copy this repository into several independent repositories and assume the
 - The shared artifact is retained for 90 days. A missing/expired artifact fails closed; it must never be silently replaced with an empty ledger.
 - A hard runner termination can prevent artifact upload. Keep the last completed artifact and use the explicit initialization gate only after investigating the missing history.
 - GitHub concurrency serializes this repository's participating workflows; it does not coordinate other repositories, local computers, or external applications.
-- The ledger counts attempted requests and input characters, not provider charges or Search Grounding calls made outside this SDK path. Individual generation stages also print Gemini response usage metadata when available (prompt, candidate, thought, and total token counts); these token counts are not yet persisted in the shared ledger.
+- The ledger counts attempted requests and input characters, not provider charges or Search Grounding calls made outside this SDK path. Individual generation stages also print Gemini response usage metadata when available (prompt, cached-input, candidate, thought, and total token counts); these token counts are not yet persisted in the shared ledger.
 - Application-defined daily/monthly request-count and input-character ceilings have been removed as requested. Google provider quotas, rate limits, account billing controls, bounded per-request retries, per-request output-token limits, and emergency stop remain in effect. Removing local ceilings does not raise Google's provider quotas or guarantee API availability.
 - The current article-pipeline smoke test remains manual and temporary-storage-only. It does not publish, create WordPress drafts, or activate a schedule.
 - No production schedule, public publishing, WordPress write permission, or automatic updates are enabled by this work.
