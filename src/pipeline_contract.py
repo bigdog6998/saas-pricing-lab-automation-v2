@@ -224,18 +224,16 @@ def validate_pipeline_contract(contract: dict) -> dict:
     expected_editorial = {
         "version": EDITORIAL_POLICY_VERSION,
         "minimum_words": minimum_article_words(target),
-        "maximum_words": None,
+        "maximum_words": MAX_ARTICLE_WORDS,
         "target_words": target,
         "target_is_advisory": True,
         "word_count_is_approval_gate": True,
         "principle": (
-            "Articles must contain at least 300 words. Require one section heading "
-            "for 300–499 words, two for 500–1,199 words, and three for 1,200 "
-            "words or more. 1,200+ words is preferred but is not an approval "
-            "threshold. The configured word target is advisory. There is no "
-            "maximum article word count. Never pad, repeat, or invent; all "
-            "other evidence, factual, editorial, SEO, and safety gates remain "
-            "mandatory."
+            "Articles must contain 300–1,200 words inclusive. Require one section heading "
+            "for 300–499 words, two for 500–1,199 words, and three at exactly "
+            "1,200 words. The configured word target is advisory within this "
+            "hard maximum. Never pad, repeat, or invent; all other evidence, "
+            "factual, editorial, SEO, and safety gates remain mandatory."
         ),
     }
     if editorial != expected_editorial:
