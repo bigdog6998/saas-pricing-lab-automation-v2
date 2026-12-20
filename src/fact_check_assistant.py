@@ -10,10 +10,10 @@ from .evidence_assistant import article_sentences
 
 
 MAX_FINDINGS = 300
-MAX_SENTENCE_CHARS = 600
-MAX_QUOTE_CHARS = 300
-MAX_SOURCE_URL_CHARS = 512
-MAX_REASON_CHARS = 200
+MAX_SENTENCE_CHARS = 1500
+MAX_QUOTE_CHARS = 1000
+MAX_SOURCE_URL_CHARS = 2048
+MAX_REASON_CHARS = 300
 
 
 def _normalise(sentence):
@@ -47,7 +47,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
         finding = {
             "sentence_number": index,
-            "sentence": sentence[:MAX_SENTENCE_CHARS],
+            "sentence": sentence,
             "verdict": verdict,
             "source_url": item.get("source_url", "")[:MAX_SOURCE_URL_CHARS] if isinstance(item.get("source_url"), str) else "",
             "evidence_quote": item.get("quote", "")[:MAX_QUOTE_CHARS]
@@ -146,10 +146,16 @@ def build_fact_check_report(article, evidence_audit, research_record):
             if isinstance(item, dict) and isinstance(item.get("source_url"), str)
         ]
 
+    blocking_audit_issues = any(
+        item.get("type") in {"sentence_coverage_mismatch", "duplicate_audit_records", "evidence_audit_errors"}
+        for item in audit_issues
+    )
+    report_passed = evidence_audit["passed"] is True and not blocking_audit_issues
+
     return {
         "agent": "fact_check_feedback_bridge",
-        "status": "pass" if evidence_audit["passed"] else "corrections_required",
-        "passed": evidence_audit["passed"],
+        "status": "pass" if report_passed else "corrections_required",
+        "passed": report_passed,
         "summary": {
             "article_sentences": len(article_items),
             "reviewed_sentences": len(findings),
@@ -169,8 +175,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
         "audit_issues": audit_issues,
         "audit_errors": audit_errors,
         "rewriter_instructions": [
-            "Address every FIX finding before returning the revised article.",
-            "Address every audit_issues item; do not treat coverage or duplicate-record errors as harmless metadata.",
+            "Correct only exact unsupported or uncertain sentence-level findings; supported findings must remain unchanged.",
+            "Sentence-coverage mismatches, duplicate audit records, and audit errors are structural review failures, not rewrite tasks; they remain blocking until a fresh independent audit passes.",
+            "Duplicate article sentences are advisory unless a separate deterministic quality gate blocks them.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",
             "Do not treat general advice as proof of a vendor feature, price, policy, or guarantee.",
             "If the approved sources cannot verify a claim, remove it or label the information as not stated.",
