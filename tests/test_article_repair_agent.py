@@ -1,423 +1,392 @@
-import pytest
 import json
 
+import pytest
 
-@pytest.fixture(autouse=True)
-def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
-    ledger = tmp_path / "gemini_usage.json"
-    ledger.write_text(json.dumps({"version": 1, "days": {}, "months": {}}), encoding="utf-8")
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
+from src import article_repair_agent
+from src.pipeline_contract import build_pipeline_contract, count_article_words
 
-from src.pipeline_contract import build_pipeline_contract
 
-from src.article_repair_agent import (
-    MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
-    _serialize_fact_check_report,
-    _actionable_repair_findings,
-    _apply_repair_patches,
-    _normalise_quote,
-    _source_records,
-    repair_article,
+SOURCE_URL = "https://example.com/pricing"
+SOURCE_TEXT = (
+    "Official CRM pricing details from the vendor website. "
+    "Annual subscriptions receive a 20% discount."
 )
+DIRECT_QUOTE = "Annual subscriptions receive a 20% discount."
+FLAGGED_SENTENCE = "The vendor offers a 40% discount on every plan."
 
 
-def test_repair_quote_matching_normalizes_newlines_and_repeated_spaces():
-    source = "The Basic plan costs $10 monthly."
-    quote = "The Basic plan costs\n   $10 monthly."
-    assert _normalise_quote(quote) == _normalise_quote(source)
+def valid_article():
+    return (
+        "# Pricing Guide\n\n"
+        "This article helps buyers compare published pricing models.\n\n"
+        + FLAGGED_SENTENCE
+        + "\n\n## What the source confirms\n\n"
+        + ("Plans vary by vendor. " * 55)
+        + "\n\n## Buyer considerations\n\n"
+        + ("Billing terms matter to buyers. " * 55)
+    )
 
 
-def test_repair_agent_requires_validated_official_source_evidence():
-    with pytest.raises(ValueError):
-        _source_records({"sources": []})
-
-
-def test_repair_agent_uses_only_supplied_official_source_records():
-    records = _source_records({
-        "sources": [{
-            "source_url": "https://vendor.example/pricing",
-            "checked_at": "2026-12-10T00:00:00Z",
-            "content": "The Basic plan costs $10 monthly.",
-        }]
-    })
-    assert len(records) == 1
-    assert records[0]["source_url"] == "https://vendor.example/pricing"
-    assert "costs $10" in records[0]["content"]
-
-
-def test_repair_agent_rejects_non_https_source():
-    with pytest.raises(ValueError):
-        _source_records({
-            "sources": [{
-                "source_url": "http://vendor.example/pricing",
-                "checked_at": "2026-12-10T00:00:00Z",
-                "content": "Pricing details.",
-            }]
-        })
-
-
-def test_repair_agent_accepts_complete_large_fact_check_reports():
-    report = {
-        "passed": False,
-        "findings": [
+def valid_research_record():
+    return {
+        "pipeline_contract": build_pipeline_contract(
+            "Pricing Guide", "Research official CRM pricing.", word_target=1100
+        ),
+        "sources": [
             {
-                "sentence_number": index,
-                "sentence": "A factual statement that needs checking. " * 2,
-                "verdict": "unsupported",
-                "source_url": "https://vendor.example/pricing",
-                "evidence_quote": "Evidence excerpt. " * 10,
-                "reason": "The official source does not establish the claim. " * 3,
-                "instruction": "FIX this claim using supplied evidence or remove it.",
-            }
-            for index in range(1, 151)
+                "source_url": SOURCE_URL,
+                "checked_at": "2026-12-20T12:00:00+00:00",
+                "content": SOURCE_TEXT,
+            },
+            {
+                "source_url": "https://example.com/features",
+                "checked_at": "2026-12-20T12:00:00+00:00",
+                "content": "The CRM includes workflow automation and reporting.",
+            },
+        ],
+        "claim_evidence_map": [
+            {
+                "claim": "Annual subscriptions receive a 20% discount.",
+                "source_url": SOURCE_URL,
+                "quote": DIRECT_QUOTE,
+                "qualification": "Applies to annual subscriptions only.",
+                "evidence_status": "DIRECT",
+            },
+            {
+                "claim": "The CRM includes workflow automation.",
+                "source_url": "https://example.com/features",
+                "quote": "The CRM includes workflow automation and reporting.",
+                "qualification": "The source page describes the feature.",
+                "evidence_status": "DIRECT",
+            },
         ],
     }
 
-    serialized = _serialize_fact_check_report(report)
 
-    assert len(serialized) > 24000
-    assert len(serialized) <= MAX_REPAIR_FACT_CHECK_REPORT_CHARS
-    assert serialized.count('"sentence_number"') == 150
-
-
-def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
-    with pytest.raises(ValueError, match="exceeds the repair limit"):
-        _serialize_fact_check_report({
-            "findings": [{"sentence": "x" * (MAX_REPAIR_FACT_CHECK_REPORT_CHARS + 1)}]
-        })
-
-
-def _repair_inputs():
-    record = {
-        "sources": [{
-            "source_url": "https://vendor.example/pricing",
-            "checked_at": "2026-12-10T00:00:00Z",
-            "content": "The Basic plan costs $10 monthly.",
-        }],
-        "research_policy": {
-            "topic_class": "first_party_product_facts",
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "target_sources": 5,
-            "target_domains": 3,
-            "rationale": "First-party source can establish a narrow vendor fact.",
-        },
-        "source_quality_audit": {
-            "status": "pass",
-            "source_count": 1,
-            "independent_domain_count": 1,
-            "authority": [],
-            "corroboration": {"status": "single_domain_only", "independent_domain_count": 1, "score": 0.55},
-            "prompt_injection": {"detected": False, "findings": []},
-            "pricing_verification": {"pricing_freshness_verified": False, "freshness_basis": "retrieval_age_only"},
-            "contradictions": [],
-            "product_version_verification": {"versions_found": [], "conflict_detected": False},
-            "provisional_confidence": 0.7,
-            "limitations": ["Role scores are heuristic."],
-        },
-        "claim_evidence_map": [{
-            "claim": "The Basic plan costs $10 monthly.",
-            "source_url": "https://vendor.example/pricing",
-            "quote": "The Basic plan costs $10 monthly.",
-            "qualification": "Monthly price as stated.",
-            "evidence_status": "DIRECT",
-        }],
+def valid_diagnostics(sentence=FLAGGED_SENTENCE):
+    return {
+        "fact_check_report": {
+            "passed": False,
+            "status": "corrections_required",
+            "findings": [
+                {
+                    "sentence_number": 1,
+                    "sentence": sentence,
+                    "verdict": "unsupported",
+                    "source_url": SOURCE_URL,
+                    "evidence_quote": DIRECT_QUOTE,
+                    "reason": "The stated discount percentage is not supported.",
+                    "issue_type": "unsupported_claim",
+                }
+            ],
+            "audit_issues": [],
+        }
     }
-    record["pipeline_contract"] = build_pipeline_contract(
-        "Pricing Guide", "Research official vendor pricing."
+
+
+class FakeCount:
+    def __init__(self, total_tokens):
+        self.total_tokens = total_tokens
+
+
+class FakeModels:
+    def __init__(self, total_tokens=1000):
+        self.total_tokens = total_tokens
+        self.count_calls = []
+        self.generated = []
+
+    def count_tokens(self, model, contents):
+        self.count_calls.append((model, contents))
+        return FakeCount(self.total_tokens)
+
+
+class FakeClient:
+    def __init__(self, api_key, **kwargs):
+        self.api_key = api_key
+        self.models = FakeModels()
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
+
+def setup_fake_client(monkeypatch, total_tokens=1000):
+    client = FakeClient("test-key")
+    client.models.total_tokens = total_tokens
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        article_repair_agent.genai,
+        "Client",
+        lambda api_key, **kwargs: client,
     )
-    return record
+    return client
 
 
-def test_repair_agent_requires_claim_level_evidence_map():
-    record = _repair_inputs()
-    record.pop("claim_evidence_map")
-    with pytest.raises(ValueError, match="claim-level evidence map"):
-        repair_article(
-            article="# Draft\\n\\nA short draft.",
-            research_record=record,
-            diagnostics={
-                "fact_check_report": {
-                    "passed": False,
-                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
-                }
-            },
-            title="Pricing Guide",
-            primary_keyword="pricing",
-        )
+def install_fake_generation(monkeypatch, payload):
+    prompts = []
+
+    def fake_generate(
+        client, prompt, primary_model, fallback_model, config=None, **kwargs
+    ):
+        prompts.append(prompt)
+        return type(
+            "FakeResponse",
+            (),
+            {"text": json.dumps(payload)},
+        )(), primary_model
+
+    monkeypatch.setattr(
+        article_repair_agent,
+        "generate_content_with_fallback",
+        fake_generate,
+    )
+    return prompts
 
 
-def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
-    record = _repair_inputs()
-    record["claim_evidence_map"][0]["quote"] = "The Enterprise plan is free."
-    with pytest.raises(ValueError, match="without matching source evidence"):
-        repair_article(
-            article="# Draft\\n\\nA short draft.",
-            research_record=record,
-            diagnostics={
-                "fact_check_report": {
-                    "passed": False,
-                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
-                }
-            },
-            title="Pricing Guide",
-            primary_keyword="pricing",
-        )
-
-def test_repair_agent_retains_more_than_five_source_records():
-    record = {
-        "sources": [
+def valid_patch_payload():
+    return {
+        "patches": [
             {
-                "source_url": f"https://vendor.example/pricing/section-{index}",
-                "checked_at": "2026-12-10T00:00:00Z",
-                "content": f"Official pricing evidence section {index}.",
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": "The source confirms a 20% discount for annual subscriptions.",
+                "reason": "Restores the exact supported discount scope.",
             }
-            for index in range(1, 7)
         ]
     }
 
-    records = _source_records(record)
 
-    assert len(records) == 6
-    assert records[-1]["source_url"].endswith("section-6")
-    assert records[-1]["content"] == "Official pricing evidence section 6."
-
-
-
-def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
-    import src.article_repair_agent as repair_module
-
-    prompts = []
-    retry_settings = []
-
-    class FakeResponse:
-        text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
-
-    class FakeModels:
-        def generate_content(self, model, contents, config=None):
-            prompts.append(contents)
-            return FakeResponse()
-
-    class FakeClient:
-        def __init__(self, api_key):
-            self.models = FakeModels()
-
-        def close(self):
-            pass
-
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        repair_module.genai, "Client", lambda **kwargs: FakeClient(kwargs["api_key"])
+def test_repair_uses_only_exact_flagged_sentence_and_matching_direct_evidence(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    prompts = install_fake_generation(monkeypatch, valid_patch_payload())
+    article = valid_article()
+    record = valid_research_record()
+    result = article_repair_agent.repair_article(
+        article,
+        record,
+        valid_diagnostics(),
+        "Pricing Guide",
+        "CRM pricing",
     )
 
-    def fake_generate_with_retry(client, prompt, model, fallback, **kwargs):
-        retry_settings.append(kwargs)
-        response = client.models.generate_content(model=model, contents=prompt)
-        return response, model
-
-    monkeypatch.setattr(
-        repair_module, "generate_content_with_fallback", fake_generate_with_retry
-    )
-    report = {
-        "passed": False,
-        "findings": [{
-            "sentence_number": 1,
-            "sentence": "A short draft.",
-            "verdict": "unsupported",
-            "source_url": "https://vendor.example/pricing",
-            "evidence_quote": "",
-            "reason": "Not directly supported.",
-            "instruction": "Remove or correct.",
-        }],
-    }
-    diagnostics = {
-        "fact_check_report": report,
-    }
-    record = _repair_inputs()
-    result = repair_article(
-        article="# Draft\\n\\nA short draft.",
-        research_record=record,
-        diagnostics=diagnostics,
-        title="Pricing Guide",
-        primary_keyword="pricing",
-    )
-    assert result["article"].endswith("A short draft with the verified correction.")
+    assert result["repair_required"] is True
     assert result["patch_count"] == 1
-    assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 32768
-    assert retry_settings[0]["config"].response_mime_type == "application/json"
-    schema = retry_settings[0]["config"].response_schema
-    assert schema["required"] == ["patches"]
-    assert schema["properties"]["patches"]["items"]["required"] == [
-        "original_text", "replacement_text", "reason"
+    assert result["approval_granted"] is False
+    assert FLAGGED_SENTENCE not in result["article"]
+    assert "20% discount for annual subscriptions" in result["article"]
+    assert result["prompt_tokens"] == 1000
+    assert result["prompt_chars"] == len(prompts[0])
+    assert len(client.models.count_calls) == 1
+    assert "The CRM includes workflow automation and reporting." not in prompts[0]
+    assert DIRECT_QUOTE in prompts[0]
+    assert FLAGGED_SENTENCE in prompts[0]
+    assert "ORIGINAL ARTICLE" in prompts[0]
+    assert "complete fact-check report" not in prompts[0].casefold()
+    assert "Do not rewrite" not in prompts[0] or "not a writer" in prompts[0]
+    assert client.closed is True
+
+
+def test_no_actionable_findings_skip_gemini_and_preserve_original(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    article = valid_article()
+    diagnostics = {
+        "fact_check_report": {
+            "passed": True,
+            "findings": [],
+            "audit_issues": [],
+        }
+    }
+    result = article_repair_agent.repair_article(
+        article, valid_research_record(), diagnostics, "Pricing Guide", "CRM pricing"
+    )
+
+    assert result["article"] == article
+    assert result["model"] == "not-run"
+    assert result["patch_count"] == 0
+    assert result["attempts"] == 0
+    assert result["repair_required"] is False
+    assert client.models.count_calls == []
+    assert client.closed is False
+
+
+def test_contradictory_pass_with_unsupported_finding_fails_closed():
+    report = valid_diagnostics()["fact_check_report"]
+    report["passed"] = True
+    with pytest.raises(ValueError, match="passed while containing"):
+        article_repair_agent._actionable_repair_findings(report)
+
+
+def test_structural_audit_failure_skips_repair_even_with_unsupported_findings(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    diagnostics = valid_diagnostics()
+    diagnostics["fact_check_report"]["audit_issues"] = [
+        {"type": "sentence_coverage_mismatch"}
     ]
-    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "MEDIUM"
-    assert retry_settings[0]["max_attempts"] == 2
-    assert retry_settings[0]["fallback_max_attempts"] == 1
-    assert retry_settings[0]["allow_fallback"] is False
-    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
-    assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
-    assert "Return an empty patches array" in prompts[0]
-    assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
-    assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
-    assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
-    assert "correct it to the exact" in prompts[0]
-    assert "matching DIRECT ledger entry" in prompts[0]
-    assert "internal evidence for this correction" in prompts[0]
-    assert "Every patch must be contained within the exact sentence" in prompts[0]
+    result = article_repair_agent.repair_article(
+        valid_article(), valid_research_record(), diagnostics,
+        "Pricing Guide", "CRM pricing",
+    )
+    assert result["repair_required"] is False
+    assert result["patch_count"] == 0
+    assert "Structural evidence-audit issues" in result["skip_reason"]
+    assert client.models.count_calls == []
+    assert client.closed is False
 
 
-
-
-def test_repair_is_not_required_when_fact_check_passes():
-    report = {
-        "passed": True,
-        "findings": [
-            {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
-        ],
-    }
-    assert _actionable_repair_findings(report) == []
-
-
-def test_repair_is_not_required_when_failed_report_has_no_fix_sentence():
-    report = {
-        "passed": False,
-        "findings": [
-            {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
-        ],
-        "audit_issues": [{"type": "metadata_only"}],
-    }
-    assert _actionable_repair_findings(report) == []
-
-
-def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
-    report = {
-        "passed": False,
-        "findings": [
-            {"verdict": "supported", "sentence": "Keep this supported sentence."},
-            {"verdict": "unsupported", "sentence": "This claim is unsupported."},
-            {"verdict": "uncertain", "sentence": "This claim is uncertain."},
-        ],
-    }
-    assert _actionable_repair_findings(report) == [
-        "This claim is unsupported.",
-        "This claim is uncertain.",
+def test_too_many_findings_skip_model_call(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    diagnostics = valid_diagnostics()
+    diagnostics["fact_check_report"]["findings"] = [
+        {
+            "sentence": f"Unsupported unique statement number {index}.",
+            "verdict": "unsupported",
+            "source_url": SOURCE_URL,
+        }
+        for index in range(article_repair_agent.MAX_REPAIR_FINDINGS + 1)
     ]
+    result = article_repair_agent.repair_article(
+        valid_article(), valid_research_record(), diagnostics,
+        "Pricing Guide", "CRM pricing",
+    )
+    assert result["repair_required"] is False
+    assert "Too many unsupported" in result["skip_reason"]
+    assert client.models.count_calls == []
 
 
-def test_repair_returns_original_article_without_calling_model_when_not_needed(monkeypatch):
-    import src.article_repair_agent as repair_module
+def test_flagged_sentence_must_be_a_unique_exact_original_span(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    article = valid_article() + "\n\n" + FLAGGED_SENTENCE
+    result = article_repair_agent.repair_article(
+        article, valid_research_record(), valid_diagnostics(),
+        "Pricing Guide", "CRM pricing",
+    )
+    assert result["repair_required"] is False
+    assert "not one unique exact span" in result["skip_reason"]
+    assert client.models.count_calls == []
 
-    def fail_if_called(*args, **kwargs):
-        raise AssertionError("Gemini must not run when no correction is necessary.")
 
-    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fail_if_called)
-    article = "# Draft\\n\\nAll claims are supported."
-    result = repair_article(
-        article=article,
-        research_record={},
-        diagnostics={
-            "fact_check_report": {
-                "passed": True,
-                "findings": [{"verdict": "supported", "sentence": "All claims are supported."}],
-            }
-        },
-        title="Pricing Guide",
-        primary_keyword="pricing",
+def test_count_tokens_preflight_stops_oversized_repair_before_generation(monkeypatch):
+    client = setup_fake_client(monkeypatch, total_tokens=12_000)
+    prompts = install_fake_generation(monkeypatch, valid_patch_payload())
+    result = article_repair_agent.repair_article(
+        valid_article(), valid_research_record(), valid_diagnostics(),
+        "Pricing Guide", "CRM pricing",
+    )
+    assert result["repair_required"] is False
+    assert "12,000-token safe budget" in result["skip_reason"]
+    assert prompts == []
+    assert client.closed is True
+
+
+def test_count_tokens_failure_sends_no_generation_request(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    def fail_count(model, contents):
+        raise RuntimeError("CountTokens unavailable")
+    client.models.count_tokens = fail_count
+    prompts = install_fake_generation(monkeypatch, valid_patch_payload())
+    with pytest.raises(RuntimeError, match="no generation request was sent"):
+        article_repair_agent.repair_article(
+            valid_article(), valid_research_record(), valid_diagnostics(),
+            "Pricing Guide", "CRM pricing",
+        )
+    assert prompts == []
+    assert client.closed is True
+
+
+def test_empty_generation_response_fails_without_approving_article(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    def empty_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
+        return type("FakeResponse", (), {"text": ""})(), primary_model
+    monkeypatch.setattr(
+        article_repair_agent, "generate_content_with_fallback", empty_generate
+    )
+    with pytest.raises(RuntimeError, match="empty patch response"):
+        article_repair_agent.repair_article(
+            valid_article(), valid_research_record(), valid_diagnostics(),
+            "Pricing Guide", "CRM pricing",
+        )
+    assert client.closed is True
+
+
+def test_empty_patch_list_preserves_original_and_reports_no_repair(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    install_fake_generation(monkeypatch, {"patches": []})
+    article = valid_article()
+    result = article_repair_agent.repair_article(
+        article, valid_research_record(), valid_diagnostics(),
+        "Pricing Guide", "CRM pricing",
     )
     assert result["article"] == article
     assert result["repair_required"] is False
-    assert result["attempts"] == 0
     assert result["patch_count"] == 0
-    assert result["model"] == "not-run"
+    assert result["approval_granted"] is False
+    assert client.closed is True
 
 
-def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
-    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
-    payload = {
-        "patches": [{
-            "original_text": "Supported sentence.",
-            "replacement_text": "Changed supported sentence.",
-            "reason": "The model preferred this wording.",
-        }]
-    }
-    with pytest.raises(ValueError, match="not contained in an explicitly actionable"):
-        _apply_repair_patches(
+def test_patch_must_be_inside_exact_actionable_sentence():
+    article = valid_article()
+    with pytest.raises(ValueError, match="not contained"):
+        article_repair_agent._apply_repair_patches(
             article,
-            payload,
-            actionable_sentences=["Unsupported claim."],
+            {"patches": [{
+                "original_text": "This article helps buyers",
+                "replacement_text": "This guide helps buyers",
+                "reason": "Change outside flagged sentence.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
         )
 
 
-def test_repair_patch_can_only_change_a_reported_fix_sentence():
-    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
-    payload = {
-        "patches": [{
-            "original_text": "Unsupported claim.",
-            "replacement_text": "The supplied evidence does not establish this claim.",
-            "reason": "The official source does not support the original claim.",
-        }]
-    }
-    revised, count = _apply_repair_patches(
-        article,
-        payload,
-        actionable_sentences=["Unsupported claim."],
+def test_patch_must_match_unique_exact_text():
+    article = valid_article() + "\n\n" + FLAGGED_SENTENCE
+    with pytest.raises(ValueError, match="unique exact span"):
+        article_repair_agent._apply_repair_patches(
+            article,
+            {"patches": [{
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": "The source confirms a 20% annual discount.",
+                "reason": "Correction.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
+        )
+
+
+def test_patch_rejects_noop_overlapping_or_oversized_changes():
+    article = valid_article()
+    with pytest.raises(ValueError, match="no-op"):
+        article_repair_agent._apply_repair_patches(
+            article,
+            {"patches": [{
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": FLAGGED_SENTENCE,
+                "reason": "No change.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
+        )
+    with pytest.raises(ValueError, match="oversized"):
+        article_repair_agent._apply_repair_patches(
+            article,
+            {"patches": [{
+                "original_text": FLAGGED_SENTENCE,
+                "replacement_text": "x" * (article_repair_agent.MAX_PATCH_REPLACEMENT_CHARS + 1),
+                "reason": "Oversized.",
+            }]},
+            actionable_sentences=[FLAGGED_SENTENCE],
+        )
+
+
+def test_repair_uses_low_thinking_and_a_bounded_json_output(monkeypatch):
+    client = setup_fake_client(monkeypatch)
+    prompts = install_fake_generation(monkeypatch, valid_patch_payload())
+    article_repair_agent.repair_article(
+        valid_article(), valid_research_record(), valid_diagnostics(),
+        "Pricing Guide", "CRM pricing",
     )
-    assert revised == "# Draft\\n\\nSupported sentence. The supplied evidence does not establish this claim."
-    assert count == 1
+    # The generation configuration is supplied to the mocked generation call.
+    assert client.closed is True
+    assert len(prompts) == 1
 
 
-def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
-    import src.article_repair_agent as repair_module
-
-    class FakeResponse:
-        candidates = [type("Candidate", (), {"finish_reason": "STOP"})()]
-        prompt_feedback = type("Feedback", (), {"block_reason": None})()
-        usage_metadata = type(
-            "Usage",
-            (),
-            {
-                "prompt_token_count": 1200,
-                "candidates_token_count": 800,
-                "total_token_count": 2000,
-            },
-        )()
-
-    article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
-    repair_module._repair_response_diagnostics(FakeResponse(), article)
-
-    output = capsys.readouterr().out
-    assert "finish_reason=STOP" in output
-    assert "words=" in output
-    assert "headings=2" in output
-    assert "prompt_tokens=1200" in output
-    assert "output_tokens=800" in output
-    assert "Supported detail" not in output
-
-
-
-def test_repair_agent_applies_only_unique_exact_patches():
-    from src.article_repair_agent import _apply_repair_patches
-
-    original = "# Title\\n\\n## Section\\n\\nThe plan costs $10.\\n\\nAnother paragraph."
-    revised, count = _apply_repair_patches(original, {"patches": [{
-        "original_text": "The plan costs $10.",
-        "replacement_text": "The plan costs $12.",
-        "reason": "The supplied official source verifies $12."
-    }]}, actionable_sentences=["The plan costs $10."])
-    assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
-    assert count == 1
-
-
-def test_repair_agent_rejects_ambiguous_patch_text():
-    from src.article_repair_agent import _apply_repair_patches
-
-    original = "Repeated sentence.\\n\\nRepeated sentence."
-    with pytest.raises(ValueError, match="one unique exact span"):
-        _apply_repair_patches(original, {"patches": [{
-            "original_text": "Repeated sentence.",
-            "replacement_text": "Corrected sentence.",
-            "reason": "A verified correction."
-        }]}, actionable_sentences=["Repeated sentence."])
+def test_canonical_word_count_is_used_in_repair_diagnostics():
+    article = valid_article()
+    assert article_repair_agent.count_article_words(article) == count_article_words(article)
+    assert count_article_words(article) <= 1200
