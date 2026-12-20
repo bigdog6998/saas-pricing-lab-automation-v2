@@ -19,8 +19,14 @@ class FakeResponse:
         self.text = text
 
 
+class FakeModels:
+    def count_tokens(self, model, contents):
+        return type("TokenCount", (), {"total_tokens": 1000})()
+
+
 class FakeClient:
     def __init__(self):
+        self.models = FakeModels()
         self.closed = False
 
     def close(self):
@@ -598,7 +604,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
-        4, 4, 1
+        8, 8, 2
     ]
     assert result["passed"] is True
     assert result["sentence_count"] == len(sentences)
@@ -1002,4 +1008,16 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
         supported,
         revised,
         revised_second,
+    ]
+
+
+def test_sentence_handoff_preserves_exact_markdown_citation_url():
+    article = (
+        "The Basic plan costs $10 per month. "
+        "[Source 1](https://vendor.example/pricing). "
+        "Compare the plans before choosing."
+    )
+    assert evidence_assistant.article_sentences(article) == [
+        "The Basic plan costs $10 per month. [Source 1](https://vendor.example/pricing).",
+        "Compare the plans before choosing.",
     ]
