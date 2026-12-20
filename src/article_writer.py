@@ -477,7 +477,7 @@ def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 1100,
+    word_target: int = 1800,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
