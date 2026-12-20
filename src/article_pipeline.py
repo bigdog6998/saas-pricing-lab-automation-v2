@@ -120,6 +120,7 @@ def _append_quotation_issues(fact_check_report, quotation_issues):
                 if isinstance(item, dict)
                 and isinstance(item.get("sentence"), str)
                 and quotation in item["sentence"]
+                and item["sentence"] in flagged_span
             ),
             None,
         )
