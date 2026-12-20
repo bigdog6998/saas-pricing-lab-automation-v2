@@ -378,3 +378,13 @@ def test_seo_assistant_does_not_count_main_title_as_section_heading():
     result = seo_assistant("# CRM pricing guide\\n\\nUseful article text.", "CRM pricing guide", "CRM pricing")
     assert result["heading_count"] == 0
     assert result["status"] == "review"
+
+
+
+def test_editorial_assistant_runs_and_reports_short_article_warning():
+    article = "# Title\\n\\n## Section\\n\\nA short but readable article."
+    report = assistant_suite.editorial_assistant(article)
+
+    assert report["word_count"] > 0
+    assert report["status"] == "review"
+    assert any("Article is short" in warning for warning in report["warnings"])
