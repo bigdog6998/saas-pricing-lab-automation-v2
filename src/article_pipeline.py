@@ -1451,6 +1451,9 @@ def create_article(
                     "attempt": repair_attempt,
                     "model": "not-run",
                     "word_count": repair_report["word_count"],
+                    "patch_count": repair_report.get("patch_count", 0),
+                    "prompt_chars": repair_report.get("prompt_chars", 0),
+                    "brief_chars": repair_report.get("brief_chars", 0),
                     "patch_count": 0,
                     "skipped": True,
                     "skip_reason": repair_report["skip_reason"],
@@ -1476,13 +1479,7 @@ def create_article(
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            # Defensive cleanup: no direct quotation may survive to approval.
-            repaired_text = remove_unapproved_quote_marks(
-                repaired_text,
-                research_record.get("sources", []),
-                research_record.get("claim_evidence_map", []),
-            )
-            repaired_count = len(repaired_text.split())
+            repaired_count = count_article_words(repaired_text)
             repair_history.append({
                 "attempt": repair_attempt,
                 "model": repair_report["model"],
@@ -1504,9 +1501,6 @@ def create_article(
             validate_article_checkpoint(
                 article_record, title, primary_keyword, research_record
             )
-
-            # Repairs are untrusted: re-run the same exact quote gate before all reviews.
-            _validate_article_quote_integrity(repaired_text, research_record)
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(
@@ -1530,6 +1524,12 @@ def create_article(
             fact_check_report = build_fact_check_report(
                 repaired_text, evidence_audit, research_record
             )
+            quotation_issues = _collect_article_quote_issues(
+                repaired_text, research_record
+            )
+            fact_check_report = _attach_quotation_issues(
+                fact_check_report, quotation_issues
+            )
             quality_result = check_article_for_publication(
                 article=repaired_text,
                 primary_keyword=primary_keyword,
@@ -1547,6 +1547,11 @@ def create_article(
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
+                )
+                quality_result["passed"] = False
+            if not fact_check_report.get("passed"):
+                quality_result["errors"].append(
+                    "Independent fact-check or quotation-integrity review did not pass after repair."
                 )
                 quality_result["passed"] = False
             assistant_report = run_assistant_suite(
