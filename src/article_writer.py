@@ -714,36 +714,55 @@ def write_article(
     else:
         source_text_by_url[source_url] = source_content
 
+    if len(claim_ledger) > MAX_CLAIM_EVIDENCE_ENTRIES:
+        raise ValueError(
+            f"Claim evidence map exceeds the {MAX_CLAIM_EVIDENCE_ENTRIES}-entry writer limit."
+        )
     safe_claim_ledger = []
     allowed_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
     for item in claim_ledger:
         if (
             not isinstance(item, dict)
             or not isinstance(item.get("claim"), str) or not item["claim"].strip()
+            or len(item["claim"]) > MAX_CLAIM_TEXT_CHARS
             or item.get("evidence_status") not in allowed_statuses
             or not isinstance(item.get("source_url"), str)
+            or len(item["source_url"]) > 2048
             or not isinstance(item.get("quote"), str)
+            or len(item["quote"]) > MAX_CLAIM_QUOTE_CHARS
             or not isinstance(item.get("qualification"), str)
+            or len(item["qualification"]) > MAX_CLAIM_QUALIFICATION_CHARS
         ):
-            raise ValueError("The claim-level evidence map contains an invalid entry.")
+            raise ValueError("The claim-level evidence map contains an invalid or oversized entry.")
+        source_id = source_id_by_url.get(item["source_url"])
         if item["evidence_status"] == "DIRECT":
             source_text = source_text_by_url.get(item["source_url"])
             if (
-                not isinstance(source_text, str)
+                source_id is None
+                or not isinstance(source_text, str)
                 or len(item["quote"].strip()) < 8
                 or not quote_matches_source(item["quote"], source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         safe_claim_ledger.append({
-            "claim": item["claim"][:1000],
-            "source_url": item["source_url"][:2048],
-            "exact_quote": item["quote"][:1000],
-            "qualification": item["qualification"][:1000],
+            "claim": item["claim"],
+            "source_id": source_id,
+            "exact_quote": item["quote"] if item["evidence_status"] == "DIRECT" else "",
+            "qualification": item["qualification"],
             "evidence_status": item["evidence_status"],
         })
     if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
         raise ValueError("The claim-level evidence map contains no directly supported claims.")
-    claim_ledger_text = json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":"))
+    claim_ledger_text = json.dumps(
+        safe_claim_ledger, ensure_ascii=False, separators=(",", ":")
+    )
+    if len(claim_ledger_text) > MAX_WRITER_CLAIM_LEDGER_CHARS:
+        raise ValueError("Compact claim evidence ledger exceeds the writer prompt budget.")
+
+    writer_research_text = _research_notes_without_claim_map(research_text)
+    if len(writer_research_text) > MAX_WRITER_RESEARCH_NOTES_CHARS:
+        raise ValueError("Research notes exceed the concise writer prompt budget.")
+
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
 
