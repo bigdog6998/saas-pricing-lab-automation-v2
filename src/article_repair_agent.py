@@ -35,9 +35,9 @@ MAX_REPAIR_CONTEXT_CHARS = 900
 MAX_REPAIR_EVIDENCE_ITEMS = 2
 MAX_REPAIR_EVIDENCE_CHARS = MAX_CLAIM_QUOTE_CHARS
 MAX_REPAIR_PROMPT_CHARS = 30000
-MAX_REPAIR_OUTPUT_TOKENS = 8192
+MAX_REPAIR_OUTPUT_TOKENS = 16384
 MAX_REPAIR_PATCHES = 6
-MAX_REPAIR_PATCH_REPLACEMENT_CHARS = 1200
+MAX_REPAIR_PATCH_REPLACEMENT_CHARS = 5000
 MAX_REPAIR_PATCH_REASON_CHARS = 300
 
 
@@ -404,8 +404,12 @@ def repair_article(article, research_record, diagnostics, title,
         http_options=gemini_http_options(),
     )
     try:
-        for start_index in range(0, len(findings), MAX_REPAIR_FINDINGS):
-            batch_findings = findings[start_index:start_index + MAX_REPAIR_FINDINGS]
+        pending_batches = [
+            findings[start_index:start_index + MAX_REPAIR_FINDINGS]
+            for start_index in range(0, len(findings), MAX_REPAIR_FINDINGS)
+        ]
+        while pending_batches:
+            batch_findings = pending_batches.pop(0)
             batch_sentences = [
                 item["sentence"] for item in batch_findings
             ]
@@ -418,15 +422,29 @@ def repair_article(article, research_record, diagnostics, title,
                 original_article, batch_report, sources, claim_ledger
             )
             if compact_brief is None:
+                if len(batch_findings) > 1:
+                    midpoint = len(batch_findings) // 2
+                    pending_batches[0:0] = [
+                        batch_findings[:midpoint],
+                        batch_findings[midpoint:],
+                    ]
+                    continue
                 raise ValueError(
-                    "Repair batch exceeded its safe finding limit; no corrections were committed."
+                    "A single repair finding exceeds the safe evidence brief size; no corrections were committed."
                 )
             fact_check_text = json.dumps(
                 compact_brief, ensure_ascii=False, separators=(",", ":")
             )
             if len(fact_check_text) > MAX_REPAIR_BRIEF_CHARS:
+                if len(batch_findings) > 1:
+                    midpoint = len(batch_findings) // 2
+                    pending_batches[0:0] = [
+                        batch_findings[:midpoint],
+                        batch_findings[midpoint:],
+                    ]
+                    continue
                 raise ValueError(
-                    "A bounded repair batch exceeds the safe evidence brief size; no corrections were committed."
+                    "A single repair finding exceeds the safe evidence brief size; no corrections were committed."
                 )
 
             prompt = f"""
@@ -481,8 +499,15 @@ JSON OUTPUT SHAPE:
 {{"patches":[{{"original_text":"exact original span","replacement_text":"minimal verified correction or empty string","reason":"brief evidence-based reason"}}]}}
 """
             if len(prompt) > MAX_REPAIR_PROMPT_CHARS:
+                if len(batch_findings) > 1:
+                    midpoint = len(batch_findings) // 2
+                    pending_batches[0:0] = [
+                        batch_findings[:midpoint],
+                        batch_findings[midpoint:],
+                    ]
+                    continue
                 raise ValueError(
-                    "A bounded repair prompt exceeds the safe character budget; no corrections were committed."
+                    "A single repair finding exceeds the safe prompt budget; no corrections were committed."
                 )
 
             response, used_model = generate_content_with_fallback(
