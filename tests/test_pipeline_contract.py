@@ -39,7 +39,7 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["editorial_policy"]["target_is_advisory"] is True
     assert first["editorial_policy"]["word_count_is_approval_gate"] is True
     assert first["editorial_policy"]["minimum_words"] == 300
-    assert first["editorial_policy"]["maximum_words"] == MAX_ARTICLE_WORDS == 1200
+    assert first["editorial_policy"]["maximum_words"] is MAX_ARTICLE_WORDS is None
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
 
@@ -61,13 +61,13 @@ def test_contract_fingerprints_reject_tampering():
         validate_pipeline_contract(changed)
 
 
-@pytest.mark.parametrize("value", [True, False, 0, 499, 1201, 4001, "800", None])
+@pytest.mark.parametrize("value", [True, False, 0, 499, 4001, "800", None])
 def test_word_target_rejects_invalid_or_unsafe_guidance_targets(value):
     with pytest.raises(ValueError):
         validate_word_target(value)
 
 
-@pytest.mark.parametrize("value", [500, 800, 1000, 1100, 1200])
+@pytest.mark.parametrize("value", [500, 800, 1000, 1100, 1200, 1800, 2200, 4000])
 def test_word_target_accepts_advisory_guidance_targets(value):
     assert validate_word_target(value) == value
 
@@ -170,7 +170,7 @@ def test_article_word_count_is_consistent_for_hyphens_and_punctuation():
 
 
 def test_claim_evidence_limits_are_sized_for_focused_articles():
-    assert MAX_CLAIM_EVIDENCE_ENTRIES == 40
+    assert MAX_CLAIM_EVIDENCE_ENTRIES == 100
     assert MAX_CLAIM_TEXT_CHARS == 300
     assert MAX_CLAIM_QUOTE_CHARS == 500
     assert MAX_CLAIM_QUALIFICATION_CHARS == 200
