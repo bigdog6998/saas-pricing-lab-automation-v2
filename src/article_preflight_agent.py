@@ -7,9 +7,10 @@ claims or overrides evidence requirements.
 """
 import re
 
-from .pipeline_contract import MIN_ARTICLE_WORDS, required_section_headings
+from .pipeline_contract import (MIN_ARTICLE_WORDS, MAX_ARTICLE_WORDS, count_article_words, required_section_headings)
 MAX_CANDIDATES = 25
 MAX_SENTENCE_CHARS = 240
+MAX_ARTICLE_SENTENCE_CHARS = 1500
 
 _ADVICE_START = re.compile(
     r"^(?:(?:before|prior to)\s+(?:signing|buying|choosing|selecting|committing),?\s*)?"
@@ -50,7 +51,7 @@ def _sentences(article):
 
 
 def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
-                          maximum_words=None):
+                          maximum_words=MAX_ARTICLE_WORDS):
     """Return a bounded preflight report; never approves factual claims."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Pre-review agent requires non-empty article text.")
@@ -62,7 +63,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
             ))):
         raise ValueError("Pre-review word-count limits are invalid.")
 
-    words = re.findall(r"\b[\w'-]+\b", article)
+    word_count = count_article_words(article)
     sentences = _sentences(article)
     advice, mixed, factual = [], [], []
     for sentence in sentences:
@@ -77,7 +78,6 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
         elif has_product_subject and has_fact_predicate:
             factual.append(candidate)
 
-    word_count = len(words)
     heading_count = len(re.findall(r"(?m)^#{2,3}\s+.+$", article))
     required_headings = required_section_headings(word_count)
     errors = []
@@ -96,6 +96,10 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
         )
     if not sentences:
         errors.append("No auditable article prose was found.")
+    if any(len(sentence) > MAX_ARTICLE_SENTENCE_CHARS for sentence in sentences):
+        errors.append(
+            f"An article sentence exceeds the {MAX_ARTICLE_SENTENCE_CHARS}-character readability and audit limit."
+        )
 
     return {
         "agent": "article_preflight",
