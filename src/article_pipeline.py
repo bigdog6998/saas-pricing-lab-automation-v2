@@ -886,15 +886,13 @@ def create_article(
         "vendor_domains",
         "source_role_version",
         "discovery_policy_version",
-        "pipeline_contract_id",
+        "research_policy_id",
     )
 
-    article_input_keys = (
-        "title",
-        "primary_keyword",
-        "word_target",
-        "editorial_policy_id",
-    )
+    # A word target or editorial-policy revision changes the quality review,
+    # not the already-written article or the underlying fetched research.
+    article_content_keys = ("title", "primary_keyword")
+    article_policy_keys = ("word_target", "editorial_policy_id")
 
     progress = get_topic_progress(topic_id, progress_path)
 
@@ -936,9 +934,13 @@ def create_article(
             for key in research_input_keys
         )
 
-        article_changed = any(
+        article_content_changed = any(
             previous_inputs.get(key) != current_inputs[key]
-            for key in article_input_keys
+            for key in article_content_keys
+        )
+        article_policy_changed = any(
+            previous_inputs.get(key) != current_inputs[key]
+            for key in article_policy_keys
         )
 
         if research_changed:
@@ -956,7 +958,7 @@ def create_article(
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
-        elif article_changed:
+        elif article_content_changed:
             for key in (
                 "article",
                 "quality",
@@ -964,6 +966,16 @@ def create_article(
             ):
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
+
+        elif article_policy_changed:
+            # Reuse the original draft. The new editorial contract is enforced
+            # by fresh quality/evidence gates and targeted repair, never by
+            # silently paying to run the writer again.
+            for key in ("quality", "registration"):
+                checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
+
+    checkpoint["pipeline_inputs"] = current_inputs
 
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
@@ -1114,7 +1126,12 @@ def create_article(
         if research_record.get("research_policy") != pipeline_contract["research_policy"]:
             raise ValueError("Saved research policy does not match the current pipeline contract.")
         if research_record.get("pipeline_contract_id") != pipeline_contract["contract_id"]:
-            raise ValueError("Saved research checkpoint has a missing or stale pipeline contract ID.")
+            # Contract/editorial revisions do not invalidate fetched evidence
+            # when the topic research policy, source inventory, and source-role
+            # versions are unchanged. Migrate only the contract handoff.
+            research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
+            research_record["pipeline_contract"] = pipeline_contract
+            checkpoint["research"] = research_record
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
