@@ -2,6 +2,8 @@
 
 Status: engineering plan and contract baseline. This document does not enable automation, spend Gemini budget, create WordPress drafts, publish content, update the website, or perform outreach.
 
+**Current audit-branch policy (December 20, 2026; not yet merged to `main`):** 300-word minimum, 1,100-word target, 1,200-word hard maximum; one heading for 300–499 words, two for 500–1,199, and three at exactly 1,200. The shared word counter and all stage limits must match. Repair is sentence-level and evidence-bounded; unchanged supported sentences may be reused only after their exact source evidence is revalidated. This note supersedes older word-count statements later in this historical plan.
+
 ## Why a rebuild is needed
 
 The repository contains substantial safeguards, but their rules are spread across research policy, source guardrails, claim-ledger validation, article writing, preflight, repair, specialist review, quality checks, checkpoint recovery, queue orchestration, WordPress handoff, backup, and GitHub Actions. Several stages repeat or reinterpret policy. Documentation and comments also contain historical descriptions that no longer match the active code.
@@ -18,7 +20,7 @@ The goal is not to remove those safeguards or replace them with a single AI prom
 6. Discovery targets are goals, not minimum-evidence gates. Minimum evidence floors are selected from the topic's actual intent and claim types. Weak pages must never be added merely to reach a count.
 7. A research model must make an explicit READY/HOLD recommendation with covered questions and critical gaps. Python validates the structure; claim-level evidence and later audits remain authoritative.
 8. Every factual sentence must be accounted for by the independent evidence audit. Direct quotations must match fetched source text. Ambiguous, conflicting, absent, unsupported, or uncertain claims are not evidence.
-9. Repair is a bounded attempt to correct or remove claims using the existing evidence. Every repaired draft is fully re-audited from the beginning.
+9. Repair is a bounded attempt to correct or remove claims using the existing evidence. After a repair, every changed or unresolved sentence is independently re-audited; unchanged supported sentences may be reused only when their saved source URL and exact evidence excerpt still validate against the same fetched source.
 10. Duplicate and topic-overlap checks must include saved content and the read-only public production inventory when the production runner is active.
 11. Website actions remain separately permissioned. Public publishing, production updates, outreach, and scheduled execution stay disabled unless separately reviewed and explicitly approved.
 12. Emergency stop, shared Gemini request/input budgets, checkpoint integrity, and verified backups are platform-wide controls, not optional assistant suggestions.
@@ -80,7 +82,7 @@ Conflicting sources remain conflicting until resolved by claim-specific authorit
 
 ### E. One editorial specification
 
-The default production planning target is 2,200 words, advisory only. There is no fixed minimum word count or 1,000-word ceiling. The 4,000-word maximum is a processing-safety bound, not an editorial goal; a topic that genuinely needs more must be held for editorial review. All job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
+Historical note — superseded by the current audit-branch policy above: the former 2,200-word advisory target and 4,000-word processing ceiling are no longer the intended production settings. The active branch policy is 1,100 target / 1,200 hard maximum.
 
 A later editorial-depth review may propose topic-specific ranges, but that is a separate policy decision and must include budget analysis and regression tests.
 
@@ -98,7 +100,7 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 
 1. The research-policy classifier treats any prompt containing “pricing” as first-party product facts unless an earlier keyword branch matches. A broad topic such as “SaaS Pricing Models” can therefore receive the narrow one-source floor. This is a policy-classification defect.
 2. Research-policy versioning exists, but policy consumers and explanatory comments still describe fixed five-source behavior in places. Comments and documentation need to be reconciled with the actual topic-adaptive floors.
-3. Editorial length was represented in multiple places with conflicting ranges. The rebuild now makes the word target advisory across the writer, repair agent, preflight, and job runner; only a non-empty-content check and 4,000-word processing cap remain.
+3. Editorial length was represented in multiple places with conflicting ranges. Historical defect note — superseded: the current branch makes the target advisory within a hard 1,200-word article maximum and enforces the same canonical count across writer, repair, preflight, job runner, and quality checks.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
@@ -149,7 +151,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Broad market topics cannot be misclassified as narrow vendor facts.
 - Source discovery is not limited to a fixed catalogue, but no discovered source bypasses transport/security/content checks.
 - Claims are traceable to original source evidence and independently audited after every draft or repair.
-- The advisory word target and processing-safety ceiling are consistent across every entry point; no fixed minimum word count is an approval gate.
+- The 300-word minimum, 1,100-word advisory target, 1,200-word hard maximum, and tiered heading rules are consistent across every entry point.
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
@@ -164,7 +166,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
 - The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
 - Writer, repair, preflight, job validation, smoke-test reporting, and the specialist suite now share the contract's editorial bounds or validate the same contract snapshot.
-- The default production planning target is now 2,200 words, advisory only. There is no fixed minimum or 1,000-word ceiling; 4,000 words is a processing-safety limit. The isolated smoke test retains an 800-word advisory target.
+- Historical note — superseded by the current audit-branch policy above: production and smoke-test targets are now 1,100 words, with a 1,200-word hard maximum and 300-word minimum.
 
 ### Live smoke-test diagnostic — 16 December 2026
 
