@@ -31,8 +31,13 @@ class PublishedQuotationLedgerMismatchError(ValueError):
         self.reason = reason
         self.matching_urls = tuple(matching_urls or ())
         preview = json.dumps(quotation[:240], ensure_ascii=False)
+        detail = (
+            "clickable reference is missing"
+            if reason == "missing_clickable_source_link"
+            else reason
+        )
         super().__init__(
-            f"Published quotation validation failed ({reason}); "
+            f"Published quotation validation failed ({detail}); "
             f"quotation_preview={preview}; "
             f"matching_source_count={len(self.matching_urls)}."
         )
@@ -405,9 +410,8 @@ def validate_published_quotations(
                 exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
             )
         if not any(url in linked_targets for url in matching_urls):
-            raise ValueError(
-                "Every published quotation must have a clickable reference "
-                "to its matching source in the article."
+            raise PublishedQuotationLedgerMismatchError(
+                exact, "missing_clickable_source_link", matching_urls
             )
 
 
