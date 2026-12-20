@@ -208,16 +208,49 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
         if not isinstance(source_quote, str):
             source_quote = ""
 
+        quote_issues = finding.get("quotation_integrity_issues", [])
+        if not isinstance(quote_issues, list):
+            quote_issues = []
+        safe_quote_issues = [
+            {
+                "quotation": issue.get("quotation", "")[:500],
+                "source_url": issue.get("source_url", "")[:2048],
+                "evidence_quote": issue.get("evidence_quote", "")[:500],
+                "reason": issue.get("reason", "")[:300],
+            }
+            for issue in quote_issues
+            if isinstance(issue, dict)
+        ][:20]
+
         sentence_terms = _term_set(sentence)
+        relevant_source_urls = list(dict.fromkeys(
+            [source_url]
+            + [
+                issue["source_url"][:512]
+                for issue in safe_quote_issues
+                if issue["source_url"]
+            ]
+        ))
         ranked = []
-        for item in direct_by_url.get(source_url, []):
-            evidence_terms = _term_set(
-                item["claim"] + " " + item["quote"] + " " + item["qualification"]
-            )
-            exact_match = bool(source_quote) and (
-                _normalise_quote(source_quote) == _normalise_quote(item["quote"])
-            )
-            ranked.append((1 if exact_match else 0, len(sentence_terms & evidence_terms), item))
+        for relevant_url in relevant_source_urls:
+            for item in direct_by_url.get(relevant_url, []):
+                evidence_terms = _term_set(
+                    item["claim"] + " " + item["quote"] + " " + item["qualification"]
+                )
+                exact_match = bool(source_quote) and (
+                    _normalise_quote(source_quote) == _normalise_quote(item["quote"])
+                )
+                quote_match = any(
+                    issue["source_url"] == relevant_url
+                    and _normalise_quote(issue["quotation"])
+                    == _normalise_quote(item["quote"])
+                    for issue in safe_quote_issues
+                )
+                ranked.append((
+                    1 if exact_match or quote_match else 0,
+                    len(sentence_terms & evidence_terms),
+                    item,
+                ))
         ranked.sort(key=lambda value: (value[0], value[1]), reverse=True)
 
         evidence = []
@@ -242,6 +275,7 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
                 finding.get("reason", "")[:200]
                 if isinstance(finding.get("reason"), str) else ""
             ),
+            "quotation_integrity_issues": safe_quote_issues,
             "evidence": evidence,
         })
     if len(brief) != len(actionable):
@@ -478,6 +512,9 @@ STRICT CORRECTION RULES:
 - Every original_text must be copied character-for-character from the original
   article, occur exactly once, and be wholly contained in one flagged sentence
   or quotation-containing paragraph.
+- If quotation_integrity_issues are listed, resolve every listed quotation in
+  that paragraph. Retain only exact DIRECT source wording or remove the
+  unverified quotation and misleading attribution.
 - If an unsupported quote appears multiple times in one paragraph, use that
   unique full paragraph as the patch span and correct every such occurrence in
   one minimal patch.
