@@ -13,6 +13,8 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
 from src import article_writer
 from src.pipeline_contract import build_pipeline_contract
 
+SOURCE_TEXT = "Official CRM pricing details from the vendor website. Annual subscriptions receive a 20% discount."
+
 
 class FakeResponse:
     text = (
