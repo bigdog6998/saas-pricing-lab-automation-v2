@@ -70,31 +70,6 @@ def _actionable_repair_findings(report):
     return actionable if report["passed"] is False else []
 
 
-def _serialize_fact_check_report(report):
-    """Serialize only actionable finding fields; never send the full report."""
-    actionable = _actionable_repair_findings(report)
-    compact = []
-    for item in report["findings"]:
-        if item.get("verdict") not in {"unsupported", "uncertain"}:
-            continue
-        compact.append({
-            "sentence": item["sentence"][:600],
-            "verdict": item["verdict"],
-            "source_url": item.get("source_url", "")[:512]
-            if isinstance(item.get("source_url"), str) else "",
-            "evidence_quote": item.get("evidence_quote", "")[:300]
-            if isinstance(item.get("evidence_quote"), str) else "",
-            "reason": item.get("reason", "")[:200]
-            if isinstance(item.get("reason"), str) else "",
-        })
-    if len(compact) != len(actionable):
-        raise ValueError("Repair correction brief does not match its actionable findings.")
-    serialized = json.dumps(compact, ensure_ascii=False, separators=(",", ":"))
-    if len(serialized) > MAX_REPAIR_FACT_CHECK_REPORT_CHARS:
-        raise ValueError("Compact repair correction brief exceeds its size limit.")
-    return serialized
-
-
 def _source_records(research_record):
     """Validate original fetched source records without copying them into the prompt."""
     records = research_record.get("sources")
