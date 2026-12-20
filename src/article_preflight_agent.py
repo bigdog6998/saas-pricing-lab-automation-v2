@@ -96,7 +96,7 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
         )
     if not sentences:
         errors.append("No auditable article prose was found.")
-    if any(len(sentence) > MAX_ARTICLE_SENTENCE_CHARS for sentence in sentences):
+    if any(len(re.sub(r"https?://\\S+", "", sentence, flags=re.IGNORECASE)) > MAX_ARTICLE_SENTENCE_CHARS for sentence in sentences):
         errors.append(
             f"An article sentence exceeds the {MAX_ARTICLE_SENTENCE_CHARS}-character readability and audit limit."
         )
