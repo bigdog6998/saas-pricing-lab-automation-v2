@@ -217,7 +217,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     )
     prompt = fake_client.models.contents
     assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
-    assert "main drafting writer must not introduce direct quotations" in prompt
+    assert "main drafting writer must not invent, introduce, or reproduce direct quotations" in prompt
     assert "Ledger excerpts are internal evidence" in prompt
     assert "It should explain supported information in original wording" in prompt
     assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
