@@ -15,7 +15,7 @@ MAX_RETRY_ATTEMPTS = 4
 MAX_RETRY_DELAY_SECONDS = 60
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
-# Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
+# Per-request Gemini HTTP deadline: five minutes (milliseconds).
 GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
 
 def gemini_http_options():
@@ -25,26 +25,14 @@ def gemini_http_options():
         retry_options=genai_types.HttpRetryOptions(attempts=1),
     )
 
-_HTTP_TRANSPORT_ERRORS = []
+import httpx
 
-try:
-    import httpx2
-    _HTTP_TRANSPORT_ERRORS.append(httpx2.TransportError)
-except ImportError:
-    pass
-
-try:
-    import httpx
-    _HTTP_TRANSPORT_ERRORS.append(httpx.TransportError)
-except ImportError:
-    pass
-
-RETRYABLE_NETWORK_ERRORS = tuple(dict.fromkeys([
+RETRYABLE_NETWORK_ERRORS = (
     TimeoutError,
     socket.timeout,
     ConnectionError,
-    *_HTTP_TRANSPORT_ERRORS,
-]))
+    httpx.TransportError,
+)
 
 
 def get_status_code(error: Exception):
