@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlsplit
 from datetime import datetime, timezone
 
-import bleach
+import nh3
 import markdown
 
 from . import config
@@ -28,9 +28,9 @@ ALLOWED_HTML_TAGS = {
     "strong", "table", "tbody", "td", "th", "thead", "tr", "ul",
 }
 ALLOWED_HTML_ATTRIBUTES = {
-    "a": ["href", "title"],
-    "td": ["align"],
-    "th": ["align"],
+    "a": {"href", "title"},
+    "td": {"align"},
+    "th": {"align"},
 }
 
 
