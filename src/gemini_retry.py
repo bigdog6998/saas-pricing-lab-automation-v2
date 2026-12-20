@@ -2,6 +2,8 @@ import math
 import socket
 import time
 
+import httpx
+
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
@@ -25,7 +27,6 @@ def gemini_http_options():
         retry_options=genai_types.HttpRetryOptions(attempts=1),
     )
 
-import httpx
 
 RETRYABLE_NETWORK_ERRORS = (
     TimeoutError,
