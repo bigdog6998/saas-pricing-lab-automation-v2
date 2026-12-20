@@ -45,7 +45,6 @@ from .article_writer import (
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
-    remove_repair_changed_quote_marks,
 )
 from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
 from .fact_check_assistant import build_fact_check_report
