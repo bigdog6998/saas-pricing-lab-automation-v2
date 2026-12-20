@@ -11,12 +11,12 @@ from google.genai import types as genai_types
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
-MAX_RETRY_ATTEMPTS = 5
-MAX_RETRY_DELAY_SECONDS = 60
+MAX_RETRY_ATTEMPTS = 3
+MAX_RETRY_DELAY_SECONDS = 30
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
-# Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
-GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
+# Per-request Gemini HTTP deadline: 5 minutes (milliseconds).
+GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
@@ -93,7 +93,7 @@ def validate_delay(name: str, value: float) -> None:
 
 def run_with_retry(
     operation: Callable[[], T],
-    max_attempts: int = 5,
+    max_attempts: int = 3,
     base_delay: float = 5,
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
@@ -177,11 +177,22 @@ def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     bounded_config = _bounded_generation_config(config, model)
     reserve_gemini_request(model, prompt)
-    return client.models.generate_content(
+    response = client.models.generate_content(
         model=model,
         contents=prompt,
         config=bounded_config,
     )
+    usage = getattr(response, "usage_metadata", None)
+    print(
+        "[GEMINI USAGE] "
+        f"model={str(model)[:80]} "
+        f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+        f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
+        f"thinking_tokens={getattr(usage, 'thoughts_token_count', None)} "
+        f"cached_tokens={getattr(usage, 'cached_content_token_count', None)} "
+        f"total_tokens={getattr(usage, 'total_token_count', None)}"
+    )
+    return response
 
 
 def generate_content_with_fallback(
@@ -191,8 +202,8 @@ def generate_content_with_fallback(
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
     config=None,
-    max_attempts=5,
-    fallback_max_attempts=2,
+    max_attempts=3,
+    fallback_max_attempts=1,
     allow_fallback=True,
 ):
     """Generate with bounded retries; callers may disable failover for strict stages."""
