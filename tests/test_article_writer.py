@@ -706,7 +706,7 @@ def test_long_verbatim_source_sentence_without_quote_marks_is_blocked():
         "support options, usage limits, and contract conditions before making "
         "a purchasing decision."
     )
-    article = "# Pricing Guide\n\n" + copied + " [Source](https://example.com/pricing)."
+    article = "# Pricing Guide\n\n" + copied + " [Source](https://example.com/pricing)"
     sources = [{"source_url": "https://example.com/pricing", "content": copied}]
     ledger = [{
         "source_url": "https://example.com/pricing",
