@@ -1,7 +1,7 @@
-"""Actionable bridge between the first writer, evidence checker, and repair editor.
+"""Actionable bridge between the first writer, evidence checker, and correction agent.
 
 This module turns the independent sentence-level evidence audit into explicit,
-bounded instructions for the second-pass rewriter. It never upgrades a verdict,
+bounded instructions for the patch-only repair agent. It never upgrades a verdict,
 creates evidence, or grants approval.
 """
 from collections import Counter
