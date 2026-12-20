@@ -240,6 +240,10 @@ Do not add commentary outside these sections.
             full_prompt,
             model,
             fallback_model,
+            config=genai_types.GenerateContentConfig(
+                max_output_tokens=12_288,
+                thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
+            ),
             max_attempts=3,
             fallback_max_attempts=1,
         )
