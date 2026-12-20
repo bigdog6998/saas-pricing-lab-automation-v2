@@ -552,3 +552,23 @@ def test_backup_rejects_symlinked_source_root(tmp_path):
 
     with pytest.raises(BackupError, match="source directory must not be a symbolic link"):
         create_backup_archive(linked_root, tmp_path / "snapshot.zip")
+
+
+
+def test_backup_rejects_unrecognized_root_files_instead_of_silently_omitting_them(tmp_path):
+    source = _source(tmp_path)
+    (source / "unexpected-state.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(BackupError, match="unrecognized data entries"):
+        create_backup_archive(source, tmp_path / "snapshot.zip")
+
+
+def test_backup_allows_but_does_not_archive_transient_lock_files(tmp_path):
+    source = _source(tmp_path)
+    (source / "progress.json.lock").write_text("", encoding="utf-8")
+    archive = tmp_path / "snapshot-with-lock.zip"
+
+    create_backup_archive(source, archive)
+    manifest = verify_backup_archive(archive)
+
+    assert "progress.json.lock" not in {item["path"] for item in manifest["files"]}
