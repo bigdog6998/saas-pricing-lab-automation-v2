@@ -1881,3 +1881,69 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
         item["source_url"] for item in accepted_sources
     ]
     assert result["published"] is False
+
+
+
+def test_editorial_policy_update_reuses_existing_research_and_article(monkeypatch, tmp_path):
+    title = "CRM Software Pricing Guide"
+    prompt = "Research official CRM pricing."
+    old_contract = build_pipeline_contract(title, prompt, 1100)
+    research_record = make_research_record(
+        title=title,
+        research_prompt=prompt,
+        contract_id=old_contract["contract_id"],
+    )
+    article_record = make_article_record()
+    old_inputs = {
+        "title": title,
+        "research_prompt": prompt,
+        "source_url": "https://example.com/pricing",
+        "additional_source_urls": [],
+        "approved_domains": expand_approved_domains(["example.com"]),
+        "vendor_domains": [],
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
+        "primary_keyword": "CRM software",
+        "word_target": 1100,
+        "pipeline_contract_id": old_contract["contract_id"],
+        "research_policy_id": old_contract["research_policy_id"],
+        "editorial_policy_id": old_contract["editorial_policy_id"],
+    }
+    progress_path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "pipeline_inputs": old_inputs,
+            "research": research_record,
+            "article": article_record,
+        },
+        replace_checkpoint=True,
+        path=progress_path,
+    )
+    configure_new_topic(monkeypatch)
+
+    def unexpected_research(**kwargs):
+        raise AssertionError("A policy-only update must reuse verified research.")
+
+    def unexpected_writer(**kwargs):
+        raise AssertionError("A policy-only update must reuse the original article.")
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", unexpected_research)
+    monkeypatch.setattr(article_pipeline, "write_article", unexpected_writer)
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title=title,
+        research_prompt=prompt,
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        word_target=1800,
+        progress_path=progress_path,
+    )
+
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert result["article"]["article"] == article_record["article"]
+    assert saved["checkpoint_data"]["research"]["pipeline_contract_id"] != old_contract["contract_id"]
+    assert saved["checkpoint_data"]["pipeline_inputs"]["word_target"] == 1800
