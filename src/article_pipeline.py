@@ -787,7 +787,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1100,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
     vendor_domains: list[str] = None,
@@ -1347,6 +1347,19 @@ def create_article(
                 break
 
             repaired_text = repair_report["article"]
+            if repair_report.get("patch_count", 0) == 0 or repaired_text == article_record["article"]:
+                repair_history.append({
+                    "attempt": repair_attempt,
+                    "model": repair_report.get("model", "not-run"),
+                    "word_count": repair_report.get("word_count", len(repaired_text.split())),
+                    "patch_count": 0,
+                    "skipped": True,
+                    "skip_reason": "The correction agent returned no validated article changes; original quality failures remain.",
+                    "approval_granted": False,
+                })
+                # Do not spend more Gemini calls re-auditing an unchanged draft.
+                # The existing failed gates remain authoritative and block registration.
+                break
             # Compare repaired quotations with the original draft. Any changed
             # wording must be an exact DIRECT-ledger quotation from the same
             # fetched source; the publication validator independently checks it.
