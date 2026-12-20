@@ -231,10 +231,10 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
         primary_keyword="best CRM software",
     )
     prompt = fake_client.models.contents
-    assert "SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT" in prompt
-    assert "Published articles must contain NO direct quotations" in prompt
-    assert "The claim-evidence ledger may retain exact source excerpts internally" in prompt
-    assert "Explain supported information in original wording" in prompt
+    assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
+    assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
+    assert "Ledger excerpts are internal evidence" in prompt
+    assert "It should explain supported information in original wording" in prompt
     assert prompt.index("SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT") < prompt.index(
         "EXPERT-LEVEL COMPREHENSION STANDARD"
     )
