@@ -96,8 +96,8 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 
 ## Initial audit findings
 
-1. The research-policy classifier treats any prompt containing “pricing” as first-party product facts unless an earlier keyword branch matches. A broad topic such as “SaaS Pricing Models” can therefore receive the narrow one-source floor. This is a policy-classification defect.
-2. Research-policy versioning exists, but policy consumers and explanatory comments still describe fixed five-source behavior in places. Comments and documentation need to be reconciled with the actual topic-adaptive floors.
+1. Historical research-policy defect: broad pricing topics could be classified as narrow first-party product facts. This is fixed: market-wide pricing patterns are classified before first-party product facts, and regression tests cover “SaaS Pricing Models,” general pricing strategies, and vendor-specific pricing. The policy version and contract fingerprint invalidate stale research checkpoints.
+2. Historical documentation/test names overstated fixed multi-source minimums. The active policy uses topic-adaptive sufficiency floors and higher discovery targets; tests now describe the actual one-source minimum plus broader discovery targets.
 3. Editorial length was represented in multiple places with conflicting ranges. The active contract now requires 300–1,200 words, sets a 1,100-word default target, and enforces the cap in the writer, repair agent, preflight, quality gate, and job runner.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
