@@ -1,6 +1,17 @@
 # SaaS Pricing Lab — coordinated project status
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-20
+
+## Current complete-system audit — December 20, 2026
+
+A clean review branch, `audit/restart-complete-system-review`, was created from the current `main` branch after the earlier interrupted review. Changes in this branch are not live on `main` until the new pull request passes CI and is merged.
+
+- Active branch policy: 300-word minimum, 1,100-word target, 1,200-word hard maximum; one heading for 300–499 words, two for 500–1,199, and three at exactly 1,200.
+- The review is checking all Python modules, tests, configuration, documentation, and GitHub workflows for cross-stage inconsistencies, unnecessary Gemini calls, token-heavy prompts, and safety regressions.
+- No production publishing, WordPress draft creation, site updates, outreach, scheduler activation, or live smoke test is authorized by this code review.
+- The previous 800/2,200-word and 4,000-word statements below are historical and superseded by the current branch policy.
+- The shared Gemini ledger records request/input-character usage but does not impose hard local request, token, character, or dollar caps.
+
 
 ## Current integration status — December 16, 2026
 
@@ -340,11 +351,11 @@ This update records work performed after the earlier PR #106 review. It does not
 
 ### 2026-12-16 rebuild addendum — editorial length and shared pipeline contract
 
-This addendum supersedes earlier historical notes that described an 800-word target and 600–1,000-word enforcement.
+This addendum was superseded by the December 20, 2026 complete-system audit branch described at the top of this document.
 
-- The owner's active preference is quality and depth over fixed word count. There is no blanket 500-word or 2,000-word minimum.
-- Production jobs use a 2,200-word advisory planning target. The isolated smoke test may use 800 words as a bounded advisory target.
-- Preflight rejects empty output and enforces a 4,000-word processing-safety ceiling only. The ceiling is not an editorial goal; a topic that needs more is held for editorial review.
+- Historical policy at that time: quality and depth were preferred over a fixed word count.
+- Historical policy at that time: production used a 2,200-word target and the smoke test used 800 words.
+- Historical policy at that time: preflight used a 4,000-word processing ceiling. The current audit branch replaces it with a hard 1,200-word article maximum.
 - The rebuild introduced a versioned deterministic pipeline contract, topic-adaptive evidence policy, and PASS / REVIEW / BLOCKED / NOT_RUN gate aggregation. It corrected broad SaaS pricing-model classification while preserving narrow vendor-specific pricing policy.
 - PR #132 and PR #133 are merged. PR #134 is the active resilient-discovery/evidence-role integration and must not be merged until all current checks pass.
 - A live isolated smoke test on commit `6eee0c84005c43de8e5c6d7c905911825f45262b` failed safely because the single Stripe seed returned 404 and the one discovery attempt returned no usable candidates. It stopped before research synthesis/article writing; no WordPress or website action occurred.
