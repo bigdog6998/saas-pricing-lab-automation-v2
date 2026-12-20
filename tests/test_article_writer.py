@@ -52,7 +52,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record(word_target=2200):
+def valid_research_record(word_target=1100):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -144,83 +144,65 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-4-carbon"
-    assert fake_client.models.config.max_output_tokens == 32768
-    assert fake_client.models.config.thinking_config.thinking_level.value == "HIGH"
+    assert fake_client.models.config.max_output_tokens == 12288
+    assert fake_client.models.config.thinking_config.thinking_level.value == "MEDIUM"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
 
 
 
-def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct_ledger(monkeypatch):
+def test_article_writer_fails_closed_on_unapproved_source_quote_without_rewriting(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
     invalid_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
+        "# Best CRM Software\\n\\n"
+        "A useful comparison article.\\n\\n"
+        "## Pricing Considerations\\n\\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    corrected_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "The vendor provides pricing details for evaluation. "
-        "[Source 1](https://example.com/pricing)"
-    )
-    responses = [
-        type("Response", (), {"text": invalid_article})(),
-        type("Response", (), {"text": corrected_article})(),
-    ]
     prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return type("Response", (), {"text": invalid_article})(), primary_model
 
-    monkeypatch.setattr(
-        article_writer,
-        "generate_content_with_fallback",
-        fake_generate,
-    )
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
 
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert result["article"] == invalid_article.replace("“Another statement.”", "Another statement.")
     assert len(prompts) == 1
-    assert "MANDATORY QUOTATION CORRECTION" not in prompts[0]
     assert fake_client.closed is True
 
 
-
-def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch):
+def test_article_writer_does_not_make_a_second_full_generation_for_bad_quotes(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     invalid = FakeResponse()
     invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
-    corrected = FakeResponse()
-    responses = [invalid, corrected]
     prompts = []
+
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return invalid, primary_model
+
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=valid_research_record(),
-        primary_keyword="best CRM software",
-    )
-    expected = invalid.text.replace("“", "").replace("”", "")
-    assert result["article"] == expected
+
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
     assert len(prompts) == 1
-    assert "MANDATORY NO-QUOTATION CORRECTION" not in prompts[0]
-    assert "A fabricated quotation that is not in the source." in result["article"]
-    assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
+
 
 
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
@@ -232,7 +214,7 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     )
     prompt = fake_client.models.contents
     assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
-    assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
+    assert "main drafting writer must not introduce direct quotations" in prompt
     assert "Ledger excerpts are internal evidence" in prompt
     assert "It should explain supported information in original wording" in prompt
     assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
@@ -641,7 +623,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
     assert "https://example.com/features" in fake_client.models.contents
 
 
-@pytest.mark.parametrize("word_target", [800, 1500, 2200, 4000])
+@pytest.mark.parametrize("word_target", [800, 1000, 1100, 1200])
 def test_article_writer_uses_advisory_target_and_completeness_floor(
     monkeypatch,
     word_target,
@@ -671,13 +653,13 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     normalized_prompt = " ".join(calls[0].split())
     assert "meaningful editorial target" in normalized_prompt
     assert "not a rigid quota" in normalized_prompt
-    assert "There is no maximum article length" in normalized_prompt
+    assert "must never exceed 1,200 words" in normalized_prompt
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
     assert "three for 1,200 words" in normalized_prompt
-    assert "1,200+ words is preferred, not mandatory" in normalized_prompt
-    assert "Never omit material facts merely to" in normalized_prompt
+    assert "three at exactly 1,200 words" in normalized_prompt
+    assert "rather than compressing away material qualifications" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
     assert "COPY EACH DIRECT QUOTATION" not in calls[0]
