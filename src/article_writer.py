@@ -414,9 +414,12 @@ def find_unverified_published_quotations(
             and isinstance(item.get("quote"), str)
         }
 
-    linked_targets = _published_link_targets(article)
     errors = []
     seen = set()
+    link_spans = [
+        (start, end)
+        for _, start, end in _published_links_with_positions(article)
+    ]
     for quotation in quotations:
         exact = quotation
         normalized = _normalise_published_quote(exact)
@@ -445,7 +448,16 @@ def find_unverified_published_quotations(
                 "matching_urls": matching_urls,
             })
             continue
-        if not any(url in linked_targets for url in matching_urls):
+        occurrences = [
+            match for match in re.finditer(re.escape(exact), article)
+            if not any(start <= match.start() and match.end() <= end for start, end in link_spans)
+        ]
+        if not occurrences or any(
+            not _quote_occurrence_has_source_link(
+                article, match.start(), match.end(), matching_urls
+            )
+            for match in occurrences
+        ):
             errors.append({
                 "quotation": exact,
                 "reason": "missing_clickable_source_link",
