@@ -175,21 +175,55 @@ MAX_AUDIT_SPLIT_DEPTH = 3
 # still prevent a single malformed response from causing an uncontrolled loop.
 
 
+RECOVERABLE_AUDIT_RESPONSE_ISSUES = {
+    "sentence_count_mismatch",
+    "missing_sentence_record",
+    "unknown_verdict",
+    "supported_missing_source_or_quote",
+    "quote_not_found_in_source",
+    "sentence_coverage_mismatch",
+    "factual_claim_mislabeled_non_factual",
+}
+
+
+def _split_audit_batch(sentences, research_record, preflight_report, split_depth):
+    midpoint = len(sentences) // 2
+    right_count = len(sentences) - midpoint
+    print(
+        "Evidence reviewer response was incomplete or internally inconsistent. "
+        f"Retrying smaller batches of {midpoint} and {right_count} sentences "
+        f"(split depth {split_depth + 1}/{MAX_AUDIT_SPLIT_DEPTH})."
+    )
+    results = []
+    for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
+        results.extend(
+            _audit_batch_with_bounded_split(
+                smaller_batch,
+                research_record,
+                preflight_report=preflight_report,
+                split_depth=split_depth + 1,
+            )
+        )
+    return results
+
+
 def _audit_batch_with_bounded_split(
     sentences, research_record, preflight_report=None, split_depth=0,
 ):
-    """Audit a batch without an arbitrary total request or elapsed-time cap."""
-    article = "\n".join(sentences)
+    """Retry malformed or incomplete batches at smaller sizes; never skip a sentence."""
     try:
-        return [_audit_article_claims_single_batch(
-            article, research_record, preflight_report=preflight_report
-        )]
+        result = _audit_article_claims_single_batch(
+            "\n".join(sentences),
+            research_record,
+            preflight_report=preflight_report,
+        )
     except ValueError as error:
         message = str(error).lower()
         recoverable_response_problem = (
             "returned no readable text" in message
             or "exceeded the size limit" in message
             or "returned malformed json" in message
+            or "returned an invalid sentence ledger" in message
         )
         if (
             not recoverable_response_problem
@@ -197,24 +231,24 @@ def _audit_batch_with_bounded_split(
             or split_depth >= MAX_AUDIT_SPLIT_DEPTH
         ):
             raise
+        return _split_audit_batch(
+            sentences, research_record, preflight_report, split_depth
+        )
 
-    midpoint = len(sentences) // 2
-    right_count = len(sentences) - midpoint
-    print(
-        "Evidence reviewer returned an empty, oversized, or malformed response. "
-        f"Retrying with smaller batches of {midpoint} and {right_count} sentences "
-        f"(split depth {split_depth + 1}/{MAX_AUDIT_SPLIT_DEPTH})."
+    issue_counts = result.get("failure_issue_counts", {})
+    needs_smaller_batch = (
+        isinstance(issue_counts, dict)
+        and any(issue_counts.get(code, 0) for code in RECOVERABLE_AUDIT_RESPONSE_ISSUES)
     )
-    results = []
-    for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
-        results.extend(_audit_batch_with_bounded_split(
-            smaller_batch,
-            research_record,
-            preflight_report=preflight_report,
-            split_depth=split_depth + 1,
-        ))
-    return results
-
+    if (
+        needs_smaller_batch
+        and len(sentences) >= 2
+        and split_depth < MAX_AUDIT_SPLIT_DEPTH
+    ):
+        return _split_audit_batch(
+            sentences, research_record, preflight_report, split_depth
+        )
+    return [result]
 
 def _audit_batches_concurrently(batches, research_record, preflight_report=None):
     """Run bounded independent audit batches and preserve their input order."""
