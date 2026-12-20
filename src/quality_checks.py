@@ -3,6 +3,7 @@ import re
 from .fact_checker import check_article_against_research
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
+    MAX_KEYWORD_DENSITY,
     MIN_ARTICLE_WORDS,
     article_body_lines,
     article_body_text,
@@ -12,7 +13,6 @@ from .pipeline_contract import (
 )
 
 
-MAX_KEYWORD_DENSITY = 0.03
 MAX_PARAGRAPH_WORDS = 180
 
 
