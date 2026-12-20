@@ -17,7 +17,13 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
-from .pipeline_contract import render_stage_instructions
+from .pipeline_contract import (
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+    render_stage_instructions,
+)
 
 
 MAX_ARTICLE_CHARS = 100_000
@@ -599,7 +605,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
     )
     sources = _source_records(research_record)
     claim_ledger = research_record.get("claim_evidence_map", [])
-    if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
+    if not isinstance(claim_ledger, list) or len(claim_ledger) > MAX_CLAIM_EVIDENCE_ENTRIES:
         raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
     source_text_by_url = {}
     for source in sources:
@@ -618,10 +624,10 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
         qualification = entry.get("qualification")
         evidence_status = entry.get("evidence_status")
         if (
-            not isinstance(claim, str) or not claim.strip() or len(claim) > 1000
+            not isinstance(claim, str) or not claim.strip() or len(claim) > MAX_CLAIM_TEXT_CHARS
             or not isinstance(source_url, str) or len(source_url) > 2048
-            or not isinstance(quote, str) or len(quote) > 1000
-            or not isinstance(qualification, str) or len(qualification) > 1000
+            or not isinstance(quote, str) or len(quote) > MAX_CLAIM_QUOTE_CHARS
+            or not isinstance(qualification, str) or len(qualification) > MAX_CLAIM_QUALIFICATION_CHARS
             or evidence_status not in allowed_ledger_statuses
         ):
             raise ValueError("Claim-level evidence ledger contains an invalid entry.")
