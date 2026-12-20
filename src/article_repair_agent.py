@@ -633,7 +633,7 @@ JSON OUTPUT SHAPE:
             finish_reason = _repair_response_diagnostics(
                 response, raw_response, len(prompt)
             )
-            if finish_reason in {"MAX_TOKENS", "MAX_OUTPUT_TOKENS"}:
+            if finish_reason in {"MAX_TOKENS", "MAX_OUTPUT_TOKENS", "CONTINUATION"}:
                 if len(batch_findings) > 1:
                     midpoint = len(batch_findings) // 2
                     pending_batches[0:0] = [
