@@ -1,6 +1,6 @@
 # SaaS Pricing Lab — editorial depth and word-count policy
 
-Status: active editorial policy for the rebuild. Article length is evidence-led and reader-led; no fixed minimum word count is required for approval.
+Status: active editorial policy for the rebuild. Articles must contain at least 300 words, with tiered section-heading requirements. The 1,200-word preference is advisory, not an approval threshold.
 
 ## 1. Governing principle
 
