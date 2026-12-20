@@ -996,7 +996,7 @@ def test_quote_issue_collector_accepts_exact_direct_quote_with_source_link():
 def test_published_quotation_inside_markdown_link_is_still_verified():
     source_url = "https://example.com/pricing"
     quote = "The Basic plan costs $10 monthly."
-    article = f'# Pricing Guide\\n\\n["{quote}"]({source_url})'
+    article = f'# Pricing Guide\n\n["{quote}"]({source_url})'
     sources = [{"source_url": source_url, "content": quote}]
     ledger = [{
         "claim": quote,
@@ -1014,10 +1014,10 @@ def test_published_quote_scanner_ignores_code_block_strings():
     source_url = "https://example.com/pricing"
     quote = "The Basic plan costs $10 monthly."
     article = (
-        "# Pricing Guide\\n\\n"
-        "\x60\x60\x60python\\n"
-        'example = "This fabricated quote is only code."\\n'
-        "\x60\x60\x60\\n\\n"
+        "# Pricing Guide\n\n"
+        "\x60\x60\x60python\n"
+        'example = "This fabricated quote is only code."\n'
+        "\x60\x60\x60\n\n"
         f'The vendor states, "{quote}" [Source]({source_url})'
     )
     sources = [{"source_url": source_url, "content": quote}]
@@ -1035,7 +1035,7 @@ def test_published_quote_scanner_ignores_code_block_strings():
 def test_published_quote_scanner_decodes_html_entities():
     source_url = "https://example.com/pricing"
     quote = "The Basic plan costs $10 monthly."
-    article = f'# Pricing Guide\\n\\nThe vendor states: &quot;{quote}&quot; [Source]({source_url})'
+    article = f'# Pricing Guide\n\nThe vendor states: &quot;{quote}&quot; [Source]({source_url})'
     sources = [{"source_url": source_url, "content": quote}]
     ledger = [{
         "claim": quote,
@@ -1053,10 +1053,10 @@ def test_missing_quote_link_repair_does_not_modify_code_blocks():
     source_url = "https://example.com/pricing"
     quote = "The Pro plan costs $20 per month."
     article = (
-        "# Pricing Guide\\n\\n"
-        "\x60\x60\x60python\\n"
-        f'example = "{quote}"\\n'
-        "\x60\x60\x60\\n\\n"
+        "# Pricing Guide\n\n"
+        "\x60\x60\x60python\n"
+        f'example = "{quote}"\n'
+        "\x60\x60\x60\n\n"
         "No direct quotation appears in the prose."
     )
     sources = [{"source_url": source_url, "content": quote}]
@@ -1075,7 +1075,7 @@ def test_missing_quote_link_repair_inserts_after_existing_markdown_link():
     source_url = "https://example.com/pricing"
     wrong_url = "https://example.org/overview"
     quote = "The Pro plan costs $20 per month."
-    article = f'# Pricing Guide\\n\\n["{quote}"]({wrong_url})'
+    article = f'# Pricing Guide\n\n["{quote}"]({wrong_url})'
     sources = [{"source_url": source_url, "content": quote}]
     ledger = [{
         "claim": quote,
@@ -1112,10 +1112,10 @@ def test_quote_link_inside_code_block_does_not_satisfy_published_citation():
     source_url = "https://example.com/pricing"
     quote = "The Pro plan costs $20 per month."
     article = (
-        "# Pricing Guide\\n\\n"
-        f'The vendor states, "{quote}".\\n\\n'
-        "\x60\x60\x60markdown\\n"
-        f'[Source]({source_url})\\n'
+        "# Pricing Guide\n\n"
+        f'The vendor states, "{quote}".\n\n'
+        "\x60\x60\x60markdown\n"
+        f'[Source]({source_url})\n'
         "\x60\x60\x60"
     )
     sources = [{"source_url": source_url, "content": quote}]
