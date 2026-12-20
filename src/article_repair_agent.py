@@ -26,7 +26,7 @@ from .pipeline_contract import (
     validate_word_target,
 )
 
-MAX_REPAIR_ARTICLE_CHARS = 30000
+MAX_REPAIR_ARTICLE_CHARS = 100000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
 MAX_REPAIR_BRIEF_CHARS = 24000
@@ -531,7 +531,6 @@ JSON OUTPUT SHAPE:
     if (
         not revised
         or len(revised) > MAX_REPAIR_ARTICLE_CHARS
-        or revised_word_count > MAX_ARTICLE_WORDS
     ):
         raise RuntimeError("Patched article is empty or exceeds a supported processing limit.")
     return {
