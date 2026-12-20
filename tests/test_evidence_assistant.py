@@ -1091,3 +1091,28 @@ def test_article_sentences_preserves_markdown_list_marker_for_repair():
         "# Pricing Guide",
         "- The Basic plan costs $10 monthly.",
     ]
+
+
+
+def test_evidence_audit_prompt_includes_only_current_batch_preflight_hints(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    unrelated = "The Enterprise plan includes unlimited seats."
+    payload = audit_payload(item(sentence, quote=sentence))
+    client = configure_auditor(monkeypatch, payload)
+    preflight = {
+        "reader_advice_candidates": ["Compare the plans before choosing."],
+        "mixed_advice_and_fact_candidates": [unrelated],
+        "factual_claim_candidates": [sentence, unrelated],
+        "candidate_counts": {"factual_claims": 2},
+    }
+
+    result = evidence_assistant._audit_article_claims_single_batch(
+        sentence, research_record(), preflight_report=preflight
+    )
+
+    assert result["passed"] is True
+    prompt = client.captured["prompt"]
+    assert sentence in prompt
+    assert unrelated not in prompt
+    assert "Compare the plans before choosing." not in prompt
+    assert '"factual_claim_candidates": ["The Basic plan costs $10 per month."]' in prompt
