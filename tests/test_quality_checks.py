@@ -233,7 +233,7 @@ def test_keyword_must_match_complete_phrase():
     [
         "INSERT TEXT HERE",
         "PLACEHOLDER",
-        "TODO",
+        "TODO: add source",
         "lorem ipsum",
     ],
 )
@@ -429,3 +429,18 @@ def test_duplicate_content_blocks_publication(monkeypatch):
     assert result["passed"] is False
     assert result["duplicate_article_ids"] == ["older-crm-guide"]
     assert any("too similar to existing content" in error for error in result["errors"])
+
+
+
+def test_placeholder_words_inside_code_examples_do_not_fail_article_quality():
+    article = make_valid_article() + (
+        "\\n\\n```python\\n"
+        'TODO = "lorem ipsum PLACEHOLDER"\\n'
+        "```\\n"
+    )
+
+    result = check_article(article, "CRM software")
+
+    assert result["passed"] is True
+    assert "Unfinished placeholder text was detected." not in result["errors"]
+    assert "Placeholder text was detected." not in result["errors"]
