@@ -14,7 +14,7 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 4
+CONTRACT_SCHEMA_VERSION = 5
 EDITORIAL_POLICY_VERSION = 4
 MIN_ARTICLE_WORDS = 300
 MAX_ARTICLE_WORDS = 1200
@@ -34,6 +34,7 @@ def count_article_words(article: str) -> int:
         text,
         maxsplit=1,
     )[0]
+    text = re.sub(r"(?m)^\s*#\s+.*$", " ", text)
     text = re.sub(r"\[Source(?:\s+\d+)?\]\([^)]*\)", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"(?im)^\s*\[[^\]]+\]:.*$", " ", text)
