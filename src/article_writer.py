@@ -636,12 +636,10 @@ def write_article(
         raise ValueError("Writer requires the mandatory pipeline contract handoff.")
     validate_pipeline_contract(pipeline_contract)
     contract_instructions = render_stage_instructions(pipeline_contract, "article_drafting")
-    if pipeline_contract is not None:
-        validate_pipeline_contract(pipeline_contract)
-        if pipeline_contract["editorial_policy"]["target_words"] != word_target:
-            raise ValueError("Writer target does not match the pipeline contract.")
-        if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
-            raise ValueError("Writer completeness floor does not match the pipeline contract.")
+    if pipeline_contract["editorial_policy"]["target_words"] != word_target:
+        raise ValueError("Writer target does not match the pipeline contract.")
+    if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
+        raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
     # Keep the capable drafting model, but use medium reasoning and a bounded
     # response budget now that the article has a strict 1,200-word ceiling.
@@ -675,22 +673,33 @@ def write_article(
             ):
                 raise ValueError("Verified source list is invalid.")
             source_references.append(
-                f"- {item['source_url']} (verified {item['checked_at']})"
+                f"- [S{len(source_references) + 1}] {item['source_url']} (verified {item['checked_at']})"
             )
     else:
         source_references = [
-            f"- {source_url} (verified {verification_date})"
+            f"- [S1] {source_url} (verified {verification_date})"
         ]
     source_reference_text = "\n".join(source_references)
+    source_id_by_url = {}
+    if source_records:
+        for index, item in enumerate(source_records, start=1):
+            source_id_by_url[item["source_url"]] = index
+            requested_url = item.get("requested_source_url")
+            if isinstance(requested_url, str) and requested_url.strip():
+                source_id_by_url[requested_url] = index
+    else:
+        source_id_by_url[source_url] = 1
 
     # The passed deterministic safeguards become the writer's research and
     # editorial blueprint; the model cannot waive or change their verdicts.
-    safeguard_guidance = build_safeguard_writing_guidance(research_record)
+    safeguard_guidance = _compact_safeguard_guidance(
+        build_safeguard_writing_guidance(research_record)
+    )
     safeguard_guidance_text = json.dumps(
         safeguard_guidance, ensure_ascii=False, separators=(",", ":")
     )
-    if len(safeguard_guidance_text) > 30000:
-        raise ValueError("Safeguard writing guidance exceeds the allowed size.")
+    if len(safeguard_guidance_text) > MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS:
+        raise ValueError("Compact safeguard writing guidance exceeds the allowed size.")
 
     # The structured research ledger is the writer's factual contract.
     # Recheck it against the original fetched text before sending it to Gemini.
