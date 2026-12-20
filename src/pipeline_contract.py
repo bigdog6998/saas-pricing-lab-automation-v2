@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Iterable
 
 from .research_policy import build_research_policy
@@ -130,6 +131,13 @@ def minimum_article_words(word_target: int) -> int:
     """Return the fixed minimum; the target is preferred guidance only."""
     validate_word_target(word_target)
     return MIN_ARTICLE_WORDS
+
+
+def count_article_words(article: str) -> int:
+    """Count words consistently across drafting, repair, preflight, and checkpoints."""
+    if not isinstance(article, str):
+        raise ValueError("Article text must be a string for word counting.")
+    return len(re.findall(r"\b[\w'-]+\b", article))
 
 
 def required_section_headings(word_count: int) -> int:
