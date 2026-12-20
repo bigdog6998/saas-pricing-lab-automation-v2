@@ -20,8 +20,8 @@ def _normalize_heading(heading: str) -> str:
 def _mask_non_prose_for_placeholder_scan(text: str) -> str:
     """Ignore code samples and comments when checking for unfinished placeholders."""
     text = re.sub(r"(?is)```.*?```|~~~.*?~~~", " ", text)
-    text = re.sub(r"`[^`\\n]*`", " ", text)
-    text = re.sub(r"(?is)<(pre|code)\\b[^>]*>.*?</\\1\\s*>", " ", text)
+    text = re.sub(r"`[^`\n]*`", " ", text)
+    text = re.sub(r"(?is)<(pre|code)\b[^>]*>.*?</\1\s*>", " ", text)
     text = re.sub(r"(?is)<!--.*?-->", " ", text)
     return text
 
