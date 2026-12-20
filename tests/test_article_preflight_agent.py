@@ -14,17 +14,21 @@ def test_preflight_flags_mixed_advice_with_vendor_claim_language():
     assert report["candidate_counts"]["reader_advice"] > 0
 
 
-def test_preflight_allows_an_explicitly_lower_floor_for_narrow_test_scope():
-    report = analyze_article_draft("Short article. " * 20, minimum_words=1)
+def test_preflight_allows_custom_minimum_when_heading_tier_is_met():
+    article = "# Short Guide\\n\\n## Overview\\n\\n" + ("Short article. " * 20)
+    report = analyze_article_draft(article, minimum_words=1)
     assert report["status"] == "pass"
-    assert report["word_count"] < 600
+    assert report["word_count"] < 500
+    assert report["heading_count"] == 1
     assert report["errors"] == []
 
 
-def test_preflight_blocks_articles_above_maximum():
-    report = analyze_article_draft("Long article. " * 2500)
-    assert report["status"] == "blocked"
+def test_preflight_does_not_reject_articles_above_4000_words():
+    article = "# Long Guide\\n\\n## Overview\\n\\n## Details\\n\\n" + ("Long article. " * 2500)
+    report = analyze_article_draft(article)
+    assert report["status"] == "pass"
     assert report["word_count"] > 4000
+    assert report["maximum_words"] is None
 
 
 def test_preflight_does_not_certify_factual_claims():
@@ -55,7 +59,7 @@ def test_preflight_blocks_skeletal_article_below_completeness_floor():
 
     assert report["status"] == "blocked"
     assert report["minimum_words"] == 500
-    assert any("editorial completeness floor is 500" in error for error in report["errors"])
+    assert any("minimum is 500" in error for error in report["errors"])
 
 
 def test_preflight_accepts_article_that_meets_completeness_floor():
@@ -70,3 +74,4 @@ def test_preflight_accepts_article_that_meets_completeness_floor():
 
     assert report["status"] == "pass"
     assert report["word_count"] >= 500
+    assert report["required_headings"] == 2
