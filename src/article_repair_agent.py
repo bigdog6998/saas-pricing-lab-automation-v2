@@ -230,7 +230,6 @@ def _build_compact_repair_brief(actionable_findings, source_records, claim_ledge
                 "publisher": item["publisher"],
                 "title": item["title"],
                 "verified_at": item["checked_at"],
-                "url": item["source_url"],
             }
             for item in source_records
         ],
@@ -426,7 +425,7 @@ def repair_article(
     )
     source_index_text = "\n".join(
         f"[{source_id_by_url[item['source_url']]}] {item['publisher']} — "
-        f"{item['title']} — verified {item['checked_at']} — {item['source_url']}"
+        f"{item['title']} — verified {item['checked_at']}"
         for item in sources
     )
 
@@ -496,18 +495,21 @@ Return only the JSON patch object. Do not return the article or commentary.
         "properties": {
             "patches": {
                 "type": "ARRAY",
+                "maxItems": MAX_REPAIR_PATCHES,
                 "items": {
                     "type": "OBJECT",
                     "properties": {
-                        "original_text": {"type": "STRING"},
-                        "replacement_text": {"type": "STRING"},
-                        "reason": {"type": "STRING"},
+                        "original_text": {"type": "STRING", "maxLength": MAX_REPAIR_PATCH_TEXT_CHARS},
+                        "replacement_text": {"type": "STRING", "maxLength": MAX_REPAIR_PATCH_TEXT_CHARS},
+                        "reason": {"type": "STRING", "maxLength": 240},
                     },
                     "required": ["original_text", "replacement_text", "reason"],
+                    "additionalProperties": False,
                 },
             },
         },
         "required": ["patches"],
+        "additionalProperties": False,
     }
     generation_config = genai_types.GenerateContentConfig(
         max_output_tokens=MAX_REPAIR_OUTPUT_TOKENS,
