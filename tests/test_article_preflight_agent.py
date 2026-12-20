@@ -5,6 +5,7 @@ from src.article_preflight_agent import analyze_article_draft
 
 def test_preflight_flags_mixed_advice_with_vendor_claim_language():
     article = (
+        "# Software Plan Review\n\n## Buyer Considerations\n\n"
         "Review the vendor's plan and confirm whether the product includes SSO. "
         "Compare contract terms before choosing a service. "
     ) * 45
@@ -15,7 +16,7 @@ def test_preflight_flags_mixed_advice_with_vendor_claim_language():
 
 
 def test_preflight_allows_custom_minimum_when_heading_tier_is_met():
-    article = "# Short Guide\\n\\n## Overview\\n\\n" + ("Short article. " * 20)
+    article = "# Short Guide\n\n## Overview\n\n" + ("Short article. " * 20)
     report = analyze_article_draft(article, minimum_words=1)
     assert report["status"] == "pass"
     assert report["word_count"] < 500
@@ -24,7 +25,7 @@ def test_preflight_allows_custom_minimum_when_heading_tier_is_met():
 
 
 def test_preflight_does_not_reject_articles_above_4000_words():
-    article = "# Long Guide\\n\\n## Overview\\n\\n## Details\\n\\n" + ("Long article. " * 2500)
+    article = "# Long Guide\n\n## Overview\n\n## Details\n\n" + ("Long article. " * 2500)
     report = analyze_article_draft(article)
     assert report["status"] == "pass"
     assert report["word_count"] > 4000
@@ -32,7 +33,7 @@ def test_preflight_does_not_reject_articles_above_4000_words():
 
 
 def test_preflight_does_not_certify_factual_claims():
-    article = ("The Pro plan includes SSO. " * 120)
+    article = "# Pro Plan Review\n\n## Published Features\n\n## Buyer Considerations\n\n" + ("The Pro plan includes SSO. " * 120)
     report = analyze_article_draft(article)
     assert report["status"] == "pass"
     assert report["candidate_counts"]["factual_claims"] > 0
