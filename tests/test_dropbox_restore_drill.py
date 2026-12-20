@@ -12,7 +12,7 @@ class FakeClient:
         self.archive_bytes = archive_bytes
         self.downloaded_path = None
 
-    def list_backups(self):
+    def list_backups(self, include_baseline=False):
         return [{
             "name": "saas-pricing-lab-test-1.zip",
             "path": "/snapshots/saas-pricing-lab-test-1.zip",
@@ -78,7 +78,7 @@ def test_restore_drill_restores_only_in_temporary_directory(monkeypatch, tmp_pat
 
 def test_restore_drill_refuses_when_no_snapshot(monkeypatch):
     class EmptyClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return []
     monkeypatch.setenv("CONFIRM_RESTORE_DRILL", "true")
     monkeypatch.setattr(dropbox_restore_drill, "client_from_environment", EmptyClient)
