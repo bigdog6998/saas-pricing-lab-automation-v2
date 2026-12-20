@@ -23,6 +23,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('post-evidence-pr-{0}', github.event.pull_request.number) || 'post-evidence-manual' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   specialist_assistants:
     name: "Stage 1 - Specialist assistant checks"
