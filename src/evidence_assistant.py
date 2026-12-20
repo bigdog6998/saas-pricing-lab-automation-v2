@@ -601,7 +601,12 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
     claim_ledger = research_record.get("claim_evidence_map", [])
     if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
         raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
-    source_text_by_url = {item["source_url"]: item["content"] for item in sources}
+    source_text_by_url = {}
+    for source in sources:
+        source_text_by_url[source["source_url"]] = source["content"]
+        requested_url = source.get("requested_source_url")
+        if isinstance(requested_url, str) and requested_url.strip():
+            source_text_by_url[requested_url] = source["content"]
     safe_claim_ledger = []
     allowed_ledger_statuses = {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
     for entry in claim_ledger:
