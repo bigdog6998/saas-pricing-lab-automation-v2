@@ -484,6 +484,17 @@ def repair_article(article, research_record, diagnostics, title,
     finally:
         client.close()
 
+    original_urls = {
+        url.rstrip(".,;!?")
+        for url in re.findall(r"https?://[^\s)\]]+", article)
+    }
+    revised_urls = {
+        url.rstrip(".,;!?")
+        for url in re.findall(r"https?://[^\s)\]]+", revised)
+    }
+    if revised_urls - original_urls:
+        raise ValueError("Repair patches may not introduce new URLs or citations.")
+
     if patch_count == 0:
         return {
             "article": article,
