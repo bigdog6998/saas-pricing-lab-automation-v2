@@ -224,6 +224,26 @@ def _quote_occurrence_has_source_link(article, quote_start, quote_end, matching_
     return False
 
 
+def _blockquote_quote_occurrences(article):
+    """Treat Markdown blockquotes as quotations even when quote marks are omitted."""
+    for match in re.finditer(r"(?m)^\s{0,3}>\s?(?P<body>.+)$", article):
+        raw_body = match.group("body")
+        body = re.sub(
+            r"\s+\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)\s*\)\s*$",
+            "",
+            raw_body,
+        )
+        body = re.sub(r"\s+\[[^\]\n]+\](?:\[[^\]\n]+\])?\s*$", "", body)
+        body = body.strip()
+        if len(body) < 8:
+            continue
+        offset = raw_body.find(body)
+        if offset < 0:
+            continue
+        start = match.start("body") + offset
+        yield body, start, start + len(body)
+
+
 def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
     """Restore links only for exact quotations already verified as DIRECT evidence."""
     if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
@@ -248,16 +268,21 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
         and isinstance(item.get("quote"), str)
     ]
     patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"]{8,})"',
+        r'“([^”]{8,})”',
+        r'„([^”]{8,})”',
+        r'‘([^’]{8,})’',
+        r"(?<!\w)'([^']{8,})'(?!\w)",
     )
     insertions = []
+    quote_occurrences = []
     for pattern in patterns:
-        for match in re.finditer(pattern, article):
-            quotation = match.group(1)
+        quote_occurrences.extend(
+            (match.group(1), match.start(1), match.end(1))
+            for match in re.finditer(pattern, article)
+        )
+    quote_occurrences.extend(_blockquote_quote_occurrences(article))
+    for quotation, quote_start, quote_end in quote_occurrences:
             matching_urls = [
                 url for url, source_text in sources
                 if quote_matches_source(quotation, source_text)
@@ -272,9 +297,9 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
                 continue
             source_url = direct_urls[0]
             if not _quote_occurrence_has_source_link(
-                article, match.start(), match.end(), [source_url]
+                article, quote_start, quote_end, [source_url]
             ):
-                insertions.append((match.end(), f" [Source]({source_url})"))
+                insertions.append((quote_end, f" [Source]({source_url})"))
 
     repaired = article
     for position, link in sorted(set(insertions), reverse=True):
