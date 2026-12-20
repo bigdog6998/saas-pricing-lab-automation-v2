@@ -7,10 +7,16 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .pipeline_contract import (
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+)
 
 
 MAX_SOURCE_CONTENT_LENGTH = 100000
-MAX_RESEARCH_LENGTH = 100000
+MAX_RESEARCH_LENGTH = 80000
 
 
 def research(prompt: str, source_content: str = "") -> dict:
@@ -277,8 +283,14 @@ OUTPUT FORMAT:
 Use these headings:
 
 ## Claim-Level Evidence Map
-Before narrative findings, list one entry for every material factual claim.
-Use exactly these fields, one per line, and separate entries with a blank line:
+Before narrative findings, list up to {MAX_CLAIM_EVIDENCE_ENTRIES} high-value
+material factual claims most likely to appear in a focused 1,100-word article.
+Do not include duplicate, minor, or tangential facts. If the topic needs more
+than {MAX_CLAIM_EVIDENCE_ENTRIES} claims, narrow its scope rather than exceeding
+the limit. Keep each Claim at or below {MAX_CLAIM_TEXT_CHARS} characters, each
+Exact quotation at or below {MAX_CLAIM_QUOTE_CHARS} characters, and each
+Qualification at or below {MAX_CLAIM_QUALIFICATION_CHARS} characters. Use
+exactly these fields, one per line, and separate entries with a blank line:
 Claim: concise factual claim
 Source URL: exact supplied source URL
 Exact quotation: exact contiguous wording copied from that source
