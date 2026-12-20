@@ -171,6 +171,60 @@ def _published_link_targets(article: str) -> set:
     return targets
 
 
+def _published_links_with_positions(article: str) -> list:
+    """Return clickable Markdown destinations with the position of their use."""
+    links = []
+    inline_link = re.compile(
+        r'\[[^\]\n]+\]\(\s*(?:<([^>\n]+)>|([^\s)]+))'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        links.append((match.group(1) or match.group(2), match.start(), match.end()))
+
+    definitions = {}
+    for match in re.finditer(
+        r'(?mi)^\s*\[([^\]\n]+)\]:\s*(?:<([^>\n]+)>|(\S+))',
+        article,
+    ):
+        definitions[re.sub(r"\s+", " ", match.group(1)).strip().casefold()] = (
+            match.group(2) or match.group(3)
+        )
+    for label, destination in definitions.items():
+        reference = re.compile(
+            r'\[[^\]\n]+\]\[\s*' + re.escape(label) + r'\s*\]',
+            re.IGNORECASE,
+        )
+        collapsed = re.compile(
+            r'\[' + re.escape(label) + r'\](?!\s*(?:\(|:))',
+            re.IGNORECASE,
+        )
+        for match in reference.finditer(article):
+            links.append((destination, match.start(), match.end()))
+        for match in collapsed.finditer(article):
+            links.append((destination, match.start(), match.end()))
+
+    for match in re.finditer(r'<(https://[^>\s]+)>', article, re.IGNORECASE):
+        links.append((match.group(1), match.start(), match.end()))
+    return links
+
+
+def _quote_occurrence_has_source_link(article, quote_start, quote_end, matching_urls):
+    """Require the matching citation in the same sentence as this quote."""
+    for url, link_start, link_end in _published_links_with_positions(article):
+        if url not in matching_urls:
+            continue
+        if link_end <= quote_start and quote_start - link_end <= 500:
+            between = article[link_end:quote_start]
+            if not re.search(r"[.!?](?:\s|$)", between):
+                return True
+        if link_start >= quote_end and link_start - quote_end <= 500:
+            between = article[quote_end:link_start]
+            between = re.sub(r"^\s*[.!?]\s*", " ", between, count=1)
+            if not re.search(r"[.!?](?:\s|$)", between):
+                return True
+    return False
+
+
 def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
     """Restore links only for exact quotations already verified as DIRECT evidence."""
     if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
@@ -194,7 +248,6 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
-    linked_targets = _published_link_targets(article)
     patterns = (
         r'"([^"\n]{8,})"',
         r'“([^”\n]{8,})”',
@@ -219,12 +272,13 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             if not direct_urls:
                 continue
             source_url = direct_urls[0]
-            if source_url not in linked_targets:
+            if not _quote_occurrence_has_source_link(
+                article, match.start(), match.end(), [source_url]
+            ):
                 insertions.append((match.end(), f" [Source]({source_url})"))
-                linked_targets.add(source_url)
 
     repaired = article
-    for position, link in sorted(insertions, reverse=True):
+    for position, link in sorted(set(insertions), reverse=True):
         repaired = repaired[:position] + link + repaired[position:]
     return repaired
 
