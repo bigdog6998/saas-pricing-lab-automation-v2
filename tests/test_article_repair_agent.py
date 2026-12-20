@@ -87,9 +87,13 @@ def test_repair_agent_serializes_only_actionable_fact_check_findings():
     assert "instruction" not in serialized
 
 def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
-    with pytest.raises(ValueError, match="exceeds the repair limit"):
+    with pytest.raises(ValueError, match="exceeds its size limit"):
         _serialize_fact_check_report({
-            "findings": [{"sentence": "x" * (MAX_REPAIR_FACT_CHECK_REPORT_CHARS + 1)}]
+            "passed": False,
+            "findings": [
+                {"sentence": "x" * 600, "verdict": "unsupported"}
+                for _ in range(30)
+            ],
         })
 
 
@@ -190,7 +194,7 @@ def test_repair_agent_retains_more_than_five_source_records():
 
 
 
-def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
+def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypatch):
     import src.article_repair_agent as repair_module
 
     prompts = []
@@ -261,16 +265,16 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["max_attempts"] == 1
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
-    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
+    assert "precision correction agent, not a writer" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
     assert "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE" in prompts[0]
     assert "Original quotation rule" in prompts[0]
     assert "complete original article is retained by the application" in prompts[0]
     assert "match BOTH the" in prompts[0]
-    assert "matching DIRECT ledger entry" in prompts[0]
+    assert "matching DIRECT ledger excerpt" in prompts[0]
     assert "exact_direct_excerpt" not in prompts[0] or "directly matched DIRECT evidence" in prompts[0]
-    assert "Every patch must be contained within the exact sentence" in prompts[0]
+    assert "wholly contained in one flagged sentence" in prompts[0]
 
 
 
