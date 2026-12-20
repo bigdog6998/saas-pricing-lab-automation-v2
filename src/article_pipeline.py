@@ -787,7 +787,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 1100,
+    word_target: int = 1800,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
     vendor_domains: list[str] = None,
@@ -1233,7 +1233,7 @@ def create_article(
 
         # Pre-review runs before the model-backed evidence audit. It flags
         # mixed advice/factual language and enforces the contract's modest
-        # completeness floor plus the hard 1,200-word maximum.
+        # completeness floor and tiered heading requirements; no word maximum.
         editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],
