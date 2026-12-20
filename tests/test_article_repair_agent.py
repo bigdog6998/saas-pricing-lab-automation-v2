@@ -199,6 +199,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
 
     prompts = []
     retry_settings = []
+    selected_models = []
 
     class FakeResponse:
         text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
@@ -221,6 +222,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
     )
 
     def fake_generate_with_retry(client, prompt, model, fallback, **kwargs):
+        selected_models.append((model, fallback))
         retry_settings.append(kwargs)
         response = client.models.generate_content(model=model, contents=prompt)
         return response, model
@@ -254,6 +256,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
     assert result["article"].endswith("A short draft with the verified correction.")
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
+    assert selected_models == [("gemini-3.8-flash", "gemini-3.8-flash")]
     assert retry_settings[0]["config"].max_output_tokens == 8192
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
