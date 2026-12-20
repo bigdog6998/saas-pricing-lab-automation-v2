@@ -17,6 +17,7 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .quotation_matching import quote_matches_source
 from .pipeline_contract import (
     MAX_CLAIM_EVIDENCE_ENTRIES,
     MAX_CLAIM_TEXT_CHARS,
@@ -349,7 +350,7 @@ def audit_article_claims_incremental(
                 isinstance(quote, str)
                 and bool(quote.strip())
                 and isinstance(source_text, str)
-                and _normalise(quote) in _normalise(source_text)
+                and quote_matches_source(quote, source_text)
             )
         elif previous is not None and previous.get("verdict") == "non_factual":
             reusable = _is_clear_advice(sentence)
