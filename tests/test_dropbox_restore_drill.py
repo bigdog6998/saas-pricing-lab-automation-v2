@@ -82,5 +82,34 @@ def test_restore_drill_refuses_when_no_snapshot(monkeypatch):
             return []
     monkeypatch.setenv("CONFIRM_RESTORE_DRILL", "true")
     monkeypatch.setattr(dropbox_restore_drill, "client_from_environment", EmptyClient)
-    with pytest.raises(BackupError, match="No canonical Dropbox snapshot"):
+    with pytest.raises(BackupError, match="No canonical or baseline Dropbox snapshot"):
         dropbox_restore_drill.run_restore_drill()
+
+
+
+def test_restore_drill_uses_baseline_when_no_canonical_snapshot_exists(monkeypatch, tmp_path):
+    fixture = _archive(tmp_path)
+
+    class BaselineClient:
+        def list_backups(self, include_baseline=False):
+            if include_baseline:
+                return [{
+                    "name": "saas-pricing-lab-baseline-1.zip",
+                    "path": "/snapshots/saas-pricing-lab-baseline-1.zip",
+                }]
+            return []
+
+        def download(self, remote_path, destination):
+            assert remote_path == "/snapshots/saas-pricing-lab-baseline-1.zip"
+            from pathlib import Path
+            Path(destination).write_bytes(fixture)
+            return {"path": str(destination), "size": len(fixture)}
+
+    monkeypatch.setenv("CONFIRM_RESTORE_DRILL", "true")
+    monkeypatch.setattr(dropbox_restore_drill, "client_from_environment", BaselineClient)
+
+    result = dropbox_restore_drill.run_restore_drill()
+
+    assert result["status"] == "restore_verified"
+    assert result["snapshot"] == "saas-pricing-lab-baseline-1.zip"
+    assert result["required_state_files"] is True
