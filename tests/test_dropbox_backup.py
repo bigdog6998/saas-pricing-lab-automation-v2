@@ -539,3 +539,16 @@ def test_restore_rejects_symlinked_empty_destination(tmp_path):
         restore_backup_archive(archive, destination)
 
     assert list(external.iterdir()) == []
+
+
+
+def test_backup_rejects_symlinked_source_root(tmp_path):
+    source = _source(tmp_path / "real-data")
+    linked_root = tmp_path / "data-link"
+    try:
+        linked_root.symlink_to(source, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="source directory must not be a symbolic link"):
+        create_backup_archive(linked_root, tmp_path / "snapshot.zip")
