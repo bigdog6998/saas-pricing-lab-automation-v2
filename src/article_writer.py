@@ -1,8 +1,8 @@
 import ipaddress
-from collections import Counter
 import json
 import os
 import re
+from collections import Counter
 
 from datetime import datetime
 from urllib.parse import urlparse
@@ -511,6 +511,7 @@ def collect_published_quotation_issues(
         if paragraph.strip()
     ]
     issues = []
+    seen_issues = set()
     for quotation in _extract_published_quotations(article):
         matching_urls = [
             url for url, source_text in sources
@@ -548,6 +549,10 @@ def collect_published_quotation_issues(
         if not matching_paragraphs:
             matching_paragraphs = [quotation]
         for paragraph in matching_paragraphs:
+            issue_key = (quotation, paragraph)
+            if issue_key in seen_issues:
+                continue
+            seen_issues.add(issue_key)
             issues.append({
                 "sentence": paragraph,
                 "verdict": "unsupported",
