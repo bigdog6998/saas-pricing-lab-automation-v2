@@ -1055,3 +1055,19 @@ def test_article_sentences_excludes_tilde_fenced_and_inline_code():
     assert len(sentences) == 1
     assert "$10" in sentences[0]
     assert "$999" not in sentences[0]
+
+
+
+def test_supported_audit_quote_rejects_partial_word_match(monkeypatch):
+    sentence = "The Basic plan costs $10 monthly."
+    record = research_record()
+    exact_source_quote = "The Basic plans cost $10 monthly."
+    record["sources"][0]["content"] = exact_source_quote
+    record["claim_evidence_map"][0]["quote"] = exact_source_quote
+    payload = audit_payload(item(sentence, quote="The Basic plan"))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, record)
+
+    assert result["passed"] is False
+    assert any("quotation does not appear" in error for error in result["errors"])
