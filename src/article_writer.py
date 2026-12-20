@@ -306,7 +306,7 @@ def _mask_quote_metadata(article: str) -> str:
                 masked[position] = " "
 
     code_patterns = (
-        r"(?ms)^[ \t]*(?:\x60{3}|~~~)[^\n]*\n.*?^[ \t]*(?:\x60{3}|~~~)[ \t]*$",
+        r"(?ms)^[ \t]*(?:\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:\x60{3,}|~{3,})[ \t]*$",
         r"(\x60+)[^\n]*?\1",
         r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
         r"(?s)<!--.*?-->",
