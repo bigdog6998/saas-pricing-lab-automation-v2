@@ -682,3 +682,19 @@ def test_multiline_direct_quote_is_detected_and_checked():
         "evidence_status": "DIRECT",
     }]
     assert article_writer.find_unverified_published_quotations(article, sources, ledger) == []
+
+
+def test_source_link_in_previous_paragraph_does_not_validate_quote():
+    quote = "Official CRM pricing details from the vendor website."
+    article = (
+        "[Source](https://example.com/pricing)\n\n"
+        f'The vendor states “{quote}”.'
+    )
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": quote,
+        "evidence_status": "DIRECT",
+    }]
+    errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
+    assert errors[0]["reason"] == "missing_clickable_source_link"
