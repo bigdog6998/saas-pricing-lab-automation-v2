@@ -14,6 +14,10 @@ from google import genai
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
     count_article_words,
     minimum_article_words,
     render_stage_instructions,
@@ -28,7 +32,7 @@ MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 16000
 MAX_REPAIR_FINDINGS = 12
 MAX_REPAIR_CONTEXT_CHARS = 1800
 MAX_REPAIR_EVIDENCE_ITEMS = 2
-MAX_REPAIR_EVIDENCE_CHARS = 900
+MAX_REPAIR_EVIDENCE_CHARS = MAX_CLAIM_QUOTE_CHARS
 MAX_REPAIR_PROMPT_CHARS = 16000
 MAX_REPAIR_OUTPUT_TOKENS = 8192
 
@@ -174,6 +178,8 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
     if len(actionable) > MAX_REPAIR_FINDINGS:
         return None
 
+    if not isinstance(claim_ledger, list) or len(claim_ledger) > MAX_CLAIM_EVIDENCE_ENTRIES:
+        raise ValueError("Repair claim evidence map exceeds the shared entry limit.")
     sources_by_url = {}
     for source in source_records:
         sources_by_url[source["source_url"]] = source["content"]
@@ -184,11 +190,11 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
     for item in claim_ledger:
         if (
             not isinstance(item, dict)
-            or not isinstance(item.get("claim"), str) or not item["claim"].strip()
+            or not isinstance(item.get("claim"), str) or not item["claim"].strip() or len(item["claim"]) > MAX_CLAIM_TEXT_CHARS
             or item.get("evidence_status") not in {"DIRECT", "AMBIGUOUS", "CONFLICTING", "ABSENT"}
             or not isinstance(item.get("source_url"), str)
-            or not isinstance(item.get("quote"), str)
-            or not isinstance(item.get("qualification"), str)
+            or not isinstance(item.get("quote"), str) or len(item["quote"]) > MAX_CLAIM_QUOTE_CHARS
+            or not isinstance(item.get("qualification"), str) or len(item["qualification"]) > MAX_CLAIM_QUALIFICATION_CHARS
         ):
             raise ValueError("Repair agent received an invalid claim-level evidence entry.")
         if item["evidence_status"] == "DIRECT":
