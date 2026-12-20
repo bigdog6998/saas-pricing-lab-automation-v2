@@ -1,32 +1,32 @@
 # SaaS Pricing Lab — editorial depth and word-count policy
 
-Status: active editorial policy. Articles must contain **300–1,200 words inclusive**, with tiered section-heading requirements and a hard maximum of 1,200 words.
+Status: active editorial policy. Articles must contain **at least 300 words**. There is no maximum article word count; section-heading requirements increase by length.
 
 ## 1. Governing principle
 
-An article is eligible for approval at 300 words or more only when it answers the reader's question accurately, clearly, and with sufficient verified evidence, meets the applicable heading tier, and does not exceed 1,200 words. If a topic needs more space, narrow the scope to the most useful evidence-supported question or hold it for review. Do not compress away material qualifications or invent content to fit.
+An article is eligible for approval at 300 words or more only when it answers the reader's question accurately, clearly, and with sufficient verified evidence, and meets the applicable heading tier. There is no maximum word count. Do not compress away material qualifications or invent content to fit.
 
-The configured word target is a planning hint within the hard maximum. It is not a minimum or quality score. A concise article can be the right answer to a narrow question. Never pad, repeat, or omit essential evidence merely to hit a target.
+The configured word target is an advisory planning hint, not a maximum. It is not a minimum or quality score. A concise article can be the right answer to a narrow question. Never pad, repeat, or omit essential evidence merely to hit a target.
 
 ## 2. Active implementation settings
 
-- Default production planning target: **1,100 words**.
-- Per-topic targets may differ from 500 to **1,200 words**.
+- Default production planning target: **1,800 words**.
+- Per-topic planning targets may differ from 500 to **4,000 words**; the article itself has no maximum.
 - Minimum article length: **300 words**.
-- Hard maximum article length: **1,200 words**.
-- Require **one section heading** for 300–499 words, **two** for 500–1,199 words, and **three** at exactly 1,200 words.
-- The isolated smoke test uses a **1,000-word** planning target and the same 1,200-word hard maximum.
-- The target remains advisory. The 300-word minimum, 1,200-word maximum, heading tier, evidence, factual, originality, structure, and quality gates are approval requirements.
+- Maximum article length: **none**.
+- Require **one section heading** for 300–499 words, **two** for 500–1,199 words, and **three** for 1,200 words or more.
+- The isolated smoke test uses a **1,000-word** planning target; the same tiered heading requirements apply.
+- The target remains advisory. The 300-word minimum, tiered heading requirements, evidence, factual, originality, structure, and quality gates are approval requirements.
 
-If a topic cannot be treated usefully within 1,200 words, split it into distinct search-intent topics only when they are genuinely different; otherwise narrow or hold it. Do not create thin or duplicate pages merely to fit the limit.
+If a topic needs more than 1,200 words to be treated usefully, retain the necessary depth rather than compressing it. Split it into distinct search-intent topics only when they are genuinely different; do not create thin or duplicate pages.
 
 ## 3. Suggested planning ranges (advisory, never gates)
 
 | Article type | Typical planning range | Reason |
 |---|---:|---|
-| Single-vendor core pricing guide | 700–1,100 words | Explain plans, billing, seat/usage basis, limits, add-ons, and qualifications. |
-| Metered usage, AI credits, or overage guide | 800–1,200 words | Explain meters, allowance pooling, resets, consumption, exhaustion behavior, extra charges, and admin controls. |
-| Two-vendor comparison | 900–1,200 words | Support a focused like-for-like comparison, explain non-equivalent units, disclose evidence gaps, and help readers decide. |
+| Single-vendor core pricing guide | 1,200+ words preferred | Explain plans, billing, seat/usage basis, limits, add-ons, and qualifications. |
+| Metered usage, AI credits, or overage guide | 1,200+ words | Explain meters, allowance pooling, resets, consumption, exhaustion behavior, extra charges, and admin controls. |
+| Two-vendor comparison | 1,200+ words | Support a focused like-for-like comparison, explain non-equivalent units, disclose evidence gaps, and help readers decide. |
 | Narrow pricing-change explainer | 500–1,000 words | Focus on one confirmed change and its practical impact without repeating a full vendor guide. |
 
 These ranges help plan the work; they do not replace the evidence and quality gates. Every section must justify its place with useful explanation or evidence.
@@ -86,4 +86,4 @@ Do not infer a cost-per-credit or consumption forecast unless the official sourc
 
 ## 8. Regression requirements
 
-Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 300-word minimum and tiered heading requirements synchronized across the contract, writer, repair agent, preflight, quality checks, smoke test, tests, and documentation. The hard article word-count ceiling is 1,200 words. Do not raise or reset Gemini budgets as a workaround for larger articles.
+Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 300-word minimum and tiered heading requirements synchronized across the contract, writer, repair agent, preflight, quality checks, smoke test, tests, and documentation. There is no hard article word-count ceiling. Technical request, context, and storage safeguards must scale safely for longer articles; do not weaken those safeguards or reset Gemini budgets as a workaround.
