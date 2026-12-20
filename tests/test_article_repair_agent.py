@@ -237,15 +237,10 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
-    assert "SAFEGUARD-GUIDED REPAIR BLUEPRINT" in prompts[0]
-    assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompts[0]
-    assert "HANDOFF REQUIREMENT" in prompts[0]
-    assert "Do not override, relax," in prompts[0]
-    assert "or reinterpret any safeguard" in prompts[0]
-    assert "Do not collapse a substantive" in prompts[0]
-    assert "tiered heading" in prompts[0]
-    assert "Preserve every supported, decision-useful fact" in prompts[0]
-    assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
+    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
+    assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
+    assert "Return an empty patches array" in prompts[0]
+    assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
     assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
     assert "correct it to the exact" in prompts[0]
