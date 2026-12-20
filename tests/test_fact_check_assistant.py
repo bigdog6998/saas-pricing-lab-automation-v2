@@ -144,3 +144,23 @@ def test_fact_checker_always_passes_audit_errors_to_the_rewriter():
     assert report["audit_issues"][-1]["errors"] == [
         "A quotation did not match the fetched source."
     ]
+
+
+
+def test_fact_checker_preserves_full_sentence_for_exact_repair_matching():
+    long_sentence = "The vendor claim is unsupported because " + ("the available evidence does not establish this condition " * 20) + "today."
+    report = build_fact_check_report(
+        long_sentence,
+        {
+            "passed": False,
+            "sentences": [{
+                "text": long_sentence,
+                "verdict": "unsupported",
+                "source_url": "https://vendor.example/pricing",
+                "quote": "",
+                "reason": "No matching direct evidence.",
+            }],
+        },
+        {"sources": [{"source_url": "https://vendor.example/pricing"}]},
+    )
+    assert report["findings"][0]["sentence"] == long_sentence
