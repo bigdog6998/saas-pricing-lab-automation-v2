@@ -36,7 +36,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
             "passed": False,
             "errors": ["A primary keyword is required."],
             "warnings": [],
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
         }
 
     text = article.strip()
@@ -112,7 +112,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
     long_paragraphs = [
         paragraph
         for paragraph in paragraphs
-        if len(paragraph.split()) > MAX_PARAGRAPH_WORDS
+        if count_article_words(paragraph) > MAX_PARAGRAPH_WORDS
     ]
 
     if long_paragraphs:
