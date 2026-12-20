@@ -1,3 +1,4 @@
+import hashlib
 import pytest
 
 from src import research_guardrails
@@ -401,3 +402,23 @@ def test_compliance_assistant_ignores_high_risk_phrase_in_code_fence():
 
     assert report["status"] == "pass"
     assert report["high_risk_phrases"] == []
+
+
+
+def test_source_monitor_accepts_compact_prior_source_hashes():
+    import hashlib
+
+    url = "https://vendor.example/pricing"
+    old_content = "The Basic plan costs $9 per month."
+    previous = {
+        "sources": [{
+            "source_url": url,
+            "content_sha256": hashlib.sha256(old_content.encode("utf-8")).hexdigest(),
+        }]
+    }
+    current = record("The Basic plan costs $10 per month.")
+
+    result = source_monitor_assistant(current, previous)
+
+    assert result["status"] == "review"
+    assert result["snapshots"][0]["changed_since_checkpoint"] is True
