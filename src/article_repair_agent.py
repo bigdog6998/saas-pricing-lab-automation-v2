@@ -12,6 +12,7 @@ import re
 from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
     MAX_CLAIM_EVIDENCE_ENTRIES,
@@ -439,7 +440,8 @@ STRICT CORRECTION RULES:
   restructure, or regenerate any other part of the article.
 - Do not add facts, claims, prices, features, dates, statistics, sources, citations,
   examples, quotations, or plan entitlements.
-- Original quotation rule: only a quotation already present in a flagged original
+- ORIGINAL-QUOTATION CORRECTION RULE:
+{QUOTATION_INTEGRITY_POLICY} only a quotation already present in a flagged original
   sentence may be corrected. Retain or restore it only when its complete wording,
   punctuation, numbers, units, conditions, and qualifications match BOTH the
   matching fetched source and matching DIRECT ledger excerpt exactly. If exact
