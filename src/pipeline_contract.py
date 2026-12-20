@@ -34,6 +34,7 @@ def count_article_words(article: str) -> int:
         text,
         maxsplit=1,
     )[0]
+    text = re.sub(r"\[Source(?:\s+\d+)?\]\([^)]*\)", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"(?im)^\s*\[[^\]]+\]:.*$", " ", text)
     text = re.sub(r"https?://\S+", " ", text, flags=re.IGNORECASE)
