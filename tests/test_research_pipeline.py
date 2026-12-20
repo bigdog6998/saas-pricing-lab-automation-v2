@@ -1527,19 +1527,19 @@ def test_one_seed_discovers_and_fetches_five_pages_before_research(
 
 def test_quote_repair_accepts_standalone_entry_without_section_heading():
     original = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $25 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     # The repair prompt requests exactly one entry and nothing else, so a
     # compliant model response may omit the section heading.
     repaired = (
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     source_records = [{
         "source_url": "https://example.com/pricing",
