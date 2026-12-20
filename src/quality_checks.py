@@ -40,7 +40,7 @@ def check_article(article: str, primary_keyword: str) -> dict:
         }
 
     text = article.strip()
-    word_count = len(re.findall(r"\\b[\\w'-]+\\b", text))
+    word_count = len(re.findall(r"\b[\w'-]+\b", text))
 
     headings = re.findall(
         r"^#{2,3}\s+.+$",
