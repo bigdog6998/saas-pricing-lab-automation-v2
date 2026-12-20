@@ -213,7 +213,6 @@ def _build_compact_repair_brief(actionable_findings, source_records, claim_ledge
             "reason": finding["reason"],
             "original_sentence_exact": sentence,
             "original_quote_spans": quote_spans,
-            "auditor_evidence_quote": finding.get("evidence_quote", ""),
             "direct_evidence": relevant,
             "instruction_if_no_direct_evidence": (
                 "Remove the unsupported claim or quotation, including misleading "
