@@ -42,10 +42,9 @@ MAX_SOURCE_CONTENT = 30000
 MAX_COMBINED_SOURCE_CONTENT = 100000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
-MAX_RESEARCH_CONTENT = 100000
+MAX_RESEARCH_CONTENT = 40000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
-MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
 
 
 class ClaimEvidenceQuoteMismatchError(ValueError):
@@ -502,6 +501,77 @@ def validate_research_readiness(research_text: str) -> dict:
     return result
 
 
+def _downgrade_invalid_direct_claim_entry(
+    research_text: str,
+    quote_error: ClaimEvidenceQuoteMismatchError,
+) -> str:
+    """Downgrade an invalid direct quote locally; never spend another model call."""
+    section_pattern = re.compile(
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)"
+    )
+    section = section_pattern.search(research_text or "")
+    if not section:
+        raise ValueError("Cannot downgrade a claim outside the structured evidence-map section.")
+
+    body = section.group(1)
+    starts = list(re.finditer(r"(?im)^\s*Claim\s*:\s*", body))
+    matches = []
+    for index, entry_start in enumerate(starts):
+        entry_end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
+        entry = body[entry_start.start():entry_end]
+        claim_match = re.search(r"(?im)^\s*Claim\s*:\s*(.*?)\s*$", entry)
+        url_match = re.search(r"(?im)^\s*Source URL\s*:\s*(\S+)\s*$", entry)
+        quote_match = re.search(r"(?im)^\s*Exact quotation\s*:\s*(.*?)\s*$", entry)
+        status_match = re.search(r"(?im)^\s*Evidence status\s*:\s*(DIRECT)\s*$", entry)
+        qualification_match = re.search(r"(?im)^\s*Qualification\s*:\s*(.*?)\s*$", entry)
+        if not all((claim_match, url_match, quote_match, status_match, qualification_match)):
+            continue
+        claim = " ".join(claim_match.group(1).split())
+        quotation = quote_match.group(1).strip().strip('"“”')
+        if (
+            claim == " ".join(quote_error.claim.split())
+            and url_match.group(1).strip() == quote_error.source_url
+            and quotation == quote_error.quotation
+        ):
+            matches.append((entry_start.start(), entry_end, entry, qualification_match.group(1)))
+
+    if len(matches) != 1:
+        raise ValueError("Invalid direct quotation did not identify exactly one original evidence entry.")
+    entry_start, entry_end, entry, old_qualification = matches[0]
+    new_entry, quote_count = re.subn(
+        r"(?im)^(\s*Exact quotation\s*:\s*).*$",
+        r"\1",
+        entry,
+        count=1,
+    )
+    new_entry, status_count = re.subn(
+        r"(?im)^(\s*Evidence status\s*:\s*)DIRECT\s*$",
+        r"\1AMBIGUOUS",
+        new_entry,
+        count=1,
+    )
+    qualification = (
+        old_qualification.strip()
+        + " The proposed quotation could not be verified exactly against the fetched source; "
+        "this claim is not approved as a directly supported factual assertion."
+    ).strip()
+    new_entry, qualification_count = re.subn(
+        r"(?im)^(\s*Qualification\s*:\s*).*$",
+        lambda _: "Qualification: " + qualification,
+        new_entry,
+        count=1,
+    )
+    if quote_count != 1 or status_count != 1 or qualification_count != 1:
+        raise ValueError("Could not safely downgrade the invalid direct-quotation evidence entry.")
+
+    new_body = body[:entry_start] + new_entry + body[entry_end:]
+    return (
+        research_text[:section.start(1)]
+        + new_body
+        + research_text[section.end(1):]
+    )
+
+
 def validate_claim_evidence_map(research_text: str, source_records: list) -> list:
     """Validate declared direct claims against the fetched official source text."""
     section = re.search(r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)", research_text or "")
@@ -528,9 +598,9 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
-            # Accept narrow HTML/typographic representation equivalence only;
-            # altered words, digits, currency values, and substantive content fail.
-            if len(excerpt) < 8 or not quote_matches_source(excerpt, sources[source_url]):
+            # Only HTML entities, canonical Unicode, and whitespace normalize;
+            # capitalization, spelling, punctuation, quote glyphs, and dashes remain exact.
+            if len(excerpt) < 2 or not quote_matches_source(excerpt, sources[source_url]):
                 raise ClaimEvidenceQuoteMismatchError(
                     "A direct research claim quotation does not match its fetched "
                     f"official source ({source_url}); the claim cannot be treated as verified.",
@@ -544,158 +614,6 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
     if not result or not any(x["evidence_status"] == "DIRECT" for x in result):
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
-
-def _replace_repaired_claim_entry(
-    original_research: str,
-    repaired_research: str,
-    quote_error: ClaimEvidenceQuoteMismatchError,
-    source_records: list = None,
-) -> str:
-    """Merge one source-verified repair while retaining original claim identity.
-
-    A repair model may rephrase or wrap the claim while correcting its quote.
-    Exact claim matching is preferred. If that fails, accept only one entry
-    pointing to the same fetched source whose replacement quotation is
-    independently verified as an exact excerpt from that source. The original
-    claim and URL are always restored before the complete map is revalidated.
-    """
-    section_pattern = re.compile(
-        r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)"
-    )
-
-    def normalized_claim(value):
-        return " ".join((value or "").split())
-
-    def canonical_url(value):
-        try:
-            parsed = urlparse(value.strip())
-            return parsed._replace(
-                scheme=parsed.scheme.lower(),
-                netloc=normalize_hostname(parsed.hostname),
-                fragment="",
-            ).geturl().rstrip("/")
-        except (AttributeError, TypeError, ValueError):
-            return ""
-
-    def entries_in(text, allow_standalone=False):
-        section = section_pattern.search(text or "")
-        if section:
-            body = section.group(1)
-        elif allow_standalone:
-            # The repair prompt explicitly requests one entry and nothing else.
-            # Accept that standalone format as well as a headed evidence-map
-            # section; the source verifier below remains authoritative.
-            body = text or ""
-        else:
-            return None, []
-        starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
-        entries = []
-        for index, entry_start in enumerate(starts):
-            entry_end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
-            entry = body[entry_start.start():entry_end]
-            claim_match = re.search(
-                r"(?ims)^Claim\s*:\s*(.*?)(?=^Source URL\s*:)",
-                entry,
-            )
-            url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
-            quote_match = re.search(r"(?im)^Exact quotation\s*:\s*(.*?)\s*$", entry)
-            if claim_match and url_match and quote_match:
-                entries.append({
-                    "section": section,
-                    "body": body,
-                    "start": entry_start.start(),
-                    "end": entry_end,
-                    "entry": entry,
-                    "claim": normalized_claim(claim_match.group(1)),
-                    "url": url_match.group(1).strip(),
-                    "quote": quote_match.group(1).strip().strip('"“”'),
-                })
-        return section, entries
-
-    original_section, original_entries = entries_in(original_research)
-    _, repaired_entries = entries_in(repaired_research, allow_standalone=True)
-    original_matches = [
-        item for item in original_entries
-        if item["claim"] == normalized_claim(quote_error.claim)
-        and item["url"] == quote_error.source_url
-    ]
-    if len(original_matches) != 1:
-        raise ValueError(
-            "The original research did not contain exactly one matching claim entry."
-        )
-    original = original_matches[0]
-
-    # First prefer the exact original claim, as in the normal repair path.
-    repaired_matches = [
-        item for item in repaired_entries
-        if item["claim"] == normalized_claim(quote_error.claim)
-    ]
-    if len(repaired_matches) != 1:
-        # Some model responses restate the claim while fixing the quote. In
-        # that case, source identity plus a verbatim quote is the only allowed
-        # fallback; multiple candidates remain ambiguous and fail closed.
-        source_texts = {}
-        for record in source_records or []:
-            if not isinstance(record, dict) or not isinstance(record.get("content"), str):
-                continue
-            for key in (record.get("source_url"), record.get("requested_source_url")):
-                if isinstance(key, str) and key.strip():
-                    source_texts[canonical_url(key)] = record["content"]
-        expected_source = canonical_url(quote_error.source_url)
-        verified_candidates = []
-        for item in repaired_entries:
-            if canonical_url(item["url"]) != expected_source:
-                continue
-            source_text = source_texts.get(expected_source)
-            if source_text and len(item["quote"]) >= 8 and quote_matches_source(
-                item["quote"], source_text
-            ):
-                verified_candidates.append(item)
-        repaired_matches = verified_candidates
-
-    if len(repaired_matches) != 1:
-        raise ValueError(
-            "The bounded quote repair did not return exactly one source-verified matching claim entry."
-        )
-
-    repaired_entry = repaired_matches[0]["entry"]
-    replacement = repaired_entry.strip()
-    if not replacement:
-        raise ValueError("The bounded quote repair returned an empty claim entry.")
-
-    # Never let the repair response change the claim identity or source URL.
-    replacement, claim_count = re.subn(
-        r"(?ims)^Claim\s*:\s*.*?(?=^Source URL\s*:)",
-        lambda _: f"Claim: {quote_error.claim}\n",
-        replacement,
-        count=1,
-    )
-    replacement, url_count = re.subn(
-        r"(?im)^Source URL\s*:\s*\S+\s*$",
-        lambda _: f"Source URL: {quote_error.source_url}",
-        replacement,
-        count=1,
-    )
-    if claim_count != 1 or url_count != 1:
-        raise ValueError("The bounded quote repair omitted a required claim identity field.")
-
-    original_entry = original["entry"]
-    trailing_newlines = len(original_entry) - len(original_entry.rstrip("\r\n"))
-    if trailing_newlines:
-        replacement += original_entry[-trailing_newlines:]
-
-    merged_body = (
-        original["body"][:original["start"]]
-        + replacement
-        + original["body"][original["end"]:]
-    )
-    section_start = original_section.start(1)
-    section_end = original_section.end(1)
-    return (
-        original_research[:section_start]
-        + merged_body
-        + original_research[section_end:]
-    )
 
 def research_official_source(
     topic_id: str,
