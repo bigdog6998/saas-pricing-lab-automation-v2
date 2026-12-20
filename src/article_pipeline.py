@@ -146,7 +146,23 @@ def _append_quotation_issues(fact_check_report, quotation_issues):
             )[:600]
             existing["source_url"] = issue.get("source_url") or existing.get("source_url", "")
             existing["evidence_quote"] = issue.get("evidence_quote", "")
-            existing["quotation"] = quotation[:500]
+            quote_issues = existing.get("quotation_integrity_issues", [])
+            if not isinstance(quote_issues, list):
+                quote_issues = []
+            if not any(
+                isinstance(saved_issue, dict)
+                and saved_issue.get("quotation") == quotation
+                and saved_issue.get("source_url") == issue.get("source_url", "")
+                for saved_issue in quote_issues
+            ):
+                quote_issues.append({
+                    "quotation": quotation[:500],
+                    "source_url": issue.get("source_url", "")[:2048],
+                    "evidence_quote": issue.get("evidence_quote", "")[:500],
+                    "reason": issue.get("reason", "")[:300],
+                })
+            existing["quotation_integrity_issues"] = quote_issues[:20]
+            existing.setdefault("quotation", quotation[:500])
             continue
 
         findings.append({
@@ -158,6 +174,12 @@ def _append_quotation_issues(fact_check_report, quotation_issues):
             "reason": issue.get("reason", "Quotation failed source verification.")[:300],
             "issue_type": "quotation_integrity",
             "quotation": quotation[:500],
+            "quotation_integrity_issues": [{
+                "quotation": quotation[:500],
+                "source_url": issue.get("source_url", "")[:2048],
+                "evidence_quote": issue.get("evidence_quote", "")[:500],
+                "reason": issue.get("reason", "")[:300],
+            }],
         })
         summary["unsupported"] = summary.get("unsupported", 0) + 1
 
