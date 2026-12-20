@@ -2,6 +2,12 @@ name: Connect Dropbox backup
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_dropbox_connection:
+        description: "I approve exchanging the one-time Dropbox code and storing its refresh token as a GitHub secret."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +18,7 @@ concurrency:
 
 jobs:
   exchange-and-store:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_dropbox_connection == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -24,7 +31,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_API_URL: ${{ github.api_url }}
         run: |
-          python -m pip install --disable-pip-version-check pynacl requests
+          python -m pip install --disable-pip-version-check "pynacl>=1.5,<2" "requests>=2.32,<3"
           python - <<'PY'
           import base64
           import os
@@ -58,7 +65,10 @@ jobs:
           }
 
           def github(method, path, **kwargs):
-              response = requests.request(method, api + path, headers=headers, timeout=20, **kwargs)
+              response = requests.request(
+                  method, api + path, headers=headers, timeout=20,
+                  allow_redirects=False, **kwargs
+              )
               if response.status_code not in (200, 201, 204):
                   raise RuntimeError("GitHub secret API returned HTTP " + str(response.status_code))
               return response
@@ -75,6 +85,7 @@ jobs:
                       "client_secret": app_secret,
                   },
                   timeout=20,
+                  allow_redirects=False,
               )
               if token_response.status_code != 200:
                   raise RuntimeError("Dropbox rejected the authorization code (HTTP " + str(token_response.status_code) + "). Generate a fresh code and retry.")
@@ -95,8 +106,13 @@ jobs:
               )
               print("Dropbox refresh token was stored as a protected GitHub Actions secret.")
           except Exception as exc:
-              # Never print response bodies, request data, or credential values.
-              print("::error::Dropbox connection setup failed safely: " + str(exc))
+              # Never print provider exception text, response bodies, request
+              # data, authorization codes, tokens, or credential values.
+              print(
+                  "::error::Dropbox connection setup failed safely ("
+                  + type(exc).__name__ + "). Review the safe HTTP status messages "
+                  "above and generate a fresh authorization code if necessary."
+              )
               sys.exit(1)
           PY
 
@@ -128,6 +144,7 @@ jobs:
                       f"{api}/repos/{repo}/actions/secrets/{name}",
                       headers=headers,
                       timeout=20,
+                      allow_redirects=False,
                   )
                   if response.status_code in (204, 404):
                       print("Removed temporary setup secret: " + name)
