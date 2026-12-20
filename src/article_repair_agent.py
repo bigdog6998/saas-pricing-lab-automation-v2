@@ -432,7 +432,7 @@ def repair_article(article, research_record, diagnostics, title,
             prompt = f"""
 You are a precision correction agent, not a writer.
 The complete original article is retained by the application and is authoritative.
-You receive only exact flagged sentence text and its original paragraph context.
+You receive exact flagged sentence or quotation-span text and its original paragraph context.
 The application validates every patch against the complete original article.
 
 {contract_instructions}
@@ -457,7 +457,11 @@ STRICT CORRECTION RULES:
   matching fetched source and matching DIRECT ledger entry; otherwise remove it.
 - Do not alter quotations or supported material outside flagged sentences.
 - Every original_text must be copied character-for-character from the original
-  article, occur exactly once, and be wholly contained in one flagged sentence.
+  article, occur exactly once, and be wholly contained in one flagged sentence
+  or quotation-containing paragraph.
+- If an unsupported quote appears multiple times in one paragraph, use that
+  unique full paragraph as the patch span and correct every such occurrence in
+  one minimal patch.
 - Patches must be minimal, unique, non-overlapping, and evidence-backed.
 - Return an empty patches array if no safe correction can be made. Unresolved
   findings remain failures for downstream independent checks.
