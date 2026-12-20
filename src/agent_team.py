@@ -21,7 +21,7 @@ ROLE_TO_POOL = {
     "research_director": "content_intelligence",
     "content_strategy_manager": "content_intelligence",
     "seo_specialist": "content_intelligence",
-    "article_writer": "content_production",
+    "article_repair_coordinator": "content_production",
     "editorial_editor": "content_production",
     "independent_fact_checker": "content_production",
     "content_refresh_manager": "content_intelligence",
@@ -38,7 +38,7 @@ ROLE_DESCRIPTIONS = {
     "research_director": "Coordinates official-source research and source-quality review.",
     "content_strategy_manager": "Plans topic clusters, editorial coverage, and duplicate avoidance.",
     "seo_specialist": "Reviews search intent, on-page SEO, headings, and internal-link opportunities.",
-    "article_writer": "Drafts from approved research without inventing missing facts.",
+    "article_repair_coordinator": "Coordinates exact-span corrections against the immutable first draft; never rewrites articles.",
     "editorial_editor": "Reviews clarity, structure, readability, and usefulness.",
     "independent_fact_checker": "Checks claim-level evidence using the existing evidence-audit result.",
     "content_refresh_manager": "Flags aging or changed source records for human-reviewed refresh.",
@@ -51,7 +51,7 @@ ROLE_DESCRIPTIONS = {
 POOL_ROLES = {
     "executive": ("ceo_operations_manager", "chief_strategy_officer", "project_manager"),
     "content_intelligence": ("research_director", "content_strategy_manager", "seo_specialist", "content_refresh_manager"),
-    "content_production": ("article_writer", "editorial_editor", "independent_fact_checker"),
+    "content_production": ("article_repair_coordinator", "editorial_editor", "independent_fact_checker"),
     "platform_reliability": ("senior_engineer_debugger", "website_health_performance_engineer", "backup_disaster_recovery_manager", "security_privacy_officer"),
     "growth_compliance": ("adsense_growth_manager",),
 }
@@ -60,12 +60,13 @@ POOL_ROLES = {
 POOL_CAPABILITIES = {
     "executive": ("read_reports", "prioritize", "prepare_status_brief"),
     "content_intelligence": ("review_existing_research", "propose_topics", "review_seo"),
-    "content_production": ("draft_from_approved_evidence", "review_content", "report_quality"),
+    "content_production": ("prepare_targeted_corrections", "review_content", "report_quality"),
     "platform_reliability": ("read_sanitized_diagnostics", "prepare_fix_proposal", "prepare_test_plan"),
     "growth_compliance": ("review_supplied_metrics", "review_policy_readiness", "report_missing_integrations"),
 }
 FORBIDDEN_CAPABILITIES = frozenset({
     "read_secrets", "print_secrets", "change_api_budget", "spend_money",
+    "draft_article", "rewrite_article", "add_second_writer",
     "merge_pull_request", "deploy", "publish_publicly", "write_production_wordpress",
     "delete_backups", "disable_quality_gates", "override_safety_rejection",
     "send_outreach",
@@ -158,7 +159,7 @@ def validate_engineering_proposal(proposal: dict) -> dict:
         "read_reports", "read_sanitized_diagnostics", "reproduce_with_offline_fixture",
         "write_regression_test", "prepare_patch_for_review", "prepare_test_plan",
         "open_review_only_pull_request", "review_existing_research", "propose_topics",
-        "review_seo", "draft_from_approved_evidence", "review_content", "report_quality",
+        "review_seo", "prepare_targeted_corrections", "review_content", "report_quality",
         "prioritize", "prepare_status_brief", "review_supplied_metrics",
         "review_policy_readiness", "report_missing_integrations",
     })

@@ -14,16 +14,16 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 4
-EDITORIAL_POLICY_VERSION = 4
+CONTRACT_SCHEMA_VERSION = 5
+EDITORIAL_POLICY_VERSION = 5
 MIN_ARTICLE_WORDS = 300
-MAX_ARTICLE_WORDS = 1200
+MAX_ARTICLE_WORDS = None
 MIN_WORD_TARGET = 500
-MAX_WORD_TARGET = 1200
-DEFAULT_WORD_TARGET = 1100
+MAX_WORD_TARGET = 4000
+DEFAULT_WORD_TARGET = 1800
 
-# Evidence ledger bounds sized for a focused 1,200-word article.
-MAX_CLAIM_EVIDENCE_ENTRIES = 40
+# Evidence ledger bounds sized for substantive long-form articles.
+MAX_CLAIM_EVIDENCE_ENTRIES = 100
 MAX_CLAIM_TEXT_CHARS = 300
 MAX_CLAIM_QUOTE_CHARS = 500
 MAX_CLAIM_QUALIFICATION_CHARS = 200
@@ -53,8 +53,8 @@ MANDATORY_STAGE_INSTRUCTIONS = (
     "Do not treat a passing source audit as proof that every article claim is true. Independent claim-level fact-checking and citation verification remain mandatory.",
     "Do not turn unknown, ambiguous, conflicting, stale, or unsupported information into a factual assertion. Disclose a material gap or omit the claim.",
     "Preserve useful, supported detail and the reader's decision context. Do not create filler, repeat points, or shorten a substantive article into a skeletal summary.",
-    "Articles must contain 300–1,200 words inclusive. Require one section heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. The target is advisory within the hard maximum; never pad or invent.",
-    "Maintain a clear title and the required tiered section-heading count: one for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. Never exceed the hard 1,200-word maximum; preserve supported sections during repair.",
+    "Articles must contain at least 300 words. Require one section heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. 1,200+ words is preferred, not mandatory. There is no maximum article word count; never pad or invent.",
+    "Maintain a clear title and the required tiered section-heading count: one for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. Preserve supported sections during repair; there is no maximum article word count.",
     "Repair only demonstrated defects using supplied evidence. Keep unaffected supported wording and depth. A repair agent cannot approve its own work.",
     "A stage must stop if the contract is missing, invalid, changed, or inconsistent. No model may waive, weaken, reinterpret, or override deterministic checks or a previous stage's failure.",
     "No stage may authorize WordPress publishing, production updates, outreach, scheduling, or other external actions. Those require separate explicit permissions and independent gates.",
@@ -65,9 +65,9 @@ STAGE_SPECIFIC_INSTRUCTIONS = {
     "research_readiness": "Return an evidence-based READY or HOLD decision with coverage and critical gaps. Never manufacture readiness to move the workflow forward.",
     "claim_evidence_ledger": "Map each material factual claim to a specific source and exact supporting passage. Mark unsupported, ambiguous, conflicting, or absent evidence honestly.",
     "article_drafting": "Write a complete, original, useful article from the validated evidence. Answer the reader's main question early and explain relevant mechanisms, trade-offs, limitations, and decision factors only where supported.",
-    "article_preflight": "Check the 300-word minimum, hard 1,200-word maximum, tiered heading requirements, sentence coverage, source attribution, and clarity. Flag defects; do not waive factual checks.",
+    "article_preflight": "Check the 300-word minimum, tiered heading requirements, sentence coverage, source attribution, and clarity. There is no maximum article word count. Flag defects; do not waive factual checks.",
     "independent_fact_check": "Evaluate every factual sentence independently against fetched source text and the claim ledger. Distinguish supported, unsupported, uncertain, and non-factual content accurately.",
-    "targeted_repair": "Process only the compact, exact unsupported or uncertain sentence findings and their directly matched evidence. Correct or remove only the smallest exact spans, preserve all unaffected supported content, verify original quotations exactly or remove them with misleading attribution, and keep the article within 1,200 words. Never rewrite or approve the article.",
+    "targeted_repair": "Process every unsupported or uncertain sentence finding in small bounded batches with directly matched evidence. Correct or remove only the smallest exact spans, preserve all unaffected supported content, verify original quotations exactly or remove them with misleading attribution, and never impose a maximum article word count. Never rewrite or approve the article.",
     "post_repair_evidence_audit": "Re-audit the repaired article independently, including changed claims and unchanged claims where required. Do not inherit the repair agent's verdict.",
     "specialist_review": "Apply specialist, citation, compliance, security, freshness, and SEO checks without converting missing data into invented metrics or facts.",
     "final_quality_gate": "Aggregate all required gate results monotonically. Missing or failed required checks block approval; no later pass can erase an earlier failure or review disposition.",
@@ -178,10 +178,10 @@ def build_pipeline_contract(
         "target_is_advisory": True,
         "word_count_is_approval_gate": True,
         "principle": (
-            "Articles must contain 300–1,200 words inclusive. Require one section heading "
-            "for 300–499 words, two for 500–1,199 words, and three at exactly "
-            "1,200 words. The configured word target is advisory within this "
-            "hard maximum. Never pad, repeat, or invent; all other evidence, "
+            "Articles must contain at least 300 words. Require one section heading "
+            "for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. "
+            "1,200+ words is preferred, not mandatory. The configured word target is advisory; there is no "
+            "maximum article word count. Never pad, repeat, or invent; all other evidence, "
             "factual, editorial, SEO, and safety gates remain mandatory."
         ),
     }
@@ -243,10 +243,10 @@ def validate_pipeline_contract(contract: dict) -> dict:
         "target_is_advisory": True,
         "word_count_is_approval_gate": True,
         "principle": (
-            "Articles must contain 300–1,200 words inclusive. Require one section heading "
-            "for 300–499 words, two for 500–1,199 words, and three at exactly "
-            "1,200 words. The configured word target is advisory within this "
-            "hard maximum. Never pad, repeat, or invent; all other evidence, "
+            "Articles must contain at least 300 words. Require one section heading "
+            "for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. "
+            "1,200+ words is preferred, not mandatory. The configured word target is advisory; there is no "
+            "maximum article word count. Never pad, repeat, or invent; all other evidence, "
             "factual, editorial, SEO, and safety gates remain mandatory."
         ),
     }

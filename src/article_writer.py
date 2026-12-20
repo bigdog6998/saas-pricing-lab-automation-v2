@@ -1,7 +1,9 @@
+import html
 import ipaddress
 import json
 import os
 import re
+from collections import Counter
 
 from datetime import datetime
 from urllib.parse import urlparse
@@ -12,7 +14,6 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import (
-    MAX_ARTICLE_WORDS,
     MAX_CLAIM_EVIDENCE_ENTRIES,
     MAX_CLAIM_TEXT_CHARS,
     MAX_CLAIM_QUOTE_CHARS,
@@ -30,9 +31,9 @@ from .quotation_matching import normalize_quote_text, quote_matches_source
 MAX_RESEARCH_LENGTH = 40000
 MAX_WRITER_RESEARCH_NOTES_CHARS = 40000
 MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS = 12000
-MAX_WRITER_CLAIM_LEDGER_CHARS = 60000
-MAX_WRITER_PROMPT_CHARS = 130000
-MAX_ARTICLE_LENGTH = 30000
+MAX_WRITER_CLAIM_LEDGER_CHARS = 120000
+MAX_WRITER_PROMPT_CHARS = 220000
+MAX_ARTICLE_LENGTH = 100000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
@@ -218,8 +219,26 @@ def _normalise_published_quote(value: str) -> str:
     return normalize_quote_text(value)
 
 
+def _mask_code_spans(article: str) -> str:
+    """Remove code, comments, and non-rendered source blocks before link checks."""
+    masked = list(article)
+    patterns = (
+        r"(?ms)^[ \t]*(?:\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:\x60{3,}|~{3,})[ \t]*$",
+        r"(\x60+)[^\n]*?\1",
+        r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
+        r"(?s)<!--.*?-->",
+    )
+    for pattern in patterns:
+        for match in re.finditer(pattern, article):
+            for position in range(*match.span()):
+                if article[position] != "\n":
+                    masked[position] = " "
+    return "".join(masked)
+
+
 def _published_link_targets(article: str) -> set:
-    """Extract exact destinations from common clickable Markdown link forms."""
+    """Extract exact rendered destinations, excluding links inside code samples."""
+    article = _mask_code_spans(article)
     targets = set()
 
     # Inline links, including angle-bracket destinations and optional titles.
@@ -258,6 +277,116 @@ def _published_link_targets(article: str) -> set:
     return targets
 
 
+def _quote_link_ranges(article: str) -> list:
+    """Return visible link-label spans and their complete Markdown link ends."""
+    ranges = []
+    inline_link = re.compile(
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        label_start, label_end = match.span(1)
+        ranges.append((label_start, label_end, match.end()))
+
+    reference_link = re.compile(r'\[([^\]\n]+)\]\[\s*([^\]\n]*)\]')
+    for match in reference_link.finditer(article):
+        label_start, label_end = match.span(1)
+        ranges.append((label_start, label_end, match.end()))
+
+    definitions = {}
+    for match in re.finditer(
+        r'(?mi)^\s*\[([^\]\n]+)\]:\s*(?:<[^>\n]+>|[^\s]+)',
+        article,
+    ):
+        label = re.sub(r'\s+', ' ', match.group(1)).strip().casefold()
+        definitions[label] = True
+    for label in definitions:
+        collapsed = re.compile(
+            r'\[(' + re.escape(label) + r')\](?!\s*(?:\(|:|\[))',
+            re.IGNORECASE,
+        )
+        for match in collapsed.finditer(article):
+            label_start, label_end = match.span(1)
+            ranges.append((label_start, label_end, match.end()))
+
+    return ranges
+
+
+def _mask_quote_metadata(article: str) -> str:
+    """Mask code and Markdown destinations while preserving visible link text."""
+    masked = list(article)
+
+    def mask_range(start: int, end: int, keep=None):
+        for position in range(start, end):
+            if keep and keep[0] <= position < keep[1]:
+                continue
+            if article[position] != "\n":
+                masked[position] = " "
+
+    code_patterns = (
+        r"(?ms)^[ \t]*(?:\x60{3,}|~{3,})[^\n]*\n.*?^[ \t]*(?:\x60{3,}|~{3,})[ \t]*$",
+        r"(\x60+)[^\n]*?\1",
+        r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
+        r"(?s)<!--.*?-->",
+    )
+    for pattern in code_patterns:
+        for match in re.finditer(pattern, article):
+            mask_range(*match.span())
+
+    inline_link = re.compile(
+        r'\[([^\]\n]+)\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
+        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
+    )
+    for match in inline_link.finditer(article):
+        mask_range(*match.span(), keep=match.span(1))
+
+    reference_link = re.compile(r'\[([^\]\n]+)\]\[\s*([^\]\n]*)\]')
+    for match in reference_link.finditer(article):
+        mask_range(*match.span(), keep=match.span(1))
+
+    for match in re.finditer(
+        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
+        article,
+    ):
+        mask_range(*match.span())
+
+    for match in re.finditer(r"</?[A-Za-z][^>\n]*>", article):
+        mask_range(*match.span())
+
+    return "".join(masked)
+
+
+def _article_paragraph_spans(article: str) -> list:
+    """Return non-empty paragraph spans without changing original offsets."""
+    spans = []
+    start = 0
+    for separator in re.finditer(r"\n\s*\n", article):
+        end = separator.start()
+        if article[start:end].strip():
+            spans.append((start, end))
+        start = separator.end()
+    if article[start:].strip():
+        spans.append((start, len(article)))
+    return spans
+
+
+def _reference_link_definitions(article: str) -> str:
+    """Return reference definitions so paragraph-local link checks can resolve them."""
+    definitions = re.findall(
+        r"(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$",
+        article,
+    )
+    return "\n".join(definitions)
+
+
+def _paragraph_span_at(article: str, position: int, spans=None) -> tuple:
+    """Find the paragraph containing an original-article character offset."""
+    for start, end in spans or _article_paragraph_spans(article):
+        if start <= position <= end:
+            return start, end
+    return 0, len(article)
+
+
 def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
     """Restore links only for exact quotations already verified as DIRECT evidence."""
     if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
@@ -281,17 +410,21 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
-    linked_targets = _published_link_targets(article)
+    paragraph_spans = _article_paragraph_spans(article)
+    reference_definitions = _reference_link_definitions(article)
+    paragraph_link_targets = {}
+    link_ranges = _quote_link_ranges(article)
+    masked_article = _mask_quote_metadata(article)
     patterns = (
         r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
         r"(?<!\w)'([^'\n]{8,})'(?!\w)",
     )
     insertions = []
     for pattern in patterns:
-        for match in re.finditer(pattern, article):
+        for match in re.finditer(pattern, masked_article):
             quotation = match.group(1)
             matching_urls = [
                 url for url, source_text in sources
@@ -300,20 +433,56 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             direct_urls = [
                 item["source_url"] for item in direct_entries
                 if item["source_url"] in matching_urls
-                and _normalise_published_quote(item["quote"])
-                == _normalise_published_quote(quotation)
+                and quote_matches_source(quotation, item["quote"])
             ]
             if not direct_urls:
                 continue
             source_url = direct_urls[0]
-            if source_url not in linked_targets:
-                insertions.append((match.end(), f" [Source]({source_url})"))
-                linked_targets.add(source_url)
+            paragraph_start, paragraph_end = _paragraph_span_at(
+                article, match.start(), paragraph_spans
+            )
+            paragraph_key = (paragraph_start, paragraph_end)
+            if paragraph_key not in paragraph_link_targets:
+                paragraph_text = article[paragraph_start:paragraph_end]
+                paragraph_link_targets[paragraph_key] = set(
+                    _published_link_targets(
+                        paragraph_text + "\n" + reference_definitions
+                    )
+                )
+            if source_url in paragraph_link_targets[paragraph_key]:
+                continue
+
+            insertion_position = match.end()
+            containing_links = [
+                link_end for label_start, label_end, link_end in link_ranges
+                if label_start <= match.start() and match.end() <= label_end
+            ]
+            if containing_links:
+                insertion_position = max(containing_links)
+
+            insertions.append((insertion_position, f" [Source]({source_url})"))
+            paragraph_link_targets[paragraph_key].add(source_url)
 
     repaired = article
     for position, link in sorted(insertions, reverse=True):
         repaired = repaired[:position] + link + repaired[position:]
     return repaired
+
+
+def _extract_published_quotations(article: str) -> list:
+    """Extract quoted prose while preserving visible link text and excluding link metadata."""
+    quote_scan_article = _mask_quote_metadata(html.unescape(article))
+    patterns = (
+        r'"([^"\n]{8,})"',
+        r"“([^”\n]{8,})”",
+        r"„([^”\n]{8,})”",
+        r"‘([^’\n]{8,})’",
+        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    )
+    quotations = []
+    for pattern in patterns:
+        quotations.extend(re.findall(pattern, quote_scan_article))
+    return quotations
 
 
 def validate_repair_quotation_continuity(
@@ -326,28 +495,11 @@ def validate_repair_quotation_continuity(
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-
-    def extract(text):
-        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
-        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
-        return {
-            quote
-            for pattern in patterns
-            for quote in re.findall(pattern, text)
-        }
-
-    original_quotes = extract(original_article)
-    repaired_quotes = extract(repaired_article)
-    introduced_quotes = repaired_quotes - original_quotes
-    removed_quotes = original_quotes - repaired_quotes
-    if not introduced_quotes:
+    original_counts = Counter(_extract_published_quotations(original_article))
+    repaired_counts = Counter(_extract_published_quotations(repaired_article))
+    introduced_quotes = list((repaired_counts - original_counts).elements())
+    removed_quotes = list((original_counts - repaired_counts).elements())
+    if not introduced_quotes and not removed_quotes:
         return
     # A replacement quote is permitted only as a one-for-one correction of
     # wording that actually appeared in the original article.
@@ -357,10 +509,8 @@ def validate_repair_quotation_continuity(
             "quotations in the original article."
         )
     if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        preview = sorted(introduced_quotes)[0][:160]
         raise ValueError(
-            "Article repair introduced a new or rewritten direct quotation "
-            "without source verification: " + repr(preview)
+            "Article repair introduced a new or rewritten direct quotation or removed an original quotation without source and DIRECT-ledger verification."
         )
 
     sources = {
@@ -377,6 +527,20 @@ def validate_repair_quotation_continuity(
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
+    for quotation in removed_quotes:
+        verified = any(
+            sources.get(entry["source_url"])
+            and normalize_quote_text(entry["quote"]) == normalize_quote_text(quotation)
+            and quote_matches_source(quotation, sources[entry["source_url"]])
+            for entry in direct_entries
+        )
+        if verified:
+            raise ValueError(
+                "Article repair removed an original quotation that was already "
+                "verified against its fetched source and DIRECT ledger: "
+                f"{quotation[:160]!r}"
+            )
+
     for quotation in introduced_quotes:
         verified = any(
             sources.get(entry["source_url"])
@@ -390,6 +554,17 @@ def validate_repair_quotation_continuity(
                 "that does not exactly match a DIRECT ledger excerpt and its "
                 f"fetched source: {quotation[:160]!r}"
             )
+
+
+def _matching_direct_quote_urls(quotation, matching_urls, allowed_quotes):
+    """Return only source URLs whose DIRECT ledger quote matches this quotation."""
+    if allowed_quotes is None:
+        return list(matching_urls)
+    return [
+        ledger_url for ledger_url, ledger_quote in allowed_quotes
+        if ledger_url in matching_urls
+        and quote_matches_source(quotation, ledger_quote)
+    ]
 
 
 def validate_published_quotations(
@@ -410,29 +585,7 @@ def validate_published_quotations(
             raise ValueError("Verified source records are invalid for quotation validation.")
         sources.append((item["source_url"].strip(), item["content"]))
 
-    # Remove inline link constructs and reference definitions before scanning
-    # prose. Their quoted titles and destination metadata are not quotations.
-    quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        "",
-        article,
-    )
-    quote_scan_article = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        "",
-        quote_scan_article,
-    )
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    quotations = []
-    for pattern in patterns:
-        quotations.extend(re.findall(pattern, quote_scan_article))
+    quotations = _extract_published_quotations(article)
 
     allowed_quotes = None
     if claim_evidence_map is not None:
@@ -446,7 +599,12 @@ def validate_published_quotations(
             and isinstance(item.get("quote"), str)
         }
 
-    linked_targets = _published_link_targets(article)
+    paragraph_spans = _article_paragraph_spans(article)
+    reference_definitions = _reference_link_definitions(article)
+    paragraphs = [
+        article[start:end]
+        for start, end in paragraph_spans
+    ]
     for quotation in quotations:
         exact = quotation
         if not exact:
@@ -459,26 +617,139 @@ def validate_published_quotations(
             raise PublishedQuotationLedgerMismatchError(
                 exact, "not_found_in_fetched_source"
             )
-        if allowed_quotes is not None and not any(
-            ledger_url in matching_urls
-            and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
-            for ledger_url, ledger_quote in allowed_quotes
-        ):
+        direct_urls = _matching_direct_quote_urls(
+            exact, matching_urls, allowed_quotes
+        )
+        if allowed_quotes is not None and not direct_urls:
             raise PublishedQuotationLedgerMismatchError(
                 exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
             )
-        if not any(url in linked_targets for url in matching_urls):
-            raise ValueError(
-                "Every published quotation must have a clickable reference "
-                "to its matching source in the article."
+        citation_urls = direct_urls if allowed_quotes is not None else matching_urls
+        matching_paragraphs = [
+            paragraph for paragraph in paragraphs
+            if quotation in html.unescape(paragraph)
+        ]
+        if not matching_paragraphs:
+            matching_paragraphs = [article]
+        for paragraph in matching_paragraphs:
+            paragraph_targets = _published_link_targets(
+                paragraph + "\n" + reference_definitions
             )
+            if not any(url in paragraph_targets for url in citation_urls):
+                raise ValueError(
+                    "Every published quotation must have a clickable reference "
+                    "to its matching source in the same paragraph."
+                )
+
+
+def collect_published_quotation_issues(
+    article: str, source_records: list, claim_evidence_map: list = None
+) -> list:
+    """Return repairable quotation findings instead of blocking before correction."""
+    if not isinstance(article, str) or not isinstance(source_records, list):
+        raise ValueError("Article quotation issue inputs are invalid.")
+
+    sources = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not valid_source_url(item.get("source_url"))
+            or not isinstance(item.get("content"), str)
+            or not item["content"].strip()
+        ):
+            raise ValueError("Verified source records are invalid for quotation review.")
+        sources.append((item["source_url"].strip(), item["content"]))
+
+    allowed_quotes = None
+    if claim_evidence_map is not None:
+        if not isinstance(claim_evidence_map, list):
+            raise ValueError("Claim evidence map is invalid for quotation review.")
+        allowed_quotes = {
+            (item.get("source_url"), item.get("quote"))
+            for item in claim_evidence_map
+            if isinstance(item, dict)
+            and item.get("evidence_status") == "DIRECT"
+            and isinstance(item.get("source_url"), str)
+            and isinstance(item.get("quote"), str)
+        }
+
+    paragraph_spans = _article_paragraph_spans(article)
+    paragraphs = [
+        article[start:end].strip()
+        for start, end in paragraph_spans
+    ]
+    reference_definitions = _reference_link_definitions(article)
+    issues = []
+    seen_issues = set()
+    for quotation in _extract_published_quotations(article):
+        matching_urls = [
+            url for url, source_text in sources
+            if quote_matches_source(quotation, source_text)
+        ]
+        direct_urls = _matching_direct_quote_urls(
+            quotation, matching_urls, allowed_quotes
+        )
+        direct_match = allowed_quotes is None or bool(direct_urls)
+        citation_urls = direct_urls if allowed_quotes is not None else matching_urls
+
+        matching_paragraphs = [
+            paragraph for paragraph in paragraphs
+            if quotation in html.unescape(paragraph)
+        ]
+        if not matching_paragraphs:
+            matching_paragraphs = [quotation]
+
+        if not matching_urls:
+            reason = (
+                "This quotation does not match the wording in any fetched source. "
+                "Remove it or replace it only with an exact verified DIRECT quotation."
+            )
+            affected_paragraphs = matching_paragraphs
+        elif not direct_match:
+            reason = (
+                "This quotation appears in a fetched source but is not recorded as "
+                "a matching DIRECT evidence-ledger quotation. Verify it or remove it."
+            )
+            affected_paragraphs = matching_paragraphs
+        else:
+            affected_paragraphs = [
+                paragraph for paragraph in matching_paragraphs
+                if not any(
+                    url in _published_link_targets(
+                        paragraph + "\n" + reference_definitions
+                    )
+                    for url in citation_urls
+                )
+            ]
+            if not affected_paragraphs:
+                continue
+            reason = (
+                "This quotation lacks a clickable link to its matching fetched source "
+                "in the same paragraph. Add the exact source link or remove the quotation."
+            )
+
+        for paragraph in affected_paragraphs:
+            issue_key = (quotation, paragraph)
+            if issue_key in seen_issues:
+                continue
+            seen_issues.add(issue_key)
+            issues.append({
+                "sentence": paragraph,
+                "verdict": "unsupported",
+                "source_url": (direct_urls[0] if direct_urls else matching_urls[0]) if matching_urls else "",
+                "evidence_quote": quotation[:500],
+                "reason": reason[:300],
+                "issue_type": "quotation_integrity",
+                "quotation": quotation[:500],
+            })
+    return issues
 
 
 def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 1100,
+    word_target: int = 1800,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -531,7 +802,7 @@ def write_article(
         raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
     # Keep the capable drafting model, but use medium reasoning and a bounded
-    # response budget now that the article has a strict 1,200-word ceiling.
+    # response budget supports substantive long-form articles without forcing padding.
     # Model changes require a quality comparison, not guesswork.
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
@@ -539,7 +810,7 @@ def write_article(
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
-        max_output_tokens=8192,
+        max_output_tokens=32768,
         thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
     )
 
@@ -752,10 +1023,10 @@ trade-offs, limitations, and reader questions that the evidence can answer.
 Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
 the evidence supports only a narrower scope, state that scope clearly. Articles
-must contain at least 300 words and must never exceed 1,200 words. Require one
-section heading for 300–499 words, two for 500–1,199 words, and three at exactly
-1,200 words. Treat the target as guidance within that hard ceiling. If a topic
-needs more space, narrow the scope or hold it for review rather than compressing
+must contain at least 300 words. Require one
+section heading for 300–499 words, two for 500–1,199 words, and three for
+1,200 words or more. There is no maximum article word count. Treat the target as guidance. If a topic
+needs more space, use the space needed to explain the verified evidence rather than compressing
 away material qualifications. Never pad, repeat, or invent facts.
 
 VERIFIED OFFICIAL SOURCE INVENTORY (source IDs map to the claim ledger):
@@ -929,6 +1200,8 @@ Do not include commentary about these instructions.
             f"ledger_chars={len(claim_ledger_text)} safeguard_chars={len(safeguard_guidance_text)} "
             f"source_content_chars_held_locally={len(source_content)} "
             f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+            f"cached_input_tokens={getattr(usage, 'cached_content_token_count', None)} "
+            f"tool_use_prompt_tokens={getattr(usage, 'tool_use_prompt_token_count', None)} "
             f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
             f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
             f"total_tokens={getattr(usage, 'total_token_count', None)}"
@@ -939,12 +1212,6 @@ Do not include commentary about these instructions.
             raise RuntimeError("Gemini returned an empty article.")
 
         article = article.strip()
-        article_word_count = count_article_words(article)
-        if article_word_count > MAX_ARTICLE_WORDS:
-            raise RuntimeError(
-                f"Gemini returned {article_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
-            )
-
         if len(article) > MAX_ARTICLE_LENGTH:
             raise ValueError("The generated article exceeds the allowed size.")
 

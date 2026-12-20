@@ -1,7 +1,6 @@
 """Fail-closed Dropbox snapshot orchestration for GitHub Actions."""
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import shutil
@@ -12,8 +11,10 @@ from .dropbox_backup import (
     BackupError,
     client_from_environment,
     create_backup_archive,
+    dropbox_content_hash,
     restore_backup_archive,
     verify_backup_archive,
+    _sha256_file,
 )
 from .dropbox_retention import plan_backup_retention
 
@@ -45,8 +46,13 @@ def restore_latest(
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
-    target = Path(data_dir).resolve()
+    target_path = Path(data_dir)
+    if target_path.is_symlink():
+        raise BackupError("Progress directory must not be a symbolic link.")
+    target = target_path.resolve()
     previous = target.with_name(target.name + ".pre-dropbox")
+    if previous.is_symlink():
+        raise BackupError("Previous recovery directory must not be a symbolic link.")
 
     # If the process stopped immediately after moving the live directory aside,
     # restore the original directory before attempting any new recovery.
@@ -63,12 +69,27 @@ def restore_latest(
 
     client = client_from_environment()
     snapshots = client.list_backups()
+    baseline_fallback = False
+    if not snapshots and minimum_run_id == 0:
+        all_recovery_snapshots = client.list_backups(include_baseline=True)
+        snapshots = [
+            item for item in all_recovery_snapshots
+            if re.fullmatch(
+                r"saas-pricing-lab-baseline-\d+\.zip",
+                item.get("name", "") if isinstance(item, dict) else "",
+            )
+        ]
+        baseline_fallback = bool(snapshots)
     if not snapshots:
         return {"status": "no_remote_snapshot"}
 
     eligible = []
     for snapshot in snapshots:
         name = snapshot.get("name") if isinstance(snapshot, dict) else None
+        if baseline_fallback:
+            if re.fullmatch(r"saas-pricing-lab-baseline-\d+\.zip", name or ""):
+                eligible.append(snapshot)
+            continue
         match = re.fullmatch(r"saas-pricing-lab-(\d+)-(\d+)\.zip", name or "")
         if match and int(match.group(1)) >= minimum_run_id:
             eligible.append(snapshot)
@@ -156,6 +177,36 @@ def upload_verified_snapshot(
         archive = root / "snapshot.zip"
         details = create_backup_archive(data_dir, archive)
         client = client_from_environment()
+        local_content_hash = dropbox_content_hash(archive)
+
+        # Production snapshots use numeric GitHub run IDs. If the newest
+        # canonical snapshot has identical Dropbox content, avoid another
+        # upload; manual baseline/verification snapshots remain independent.
+        if run_id.isdigit():
+            try:
+                existing_backups = client.list_backups()
+            except BackupError:
+                existing_backups = []
+            if (
+                existing_backups
+                and existing_backups[0].get("content_hash") == local_content_hash
+            ):
+                manifest = verify_backup_archive(archive)
+                snapshot_files = [
+                    item["path"] for item in manifest["files"]
+                ]
+                return {
+                    "status": "unchanged_and_verified",
+                    "path": existing_backups[0]["path"],
+                    "size": details["archive_bytes"],
+                    "file_count": details["file_count"],
+                    "files": snapshot_files,
+                    "retention": {
+                        "status": "unchanged_snapshot",
+                        "deletion_performed": False,
+                    },
+                }
+
         usage = client.storage_usage()
         required = archive.stat().st_size
         if usage["available_bytes"] < required:
@@ -167,8 +218,8 @@ def upload_verified_snapshot(
         downloaded = root / "verified-download.zip"
         client.download(remote_path, downloaded)
         verify_backup_archive(downloaded)
-        local_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
-        remote_hash = hashlib.sha256(downloaded.read_bytes()).hexdigest()
+        local_hash = _sha256_file(archive)
+        remote_hash = _sha256_file(downloaded)
         if local_hash != remote_hash:
             raise BackupError("Dropbox backup verification did not match the uploaded file.")
         # The just-uploaded archive is the verified safety anchor. Listing and

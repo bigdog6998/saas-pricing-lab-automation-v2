@@ -28,7 +28,14 @@ def assert_not_stopped():
 
 
 def _empty_bucket():
-    return {"requests": 0, "input_chars": 0}
+    return {
+        "requests": 0,
+        "input_chars": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cached_input_tokens": 0,
+        "thought_tokens": 0,
+    }
 
 
 def _validate_bucket(bucket):
@@ -36,10 +43,27 @@ def _validate_bucket(bucket):
         not isinstance(bucket.get(key, 0), int)
         or isinstance(bucket.get(key, 0), bool)
         or bucket.get(key, 0) < 0
-        for key in ("requests", "input_chars")
+        for key in (
+            "requests",
+            "input_chars",
+            "input_tokens",
+            "output_tokens",
+            "cached_input_tokens",
+            "thought_tokens",
+        )
     ):
         raise GeminiBudgetExceeded("Gemini usage counters are invalid.")
-    return {"requests": bucket.get("requests", 0), "input_chars": bucket.get("input_chars", 0)}
+    return {
+        key: bucket.get(key, 0)
+        for key in (
+            "requests",
+            "input_chars",
+            "input_tokens",
+            "output_tokens",
+            "cached_input_tokens",
+            "thought_tokens",
+        )
+    }
 
 
 def _normalize_ledger(data):
@@ -157,3 +181,116 @@ def reserve_gemini_request(model, prompt):
         "global_daily_requests": daily["requests"],
         "global_monthly_requests": monthly["requests"],
     }
+
+
+def _usage_counter(usage, *names):
+    """Read a non-negative integer from SDK usage metadata without trusting its type."""
+    for name in names:
+        value = usage.get(name) if isinstance(usage, dict) else getattr(usage, name, None)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return value
+    return 0
+
+
+def record_gemini_response_usage(reservation, response):
+    """Record actual Gemini token usage after a successful response."""
+    if not isinstance(reservation, dict):
+        return False
+    day = reservation.get("day")
+    month = reservation.get("month")
+    site_id = reservation.get("site_id")
+    if (
+        not isinstance(day, str)
+        or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)
+        or not isinstance(month, str)
+        or not re.fullmatch(r"\d{4}-\d{2}", month)
+        or not isinstance(site_id, str)
+        or not SITE_ID_PATTERN.fullmatch(site_id)
+    ):
+        return False
+    usage = getattr(response, "usage_metadata", None)
+    if usage is None and isinstance(response, dict):
+        usage = response.get("usage_metadata")
+    if usage is None:
+        return False
+
+    input_tokens = _usage_counter(usage, "prompt_token_count", "promptTokenCount")
+    output_tokens = _usage_counter(
+        usage, "candidates_token_count", "candidatesTokenCount"
+    )
+    cached_tokens = min(
+        input_tokens,
+        _usage_counter(
+            usage, "cached_content_token_count", "cachedContentTokenCount"
+        ),
+    )
+    thought_tokens = _usage_counter(
+        usage, "thoughts_token_count", "thoughtsTokenCount"
+    )
+    if not any((input_tokens, output_tokens, cached_tokens, thought_tokens)):
+        return False
+
+    path = Path(os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"))
+    lock_path = path.with_suffix(path.suffix + ".lock")
+    with lock_path.open("a+") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        if not path.is_file():
+            raise GeminiBudgetExceeded("Gemini usage ledger disappeared after the API call.")
+        with path.open("r", encoding="utf-8") as handle:
+            raw = handle.read(MAX_LEDGER_BYTES + 1)
+        if len(raw.encode("utf-8")) > MAX_LEDGER_BYTES or not raw.strip():
+            raise GeminiBudgetExceeded("Gemini usage ledger is invalid after the API call.")
+        try:
+            data = _normalize_ledger(json.loads(raw))
+        except (ValueError, UnicodeDecodeError) as error:
+            raise GeminiBudgetExceeded(
+                "Gemini usage ledger is invalid after the API call."
+            ) from error
+
+        site = data["sites"].setdefault(site_id, {"days": {}, "months": {}})
+        buckets = (
+            data["days"].setdefault(day, _empty_bucket()),
+            data["months"].setdefault(month, _empty_bucket()),
+            site["days"].setdefault(day, _empty_bucket()),
+            site["months"].setdefault(month, _empty_bucket()),
+        )
+        for bucket in buckets:
+            bucket["input_tokens"] += input_tokens
+            bucket["output_tokens"] += output_tokens
+            bucket["cached_input_tokens"] += cached_tokens
+            bucket["thought_tokens"] += thought_tokens
+
+        data["days"] = dict(sorted(data["days"].items())[-45:])
+        data["months"] = dict(sorted(data["months"].items())[-15:])
+        for site_record in data["sites"].values():
+            site_record["days"] = dict(sorted(site_record["days"].items())[-45:])
+            site_record["months"] = dict(sorted(site_record["months"].items())[-15:])
+        payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
+        if len(payload.encode("utf-8")) > MAX_LEDGER_BYTES:
+            raise GeminiBudgetExceeded("Gemini usage ledger would exceed its size limit.")
+
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as handle:
+                temporary_path = Path(handle.name)
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary_path, path)
+            directory_fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
+        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+    return True

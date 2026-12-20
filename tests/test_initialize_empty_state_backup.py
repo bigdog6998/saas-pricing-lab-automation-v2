@@ -85,30 +85,46 @@ def test_unexpected_data_is_not_ignored_or_deleted(tmp_path):
 
 def test_main_uploads_only_after_baseline_validation(monkeypatch, tmp_path):
     monkeypatch.setenv("CONFIRM_EMPTY_HISTORY", "true")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
     data = tmp_path / "data"
     calls = []
 
-    def fake_upload(data_dir):
-        calls.append(data_dir)
+    class FakeClient:
+        def list_backups(self):
+            return []
+
+    def fake_upload(**kwargs):
+        calls.append(kwargs)
         return {
             "status": "uploaded_and_verified",
-            "path": "/snapshots/saas-pricing-lab-123-1.zip",
+            "path": "/snapshots/saas-pricing-lab-baseline123-1.zip",
             "size": 321,
             "file_count": 2,
         }
 
     monkeypatch.setattr(baseline, "initialize_empty_state", lambda: data)
+    monkeypatch.setattr(baseline, "client_from_environment", lambda: FakeClient())
     monkeypatch.setattr(baseline, "upload_verified_snapshot", fake_upload)
 
     baseline.main()
 
-    assert calls == [data]
+    assert calls == [{
+        "data_dir": data,
+        "run_id": "baseline123",
+        "run_attempt": "1",
+    }]
 
 
 def test_main_fails_if_dropbox_does_not_confirm_verified_upload(monkeypatch, tmp_path):
     monkeypatch.setenv("CONFIRM_EMPTY_HISTORY", "true")
     data = baseline.initialize_empty_state(tmp_path / "data")
+    class FakeClient:
+        def list_backups(self):
+            return []
+
     monkeypatch.setattr(baseline, "initialize_empty_state", lambda: data)
+    monkeypatch.setattr(baseline, "client_from_environment", lambda: FakeClient())
     monkeypatch.setattr(
         baseline,
         "upload_verified_snapshot",
@@ -144,3 +160,24 @@ def test_symbolic_link_data_directory_is_rejected(tmp_path):
         baseline.initialize_empty_state(link)
 
     assert list(outside.iterdir()) == []
+
+
+
+def test_main_refuses_empty_baseline_when_canonical_backup_exists(monkeypatch, tmp_path):
+    monkeypatch.setenv("CONFIRM_EMPTY_HISTORY", "true")
+    data = tmp_path / "data"
+    monkeypatch.setattr(baseline, "initialize_empty_state", lambda: data)
+
+    class FakeClient:
+        def list_backups(self):
+            return [{"name": "saas-pricing-lab-100-1.zip", "path": "/snapshots/saas-pricing-lab-100-1.zip"}]
+
+    monkeypatch.setattr(baseline, "client_from_environment", lambda: FakeClient())
+    monkeypatch.setattr(
+        baseline,
+        "upload_verified_snapshot",
+        lambda **kwargs: pytest.fail("No empty baseline may be uploaded after project backups exist."),
+    )
+
+    with pytest.raises(BackupError, match="canonical project backup already exists"):
+        baseline.main()

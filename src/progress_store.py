@@ -13,9 +13,22 @@ from pathlib import Path
 DEFAULT_PATH = Path("data/progress.json")
 
 MAX_CHECKPOINT_BYTES = 1_000_000
-MAX_CONTENT_RECORD_BYTES = 500_000
+MAX_CONTENT_RECORD_BYTES = 2_000_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
-CONTENT_KEYS = {"research", "article"}
+CONTENT_KEYS = {
+    "research",
+    "source_quality_audit",
+    "article",
+    "original_article",
+    "quality",
+    "preflight",
+    "evidence_audit",
+    "fact_check_report",
+    "assistant_report",
+    "repair_history",
+    "pipeline_inputs",
+    "registration",
+}
 
 
 def _fsync_directory(directory):
@@ -54,8 +67,21 @@ def _validate_checkpoint_data(checkpoint_data):
         raise ValueError("Checkpoint data must be a dictionary.")
 
     try:
-        serialized = json.dumps(
+        # Validate the complete structure, but apply the checkpoint limit only
+        # to metadata. Large reports and article/source text are externalized
+        # into the integrity-checked per-topic content file.
+        json.dumps(
             checkpoint_data,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+        metadata = {
+            key: value
+            for key, value in checkpoint_data.items()
+            if key not in CONTENT_KEYS
+        }
+        serialized_metadata = json.dumps(
+            metadata,
             ensure_ascii=False,
             allow_nan=False,
         )
@@ -64,8 +90,8 @@ def _validate_checkpoint_data(checkpoint_data):
             "Checkpoint data must contain valid JSON data."
         ) from error
 
-    if len(serialized.encode("utf-8")) > MAX_CHECKPOINT_BYTES:
-        raise ValueError("Checkpoint data exceeds the allowed size.")
+    if len(serialized_metadata.encode("utf-8")) > MAX_CHECKPOINT_BYTES:
+        raise ValueError("Checkpoint metadata exceeds the allowed size.")
 
 
 def _validate_topic_record(record):
@@ -254,6 +280,22 @@ def _read_topic_content(topic_id, content_ref, progress_path):
         raise ValueError("Saved research content has an invalid format.")
     if "article" in result and not isinstance(result["article"], dict):
         raise ValueError("Saved article content has an invalid format.")
+    if "original_article" in result and result["original_article"] is not None and (
+        not isinstance(result["original_article"], str)
+        or not result["original_article"].strip()
+        or len(result["original_article"]) > 100000
+    ):
+        raise ValueError("Saved original-draft quotation reference has an invalid format.")
+    dictionary_content_keys = CONTENT_KEYS - {"original_article", "repair_history"}
+    for key in dictionary_content_keys:
+        if key in result and result[key] is not None and not isinstance(result[key], dict):
+            raise ValueError(f"Saved {key.replace('_', ' ')} content has an invalid format.")
+    if (
+        "repair_history" in result
+        and result["repair_history"] is not None
+        and not isinstance(result["repair_history"], list)
+    ):
+        raise ValueError("Saved repair history has an invalid format.")
     return result
 
 
@@ -272,7 +314,7 @@ def _rehydrate_topic_record(topic_id, record, progress_path):
 
 
 def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
-    """Load just one topic's research/article payload for streaming checks."""
+    """Load one topic's research, article, and original-draft content."""
     _validate_topic_id(topic_id)
     if record is None:
         data = load_progress(progress_path, include_content=False)
@@ -303,7 +345,7 @@ def verify_progress_content(progress, progress_path=DEFAULT_PATH):
     return True
 
 def _externalize_progress_content(data, progress_path):
-    """Move large research/article fields into per-topic integrity-checked files."""
+    """Move research, current-article, and original-draft text into checked files."""
     for topic_id, record in data["topics"].items():
         checkpoint = record.get("checkpoint_data")
         if not isinstance(checkpoint, dict):

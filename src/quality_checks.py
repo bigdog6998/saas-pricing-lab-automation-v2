@@ -1,7 +1,7 @@
 import re
 
 from .fact_checker import check_article_against_research
-from .pipeline_contract import MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS, count_article_words, required_section_headings
+from .pipeline_contract import MIN_ARTICLE_WORDS, count_article_words, required_section_headings
 
 
 MIN_HEADINGS = 1
@@ -15,6 +15,15 @@ def _normalize_heading(heading: str) -> str:
     heading = re.sub(r"^#{2,3}\s+", "", heading)
     heading = re.sub(r"\s+", " ", heading)
     return heading.strip().casefold()
+
+
+def _mask_non_prose_for_placeholder_scan(text: str) -> str:
+    """Ignore code samples and comments when checking for unfinished placeholders."""
+    text = re.sub(r"(?is)```.*?```|~~~.*?~~~", " ", text)
+    text = re.sub(r"`[^`\n]*`", " ", text)
+    text = re.sub(r"(?is)<(pre|code)\b[^>]*>.*?</\1\s*>", " ", text)
+    text = re.sub(r"(?is)<!--.*?-->", " ", text)
+    return text
 
 
 def check_article(article: str, primary_keyword: str) -> dict:
@@ -51,8 +60,6 @@ def check_article(article: str, primary_keyword: str) -> dict:
     if word_count < MIN_ARTICLE_WORDS:
         errors.append(f"Article must contain at least {MIN_ARTICLE_WORDS} words.")
 
-    if word_count > MAX_ARTICLE_WORDS:
-        errors.append(f"Article must not exceed {MAX_ARTICLE_WORDS} words.")
 
     required_headings = required_section_headings(word_count)
     if len(headings) < required_headings:
@@ -120,12 +127,13 @@ def check_article(article: str, primary_keyword: str) -> dict:
             "Some paragraphs are very long. Consider improving readability."
         )
 
-    if "lorem ipsum" in text.lower():
+    placeholder_text = _mask_non_prose_for_placeholder_scan(text)
+    if "lorem ipsum" in placeholder_text.lower():
         errors.append("Placeholder text was detected.")
 
     if re.search(
         r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b",
-        text,
+        placeholder_text,
         re.IGNORECASE,
     ):
         errors.append("Unfinished placeholder text was detected.")

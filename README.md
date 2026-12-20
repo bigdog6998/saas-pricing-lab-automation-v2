@@ -49,17 +49,16 @@ python -m src.main
 
 ## People-first article length
 
-Each job's `word_target` is an advisory planning estimate within a hard
-article-length limit. The default production target is **1,100 words**; topics
-may use a target from 500 to 1,200 words. The writer must produce a useful,
-evidence-supported article rather than pad to hit the target.
+Each job's `word_target` is an advisory planning estimate, not an article
+length cap. The default production target is **1,800 words**; per-topic targets
+may range from 500 to 4,000 words. The writer must produce a useful,
+evidence-supported article rather than pad or cut content to hit the target.
 
-Articles must contain **300–1,200 words inclusive**. Require one section
-heading for 300–499 words, two for 500–1,199 words, and three at exactly
-1,200 words. Articles that need more space must be narrowed or held for review;
-the system must not exceed the 1,200-word maximum. The isolated smoke test uses
-a 1,000-word target. All evidence, factual, originality, editorial, SEO, and
-safety checks remain mandatory.
+Articles must contain **at least 300 words**; there is no maximum article
+length. Require one section heading for 300–499 words, two for 500–1,199
+words, and three for 1,200 words or more. All evidence, factual, originality,
+editorial, SEO, and safety checks remain mandatory. The isolated smoke test
+uses a 1,000-word planning target.
 See `docs/EDITORIAL_DEPTH_AND_WORD_COUNT_POLICY.md` for the active policy,
 topic-specific planning ranges, and evidence standards.
 
@@ -253,7 +252,7 @@ A deterministic source audit runs before Gemini research and article writing. It
 
 After drafting, citation integrity rechecks supported sentences against source URLs and non-trivial exact quotations. A transparent 0-to-1 confidence score combines supported-sentence coverage, authority heuristics, domain diversity, and citation coverage. It is a triage score, not a probability of truth. The bounded report is saved with the quality checkpoint.
 
-Gemini calls use a shared, site-attributed UTC usage ledger. Request-count defaults: 500 attempted requests per UTC day and 5,000 requests per UTC month. The validated request-count maxima are 500/day and 5,000/month. Input-character defaults are 1,000,000/day and 10,000,000/month, within validated maxima of 5,000,000/day and 50,000,000/month. Every retry and fallback consumes a reservation. These are request/input-size ceilings, not dollar estimates. Limits use GEMINI_MAX_REQUESTS_PER_DAY, GEMINI_MAX_REQUESTS_PER_MONTH, GEMINI_MAX_INPUT_CHARS_PER_DAY, and GEMINI_MAX_INPUT_CHARS_PER_MONTH. The version-2 ledger retains global totals and attributes daily/monthly usage to GEMINI_SITE_ID. The manual article smoke-test workflow restores and saves the common gemini-usage-state artifact and uses the repository-wide gemini-global-usage-ledger concurrency group. Every future Gemini-enabled workflow in this repository must use that same concurrency group and artifact contract. This is repository-scoped only: independent repositories do not share GitHub Actions artifacts or concurrency. Cross-repository sites require a central transactional budget service. Missing/expired history fails closed; no scheduled publisher is enabled. See [Shared Gemini budget and multi-site operating model](docs/SHARED_GEMINI_BUDGET.md).
+Gemini calls use a shared, site-attributed UTC usage ledger. The ledger records attempted requests and input characters globally and by site; application-defined daily/monthly request-count and input-character ceilings have been removed. Every retry and fallback consumes a reservation. Google provider quotas, rate limits, bounded per-request retries, per-request output-token limits, and the emergency stop remain in effect. Stage diagnostics log prompt, cached-input, tool-use prompt, candidate-output, thought, and total token counts when Gemini returns usage metadata; token counts and provider charges are not yet persisted in the shared ledger. The version-2 ledger is restored and saved through the common `gemini-usage-state` artifact, with the repository-wide `gemini-global-usage-ledger-v2` concurrency group. Every future Gemini-enabled workflow in this repository must use that same concurrency group and artifact contract. This is repository-scoped only: independent repositories do not share GitHub Actions artifacts or concurrency. Cross-repository sites require a central transactional usage service. Missing/expired history fails closed; no scheduled publisher is enabled. See [Shared Gemini usage ledger and multi-site operating model](docs/SHARED_GEMINI_BUDGET.md).
 
 The initial multi-site registry is `config/sites.json`; it contains SaaS Pricing Lab only, and all site/automation/publishing activation flags are false. `src/site_registry.py` validates future site entries without enabling them.
 

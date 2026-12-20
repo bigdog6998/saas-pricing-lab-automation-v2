@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlsplit
 from datetime import datetime, timezone
 
-import bleach
+import nh3
 import markdown
 
 from . import config
@@ -28,9 +28,9 @@ ALLOWED_HTML_TAGS = {
     "strong", "table", "tbody", "td", "th", "thead", "tr", "ul",
 }
 ALLOWED_HTML_ATTRIBUTES = {
-    "a": ["href", "title"],
-    "td": ["align"],
-    "th": ["align"],
+    "a": {"href", "title"},
+    "td": {"align"},
+    "th": {"align"},
 }
 
 
@@ -72,6 +72,9 @@ def _is_affiliate_or_tracking_url(value):
         return True
     try:
         parsed = urlsplit(value.strip())
+        scheme = parsed.scheme.casefold()
+        if scheme and scheme not in {"https", "mailto"}:
+            return True
         host = (parsed.hostname or "").casefold().rstrip(".")
         if not host:
             return False
@@ -123,13 +126,14 @@ def render_markdown_for_wordpress(article_markdown):
             output_format="html5",
         )
         _reject_affiliate_links(rendered)
-        sanitized = bleach.clean(
+        sanitized = nh3.clean(
             rendered,
             tags=ALLOWED_HTML_TAGS,
+            clean_content_tags={"script", "style", "iframe", "object", "embed"},
             attributes=ALLOWED_HTML_ATTRIBUTES,
-            protocols={"http", "https", "mailto"},
-            strip=True,
+            url_schemes={"https", "mailto"},
             strip_comments=True,
+            link_rel=None,
         )
     except ValueError:
         raise

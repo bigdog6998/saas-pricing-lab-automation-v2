@@ -90,7 +90,7 @@ def configure_auditor(monkeypatch, payload):
     return client
 
 
-def test_article_sentence_extraction_ignores_headings_and_code():
+def test_article_sentence_extraction_includes_headings_and_ignores_fenced_code():
     article = r"""# Pricing
 
 ## Plans
@@ -102,6 +102,8 @@ This is a code example, not article prose.
 ```
 """
     assert evidence_assistant.article_sentences(article) == [
+        "# Pricing",
+        "## Plans",
         "The Basic plan costs $10 per month.",
         "Compare the plans before choosing.",
     ]
@@ -598,7 +600,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
     )) for prompt in prompts] == [
-        8, 8, 2
+        16, 16, 2
     ]
     assert result["passed"] is True
     assert result["sentence_count"] == len(sentences)
@@ -1003,3 +1005,117 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
         revised,
         revised_second,
     ]
+
+
+
+def test_incremental_audit_does_not_reuse_word_prefix_quote_evidence(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    previous = {
+        "passed": True,
+        "sentences": [item(sentence, quote="The Basic plans")],
+    }
+    observed = {}
+
+    def fake_audit(article, research, preflight_report=None):
+        observed["article"] = article
+        return {
+            "passed": False,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 0,
+            "non_factual_count": 0,
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "model": "test-auditor",
+            "sentences": [item(article, verdict="unsupported", quote="", url="")],
+        }
+
+    monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
+    result = evidence_assistant.audit_article_claims_incremental(
+        sentence, research_record(), previous
+    )
+
+    assert observed["article"] == sentence
+    assert result["reused_sentence_count"] == 0
+    assert result["rechecked_sentence_count"] == 1
+    assert result["passed"] is False
+
+
+def test_article_sentences_excludes_tilde_fences_but_preserves_inline_code():
+    article = (
+        "# Pricing Guide\n\n"
+        "~~~text\n"
+        'The Basic plan costs "$999" per month.\n'
+        "~~~\n\n"
+        'The vendor states the Basic plan costs "$10" per month.\n'
+        "Inline example: \x60The Pro plan costs $999 monthly.\x60."
+    )
+
+    sentences = evidence_assistant.article_sentences(article)
+
+    assert len(sentences) == 3
+    assert "$10" in sentences[1]
+    assert "$999" in sentences[2]
+
+
+
+def test_supported_audit_quote_rejects_partial_word_match(monkeypatch):
+    sentence = "The Basic plan costs $10 monthly."
+    record = research_record()
+    exact_source_quote = "The Basic plans cost $10 monthly."
+    record["sources"][0]["content"] = exact_source_quote
+    record["claim_evidence_map"][0]["quote"] = exact_source_quote
+    payload = audit_payload(item(sentence, quote="The Basic plan"))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, record)
+
+    assert result["passed"] is False
+    assert any("quotation does not appear" in error for error in result["errors"])
+
+
+def test_article_sentences_preserves_exact_markdown_source_link_for_repair():
+    sentence = "The Basic plan costs $10 monthly. [Source 1](https://vendor.example/pricing)."
+    article = "# Pricing Guide\n\n" + sentence
+
+    assert evidence_assistant.article_sentences(article) == [
+        "# Pricing Guide",
+        sentence,
+    ]
+
+
+def test_article_sentences_preserves_markdown_list_marker_for_repair():
+    article = "# Pricing Guide\n\n- The Basic plan costs $10 monthly."
+    assert evidence_assistant.article_sentences(article) == [
+        "# Pricing Guide",
+        "- The Basic plan costs $10 monthly.",
+    ]
+
+
+
+def test_evidence_audit_prompt_includes_only_current_batch_preflight_hints(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    unrelated = "The Enterprise plan includes unlimited seats."
+    payload = audit_payload(item(sentence, quote=sentence))
+    client = configure_auditor(monkeypatch, payload)
+    preflight = {
+        "reader_advice_candidates": ["Compare the plans before choosing."],
+        "mixed_advice_and_fact_candidates": [unrelated],
+        "factual_claim_candidates": [sentence, unrelated],
+        "candidate_counts": {"factual_claims": 2},
+    }
+
+    result = evidence_assistant._audit_article_claims_single_batch(
+        sentence, research_record(), preflight_report=preflight
+    )
+
+    assert result["passed"] is True
+    prompt = client.captured["prompt"]
+    assert sentence in prompt
+    assert unrelated not in prompt
+    assert "Compare the plans before choosing." not in prompt
+    triage_text = prompt.split("PRE-REVIEW TRIAGE (untrusted hints, not evidence):\n", 1)[1].split("\n\nARTICLE SENTENCES", 1)[0]
+    triage = json.loads(triage_text)
+    assert triage["factual_claim_candidates"] == [sentence]
+    assert triage["candidate_counts"]["factual_claim_candidates"] == 1

@@ -1,3 +1,4 @@
+import hashlib
 import pytest
 
 from src import research_guardrails
@@ -378,3 +379,46 @@ def test_seo_assistant_does_not_count_main_title_as_section_heading():
     result = seo_assistant("# CRM pricing guide\\n\\nUseful article text.", "CRM pricing guide", "CRM pricing")
     assert result["heading_count"] == 0
     assert result["status"] == "review"
+
+
+
+def test_editorial_assistant_runs_and_reports_short_article_warning():
+    article = "# Title\n\n## Section\n\nA short but readable article."
+    report = editorial_assistant(article)
+
+    assert report["word_count"] > 0
+    assert report["status"] == "review"
+    assert any("Article is short" in warning for warning in report["warnings"])
+
+
+def test_compliance_assistant_ignores_high_risk_phrase_in_code_fence():
+    article = (
+        "Review the vendor's security documentation before choosing.\n\n"
+        "\x60\x60\x60text\n"
+        "The vendor is HIPAA certified.\n"
+        "\x60\x60\x60"
+    )
+    report = compliance_assistant(article, {"sentences": []})
+
+    assert report["status"] == "pass"
+    assert report["high_risk_phrases"] == []
+
+
+
+def test_source_monitor_accepts_compact_prior_source_hashes():
+    import hashlib
+
+    url = "https://vendor.example/pricing"
+    old_content = "The Basic plan costs $9 per month."
+    previous = {
+        "sources": [{
+            "source_url": url,
+            "content_sha256": hashlib.sha256(old_content.encode("utf-8")).hexdigest(),
+        }]
+    }
+    current = record("The Basic plan costs $10 per month.")
+
+    result = source_monitor_assistant(current, previous)
+
+    assert result["status"] == "review"
+    assert result["snapshots"][0]["changed_since_checkpoint"] is True

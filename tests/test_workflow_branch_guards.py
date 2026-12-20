@@ -134,3 +134,21 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
     restore_position = workflow.index("Restore prior Gemini usage ledger", pytest_position)
     smoke_position = workflow.index("Run isolated article pipeline test", restore_position)
     assert offline_position < pytest_position < restore_position < smoke_position
+
+
+
+def test_missing_github_artifact_allows_dropbox_recovery_before_state_gate():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    restore_progress = _step_block(workflow, "Restore newest valid progress artifact")
+    restore_dropbox = _step_block(workflow, "Restore newest Dropbox snapshot when connected")
+    verify_state = _step_block(workflow, "Verify complete restored state")
+
+    assert "No GitHub progress artifact was found. Leaving the data directory ready" in restore_progress
+    assert "exit 1" not in restore_progress.split("No GitHub progress artifact was found.", 1)[-1]
+    assert "inputs.initialize_state == true" in restore_dropbox
+    assert workflow.index("Restore newest Dropbox snapshot when connected") < workflow.index(
+        "Verify complete restored state"
+    )
+    assert "Neither the saved GitHub artifact nor the Dropbox snapshot" in verify_state

@@ -1,5 +1,6 @@
 
 import copy
+import hashlib
 import os
 import re
 
@@ -44,6 +45,7 @@ from .article_writer import (
     write_article,
     validate_published_quotations,
     add_missing_direct_quote_links,
+    collect_published_quotation_issues,
     validate_repair_quotation_continuity,
 )
 from .evidence_assistant import audit_article_claims, audit_article_claims_incremental
@@ -53,6 +55,8 @@ from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
 from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
+
+MAX_REPAIR_ROUNDS = 3
 from .topic_manager import (
     find_duplicate_topic,
     find_topic_overlaps,
@@ -85,6 +89,129 @@ def _validate_article_quote_integrity(article_text, research_record):
     validate_published_quotations(
         article_text, sources, research_record.get("claim_evidence_map")
     )
+
+def _count_actionable_fact_findings(report):
+    """Count only unsupported/uncertain findings that the correction agent can fix."""
+    findings = report.get("findings", []) if isinstance(report, dict) else []
+    if not isinstance(findings, list):
+        return 0
+    return sum(
+        isinstance(item, dict)
+        and item.get("verdict") in {"unsupported", "uncertain"}
+        and isinstance(item.get("sentence"), str)
+        and bool(item["sentence"].strip())
+        for item in findings
+    )
+
+
+def _append_quotation_issues(fact_check_report, quotation_issues):
+    """Merge exact quotation failures into the correction-only fact-check queue."""
+    if not isinstance(fact_check_report, dict):
+        raise ValueError("Fact-check report is invalid for quotation review.")
+    if not isinstance(quotation_issues, list):
+        raise ValueError("Quotation integrity findings are invalid.")
+    if not quotation_issues:
+        return fact_check_report
+
+    findings = fact_check_report.get("findings")
+    if not isinstance(findings, list):
+        raise ValueError("Fact-check report has no structured findings.")
+    summary = fact_check_report.get("summary")
+    if not isinstance(summary, dict):
+        summary = {}
+        fact_check_report["summary"] = summary
+
+    for issue in quotation_issues:
+        if not isinstance(issue, dict):
+            raise ValueError("Quotation integrity finding is malformed.")
+        quotation = issue.get("quotation")
+        flagged_span = issue.get("sentence")
+        if not isinstance(quotation, str) or not quotation.strip():
+            raise ValueError("Quotation integrity finding has no exact quotation.")
+        if not isinstance(flagged_span, str) or not flagged_span.strip():
+            raise ValueError("Quotation integrity finding has no original article span.")
+
+        existing = next(
+            (
+                item for item in findings
+                if isinstance(item, dict)
+                and isinstance(item.get("sentence"), str)
+                and quotation in item["sentence"]
+                and item["sentence"] in flagged_span
+            ),
+            None,
+        )
+        if existing is not None:
+            previous_verdict = existing.get("verdict")
+            if previous_verdict == "supported":
+                summary["supported"] = max(0, summary.get("supported", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
+            elif previous_verdict == "uncertain":
+                summary["uncertain"] = max(0, summary.get("uncertain", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
+            elif previous_verdict == "non_factual":
+                summary["general_advice"] = max(0, summary.get("general_advice", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
+            existing["verdict"] = "unsupported"
+            if existing.get("issue_type") != "unsupported_fact":
+                existing["issue_type"] = "quotation_integrity"
+            existing["quotation_integrity_issue"] = True
+            existing["reason"] = (
+                str(existing.get("reason", ""))[:240]
+                + " "
+                + str(issue.get("reason", ""))[:300]
+            )[:600]
+            existing["source_url"] = issue.get("source_url") or existing.get("source_url", "")
+            existing["evidence_quote"] = issue.get("evidence_quote", "")
+            quote_issues = existing.get("quotation_integrity_issues", [])
+            if not isinstance(quote_issues, list):
+                quote_issues = []
+            if not any(
+                isinstance(saved_issue, dict)
+                and saved_issue.get("quotation") == quotation
+                and saved_issue.get("source_url") == issue.get("source_url", "")
+                for saved_issue in quote_issues
+            ):
+                quote_issues.append({
+                    "quotation": quotation[:500],
+                    "source_url": issue.get("source_url", "")[:2048],
+                    "evidence_quote": issue.get("evidence_quote", "")[:500],
+                    "reason": issue.get("reason", "")[:300],
+                })
+            existing["quotation_integrity_issues"] = quote_issues[:20]
+            existing.setdefault("quotation", quotation[:500])
+            continue
+
+        findings.append({
+            "sentence_number": len(findings) + 1,
+            "sentence": flagged_span,
+            "verdict": "unsupported",
+            "source_url": issue.get("source_url", ""),
+            "evidence_quote": issue.get("evidence_quote", ""),
+            "reason": issue.get("reason", "Quotation failed source verification.")[:300],
+            "issue_type": "quotation_integrity",
+            "quotation": quotation[:500],
+            "quotation_integrity_issues": [{
+                "quotation": quotation[:500],
+                "source_url": issue.get("source_url", "")[:2048],
+                "evidence_quote": issue.get("evidence_quote", "")[:500],
+                "reason": issue.get("reason", "")[:300],
+            }],
+        })
+        summary["unsupported"] = summary.get("unsupported", 0) + 1
+
+    summary["reviewed_sentences"] = len(findings)
+    summary["unsupported_facts"] = sum(
+        item.get("issue_type") in {"unsupported_fact", "quotation_integrity"}
+        or item.get("quotation_integrity_issue") is True
+        for item in findings if isinstance(item, dict)
+    )
+    fact_check_report["findings"] = findings
+    fact_check_report["passed"] = False
+    fact_check_report["status"] = "corrections_required"
+    fact_check_report["quotation_integrity_issues"] = quotation_issues
+    return fact_check_report
+
 
 REQUIRED_QUALITY_FIELDS = (
     "errors",
@@ -723,6 +850,7 @@ def _build_pipeline_gate_report(
     source_quality_audit,
     preflight_report,
     evidence_audit,
+    fact_check_report,
     assistant_report,
     quality_result,
     editorial_quality_passed,
@@ -747,9 +875,23 @@ def _build_pipeline_gate_report(
         else ("REVIEW" if preflight_status == "review" else "NOT_RUN")
     )
     evidence_gate = (
-        "PASS" if isinstance(evidence_audit, dict) and evidence_audit.get("passed") is True
+        "PASS"
+        if (
+            isinstance(evidence_audit, dict)
+            and evidence_audit.get("passed") is True
+            and isinstance(fact_check_report, dict)
+            and fact_check_report.get("passed") is True
+        )
         else "BLOCKED"
     )
+    evidence_errors = list(evidence_audit.get("errors", [])) if isinstance(evidence_audit, dict) else []
+    if isinstance(fact_check_report, dict):
+        evidence_errors.extend(fact_check_report.get("audit_errors", []))
+        evidence_errors.extend(
+            issue.get("reason", "Quotation integrity check failed.")
+            for issue in fact_check_report.get("quotation_integrity_issues", [])
+            if isinstance(issue, dict)
+        )
     citation = assistant_report.get("citation_integrity", {}) if isinstance(assistant_report, dict) else {}
     citation_gate = (
         "PASS" if isinstance(citation, dict) and citation.get("status") == "pass"
@@ -771,13 +913,44 @@ def _build_pipeline_gate_report(
         make_gate_result("research_readiness", readiness_gate),
         make_gate_result("claim_ledger", ledger_gate),
         make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
-        make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_audit.get("errors", []) if isinstance(evidence_audit, dict) else []),
+        make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_errors),
         make_gate_result("citation_integrity", citation_gate, errors=citation.get("errors", []) if isinstance(citation, dict) else []),
         make_gate_result("specialist_review", specialist_gate),
         make_gate_result("editorial_quality", editorial_gate, errors=quality_result.get("errors", [])),
         make_gate_result("duplicate_check", duplicate_gate, errors=duplicate_ids),
     ]
     return aggregate_gate_results(reports)
+
+
+def _compact_research_source_snapshot(research_record):
+    """Keep only source URLs and hashes for change detection across runs."""
+    if not isinstance(research_record, dict):
+        return None
+    source_records = research_record.get("sources")
+    if not isinstance(source_records, list):
+        source_url = research_record.get("source_url")
+        source_content = research_record.get("source_content")
+        source_records = (
+            [{"source_url": source_url, "content": source_content}]
+            if isinstance(source_url, str) and isinstance(source_content, str)
+            else []
+        )
+    snapshots = []
+    for item in source_records:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("source_url"), str)
+            or not item["source_url"].strip()
+            or not isinstance(item.get("content"), str)
+        ):
+            continue
+        snapshots.append({
+            "source_url": item["source_url"],
+            "content_sha256": hashlib.sha256(
+                item["content"].encode("utf-8")
+            ).hexdigest(),
+        })
+    return {"sources": snapshots} if snapshots else None
 
 
 def create_article(
@@ -787,7 +960,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 1100,
+    word_target: int = 1800,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
     vendor_domains: list[str] = None,
@@ -886,15 +1059,13 @@ def create_article(
         "vendor_domains",
         "source_role_version",
         "discovery_policy_version",
-        "pipeline_contract_id",
+        "research_policy_id",
     )
 
-    article_input_keys = (
-        "title",
-        "primary_keyword",
-        "word_target",
-        "editorial_policy_id",
-    )
+    # A word target or editorial-policy revision changes the quality review,
+    # not the already-written article or the underlying fetched research.
+    article_content_keys = ("title", "primary_keyword")
+    article_policy_keys = ("word_target", "editorial_policy_id")
 
     progress = get_topic_progress(topic_id, progress_path)
 
@@ -936,9 +1107,13 @@ def create_article(
             for key in research_input_keys
         )
 
-        article_changed = any(
+        article_content_changed = any(
             previous_inputs.get(key) != current_inputs[key]
-            for key in article_input_keys
+            for key in article_content_keys
+        )
+        article_policy_changed = any(
+            previous_inputs.get(key) != current_inputs[key]
+            for key in article_policy_keys
         )
 
         if research_changed:
@@ -946,24 +1121,38 @@ def create_article(
             # product monitor can compare it with newly fetched evidence.
             prior_research = checkpoint.get("research")
             if isinstance(prior_research, dict):
-                checkpoint["previous_research"] = copy.deepcopy(prior_research)
+                checkpoint["previous_research"] = _compact_research_source_snapshot(
+                prior_research
+            )
             for key in (
                 "research",
                 "article",
+                "original_article",
                 "quality",
                 "registration",
             ):
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
-        elif article_changed:
+        elif article_content_changed:
             for key in (
                 "article",
+                "original_article",
                 "quality",
                 "registration",
             ):
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
+
+        elif article_policy_changed:
+            # Reuse the original draft. The new editorial contract is enforced
+            # by fresh quality/evidence gates and targeted repair, never by
+            # silently paying to run the writer again.
+            for key in ("quality", "registration"):
+                checkpoint.pop(key, None)
+            checkpoint.pop("failure", None)
+
+    checkpoint["pipeline_inputs"] = current_inputs
 
     if find_duplicate_topic(title):
         if not progress or not checkpoint_matches_title(checkpoint, title):
@@ -1050,7 +1239,7 @@ def create_article(
             )
         except (TypeError, ValueError):
             research_record = None
-            for key in ("research", "article", "quality", "registration"):
+            for key in ("research", "article", "original_article", "quality", "registration"):
                 checkpoint.pop(key, None)
             checkpoint.pop("failure", None)
 
@@ -1114,7 +1303,12 @@ def create_article(
         if research_record.get("research_policy") != pipeline_contract["research_policy"]:
             raise ValueError("Saved research policy does not match the current pipeline contract.")
         if research_record.get("pipeline_contract_id") != pipeline_contract["contract_id"]:
-            raise ValueError("Saved research checkpoint has a missing or stale pipeline contract ID.")
+            # Contract/editorial revisions do not invalidate fetched evidence
+            # when the topic research policy, source inventory, and source-role
+            # versions are unchanged. Migrate only the contract handoff.
+            research_record["pipeline_contract_id"] = pipeline_contract["contract_id"]
+            research_record["pipeline_contract"] = pipeline_contract
+            checkpoint["research"] = research_record
 
     research_record["pipeline_contract"] = pipeline_contract
     # Re-verify even recovered research before any article-writing request.
@@ -1142,7 +1336,7 @@ def create_article(
             )
         except (TypeError, ValueError):
             article_record = None
-            for key in ("article", "quality", "registration"):
+            for key in ("article", "original_article", "quality", "registration"):
                 checkpoint.pop(key, None)
 
     if article_record is None:
@@ -1166,6 +1360,7 @@ def create_article(
                 primary_keyword,
                 research_record,
             )
+            checkpoint["original_article"] = article_record["article"]
         except Exception as error:
             _record_stage_failure(
                 topic_id, "draft", error, checkpoint,
@@ -1191,6 +1386,20 @@ def create_article(
             primary_keyword,
             research_record,
         )
+
+    # Keep the first writer draft as an immutable quotation reference across
+    # resumed repair runs. Older checkpoints are upgraded from their best
+    # available article version exactly once.
+    original_article = checkpoint.get("original_article")
+    if original_article is None:
+        original_article = article_record["article"]
+        checkpoint["original_article"] = original_article
+    elif (
+        not isinstance(original_article, str)
+        or not original_article.strip()
+        or len(original_article) > 100000
+    ):
+        raise ValueError("Saved original article quotation reference is invalid.")
 
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
@@ -1233,8 +1442,24 @@ def create_article(
 
         # Pre-review runs before the model-backed evidence audit. It flags
         # mixed advice/factual language and enforces the contract's modest
-        # completeness floor plus the hard 1,200-word maximum.
+        # completeness floor and tiered heading requirements; no word maximum.
         editorial_policy = pipeline_contract["editorial_policy"]
+        # Add deterministic source links to exact DIRECT quotations before review.
+        linked_article = add_missing_direct_quote_links(
+            article_record["article"],
+            research_record.get("sources", []),
+            research_record.get("claim_evidence_map", []),
+        )
+        if linked_article != article_record["article"]:
+            article_record = {
+                **article_record,
+                "article": linked_article,
+                "word_count": count_article_words(linked_article),
+            }
+            validate_article_checkpoint(
+                article_record, title, primary_keyword, research_record
+            )
+
         preflight_report = analyze_article_draft(
             article_record["article"],
             minimum_words=editorial_policy["minimum_words"],
@@ -1249,8 +1474,13 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Enforce exact source + DIRECT-ledger quotation integrity before any model review.
-        _validate_article_quote_integrity(article_record["article"], research_record)
+        # Collect exact quote failures for the correction agent. Do not reject
+        # an incorrect quotation before the repair stage has a chance to fix it.
+        quotation_issues = collect_published_quotation_issues(
+            article_record["article"],
+            research_record.get("sources", []),
+            research_record.get("claim_evidence_map", []),
+        )
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
@@ -1261,6 +1491,11 @@ def create_article(
         fact_check_report = build_fact_check_report(
             article_record["article"], evidence_audit, research_record
         )
+        fact_check_report = _append_quotation_issues(
+            fact_check_report, quotation_issues
+        )
+        if not quotation_issues:
+            _validate_article_quote_integrity(article_record["article"], research_record)
 
         quality_result = check_article_for_publication(
             article=article_record["article"],
@@ -1277,6 +1512,11 @@ def create_article(
             quality_result["passed"] = False
         quality_result["evidence_audit"] = evidence_audit
         quality_result["fact_check_report"] = fact_check_report
+        if not fact_check_report.get("passed"):
+            quality_result["errors"].append(
+                "Fact-check or quotation-integrity review found unresolved issues."
+            )
+            quality_result["passed"] = False
         if not evidence_audit.get("passed"):
             quality_result["errors"].append(
                 "Independent evidence audit rejected one or more article claims."
@@ -1302,22 +1542,26 @@ def create_article(
             quality_result["passed"] = False
         gate_report = _build_pipeline_gate_report(
             research_record, source_quality_audit, preflight_report,
-            evidence_audit, assistant_report, quality_result,
+            evidence_audit, fact_check_report, assistant_report, quality_result,
             editorial_quality_passed,
         )
         quality_result["gate_report"] = gate_report
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow one evidence-bounded repair attempt. Each attempt
-        # receives the latest independent diagnostics and is followed by a
-        # completely fresh preflight, evidence audit, fact-check report, and
-        # specialist review. The repair agent never approves its own output.
+        # Allow up to three evidence-bounded correction rounds. Each round
+        # receives the latest diagnostics and is followed by fresh preflight,
+        # incremental evidence verification, fact-checking, and specialist
+        # review. Stop early when the article passes or factual findings do
+        # not decrease; the repair agent never approves its own output.
         repair_history = []
-        for repair_attempt in range(1, 2):
+        for repair_attempt in range(1, MAX_REPAIR_ROUNDS + 1):
             if quality_result["passed"]:
                 break
 
+            actionable_findings_before = _count_actionable_fact_findings(
+                fact_check_report
+            )
             repair_report = repair_article(
                 article=article_record["article"],
                 research_record=assistant_research_record,
@@ -1327,6 +1571,7 @@ def create_article(
                     "fact_check_report": fact_check_report,
                     "assistant_suite": assistant_report,
                     "preflight": preflight_report,
+                    "original_article": original_article,
                 },
                 title=article_record["title"],
                 primary_keyword=primary_keyword,
@@ -1345,6 +1590,7 @@ def create_article(
                 quality_result["repair_agent"] = {
                     "agent": "article_repair",
                     "attempts": repair_attempt,
+                    "maximum_rounds": MAX_REPAIR_ROUNDS,
                     "history": repair_history,
                     "approval_granted": False,
                 }
@@ -1376,7 +1622,7 @@ def create_article(
             # wording must be an exact DIRECT-ledger quotation from the same
             # fetched source; the publication validator independently checks it.
             validate_repair_quotation_continuity(
-                article_record["article"],
+                original_article,
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
@@ -1404,6 +1650,7 @@ def create_article(
                     "agent": "article_repair",
                     "model": repair_report["model"],
                     "attempts": repair_attempt,
+                    "maximum_rounds": MAX_REPAIR_ROUNDS,
                     "history": repair_history,
                     "approval_granted": False,
                 },
@@ -1437,6 +1684,14 @@ def create_article(
             fact_check_report = build_fact_check_report(
                 repaired_text, evidence_audit, research_record
             )
+            quotation_issues = collect_published_quotation_issues(
+                repaired_text,
+                research_record.get("sources", []),
+                research_record.get("claim_evidence_map", []),
+            )
+            fact_check_report = _append_quotation_issues(
+                fact_check_report, quotation_issues
+            )
             quality_result = check_article_for_publication(
                 article=repaired_text,
                 primary_keyword=primary_keyword,
@@ -1451,6 +1706,11 @@ def create_article(
                 quality_result["passed"] = False
             quality_result["evidence_audit"] = evidence_audit
             quality_result["fact_check_report"] = fact_check_report
+            if not fact_check_report.get("passed"):
+                quality_result["errors"].append(
+                    "Fact-check or quotation-integrity review found unresolved issues."
+                )
+                quality_result["passed"] = False
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
@@ -1472,18 +1732,36 @@ def create_article(
                 quality_result["passed"] = False
             gate_report = _build_pipeline_gate_report(
                 research_record, source_quality_audit, preflight_report,
-                evidence_audit, assistant_report, quality_result,
+                evidence_audit, fact_check_report, assistant_report, quality_result,
                 editorial_quality_passed,
             )
             quality_result["gate_report"] = gate_report
             quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
             quality_result["passed"] = gate_report["passed"]
+            actionable_findings_after = _count_actionable_fact_findings(
+                fact_check_report
+            )
+            progress_made = actionable_findings_after < actionable_findings_before
+            repair_history[-1]["actionable_findings_before"] = actionable_findings_before
+            repair_history[-1]["actionable_findings_after"] = actionable_findings_after
+            repair_history[-1]["progress_made"] = progress_made
             quality_result["repair_agent"] = {
                 "agent": "article_repair",
                 "attempts": repair_attempt,
+                "maximum_rounds": MAX_REPAIR_ROUNDS,
                 "history": repair_history,
                 "approval_granted": False,
             }
+            if quality_result["passed"]:
+                break
+            if not progress_made:
+                repair_history[-1]["stop_reason"] = (
+                    "The independent fact-check did not show fewer actionable "
+                    "unsupported or uncertain findings; further repair calls stopped."
+                )
+                quality_result["repair_agent"]["history"] = repair_history
+                quality_result["repair_agent"]["stop_reason"] = "no_measurable_progress"
+                break
 
         validate_quality_result(quality_result)
     except Exception as error:
@@ -1521,6 +1799,7 @@ def create_article(
         "research": research_record,
         "source_quality_audit": source_quality_audit,
         "article": article_record,
+        "original_article": original_article,
         "quality": quality_result,
         "evidence_audit": evidence_audit,
         "pipeline_inputs": current_inputs,

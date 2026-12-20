@@ -2,6 +2,8 @@ import math
 import socket
 import time
 
+import httpx
+
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
@@ -11,12 +13,12 @@ from google.genai import types as genai_types
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
-MAX_RETRY_ATTEMPTS = 5
+MAX_RETRY_ATTEMPTS = 4
 MAX_RETRY_DELAY_SECONDS = 60
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
-# Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
-GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
+# Per-request Gemini HTTP deadline: five minutes (milliseconds).
+GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
@@ -25,26 +27,13 @@ def gemini_http_options():
         retry_options=genai_types.HttpRetryOptions(attempts=1),
     )
 
-_HTTP_TRANSPORT_ERRORS = []
 
-try:
-    import httpx2
-    _HTTP_TRANSPORT_ERRORS.append(httpx2.TransportError)
-except ImportError:
-    pass
-
-try:
-    import httpx
-    _HTTP_TRANSPORT_ERRORS.append(httpx.TransportError)
-except ImportError:
-    pass
-
-RETRYABLE_NETWORK_ERRORS = tuple(dict.fromkeys([
+RETRYABLE_NETWORK_ERRORS = (
     TimeoutError,
     socket.timeout,
     ConnectionError,
-    *_HTTP_TRANSPORT_ERRORS,
-]))
+    httpx.TransportError,
+)
 
 
 def get_status_code(error: Exception):
@@ -66,8 +55,115 @@ def get_status_code(error: Exception):
     return None
 
 
+def _error_text_for_classification(error: Exception) -> str:
+    """Read error metadata for routing decisions without logging sensitive text."""
+    parts = [str(error)]
+    for attribute in ("message", "details", "status"):
+        value = getattr(error, attribute, None)
+        if isinstance(value, str):
+            parts.append(value)
+    response = getattr(error, "response", None)
+    if response is not None:
+        try:
+            value = getattr(response, "text", None)
+        except Exception:
+            value = None
+        if isinstance(value, str):
+            parts.append(value)
+    return " ".join(parts).casefold()
+
+
+def is_model_access_error(error: Exception) -> bool:
+    """Identify model/tier access failures that should fail over immediately."""
+    status = get_status_code(error)
+    if status not in {400, 403, 404, 429}:
+        return False
+    message = _error_text_for_classification(error)
+    permanent_markers = (
+        "limit: 0",
+        "limit=0",
+        "limit '0'",
+        'limit "0"',
+        "limit of 0",
+        "limit is 0",
+        "quota_limit_value: 0",
+        "quota_limit_value=0",
+        '"quota_limit_value": "0"',
+        "'quota_limit_value': '0'",
+        "quota limit value is 0",
+        "not available on the free tier",
+        "not available on free tier",
+        "free tier is not available",
+        "requires a paid tier",
+        "requires paid tier",
+        "requires billing",
+        "billing is not enabled",
+        "billing not enabled",
+        "model not found",
+        "not found for api version",
+        "model is not available for this project",
+        "model not available for this project",
+        "model is not supported for generatecontent",
+    )
+    return any(marker in message for marker in permanent_markers)
+
+
+def is_permanent_quota_error(error: Exception) -> bool:
+    """Avoid retries when payment, project spend, or quota requires user action."""
+    status = get_status_code(error)
+    # HTTP 402 is Payment Required, including depleted Gemini prepayment credits.
+    if status == 402:
+        return True
+    if status not in {403, 429}:
+        return False
+    message = _error_text_for_classification(error)
+    permanent_markers = (
+        "spend cap exceeded",
+        "project spend cap",
+        "prepay balance is depleted",
+        "prepay funds depleted",
+        "prepayment credits are depleted",
+        "prepayment credit is depleted",
+        "prepaid credits are depleted",
+        "prepaid balance is depleted",
+        "insufficient funds",
+        "payment required",
+        "check your plan and billing details",
+        "billing account is disabled",
+        "billing account disabled",
+        "daily request limit",
+        "requests per day",
+        "request limit per day",
+        "rpd limit",
+        "daily quota exhausted",
+        "daily quota exceeded",
+        "generaterequestsperdayperprojectpermodel",
+        "requestsperdayperprojectpermodel",
+        "generate_content_free_tier_requests",
+    )
+    return any(marker in message for marker in permanent_markers)
+
+
+def is_model_daily_quota_error(error: Exception) -> bool:
+    """Identify a per-model daily quota so a distinct model can be tried once."""
+    if get_status_code(error) != 429:
+        return False
+    message = _error_text_for_classification(error)
+    model_quota_markers = (
+        "generaterequestsperdayperprojectpermodel",
+        "requestsperdayperprojectpermodel",
+        "generate_content_free_tier_requests",
+        "daily request limit for this model",
+        "daily quota for this model",
+        "model-specific daily quota",
+    )
+    return any(marker in message for marker in model_quota_markers)
+
+
 def is_retryable_error(error: Exception) -> bool:
-    """Return whether an API/network error is safe to retry or fail over."""
+    """Retry transient failures, not exhausted model/tier entitlements."""
+    if is_model_access_error(error) or is_permanent_quota_error(error):
+        return False
     return (
         get_status_code(error) in RETRYABLE_STATUS_CODES
         or isinstance(error, RETRYABLE_NETWORK_ERRORS)
@@ -93,8 +189,8 @@ def validate_delay(name: str, value: float) -> None:
 
 def run_with_retry(
     operation: Callable[[], T],
-    max_attempts: int = 5,
-    base_delay: float = 5,
+    max_attempts: int = 4,
+    base_delay: float = 2,
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
@@ -176,12 +272,22 @@ def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     bounded_config = _bounded_generation_config(config, model)
-    reserve_gemini_request(model, prompt)
-    return client.models.generate_content(
+    reservation = reserve_gemini_request(model, prompt)
+    response = client.models.generate_content(
         model=model,
         contents=prompt,
         config=bounded_config,
     )
+    try:
+        record_gemini_response_usage(reservation, response)
+    except Exception as error:
+        # The request reservation remains recorded. Do not discard a successful
+        # article/research response because optional token telemetry failed.
+        print(
+            "Gemini response token telemetry could not be saved: "
+            + type(error).__name__
+        )
+    return response
 
 
 def generate_content_with_fallback(
@@ -191,7 +297,7 @@ def generate_content_with_fallback(
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
     config=None,
-    max_attempts=5,
+    max_attempts=4,
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
@@ -207,18 +313,37 @@ def generate_content_with_fallback(
         )
         return response, primary_model
     except Exception as error:
+        model_access_failure = is_model_access_error(error)
+        model_daily_quota_failure = is_model_daily_quota_error(error)
         if (
             not allow_fallback
-            or not is_retryable_error(error)
+            or not (
+                is_retryable_error(error)
+                or model_access_failure
+                or model_daily_quota_failure
+            )
             or fallback_model == primary_model
         ):
             raise
 
-        print(
-            "Primary Gemini model temporarily unavailable after retries "
-            f"({_safe_error_label(error)}). "
-            f"Trying fallback model: {fallback_model}."
-        )
+        if model_access_failure:
+            print(
+                "Primary Gemini model is unavailable to this API tier "
+                f"({_safe_error_label(error)}). "
+                f"Trying fallback model: {fallback_model}."
+            )
+        elif model_daily_quota_failure:
+            print(
+                "Primary Gemini model daily quota is exhausted "
+                f"({_safe_error_label(error)}). "
+                f"Trying the distinct fallback model once within its own quota."
+            )
+        else:
+            print(
+                "Primary Gemini model temporarily unavailable after retries "
+                f"({_safe_error_label(error)}). "
+                f"Trying fallback model: {fallback_model}."
+            )
 
     try:
         response = run_with_retry(

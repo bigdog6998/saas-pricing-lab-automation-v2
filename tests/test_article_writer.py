@@ -52,7 +52,7 @@ class FakeClient:
         self.closed = True
 
 
-def valid_research_record(word_target=1100):
+def valid_research_record(word_target=1800):
     record = {
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
@@ -144,7 +144,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-4-carbon"
-    assert fake_client.models.config.max_output_tokens == 8192
+    assert fake_client.models.config.max_output_tokens == 32768
     assert fake_client.models.config.thinking_config.thinking_level.value == "MEDIUM"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
@@ -472,24 +472,24 @@ def test_article_writer_rejects_non_article_responses(
     assert fake_client.closed is True
 
 
-def test_article_writer_rejects_oversized_article(monkeypatch):
-    oversized_text = (
-        "# Best CRM Software\n\n"
-        + ("Useful article content. " * 5000)
+def test_article_writer_accepts_articles_above_1200_words(monkeypatch):
+    long_text = (
+        "# Best CRM Software\n\n## Overview\n\n## Features\n\n## Buyer Considerations\n\n"
+        + ("Useful article content. " * 2500)
     )
 
     fake_client = setup_fake_client(
         monkeypatch,
-        response=type("Response", (), {"text": oversized_text})(),
+        response=type("Response", (), {"text": long_text})(),
     )
 
-    with pytest.raises(RuntimeError, match="hard maximum is 1200"):
-        article_writer.write_article(
-            title="Best CRM Software",
-            research_record=valid_research_record(),
-            primary_keyword="best CRM software",
-        )
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
 
+    assert result["word_count"] > 1200
     assert fake_client.closed is True
 
 
@@ -572,11 +572,11 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     normalized_prompt = " ".join(calls[0].split())
     assert "meaningful editorial target" in normalized_prompt
     assert "not a rigid quota" in normalized_prompt
-    assert "must never exceed 1,200 words" in normalized_prompt
+    assert "There is no maximum article word count" in normalized_prompt
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
-    assert "three at exactly 1,200 words" in normalized_prompt
+    assert "three for 1,200 words or more" in normalized_prompt
     assert "rather than compressing away material qualifications" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
     assert "Do not include direct quotations" in calls[0]
@@ -912,3 +912,326 @@ def test_writer_stops_before_gemini_when_research_notes_exceed_prompt_budget(mon
         )
 
     assert client_calls == []
+
+
+
+def test_repair_cannot_remove_an_original_quote_verified_by_source_and_ledger():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    original = f'# Pricing Guide\\n\\nThe vendor states, "{quote}"'
+    repaired = "# Pricing Guide\\n\\nThe vendor pricing is described above."
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    with pytest.raises(ValueError, match="removed an original quotation that was already verified"):
+        article_writer.validate_repair_quotation_continuity(
+            original, repaired, sources, ledger
+        )
+
+
+def test_repair_can_remove_an_original_quote_that_cannot_be_verified():
+    source_url = "https://example.com/pricing"
+    original_quote = "The Basic plan costs $999 monthly."
+    original = f'# Pricing Guide\\n\\nThe vendor states, "{original_quote}"'
+    repaired = "# Pricing Guide\\n\\nThe fetched pricing source does not state this amount."
+    sources = [{"source_url": source_url, "content": "The Basic plan costs $10 monthly."}]
+    ledger = [{
+        "claim": "The Basic plan costs $10 monthly.",
+        "source_url": source_url,
+        "quote": "The Basic plan costs $10 monthly.",
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_repair_quotation_continuity(
+        original, repaired, sources, ledger
+    )
+
+
+def test_quote_issue_collector_routes_unverified_quotes_to_repair():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $999 monthly."
+    article = f'# Pricing Guide\\n\\nThe vendor states, "{quote}"'
+    sources = [{"source_url": source_url, "content": "The Basic plan costs $10 monthly."}]
+    ledger = [{
+        "claim": "The Basic plan costs $10 monthly.",
+        "source_url": source_url,
+        "quote": "The Basic plan costs $10 monthly.",
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+
+    assert len(issues) == 1
+    assert issues[0]["quotation"] == quote
+    assert issues[0]["verdict"] == "unsupported"
+    assert issues[0]["issue_type"] == "quotation_integrity"
+    assert quote in issues[0]["sentence"]
+
+
+def test_quote_issue_collector_accepts_exact_direct_quote_with_source_link():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = f'# Pricing Guide\\n\\nThe vendor states, "{quote}" [Source]({source_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    assert article_writer.collect_published_quotation_issues(article, sources, ledger) == []
+
+
+
+def test_published_quotation_inside_markdown_link_is_still_verified():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = f'# Pricing Guide\n\n["{quote}"]({source_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
+
+
+
+def test_published_quote_scanner_ignores_code_block_strings():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\n\n"
+        "\x60\x60\x60python\n"
+        'example = "This fabricated quote is only code."\n'
+        "\x60\x60\x60\n\n"
+        f'The vendor states, "{quote}" [Source]({source_url})'
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
+
+
+def test_published_quote_scanner_decodes_html_entities():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = f'# Pricing Guide\n\nThe vendor states: &quot;{quote}&quot; [Source]({source_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
+
+
+
+def test_missing_quote_link_repair_does_not_modify_code_blocks():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = (
+        "# Pricing Guide\n\n"
+        "\x60\x60\x60python\n"
+        f'example = "{quote}"\n'
+        "\x60\x60\x60\n\n"
+        "No direct quotation appears in the prose."
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    assert article_writer.add_missing_direct_quote_links(article, sources, ledger) == article
+
+
+def test_missing_quote_link_repair_inserts_after_existing_markdown_link():
+    source_url = "https://example.com/pricing"
+    wrong_url = "https://example.org/overview"
+    quote = "The Pro plan costs $20 per month."
+    article = f'# Pricing Guide\n\n["{quote}"]({wrong_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+
+    assert repaired == article + f" [Source]({source_url})"
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+
+
+def test_quote_in_markdown_link_title_is_not_treated_as_article_quote():
+    source_url = "https://example.com/pricing"
+    title = "The Pro plan costs $20 per month."
+    article = f'[pricing]({source_url} "{title}")'
+    sources = [{"source_url": source_url, "content": title}]
+    ledger = [{
+        "claim": title,
+        "source_url": source_url,
+        "quote": title,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    assert article_writer.collect_published_quotation_issues(article, sources, ledger) == []
+
+
+
+def test_quote_link_inside_code_block_does_not_satisfy_published_citation():
+    source_url = "https://example.com/pricing"
+    quote = "The Pro plan costs $20 per month."
+    article = (
+        "# Pricing Guide\n\n"
+        f'The vendor states, "{quote}".\n\n'
+        "\x60\x60\x60markdown\n"
+        f'[Source]({source_url})\n'
+        "\x60\x60\x60"
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "clickable link" in issues[0]["reason"]
+
+
+
+def test_html_encoded_quote_issue_preserves_original_paragraph_span():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    paragraph = f'The vendor states: &quot;{quote}&quot;.'
+    issues = article_writer.collect_published_quotation_issues(
+        paragraph,
+        [{"source_url": source_url, "content": quote}],
+        [{
+            "claim": quote,
+            "source_url": source_url,
+            "quote": quote,
+            "qualification": "As stated on the official pricing page.",
+            "evidence_status": "DIRECT",
+        }],
+    )
+
+    assert len(issues) == 1
+    assert issues[0]["sentence"] == paragraph
+
+
+
+def test_quote_link_must_match_the_direct_ledger_source_url():
+    quote = "The Basic plan costs $10 monthly."
+    source_a = "https://vendor.example/pricing"
+    source_b = "https://publisher.example/vendor-pricing"
+    sources = [
+        {"source_url": source_a, "content": quote},
+        {"source_url": source_b, "content": quote},
+    ]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_a,
+        "quote": quote,
+        "qualification": "As stated on the vendor pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+    article = f'# Pricing Guide\n\nThe vendor states, "{quote}" [Source]({source_b})'
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "matching fetched source" in issues[0]["reason"]
+    with pytest.raises(ValueError, match="clickable reference"):
+        article_writer.validate_published_quotations(article, sources, ledger)
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert source_a in repaired
+
+
+def test_quote_link_in_sources_section_does_not_satisfy_inline_paragraph():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\n\n"
+        f'The vendor states, "{quote}"\n\n'
+        "## Sources\n"
+        f"[Source 1]({source_url})"
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert "same paragraph" in issues[0]["reason"]
+    with pytest.raises(ValueError, match="same paragraph"):
+        article_writer.validate_published_quotations(article, sources, ledger)
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert repaired.count(source_url) == 2
+
+
+def test_repeated_quote_requires_a_source_link_in_each_paragraph():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\n\n"
+        f'First paragraph: "{quote}" [Source 1]({source_url}).\n\n'
+        f'Second paragraph repeats "{quote}".'
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    issues = article_writer.collect_published_quotation_issues(article, sources, ledger)
+    assert len(issues) == 1
+    assert issues[0]["sentence"].startswith("Second paragraph")
+
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    article_writer.validate_published_quotations(repaired, sources, ledger)
+    assert repaired.count(source_url) == 2

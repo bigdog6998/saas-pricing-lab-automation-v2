@@ -16,11 +16,37 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from urllib.request import HTTPRedirectHandler, build_opener
 from pathlib import Path, PurePosixPath
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Never forward Dropbox credentials or file payloads through redirects."""
+
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        return None
+
+
+def _open_no_redirect(request, timeout):
+    """Open one Dropbox request without following an HTTP redirect."""
+    opener = build_opener(_NoRedirectHandler())
+    return opener.open(request, timeout=timeout)
+
 
 MANIFEST_NAME = "backup-manifest.json"
 REQUIRED_FILES = ("progress.json", "topics.json")
 OPTIONAL_STATE_FILES = ("gemini_usage.json",)
+TRANSIENT_LOCK_FILES = frozenset({
+    "progress.json.lock",
+    "topics.json.lock",
+    "gemini_usage.json.lock",
+})
+ALLOWED_ROOT_ENTRIES = frozenset({
+    *REQUIRED_FILES,
+    *OPTIONAL_STATE_FILES,
+    "content",
+    "research",
+    *TRANSIENT_LOCK_FILES,
+})
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_UNPACKED_BYTES = 500 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 10_001  # Includes the manifest entry.
@@ -59,12 +85,39 @@ def _safe_relative(name: str) -> str:
     return path.as_posix()
 
 
+def dropbox_content_hash(path: str | Path) -> str:
+    """Calculate Dropbox's 4 MiB block-based content hash for a local file."""
+    block_hashes = []
+    with Path(path).open("rb") as handle:
+        while True:
+            block = handle.read(4 * 1024 * 1024)
+            if not block:
+                break
+            block_hashes.append(hashlib.sha256(block).digest())
+    return hashlib.sha256(b"".join(block_hashes)).hexdigest()
+
+
 def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
     """Create one compressed snapshot of state, article content, and research cache."""
-    root = Path(data_dir).resolve()
+    source_root = Path(data_dir)
+    if source_root.is_symlink():
+        raise BackupError("Backup source directory must not be a symbolic link.")
+    root = source_root.resolve()
     output = Path(archive_path)
     if not root.is_dir():
         raise BackupError("Backup source directory is unavailable.")
+
+    unexpected = {item.name for item in root.iterdir()} - ALLOWED_ROOT_ENTRIES
+    if unexpected:
+        raise BackupError(
+            "Backup source contains unrecognized data entries; refusing to omit them."
+        )
+    for lock_name in TRANSIENT_LOCK_FILES:
+        lock_path = root / lock_name
+        if lock_path.is_symlink() or (
+            lock_path.exists() and not lock_path.is_file()
+        ):
+            raise BackupError("Backup source contains an invalid transient lock file.")
 
     selected = []
     for required in REQUIRED_FILES:
@@ -144,9 +197,25 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
             with zipfile.ZipFile(
                 candidate, "w", compression=compression, compresslevel=level
             ) as archive:
-                archive.writestr(MANIFEST_NAME, manifest_bytes)
-                for path, entry in zip(selected, files):
-                    archive.write(path, entry["path"])
+                manifest_info = zipfile.ZipInfo(
+                    MANIFEST_NAME, date_time=(1980, 1, 1, 0, 0, 0)
+                )
+                manifest_info.compress_type = compression
+                manifest_info.create_system = 3
+                manifest_info.external_attr = 0o100644 << 16
+                archive.writestr(manifest_info, manifest_bytes)
+                for source_path, entry in zip(selected, files):
+                    info = zipfile.ZipInfo(
+                        entry["path"], date_time=(1980, 1, 1, 0, 0, 0)
+                    )
+                    info.compress_type = compression
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    with source_path.open("rb") as source_handle:
+                        with archive.open(info, "w") as archive_handle:
+                            shutil.copyfileobj(
+                                source_handle, archive_handle, 1024 * 1024
+                            )
         best = min(temporary_paths, key=lambda candidate: candidate.stat().st_size)
         if best.stat().st_size > MAX_ARCHIVE_BYTES:
             raise BackupError("Compressed backup exceeds the allowed upload size.")
@@ -297,7 +366,7 @@ class DropboxClient:
     def _request(self, url: str, data: bytes, headers: dict) -> bytes:
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with _open_no_redirect(request, timeout=self.timeout) as response:
                 raw = response.read(MAX_API_RESPONSE_BYTES + 1)
                 if len(raw) > MAX_API_RESPONSE_BYTES:
                     raise BackupError("Dropbox API response exceeded the safe size limit.")
@@ -412,8 +481,17 @@ class DropboxClient:
         except (ValueError, TypeError, json.JSONDecodeError) as error:
             raise BackupError("Dropbox returned an invalid API response.") from error
 
-    def list_backups(self, folder: str = "/snapshots") -> list[dict]:
-        """List all backup metadata pages; never downloads or deletes remote files."""
+    def list_backups(
+        self, folder: str = "/snapshots", include_baseline: bool = False
+    ) -> list[dict]:
+        """List canonical snapshots; optionally include the one-time baseline."""
+        if not isinstance(include_baseline, bool):
+            raise BackupError("Dropbox snapshot listing options are invalid.")
+        snapshot_pattern = (
+            r"saas-pricing-lab-(?:[0-9]+-[0-9]+|baseline-[0-9]+)\.zip"
+            if include_baseline
+            else r"saas-pricing-lab-[0-9]+-[0-9]+\.zip"
+        )
         if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
             raise BackupError("Dropbox backup folder is invalid.")
         listing_payload = {
@@ -446,16 +524,22 @@ class DropboxClient:
                     isinstance(entry, dict)
                     and entry.get(".tag") == "file"
                     and isinstance(entry.get("name"), str)
-                    and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\.zip", entry["name"])
+                    and re.fullmatch(snapshot_pattern, entry["name"])
                     and isinstance(entry.get("path_display"), str)
                     and isinstance(entry.get("size"), int)
                     and not isinstance(entry.get("size"), bool)
                     and entry["size"] >= 0
                 ):
+                    content_hash = entry.get("content_hash")
+                    if not isinstance(content_hash, str) or not re.fullmatch(
+                        r"[a-f0-9]{64}", content_hash
+                    ):
+                        content_hash = None
                     backups.append({
                         "name": entry["name"],
                         "path": entry["path_display"],
                         "size": entry["size"],
+                        "content_hash": content_hash,
                         "rev": entry.get("rev"),
                         "server_modified": entry.get("server_modified"),
                     })
@@ -508,7 +592,7 @@ class DropboxClient:
                 temporary = Path(handle.name)
                 total = 0
                 try:
-                    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    with _open_no_redirect(request, timeout=self.timeout) as response:
                         while True:
                             # Read at most one bounded chunk beyond the limit.
                             chunk = response.read(min(1024 * 1024, MAX_ARCHIVE_BYTES - total + 1))

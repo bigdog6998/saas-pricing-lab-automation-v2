@@ -12,8 +12,10 @@ from src.pipeline_contract import build_pipeline_contract
 
 from src.article_repair_agent import (
     _actionable_repair_findings,
+    _build_compact_repair_brief,
     _apply_repair_patches,
     _normalise_quote,
+    _original_quote_reference,
     _source_records,
     repair_article,
 )
@@ -214,7 +216,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
     assert selected_models == [("gemini-3.8-flash", "gemini-3.8-flash")]
-    assert retry_settings[0]["config"].max_output_tokens == 8192
+    assert retry_settings[0]["config"].max_output_tokens == 16384
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
@@ -428,3 +430,301 @@ def test_repair_fails_closed_when_passed_report_contains_unsupported_findings():
                 "verdict": "unsupported",
             }],
         })
+
+
+
+def test_repair_processes_all_findings_in_separate_bounded_batches(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    sentences = [
+        f"The Basic plan costs $20 monthly for scenario {index}."
+        for index in range(1, 8)
+    ]
+    article = "# Pricing Guide\\n\\n## Pricing\\n\\n" + "\\n\\n".join(sentences)
+    prompts = []
+    batches = [sentences[:6], sentences[6:]]
+
+    class FakeResponse:
+        def __init__(self, text):
+            self.text = text
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            batch = batches[len(prompts)]
+            prompts.append(contents)
+            return FakeResponse(json.dumps({
+                "patches": [{
+                    "original_text": sentence,
+                    "replacement_text": "The Basic plan costs $10 monthly.",
+                    "reason": "The matching official source confirms the $10 monthly price.",
+                } for sentence in batch]
+            }))
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.models = FakeModels()
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+
+    clients = []
+    def make_client(**kwargs):
+        client = FakeClient(**kwargs)
+        clients.append(client)
+        return client
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(repair_module.genai, "Client", make_client)
+
+    def fake_generate(client, prompt, model, fallback, **kwargs):
+        return client.models.generate_content(model=model, contents=prompt), model
+
+    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fake_generate)
+
+    record = _repair_inputs()
+    findings = [{
+        "sentence_number": index,
+        "sentence": sentence,
+        "verdict": "unsupported",
+        "source_url": "https://vendor.example/pricing",
+        "evidence_quote": "The Basic plan costs $10 monthly.",
+        "reason": "The sentence states an unsupported $20 amount.",
+    } for index, sentence in enumerate(sentences, start=1)]
+    result = repair_article(
+        article=article,
+        research_record=record,
+        diagnostics={"fact_check_report": {"passed": False, "findings": findings}},
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+
+    assert len(prompts) == 2
+    assert result["attempts"] == 2
+    assert result["patch_count"] == 7
+    assert result["article"].count("The Basic plan costs $10 monthly.") == 7
+    assert clients[0].closed is True
+
+
+
+def test_repair_brief_rejects_word_prefix_as_direct_source_quote():
+    url = "https://vendor.example/pricing"
+    source_text = "The Basic plans cost $10 monthly."
+    records = [{"source_url": url, "content": source_text}]
+    ledger = [{
+        "claim": "The Basic plan costs $10 monthly.",
+        "source_url": url,
+        "quote": "The Basic plan",
+        "qualification": "Plan name only.",
+        "evidence_status": "DIRECT",
+    }]
+    sentence = "The Basic plan costs $10 monthly."
+    report = {
+        "passed": False,
+        "findings": [{
+            "verdict": "unsupported",
+            "sentence": sentence,
+            "source_url": url,
+            "evidence_quote": "",
+            "reason": "The price is not supported by this excerpt.",
+        }],
+    }
+
+    with pytest.raises(ValueError, match="without matching source evidence"):
+        _build_compact_repair_brief(sentence, report, records, ledger)
+
+
+def test_compact_repair_brief_carries_every_quote_issue_and_matching_source():
+    url_a = "https://vendor.example/basic"
+    url_b = "https://vendor.example/pro"
+    quote_a = "The Basic plan costs $10 monthly."
+    quote_b = "The Pro plan includes unlimited seats."
+    article = f'The vendor states "{quote_a}" and "{quote_b}".'
+    source_records = [
+        {"source_url": url_a, "content": quote_a},
+        {"source_url": url_b, "content": quote_b},
+    ]
+    ledger = [
+        {
+            "claim": quote_a,
+            "source_url": url_a,
+            "quote": quote_a,
+            "qualification": "Basic plan price.",
+            "evidence_status": "DIRECT",
+        },
+        {
+            "claim": quote_b,
+            "source_url": url_b,
+            "quote": quote_b,
+            "qualification": "Pro plan seats.",
+            "evidence_status": "DIRECT",
+        },
+    ]
+    quote_issues = [
+        {
+            "quotation": quote_a,
+            "source_url": url_a,
+            "evidence_quote": quote_a,
+            "reason": "First quote requires correction.",
+        },
+        {
+            "quotation": quote_b,
+            "source_url": url_b,
+            "evidence_quote": quote_b,
+            "reason": "Second quote requires correction.",
+        },
+    ]
+    report = {
+        "findings": [{
+            "sentence": article,
+            "verdict": "unsupported",
+            "source_url": url_a,
+            "evidence_quote": "",
+            "reason": "Two quotations need correction.",
+            "quotation_integrity_issues": quote_issues,
+        }]
+    }
+
+    brief = _build_compact_repair_brief(article, report, source_records, ledger)
+
+    assert brief[0]["quotation_integrity_issues"] == quote_issues
+    assert {item["source_url"] for item in brief[0]["evidence"]} == {url_a, url_b}
+
+
+
+def test_repair_engine_receives_exact_first_draft_quotes_and_direct_status():
+    source_url = "https://vendor.example/pricing"
+    verified_quote = "The Basic plan costs $10 monthly."
+    unverified_quote = "The Premium plan includes 10 seats."
+    original_article = (
+        f'The vendor states, "{verified_quote}".\\n\\n'
+        f'The draft also says, "{unverified_quote}".'
+    )
+    sources = [{
+        "source_url": source_url,
+        "content": verified_quote,
+    }]
+    ledger = [{
+        "source_url": source_url,
+        "quote": verified_quote,
+        "evidence_status": "DIRECT",
+    }]
+
+    reference = json.loads(
+        _original_quote_reference(original_article, sources, ledger)
+    )
+
+    assert reference == [
+        {
+            "q": verified_quote,
+            "direct": [source_url],
+        },
+        {
+            "q": unverified_quote,
+            "direct": [],
+        },
+    ]
+
+
+
+def test_repair_quote_reference_filters_to_quotes_in_current_batch():
+    source_url = "https://vendor.example/pricing"
+    first = "The Basic plan costs $10 monthly."
+    second = "The Premium plan includes 10 seats."
+    original_article = f'The vendor states, "{first}".\n\nThe draft also says, "{second}".'
+    sources = [{"source_url": source_url, "content": first}]
+    ledger = [{"source_url": source_url, "quote": first, "evidence_status": "DIRECT"}]
+
+    reference = json.loads(_original_quote_reference(
+        original_article,
+        sources,
+        ledger,
+        relevant_quotations=[second],
+    ))
+
+    assert reference == [{
+        "original_quote": second,
+        "verified_direct_source_urls": [],
+    }]
+
+
+
+def test_repair_splits_batch_after_gemini_max_tokens_and_completes_each_finding(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    article = (
+        "# Pricing Guide\n\n"
+        "The Basic plan costs $20 monthly. The Pro plan costs $30 monthly."
+    )
+    sentences = [
+        "The Basic plan costs $20 monthly.",
+        "The Pro plan costs $30 monthly.",
+    ]
+    findings = [{
+        "sentence_number": index,
+        "sentence": sentence,
+        "verdict": "unsupported",
+        "source_url": "https://vendor.example/pricing",
+        "evidence_quote": "The Basic plan costs $10 monthly.",
+        "reason": "The stated price is unsupported.",
+    } for index, sentence in enumerate(sentences, start=1)]
+
+    class FakeResponse:
+        def __init__(self, text, finish_reason):
+            self.text = text
+            self.candidates = [type("Candidate", (), {"finish_reason": finish_reason})()]
+            self.prompt_feedback = None
+            self.usage_metadata = None
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.closed = False
+            self.models = type("Models", (), {})()
+
+        def close(self):
+            self.closed = True
+
+    clients = []
+    def make_client(**kwargs):
+        client = FakeClient(**kwargs)
+        clients.append(client)
+        return client
+
+    prompts = []
+    def fake_generate(client, prompt, model, fallback, **kwargs):
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return FakeResponse("", "MAX_TOKENS"), model
+        marker = "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE:\n"
+        brief_text = prompt.split(marker, 1)[1].split("\n\nJSON OUTPUT SHAPE", 1)[0]
+        brief = json.loads(brief_text)
+        original = brief[0]["original_sentence"]
+        replacement = (
+            "The Basic plan costs $10 monthly."
+            if original == sentences[0]
+            else ""
+        )
+        return FakeResponse(json.dumps({"patches": [{
+            "original_text": original,
+            "replacement_text": replacement,
+            "reason": "The supplied source does not support the original claim.",
+        }]}), "STOP"), model
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(repair_module.genai, "Client", make_client)
+    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fake_generate)
+
+    result = repair_article(
+        article=article,
+        research_record=_repair_inputs(),
+        diagnostics={"fact_check_report": {"passed": False, "findings": findings}},
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+
+    assert len(prompts) == 3
+    assert result["attempts"] == 2
+    assert result["patch_count"] == 2
+    assert "The Basic plan costs $10 monthly." in result["article"]
+    assert "The Pro plan costs $30 monthly." not in result["article"]
+    assert clients[0].closed is True

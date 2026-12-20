@@ -277,3 +277,12 @@ def test_topic_registry_write_fsyncs_file_and_parent_directory(tmp_path, monkeyp
     monkeypatch.setattr("src.topic_manager.os.fsync", recording_fsync)
     topic_manager.register_topic("Durability Check", tmp_path / "topics.json")
     assert len(calls) >= 2
+
+
+
+def test_topic_title_with_only_punctuation_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="at least one letter or number"):
+        topic_manager.make_topic_id("!!! --- ???")
+
+    with pytest.raises(ValueError, match="at least one letter or number"):
+        topic_manager.register_topic("!!! --- ???", path=tmp_path / "topics.json")

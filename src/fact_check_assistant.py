@@ -1,7 +1,7 @@
-"""Actionable bridge between the first writer, evidence checker, and repair editor.
+"""Actionable bridge between the first writer, evidence checker, and correction agent.
 
 This module turns the independent sentence-level evidence audit into explicit,
-bounded instructions for the second-pass rewriter. It never upgrades a verdict,
+bounded instructions for the patch-only repair agent. It never upgrades a verdict,
 creates evidence, or grants approval.
 """
 from collections import Counter
@@ -9,8 +9,7 @@ from collections import Counter
 from .evidence_assistant import article_sentences
 
 
-MAX_FINDINGS = 300
-MAX_SENTENCE_CHARS = 600
+MAX_FINDINGS = 2000
 MAX_QUOTE_CHARS = 300
 MAX_SOURCE_URL_CHARS = 512
 MAX_REASON_CHARS = 200
@@ -47,7 +46,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
         finding = {
             "sentence_number": index,
-            "sentence": sentence[:MAX_SENTENCE_CHARS],
+            "sentence": sentence,
             "verdict": verdict,
             "source_url": item.get("source_url", "")[:MAX_SOURCE_URL_CHARS] if isinstance(item.get("source_url"), str) else "",
             "evidence_quote": item.get("quote", "")[:MAX_QUOTE_CHARS]

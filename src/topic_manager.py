@@ -40,7 +40,10 @@ def normalize_text(value: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Topic text must be non-empty.")
 
-    return " ".join(re.findall(r"[a-z0-9]+", value.lower()))
+    normalized = " ".join(re.findall(r"[a-z0-9]+", value.lower()))
+    if not normalized:
+        raise ValueError("Topic text must contain at least one letter or number.")
+    return normalized
 
 
 def make_topic_id(title: str) -> str:

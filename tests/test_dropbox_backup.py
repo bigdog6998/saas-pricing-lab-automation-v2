@@ -1,4 +1,6 @@
+import hashlib
 import json
+import urllib.request
 import zipfile
 
 import pytest
@@ -8,6 +10,7 @@ from src.dropbox_backup import (
     DropboxClient,
     DropboxNotFoundError,
     create_backup_archive,
+    dropbox_content_hash,
     restore_backup_archive,
     verify_backup_archive,
 )
@@ -349,7 +352,7 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
             chunk, self.data = self.data[:size], self.data[size:]
             return chunk
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(payload))
+    monkeypatch.setattr("src.dropbox_backup._open_no_redirect", lambda request, timeout: FakeResponse(payload))
     destination = tmp_path / "downloaded.zip"
     destination.write_bytes(b"previous-known-good")
     result = client.download("/snapshots/snapshot.zip", destination)
@@ -357,7 +360,7 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
     assert result["size"] == len(payload)
     assert verify_backup_archive(destination)["format_version"] == 1
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(b"not a zip"))
+    monkeypatch.setattr("src.dropbox_backup._open_no_redirect", lambda request, timeout: FakeResponse(b"not a zip"))
     with pytest.raises(BackupError):
         client.download("/snapshots/bad.zip", destination)
     assert verify_backup_archive(destination)["format_version"] == 1
@@ -385,7 +388,7 @@ def test_dropbox_download_stops_at_size_limit_without_buffering_full_response(tm
             return b"x" * amount
 
     response = OversizedResponse()
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: response)
+    monkeypatch.setattr("src.dropbox_backup._open_no_redirect", lambda request, timeout: response)
     destination = tmp_path / "oversized-download.zip"
 
     with pytest.raises(BackupError, match="allowed size"):
@@ -539,3 +542,115 @@ def test_restore_rejects_symlinked_empty_destination(tmp_path):
         restore_backup_archive(archive, destination)
 
     assert list(external.iterdir()) == []
+
+
+
+def test_backup_rejects_symlinked_source_root(tmp_path):
+    source = _source(tmp_path / "real-data")
+    linked_root = tmp_path / "data-link"
+    try:
+        linked_root.symlink_to(source, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="source directory must not be a symbolic link"):
+        create_backup_archive(linked_root, tmp_path / "snapshot.zip")
+
+
+
+def test_backup_rejects_unrecognized_root_files_instead_of_silently_omitting_them(tmp_path):
+    source = _source(tmp_path)
+    (source / "unexpected-state.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(BackupError, match="unrecognized data entries"):
+        create_backup_archive(source, tmp_path / "snapshot.zip")
+
+
+def test_backup_allows_but_does_not_archive_transient_lock_files(tmp_path):
+    source = _source(tmp_path)
+    (source / "progress.json.lock").write_text("", encoding="utf-8")
+    archive = tmp_path / "snapshot-with-lock.zip"
+
+    create_backup_archive(source, archive)
+    manifest = verify_backup_archive(archive)
+
+    assert "progress.json.lock" not in {item["path"] for item in manifest["files"]}
+
+
+
+def test_dropbox_content_hash_uses_block_hashes(tmp_path):
+    path = tmp_path / "small.bin"
+    payload = b"SaaS Pricing Lab backup test"
+    path.write_bytes(payload)
+    expected = hashlib.sha256(hashlib.sha256(payload).digest()).hexdigest()
+
+    assert dropbox_content_hash(path) == expected
+
+
+def test_backup_archive_is_byte_for_byte_deterministic_when_data_is_unchanged(tmp_path):
+    source = _source(tmp_path)
+    first = tmp_path / "first.zip"
+    second = tmp_path / "second.zip"
+
+    create_backup_archive(source, first)
+    create_backup_archive(source, second)
+
+    assert first.read_bytes() == second.read_bytes()
+
+
+
+def test_dropbox_redirect_handler_refuses_to_forward_authenticated_requests():
+    from src.dropbox_backup import _NoRedirectHandler
+
+    handler = _NoRedirectHandler()
+    request = urllib.request.Request(
+        "https://content.dropboxapi.com/2/files/download",
+        headers={"Authorization": "Bearer test-token"},
+    )
+
+    assert handler.redirect_request(
+        request,
+        None,
+        302,
+        "Found",
+        {},
+        "https://attacker.example/collect",
+    ) is None
+
+
+
+def test_dropbox_listing_includes_baseline_only_when_requested(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-baseline-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-baseline-1.zip",
+                "size": 100,
+                "server_modified": "2026-12-06T00:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-12345-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
+                "size": 200,
+                "server_modified": "2026-12-07T00:00:00Z",
+            },
+            {
+                ".tag": "file",
+                "name": "saas-pricing-lab-verification-9-1.zip",
+                "path_display": "/snapshots/saas-pricing-lab-verification-9-1.zip",
+                "size": 300,
+            },
+        ],
+        "has_more": False,
+    })
+
+    assert [item["name"] for item in client.list_backups()] == [
+        "saas-pricing-lab-12345-1.zip"
+    ]
+    assert [item["name"] for item in client.list_backups(include_baseline=True)] == [
+        "saas-pricing-lab-12345-1.zip",
+        "saas-pricing-lab-baseline-1.zip",
+    ]

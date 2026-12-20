@@ -82,8 +82,6 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
     errors = []
     if word_count < minimum_words:
         errors.append(f"Article has {word_count} words; the minimum is {minimum_words}.")
-    if maximum_words is not None and word_count > maximum_words:
-        errors.append(f"Article exceeds the hard maximum of {maximum_words} words.")
     if heading_count < required_headings:
         errors.append(
             f"Article has {heading_count} section headings; {required_headings} are required for {word_count} words."

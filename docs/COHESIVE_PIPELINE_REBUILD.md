@@ -18,10 +18,10 @@ The goal is not to remove those safeguards or replace them with a single AI prom
 6. Discovery targets are goals, not minimum-evidence gates. Minimum evidence floors are selected from the topic's actual intent and claim types. Weak pages must never be added merely to reach a count.
 7. A research model must make an explicit READY/HOLD recommendation with covered questions and critical gaps. Python validates the structure; claim-level evidence and later audits remain authoritative.
 8. Every factual sentence must be accounted for by the independent evidence audit. Direct quotations must match fetched source text. Ambiguous, conflicting, absent, unsupported, or uncertain claims are not evidence.
-9. Repair is a bounded attempt to correct or remove claims using the existing evidence. Every repaired draft is fully re-audited from the beginning.
+9. Repair is a bounded correction-only attempt using existing evidence. Every repaired draft receives fresh preflight, quotation-integrity, quality, and specialist checks; changed or unresolved sentences receive a fresh evidence audit, while unchanged previously supported sentences are reused only after their stored source excerpts are revalidated against the same fetched sources.
 10. Duplicate and topic-overlap checks must include saved content and the read-only public production inventory when the production runner is active.
 11. Website actions remain separately permissioned. Public publishing, production updates, outreach, and scheduled execution stay disabled unless separately reviewed and explicitly approved.
-12. Emergency stop, shared Gemini request/input budgets, checkpoint integrity, and verified backups are platform-wide controls, not optional assistant suggestions.
+12. Emergency stop, shared site-attributed Gemini usage accounting, bounded per-request retries/output, checkpoint integrity, and verified backups are platform-wide controls, not optional assistant suggestions. Usage accounting is not an artificial article/request ceiling.
 
 ## Target architecture
 
@@ -80,7 +80,7 @@ Conflicting sources remain conflicting until resolved by claim-specific authorit
 
 ### E. One editorial specification
 
-The default production planning target is 1,100 words, advisory within a hard 1,200-word maximum. Articles must contain 300–1,200 words inclusive, with one section heading for 300–499 words, two for 500–1,199 words, and three at exactly 1,200 words. A topic that needs more space must be narrowed or held for editorial review. Job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
+The default production planning target is 1,800 words and is advisory, not an article-length cap. Articles must contain at least 300 words; there is no maximum article word count. Require one section heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words or more. A topic that needs more space should receive the depth its evidence and reader intent justify. Job validation, writer prompts, preflight, repair, quality checks, tests, and documentation must read the same contract.
 
 A later editorial-depth review may propose topic-specific ranges, but that is a separate policy decision and must include budget analysis and regression tests.
 
@@ -98,7 +98,7 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 
 1. Historical research-policy defect: broad pricing topics could be classified as narrow first-party product facts. This is fixed: market-wide pricing patterns are classified before first-party product facts, and regression tests cover “SaaS Pricing Models,” general pricing strategies, and vendor-specific pricing. The policy version and contract fingerprint invalidate stale research checkpoints.
 2. Historical documentation/test names overstated fixed multi-source minimums. The active policy uses topic-adaptive sufficiency floors and higher discovery targets; tests now describe the actual one-source minimum plus broader discovery targets.
-3. Editorial length was represented in multiple places with conflicting ranges. The active contract now requires 300–1,200 words, sets a 1,100-word default target, and enforces the cap in the writer, repair agent, preflight, quality gate, and job runner.
+3. Editorial length was represented in multiple places with conflicting ranges. The active contract now requires a 300-word minimum, no maximum article word count, tiered heading requirements, and an 1,800-word advisory default target.
 4. The configured production queue is a curated vendor-pricing queue. The isolated smoke test is a separate broad research scenario. Passing the smoke test does not prove the production queue has topic planning, prioritization, or broad-market coverage.
 5. The 100-domain catalogue is a useful source-role catalogue, but the discovery path is broader and dynamically admits discovered publishers after URL validation. Documentation must explain this distinction without claiming access to every page on the internet.
 6. The README, historical launch documents, code comments, and workflow triggers have accumulated stale or conflicting descriptions. A single current status document must be generated/maintained from verified implementation and current workflow results.
@@ -149,7 +149,7 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - Broad market topics cannot be misclassified as narrow vendor facts.
 - Source discovery is not limited to a fixed catalogue, but no discovered source bypasses transport/security/content checks.
 - Claims are traceable to original source evidence and independently audited after every draft or repair.
-- The 1,100-word advisory target, 300-word minimum, 1,200-word hard maximum, and heading tiers are consistent across every entry point.
+- The 1,800-word advisory target, 300-word minimum, no article word-count maximum, and heading tiers are consistent across every entry point.
 - Failure/retry/recovery cannot create duplicate research, drafts, or public actions.
 - Tests prove all negative cases: missing evidence, bad URLs, unsafe redirects, prompt injection, conflicts, stale evidence, malformed checkpoints, budget exhaustion, emergency stop, disabled permissions, wrong WordPress destination, and uncertain write responses.
 - No public website action or schedule is enabled by this engineering rebuild.
@@ -163,8 +163,8 @@ The rebuild is not complete because CI is green alone. It is complete only when:
 - The isolated smoke test now checks the topic's configured minimum source and domain floors rather than a hard-coded five-source count.
 - A deterministic pipeline contract now carries the research policy, editorial word-count policy, required gate sequence, and stable fingerprints.
 - The article pipeline validates the contract and saved research policy, stores the contract fingerprint in checkpoint inputs, and aggregates required gate results using PASS / REVIEW / BLOCKED / NOT_RUN. Missing required gates cannot pass.
-- Writer, repair, preflight, job validation, smoke-test reporting, and quality checks now share the 300–1,200-word contract or validate the same contract snapshot.
-- The default production planning target is now 1,100 words, advisory within a hard 1,200-word ceiling. The minimum is 300 words with tiered heading requirements; the isolated smoke test uses a 1,000-word target.
+- Writer, repair, preflight, job validation, smoke-test reporting, and quality checks now share the 300-word minimum and tiered heading contract; no article word-count maximum is imposed.
+- The default production planning target is now 1,800 words and advisory. The minimum is 300 words, there is no article word-count maximum, and the tiered heading requirements remain mandatory; the isolated smoke test uses a 1,000-word target.
 
 ### Live smoke-test diagnostic — 16 December 2026
 

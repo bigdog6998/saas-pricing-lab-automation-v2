@@ -16,6 +16,9 @@ def test_all_fifteen_roles_are_consolidated_into_five_execution_pools():
     assert len(manifest["roles"]) == 15
     assert len(manifest["execution_pools"]) == 5
     assert len(ROLE_TO_POOL) == 15
+    assert "article_writer" not in ROLE_TO_POOL
+    assert "article_repair_coordinator" in ROLE_TO_POOL
+    assert "draft_from_approved_evidence" not in str(manifest)
     assert manifest["separate_model_calls_added"] == 0
     assert manifest["default_mode"] == "offline_advisory"
 

@@ -59,7 +59,7 @@ def test_restore_uses_newest_verified_snapshot_and_swaps_complete_state(
     create_backup_archive(source, archive)
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
 
         def download(self, remote_path, destination):
@@ -85,7 +85,7 @@ def test_restore_leaves_artifact_state_when_no_remote_snapshots(
     before = (data / "progress.json").read_bytes()
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return []
 
     monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
@@ -112,7 +112,7 @@ def test_upload_checks_capacity_and_download_verifies(monkeypatch, tmp_path):
             shutil.copyfile(self.remote, destination)
             return {"path": str(destination)}
 
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return [{
                 "name": "saas-pricing-lab-12345-1.zip",
                 "path": self.remote_path,
@@ -147,7 +147,7 @@ def test_retention_listing_failure_does_not_undo_verified_upload(monkeypatch, tm
         def download(self, remote_path, destination):
             shutil.copyfile(self.remote, destination)
 
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             raise BackupError("simulated listing failure")
 
     monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
@@ -185,7 +185,7 @@ def test_restore_ignores_older_dropbox_snapshot_than_restored_artifact(
     }
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return [
                 {"name": "saas-pricing-lab-12000-1.zip", "path": "/snapshots/old.zip"}
             ]
@@ -215,7 +215,7 @@ def test_restore_accepts_snapshot_at_same_run_id_as_artifact(
     create_backup_archive(source, archive)
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return [{
                 "name": "saas-pricing-lab-12345-2.zip",
                 "path": "/snapshots/saas-pricing-lab-12345-2.zip",
@@ -247,7 +247,7 @@ def test_legacy_dropbox_restore_preserves_existing_gemini_usage_ledger(monkeypat
     create_backup_archive(source, archive)
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
         def download(self, remote_path, destination):
             shutil.copyfile(archive, destination)
@@ -270,7 +270,7 @@ def test_restore_recovers_original_directory_after_interrupted_first_swap(
     )
 
     class FakeClient:
-        def list_backups(self):
+        def list_backups(self, include_baseline=False):
             return []
 
     monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
@@ -324,3 +324,86 @@ def test_main_reports_restored_snapshot_file_count(monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "Restored snapshot: saas-pricing-lab-12345-1.zip" in output
     assert "Verified snapshot file count: 4" in output
+
+
+
+def test_restore_latest_rejects_symlinked_live_data_directory(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    real_data = _state(tmp_path / "real-data")
+    linked_data = tmp_path / "data-link"
+    try:
+        linked_data.symlink_to(real_data, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="Progress directory must not be a symbolic link"):
+        workflow.restore_latest(linked_data)
+
+    assert (real_data / "progress.json").is_file()
+
+
+
+def test_upload_skips_duplicate_canonical_snapshot_without_uploading(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    source = _state(tmp_path / "data")
+    existing_path = "/snapshots/saas-pricing-lab-100-1.zip"
+    content_hash = "a" * 64
+
+    class FakeClient:
+        def list_backups(self, include_baseline=False):
+            return [{"path": existing_path, "content_hash": content_hash}]
+
+        def storage_usage(self):
+            pytest.fail("Unchanged snapshots must not query upload capacity.")
+
+        def upload(self, *args, **kwargs):
+            pytest.fail("Unchanged snapshots must not be uploaded again.")
+
+    monkeypatch.setattr(workflow, "client_from_environment", lambda: FakeClient())
+    monkeypatch.setattr(workflow, "dropbox_content_hash", lambda path: content_hash)
+
+    result = workflow.upload_verified_snapshot(
+        data_dir=source,
+        run_id="200",
+        run_attempt="1",
+    )
+
+    assert result["status"] == "unchanged_and_verified"
+    assert result["path"] == existing_path
+    assert result["file_count"] >= 2
+
+
+
+def test_restore_uses_baseline_when_no_canonical_snapshot_or_artifact_exists(
+    monkeypatch, tmp_path
+):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    baseline_state = _state(tmp_path / "baseline-state")
+    (baseline_state / "progress.json").write_text(
+        '{"version":1,"topics":{"baseline":{"status":"in_progress","completed_steps":[]}}}',
+        encoding="utf-8",
+    )
+    archive = tmp_path / "baseline.zip"
+    create_backup_archive(baseline_state, archive)
+
+    class FakeClient:
+        def list_backups(self, include_baseline=False):
+            if include_baseline:
+                return [{
+                    "name": "saas-pricing-lab-baseline-1.zip",
+                    "path": "/snapshots/saas-pricing-lab-baseline-1.zip",
+                }]
+            return []
+
+        def download(self, remote_path, destination):
+            assert remote_path == "/snapshots/saas-pricing-lab-baseline-1.zip"
+            shutil.copyfile(archive, destination)
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+
+    result = workflow.restore_latest(data, minimum_run_id=0)
+
+    assert result["status"] == "restored"
+    assert result["snapshot"] == "saas-pricing-lab-baseline-1.zip"
+    assert '"baseline"' in (data / "progress.json").read_text(encoding="utf-8")

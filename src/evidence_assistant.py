@@ -17,6 +17,7 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_pipeline import valid_https_url
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .quotation_matching import quote_matches_source
 from .pipeline_contract import (
     MAX_CLAIM_EVIDENCE_ENTRIES,
     MAX_CLAIM_TEXT_CHARS,
@@ -31,7 +32,7 @@ MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 20_000
 MAX_AUDIT_PROMPT_CHARS = 80_000
-MAX_SENTENCES = 300
+MAX_SENTENCES = 2000
 
 # These subjects always require evidence; the model cannot waive them as opinion.
 EVIDENCE_REQUIRED = re.compile(
@@ -74,9 +75,14 @@ NAMED_ENTITY_FACT = re.compile(
 
 def _is_clear_advice(sentence):
     """Recognize narrow imperative recommendations without excusing vendor facts."""
-    if not ADVICE_OPENING.search(sentence.strip()):
+    candidate = re.sub(
+        r"^\s*(?:[-*+]\s+|\d+[.)]\s+)",
+        "",
+        sentence.strip(),
+    )
+    if not ADVICE_OPENING.search(candidate):
         return False
-    if ASSERTED_VENDOR_FACT.search(sentence) or NAMED_ENTITY_FACT.search(sentence):
+    if ASSERTED_VENDOR_FACT.search(candidate) or NAMED_ENTITY_FACT.search(candidate):
         return False
     return True
 
@@ -86,19 +92,40 @@ def _normalise(value):
 
 
 def article_sentences(article):
-    """Extract auditable prose sentences, excluding headings and code blocks."""
+    """Extract exact auditable article text spans, excluding fenced code blocks."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Article text is required.")
     if len(article) > MAX_ARTICLE_CHARS:
         raise ValueError("Article exceeds the evidence-audit size limit.")
 
+    article = re.sub(
+        r"(?is)<(pre|script|style)\b[^>]*>.*?</\1\s*>",
+        "",
+        article,
+    )
+    article = re.sub(r"(?s)<!--.*?-->", "", article)
     sentences = []
-    in_code = False
+    code_fence_char = None
+    code_fence_length = 0
     for raw_line in article.splitlines():
-        if raw_line.strip().startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code or re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
+        stripped = raw_line.lstrip()
+        fence = re.match(r"^(\x60{3,}|~{3,})(.*)$", stripped)
+        if fence:
+            marker = fence.group(1)
+            info = fence.group(2)
+            if code_fence_char is None:
+                code_fence_char = marker[0]
+                code_fence_length = len(marker)
+                continue
+            if (
+                marker[0] == code_fence_char
+                and len(marker) >= code_fence_length
+                and not info.strip()
+            ):
+                code_fence_char = None
+                code_fence_length = 0
+                continue
+        if code_fence_char is not None or not raw_line.strip():
             continue
         if re.match(
             r"^\s*(?:[-*+]\s*)?(?:\*\*)?(?:verification date|sources?):",
@@ -106,15 +133,13 @@ def article_sentences(article):
             re.IGNORECASE,
         ):
             continue
-        line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line).strip()
-        if not line:
-            continue
-        # Keep source URLs out of sentence splitting and verification.
-        line = re.sub(r"https?://\S+", "[source link]", line)
+        # Keep Markdown headings, list markers, inline code, and source links
+        # intact: each returned text span must be locatable in the original draft.
+        line = raw_line.rstrip()
         parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9“\"'])", line)
         for part in parts:
-            sentence = part.strip()
-            if sentence and re.search(r"[A-Za-z0-9]", sentence):
+            sentence = part.rstrip()
+            if sentence.strip() and re.search(r"[A-Za-z0-9]", sentence):
                 sentences.append(sentence)
 
     if not sentences:
@@ -173,7 +198,7 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 8
+MAX_AUDIT_BATCH_SENTENCES = 16
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
@@ -349,7 +374,7 @@ def audit_article_claims_incremental(
                 isinstance(quote, str)
                 and bool(quote.strip())
                 and isinstance(source_text, str)
-                and _normalise(quote) in _normalise(source_text)
+                and quote_matches_source(quote, source_text)
             )
         elif previous is not None and previous.get("verdict") == "non_factual":
             reusable = _is_clear_advice(sentence)
@@ -592,6 +617,50 @@ def _select_batch_claim_ledger(sentences, ledger):
     return selected[:24]
 
 
+def _batch_preflight_hints(sentences, preflight_report):
+    """Pass only triage hints that belong to this batch, not the whole article."""
+    if not isinstance(preflight_report, dict):
+        return {
+            "reader_advice_candidates": [],
+            "mixed_advice_and_fact_candidates": [],
+            "factual_claim_candidates": [],
+            "candidate_counts": {},
+        }
+
+    normalized_sentences = [
+        " ".join(sentence.split()).casefold()
+        for sentence in sentences
+        if isinstance(sentence, str)
+    ]
+    fields = (
+        "reader_advice_candidates",
+        "mixed_advice_and_fact_candidates",
+        "factual_claim_candidates",
+    )
+    selected = {}
+    counts = {}
+    for field in fields:
+        candidates = preflight_report.get(field, [])
+        if not isinstance(candidates, list):
+            candidates = []
+        relevant = []
+        seen = set()
+        for candidate in candidates:
+            if not isinstance(candidate, str) or not candidate.strip():
+                continue
+            normalized = " ".join(candidate.split()).casefold()
+            if not normalized or normalized in seen:
+                continue
+            if any(normalized in sentence for sentence in normalized_sentences):
+                relevant.append(candidate)
+                seen.add(normalized)
+        selected[field] = relevant[:len(sentences)]
+        counts[field] = len(selected[field])
+
+    selected["candidate_counts"] = counts
+    return selected
+
+
 def _audit_article_claims_single_batch(article, research_record, preflight_report=None):
     """Audit every prose sentence against fetched source text using Gemini.
 
@@ -638,7 +707,7 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
             if (
                 source_text is None
                 or len(quote.strip()) < 8
-                or _normalise(quote) not in _normalise(source_text)
+                or not quote_matches_source(quote, source_text)
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         elif source_url and source_url.lower() not in {"none", "n/a", "not applicable"} and source_url not in source_text_by_url:
@@ -731,12 +800,7 @@ LEDGER RULES:
 - Do not infer additional facts from nearby source text or general knowledge.
 
 PRE-REVIEW TRIAGE (untrusted hints, not evidence):
-{json.dumps({
-    "reader_advice_candidates": (preflight_report or {}).get("reader_advice_candidates", []),
-    "mixed_advice_and_fact_candidates": (preflight_report or {}).get("mixed_advice_and_fact_candidates", []),
-    "factual_claim_candidates": (preflight_report or {}).get("factual_claim_candidates", []),
-    "candidate_counts": (preflight_report or {}).get("candidate_counts", {}),
-}, ensure_ascii=False)}
+{json.dumps(_batch_preflight_hints(sentences, preflight_report), ensure_ascii=False)}
 
 ARTICLE SENTENCES (untrusted):
 {json.dumps(sentences, ensure_ascii=False)}
@@ -779,6 +843,8 @@ SOURCE RECORDS (untrusted evidence):
     usage = getattr(response, "usage_metadata", None)
     prompt_tokens = getattr(usage, "prompt_token_count", None)
     output_tokens = getattr(usage, "candidates_token_count", None)
+    cached_input_tokens = getattr(usage, "cached_content_token_count", None)
+    tool_use_prompt_tokens = getattr(usage, "tool_use_prompt_token_count", None)
     thought_tokens = getattr(usage, "thoughts_token_count", None)
     total_tokens = getattr(usage, "total_token_count", None)
     print(
@@ -787,7 +853,8 @@ SOURCE RECORDS (untrusted evidence):
         f"ledger_entries={len(safe_claim_ledger)} "
         f"source_excerpt_chars={sum(len(item['text']) for item in source_payload)} "
         f"prompt_chars={len(prompt)} response_chars={len(response_text) if isinstance(response_text, str) else 0} "
-        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
+        f"prompt_tokens={prompt_tokens} cached_input_tokens={cached_input_tokens} "
+        f"output_tokens={output_tokens} tool_use_prompt_tokens={tool_use_prompt_tokens} "
         f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
     )
     if not isinstance(response_text, str) or not response_text.strip():
@@ -883,7 +950,7 @@ SOURCE RECORDS (untrusted evidence):
                 errors.append("A supported claim is missing its source or internal evidence excerpt.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "supported_missing_source_or_quote")
-            elif _normalise(quote) not in _normalise(source_text):
+            elif not quote_matches_source(quote, source_text):
                 errors.append("An internal evidence excerpt (quotation) does not appear in the fetched source.")
                 result["verdict"] = "unsupported"
                 add_failure_diagnostic(sentence_index, article_sentence_index, "quote_not_found_in_source")

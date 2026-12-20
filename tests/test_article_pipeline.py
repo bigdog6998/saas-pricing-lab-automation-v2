@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 
@@ -19,7 +21,7 @@ def _stub_independent_evidence_audit(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "repair_article",
-        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1100: {
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1800: {
             "article": article,
             "model": "test-repair-agent",
             "word_count": count_article_words(article),
@@ -278,7 +280,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
     assert result["quality"]["pipeline_contract_id"]
 
 
-def test_pipeline_rejects_word_target_above_safe_processing_limit_before_research(monkeypatch, tmp_path):
+def test_pipeline_rejects_word_target_above_advisory_target_limit_before_research(monkeypatch, tmp_path):
     configure_new_topic(monkeypatch)
     research_calls = []
     monkeypatch.setattr(
@@ -286,7 +288,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
         "research_official_source",
         lambda **kwargs: research_calls.append(kwargs),
     )
-    with pytest.raises(ValueError, match="no greater than 1200"):
+    with pytest.raises(ValueError, match="no greater than 4000"): 
         article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
@@ -294,7 +296,7 @@ def test_pipeline_rejects_word_target_above_safe_processing_limit_before_researc
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
             primary_keyword="CRM software",
-            word_target=1201,
+            word_target=4001,
             progress_path=tmp_path / "progress.json",
         )
     assert research_calls == []
@@ -784,7 +786,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
                 "source_role_version": SOURCE_ROLE_VERSION,
                 "discovery_policy_version": DISCOVERY_POLICY_VERSION,
                 "primary_keyword": "CRM software",
-                "word_target": 1100,
+                "word_target": 1800,
             },
         },
         path=progress_path,
@@ -1504,7 +1506,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
         progress_path=tmp_path / "progress.json",
     )
 
-    assert 500 <= result["article"]["word_count"] <= 1200
+    assert result["article"]["word_count"] >= 500
     assert result["approved_for_review"] is True
     assert not any("editorial completeness floor" in error for error in result["quality"]["errors"])
 
@@ -1762,7 +1764,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
         }
 
     def repair(article, research_record, diagnostics, title,
-               primary_keyword, word_target=1100):
+               primary_keyword, word_target=1800):
         repair_calls.append(diagnostics)
         assert diagnostics["evidence_audit"]["passed"] is False
         return {
@@ -1881,3 +1883,217 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
         item["source_url"] for item in accepted_sources
     ]
     assert result["published"] is False
+
+
+
+def test_editorial_policy_update_reuses_existing_research_and_article(monkeypatch, tmp_path):
+    title = "CRM Software Pricing Guide"
+    prompt = "Research official CRM pricing."
+    old_contract = build_pipeline_contract(title, prompt, 1100)
+    research_record = make_research_record(
+        title=title,
+        research_prompt=prompt,
+        contract_id=old_contract["contract_id"],
+    )
+    article_record = make_article_record()
+    old_inputs = {
+        "title": title,
+        "research_prompt": prompt,
+        "source_url": "https://example.com/pricing",
+        "additional_source_urls": [],
+        "approved_domains": expand_approved_domains(["example.com"]),
+        "vendor_domains": [],
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
+        "primary_keyword": "CRM software",
+        "word_target": 1100,
+        "pipeline_contract_id": old_contract["contract_id"],
+        "research_policy_id": old_contract["research_policy_id"],
+        "editorial_policy_id": old_contract["editorial_policy_id"],
+    }
+    progress_path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["research", "draft"],
+        checkpoint_data={
+            "pipeline_inputs": old_inputs,
+            "research": research_record,
+            "article": article_record,
+        },
+        replace_checkpoint=True,
+        path=progress_path,
+    )
+    configure_new_topic(monkeypatch)
+
+    def unexpected_research(**kwargs):
+        raise AssertionError("A policy-only update must reuse verified research.")
+
+    def unexpected_writer(**kwargs):
+        raise AssertionError("A policy-only update must reuse the original article.")
+
+    monkeypatch.setattr(article_pipeline, "research_official_source", unexpected_research)
+    monkeypatch.setattr(article_pipeline, "write_article", unexpected_writer)
+
+    result = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title=title,
+        research_prompt=prompt,
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        word_target=1800,
+        progress_path=progress_path,
+    )
+
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert result["article"]["article"] == article_record["article"]
+    assert saved["checkpoint_data"]["research"]["pipeline_contract_id"] != old_contract["contract_id"]
+    assert saved["checkpoint_data"]["pipeline_inputs"]["word_target"] == 1800
+
+
+
+def test_unverified_quote_is_a_repair_finding_and_blocks_final_evidence_gate():
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {
+            "reviewed_sentences": 0,
+            "supported": 0,
+            "unsupported": 0,
+            "uncertain": 0,
+            "general_advice": 0,
+            "unsupported_facts": 0,
+        },
+    }
+    issue = {
+        "sentence": 'The vendor states, "The Basic plan costs $999 monthly."',
+        "quotation": "The Basic plan costs $999 monthly.",
+        "verdict": "unsupported",
+        "source_url": "https://example.com/pricing",
+        "evidence_quote": "The Basic plan costs $999 monthly.",
+        "reason": "The quotation does not match any fetched source.",
+        "issue_type": "quotation_integrity",
+    }
+
+    merged = article_pipeline._append_quotation_issues(report, [issue])
+    assert merged["passed"] is False
+    assert merged["findings"][0]["issue_type"] == "quotation_integrity"
+    assert merged["summary"]["unsupported"] == 1
+
+    gate = article_pipeline._build_pipeline_gate_report(
+        research_record={
+            "research_readiness": {"decision": "READY"},
+            "claim_evidence_map": [{"evidence_status": "DIRECT"}],
+        },
+        source_quality_audit={"status": "pass", "errors": []},
+        preflight_report={"status": "pass", "errors": []},
+        evidence_audit={"passed": True, "errors": []},
+        fact_check_report=merged,
+        assistant_report={
+            "citation_integrity": {"status": "pass", "errors": []},
+            "disposition": "pass",
+        },
+        quality_result={"duplicate_article_ids": [], "errors": []},
+        editorial_quality_passed=True,
+    )
+    assert gate["passed"] is False
+
+
+
+def test_repeated_unverified_quote_in_separate_paragraphs_creates_separate_findings():
+    quotation = "The Basic plan costs $999 monthly."
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {"reviewed_sentences": 0, "supported": 0, "unsupported": 0, "uncertain": 0, "general_advice": 0, "unsupported_facts": 0},
+    }
+    issues = [
+        {"sentence": f'First paragraph says "{quotation}".', "quotation": quotation, "reason": "Not verified."},
+        {"sentence": f'Second paragraph repeats "{quotation}".', "quotation": quotation, "reason": "Not verified."},
+    ]
+
+    merged = article_pipeline._append_quotation_issues(report, issues)
+
+    assert merged["passed"] is False
+    assert len(merged["findings"]) == 2
+    assert merged["summary"]["unsupported"] == 2
+
+
+def test_multiple_distinct_quote_issues_in_one_paragraph_are_aggregated():
+    first = "The Basic plan costs $999 monthly."
+    second = "The Pro plan includes unlimited seats."
+    paragraph = f'The vendor states "{first}" and also "{second}".'
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {
+            "reviewed_sentences": 0,
+            "supported": 0,
+            "unsupported": 0,
+            "uncertain": 0,
+            "general_advice": 0,
+            "unsupported_facts": 0,
+        },
+    }
+    issues = [
+        {
+            "sentence": paragraph,
+            "quotation": first,
+            "source_url": "https://vendor.example/basic",
+            "evidence_quote": first,
+            "reason": "Not recorded as DIRECT evidence.",
+        },
+        {
+            "sentence": paragraph,
+            "quotation": second,
+            "source_url": "https://vendor.example/pro",
+            "evidence_quote": second,
+            "reason": "Not recorded as DIRECT evidence.",
+        },
+    ]
+
+    merged = article_pipeline._append_quotation_issues(report, issues)
+
+    assert len(merged["findings"]) == 1
+    assert len(merged["findings"][0]["quotation_integrity_issues"]) == 2
+    assert {
+        item["quotation"] for item in merged["findings"][0]["quotation_integrity_issues"]
+    } == {first, second}
+
+
+
+def test_compact_previous_research_snapshot_stores_only_source_hashes():
+    source_url = "https://vendor.example/pricing"
+    source_content = "The Basic plan costs $10 monthly."
+
+    snapshot = article_pipeline._compact_research_source_snapshot({
+        "sources": [{
+            "source_url": source_url,
+            "content": source_content,
+            "checked_at": "2026-12-20T00:00:00+00:00",
+        }]
+    })
+
+    assert snapshot == {
+        "sources": [{
+            "source_url": source_url,
+            "content_sha256": hashlib.sha256(source_content.encode("utf-8")).hexdigest(),
+        }]
+    }
+    assert "content" not in snapshot["sources"][0]
+
+
+
+def test_repair_rounds_are_bounded_and_only_count_actionable_findings():
+    assert article_pipeline.MAX_REPAIR_ROUNDS == 3
+    report = {
+        "passed": False,
+        "findings": [
+            {"verdict": "unsupported", "sentence": "A factual claim."},
+            {"verdict": "uncertain", "sentence": "Another factual claim."},
+            {"verdict": "supported", "sentence": "A supported claim."},
+            {"verdict": "non_factual", "sentence": "A reader recommendation."},
+            {"verdict": "unsupported", "sentence": ""},
+        ],
+    }
+    assert article_pipeline._count_actionable_fact_findings(report) == 2

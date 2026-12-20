@@ -7,6 +7,25 @@ from pathlib import Path
 from .ai_controls import MAX_LEDGER_BYTES
 
 
+def _counter(bucket, key):
+    value = bucket.get(key, 0)
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ValueError("Gemini usage ledger contains an invalid token counter.")
+    return value
+
+
+def _token_metrics(bucket, prefix):
+    input_tokens = _counter(bucket, "input_tokens")
+    cached_tokens = min(input_tokens, _counter(bucket, "cached_input_tokens"))
+    return {
+        f"{prefix}_input_tokens": input_tokens,
+        f"{prefix}_billable_input_tokens": input_tokens - cached_tokens,
+        f"{prefix}_cached_input_tokens": cached_tokens,
+        f"{prefix}_output_tokens": _counter(bucket, "output_tokens"),
+        f"{prefix}_thought_tokens": _counter(bucket, "thought_tokens"),
+    }
+
+
 def build_report(path=None, now=None):
     ledger_path = Path(path or os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"))
     if not ledger_path.is_file():
@@ -44,10 +63,12 @@ def build_report(path=None, now=None):
             raise ValueError("Gemini per-site usage bucket is invalid.")
         rows.append({
             "site_id": site_id,
-            "daily_requests": site_day.get("requests", 0),
-            "daily_input_chars": site_day.get("input_chars", 0),
-            "monthly_requests": site_month.get("requests", 0),
-            "monthly_input_chars": site_month.get("input_chars", 0),
+            "daily_requests": _counter(site_day, "requests"),
+            "daily_input_chars": _counter(site_day, "input_chars"),
+            "monthly_requests": _counter(site_month, "requests"),
+            "monthly_input_chars": _counter(site_month, "input_chars"),
+            **_token_metrics(site_day, "daily"),
+            **_token_metrics(site_month, "monthly"),
         })
 
     return {
@@ -55,10 +76,12 @@ def build_report(path=None, now=None):
         "date_utc": day,
         "month_utc": month,
         "global": {
-            "daily_requests": global_day.get("requests", 0),
-            "daily_input_chars": global_day.get("input_chars", 0),
-            "monthly_requests": global_month.get("requests", 0),
-            "monthly_input_chars": global_month.get("input_chars", 0),
+            "daily_requests": _counter(global_day, "requests"),
+            "daily_input_chars": _counter(global_day, "input_chars"),
+            "monthly_requests": _counter(global_month, "requests"),
+            "monthly_input_chars": _counter(global_month, "input_chars"),
+            **_token_metrics(global_day, "daily"),
+            **_token_metrics(global_month, "monthly"),
         },
         "sites": rows,
         "legacy_v1_note": (

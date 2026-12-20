@@ -420,3 +420,14 @@ def test_research_record_accepts_combined_source_evidence_over_30k():
 
     assert result["passed"] is True
     assert result["errors"] == []
+
+
+
+def test_research_record_accepts_pipeline_maximum_research_length():
+    record = valid_record()
+    record["research"] = "x" * 35_000
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is True
+    assert result["errors"] == []

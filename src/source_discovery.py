@@ -410,6 +410,17 @@ def discover_official_source_urls(
                     max_output_tokens=1200,
                 ),
             )
+            usage = getattr(response, "usage_metadata", None)
+            print(
+                "[SOURCE DISCOVERY] "
+                f"attempt={attempt} model={used_model} "
+                f"prompt_tokens={getattr(usage, 'prompt_token_count', None)} "
+                f"cached_input_tokens={getattr(usage, 'cached_content_token_count', None)} "
+                f"tool_use_prompt_tokens={getattr(usage, 'tool_use_prompt_token_count', None)} "
+                f"output_tokens={getattr(usage, 'candidates_token_count', None)} "
+                f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
+                f"total_tokens={getattr(usage, 'total_token_count', None)}"
+            )
 
             attempt_candidates = []
             rejected_unsafe = 0
