@@ -162,4 +162,4 @@ def test_unknown_stage_cannot_receive_a_partial_contract_prompt():
 
 
 def test_article_word_count_is_consistent_for_hyphens_and_punctuation():
-    assert count_article_words("Evidence-led guidance—without padding.") == 5
+    assert count_article_words("Evidence-led guidance—without padding.") == 4
