@@ -156,11 +156,14 @@ def test_article_writer_fails_closed_on_unapproved_source_quote_without_rewritin
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
+    filler = "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 45
     invalid_article = (
-        "# Best CRM Software\\n\\n"
-        "A useful comparison article.\\n\\n"
-        "## Pricing Considerations\\n\\n"
-        "“Another statement.” [Source 1](https://example.com/pricing)"
+        "# Best CRM Software\n\n"
+        + filler + "\n\n"
+        + "## Pricing Considerations\n\n"
+        + "“Another statement.” [Source 1](https://example.com/pricing)"
+        + "\n\n## Implementation Considerations\n\n"
+        + filler
     )
     prompts = []
 
@@ -564,7 +567,7 @@ def test_article_writer_rejects_oversized_article(monkeypatch):
         response=type("Response", (), {"text": oversized_text})(),
     )
 
-    with pytest.raises(ValueError, match="allowed size"):
+    with pytest.raises(RuntimeError, match="hard maximum is 1200"):
         article_writer.write_article(
             title="Best CRM Software",
             research_record=valid_research_record(),
@@ -657,7 +660,6 @@ def test_article_writer_uses_advisory_target_and_completeness_floor(
     assert "at least 300 words" in normalized_prompt
     assert "one section heading for 300–499 words" in normalized_prompt
     assert "two for 500–1,199 words" in normalized_prompt
-    assert "three for 1,200 words" in normalized_prompt
     assert "three at exactly 1,200 words" in normalized_prompt
     assert "rather than compressing away material qualifications" in normalized_prompt
     assert "NO-DIRECT-QUOTATION RULE" in calls[0]
@@ -785,11 +787,14 @@ def test_writer_rejects_source_verbatim_quote_missing_from_direct_ledger(monkeyp
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
+    filler = "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 45
     source_verbatim_article = (
-        "# Best CRM Software\\n\\n"
-        "A useful comparison article.\\n\\n"
-        "## Pricing Considerations\\n\\n"
-        "“Another statement.” [Source 1](https://example.com/pricing)"
+        "# Best CRM Software\n\n"
+        + filler + "\n\n"
+        + "## Pricing Considerations\n\n"
+        + "“Another statement.” [Source 1](https://example.com/pricing)"
+        + "\n\n## Implementation Considerations\n\n"
+        + filler
     )
     prompts = []
 
