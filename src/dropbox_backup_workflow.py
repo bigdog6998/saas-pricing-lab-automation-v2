@@ -12,6 +12,7 @@ from .dropbox_backup import (
     BackupError,
     client_from_environment,
     create_backup_archive,
+    dropbox_content_hash,
     restore_backup_archive,
     verify_backup_archive,
 )
