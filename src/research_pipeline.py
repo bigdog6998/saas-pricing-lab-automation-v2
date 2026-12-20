@@ -1157,7 +1157,7 @@ def research_official_source(
             "has no unresolved contradiction, source-integrity issue or unsupported "
             "essential claim. Otherwise choose HOLD. Never invent facts or imply consensus."
         )
-    if len(safeguard_guidance_text) > 30000:
+    if len(safeguard_guidance_text) > 12000:
         raise ValueError("Source safeguard report exceeds the research guidance limit.")
 
     policy_guidance = (
