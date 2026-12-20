@@ -16,6 +16,7 @@ from .dropbox_backup import (
     client_from_environment,
     restore_backup_archive,
     verify_backup_archive,
+    _sha256_file,
 )
 
 
@@ -59,7 +60,7 @@ def run_restore_drill() -> dict:
                     raise BackupError("Restore drill produced an unexpected file.")
                 if path.stat().st_size != item["size"]:
                     raise BackupError("Restored file size did not match the manifest.")
-                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                digest = _sha256_file(path)
                 if digest != item["sha256"]:
                     raise BackupError("Restored file hash did not match the manifest.")
 
