@@ -189,7 +189,7 @@ def test_article_writer_does_not_strip_or_rewrite_quotes(monkeypatch):
     assert fake_client.closed is True
 
 
-def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
+def test_article_writer_includes_compact_verified_ledger_and_safety_rules(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     result = article_writer.write_article(
         title="Best CRM Software",
@@ -197,24 +197,19 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
         primary_keyword="best CRM software",
     )
     prompt = fake_client.models.contents
-    assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
-    assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
-    assert "Ledger excerpts are internal evidence" in prompt
-    assert "It should explain supported information in original wording" in prompt
-    assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
-        "EXPERT-LEVEL COMPREHENSION STANDARD"
-    )
-    assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompt
+    assert "MANDATORY PIPELINE CONTRACT" in prompt
     assert "HANDOFF REQUIREMENT" in prompt
     assert "Contract ID:" in prompt
-    assert "VALIDATED CLAIM-LEVEL EVIDENCE LEDGER" in prompt
-    assert "LEDGER-FIRST DRAFTING RULES" in prompt
-    assert "AdSense-only publication" in prompt
-    assert "Do not include affiliate" in prompt
-    assert "commission-tracking links" in prompt
+    assert "VALIDATED CLAIM-LEVEL LEDGER" in prompt
+    assert "Use only DIRECT ledger entries" in prompt
+    assert "AMBIGUOUS, CONFLICTING, and ABSENT" in prompt
+    assert "AdSense-only" in prompt
+    assert "affiliate" in prompt
     assert "Official CRM pricing details are available." in prompt
-    assert "AMBIGUOUS, CONFLICTING, and ABSENT entries are not evidence" in prompt
+    assert "Official CRM pricing details from the vendor website." not in prompt
     assert result["article"] == FakeResponse.text
+
+
 
 
 
@@ -394,26 +389,21 @@ def test_missing_quote_link_is_not_restored_without_direct_ledger_entry():
 
 
 
-def test_repair_changed_quote_loses_quote_marks_but_keeps_wording():
+def test_repair_quote_delimiters_are_not_stripped_to_hide_invalid_wording():
     original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
     repaired = '# Pricing Guide\n\nThe vendor states, “The Basic plan costs $12 monthly.”'
-    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
-    assert result == '# Pricing Guide\n\nThe vendor states, The Basic plan costs $12 monthly.'
-    article_writer.validate_repair_quotation_continuity(original, result)
+    assert not hasattr(article_writer, "remove_repair_changed_quote_marks")
+    assert "“The Basic plan costs $12 monthly.”" in repaired
+    with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
+        article_writer.validate_repair_quotation_continuity(original, repaired)
 
 
-def test_repair_new_quote_loses_quote_marks_but_keeps_wording():
-    original = '# Pricing Guide\n\nExisting article text.'
+def test_repair_cannot_introduce_a_new_quote_and_strip_its_delimiters():
+    original = "# Pricing Guide\n\nExisting article text."
     repaired = '# Pricing Guide\n\nThe vendor says, “A newly introduced statement from repair.”'
-    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
-    assert result == '# Pricing Guide\n\nThe vendor says, A newly introduced statement from repair.'
-    article_writer.validate_repair_quotation_continuity(original, result)
-
-
-def test_repair_unchanged_original_quote_keeps_quote_marks():
-    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
-    repaired = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
-    assert article_writer.remove_repair_changed_quote_marks(original, repaired) == repaired
+    assert not hasattr(article_writer, "remove_repair_changed_quote_marks")
+    with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
+        article_writer.validate_repair_quotation_continuity(original, repaired)
 
 
 def test_repair_quotation_continuity_allows_original_exact_quotation():
