@@ -259,7 +259,8 @@ Final supported detail.
     assert "Preserve every supported, decision-useful fact" in prompts[0]
     assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
-    assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]\n    assert "correct it to the exact" in prompts[0]
+    assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
+    assert "correct it to the exact" in prompts[0]
     assert "matching DIRECT ledger entry" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
 
