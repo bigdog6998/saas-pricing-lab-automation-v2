@@ -55,8 +55,56 @@ def get_status_code(error: Exception):
     return None
 
 
+def _error_text_for_classification(error: Exception) -> str:
+    """Read error metadata for routing decisions without logging sensitive text."""
+    parts = [str(error)]
+    for attribute in ("message", "details", "status"):
+        value = getattr(error, attribute, None)
+        if isinstance(value, str):
+            parts.append(value)
+    response = getattr(error, "response", None)
+    if response is not None:
+        try:
+            value = getattr(response, "text", None)
+        except Exception:
+            value = None
+        if isinstance(value, str):
+            parts.append(value)
+    return " ".join(parts).casefold()
+
+
+def is_model_access_error(error: Exception) -> bool:
+    """Identify model/tier access failures that should fail over immediately."""
+    status = get_status_code(error)
+    if status not in {400, 403, 404, 429}:
+        return False
+    message = _error_text_for_classification(error)
+    permanent_markers = (
+        "limit: 0",
+        "limit=0",
+        '"quota_limit_value": "0"',
+        "'quota_limit_value': '0'",
+        "not available on the free tier",
+        "not available on free tier",
+        "free tier is not available",
+        "requires a paid tier",
+        "requires paid tier",
+        "requires billing",
+        "billing is not enabled",
+        "billing not enabled",
+        "model not found",
+        "not found for api version",
+        "model is not available for this project",
+        "model not available for this project",
+        "model is not supported for generatecontent",
+    )
+    return any(marker in message for marker in permanent_markers)
+
+
 def is_retryable_error(error: Exception) -> bool:
-    """Return whether an API/network error is safe to retry or fail over."""
+    """Retry transient failures, not exhausted model/tier entitlements."""
+    if is_model_access_error(error):
+        return False
     return (
         get_status_code(error) in RETRYABLE_STATUS_CODES
         or isinstance(error, RETRYABLE_NETWORK_ERRORS)
@@ -196,18 +244,26 @@ def generate_content_with_fallback(
         )
         return response, primary_model
     except Exception as error:
+        model_access_failure = is_model_access_error(error)
         if (
             not allow_fallback
-            or not is_retryable_error(error)
+            or not (is_retryable_error(error) or model_access_failure)
             or fallback_model == primary_model
         ):
             raise
 
-        print(
-            "Primary Gemini model temporarily unavailable after retries "
-            f"({_safe_error_label(error)}). "
-            f"Trying fallback model: {fallback_model}."
-        )
+        if model_access_failure:
+            print(
+                "Primary Gemini model is unavailable to this API tier "
+                f"({_safe_error_label(error)}). "
+                f"Trying fallback model: {fallback_model}."
+            )
+        else:
+            print(
+                "Primary Gemini model temporarily unavailable after retries "
+                f"({_safe_error_label(error)}). "
+                f"Trying fallback model: {fallback_model}."
+            )
 
     try:
         response = run_with_retry(
