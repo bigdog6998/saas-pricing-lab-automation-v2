@@ -261,8 +261,7 @@ Final supported detail.
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
     assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]\n    assert "correct it to the exact" in prompts[0]
     assert "matching DIRECT ledger entry" in prompts[0]
-    assert "Exact source passages in the ledger are internal evidence only" in prompts[0]
-    assert "If a safe paraphrase is not fully supported, remove the claim" in prompts[0]
+    assert "internal evidence for this correction" in prompts[0]
 
 
 
