@@ -611,12 +611,29 @@ Return only the complete article in Markdown. Do not include analysis or comment
     client = genai.Client(api_key=api_key, http_options=gemini_http_options())
 
     try:
+        try:
+            token_result = client.models.count_tokens(model=model, contents=prompt)
+        except Exception as error:
+            raise RuntimeError(
+                "Writer prompt token count could not be verified; no generation request was sent."
+            ) from error
+        prompt_tokens = getattr(token_result, "total_tokens", None)
+        if not isinstance(prompt_tokens, int) or isinstance(prompt_tokens, bool) or prompt_tokens <= 0:
+            raise RuntimeError("Gemini returned an invalid writer prompt token count.")
+        print(
+            f"[WRITER PROMPT] chars={len(prompt)} counted_tokens={prompt_tokens} "
+            f"limit={MAX_WRITER_PROMPT_TOKENS}"
+        )
+        if prompt_tokens > MAX_WRITER_PROMPT_TOKENS:
+            raise ValueError("Writer prompt exceeds the safe 24,000-token input budget.")
         response, model = generate_content_with_fallback(
             client,
             prompt,
             model,
             fallback_model,
             config=generation_config,
+            max_attempts=3,
+            fallback_max_attempts=1,
         )
         article = getattr(response, "text", None)
 
@@ -627,6 +644,8 @@ Return only the complete article in Markdown. Do not include analysis or comment
 
         if len(article) > MAX_ARTICLE_LENGTH:
             raise ValueError("The generated article exceeds the allowed size.")
+        if count_article_words(article) > MAX_ARTICLE_WORDS:
+            raise ValueError("The generated article exceeds the hard 1,200-word maximum.")
 
         if not is_structured_article(article):
             raise RuntimeError(
@@ -634,51 +653,7 @@ Return only the complete article in Markdown. Do not include analysis or comment
                 "article structure requirements."
             )
 
-        publication_sources = source_records or [{
-            "source_url": source_url,
-            "content": source_content,
-        }]
-        # No direct quotations are permitted in published prose. Strip quote
-        # delimiters; the remaining claims still face every evidence gate.
-        article = remove_repair_changed_quote_marks("", article)
-        try:
-            validate_published_quotations(article, publication_sources, claim_ledger)
-        except PublishedQuotationLedgerMismatchError as quote_error:
-            # Defensive recovery: regenerate without direct quotations.
-            correction_prompt = (
-                prompt
-                + "\n\nMANDATORY NO-QUOTATION CORRECTION: Rewrite the complete "
-                "article with no direct quotations, blockquotes, testimonials, or "
-                "source wording inside quotation marks. Paraphrase only claims "
-                "supported by the matching DIRECT evidence, preserve every "
-                "qualification and limitation, and cite the matching source. "
-                "If a claim cannot be safely paraphrased, omit it. Do not add "
-                "facts or weaken any evidence, citation, quality, or approval rule. "
-                "Rejected quoted wording (for identification only; do not reuse): "
-                + json.dumps(quote_error.quotation, ensure_ascii=False)
-            )
-            corrected_response, model = generate_content_with_fallback(
-                client,
-                correction_prompt,
-                model,
-                fallback_model,
-                config=generation_config,
-            )
-            corrected_article = getattr(corrected_response, "text", None)
-            if not isinstance(corrected_article, str) or not corrected_article.strip():
-                raise RuntimeError("Gemini returned an empty quotation-corrected article.")
-            article = corrected_article.strip()
-            article = remove_repair_changed_quote_marks("", article)
-            if len(article) > MAX_ARTICLE_LENGTH:
-                raise ValueError("The corrected article exceeds the allowed size.")
-            if not is_structured_article(article):
-                raise RuntimeError(
-                    "Gemini returned a quotation-corrected response that does not "
-                    "meet the minimum article structure requirements."
-                )
-            validate_published_quotations(
-                article, publication_sources, claim_ledger
-            )
+
 
     finally:
         client.close()
