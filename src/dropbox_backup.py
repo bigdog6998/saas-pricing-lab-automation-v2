@@ -71,6 +71,18 @@ def _safe_relative(name: str) -> str:
     return path.as_posix()
 
 
+def dropbox_content_hash(path: str | Path) -> str:
+    """Calculate Dropbox's 4 MiB block-based content hash for a local file."""
+    block_hashes = []
+    with Path(path).open("rb") as handle:
+        while True:
+            block = handle.read(4 * 1024 * 1024)
+            if not block:
+                break
+            block_hashes.append(hashlib.sha256(block).digest())
+    return hashlib.sha256(b"".join(block_hashes)).hexdigest()
+
+
 def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
     """Create one compressed snapshot of state, article content, and research cache."""
     source_root = Path(data_dir)
@@ -171,9 +183,25 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
             with zipfile.ZipFile(
                 candidate, "w", compression=compression, compresslevel=level
             ) as archive:
-                archive.writestr(MANIFEST_NAME, manifest_bytes)
-                for path, entry in zip(selected, files):
-                    archive.write(path, entry["path"])
+                manifest_info = zipfile.ZipInfo(
+                    MANIFEST_NAME, date_time=(1980, 1, 1, 0, 0, 0)
+                )
+                manifest_info.compress_type = compression
+                manifest_info.create_system = 3
+                manifest_info.external_attr = 0o100644 << 16
+                archive.writestr(manifest_info, manifest_bytes)
+                for source_path, entry in zip(selected, files):
+                    info = zipfile.ZipInfo(
+                        entry["path"], date_time=(1980, 1, 1, 0, 0, 0)
+                    )
+                    info.compress_type = compression
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    with source_path.open("rb") as source_handle:
+                        with archive.open(info, "w") as archive_handle:
+                            shutil.copyfileobj(
+                                source_handle, archive_handle, 1024 * 1024
+                            )
         best = min(temporary_paths, key=lambda candidate: candidate.stat().st_size)
         if best.stat().st_size > MAX_ARCHIVE_BYTES:
             raise BackupError("Compressed backup exceeds the allowed upload size.")
@@ -479,10 +507,16 @@ class DropboxClient:
                     and not isinstance(entry.get("size"), bool)
                     and entry["size"] >= 0
                 ):
+                    content_hash = entry.get("content_hash")
+                    if not isinstance(content_hash, str) or not re.fullmatch(
+                        r"[a-f0-9]{64}", content_hash
+                    ):
+                        content_hash = None
                     backups.append({
                         "name": entry["name"],
                         "path": entry["path_display"],
                         "size": entry["size"],
+                        "content_hash": content_hash,
                         "rev": entry.get("rev"),
                         "server_modified": entry.get("server_modified"),
                     })
