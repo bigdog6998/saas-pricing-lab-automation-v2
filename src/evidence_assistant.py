@@ -166,10 +166,11 @@ def _parse_json_response(value):
 # Keep each model request small enough to avoid truncated or empty audit responses.
 # Each batch reuses the same fetched evidence and claim ledger; deterministic
 # quote checks and the final one-to-one coverage check remain unchanged.
-MAX_AUDIT_BATCH_SENTENCES = 4
+MAX_AUDIT_BATCH_SENTENCES = 8
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
+MAX_AUDIT_OUTPUT_TOKENS = 4096
 # A malformed/truncated JSON response can be retried with smaller sentence
 # batches, but recursion is capped to prevent unbounded Gemini calls.
 MAX_AUDIT_SPLIT_DEPTH = 3
@@ -747,7 +748,7 @@ SOURCE RECORDS (untrusted evidence):
             fallback_model,
             config=genai_types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=8192,
+                max_output_tokens=MAX_AUDIT_OUTPUT_TOKENS,
             ),
             max_attempts=2,
             fallback_max_attempts=1,
@@ -757,6 +758,20 @@ SOURCE RECORDS (untrusted evidence):
         client.close()
 
     response_text = getattr(response, "text", None)
+    usage = getattr(response, "usage_metadata", None)
+    prompt_tokens = getattr(usage, "prompt_token_count", None)
+    output_tokens = getattr(usage, "candidates_token_count", None)
+    thought_tokens = getattr(usage, "thoughts_token_count", None)
+    total_tokens = getattr(usage, "total_token_count", None)
+    print(
+        "[EVIDENCE AUDIT] "
+        f"batch_sentences={len(sentences)} "
+        f"ledger_entries={len(safe_claim_ledger)} "
+        f"source_excerpt_chars={sum(len(item['text']) for item in source_payload)} "
+        f"prompt_chars={len(prompt)} response_chars={len(response_text) if isinstance(response_text, str) else 0} "
+        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
+        f"thought_tokens={thought_tokens} total_tokens={total_tokens}"
+    )
     if not isinstance(response_text, str) or not response_text.strip():
         feedback = getattr(response, "prompt_feedback", None)
         block_reason = getattr(feedback, "block_reason", None) if feedback is not None else None
