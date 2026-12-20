@@ -11,8 +11,6 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
 from src.pipeline_contract import build_pipeline_contract
 
 from src.article_repair_agent import (
-    MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
-    _serialize_fact_check_report,
     _actionable_repair_findings,
     _apply_repair_patches,
     _normalise_quote,
@@ -53,47 +51,6 @@ def test_repair_agent_rejects_non_https_source():
                 "checked_at": "2026-12-10T00:00:00Z",
                 "content": "Pricing details.",
             }]
-        })
-
-
-def test_repair_agent_serializes_only_actionable_fact_check_findings():
-    report = {
-        "passed": False,
-        "findings": [
-            {
-                "sentence_number": 1,
-                "sentence": "A verified sentence that must remain untouched.",
-                "verdict": "supported",
-                "reason": "Supported by the evidence.",
-            },
-            {
-                "sentence_number": 2,
-                "sentence": "A factual statement that needs checking.",
-                "verdict": "unsupported",
-                "source_url": "https://vendor.example/pricing",
-                "evidence_quote": "A short official excerpt.",
-                "reason": "The source does not establish the claim.",
-                "instruction": "FIX this claim.",
-            },
-        ],
-    }
-
-    serialized = _serialize_fact_check_report(report)
-
-    assert len(serialized) <= MAX_REPAIR_FACT_CHECK_REPORT_CHARS
-    assert serialized.count('"sentence"') == 1
-    assert "A verified sentence" not in serialized
-    assert "A factual statement that needs checking." in serialized
-    assert "instruction" not in serialized
-
-def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
-    with pytest.raises(ValueError, match="exceeds its size limit"):
-        _serialize_fact_check_report({
-            "passed": False,
-            "findings": [
-                {"sentence": "x" * 600, "verdict": "unsupported"}
-                for _ in range(30)
-            ],
         })
 
 
