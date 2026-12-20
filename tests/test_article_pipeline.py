@@ -88,6 +88,43 @@ def test_invalid_original_quote_becomes_actionable_repair_finding():
     assert report["findings"][0]["sentence"] == article_sentences(article)[0]
 
 
+def test_all_invalid_original_quotes_are_mapped_for_one_repair_attempt():
+    article = (
+        'The vendor states “fabricated quotation alpha”. '
+        'The vendor states “fabricated quotation beta”.'
+    )
+    research = {
+        "sources": [{
+            "source_url": "https://example.com/pricing",
+            "content": "Official pricing details.",
+        }],
+        "claim_evidence_map": [],
+    }
+
+    quote_errors = article_pipeline._collect_quote_integrity_errors(
+        article, research
+    )
+    audit = {
+        "passed": True,
+        "errors": [],
+        "sentences": [{
+            "text": sentence,
+            "verdict": "supported",
+            "source_url": "https://example.com/pricing",
+            "quote": "Official pricing details.",
+        } for sentence in article_sentences(article)],
+    }
+
+    result = article_pipeline._attach_quote_integrity_failure(
+        article, audit, quote_errors
+    )
+
+    assert len(quote_errors) == 2
+    assert len(result["sentences"]) == 2
+    assert all(item["verdict"] == "unsupported" for item in result["sentences"])
+    assert result["failure_issue_counts"]["quote_integrity_failure"] == 2
+
+
 def make_article():
     paragraph = (
         "Businesses should compare software features, pricing terms, "
