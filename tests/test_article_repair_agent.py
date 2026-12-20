@@ -263,7 +263,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
     assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
     assert "correct it to the exact" in prompts[0]
-    assert "matching DIRECT ledger entry" in prompts[0]
+    assert "matching DIRECT claim-ledger excerpt" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
     assert "Every patch must be contained within the exact sentence" in prompts[0]
     assert "VALIDATED OFFICIAL SOURCE INVENTORY" in prompts[0]
