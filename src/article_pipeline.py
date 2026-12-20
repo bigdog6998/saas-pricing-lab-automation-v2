@@ -21,6 +21,7 @@ from .research_policy import build_research_policy
 from .source_discovery import DISCOVERY_POLICY_VERSION
 from .pipeline_contract import (
     build_pipeline_contract,
+    MAX_ARTICLE_WORDS,
     validate_pipeline_contract,
     validate_word_target,
     make_gate_result,
@@ -70,7 +71,7 @@ from .progress_store import (
 )
 
 
-MAX_ARTICLE_CONTENT = 100_000
+MAX_ARTICLE_CONTENT = 30_000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
 
@@ -461,6 +462,7 @@ def validate_article_checkpoint(
         or isinstance(word_count, bool)
         or word_count <= 0
         or word_count != count_article_words(article)
+        or word_count > MAX_ARTICLE_WORDS
     ):
         raise ValueError(
             "Saved article checkpoint contains an invalid word count."
