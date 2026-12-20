@@ -144,7 +144,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["source_checked_at"] == "2026-12-05T12:00:00+00:00"
     assert result["word_count"] > 0
     assert result["model"] == "gemini-4-carbon"
-    assert fake_client.models.config.max_output_tokens == 8192
+    assert fake_client.models.config.max_output_tokens == 32768
     assert fake_client.models.config.thinking_config.thinking_level.value == "MEDIUM"
     assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
     assert fake_client.closed is True
