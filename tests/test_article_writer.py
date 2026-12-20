@@ -231,11 +231,11 @@ def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
         primary_keyword="best CRM software",
     )
     prompt = fake_client.models.contents
-    assert "SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT" in prompt
-    assert "Published articles must contain NO direct quotations" in prompt
-    assert "The claim-evidence ledger may retain exact source excerpts internally" in prompt
-    assert "Explain supported information in original wording" in prompt
-    assert prompt.index("SHARED NO-DIRECT-QUOTATION PUBLISHING CONTRACT") < prompt.index(
+    assert "SHARED QUOTATION-INTEGRITY CONTRACT" in prompt
+    assert "main drafting writer must not invent, introduce, or reproduce direct" in prompt
+    assert "Ledger excerpts are internal evidence" in prompt
+    assert "It should explain supported information in original wording" in prompt
+    assert prompt.index("SHARED QUOTATION-INTEGRITY CONTRACT") < prompt.index(
         "EXPERT-LEVEL COMPREHENSION STANDARD"
     )
     assert "MANDATORY PIPELINE CONTRACT — STRICT REQUIREMENTS" in prompt
@@ -955,3 +955,41 @@ def test_article_writer_has_no_duplicate_top_level_definitions():
     ]
     duplicates = sorted({name for name in names if names.count(name) > 1})
     assert duplicates == []
+
+
+def test_repair_quotation_continuity_accepts_exact_source_verified_correction():
+    source_url = "https://example.com/pricing"
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    corrected_quote = "The Basic plan costs $12 monthly."
+    repaired = f'# Pricing Guide\n\nThe vendor states, "{corrected_quote}"'
+    sources = [{"source_url": source_url, "content": corrected_quote}]
+    ledger = [{
+        "claim": corrected_quote,
+        "source_url": source_url,
+        "quote": corrected_quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_repair_quotation_continuity(
+        original, repaired, sources, ledger
+    )
+
+
+def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
+    source_url = "https://example.com/pricing"
+    original = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $10 monthly."'
+    repaired = '# Pricing Guide\n\nThe vendor states, "The Basic plan costs $12 monthly."'
+    sources = [{"source_url": source_url, "content": "The Basic plan costs $12 per month."}]
+    ledger = [{
+        "claim": "The Basic plan costs $12 monthly.",
+        "source_url": source_url,
+        "quote": "The Basic plan costs $12 monthly.",
+        "qualification": "As stated.",
+        "evidence_status": "DIRECT",
+    }]
+
+    with pytest.raises(ValueError, match="does not exactly match"):
+        article_writer.validate_repair_quotation_continuity(
+            original, repaired, sources, ledger
+        )

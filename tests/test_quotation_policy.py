@@ -7,17 +7,17 @@ from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
 def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
     policy = QUOTATION_INTEGRITY_POLICY
     for phrase in (
-        "Published articles must contain NO direct quotations",
-        "Explain supported information in original wording",
-        "Cite each vendor-specific factual claim",
-        "exact source excerpts internally",
-        "never be pasted into an article",
-        "verify every DIRECT claim against a contiguous",
-        "Writers and repair agents must paraphrase only",
-        "Independent reviewers must verify each factual sentence",
-        "every stage that researches, drafts, repairs, reviews",
-        "publisher remains a fail-closed handoff",
-        "approval gates remain mandatory",
+        "main drafting writer must not invent, introduce, or reproduce direct",
+        "It should explain supported information in original wording",
+        "Every retained quotation must have a clickable citation",
+        "Ledger excerpts are internal evidence.",
+        "restore an original quotation verbatim",
+        "official source and matching DIRECT claim-ledger excerpt",
+        "repair stage MUST re-read the complete ORIGINAL ARTICLE",
+        "The deterministic quotation validator is authoritative",
+        "Research, independent fact-checking, citation verification, specialist",
+        "final approval remain mandatory",
+        "Repair cannot approve its own work",
     ):
         assert phrase in policy
 
@@ -39,9 +39,10 @@ def test_writer_and_repair_prompts_prohibit_published_quotes():
     repair_source = inspect.getsource(article_repair_agent)
 
     assert "NO-DIRECT-QUOTATION RULE" in writer_source
-    assert "no direct quotations" in repair_source.lower()
+    assert "ORIGINAL-QUOTATION CORRECTION RULE" in repair_source
     assert "matching DIRECT ledger entry" in repair_source
-    assert "Exact source passages in the ledger are internal evidence only" in repair_source
+    assert "correct it to the exact" in repair_source
+    assert "internal evidence for this correction" in repair_source
 
 
 def test_internal_evidence_excerpt_verification_remains_mandatory():
