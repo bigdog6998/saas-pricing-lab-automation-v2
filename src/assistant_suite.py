@@ -13,10 +13,11 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from .research_guardrails import citation_integrity_assistant, confidence_score
-from .pipeline_contract import validate_pipeline_contract
+from .pipeline_contract import count_article_words, required_section_headings, validate_pipeline_contract
+from .quality_checks import MAX_KEYWORD_DENSITY
 
 
-MAX_ARTICLE_CHARS = 100_000
+MAX_ARTICLE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 SECRET_PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
@@ -68,16 +69,16 @@ def _sentences(article):
 
 
 def editorial_assistant(article):
-    words = re.findall(r"\b[\w'-]+\b", article)
+    word_count = count_article_words(article)
     sentences = _sentences(article)
     paragraphs = [p for p in re.split(r"\n\s*\n", article) if p.strip()]
-    avg_sentence_words = round(len(words) / max(len(sentences), 1), 1)
+    avg_sentence_words = round(word_count / max(len(sentences), 1), 1)
     long_sentences = sum(
         1 for sentence in sentences
         if len(re.findall(r"\b[\w'-]+\b", sentence)) > 40
     )
     warnings = []
-    if len(words) < 350:
+    if word_count < 350:
         warnings.append("Article is short; confirm it fully answers the reader's question.")
     if avg_sentence_words > 28:
         warnings.append("Average sentence length is high; consider simplifying.")
@@ -87,7 +88,7 @@ def editorial_assistant(article):
         warnings.append("At least one paragraph is unusually long.")
     return {
         "status": "review" if warnings else "pass",
-        "word_count": len(words),
+        "word_count": word_count,
         "sentence_count": len(sentences),
         "average_sentence_words": avg_sentence_words,
         "long_sentence_count": long_sentences,
@@ -96,36 +97,44 @@ def editorial_assistant(article):
 
 
 def seo_assistant(article, title, primary_keyword):
-    text = f"{_text(title)}\n{article}".casefold()
-    keyword = _text(primary_keyword).strip().casefold()
-    words = re.findall(r"\b[\w'-]+\b", article.casefold())
-    density = (words.count(keyword) / max(len(words), 1)) if keyword and " " not in keyword else (
-        len(re.findall(re.escape(keyword), article.casefold())) / max(len(words), 1)
-        if keyword else 0
+    keyword = _text(primary_keyword).strip()
+    keyword_pattern = (
+        re.compile(
+            r"(?<![\w-])" + re.escape(keyword) + r"(?![\w-])",
+            re.IGNORECASE,
+        )
+        if keyword else None
     )
-    headings = re.findall(r"^\s{0,3}#{1,6}\s+(.+)$", article, re.MULTILINE)
-    warnings = []
+    word_count = count_article_words(article)
+    keyword_count = len(keyword_pattern.findall(article)) if keyword_pattern else 0
+    density = keyword_count / max(word_count, 1)
+    heading_count = len(re.findall(r"^\s{0,3}#{2,3}\s+.+$", article, re.MULTILINE))
+    required_headings = required_section_headings(word_count)
+    errors, warnings = [], []
     if not keyword:
-        warnings.append("Primary keyword was not supplied; search-intent review is limited.")
-    elif keyword not in text:
-        warnings.append("Primary keyword is absent from the title and article.")
-    if keyword and density > 0.04:
-        warnings.append("Primary keyword repetition may be excessive.")
-    if not headings:
-        warnings.append("Article has no section headings.")
+        errors.append("Primary keyword was not supplied; search-intent review is limited.")
+    elif keyword_count == 0:
+        errors.append("Primary keyword is absent from the article.")
+    if heading_count < required_headings:
+        errors.append(
+            f"Article has {heading_count} section headings; {required_headings} are required."
+        )
+    if density > MAX_KEYWORD_DENSITY:
+        warnings.append("Primary keyword repetition may be excessive; confirm natural wording.")
     # Search volume, ranking difficulty and actual intent require Search Console
     # or a dedicated keyword provider; never fabricate those metrics here.
     return {
-        "status": "review" if warnings else "pass",
-        "primary_keyword": keyword,
+        "status": "review" if errors else "pass",
+        "primary_keyword": keyword.casefold(),
+        "keyword_count": keyword_count,
         "approximate_keyword_density": round(density, 4),
-        "heading_count": len(headings),
+        "heading_count": heading_count,
         "search_volume": None,
         "keyword_difficulty": None,
+        "errors": errors,
         "warnings": warnings,
         "limitations": ["No Search Console or keyword-provider data is connected."],
     }
-
 
 def source_monitor_assistant(research_record, previous_research=None, stale_after_days=90):
     records = _source_records(research_record)
