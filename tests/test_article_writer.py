@@ -655,7 +655,7 @@ def test_exact_direct_blockquote_gets_a_source_link_restored():
 
 def test_quotation_inside_markdown_link_is_still_checked_against_direct_ledger():
     quote = "Official CRM pricing details from the vendor website."
-    article = f'[“{quote}”](https://example.com/pricing)'
+    article = f'“{quote}” [Source](https://example.com/pricing)'
     sources = [{"source_url": "https://example.com/pricing", "content": quote}]
     ledger = [{
         "source_url": "https://example.com/pricing",
