@@ -6,7 +6,7 @@ from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
-from src.pipeline_contract import build_pipeline_contract
+from src.pipeline_contract import build_pipeline_contract, count_article_words
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -19,10 +19,10 @@ def _stub_independent_evidence_audit(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "repair_article",
-        lambda article, research_record, diagnostics, title, primary_keyword, word_target=800: {
+        lambda article, research_record, diagnostics, title, primary_keyword, word_target=1100: {
             "article": article,
             "model": "test-repair-agent",
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
             "attempts": 1,
             "approval_granted": False,
         },
@@ -194,7 +194,7 @@ def make_article_record():
         "model": "test-model",
         "source_url": "https://example.com/pricing",
         "source_urls": make_research_record()["source_urls"],
-        "word_count": len(article_text.split()),
+        "word_count": count_article_words(article_text),
     }
 
 
@@ -345,7 +345,7 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
         return {
             "article": article,
             "model": "test-repair-agent",
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
             "attempts": len(repair_calls),
             "approval_granted": False,
         }
@@ -1304,7 +1304,7 @@ def test_article_pipeline_passes_and_preserves_multiple_official_sources(
             "model": "test-model",
             "source_url": seed_urls[0],
             "source_urls": seed_urls,
-            "word_count": len(make_article().split()),
+            "word_count": count_article_words(make_article()),
         },
     )
 
@@ -1736,7 +1736,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
             "article": original_article,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(original_article.split()),
+            "word_count": count_article_words(original_article),
         },
     )
 
@@ -1768,7 +1768,7 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
         return {
             "article": repaired_article,
             "model": "test-repair-agent",
-            "word_count": len(repaired_article.split()),
+            "word_count": count_article_words(repaired_article),
             "attempts": 1,
             "approval_granted": False,
         }
