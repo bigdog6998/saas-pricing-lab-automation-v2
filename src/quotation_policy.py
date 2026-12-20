@@ -2,7 +2,7 @@
 
 QUOTATION_INTEGRITY_POLICY = """
 SHARED QUOTATION-INTEGRITY CONTRACT:
-1. The main drafting writer must not introduce direct quotations. Explain
+1. The main drafting writer must not invent, introduce, or reproduce direct quotations. Explain
    supported information in original wording.
 2. The repair stage may correct only a quotation already present in the original
    draft. The original article remains authoritative; repair patches are checked
