@@ -624,3 +624,25 @@ def test_repair_engine_receives_exact_first_draft_quotes_and_direct_status():
             "verified_direct_source_urls": [],
         },
     ]
+
+
+
+def test_repair_quote_reference_filters_to_quotes_in_current_batch():
+    source_url = "https://vendor.example/pricing"
+    first = "The Basic plan costs $10 monthly."
+    second = "The Premium plan includes 10 seats."
+    original_article = f'The vendor states, "{first}".\\n\\nThe draft also says, "{second}".'
+    sources = [{"source_url": source_url, "content": first}]
+    ledger = [{"source_url": source_url, "quote": first, "evidence_status": "DIRECT"}]
+
+    reference = json.loads(_original_quote_reference(
+        original_article,
+        sources,
+        ledger,
+        relevant_quotations=[second],
+    ))
+
+    assert reference == [{
+        "original_quote": second,
+        "verified_direct_source_urls": [],
+    }]
