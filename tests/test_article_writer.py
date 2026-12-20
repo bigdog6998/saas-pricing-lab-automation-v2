@@ -780,15 +780,15 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
 
 
 
-def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_ledger(monkeypatch):
-    setup_fake_client(monkeypatch)
+def test_writer_rejects_source_verbatim_quote_missing_from_direct_ledger(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
     source_verbatim_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
+        "# Best CRM Software\\n\\n"
+        "A useful comparison article.\\n\\n"
+        "## Pricing Considerations\\n\\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
     prompts = []
@@ -798,17 +798,16 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
         return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(RuntimeError, match="direct quotation wording"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
     assert len(prompts) == 1
-    assert "Another statement." in result["article"]
-    assert "“Another statement.”" not in result["article"]
     assert "Another statement." in record["source_content"]
-
+    assert fake_client.closed is True
 
 
 def test_missing_quote_link_is_restored_only_from_exact_direct_ledger_entry():
