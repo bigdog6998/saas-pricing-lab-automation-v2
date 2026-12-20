@@ -42,7 +42,7 @@ def test_writer_and_repair_prompts_prohibit_published_quotes():
     assert "ORIGINAL-QUOTATION CORRECTION RULE" in repair_source
     assert "matching DIRECT ledger entry" in repair_source
     assert "correct it to the exact" in repair_source
-    assert "Exact source passages in the ledger are internal evidence only" in repair_source
+    assert "internal evidence for this correction" in repair_source
 
 
 def test_internal_evidence_excerpt_verification_remains_mandatory():
