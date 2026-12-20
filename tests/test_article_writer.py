@@ -17,9 +17,9 @@ from src.pipeline_contract import build_pipeline_contract
 class FakeResponse:
     text = (
         "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "Compare plans, features, and billing terms."
+        + "Businesses should compare pricing terms, billing rules, and product limits carefully. " * 30
+        + "\n\n## Pricing Considerations\n\n"
+        + "Compare plans, features, and billing terms."
     )
 
 
