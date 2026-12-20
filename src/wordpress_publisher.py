@@ -72,6 +72,9 @@ def _is_affiliate_or_tracking_url(value):
         return True
     try:
         parsed = urlsplit(value.strip())
+        scheme = parsed.scheme.casefold()
+        if scheme and scheme not in {"https", "mailto"}:
+            return True
         host = (parsed.hostname or "").casefold().rstrip(".")
         if not host:
             return False
@@ -128,7 +131,7 @@ def render_markdown_for_wordpress(article_markdown):
             tags=ALLOWED_HTML_TAGS,
             clean_content_tags={"script", "style", "iframe", "object", "embed"},
             attributes=ALLOWED_HTML_ATTRIBUTES,
-            url_schemes={"http", "https", "mailto"},
+            url_schemes={"https", "mailto"},
             strip_comments=True,
             link_rel=None,
         )
