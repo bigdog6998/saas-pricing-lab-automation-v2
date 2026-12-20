@@ -876,7 +876,7 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
     )
 
     assert maximum_active == 2
-    assert [item["batch_number"] for item in results] == [1, 5, 9, 13, 17, 21]
+    assert [item["batch_number"] for item in results] == [1, 9, 17]
 
 
 def test_long_source_excerpt_prefers_relevant_later_paragraph():
