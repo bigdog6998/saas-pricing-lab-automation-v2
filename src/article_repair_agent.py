@@ -424,9 +424,15 @@ LEDGER CONSTRAINTS:
         http_options=gemini_http_options(),
     )
     try:
+        # The repair prompt includes the complete draft, fact-check report,
+        # evidence ledger, safeguards, and source records. High thinking can
+        # consume the entire 32K output budget before returning article text.
+        # Keep the frontier repair model, full evidence, and output allowance,
+        # but use medium thinking so the model has room to emit the repaired
+        # article. Independent deterministic and editorial gates remain intact.
         generation_config = genai_types.GenerateContentConfig(
             max_output_tokens=32768,
-            thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
+            thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
         )
         # Preserve the full article rather than allowing a short default
         # completion to silently replace a substantive draft with a summary.
