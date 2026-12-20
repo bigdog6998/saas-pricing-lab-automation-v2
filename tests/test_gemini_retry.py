@@ -389,6 +389,83 @@ def test_free_tier_model_limit_zero_falls_back_without_wasted_retries():
     assert waits == []
 
 
+def test_model_specific_daily_quota_uses_distinct_fallback_without_retry():
+    from src.gemini_retry import (
+        generate_content_with_fallback,
+        is_model_daily_quota_error,
+        is_permanent_quota_error,
+        is_retryable_error,
+    )
+
+    quota_error = FakeAPIError(
+        429,
+        "RESOURCE_EXHAUSTED: quota metric generate_content_free_tier_requests; "
+        "limit GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+    )
+    assert is_model_daily_quota_error(quota_error) is True
+    assert is_permanent_quota_error(quota_error) is True
+    assert is_retryable_error(quota_error) is False
+
+    class FakeModels:
+        def __init__(self):
+            self.models_called = []
+
+        def generate_content(self, model, contents, config=None):
+            self.models_called.append(model)
+            if model == "gemini-3.8-flash":
+                raise quota_error
+            return type("Response", (), {"text": "fallback succeeded"})()
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    waits = []
+    response, used_model = generate_content_with_fallback(
+        client,
+        "short fact-check prompt",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        sleep=waits.append,
+    )
+
+    assert response.text == "fallback succeeded"
+    assert used_model == "gemini-3.5-flash-lite"
+    assert client.models.models_called == [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]
+    assert waits == []
+
+
+def test_project_spend_cap_does_not_trigger_model_fallback():
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def __init__(self):
+            self.models_called = []
+
+        def generate_content(self, model, contents, config=None):
+            self.models_called.append(model)
+            raise FakeAPIError(429, "Project spend cap exceeded.")
+
+    class FakeClient:
+        def __init__(self):
+            self.models = FakeModels()
+
+    client = FakeClient()
+    with pytest.raises(FakeAPIError):
+        generate_content_with_fallback(
+            client,
+            "short fact-check prompt",
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite",
+            sleep=lambda delay: None,
+        )
+    assert client.models.models_called == ["gemini-3.8-flash"]
+
+
 def test_does_not_fall_back_for_permanent_primary_error():
     from src.gemini_retry import generate_content_with_fallback
 
