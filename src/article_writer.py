@@ -650,7 +650,7 @@ def write_article(
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
-        max_output_tokens=12288,
+        max_output_tokens=8192,
         thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
     )
 
