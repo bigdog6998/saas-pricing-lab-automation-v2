@@ -1454,7 +1454,7 @@ def create_article(
                     "patch_count": 0,
 
 
-                    "patch_count": 0,
+
                     "skipped": True,
                     "skip_reason": repair_report["skip_reason"],
                     "approval_granted": False,
