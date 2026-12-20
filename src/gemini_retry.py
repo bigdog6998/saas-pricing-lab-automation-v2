@@ -1,4 +1,5 @@
 import math
+import random
 import socket
 import time
 
@@ -122,11 +123,14 @@ def run_with_retry(
         except Exception as error:
             if not is_retryable_error(error) or attempt == max_attempts:
                 raise
-            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            base_wait = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            jitter_ceiling = min(1.0, max(0.0, max_delay - base_wait))
+            jitter = random.uniform(0.0, jitter_ceiling)
+            delay = min(max_delay, base_wait + jitter)
             print(
                 "Temporary Gemini API/network error "
                 f"({_safe_error_label(error)}). "
-                f"Retrying in {delay} seconds "
+                f"Retrying in {delay:.2f} seconds "
                 f"(attempt {attempt + 1} of {max_attempts})."
             )
             sleep(delay)
