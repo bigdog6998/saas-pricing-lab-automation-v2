@@ -1384,7 +1384,8 @@ def create_article(
             quality_result["passed"] = False
         gate_report = _build_pipeline_gate_report(
             research_record, source_quality_audit, preflight_report,
-            evidence_audit, assistant_report, quality_result,
+            evidence_audit, fact_check_report, quotation_issues,
+            assistant_report, quality_result,
             editorial_quality_passed,
         )
         quality_result["gate_report"] = gate_report
