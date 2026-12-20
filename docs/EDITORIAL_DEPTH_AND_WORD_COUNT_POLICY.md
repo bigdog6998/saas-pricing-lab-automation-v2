@@ -27,7 +27,7 @@ Word counts are computed by one shared function across drafting, preflight, repa
 
 ## 3. Repair policy
 
-The repair stage is a precision corrector, not a second writer. It may change only exact spans in sentences identified by the independent fact-checker or deterministic quotation validator. It must preserve the original article outside those spans. If a quotation is corrected, it must be restored exactly from the fetched official source and matching DIRECT claim-ledger entry, including punctuation, numbers, units, conditions, and qualifications. If the exact wording cannot be verified, remove the quotation and misleading attribution or leave the article blocked. Never strip quotation marks to disguise copied source wording as a paraphrase.
+The repair stage is a precision corrector, not a second writer. It may change only exact spans in sentences identified by the independent fact-checker or deterministic quotation validator. It must preserve the original article outside those spans. If a quotation is corrected, it must be restored exactly from the fetched official source and matching DIRECT claim-ledger entry, including punctuation, numbers, units, conditions, and qualifications. If the exact wording cannot be verified, remove the quotation and misleading attribution or leave the article blocked. Never strip quotation marks to disguise copied source wording as a paraphrase. Markdown blockquotes are treated as quotations. Long verbatim source sentences copied without quotation marks are also blocked; paraphrase them in original wording or remove them.
 
 The repaired draft receives independent downstream checks. A repair response never approves itself.
 
