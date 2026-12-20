@@ -69,10 +69,10 @@ def _sentences(article):
 
 
 def editorial_assistant(article):
-    words = re.findall(r"\b[\w'-]+\b", article)
+    word_count = count_article_words(article)
     sentences = _sentences(article)
     paragraphs = [p for p in re.split(r"\n\s*\n", article) if p.strip()]
-    avg_sentence_words = round(len(words) / max(len(sentences), 1), 1)
+    avg_sentence_words = round(word_count / max(len(sentences), 1), 1)
     long_sentences = sum(
         1 for sentence in sentences
         if len(re.findall(r"\b[\w'-]+\b", sentence)) > 40
@@ -88,7 +88,7 @@ def editorial_assistant(article):
         warnings.append("At least one paragraph is unusually long.")
     return {
         "status": "review" if warnings else "pass",
-        "word_count": len(words),
+        "word_count": word_count,
         "sentence_count": len(sentences),
         "average_sentence_words": avg_sentence_words,
         "long_sentence_count": long_sentences,
