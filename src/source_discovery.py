@@ -23,6 +23,8 @@ from .approved_sources import (
 DISCOVERY_POLICY_VERSION = 4
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 3
+MAX_DISCOVERY_PROMPT_CHARS = 40_000
+MAX_DISCOVERY_PROMPT_TOKENS = 10_000
 BLOCKED_DISCOVERY_HOSTS = {
     "google.com", "googleusercontent.com", "bing.com", "search.yahoo.com",
     "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
@@ -400,6 +402,29 @@ def discover_official_source_urls(
                 target_sources, target_domains, target_independent_domains,
                 vendor_domains,
             )
+            if len(prompt) > MAX_DISCOVERY_PROMPT_CHARS:
+                raise ValueError("Source-discovery prompt exceeds the safe character ceiling.")
+            try:
+                token_result = client.models.count_tokens(
+                    model=active_model, contents=prompt
+                )
+            except Exception as error:
+                raise RuntimeError(
+                    "Source-discovery prompt token count could not be verified; no generation request was sent."
+                ) from error
+            prompt_tokens = getattr(token_result, "total_tokens", None)
+            if (
+                not isinstance(prompt_tokens, int)
+                or isinstance(prompt_tokens, bool)
+                or prompt_tokens <= 0
+            ):
+                raise RuntimeError("Gemini returned an invalid source-discovery prompt token count.")
+            print(
+                f"[SOURCE DISCOVERY PROMPT] chars={len(prompt)} "
+                f"counted_tokens={prompt_tokens} limit={MAX_DISCOVERY_PROMPT_TOKENS}"
+            )
+            if prompt_tokens > MAX_DISCOVERY_PROMPT_TOKENS:
+                raise ValueError("Source-discovery prompt exceeds the safe token budget.")
             response, used_model = generate_content_with_fallback(
                 client,
                 prompt,
@@ -409,6 +434,8 @@ def discover_official_source_urls(
                     tools=[types.Tool(google_search=types.GoogleSearch())],
                     max_output_tokens=1200,
                 ),
+                max_attempts=3,
+                fallback_max_attempts=1,
             )
 
             attempt_candidates = []
