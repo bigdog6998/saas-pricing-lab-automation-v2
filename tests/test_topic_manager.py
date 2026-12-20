@@ -280,7 +280,7 @@ def test_topic_registry_write_fsyncs_file_and_parent_directory(tmp_path, monkeyp
 
 
 
-def test_topic_title_with_only_punctuation_is_rejected():
+def test_topic_title_with_only_punctuation_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="at least one letter or number"):
         topic_manager.make_topic_id("!!! --- ???")
 
