@@ -1320,10 +1320,21 @@ def create_article(
 
         existing_articles = list(iter_existing_articles())
 
+        editorial_policy = pipeline_contract["editorial_policy"]
+        # Collect quote failures before preflight so every downstream stage
+        # receives the same exact article sentences, including inline citations.
+        article_record["article"], quote_integrity_report = _quote_integrity_report(
+            article_record["article"], research_record
+        )
+        article_record["word_count"] = count_article_words(article_record["article"])
+        checkpoint["article"] = article_record
+        validate_article_checkpoint(
+            article_record, title, primary_keyword, research_record
+        )
+
         # Pre-review runs before the model-backed evidence audit. It flags
         # mixed advice/factual language and enforces the contract's modest
         # completeness floor plus the 1,200-word hard maximum.
-        editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],
             minimum_words=editorial_policy["minimum_words"],
@@ -1338,13 +1349,6 @@ def create_article(
             )
             if preflight_report.get("status") == "pass":
                 preflight_report["status"] = "review"
-        # Collect quote failures without stopping before the sentence-level
-        # corrector. Exact quote/source/DIRECT-ledger checks remain a hard gate.
-        article_record["article"], quote_integrity_report = _quote_integrity_report(
-            article_record["article"], research_record
-        )
-        article_record["word_count"] = count_article_words(article_record["article"])
-        checkpoint["article"] = article_record
 
         # Independent claim-by-claim evidence audit remains authoritative.
         evidence_audit = audit_article_claims(
