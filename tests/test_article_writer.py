@@ -205,6 +205,8 @@ def test_article_writer_includes_compact_verified_ledger_and_safety_rules(monkey
     assert "VALIDATED CLAIM-LEVEL LEDGER" in prompt
     assert "Use only DIRECT ledger entries" in prompt
     assert "AMBIGUOUS, CONFLICTING, and ABSENT" in prompt
+    assert "Do not copy" in prompt
+    assert "long source sentences verbatim" in prompt
     assert "AdSense-only" in prompt
     assert "affiliate" in prompt
     assert "Official CRM pricing details are available." in prompt
