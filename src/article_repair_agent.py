@@ -12,7 +12,7 @@ from google import genai
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import minimum_article_words, required_section_headings, count_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 MAX_REPAIR_ARTICLE_CHARS = 30000
@@ -110,7 +110,7 @@ def _repair_response_diagnostics(response, article_text):
     prompt_tokens = getattr(usage, "prompt_token_count", None)
     output_tokens = getattr(usage, "candidates_token_count", None)
     total_tokens = getattr(usage, "total_token_count", None)
-    word_count = len(re.findall(r"\b[\w'-]+\b", article_text))
+    word_count = count_article_words(article_text)
     heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", article_text))
     print(
         "[REPAIR RESPONSE] "
@@ -172,7 +172,7 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
 
 
 def repair_article(article, research_record, diagnostics, title,
-                   primary_keyword, word_target=2200):
+                   primary_keyword, word_target=1100):
     """Make one evidence-bounded repair attempt; final approval is external."""
     if not isinstance(article, str) or not article.strip() or len(article) > MAX_REPAIR_ARTICLE_CHARS:
         raise ValueError("Repair agent received invalid article text.")
@@ -190,7 +190,7 @@ def repair_article(article, research_record, diagnostics, title,
         return {
             "article": article,
             "model": "not-run",
-            "word_count": len(re.findall(r"\b[\w'-]+\b", article)),
+            "word_count": count_article_words(article),
             "patch_count": 0,
             "attempts": 0,
             "repair_required": False,
@@ -481,7 +481,7 @@ LEDGER CONSTRAINTS:
         revised, patch_count = _apply_repair_patches(
             article, patch_payload, actionable_sentences=actionable_sentences
         )
-        revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
+        revised_word_count = count_article_words(revised)
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
         if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
             raise RuntimeError("Patched article is not a structured Markdown article.")
