@@ -163,6 +163,7 @@ def _append_quotation_issues(fact_check_report, quotation_issues):
     summary["reviewed_sentences"] = len(findings)
     summary["unsupported_facts"] = sum(
         item.get("issue_type") in {"unsupported_fact", "quotation_integrity"}
+        or item.get("quotation_integrity_issue") is True
         for item in findings if isinstance(item, dict)
     )
     fact_check_report["findings"] = findings
