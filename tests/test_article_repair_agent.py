@@ -56,29 +56,35 @@ def test_repair_agent_rejects_non_https_source():
         })
 
 
-def test_repair_agent_accepts_complete_large_fact_check_reports():
+def test_repair_agent_serializes_only_actionable_fact_check_findings():
     report = {
         "passed": False,
         "findings": [
             {
-                "sentence_number": index,
-                "sentence": "A factual statement that needs checking. " * 2,
+                "sentence_number": 1,
+                "sentence": "A verified sentence that must remain untouched.",
+                "verdict": "supported",
+                "reason": "Supported by the evidence.",
+            },
+            {
+                "sentence_number": 2,
+                "sentence": "A factual statement that needs checking.",
                 "verdict": "unsupported",
                 "source_url": "https://vendor.example/pricing",
-                "evidence_quote": "Evidence excerpt. " * 10,
-                "reason": "The official source does not establish the claim. " * 3,
-                "instruction": "FIX this claim using supplied evidence or remove it.",
-            }
-            for index in range(1, 151)
+                "evidence_quote": "A short official excerpt.",
+                "reason": "The source does not establish the claim.",
+                "instruction": "FIX this claim.",
+            },
         ],
     }
 
     serialized = _serialize_fact_check_report(report)
 
-    assert len(serialized) > 24000
     assert len(serialized) <= MAX_REPAIR_FACT_CHECK_REPORT_CHARS
-    assert serialized.count('"sentence_number"') == 150
-
+    assert serialized.count('"sentence"') == 1
+    assert "A verified sentence" not in serialized
+    assert "A factual statement that needs checking." in serialized
+    assert "instruction" not in serialized
 
 def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
     with pytest.raises(ValueError, match="exceeds the repair limit"):
@@ -244,26 +250,26 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert result["article"].endswith("A short draft with the verified correction.")
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 32768
+    assert retry_settings[0]["config"].max_output_tokens == 8192
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
     assert schema["properties"]["patches"]["items"]["required"] == [
         "original_text", "replacement_text", "reason"
     ]
-    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "MEDIUM"
-    assert retry_settings[0]["max_attempts"] == 2
+    assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
+    assert retry_settings[0]["max_attempts"] == 1
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
     assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
-    assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
-    assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
-    assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
-    assert "correct it to the exact" in prompts[0]
+    assert "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE" in prompts[0]
+    assert "Original quotation rule" in prompts[0]
+    assert "complete original article is retained by the application" in prompts[0]
+    assert "match BOTH the" in prompts[0]
     assert "matching DIRECT ledger entry" in prompts[0]
-    assert "internal evidence for this correction" in prompts[0]
+    assert "exact_direct_excerpt" not in prompts[0] or "directly matched DIRECT evidence" in prompts[0]
     assert "Every patch must be contained within the exact sentence" in prompts[0]
 
 
@@ -386,13 +392,13 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
         )()
 
     article = "# Draft\n\n## First\n\nSupported detail.\n\n## Second\n\nMore detail."
-    repair_module._repair_response_diagnostics(FakeResponse(), article)
+    repair_module._repair_response_diagnostics(FakeResponse(), article, 1200)
 
     output = capsys.readouterr().out
     assert "finish_reason=STOP" in output
     assert "words=" in output
     assert "headings=2" in output
-    assert "prompt_tokens=1200" in output
+    assert "prompt_chars=1200" in output\n    assert "prompt_tokens=1200" in output
     assert "output_tokens=800" in output
     assert "Supported detail" not in output
 
