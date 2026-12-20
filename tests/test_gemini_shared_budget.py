@@ -23,11 +23,15 @@ def test_v1_ledger_migrates_and_records_site_attribution(monkeypatch, tmp_path):
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     assert saved["version"] == 2
-    assert saved["days"][day] == {"requests": 1, "input_chars": 5}
-    assert saved["months"][month] == {"requests": 1, "input_chars": 5}
-    assert saved["sites"]["saas-pricing-lab"]["days"][day] == {
-        "requests": 1, "input_chars": 5
-    }
+    for bucket in (
+        saved["days"][day],
+        saved["months"][month],
+        saved["sites"]["saas-pricing-lab"]["days"][day],
+    ):
+        assert bucket["requests"] == 1
+        assert bucket["input_chars"] == 5
+        assert bucket["input_tokens"] == 0
+        assert bucket["cached_input_tokens"] == 0
     assert result["site_id"] == "saas-pricing-lab"
 
 
@@ -131,8 +135,10 @@ def test_budget_caps_can_be_disabled_for_testing_without_losing_usage_tracking(
     saved = json.loads(path.read_text(encoding="utf-8"))
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    assert saved["days"][day] == {"requests": 2, "input_chars": 27}
-    assert saved["months"][month] == {"requests": 2, "input_chars": 27}
+    for bucket in (saved["days"][day], saved["months"][month]):
+        assert bucket["requests"] == 2
+        assert bucket["input_chars"] == 27
+        assert bucket["input_tokens"] == 0
 
 
 
@@ -146,3 +152,58 @@ def test_legacy_budget_environment_settings_are_ignored(monkeypatch, tmp_path):
     reserve_gemini_request("model-a", "second")
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["days"][datetime.now(timezone.utc).strftime("%Y-%m-%d")]["requests"] == 2
+
+
+
+def test_actual_response_tokens_are_recorded_globally_and_per_site(monkeypatch, tmp_path):
+    from src.ai_controls import record_gemini_response_usage
+
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setenv("GEMINI_SITE_ID", "saas-pricing-lab")
+    reservation = reserve_gemini_request("gemini-4-carbon", "article prompt")
+
+    class Usage:
+        prompt_token_count = 120
+        candidates_token_count = 80
+        cached_content_token_count = 70
+        thoughts_token_count = 15
+
+    class Response:
+        usage_metadata = Usage()
+
+    assert record_gemini_response_usage(reservation, Response()) is True
+
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    day = reservation["day"]
+    month = reservation["month"]
+    for bucket in (
+        saved["days"][day],
+        saved["months"][month],
+        saved["sites"]["saas-pricing-lab"]["days"][day],
+    ):
+        assert bucket["input_tokens"] == 120
+        assert bucket["output_tokens"] == 80
+        assert bucket["cached_input_tokens"] == 70
+        assert bucket["thought_tokens"] == 15
+
+
+def test_token_usage_recording_clamps_cached_tokens_to_input(monkeypatch, tmp_path):
+    from src.ai_controls import record_gemini_response_usage
+
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    reservation = reserve_gemini_request("model-a", "prompt")
+
+    class Usage:
+        prompt_token_count = 10
+        candidates_token_count = 2
+        cached_content_token_count = 99
+        thoughts_token_count = 0
+
+    class Response:
+        usage_metadata = Usage()
+
+    record_gemini_response_usage(reservation, Response())
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["days"][reservation["day"]]["cached_input_tokens"] == 10
