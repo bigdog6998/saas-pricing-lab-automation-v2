@@ -1,9 +1,9 @@
 """Evidence-led correction agent for exact, minimal article patches.
 
-This is a correction stage, not a second writer. The complete original article
-stays in application memory for exact-span validation. Gemini receives only
-flagged sentence context and directly matched evidence, never the full source
-corpus, full ledger, or full diagnostic reports.
+This is a correction stage, not a second writer. The first writer draft stays
+in application memory as an immutable quotation reference. Gemini receives
+only flagged current-article context, original quote references, and directly
+matched evidence, never the full source corpus, full ledger, or full reports.
 """
 import json
 import os
@@ -532,9 +532,10 @@ def repair_article(article, research_record, diagnostics, title,
 
             prompt = f"""
 You are a precision correction agent, not a writer.
-The complete original article is retained by the application and is authoritative.
-You receive exact flagged sentence or quotation-span text and its original paragraph context.
-The application validates every patch against the complete original article.
+The first writer draft is retained separately as the immutable quotation reference.
+The current candidate article is the patch target; you receive exact flagged text
+and its local paragraph context. The application validates every patch against
+that current article and validates quotation continuity against the first draft.
 
 {contract_instructions}
 
@@ -558,9 +559,9 @@ STRICT CORRECTION RULES:
   listed below. Preserve verified original wording exactly; remove unverified
   quotations. A correction may use only exact source wording from the DIRECT ledger.
 - Do not alter quotations or supported material outside flagged sentences.
-- Every original_text must be copied character-for-character from the original
-  article, occur exactly once, and be wholly contained in one flagged sentence
-  or quotation-containing paragraph.
+- Every original_text must be copied character-for-character from the current
+  candidate article, occur exactly once, and be wholly contained in one flagged
+  sentence or quotation-containing paragraph.
 - If quotation_integrity_issues are listed, resolve every listed quotation in
   that paragraph. Retain only exact DIRECT source wording or remove the
   unverified quotation and misleading attribution.
