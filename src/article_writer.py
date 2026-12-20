@@ -551,7 +551,7 @@ def write_article(
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-3.8-flash").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+        "gemini-4-hydrogen",
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
         max_output_tokens=12288,
