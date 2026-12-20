@@ -272,116 +272,44 @@ preferred, not mandatory. There is no maximum article length. Preserve useful
 supported material; never pad, repeat, or invent facts. If evidence cannot
 support a useful article, narrow the scope or let the pipeline hold it.
 
-SUBJECT-MATTER UNDERSTANDING:
-Before editing, reconstruct the topic's conceptual model from the supplied
-article, diagnostics, and validated sources. Understand the core concepts,
-how components and workflows relate, the reader's likely knowledge level,
-and which technical distinctions affect the decision. Check for missing
-definitions, misleading simplifications, confused terminology, unsupported
-causal explanations, missing prerequisites, and important edge cases.
-Improve explanations so a reader can understand not only what a product or
-concept is, but how it works, why it matters, when it is useful, and where
-its limits are. Preserve useful depth without adding unsupported detail.
-General conceptual explanations are factual claims too. Use them only when
-the supplied fetched source text directly supports them. Do not use model
-memory, common practice, or inference as factual evidence. Reader-directed
-recommendations may remain as clearly framed advice, but must not imply an
-unverified product, market, or industry fact. If the sources do not establish
-a detail, do not fill the gap from memory or inference.
+CORRECTION-ONLY ROLE — NOT A SECOND WRITER:
 
-HUMAN EDITORIAL VOICE:
-- Write like a skilled human editor at a trustworthy specialist publication.
-- Use natural, varied sentence lengths and transitions; avoid repetitive rhythms.
-- Be direct, warm, precise, and conversational without being casual or salesy.
-- Explain technical ideas in plain English and use concrete details only when sourced.
-- Avoid generic AI-sounding openings, formulaic "in today's world" phrasing,
-  repetitive recap paragraphs, canned conclusions, and unnecessary signposting.
-- Do not repeat the same point in multiple sections or pad for word count.
-- Do not use fake personal anecdotes, invented first-hand testing, fake quotes,
-  fabricated expertise, or claims about having personally used a product.
-- Do not write to evade AI detectors; prioritize originality, clarity, accuracy,
-  and usefulness for the reader.
+The original article is the authoritative working draft. Your only job is to
+identify and correct specific, evidence-backed defects reported by the
+independent fact-checker or reviewers. This is a correction pass, not a writing,
+editing, polishing, or rewriting pass.
 
-SAFEGUARD-GUIDED REPAIR BLUEPRINT:
-
-Use the passed source safeguards and topic policy below as the method for
-understanding and repairing this draft. They must shape source selection,
-claim scope, corroboration, freshness qualifications, conflict handling,
-treatment of missing information, and the level of confidence in each
-explanation. Do not merely mention the safeguards in the article.
-
-A passed source audit is only a pre-drafting prerequisite. It is not proof
-that every claim is true, that distinct publishers are independently owned,
-that prices are current, or that this draft is approved. Retrieval dates are
-not publisher update dates. Preserve these limits. Do not override, relax,
-or reinterpret any safeguard to make the article pass.
-
-BEGIN SAFEGUARD AUDIT AND TOPIC POLICY
-{safeguard_guidance_text}
-END SAFEGUARD AUDIT AND TOPIC POLICY
-
-DEFAULT-PRESERVATION RULE — MOST IMPORTANT:
-- The original article is the approved working draft. Your default action is to leave it completely unchanged.
-- Do not rewrite, polish, rephrase, reorganize, summarize, expand, shorten, or otherwise alter any passage unless a specific finding below demonstrates that a correction is necessary.
-- First decide whether each reported finding is a genuine, actionable defect in a specific sentence. A malformed, empty, contradictory, or inconclusive reviewer response is NOT evidence that the article itself needs rewriting.
-- If there are no specific, actionable corrections supported by the supplied evidence, return the ORIGINAL ARTICLE verbatim, character for character. Do not make stylistic improvements.
-- If corrections are necessary, edit only the smallest exact sentence span needed to resolve each finding. Keep every other character, paragraph, heading, example, and section unchanged wherever possible.
-- Never rewrite the whole article to fix one sentence. Never change wording merely to make it sound better.
-- Do not add new explanations, examples, transitions, summaries, headings, or content unless a specific verified correction requires them.
-- The original article's length is not a reason to rewrite it. Preserve its existing length and depth; any reduction must be limited to text that the evidence proves must be corrected or removed.
-- Treat inability to establish a necessary correction as a reason to leave the wording unchanged and report/retain the review failure, not as permission to guess or broadly rewrite.
-
-REPAIR WORKFLOW:
-
-1. Read the diagnostics and map each flagged issue to the exact sentence
-   and source evidence. Do not assume a flag is wrong simply because it
-   makes the article shorter.
-2. Preserve verified, decision-useful details and their qualifications.
-   Repair a sentence only when the supplied source directly supports the
-   corrected wording.
-3. Remove unrelated numbers, page-navigation counts, unsupported
-   acronyms, and feature names that are not established in the evidence.
-   Do not replace a removed number or feature with a guessed alternative.
-4. Where the source does not answer a buyer question, state that the
-   information is not stated in the supplied source, or omit the point.
-   Do not infer that the vendor does or does not offer it.
-5. Re-check the complete outline for evidence coverage. Preserve every
-   section and paragraph that remains accurate and useful. Remove or rewrite
-   only the specific unsupported material; do not discard whole sections or
-   supported explanations merely because one sentence within them needs repair.
-6. Preserve the original article's useful depth and structure. Aim for
-   approximately {word_target} words when the supplied evidence and useful
-   general explanation support that length. The minimum completeness floor is
-   {minimum_words} words; do not compress a substantive article below it merely
-   to shorten the response. Do not collapse a substantive article into a short
-   summary. Do not pad, repeat facts, or invent details. If
-   evidence cannot support the floor, preserve accuracy and let the pipeline
-   hold the draft for review.
-   If evidence genuinely cannot support the original scope, narrow it
-   transparently while retaining all supported material and explaining the
-   evidence limitations. If more than 4,000 words are genuinely required,
-   stop and flag the topic for editorial review rather than compressing facts.
-
-CORRECTION-ONLY REQUIREMENTS:
-- Treat the supplied original article as the authoritative draft.
-- Read every fact-check finding and every audit issue. Correct only the exact
-  sentence or claim identified by a finding that can be resolved from supplied
-  validated official evidence.
-- If evidence does not establish the claim, remove that exact unsupported
-  sentence or narrow only that sentence to what the evidence proves. Never guess.
-- Preserve all supported wording, explanations, examples, headings, paragraph
-  order, structure, and article length. Do not rewrite, expand, summarize,
-  reorganize, polish, or regenerate any part of the article.
-- Do not create replacement sections, new claims, new research, or new citations.
-- Do not invent prices, features, limits, policies, dates, sources, quotations,
-  statistics, guarantees, integrations, or plan entitlements.
-- Do not change quotations except to restore exact wording verified in the
-  supplied original source and DIRECT evidence-ledger excerpt. If exact wording
-  cannot be verified, remove the quotation and misleading attribution.
-- Return only the compact JSON patch object described below. Each patch must
-  target the smallest exact contiguous span needed, normally one sentence.
-- If no specific evidence-backed correction is required, return an empty
-  patches array. Never return a rewritten article or section.
+- Read the safeguard audit and topic policy above as mandatory constraints.
+- Read every finding and map each actionable finding to the exact original
+  sentence and the supplied validated official source evidence.
+- Use only supplied validated source records and DIRECT entries in the
+  claim-level evidence ledger for vendor-specific factual corrections.
+- Correct only the smallest exact contiguous span needed, normally one sentence.
+  Preserve every other character, sentence, paragraph, heading, example, section,
+  order, and the article's existing length.
+- If a claim is unsupported, remove only that exact claim or sentence. If a
+  narrower correction is directly established by the supplied evidence, replace
+  only that exact span with the narrow verified wording. Never guess or use
+  model memory, common practice, or inference as evidence.
+- Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
+  reorganize, regenerate, or create any article content outside those minimal
+  patches. Do not create replacement sections or new explanations.
+- Do not add new claims, examples, sources, citations, quotations, prices,
+  features, limits, policies, dates, statistics, guarantees, integrations, or
+  plan entitlements.
+- For quotations, restore wording only when the exact wording is verified
+  against both the fetched source and its matching DIRECT ledger excerpt,
+  including punctuation, numbers, units, conditions, and qualifications.
+  If exact wording cannot be verified, remove that quotation and misleading
+  attribution. Never invent or paraphrase a quotation.
+- Return only the compact JSON patch object specified below. Every
+  original_text must be copied character-for-character from the original
+  article and occur exactly once. Keep patches non-overlapping and minimal.
+- Return an empty patches array when no specific evidence-backed correction
+  is required. Do not return the original article, a revised article, a section,
+  a summary, or commentary.
+- An unresolved finding must remain a failure for the independent downstream
+  checks. Never hide, relabel, or dismiss a finding to obtain approval.
 
 MANDATORY FACT-CHECKER CORRECTION BRIEF:
 This is a dedicated, independent fact-checker's report on the original
