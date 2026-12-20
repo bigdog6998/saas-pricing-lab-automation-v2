@@ -11,16 +11,111 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import MAX_ARTICLE_WORDS, count_article_words, minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import (
+    MAX_ARTICLE_WORDS,
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+    count_article_words,
+    minimum_article_words,
+    validate_pipeline_contract,
+    validate_word_target,
+    render_stage_instructions,
+)
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
-MAX_RESEARCH_LENGTH = 100000
+MAX_RESEARCH_LENGTH = 80000
+MAX_WRITER_RESEARCH_NOTES_CHARS = 40000
+MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS = 12000
+MAX_WRITER_CLAIM_LEDGER_CHARS = 60000
+MAX_WRITER_PROMPT_CHARS = 130000
 MAX_ARTICLE_LENGTH = 30000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
+
+
+def _research_notes_without_claim_map(research_text: str) -> str:
+    """Remove the separately supplied claim map to avoid sending it twice."""
+    return re.sub(
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$[\s\S]*?(?=^##\s+|\Z)",
+        "",
+        research_text,
+        count=1,
+    ).strip()
+
+
+def _compact_safeguard_guidance(guidance: dict) -> dict:
+    """Keep only decision-relevant safeguard facts in the drafting prompt."""
+    if not isinstance(guidance, dict):
+        raise ValueError("Safeguard writing guidance is invalid.")
+    quality = guidance.get("source_quality", {})
+    if not isinstance(quality, dict):
+        raise ValueError("Safeguard source-quality guidance is invalid.")
+    authority = quality.get("authority", [])
+    if not isinstance(authority, list):
+        authority = []
+    prompt_injection = quality.get("prompt_injection", {})
+    if not isinstance(prompt_injection, dict):
+        prompt_injection = {}
+    pricing = quality.get("pricing_verification", {})
+    if not isinstance(pricing, dict):
+        pricing = {}
+    corroboration = quality.get("corroboration", {})
+    if not isinstance(corroboration, dict):
+        corroboration = {}
+    version = quality.get("product_version_verification", {})
+    if not isinstance(version, dict):
+        version = {}
+    contradictions = quality.get("contradictions", [])
+    limitations = quality.get("limitations", [])
+    return {
+        "policy": guidance.get("policy", {}),
+        "source_quality": {
+            "status": quality.get("status"),
+            "source_count": quality.get("source_count"),
+            "distinct_domain_count": quality.get("distinct_domain_count"),
+            "independent_domain_count": quality.get("independent_domain_count"),
+            "authority": [
+                {
+                    "source_url": item.get("source_url"),
+                    "source_role": item.get("source_role"),
+                    "role_category": item.get("role_category"),
+                }
+                for item in authority[:10] if isinstance(item, dict)
+            ],
+            "corroboration": {
+                "status": corroboration.get("status"),
+                "independent_domain_count": corroboration.get("independent_domain_count"),
+            },
+            "prompt_injection": {
+                "detected": prompt_injection.get("detected"),
+                "finding_count": len(prompt_injection.get("findings", []))
+                if isinstance(prompt_injection.get("findings", []), list) else 0,
+            },
+            "pricing_verification": {
+                "pricing_freshness_verified": pricing.get("pricing_freshness_verified"),
+                "freshness_basis": pricing.get("freshness_basis"),
+                "timestamp_meaning": pricing.get("timestamp_meaning"),
+            },
+            "contradiction_count": len(contradictions) if isinstance(contradictions, list) else 0,
+            "product_version_verification": {
+                "versions_found": version.get("versions_found", [])[:10]
+                if isinstance(version.get("versions_found", []), list) else [],
+                "conflict_detected": version.get("conflict_detected"),
+            },
+            "provisional_confidence": quality.get("provisional_confidence"),
+            "limitations": [
+                str(item)[:200] for item in limitations[:10]
+            ] if isinstance(limitations, list) else [],
+        },
+        "claim_evidence_status_counts": guidance.get("claim_evidence_status_counts", {}),
+        "non_override_notice": guidance.get("non_override_notice", ""),
+    }
+
 
 
 class PublishedQuotationLedgerMismatchError(ValueError):
