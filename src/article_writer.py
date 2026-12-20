@@ -356,6 +356,37 @@ def _mask_quote_metadata(article: str) -> str:
     return "".join(masked)
 
 
+def _article_paragraph_spans(article: str) -> list:
+    """Return non-empty paragraph spans without changing original offsets."""
+    spans = []
+    start = 0
+    for separator in re.finditer(r"\n\s*\n", article):
+        end = separator.start()
+        if article[start:end].strip():
+            spans.append((start, end))
+        start = separator.end()
+    if article[start:].strip():
+        spans.append((start, len(article)))
+    return spans
+
+
+def _reference_link_definitions(article: str) -> str:
+    """Return reference definitions so paragraph-local link checks can resolve them."""
+    definitions = re.findall(
+        r"(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$",
+        article,
+    )
+    return "\n".join(definitions)
+
+
+def _paragraph_span_at(article: str, position: int, spans=None) -> tuple:
+    """Find the paragraph containing an original-article character offset."""
+    for start, end in spans or _article_paragraph_spans(article):
+        if start <= position <= end:
+            return start, end
+    return 0, len(article)
+
+
 def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
     """Restore links only for exact quotations already verified as DIRECT evidence."""
     if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
@@ -379,7 +410,9 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
-    linked_targets = _published_link_targets(article)
+    paragraph_spans = _article_paragraph_spans(article)
+    reference_definitions = _reference_link_definitions(article)
+    paragraph_link_targets = {}
     link_ranges = _quote_link_ranges(article)
     masked_article = _mask_quote_metadata(article)
     patterns = (
@@ -406,7 +439,18 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             if not direct_urls:
                 continue
             source_url = direct_urls[0]
-            if source_url in linked_targets:
+            paragraph_start, paragraph_end = _paragraph_span_at(
+                article, match.start(), paragraph_spans
+            )
+            paragraph_key = (paragraph_start, paragraph_end)
+            if paragraph_key not in paragraph_link_targets:
+                paragraph_text = article[paragraph_start:paragraph_end]
+                paragraph_link_targets[paragraph_key] = set(
+                    _published_link_targets(
+                        paragraph_text + "\n" + reference_definitions
+                    )
+                )
+            if source_url in paragraph_link_targets[paragraph_key]:
                 continue
 
             insertion_position = match.end()
@@ -418,7 +462,7 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
                 insertion_position = max(containing_links)
 
             insertions.append((insertion_position, f" [Source]({source_url})"))
-            linked_targets.add(source_url)
+            paragraph_link_targets[paragraph_key].add(source_url)
 
     repaired = article
     for position, link in sorted(insertions, reverse=True):
@@ -557,7 +601,12 @@ def validate_published_quotations(
             and isinstance(item.get("quote"), str)
         }
 
-    linked_targets = _published_link_targets(article)
+    paragraph_spans = _article_paragraph_spans(article)
+    reference_definitions = _reference_link_definitions(article)
+    paragraphs = [
+        article[start:end]
+        for start, end in paragraph_spans
+    ]
     for quotation in quotations:
         exact = quotation
         if not exact:
@@ -578,11 +627,21 @@ def validate_published_quotations(
                 exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
             )
         citation_urls = direct_urls if allowed_quotes is not None else matching_urls
-        if not any(url in linked_targets for url in citation_urls):
-            raise ValueError(
-                "Every published quotation must have a clickable reference "
-                "to its matching source in the article."
+        matching_paragraphs = [
+            paragraph for paragraph in paragraphs
+            if quotation in html.unescape(paragraph)
+        ]
+        if not matching_paragraphs:
+            matching_paragraphs = [article]
+        for paragraph in matching_paragraphs:
+            paragraph_targets = _published_link_targets(
+                paragraph + "\n" + reference_definitions
             )
+            if not any(url in paragraph_targets for url in citation_urls):
+                raise ValueError(
+                    "Every published quotation must have a clickable reference "
+                    "to its matching source in the same paragraph."
+                )
 
 
 def collect_published_quotation_issues(
@@ -616,12 +675,12 @@ def collect_published_quotation_issues(
             and isinstance(item.get("quote"), str)
         }
 
-    linked_targets = _published_link_targets(article)
+    paragraph_spans = _article_paragraph_spans(article)
     paragraphs = [
-        paragraph.strip()
-        for paragraph in re.split(r"\n\s*\n", article)
-        if paragraph.strip()
+        article[start:end].strip()
+        for start, end in paragraph_spans
     ]
+    reference_definitions = _reference_link_definitions(article)
     issues = []
     seen_issues = set()
     for quotation in _extract_published_quotations(article):
@@ -634,25 +693,6 @@ def collect_published_quotation_issues(
         )
         direct_match = allowed_quotes is None or bool(direct_urls)
         citation_urls = direct_urls if allowed_quotes is not None else matching_urls
-        has_matching_link = any(url in linked_targets for url in citation_urls)
-
-        if not matching_urls:
-            reason = (
-                "This quotation does not match the wording in any fetched source. "
-                "Remove it or replace it only with an exact verified DIRECT quotation."
-            )
-        elif not direct_match:
-            reason = (
-                "This quotation appears in a fetched source but is not recorded as "
-                "a matching DIRECT evidence-ledger quotation. Verify it or remove it."
-            )
-        elif not has_matching_link:
-            reason = (
-                "This quotation lacks a clickable link to its matching fetched source. "
-                "Add the exact source link or remove the quotation."
-            )
-        else:
-            continue
 
         matching_paragraphs = [
             paragraph for paragraph in paragraphs
@@ -660,7 +700,37 @@ def collect_published_quotation_issues(
         ]
         if not matching_paragraphs:
             matching_paragraphs = [quotation]
-        for paragraph in matching_paragraphs:
+
+        if not matching_urls:
+            reason = (
+                "This quotation does not match the wording in any fetched source. "
+                "Remove it or replace it only with an exact verified DIRECT quotation."
+            )
+            affected_paragraphs = matching_paragraphs
+        elif not direct_match:
+            reason = (
+                "This quotation appears in a fetched source but is not recorded as "
+                "a matching DIRECT evidence-ledger quotation. Verify it or remove it."
+            )
+            affected_paragraphs = matching_paragraphs
+        else:
+            affected_paragraphs = [
+                paragraph for paragraph in matching_paragraphs
+                if not any(
+                    url in _published_link_targets(
+                        paragraph + "\n" + reference_definitions
+                    )
+                    for url in citation_urls
+                )
+            ]
+            if not affected_paragraphs:
+                continue
+            reason = (
+                "This quotation lacks a clickable link to its matching fetched source "
+                "in the same paragraph. Add the exact source link or remove the quotation."
+            )
+
+        for paragraph in affected_paragraphs:
             issue_key = (quotation, paragraph)
             if issue_key in seen_issues:
                 continue
