@@ -197,6 +197,7 @@ def collect_published_quotation_issues(
         raise ValueError("Article quotation validation inputs are invalid.")
 
     sources = {}
+    url_aliases = {}
     for item in source_records:
         if (
             not isinstance(item, dict)
@@ -205,7 +206,11 @@ def collect_published_quotation_issues(
             or not item["content"].strip()
         ):
             raise ValueError("Verified source records are invalid for quotation validation.")
-        sources[item["source_url"].strip()] = item["content"]
+        actual_url = item["source_url"].strip()
+        sources[actual_url] = item["content"]
+        requested_url = item.get("requested_source_url")
+        if isinstance(requested_url, str) and valid_source_url(requested_url):
+            url_aliases[requested_url.strip()] = actual_url
 
     direct_entries = []
     for item in claim_evidence_map:
@@ -215,9 +220,10 @@ def collect_published_quotation_issues(
             and isinstance(item.get("source_url"), str)
             and isinstance(item.get("quote"), str)
         ):
-            source_text = sources.get(item["source_url"])
+            actual_url = url_aliases.get(item["source_url"].strip(), item["source_url"].strip())
+            source_text = sources.get(actual_url)
             if source_text and quote_matches_source(item["quote"], source_text):
-                direct_entries.append(item)
+                direct_entries.append({**item, "source_url": actual_url})
 
     issues = []
     for sentence in _article_sentences(article):
@@ -483,6 +489,10 @@ def write_article(
         source_id = f"S{index}"
         source_id_by_url[url] = source_id
         source_text_by_url[url] = item["content"]
+        requested_url = item.get("requested_source_url")
+        if isinstance(requested_url, str) and valid_source_url(requested_url):
+            source_id_by_url[requested_url.strip()] = source_id
+            source_text_by_url[requested_url.strip()] = item["content"]
         source_references.append(
             f"- [{source_id}] {url} (verified {item['checked_at'].strip()})"
         )
