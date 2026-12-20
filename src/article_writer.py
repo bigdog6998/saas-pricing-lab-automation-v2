@@ -695,12 +695,11 @@ Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
 the evidence supports only a narrower scope, state that scope clearly and do
 not invent material to reach the target. Never omit material facts merely to
-stay short. A separate completeness floor of {minimum_words} words applies; this
-prevents a skeletal draft but is not a quota to pad. If verified evidence
-cannot support a useful article of at least that length, do not invent or
-repeat material; the pipeline will hold the draft for review. The hard
-4,000-word ceiling is a processing-safety bound; if the topic genuinely
-needs more space, stop and flag it for editorial review.
+stay short. The article must contain at least 300 words. Require one section
+heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words
+or more. 1,200+ words is preferred, not mandatory. There is no maximum article
+length. If the evidence cannot support useful content, narrow the scope or
+hold for review. Never pad, repeat, or invent facts.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}

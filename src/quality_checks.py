@@ -1,9 +1,10 @@
 import re
 
 from .fact_checker import check_article_against_research
+from .pipeline_contract import MIN_ARTICLE_WORDS, required_section_headings
 
 
-MIN_HEADINGS = 3
+MIN_HEADINGS = 1
 MAX_KEYWORD_DENSITY = 0.03
 MAX_PARAGRAPH_WORDS = 180
 
@@ -48,9 +49,13 @@ def check_article(article: str, primary_keyword: str) -> dict:
         flags=re.MULTILINE,
     )
 
-    if len(headings) < MIN_HEADINGS:
+    if word_count < MIN_ARTICLE_WORDS:
+        errors.append(f"Article must contain at least {MIN_ARTICLE_WORDS} words.")
+
+    required_headings = required_section_headings(word_count)
+    if len(headings) < required_headings:
         errors.append(
-            f"Article needs at least {MIN_HEADINGS} section headings."
+            f"Article has {len(headings)} section headings; {required_headings} are required for {word_count} words."
         )
 
     main_titles = re.findall(

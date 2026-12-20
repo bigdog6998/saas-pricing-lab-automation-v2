@@ -255,7 +255,7 @@ Final supported detail.
     assert "Do not override, relax," in prompts[0]
     assert "or reinterpret any safeguard" in prompts[0]
     assert "Do not collapse a substantive" in prompts[0]
-    assert "at least three distinct" in prompts[0]
+    assert "tiered heading" in prompts[0]
     assert "Preserve every supported, decision-useful fact" in prompts[0]
     assert "Do not shorten the article more than the required factual corrections justify." in prompts[0]
     assert "The repaired article must contain no direct quotations" in prompts[0]

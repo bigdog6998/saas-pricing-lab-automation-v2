@@ -32,8 +32,8 @@ def test_pipeline_contract_is_deterministic_and_versioned():
     assert first["editorial_policy"]["target_words"] == DEFAULT_WORD_TARGET
     assert first["editorial_policy"]["target_is_advisory"] is True
     assert first["editorial_policy"]["word_count_is_approval_gate"] is True
-    assert first["editorial_policy"]["minimum_words"] == 1100
-    assert first["editorial_policy"]["maximum_words"] == 4000
+    assert first["editorial_policy"]["minimum_words"] == 300
+    assert first["editorial_policy"]["maximum_words"] is None
     assert first["required_gates"] == list(REQUIRED_GATES)
     assert validate_pipeline_contract(first) == first
 
@@ -124,11 +124,9 @@ def test_gate_diagnostics_are_bounded():
 
 @pytest.mark.parametrize(
     ("target", "minimum"),
-    [(500, 500), (800, 500), (1500, 750), (1800, 900), (2200, 1100), (4000, 1200)],
+    [(500, 300), (800, 300), (1500, 300), (1800, 300), (2200, 300), (4000, 300)],
 )
-def test_minimum_article_length_is_a_completeness_floor_not_the_full_target(
-    target, minimum
-):
+def test_minimum_article_length_is_fixed_at_300_words(target, minimum):
     assert minimum_article_words(target) == minimum
 
 

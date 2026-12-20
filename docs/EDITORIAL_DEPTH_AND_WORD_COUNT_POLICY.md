@@ -1,10 +1,10 @@
 # SaaS Pricing Lab — editorial depth and word-count policy
 
-Status: active editorial policy for the rebuild. Article length is evidence-led and reader-led; no fixed minimum word count is required for approval.
+Status: active editorial policy for the rebuild. Articles must contain at least 300 words, with tiered section-heading requirements. The 1,200-word preference is advisory, not an approval threshold.
 
 ## 1. Governing principle
 
-An article is complete when it answers the reader's question accurately, clearly, and with sufficient verified evidence. Length is determined by topic complexity, the amount of reliable evidence, and the reader's needs—not by a fixed SEO number.
+An article is eligible for approval at 300 words or more when it answers the reader's question accurately, clearly, and with sufficient verified evidence and meets the applicable heading tier. Length above the 300-word minimum is determined by topic complexity, the amount of reliable evidence, and the reader's needs—not by a fixed SEO number.
 
 A word target is a planning hint only. It is not a minimum, maximum target, quality score, or publishing gate. A concise article can be the right answer to a narrow question. A complex topic should receive the space needed to explain its distinctions, qualifications, trade-offs, and limitations.
 
@@ -14,9 +14,10 @@ Do not add filler, repeat vendor marketing language, or manufacture comparisons 
 
 - Default production planning target: **2,200 words**, advisory only.
 - Per-topic targets may differ and remain advisory.
-- No fixed 500-word or 2,000-word minimum is enforced.
-- The preflight safety bound is 1–4,000 words. The lower bound only rejects empty content; it is not a substantive article-length requirement.
-- The 4,000-word ceiling is a processing-safety limit, not an editorial goal. If a topic genuinely needs more space, hold it for editorial review rather than compressing the article.
+- Minimum article length: **300 words**.
+- Require **one section heading** for 300–499 words, **two** for 500–1,199 words, and **three** for 1,200 words or more.
+- **1,200+ words is preferred**, but shorter articles are approved when they meet the applicable heading tier and all other quality gates.
+- There is **no maximum article word count**. Do not compress a useful article to fit a length cap.
 - The isolated smoke test may use a shorter 800-word planning target to keep the test bounded. That target is also advisory and is not the production policy.
 
 The target is communicated to the writer and repair agent as guidance. The evidence, factual, originality, structure, and quality gates decide whether the article is suitable—not whether it hits a word count.
@@ -88,4 +89,4 @@ Do not infer a cost-per-credit or consumption forecast unless the official sourc
 
 ## 8. Regression requirements
 
-Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 4,000-word processing cap distinct from editorial quality decisions. Do not raise or reset Gemini budgets as a workaround for larger articles.
+Any future editorial-policy change must update the contract, writer, repair agent, preflight, job validation, smoke-test reporting, tests, and documentation together. Keep the 300-word minimum and tiered heading requirements synchronized across the contract, writer, repair agent, preflight, quality checks, smoke test, tests, and documentation. There is no article word-count ceiling. Do not raise or reset Gemini budgets as a workaround for larger articles.
