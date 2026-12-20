@@ -7,15 +7,15 @@ from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
 def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
     policy = QUOTATION_INTEGRITY_POLICY
     for phrase in (
-        "Published articles must contain NO direct quotations",
+        "main drafting writer must not invent, introduce, or reproduce direct",
         "Explain supported information in original wording",
         "Cite each vendor-specific factual claim",
         "exact source excerpts internally",
         "never be pasted into an article",
         "verify every DIRECT claim against a contiguous",
-        "Writers and repair agents must paraphrase only",
+        "repair stage MUST re-read the complete ORIGINAL ARTICLE",
         "Independent reviewers must verify each factual sentence",
-        "every stage that researches, drafts, repairs, reviews",
+        "research, independent fact-checking, citation verification, specialist",
         "publisher remains a fail-closed handoff",
         "approval gates remain mandatory",
     ):
@@ -39,8 +39,8 @@ def test_writer_and_repair_prompts_prohibit_published_quotes():
     repair_source = inspect.getsource(article_repair_agent)
 
     assert "NO-DIRECT-QUOTATION RULE" in writer_source
-    assert "no direct quotations" in repair_source.lower()
-    assert "matching DIRECT ledger entry" in repair_source
+    assert "ORIGINAL-QUOTATION CORRECTION RULE" in repair_source
+    assert "matching DIRECT ledger entry" in repair_source\n    assert "correct it to the exact" in repair_source
     assert "Exact source passages in the ledger are internal evidence only" in repair_source
 
 
