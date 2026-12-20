@@ -116,8 +116,10 @@ def _source_records(research_record):
         source_url = item["source_url"].strip()
         content = item["content"]
         total_chars += len(content)
+        requested_url = item.get("requested_source_url")
         safe.append({
             "source_url": source_url,
+            "requested_source_url": requested_url.strip() if isinstance(requested_url, str) and valid_source_url(requested_url) else "",
             "checked_at": item["checked_at"].strip(),
             "title": str(item.get("title", ""))[:200],
             "publisher": str(item.get("publisher", ""))[:160],
@@ -146,10 +148,14 @@ def _source_excerpt(source_text, exact_quote):
 def _build_compact_repair_brief(actionable_findings, source_records, claim_ledger):
     """Build only flagged original sentences and their directly matched evidence."""
     source_by_url = {item["source_url"]: item for item in source_records}
-    source_id_by_url = {
-        item["source_url"]: f"S{index}"
-        for index, item in enumerate(source_records, start=1)
-    }
+    source_id_by_url = {}
+    url_aliases = {}
+    for index, item in enumerate(source_records, start=1):
+        source_id = f"S{index}"
+        source_id_by_url[item["source_url"]] = source_id
+        if item.get("requested_source_url"):
+            source_id_by_url[item["requested_source_url"]] = source_id
+            url_aliases[item["requested_source_url"]] = item["source_url"]
     direct_entries = []
     for item in claim_ledger:
         if (
@@ -160,7 +166,8 @@ def _build_compact_repair_brief(actionable_findings, source_records, claim_ledge
             or not isinstance(item.get("claim"), str)
         ):
             continue
-        url = item["source_url"].strip()
+        raw_url = item["source_url"].strip()
+        url = url_aliases.get(raw_url, raw_url)
         source = source_by_url.get(url)
         if not source or not quote_matches_source(item["quote"], source["content"]):
             raise ValueError("Repair agent found a DIRECT ledger quotation that fails exact source validation.")
