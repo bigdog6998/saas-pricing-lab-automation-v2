@@ -660,10 +660,7 @@ def _replace_repaired_claim_entry(
         and item["url"] == quote_error.source_url
         and safe_replacement_entry(item)
     ]
-    if len(repaired_matches) != 1:
-        repaired_matches = [
-            item for item in repaired_entries if safe_replacement_entry(item)
-        ]
+
 
     if len(repaired_matches) != 1:
         raise ValueError(
