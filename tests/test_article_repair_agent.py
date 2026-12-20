@@ -269,7 +269,7 @@ def test_repair_agent_sends_only_compact_sentence_context_and_evidence(monkeypat
     assert "Do not rewrite, polish, summarize, expand, shorten" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
     assert "COMPACT FACT-CHECK FINDINGS AND MATCHED EVIDENCE" in prompts[0]
-    assert "Original quotation rule" in prompts[0]
+    assert "ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
     assert "complete original article is retained by the application" in prompts[0]
     assert "match BOTH the" in prompts[0]
     assert "matching DIRECT ledger excerpt" in prompts[0]
