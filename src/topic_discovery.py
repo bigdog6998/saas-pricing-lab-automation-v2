@@ -137,7 +137,7 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
             "additional_source_urls": [additional_source_url],
             "approved_domains": domains,
             "primary_keyword": f"{left_vendor} vs {right_vendor} pricing",
-            "word_target": 800,
+            "word_target": 1000,
         }
         candidates.append(candidate)
         existing_ids.add(topic_id)
