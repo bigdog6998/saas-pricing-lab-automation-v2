@@ -131,8 +131,13 @@ def _append_quotation_issues(fact_check_report, quotation_issues):
             elif previous_verdict == "uncertain":
                 summary["uncertain"] = max(0, summary.get("uncertain", 0) - 1)
                 summary["unsupported"] = summary.get("unsupported", 0) + 1
+            elif previous_verdict == "non_factual":
+                summary["general_advice"] = max(0, summary.get("general_advice", 0) - 1)
+                summary["unsupported"] = summary.get("unsupported", 0) + 1
             existing["verdict"] = "unsupported"
-            existing["issue_type"] = "quotation_integrity"
+            if existing.get("issue_type") != "unsupported_fact":
+                existing["issue_type"] = "quotation_integrity"
+            existing["quotation_integrity_issue"] = True
             existing["reason"] = (
                 str(existing.get("reason", ""))[:240]
                 + " "
