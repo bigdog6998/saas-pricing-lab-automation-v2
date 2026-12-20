@@ -1150,7 +1150,7 @@ def research_official_source(
         result["research"] = repaired_brief
         research_readiness = validate_research_readiness(result["research"])
 
-    quote_repair_attempts = 0
+    quote_downgrades = []
     while True:
         try:
             claim_evidence_map = validate_claim_evidence_map(
@@ -1158,63 +1158,16 @@ def research_official_source(
             )
             break
         except ClaimEvidenceQuoteMismatchError as quote_error:
-            if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
-                raise
-            quote_repair_attempts += 1
-            # A bounded, targeted repair may correct more than one independent
-            # quote mismatch across successive responses. The deterministic
-            # source-text verifier remains authoritative after every attempt.
-            repair_prompt = (
-                prompt + research_stage_prefix + policy_guidance
-                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
-                f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
-                "The deterministic verifier identified this invalid DIRECT "
-                "entry in your previous response:\n"
-                f"Claim: {quote_error.claim}\n"
-                f"Source URL: {quote_error.source_url}\n"
-                f"Rejected quotation: {quote_error.quotation}\n"
-                "Return exactly ONE corrected Claim-Level Evidence Map entry and "
-                "nothing else. Use the exact original claim text and exact "
-                "original source URL shown above; do not rephrase either field. "
-                "Use the supplied fetched source text as the sole authority. "
-                "Copy a replacement quotation as one complete, contiguous "
-                "passage exactly as printed, preserving every word, number, "
-                "qualifier, and punctuation mark. Never guess or reconstruct "
-                "missing words. If no exact passage supports the claim, mark "
-                "that entry AMBIGUOUS or ABSENT and explain the limitation; do "
-                "not keep it DIRECT. Do not return other evidence entries, "
-                "summaries, headings, or the Research Readiness section; the "
-                "pipeline preserves all previously validated material. Do not "
-                "relax any evidence requirement."
-            )
-            repaired = research(repair_prompt, source_content=source_content)
-            if (
-                not isinstance(repaired, dict)
-                or not isinstance(repaired.get("research"), str)
-                or not repaired["research"].strip()
-                or len(repaired["research"]) > MAX_RESEARCH_CONTENT
-                or not isinstance(repaired.get("model"), str)
-                or not repaired["model"].strip()
-            ):
-                raise ValueError(
-                    "The bounded claim-quote repair returned an invalid research result."
-                ) from quote_error
-            # Keep the original, already validated readiness decision and
-            # every unrelated research section intact. Merge only the one
-            # corrected evidence entry, then re-run exact source verification.
-            merged_research = _replace_repaired_claim_entry(
-                result["research"],
-                repaired["research"],
-                quote_error,
-                source_records=source_records,
-            )
             result = dict(result)
-            result["research"] = merged_research
-            result["model"] = repaired["model"]
-            # Re-enter the verifier. This supports multiple independently
-            # repairable quote mismatches without ever accepting an unchecked
-            # replacement or skipping the bounded attempt limit.
-            continue
+            result["research"] = _downgrade_invalid_direct_claim_entry(
+                result["research"],
+                quote_error,
+            )
+            quote_downgrades.append({
+                "claim": quote_error.claim,
+                "source_url": quote_error.source_url,
+                "reason": "Direct quotation did not exactly match fetched source; claim downgraded to AMBIGUOUS.",
+            })
 
     record = {
         "title": title,
@@ -1222,6 +1175,10 @@ def research_official_source(
         "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,
+        "quotation_validation": {
+            "invalid_direct_quotes_downgraded": len(quote_downgrades),
+            "downgraded_claims": quote_downgrades[:MAX_RESEARCH_SOURCES],
+        },
         "topic_id": topic_id,
         "prompt": prompt,
         "requested_source_url": source_url,
