@@ -173,16 +173,19 @@ def test_300_to_499_word_article_passes_with_one_section_heading():
     assert result["errors"] == []
 
 
-def test_article_above_1200_words_is_rejected_by_hard_ceiling():
-    article = make_valid_article() + (
-        "\n\nAdditional useful information about software. " * 500
+def test_article_above_1200_words_is_accepted_when_quality_rules_pass():
+    article = (
+        make_valid_article()
+        + "\n\n## Additional Context\n\n"
+        + ("Additional useful information about software. " * 500)
+        + "\n\n## Buyer Considerations\n\nUseful details for buyers."
     )
 
     result = check_article(article, "CRM software")
 
-    assert result["passed"] is False
+    assert result["passed"] is True
     assert result["word_count"] > 1200
-    assert "Article must not exceed 1200 words." in result["errors"]
+    assert result["errors"] == []
 
 
 def test_excessive_keyword_repetition_creates_warning():
