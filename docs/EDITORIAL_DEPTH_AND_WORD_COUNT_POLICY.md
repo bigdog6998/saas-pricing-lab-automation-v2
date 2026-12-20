@@ -14,9 +14,10 @@ Do not add filler, repeat vendor marketing language, or manufacture comparisons 
 
 - Default production planning target: **2,200 words**, advisory only.
 - Per-topic targets may differ and remain advisory.
-- No fixed 500-word or 2,000-word minimum is enforced.
-- The preflight safety bound is 1–4,000 words. The lower bound only rejects empty content; it is not a substantive article-length requirement.
-- The 4,000-word ceiling is a processing-safety limit, not an editorial goal. If a topic genuinely needs more space, hold it for editorial review rather than compressing the article.
+- Minimum article length: **300 words**.
+- Require **one section heading** for 300–499 words, **two** for 500–1,199 words, and **three** for 1,200 words or more.
+- **1,200+ words is preferred**, but shorter articles are approved when they meet the applicable heading tier and all other quality gates.
+- There is **no maximum article word count**. Do not compress a useful article to fit a length cap.
 - The isolated smoke test may use a shorter 800-word planning target to keep the test bounded. That target is also advisory and is not the production policy.
 
 The target is communicated to the writer and repair agent as guidance. The evidence, factual, originality, structure, and quality gates decide whether the article is suitable—not whether it hits a word count.
