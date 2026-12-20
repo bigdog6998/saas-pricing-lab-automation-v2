@@ -64,14 +64,14 @@ def test_preflight_blocks_skeletal_article_below_completeness_floor():
 
 
 def test_preflight_accepts_article_that_meets_completeness_floor():
-    paragraph = "Useful evidence-led explanation for software buyers. " * 100
+    paragraph = "Useful evidence-led explanation for software buyers. " * 40
     article = (
         "# SaaS Pricing Guide\n\n"
         "## Overview\n\n" + paragraph + "\n\n"
         "## Pricing\n\n" + paragraph + "\n\n"
         "## Considerations\n\n" + paragraph
     )
-    report = analyze_article_draft(article, minimum_words=500, maximum_words=4000)
+    report = analyze_article_draft(article, minimum_words=500, maximum_words=1200)
 
     assert report["status"] == "pass"
     assert report["word_count"] >= 500
