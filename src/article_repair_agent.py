@@ -29,7 +29,7 @@ from .pipeline_contract import (
 MAX_REPAIR_ARTICLE_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
-MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 24000
+MAX_REPAIR_BRIEF_CHARS = 24000
 MAX_REPAIR_FINDINGS = 12
 MAX_REPAIR_CONTEXT_CHARS = 900
 MAX_REPAIR_EVIDENCE_ITEMS = 2
@@ -382,7 +382,7 @@ def repair_article(article, research_record, diagnostics, title,
     fact_check_text = json.dumps(
         compact_brief, ensure_ascii=False, separators=(",", ":")
     )
-    if len(fact_check_text) > MAX_REPAIR_FACT_CHECK_REPORT_CHARS:
+    if len(fact_check_text) > MAX_REPAIR_BRIEF_CHARS:
         return {
             "article": article,
             "model": "not-run",
