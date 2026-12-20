@@ -218,6 +218,8 @@ def _quote_occurrence_has_source_link(article, quote_start, quote_end, matching_
             if not re.search(r"[.!?](?:\s|$)", between):
                 return True
         if link_start >= quote_end and link_start - quote_end <= 500:
+            while quote_end < len(article) and article[quote_end] in '"”’':
+                quote_end += 1
             between = article[quote_end:link_start]
             if re.fullmatch(r"\s*[.!?]?\s*", between):
                 return True
@@ -234,6 +236,7 @@ def _blockquote_quote_occurrences(article):
             raw_body,
         )
         body = re.sub(r"\s+\[[^\]\n]+\](?:\[[^\]\n]+\])?\s*$", "", body)
+        body = re.sub(r"\s+<https://[^>\s]+>\s*$", "", body, flags=re.IGNORECASE)
         body = body.strip()
         if len(body) < 8:
             continue
@@ -278,28 +281,28 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     quote_occurrences = []
     for pattern in patterns:
         quote_occurrences.extend(
-            (match.group(1), match.start(1), match.end(1))
+            (match.group(1), match.start(), match.end())
             for match in re.finditer(pattern, article)
         )
     quote_occurrences.extend(_blockquote_quote_occurrences(article))
     for quotation, quote_start, quote_end in quote_occurrences:
-            matching_urls = [
-                url for url, source_text in sources
-                if quote_matches_source(quotation, source_text)
-            ]
-            direct_urls = [
-                item["source_url"] for item in direct_entries
-                if item["source_url"] in matching_urls
-                and _normalise_published_quote(item["quote"])
-                == _normalise_published_quote(quotation)
-            ]
-            if not direct_urls:
-                continue
-            source_url = direct_urls[0]
-            if not _quote_occurrence_has_source_link(
-                article, quote_start, quote_end, [source_url]
-            ):
-                insertions.append((quote_end, f" [Source]({source_url})"))
+        matching_urls = [
+            url for url, source_text in sources
+            if quote_matches_source(quotation, source_text)
+        ]
+        direct_urls = [
+            item["source_url"] for item in direct_entries
+            if item["source_url"] in matching_urls
+            and _normalise_published_quote(item["quote"])
+            == _normalise_published_quote(quotation)
+        ]
+        if not direct_urls:
+            continue
+        source_url = direct_urls[0]
+        if not _quote_occurrence_has_source_link(
+            article, quote_start, quote_end, [source_url]
+        ):
+            insertions.append((quote_end, f" [Source]({source_url})"))
 
     repaired = article
     for position, link in sorted(set(insertions), reverse=True):
