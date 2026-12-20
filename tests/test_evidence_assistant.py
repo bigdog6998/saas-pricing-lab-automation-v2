@@ -1071,3 +1071,10 @@ def test_supported_audit_quote_rejects_partial_word_match(monkeypatch):
 
     assert result["passed"] is False
     assert any("quotation does not appear" in error for error in result["errors"])
+
+
+def test_article_sentences_preserves_exact_markdown_source_link_for_repair():
+    sentence = "The Basic plan costs $10 monthly. [Source 1](https://vendor.example/pricing)."
+    article = "# Pricing Guide\n\n" + sentence
+
+    assert evidence_assistant.article_sentences(article) == [sentence]
