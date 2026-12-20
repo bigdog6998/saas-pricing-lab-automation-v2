@@ -1332,6 +1332,20 @@ def create_article(
                 primary_keyword=primary_keyword,
                 word_target=word_target,
             )
+            if repair_report.get("repair_required") is False:
+                repair_history.append({
+                    "attempt": repair_attempt,
+                    "model": "not-run",
+                    "word_count": repair_report["word_count"],
+                    "patch_count": 0,
+                    "skipped": True,
+                    "skip_reason": repair_report["skip_reason"],
+                    "approval_granted": False,
+                })
+                # The failed quality gates remain failed. Do not ask an AI to
+                # polish or rewrite an article when no sentence-level FIX exists.
+                break
+
             repaired_text = repair_report["article"]
             # Compare repaired quotations with the original draft. Any changed
             # wording must be an exact DIRECT-ledger quotation from the same
