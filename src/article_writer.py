@@ -253,23 +253,27 @@ def remove_repair_changed_quote_marks(original_article: str, repaired_article: s
         result = result[:position] + result[position + 1:]
     return result
 
-def validate_repair_quotation_continuity(original_article: str, repaired_article: str) -> None:
-    """Reject direct quotations introduced or rewritten by the repair stage."""
+def validate_repair_quotation_continuity(
+    original_article: str,
+    repaired_article: str,
+    source_records: list = None,
+    claim_evidence_map: list = None,
+) -> None:
+    """Allow changed original quotes only when corrected to exact DIRECT source text."""
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
     patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\\n]{8,})"',
+        r"“([^”\\n]{8,})”",
+        r"„([^”\\n]{8,})”",
+        r"‘([^’\\n]{8,})’",
+        r"(?<!\\w)'([^'\\n]{8,})'(?!\\w)",
     )
 
     def extract(text):
-        # Ignore Markdown links and reference definitions, including quoted titles.
-        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
-        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
+        text = re.sub(r'\\[[^\\]\\n]+\\]\\([^\\n]*\\)', "", text)
+        text = re.sub(r'(?mi)^\\s*\\[[^\\]\\n]+\\]:\\s*(?:<[^>\\n]+>|\\S+).*$', "", text)
         return {
             quote
             for pattern in patterns
@@ -277,12 +281,42 @@ def validate_repair_quotation_continuity(original_article: str, repaired_article
         }
 
     introduced_quotes = extract(repaired_article) - extract(original_article)
-    if introduced_quotes:
+    if not introduced_quotes:
+        return
+    if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
         preview = sorted(introduced_quotes)[0][:160]
         raise ValueError(
-            "Article repair introduced a new or rewritten direct quotation; "
-            f"quotation continuity check failed: {preview!r}"
+            "Article repair introduced a new or rewritten direct quotation "
+            "without source verification: " + repr(preview)
         )
+
+    sources = {
+        item.get("source_url"): item.get("content")
+        for item in source_records
+        if isinstance(item, dict)
+        and isinstance(item.get("source_url"), str)
+        and isinstance(item.get("content"), str)
+    }
+    direct_entries = [
+        item for item in claim_evidence_map
+        if isinstance(item, dict)
+        and item.get("evidence_status") == "DIRECT"
+        and isinstance(item.get("source_url"), str)
+        and isinstance(item.get("quote"), str)
+    ]
+    for quotation in introduced_quotes:
+        verified = any(
+            sources.get(entry["source_url"])
+            and normalize_quote_text(entry["quote"]) == normalize_quote_text(quotation)
+            and quote_matches_source(quotation, sources[entry["source_url"]])
+            for entry in direct_entries
+        )
+        if not verified:
+            raise ValueError(
+                "Article repair introduced a new or rewritten direct quotation "
+                "that does not exactly match a DIRECT ledger excerpt and its "
+                f"fetched source: {quotation[:160]!r}"
+            )
 
 
 def validate_published_quotations(
