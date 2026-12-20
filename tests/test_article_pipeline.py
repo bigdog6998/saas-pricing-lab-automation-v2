@@ -2081,3 +2081,19 @@ def test_compact_previous_research_snapshot_stores_only_source_hashes():
         }]
     }
     assert "content" not in snapshot["sources"][0]
+
+
+
+def test_repair_rounds_are_bounded_and_only_count_actionable_findings():
+    assert article_pipeline.MAX_REPAIR_ROUNDS == 3
+    report = {
+        "passed": False,
+        "findings": [
+            {"verdict": "unsupported", "sentence": "A factual claim."},
+            {"verdict": "uncertain", "sentence": "Another factual claim."},
+            {"verdict": "supported", "sentence": "A supported claim."},
+            {"verdict": "non_factual", "sentence": "A reader recommendation."},
+            {"verdict": "unsupported", "sentence": ""},
+        ],
+    }
+    assert article_pipeline._count_actionable_fact_findings(report) == 2
