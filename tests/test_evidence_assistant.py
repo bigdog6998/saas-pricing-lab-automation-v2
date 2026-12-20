@@ -90,7 +90,7 @@ def configure_auditor(monkeypatch, payload):
     return client
 
 
-def test_article_sentence_extraction_ignores_headings_and_code():
+def test_article_sentence_extraction_includes_headings_and_ignores_fenced_code():
     article = r"""# Pricing
 
 ## Plans
@@ -102,6 +102,8 @@ This is a code example, not article prose.
 ```
 """
     assert evidence_assistant.article_sentences(article) == [
+        "# Pricing",
+        "## Plans",
         "The Basic plan costs $10 per month.",
         "Compare the plans before choosing.",
     ]
@@ -1040,7 +1042,7 @@ def test_incremental_audit_does_not_reuse_word_prefix_quote_evidence(monkeypatch
     assert result["passed"] is False
 
 
-def test_article_sentences_excludes_tilde_fenced_and_inline_code():
+def test_article_sentences_excludes_tilde_fences_but_preserves_inline_code():
     article = (
         "# Pricing Guide\n\n"
         "~~~text\n"
@@ -1054,7 +1056,7 @@ def test_article_sentences_excludes_tilde_fenced_and_inline_code():
 
     assert len(sentences) == 1
     assert "$10" in sentences[0]
-    assert "$999" not in sentences[0]
+    assert "$999" in sentences[0]
 
 
 
@@ -1078,3 +1080,11 @@ def test_article_sentences_preserves_exact_markdown_source_link_for_repair():
     article = "# Pricing Guide\n\n" + sentence
 
     assert evidence_assistant.article_sentences(article) == [sentence]
+
+
+def test_article_sentences_preserves_markdown_list_marker_for_repair():
+    article = "# Pricing Guide\n\n- The Basic plan costs $10 monthly."
+    assert evidence_assistant.article_sentences(article) == [
+        "# Pricing Guide",
+        "- The Basic plan costs $10 monthly.",
+    ]
