@@ -531,3 +531,60 @@ def test_repair_brief_rejects_word_prefix_as_direct_source_quote():
 
     with pytest.raises(ValueError, match="without matching source evidence"):
         _build_compact_repair_brief(sentence, report, records, ledger)
+
+
+def test_compact_repair_brief_carries_every_quote_issue_and_matching_source():
+    url_a = "https://vendor.example/basic"
+    url_b = "https://vendor.example/pro"
+    quote_a = "The Basic plan costs $10 monthly."
+    quote_b = "The Pro plan includes unlimited seats."
+    article = f'The vendor states "{quote_a}" and "{quote_b}".'
+    source_records = [
+        {"source_url": url_a, "content": quote_a},
+        {"source_url": url_b, "content": quote_b},
+    ]
+    ledger = [
+        {
+            "claim": quote_a,
+            "source_url": url_a,
+            "quote": quote_a,
+            "qualification": "Basic plan price.",
+            "evidence_status": "DIRECT",
+        },
+        {
+            "claim": quote_b,
+            "source_url": url_b,
+            "quote": quote_b,
+            "qualification": "Pro plan seats.",
+            "evidence_status": "DIRECT",
+        },
+    ]
+    quote_issues = [
+        {
+            "quotation": quote_a,
+            "source_url": url_a,
+            "evidence_quote": quote_a,
+            "reason": "First quote requires correction.",
+        },
+        {
+            "quotation": quote_b,
+            "source_url": url_b,
+            "evidence_quote": quote_b,
+            "reason": "Second quote requires correction.",
+        },
+    ]
+    report = {
+        "findings": [{
+            "sentence": article,
+            "verdict": "unsupported",
+            "source_url": url_a,
+            "evidence_quote": "",
+            "reason": "Two quotations need correction.",
+            "quotation_integrity_issues": quote_issues,
+        }]
+    }
+
+    brief = _build_compact_repair_brief(article, report, source_records, ledger)
+
+    assert brief[0]["quotation_integrity_issues"] == quote_issues
+    assert {item["source_url"] for item in brief[0]["evidence"]} == {url_a, url_b}
