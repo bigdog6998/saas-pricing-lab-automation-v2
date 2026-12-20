@@ -10,7 +10,6 @@ from .evidence_assistant import article_sentences
 
 
 MAX_FINDINGS = 300
-MAX_SENTENCE_CHARS = 1500
 MAX_QUOTE_CHARS = 1000
 MAX_SOURCE_URL_CHARS = 2048
 MAX_REASON_CHARS = 300
