@@ -389,8 +389,28 @@ LEDGER CONSTRAINTS:
         # Keep the frontier repair model, full evidence, and output allowance,
         # but use medium thinking so the model has room to emit the repaired
         # article. Independent deterministic and editorial gates remain intact.
+        repair_patch_schema = {
+            "type": "OBJECT",
+            "properties": {
+                "patches": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "original_text": {"type": "STRING"},
+                            "replacement_text": {"type": "STRING"},
+                            "reason": {"type": "STRING"},
+                        },
+                        "required": ["original_text", "replacement_text", "reason"],
+                    },
+                },
+            },
+            "required": ["patches"],
+        }
         generation_config = genai_types.GenerateContentConfig(
             max_output_tokens=32768,
+            response_mime_type="application/json",
+            response_schema=repair_patch_schema,
             thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
         )
         # Preserve the full article rather than allowing a short default
