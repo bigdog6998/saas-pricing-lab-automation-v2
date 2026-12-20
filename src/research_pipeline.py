@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .gemini_research import research, complete_research_readiness
+from .gemini_research import research, complete_research_readiness, repair_claim_quote
 from .research_policy import build_research_policy
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
@@ -1220,9 +1220,13 @@ def research_official_source(
         }
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
+        readiness_source_context = "\n".join(
+            f"{item['source_url']} | role={item.get('source_role', 'unclassified')} | checked={item['checked_at']}"
+            for item in source_records
+        )
         readiness_section = complete_research_readiness(
             result["research"] + research_stage_prefix,
-            source_content,
+            readiness_source_context,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
@@ -1243,33 +1247,26 @@ def research_official_source(
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
                 raise
             quote_repair_attempts += 1
-            # A bounded, targeted repair may correct more than one independent
-            # quote mismatch across successive responses. The deterministic
-            # source-text verifier remains authoritative after every attempt.
-            repair_prompt = (
-                prompt + research_stage_prefix + policy_guidance
-                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
-                f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
-                "The deterministic verifier identified this invalid DIRECT "
-                "entry in your previous response:\n"
-                f"Claim: {quote_error.claim}\n"
-                f"Source URL: {quote_error.source_url}\n"
-                f"Rejected quotation: {quote_error.quotation}\n"
-                "Return exactly ONE corrected Claim-Level Evidence Map entry and "
-                "nothing else. Use the exact original claim text and exact "
-                "original source URL shown above; do not rephrase either field. "
-                "Use the supplied fetched source text as the sole authority. "
-                "Copy a replacement quotation as one complete, contiguous "
-                "passage exactly as printed, preserving every word, number, "
-                "qualifier, and punctuation mark. Never guess or reconstruct "
-                "missing words. If no exact passage supports the claim, mark "
-                "that entry AMBIGUOUS or ABSENT and explain the limitation; do "
-                "not keep it DIRECT. Do not return other evidence entries, "
-                "summaries, headings, or the Research Readiness section; the "
-                "pipeline preserves all previously validated material. Do not "
-                "relax any evidence requirement."
+            # Repair only the one invalid quotation from its own fetched page.
+            # Never resend the full research prompt, all sources, or the full
+            # safeguard report for a single quote correction.
+            matching_source = next(
+                (
+                    item for item in source_records
+                    if item.get("source_url") == quote_error.source_url
+                ),
+                None,
             )
-            repaired = research(repair_prompt, source_content=source_content)
+            if not isinstance(matching_source, dict):
+                raise ValueError(
+                    "The invalid claim quotation does not map to a fetched source."
+                ) from quote_error
+            repaired = repair_claim_quote(
+                quote_error.claim,
+                quote_error.source_url,
+                quote_error.quotation,
+                matching_source["content"],
+            )
             if (
                 not isinstance(repaired, dict)
                 or not isinstance(repaired.get("research"), str)
