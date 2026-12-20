@@ -1414,8 +1414,8 @@ def create_article(
 
         # Allow one evidence-bounded repair attempt. Each attempt
         # receives the latest independent diagnostics and is followed by a
-        # completely fresh preflight, evidence audit, fact-check report, and
-        # specialist review. The repair agent never approves its own output.
+        # fresh preflight and specialist review; the independent evidence auditor
+        # rechecks changed/unresolved claims and reuses only verified unchanged claims. The repair agent never approves its own output.
         repair_history = []
         for repair_attempt in range(1, 2):
             if quality_result["passed"]:
@@ -1581,6 +1581,12 @@ def create_article(
                 "approval_granted": False,
             }
 
+        quality_result["repair_agent"] = {
+            "agent": "article_repair",
+            "attempts": len(repair_history),
+            "history": repair_history,
+            "approval_granted": False,
+        }
         validate_quality_result(quality_result)
     except Exception as error:
         _record_stage_failure(
