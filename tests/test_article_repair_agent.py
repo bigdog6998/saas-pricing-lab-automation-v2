@@ -136,7 +136,12 @@ def test_repair_agent_requires_claim_level_evidence_map():
         repair_article(
             article="# Draft\\n\\nA short draft.",
             research_record=record,
-            diagnostics={},
+            diagnostics={
+                "fact_check_report": {
+                    "passed": False,
+                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
+                }
+            },
             title="Pricing Guide",
             primary_keyword="pricing",
         )
@@ -149,7 +154,12 @@ def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
         repair_article(
             article="# Draft\\n\\nA short draft.",
             research_record=record,
-            diagnostics={},
+            diagnostics={
+                "fact_check_report": {
+                    "passed": False,
+                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
+                }
+            },
             title="Pricing Guide",
             primary_keyword="pricing",
         )
@@ -254,6 +264,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "correct it to the exact" in prompts[0]
     assert "matching DIRECT ledger entry" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
+    assert "Every patch must be contained within the exact sentence" in prompts[0]
 
 
 
@@ -395,7 +406,7 @@ def test_repair_agent_applies_only_unique_exact_patches():
         "original_text": "The plan costs $10.",
         "replacement_text": "The plan costs $12.",
         "reason": "The supplied official source verifies $12."
-    }]})
+    }]}, actionable_sentences=["The plan costs $10."])
     assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
     assert count == 1
 
@@ -409,4 +420,4 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "original_text": "Repeated sentence.",
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
-        }]})
+        }]}, actionable_sentences=["Repeated sentence."])
