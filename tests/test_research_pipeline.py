@@ -1749,6 +1749,9 @@ def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
 
     assert len(calls) == 1
     assert calls[0][0] == base
+    assert "https://example.com/pricing" in calls[0][1]
+    assert "Official pricing information." not in calls[0][1]
+    assert "role=unclassified" in calls[0][1]
     assert "The Starter plan costs $20 per month." in result["research"]
     assert "Decision: READY" in result["research"]
     assert result["research"].count("## Claim-Level Evidence Map") == 1
