@@ -25,6 +25,7 @@ from .pipeline_contract import (
     validate_word_target,
     make_gate_result,
     aggregate_gate_results,
+    count_article_words,
 )
 from .approved_sources import (
     expand_approved_domains,
@@ -459,7 +460,7 @@ def validate_article_checkpoint(
         not isinstance(word_count, int)
         or isinstance(word_count, bool)
         or word_count <= 0
-        or word_count != len(article.split())
+        or word_count != count_article_words(article)
     ):
         raise ValueError(
             "Saved article checkpoint contains an invalid word count."
@@ -787,7 +788,7 @@ def create_article(
     source_url: str,
     approved_domains: list[str],
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1100,
     progress_path=DEFAULT_PATH,
     additional_source_urls: list[str] = None,
     vendor_domains: list[str] = None,
@@ -1233,7 +1234,7 @@ def create_article(
 
         # Pre-review runs before the model-backed evidence audit. It flags
         # mixed advice/factual language and enforces the contract's modest
-        # completeness floor plus the 4,000-word processing ceiling.
+        # completeness floor plus the 1,200-word hard maximum.
         editorial_policy = pipeline_contract["editorial_policy"]
         preflight_report = analyze_article_draft(
             article_record["article"],
@@ -1368,7 +1369,7 @@ def create_article(
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
-            repaired_count = len(repaired_text.split())
+            repaired_count = count_article_words(repaired_text)
             repair_history.append({
                 "attempt": repair_attempt,
                 "model": repair_report["model"],
