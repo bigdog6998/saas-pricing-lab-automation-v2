@@ -55,6 +55,8 @@ from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
 from .ai_controls import assert_not_stopped
 from .quality_checks import check_article_for_publication
+
+MAX_REPAIR_ROUNDS = 3
 from .topic_manager import (
     find_duplicate_topic,
     find_topic_overlaps,
@@ -87,6 +89,20 @@ def _validate_article_quote_integrity(article_text, research_record):
     validate_published_quotations(
         article_text, sources, research_record.get("claim_evidence_map")
     )
+
+def _count_actionable_fact_findings(report):
+    """Count only unsupported/uncertain findings that the correction agent can fix."""
+    findings = report.get("findings", []) if isinstance(report, dict) else []
+    if not isinstance(findings, list):
+        return 0
+    return sum(
+        isinstance(item, dict)
+        and item.get("verdict") in {"unsupported", "uncertain"}
+        and isinstance(item.get("sentence"), str)
+        and bool(item["sentence"].strip())
+        for item in findings
+    )
+
 
 def _append_quotation_issues(fact_check_report, quotation_issues):
     """Merge exact quotation failures into the correction-only fact-check queue."""
@@ -1538,10 +1554,13 @@ def create_article(
         # completely fresh preflight, evidence audit, fact-check report, and
         # specialist review. The repair agent never approves its own output.
         repair_history = []
-        for repair_attempt in range(1, 2):
+        for repair_attempt in range(1, MAX_REPAIR_ROUNDS + 1):
             if quality_result["passed"]:
                 break
 
+            actionable_findings_before = _count_actionable_fact_findings(
+                fact_check_report
+            )
             repair_report = repair_article(
                 article=article_record["article"],
                 research_record=assistant_research_record,
@@ -1716,12 +1735,30 @@ def create_article(
             quality_result["gate_report"] = gate_report
             quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
             quality_result["passed"] = gate_report["passed"]
+            actionable_findings_after = _count_actionable_fact_findings(
+                fact_check_report
+            )
+            progress_made = actionable_findings_after < actionable_findings_before
+            repair_history[-1]["actionable_findings_before"] = actionable_findings_before
+            repair_history[-1]["actionable_findings_after"] = actionable_findings_after
+            repair_history[-1]["progress_made"] = progress_made
             quality_result["repair_agent"] = {
                 "agent": "article_repair",
                 "attempts": repair_attempt,
+                "maximum_rounds": MAX_REPAIR_ROUNDS,
                 "history": repair_history,
                 "approval_granted": False,
             }
+            if quality_result["passed"]:
+                break
+            if not progress_made:
+                repair_history[-1]["stop_reason"] = (
+                    "The independent fact-check did not show fewer actionable "
+                    "unsupported or uncertain findings; further repair calls stopped."
+                )
+                quality_result["repair_agent"]["history"] = repair_history
+                quality_result["repair_agent"]["stop_reason"] = "no_measurable_progress"
+                break
 
         validate_quality_result(quality_result)
     except Exception as error:
