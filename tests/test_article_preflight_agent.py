@@ -4,7 +4,7 @@ from src.article_preflight_agent import analyze_article_draft
 
 
 def test_preflight_flags_mixed_advice_with_vendor_claim_language():
-    article = "# Software Plan Review\n\n## Buyer Considerations\n\n" + (
+    article = "# Software Plan Review\n\n## Buyer Considerations\n\n## Contract Review\n\n" + (
         "Review the vendor's plan and confirm whether the product includes SSO. "
         "Compare contract terms before choosing a service. "
     ) * 45
@@ -24,7 +24,7 @@ def test_preflight_allows_custom_minimum_when_heading_tier_is_met():
 
 
 def test_preflight_does_not_reject_articles_above_4000_words():
-    article = "# Long Guide\n\n## Overview\n\n## Details\n\n" + ("Long article. " * 2500)
+    article = "# Long Guide\n\n## Overview\n\n## Details\n\n## Cost Implications\n\n" + ("Long article. " * 2500)
     report = analyze_article_draft(article)
     assert report["status"] == "pass"
     assert report["word_count"] > 4000
@@ -74,4 +74,4 @@ def test_preflight_accepts_article_that_meets_completeness_floor():
 
     assert report["status"] == "pass"
     assert report["word_count"] >= 500
-    assert report["required_headings"] == 2
+    assert report["required_headings"] == 3
