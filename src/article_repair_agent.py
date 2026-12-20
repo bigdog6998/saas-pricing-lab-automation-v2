@@ -467,7 +467,7 @@ JSON OUTPUT SHAPE:
     fallback_model = os.getenv(
         "GEMINI_REPAIR_FALLBACK_MODEL",
         os.getenv("GEMINI_FALLBACK_MODEL", model),
-    ).strip()
+    ).strip() or model
     if not model:
         raise RuntimeError("Gemini repair model configuration is invalid.")
 
