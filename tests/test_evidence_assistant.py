@@ -124,7 +124,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert result["passed"] is True
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
-    assert client.captured["config"].max_output_tokens == 8192
+    assert client.captured["config"].max_output_tokens == 4096
     assert client.captured["max_attempts"] == 2
     assert "The Basic plan costs $10 per month." in client.captured["prompt"]
     assert "AMBIGUOUS, CONFLICTING, and ABSENT entries do not support factual assertions" in client.captured["prompt"]
