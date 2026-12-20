@@ -40,7 +40,8 @@ def test_writer_and_repair_prompts_prohibit_published_quotes():
 
     assert "NO-DIRECT-QUOTATION RULE" in writer_source
     assert "ORIGINAL-QUOTATION CORRECTION RULE" in repair_source
-    assert "matching DIRECT ledger entry" in repair_source\n    assert "correct it to the exact" in repair_source
+    assert "matching DIRECT ledger entry" in repair_source
+    assert "correct it to the exact" in repair_source
     assert "Exact source passages in the ledger are internal evidence only" in repair_source
 
 
