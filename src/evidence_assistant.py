@@ -93,14 +93,36 @@ def article_sentences(article):
     if len(article) > MAX_ARTICLE_CHARS:
         raise ValueError("Article exceeds the evidence-audit size limit.")
 
+    article = re.sub(
+        r"(?is)<(pre|code|script|style)\b[^>]*>.*?</\1\s*>",
+        "",
+        article,
+    )
+    article = re.sub(r"(?s)<!--.*?-->", "", article)
     sentences = []
-    in_code = False
+    code_fence_char = None
+    code_fence_length = 0
     for raw_line in article.splitlines():
-        if raw_line.strip().startswith("```"):
-            in_code = not in_code
+        stripped = raw_line.lstrip()
+        fence = re.match(r"^(\x60{3,}|~{3,})(.*)$", stripped)
+        if fence:
+            marker = fence.group(1)
+            info = fence.group(2)
+            if code_fence_char is None:
+                code_fence_char = marker[0]
+                code_fence_length = len(marker)
+                continue
+            if (
+                marker[0] == code_fence_char
+                and len(marker) >= code_fence_length
+                and not info.strip()
+            ):
+                code_fence_char = None
+                code_fence_length = 0
+                continue
+        if code_fence_char is not None or re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
             continue
-        if in_code or re.match(r"^\s{0,3}#{1,6}\s+", raw_line):
-            continue
+        raw_line = re.sub(r"(\x60+)[^\n]*?\1", "", raw_line)
         if re.match(
             r"^\s*(?:[-*+]\s*)?(?:\*\*)?(?:verification date|sources?):",
             raw_line,
