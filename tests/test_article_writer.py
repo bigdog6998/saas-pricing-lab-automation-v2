@@ -1007,3 +1007,42 @@ def test_published_quotation_inside_markdown_link_is_still_verified():
     }]
 
     article_writer.validate_published_quotations(article, sources, ledger)
+
+
+
+def test_published_quote_scanner_ignores_code_block_strings():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = (
+        "# Pricing Guide\\n\\n"
+        "\x60\x60\x60python\\n"
+        'example = "This fabricated quote is only code."\\n'
+        "\x60\x60\x60\\n\\n"
+        f'The vendor states, "{quote}" [Source]({source_url})'
+    )
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
+
+
+def test_published_quote_scanner_decodes_html_entities():
+    source_url = "https://example.com/pricing"
+    quote = "The Basic plan costs $10 monthly."
+    article = f'# Pricing Guide\\n\\nThe vendor states: &quot;{quote}&quot; [Source]({source_url})'
+    sources = [{"source_url": source_url, "content": quote}]
+    ledger = [{
+        "claim": quote,
+        "source_url": source_url,
+        "quote": quote,
+        "qualification": "As stated on the official pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+
+    article_writer.validate_published_quotations(article, sources, ledger)
