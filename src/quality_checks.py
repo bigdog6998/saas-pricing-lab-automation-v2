@@ -1,10 +1,17 @@
 import re
 
 from .fact_checker import check_article_against_research
-from .pipeline_contract import MIN_ARTICLE_WORDS, required_section_headings
+from .pipeline_contract import (
+    MAX_ARTICLE_WORDS,
+    MIN_ARTICLE_WORDS,
+    article_body_lines,
+    article_body_text,
+    count_article_words,
+    count_section_headings,
+    required_section_headings,
+)
 
 
-MIN_HEADINGS = 1
 MAX_KEYWORD_DENSITY = 0.03
 MAX_PARAGRAPH_WORDS = 180
 
@@ -18,11 +25,9 @@ def _normalize_heading(heading: str) -> str:
 
 
 def check_article(article: str, primary_keyword: str) -> dict:
-    """Run editorial, structure, readability, and SEO checks."""
-
+    """Run editorial, structure, readability, and SEO checks on article body only."""
     errors = []
     warnings = []
-
     if not isinstance(article, str) or not article.strip():
         return {
             "passed": False,
@@ -30,114 +35,73 @@ def check_article(article: str, primary_keyword: str) -> dict:
             "warnings": [],
             "word_count": 0,
         }
-
     if not isinstance(primary_keyword, str) or not primary_keyword.strip():
         return {
             "passed": False,
             "errors": ["A primary keyword is required."],
             "warnings": [],
-            "word_count": len(article.split()),
+            "word_count": count_article_words(article),
         }
-
     text = article.strip()
-    words = text.split()
-    word_count = len(words)
-
-    headings = re.findall(
-        r"^#{2,3}\s+.+$",
-        text,
-        flags=re.MULTILINE,
-    )
-
+    body_text = article_body_text(text)
+    body_lines = article_body_lines(text)
+    word_count = count_article_words(text)
+    heading_count = count_section_headings(text)
+    headings = [
+        line.strip()
+        for line in body_lines
+        if re.match(r"^#{2,3}\\s+.+$", line.strip())
+    ]
     if word_count < MIN_ARTICLE_WORDS:
-        errors.append(f"Article must contain at least {MIN_ARTICLE_WORDS} words.")
-
+        errors.append(f"Article body must contain at least {MIN_ARTICLE_WORDS} words.")
+    if word_count > MAX_ARTICLE_WORDS:
+        errors.append(f"Article body exceeds the hard maximum of {MAX_ARTICLE_WORDS} words.")
     required_headings = required_section_headings(word_count)
-    if len(headings) < required_headings:
-        errors.append(
-            f"Article has {len(headings)} section headings; {required_headings} are required for {word_count} words."
-        )
-
-    main_titles = re.findall(
-        r"^#\s+.+$",
-        text,
-        flags=re.MULTILINE,
-    )
-
+    if heading_count < required_headings:
+        errors.append(f"Article has {heading_count} substantive section headings; {required_headings} are required for {word_count} words.")
+    main_titles = [
+        line for line in body_lines
+        if re.match(r"^#\\s+.+$", line.strip())
+    ]
     if len(main_titles) == 0:
         errors.append("Article must have one main title.")
     elif len(main_titles) > 1:
         errors.append("Article must not contain multiple main titles.")
-
-    normalized_headings = [
-        _normalize_heading(heading)
-        for heading in headings
-    ]
-
+    normalized_headings = [_normalize_heading(heading) for heading in headings]
     if len(normalized_headings) != len(set(normalized_headings)):
         errors.append("Duplicate section headings were detected.")
-
-    keyword_pattern = (
-        r"(?<![\w-])"
-        + re.escape(primary_keyword.strip())
-        + r"(?![\w-])"
-    )
-
-    keyword_count = len(
-        re.findall(
-            keyword_pattern,
-            text,
-            flags=re.IGNORECASE,
-        )
-    )
-
+    keyword_pattern = r"(?<![\\w-])" + re.escape(primary_keyword.strip()) + r"(?![\\w-])"
+    keyword_count = len(re.findall(keyword_pattern, body_text, flags=re.IGNORECASE))
     if keyword_count == 0:
-        errors.append("The primary keyword is missing from the article.")
-
+        errors.append("The primary keyword is missing from the article body.")
     keyword_density = keyword_count / max(word_count, 1)
-
     if keyword_density > MAX_KEYWORD_DENSITY:
-        warnings.append(
-            "The primary keyword may be repeated too often."
-        )
-
+        warnings.append("The primary keyword may be repeated too often.")
+    body_for_paragraphs = "\\n".join(body_lines)
     paragraphs = [
         paragraph.strip()
-        for paragraph in re.split(r"\n\s*\n", text)
+        for paragraph in re.split(r"\\n\\s*\\n", body_for_paragraphs)
         if paragraph.strip()
     ]
-
     long_paragraphs = [
-        paragraph
-        for paragraph in paragraphs
-        if len(paragraph.split()) > MAX_PARAGRAPH_WORDS
+        paragraph for paragraph in paragraphs
+        if len(re.findall(r"\\b[\\w]+(?:[-‐‑][\\w]+)*\\b", paragraph)) > MAX_PARAGRAPH_WORDS
     ]
-
     if long_paragraphs:
-        warnings.append(
-            "Some paragraphs are very long. Consider improving readability."
-        )
-
-    if "lorem ipsum" in text.lower():
+        warnings.append("Some paragraphs are very long. Consider improving readability.")
+    if "lorem ipsum" in body_text.lower():
         errors.append("Placeholder text was detected.")
-
-    if re.search(
-        r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b",
-        text,
-        re.IGNORECASE,
-    ):
+    if re.search(r"\\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\\b", body_text, re.IGNORECASE):
         errors.append("Unfinished placeholder text was detected.")
-
     return {
         "passed": len(errors) == 0,
         "errors": errors,
         "warnings": warnings,
         "word_count": word_count,
-        "heading_count": len(headings),
+        "heading_count": heading_count,
         "keyword_count": keyword_count,
         "keyword_density": round(keyword_density, 4),
     }
-
 
 
 def find_duplicate_articles(article: str, existing_articles: list) -> list:
@@ -158,7 +122,7 @@ def find_duplicate_articles(article: str, existing_articles: list) -> list:
             for index in range(len(words) - 7)
         }
 
-    current = shingles(article)
+    current = shingles(article_body_text(article))
     if not current:
         return []
 
@@ -175,7 +139,7 @@ def find_duplicate_articles(article: str, existing_articles: list) -> list:
             or not saved_article.strip()
         ):
             continue
-        saved = shingles(saved_article)
+        saved = shingles(article_body_text(saved_article))
         if not saved:
             continue
         similarity = len(current & saved) / len(current | saved)
