@@ -55,13 +55,19 @@ def analyze_article_draft(article, minimum_words=MIN_ARTICLE_WORDS,
     """Return a bounded preflight report; never approves factual claims."""
     if not isinstance(article, str) or not article.strip():
         raise ValueError("Pre-review agent requires non-empty article text.")
-    if (not isinstance(minimum_words, int) or isinstance(minimum_words, bool)
-            or minimum_words < 1
-            or (maximum_words is not None and (
-                not isinstance(maximum_words, int) or isinstance(maximum_words, bool)
-                or maximum_words < minimum_words
-            ))):
-        raise ValueError("Pre-review word-count limits are invalid.")
+    if maximum_words is None:
+        maximum_words = MAX_ARTICLE_WORDS
+    if (
+        not isinstance(maximum_words, int)
+        or isinstance(maximum_words, bool)
+        or maximum_words < 1
+        or maximum_words > MAX_ARTICLE_WORDS
+        or not isinstance(minimum_words, int)
+        or isinstance(minimum_words, bool)
+        or minimum_words < 1
+        or minimum_words > maximum_words
+    ):
+        raise ValueError("Pre-review word-count limits cannot exceed the hard 1,200-word maximum.")
 
     word_count = count_article_words(article)
     sentences = _sentences(article)
