@@ -624,3 +624,61 @@ def test_quote_link_is_required_for_each_occurrence_of_a_repeated_quote():
     errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
     assert len(errors) == 1
     assert errors[0]["reason"] == "missing_clickable_source_link"
+
+
+def test_markdown_blockquote_without_quote_marks_is_checked_as_a_quote():
+    quote = "Both plans include customer support."
+    article = f"> {quote}"
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": "Official CRM pricing details from the vendor website.",
+        "evidence_status": "DIRECT",
+    }]
+    errors = article_writer.find_unverified_published_quotations(article, sources, ledger)
+    assert errors[0]["reason"] == "not_a_DIRECT_quote_for_matching_source"
+
+
+def test_exact_direct_blockquote_gets_a_source_link_restored():
+    quote = "Official CRM pricing details from the vendor website."
+    article = f"> {quote}"
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": quote,
+        "evidence_status": "DIRECT",
+    }]
+    repaired = article_writer.add_missing_direct_quote_links(article, sources, ledger)
+    assert "[Source](https://example.com/pricing)" in repaired
+    assert article_writer.find_unverified_published_quotations(repaired, sources, ledger) == []
+
+
+def test_quotation_inside_markdown_link_is_still_checked_against_direct_ledger():
+    quote = "Official CRM pricing details from the vendor website."
+    article = f'[“{quote}”](https://example.com/pricing)'
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": quote,
+        "evidence_status": "DIRECT",
+    }]
+    assert article_writer.find_unverified_published_quotations(article, sources, ledger) == []
+
+
+def test_repair_cannot_introduce_markdown_blockquote_without_quote_marks():
+    original = "# Pricing Guide\n\nExisting article text."
+    repaired = original + "\n\n> A newly introduced quotation from the source."
+    with pytest.raises(ValueError, match="introduced quotations"):
+        article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+def test_multiline_direct_quote_is_detected_and_checked():
+    quote = "Official CRM pricing details from the vendor website.\nAnnual subscriptions receive a 20% discount."
+    article = f'“{quote}” [Source](https://example.com/pricing)'
+    sources = [{"source_url": "https://example.com/pricing", "content": quote}]
+    ledger = [{
+        "source_url": "https://example.com/pricing",
+        "quote": quote,
+        "evidence_status": "DIRECT",
+    }]
+    assert article_writer.find_unverified_published_quotations(article, sources, ledger) == []
