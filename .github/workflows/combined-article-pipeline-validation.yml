@@ -5,6 +5,14 @@ on:
     paths:
       - ".github/workflows/combined-article-pipeline-validation.yml"
       - "src/article_pipeline_smoke_test.py"
+      - "src/article_writer.py"
+      - "src/article_repair_agent.py"
+      - "src/article_preflight_agent.py"
+      - "src/pipeline_contract.py"
+      - "src/quality_checks.py"
+      - "src/fact_check_assistant.py"
+      - "src/gemini_retry.py"
+      - "src/quotation_matching.py"
       - "src/evidence_assistant.py"
       - "src/assistant_suite.py"
       - "tests/test_assistant_suite.py"
@@ -22,7 +30,6 @@ on:
       - "tests/test_gemini_retry.py"
       - "tests/test_gemini_retry_diagnostics.py"
       - "tests/test_workflow_checkpoint_persistence.py"
-      - "src/**"
   workflow_dispatch:
     inputs:
       confirm_three_checks:
