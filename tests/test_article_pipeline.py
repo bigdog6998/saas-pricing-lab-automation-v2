@@ -1947,3 +1947,51 @@ def test_editorial_policy_update_reuses_existing_research_and_article(monkeypatc
     assert result["article"]["article"] == article_record["article"]
     assert saved["checkpoint_data"]["research"]["pipeline_contract_id"] != old_contract["contract_id"]
     assert saved["checkpoint_data"]["pipeline_inputs"]["word_target"] == 1800
+
+
+
+def test_unverified_quote_is_a_repair_finding_and_blocks_final_evidence_gate():
+    report = {
+        "passed": True,
+        "findings": [],
+        "summary": {
+            "reviewed_sentences": 0,
+            "supported": 0,
+            "unsupported": 0,
+            "uncertain": 0,
+            "general_advice": 0,
+            "unsupported_facts": 0,
+        },
+    }
+    issue = {
+        "sentence": 'The vendor states, "The Basic plan costs $999 monthly."',
+        "quotation": "The Basic plan costs $999 monthly.",
+        "verdict": "unsupported",
+        "source_url": "https://example.com/pricing",
+        "evidence_quote": "The Basic plan costs $999 monthly.",
+        "reason": "The quotation does not match any fetched source.",
+        "issue_type": "quotation_integrity",
+    }
+
+    merged = article_pipeline._append_quotation_issues(report, [issue])
+    assert merged["passed"] is False
+    assert merged["findings"][0]["issue_type"] == "quotation_integrity"
+    assert merged["summary"]["unsupported"] == 1
+
+    gate = article_pipeline._build_pipeline_gate_report(
+        research_record={
+            "research_readiness": {"decision": "READY"},
+            "claim_evidence_map": [{"evidence_status": "DIRECT"}],
+        },
+        source_quality_audit={"status": "pass", "errors": []},
+        preflight_report={"status": "pass", "errors": []},
+        evidence_audit={"passed": True, "errors": []},
+        fact_check_report=merged,
+        assistant_report={
+            "citation_integrity": {"status": "pass", "errors": []},
+            "disposition": "pass",
+        },
+        quality_result={"duplicate_article_ids": [], "errors": []},
+        editorial_quality_passed=True,
+    )
+    assert gate["passed"] is False
