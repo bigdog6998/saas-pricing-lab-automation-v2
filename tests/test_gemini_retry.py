@@ -105,7 +105,7 @@ def test_does_not_retry_permanent_error():
     assert len(attempts) == 1
 
 
-def test_stops_after_five_failed_attempts():
+def test_stops_after_three_failed_attempts():
     attempts = []
     waits = []
 
@@ -116,8 +116,8 @@ def test_stops_after_five_failed_attempts():
     with pytest.raises(FakeAPIError):
         run_with_retry(operation, sleep=waits.append)
 
-    assert len(attempts) == 5
-    assert waits == [5, 10, 20, 30]
+    assert len(attempts) == 3
+    assert waits == [5, 10]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -131,14 +131,14 @@ def test_retry_delay_does_not_exceed_maximum():
     with pytest.raises(FakeAPIError):
         run_with_retry(
             operation,
-            max_attempts=5,
+            max_attempts=3,
             base_delay=10,
             max_delay=15,
             sleep=waits.append,
         )
 
-    assert len(attempts) == 5
-    assert waits == [10, 15, 15, 15]
+    assert len(attempts) == 3
+    assert waits == [10, 15]
 
 
 def test_rejects_zero_attempts():
@@ -146,16 +146,16 @@ def test_rejects_zero_attempts():
         run_with_retry(lambda: "success", max_attempts=0)
 
 def test_rejects_excessive_attempt_count():
-    with pytest.raises(ValueError, match="must not exceed 5"):
-        run_with_retry(lambda: "success", max_attempts=6)
+    with pytest.raises(ValueError, match="must not exceed 3"):
+        run_with_retry(lambda: "success", max_attempts=4)
 
 
 @pytest.mark.parametrize("setting", [
-    {"base_delay": 61},
-    {"max_delay": 61},
+    {"base_delay": 31},
+    {"max_delay": 31},
 ])
 def test_rejects_excessive_retry_delays(setting):
-    with pytest.raises(ValueError, match="must not exceed 60 seconds"):
+    with pytest.raises(ValueError, match="must not exceed 30 seconds"):
         run_with_retry(lambda: "success", **setting)
 
 
@@ -339,11 +339,9 @@ def test_falls_back_to_secondary_model_after_primary_503():
         "primary-model",
         "primary-model",
         "primary-model",
-        "primary-model",
-        "primary-model",
         "fallback-model",
     ]
-    assert waits == [5, 10, 20, 30]
+    assert waits == [5, 10]
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
@@ -464,7 +462,7 @@ def test_retries_additional_google_documented_transient_status_codes(status_code
 def test_shared_gemini_http_options_disable_nested_sdk_retries():
     options = gemini_http_options()
 
-    assert options.timeout == 15 * 60 * 1000
+    assert options.timeout == 5 * 60 * 1000
     assert options.retry_options.attempts == 1
 
 
