@@ -106,11 +106,15 @@ def _source_records(research_record):
             or len(item["content"]) > MAX_REPAIR_SOURCE_RECORD_CHARS
         ):
             raise ValueError("Repair agent received invalid official-source evidence.")
-        safe.append({
+        safe_item = {
             "source_url": item["source_url"][:2048],
             "checked_at": item["checked_at"][:80],
             "content": item["content"],
-        })
+        }
+        requested_url = item.get("requested_source_url")
+        if isinstance(requested_url, str) and requested_url.startswith("https://"):
+            safe_item["requested_source_url"] = requested_url[:2048]
+        safe.append(safe_item)
     if not safe:
         raise ValueError("Repair agent requires validated official-source evidence.")
     return safe
@@ -170,7 +174,12 @@ def _build_compact_repair_brief(article, report, source_records, claim_ledger):
     if len(actionable) > MAX_REPAIR_FINDINGS:
         return None
 
-    sources_by_url = {item["source_url"]: item["content"] for item in source_records}
+    sources_by_url = {}
+    for source in source_records:
+        sources_by_url[source["source_url"]] = source["content"]
+        requested_url = source.get("requested_source_url")
+        if isinstance(requested_url, str) and requested_url.strip():
+            sources_by_url[requested_url] = source["content"]
     direct_by_url = {}
     for item in claim_ledger:
         if (
