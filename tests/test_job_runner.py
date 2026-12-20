@@ -15,7 +15,7 @@ def valid_job():
         "approved_domains": ["example.com"],
         "vendor_domains": ["example.com"],
         "primary_keyword": "CRM pricing",
-        "word_target": 800,
+        "word_target": 1100,
     }
 
 
@@ -565,11 +565,11 @@ def test_market_research_job_can_have_no_vendor_domain():
     assert validated["vendor_domains"] == []
 
 
-def test_default_word_target_is_only_an_editorial_estimate():
+def test_default_word_target_is_eleven_hundred_words():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
-    assert validated["word_target"] == 2200
+    assert validated["word_target"] == 1100
 
 
 def test_job_accepts_a_topic_specific_editorial_target():
@@ -583,11 +583,11 @@ def test_curated_production_queue_uses_editorial_word_targets():
         json.dumps([
             {
                 **valid_job(),
-                "word_target": 2200,
+                "word_target": 1100,
             }
         ])
     )
-    assert jobs[0]["word_target"] == 2200
+    assert jobs[0]["word_target"] == 1100
 
 
 def test_custom_job_word_target_must_match_editorial_range():
@@ -596,7 +596,7 @@ def test_custom_job_word_target_must_match_editorial_range():
             job_runner.validate_article_job({**valid_job(), "word_target": target})
 
 
-def test_custom_job_word_target_defaults_to_twenty_two_hundred():
+def test_custom_job_word_target_defaults_to_eleven_hundred():
     job = valid_job()
     job.pop("word_target")
     validated = job_runner.validate_article_job(job)
