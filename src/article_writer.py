@@ -11,7 +11,7 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import MAX_ARTICLE_WORDS, minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
@@ -494,7 +494,7 @@ def write_article(
     title: str,
     research_record: dict,
     primary_keyword: str,
-    word_target: int = 2200,
+    word_target: int = 1100,
 ) -> dict:
     """Draft an original article using supplied official-source research."""
 
@@ -548,17 +548,17 @@ def write_article(
         if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
             raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
-    # Article drafting is a high-value editorial task: use Google's current
-    # frontier analytical model with its strongest supported reasoning level.
-    # Keep the faster Flash model as a transient-error fallback only.
+    # Keep the capable drafting model, but use medium reasoning and a bounded
+    # response budget now that the article has a strict 1,200-word ceiling.
+    # Model changes require a quality comparison, not guesswork.
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
-        max_output_tokens=32768,
-        thinking_config=genai_types.ThinkingConfig(thinking_level="high"),
+        max_output_tokens=12288,
+        thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
     )
 
     if not model or not fallback_model:
@@ -737,13 +737,12 @@ depth. Develop the relevant models, decision factors, practical implications,
 trade-offs, limitations, and reader questions that the evidence can answer.
 Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
-the evidence supports only a narrower scope, state that scope clearly and do
-not invent material to reach the target. Never omit material facts merely to
-stay short. The article must contain at least 300 words. Require one section
-heading for 300–499 words, two for 500–1,199 words, and three for 1,200 words
-or more. 1,200+ words is preferred, not mandatory. There is no maximum article
-length. If the evidence cannot support useful content, narrow the scope or
-hold for review. Never pad, repeat, or invent facts.
+the evidence supports only a narrower scope, state that scope clearly. Articles
+must contain at least 300 words and must never exceed 1,200 words. Require one
+section heading for 300–499 words, two for 500–1,199 words, and three at exactly
+1,200 words. Treat the target as guidance within that hard ceiling. If a topic
+needs more space, narrow the scope or hold it for review rather than compressing
+away material qualifications. Never pad, repeat, or invent facts.
 
 OFFICIAL SOURCE URLS AND VERIFICATION DATES:
 {source_reference_text}
@@ -915,6 +914,11 @@ Do not include commentary about these instructions.
             raise RuntimeError("Gemini returned an empty article.")
 
         article = article.strip()
+        article_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+        if article_word_count > MAX_ARTICLE_WORDS:
+            raise RuntimeError(
+                f"Gemini returned {article_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
+            )
 
         if len(article) > MAX_ARTICLE_LENGTH:
             raise ValueError("The generated article exceeds the allowed size.")
@@ -960,6 +964,11 @@ Do not include commentary about these instructions.
                 raise RuntimeError("Gemini returned an empty quotation-corrected article.")
             article = corrected_article.strip()
             article = remove_repair_changed_quote_marks("", article)
+            corrected_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+            if corrected_word_count > MAX_ARTICLE_WORDS:
+                raise RuntimeError(
+                    f"Gemini returned {corrected_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
+                )
             if len(article) > MAX_ARTICLE_LENGTH:
                 raise ValueError("The corrected article exceeds the allowed size.")
             if not is_structured_article(article):
