@@ -217,7 +217,10 @@ def _quote_occurrence_has_source_link(article, quote_start, quote_end, matching_
             return True
         if link_end <= quote_start and quote_start - link_end <= 500:
             between = article[link_end:quote_start]
-            if not re.search(r"[.!?](?:\s|$)", between):
+            if (
+                not re.search(r"[.!?](?:\s|$)", between)
+                and not re.search(r"\n\s*\n", between)
+            ):
                 return True
         if link_start >= quote_end and link_start - quote_end <= 500:
             while quote_end < len(article) and article[quote_end] in '"”’':
