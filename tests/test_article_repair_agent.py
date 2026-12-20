@@ -431,3 +431,29 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
         }]}, actionable_sentences=["Repeated sentence."])
+
+
+@pytest.mark.parametrize(
+    "replacement, message",
+    [
+        ("A corrected sentence.\nA new paragraph.", "incomplete or oversized patch"),
+        ("A corrected sentence. [New](https://evil.example/source)", "cannot introduce new source URLs"),
+        ("## A new heading", "cannot introduce or restructure Markdown headings"),
+    ],
+)
+def test_repair_patch_rejects_structure_or_citation_changes(replacement, message):
+    article = "# Draft\n\nA short draft."
+    payload = {
+        "patches": [{
+            "original_text": "A short draft.",
+            "replacement_text": replacement,
+            "reason": "Attempted change.",
+        }]
+    }
+
+    with pytest.raises(ValueError, match=message):
+        _apply_repair_patches(
+            article,
+            payload,
+            actionable_sentences=["A short draft."],
+        )
