@@ -12,7 +12,6 @@ from google.genai import types as genai_types
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import (
-    MAX_ARTICLE_WORDS,
     MAX_CLAIM_EVIDENCE_ENTRIES,
     MAX_CLAIM_TEXT_CHARS,
     MAX_CLAIM_QUOTE_CHARS,
@@ -30,9 +29,9 @@ from .quotation_matching import normalize_quote_text, quote_matches_source
 MAX_RESEARCH_LENGTH = 40000
 MAX_WRITER_RESEARCH_NOTES_CHARS = 40000
 MAX_WRITER_SAFEGUARD_GUIDANCE_CHARS = 12000
-MAX_WRITER_CLAIM_LEDGER_CHARS = 60000
-MAX_WRITER_PROMPT_CHARS = 130000
-MAX_ARTICLE_LENGTH = 30000
+MAX_WRITER_CLAIM_LEDGER_CHARS = 120000
+MAX_WRITER_PROMPT_CHARS = 220000
+MAX_ARTICLE_LENGTH = 100000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
@@ -531,7 +530,7 @@ def write_article(
         raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
     # Keep the capable drafting model, but use medium reasoning and a bounded
-    # response budget now that the article has a strict 1,200-word ceiling.
+    # response budget supports substantive long-form articles without forcing padding.
     # Model changes require a quality comparison, not guesswork.
     model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
@@ -539,7 +538,7 @@ def write_article(
         os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
-        max_output_tokens=8192,
+        max_output_tokens=32768,
         thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
     )
 
@@ -752,10 +751,10 @@ trade-offs, limitations, and reader questions that the evidence can answer.
 Use clear explanations and distinct sections rather than padding or repeating
 the same point. A genuinely narrow topic may warrant a shorter article; if
 the evidence supports only a narrower scope, state that scope clearly. Articles
-must contain at least 300 words and must never exceed 1,200 words. Require one
-section heading for 300–499 words, two for 500–1,199 words, and three at exactly
-1,200 words. Treat the target as guidance within that hard ceiling. If a topic
-needs more space, narrow the scope or hold it for review rather than compressing
+must contain at least 300 words. Require one
+section heading for 300–499 words, two for 500–1,199 words, and three for
+1,200 words or more. There is no maximum article word count. Treat the target as guidance. If a topic
+needs more space, use the space needed to explain the verified evidence rather than compressing
 away material qualifications. Never pad, repeat, or invent facts.
 
 VERIFIED OFFICIAL SOURCE INVENTORY (source IDs map to the claim ledger):
@@ -939,12 +938,6 @@ Do not include commentary about these instructions.
             raise RuntimeError("Gemini returned an empty article.")
 
         article = article.strip()
-        article_word_count = count_article_words(article)
-        if article_word_count > MAX_ARTICLE_WORDS:
-            raise RuntimeError(
-                f"Gemini returned {article_word_count} words; the hard maximum is {MAX_ARTICLE_WORDS}."
-            )
-
         if len(article) > MAX_ARTICLE_LENGTH:
             raise ValueError("The generated article exceeds the allowed size.")
 
