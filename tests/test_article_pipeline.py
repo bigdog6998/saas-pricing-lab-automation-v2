@@ -243,7 +243,7 @@ def test_article_pipeline_runs_all_stages(monkeypatch, tmp_path):
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(
@@ -321,7 +321,7 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -397,7 +397,7 @@ def test_unsupported_number_prevents_review_approval(monkeypatch, tmp_path):
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -819,7 +819,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(
@@ -1418,7 +1418,7 @@ def test_changing_additional_sources_invalidates_saved_research(
             "model": "test-model",
             "source_url": source_urls[0],
             "source_urls": source_urls,
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
@@ -1489,7 +1489,7 @@ def test_quality_gate_does_not_reject_a_complete_article_below_2000_words(
             "article": article_text,
             "model": "test-model",
             "source_url": "https://example.com/pricing",
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
 
@@ -1531,7 +1531,7 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
             "article": article_text,
             "model": "test-model",
             "source_url": research_record["source_url"],
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         },
     )
     monkeypatch.setattr(
@@ -1853,7 +1853,7 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
             "model": "test-writer",
             "source_url": research_record["source_url"],
             "source_urls": list(research_record["source_urls"]),
-            "word_count": len(article_text.split()),
+            "word_count": count_article_words(article_text),
         }
 
     monkeypatch.setattr(article_pipeline, "write_article", capture_writer)
