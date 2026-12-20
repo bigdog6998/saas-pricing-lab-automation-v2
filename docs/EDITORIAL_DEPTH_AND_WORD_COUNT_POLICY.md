@@ -4,7 +4,7 @@ Status: active editorial policy for the rebuild. Articles must contain at least 
 
 ## 1. Governing principle
 
-An article is complete when it answers the reader's question accurately, clearly, and with sufficient verified evidence. Length is determined by topic complexity, the amount of reliable evidence, and the reader's needs—not by a fixed SEO number.
+An article is eligible for approval at 300 words or more when it answers the reader's question accurately, clearly, and with sufficient verified evidence and meets the applicable heading tier. Length above the 300-word minimum is determined by topic complexity, the amount of reliable evidence, and the reader's needs—not by a fixed SEO number.
 
 A word target is a planning hint only. It is not a minimum, maximum target, quality score, or publishing gate. A concise article can be the right answer to a narrow question. A complex topic should receive the space needed to explain its distinctions, qualifications, trade-offs, and limitations.
 
