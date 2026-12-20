@@ -13,6 +13,8 @@ from src.pipeline_contract import build_pipeline_contract
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
     _serialize_fact_check_report,
+    _actionable_repair_findings,
+    _apply_repair_patches,
     _normalise_quote,
     _source_records,
     repair_article,
@@ -134,7 +136,12 @@ def test_repair_agent_requires_claim_level_evidence_map():
         repair_article(
             article="# Draft\\n\\nA short draft.",
             research_record=record,
-            diagnostics={},
+            diagnostics={
+                "fact_check_report": {
+                    "passed": False,
+                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
+                }
+            },
             title="Pricing Guide",
             primary_keyword="pricing",
         )
@@ -147,7 +154,12 @@ def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
         repair_article(
             article="# Draft\\n\\nA short draft.",
             research_record=record,
-            diagnostics={},
+            diagnostics={
+                "fact_check_report": {
+                    "passed": False,
+                    "findings": [{"verdict": "unsupported", "sentence": "A short draft."}],
+                }
+            },
             title="Pricing Guide",
             primary_keyword="pricing",
         )
@@ -210,7 +222,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
         "passed": False,
         "findings": [{
             "sentence_number": 1,
-            "sentence": "The Basic plan costs $10 monthly.",
+            "sentence": "A short draft.",
             "verdict": "unsupported",
             "source_url": "https://vendor.example/pricing",
             "evidence_quote": "",
@@ -252,7 +264,109 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "correct it to the exact" in prompts[0]
     assert "matching DIRECT ledger entry" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
+    assert "Every patch must be contained within the exact sentence" in prompts[0]
 
+
+
+
+def test_repair_is_not_required_when_fact_check_passes():
+    report = {
+        "passed": True,
+        "findings": [
+            {"verdict": "supported", "sentence": "A verified statement."},
+            {"verdict": "non_factual", "sentence": "A general recommendation."},
+        ],
+    }
+    assert _actionable_repair_findings(report) == []
+
+
+def test_repair_is_not_required_when_failed_report_has_no_fix_sentence():
+    report = {
+        "passed": False,
+        "findings": [
+            {"verdict": "supported", "sentence": "A verified statement."},
+            {"verdict": "non_factual", "sentence": "A general recommendation."},
+        ],
+        "audit_issues": [{"type": "metadata_only"}],
+    }
+    assert _actionable_repair_findings(report) == []
+
+
+def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
+    report = {
+        "passed": False,
+        "findings": [
+            {"verdict": "supported", "sentence": "Keep this supported sentence."},
+            {"verdict": "unsupported", "sentence": "This claim is unsupported."},
+            {"verdict": "uncertain", "sentence": "This claim is uncertain."},
+        ],
+    }
+    assert _actionable_repair_findings(report) == [
+        "This claim is unsupported.",
+        "This claim is uncertain.",
+    ]
+
+
+def test_repair_returns_original_article_without_calling_model_when_not_needed(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("Gemini must not run when no correction is necessary.")
+
+    monkeypatch.setattr(repair_module, "generate_content_with_fallback", fail_if_called)
+    article = "# Draft\\n\\nAll claims are supported."
+    result = repair_article(
+        article=article,
+        research_record={},
+        diagnostics={
+            "fact_check_report": {
+                "passed": True,
+                "findings": [{"verdict": "supported", "sentence": "All claims are supported."}],
+            }
+        },
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+    assert result["article"] == article
+    assert result["repair_required"] is False
+    assert result["attempts"] == 0
+    assert result["patch_count"] == 0
+    assert result["model"] == "not-run"
+
+
+def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
+    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
+    payload = {
+        "patches": [{
+            "original_text": "Supported sentence.",
+            "replacement_text": "Changed supported sentence.",
+            "reason": "The model preferred this wording.",
+        }]
+    }
+    with pytest.raises(ValueError, match="not contained in an explicitly actionable"):
+        _apply_repair_patches(
+            article,
+            payload,
+            actionable_sentences=["Unsupported claim."],
+        )
+
+
+def test_repair_patch_can_only_change_a_reported_fix_sentence():
+    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
+    payload = {
+        "patches": [{
+            "original_text": "Unsupported claim.",
+            "replacement_text": "The supplied evidence does not establish this claim.",
+            "reason": "The official source does not support the original claim.",
+        }]
+    }
+    revised, count = _apply_repair_patches(
+        article,
+        payload,
+        actionable_sentences=["Unsupported claim."],
+    )
+    assert revised == "# Draft\\n\\nSupported sentence. The supplied evidence does not establish this claim."
+    assert count == 1
 
 
 def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
@@ -292,7 +406,7 @@ def test_repair_agent_applies_only_unique_exact_patches():
         "original_text": "The plan costs $10.",
         "replacement_text": "The plan costs $12.",
         "reason": "The supplied official source verifies $12."
-    }]})
+    }]}, actionable_sentences=["The plan costs $10."])
     assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
     assert count == 1
 
@@ -306,4 +420,4 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "original_text": "Repeated sentence.",
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
-        }]})
+        }]}, actionable_sentences=["Repeated sentence."])
