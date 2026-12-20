@@ -15,6 +15,12 @@ from urllib.parse import urlparse
 
 from .gemini_research import research, complete_research_readiness
 from .research_policy import build_research_policy
+from .pipeline_contract import (
+    MAX_CLAIM_EVIDENCE_ENTRIES,
+    MAX_CLAIM_TEXT_CHARS,
+    MAX_CLAIM_QUOTE_CHARS,
+    MAX_CLAIM_QUALIFICATION_CHARS,
+)
 from .ai_controls import EmergencyStopError
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .quotation_matching import quote_matches_source
@@ -42,7 +48,7 @@ MAX_SOURCE_CONTENT = 30000
 MAX_COMBINED_SOURCE_CONTENT = 100000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
-MAX_RESEARCH_CONTENT = 100000
+MAX_RESEARCH_CONTENT = 80000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
 MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
@@ -515,6 +521,10 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
             if isinstance(source_key, str) and source_key.strip():
                 sources[source_key] = item["content"]
     entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
+    if len(entries) - 1 > MAX_CLAIM_EVIDENCE_ENTRIES:
+        raise ValueError(
+            f"Claim-Level Evidence Map exceeds the {MAX_CLAIM_EVIDENCE_ENTRIES}-entry article budget."
+        )
     result = []
     for entry in entries[1:]:
         claim = entry.strip().splitlines()[0].strip()
@@ -525,6 +535,16 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         if not claim or not all((url, quote, status, qualification)):
             raise ValueError("A claim evidence entry is missing a required field.")
         source_url, excerpt, verdict = url.group(1), quote.group(1).strip().strip('"“”'), status.group(1)
+        qualification_text = qualification.group(1).strip()
+        if (
+            len(claim) > MAX_CLAIM_TEXT_CHARS
+            or len(source_url) > 2048
+            or len(excerpt) > MAX_CLAIM_QUOTE_CHARS
+            or len(qualification_text) > MAX_CLAIM_QUALIFICATION_CHARS
+        ):
+            raise ValueError(
+                "A claim evidence entry exceeds the concise article evidence limits."
+            )
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
@@ -540,7 +560,7 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
                 )
         elif source_url not in sources and source_url.lower() not in {"none", "n/a", "not applicable"}:
             raise ValueError("A non-direct research claim cites an unknown source URL.")
-        result.append({"claim": claim[:1000], "source_url": source_url, "quote": excerpt[:1000], "qualification": qualification.group(1).strip()[:1000], "evidence_status": verdict})
+        result.append({"claim": claim, "source_url": source_url, "quote": excerpt, "qualification": qualification_text, "evidence_status": verdict})
     if not result or not any(x["evidence_status"] == "DIRECT" for x in result):
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
