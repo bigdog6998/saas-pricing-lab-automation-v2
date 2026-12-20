@@ -56,6 +56,38 @@ def _stub_independent_evidence_audit(monkeypatch):
 from src.progress_store import get_topic_progress, save_progress
 
 
+def test_invalid_original_quote_becomes_actionable_repair_finding():
+    quotation = "A fabricated source quotation"
+    article = f'The vendor states “{quotation}”.'
+    audit = {
+        "passed": True,
+        "errors": [],
+        "sentences": [{
+            "text": article_sentences(article)[0],
+            "verdict": "supported",
+            "source_url": "https://example.com/pricing",
+            "quote": "The vendor states the pricing terms.",
+            "reason": "Claim otherwise supported.",
+        }],
+    }
+    error = article_pipeline.PublishedQuotationLedgerMismatchError(
+        quotation, "not_found_in_fetched_source"
+    )
+
+    result = article_pipeline._attach_quote_integrity_failure(article, audit, error)
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert result["sentences"][0]["source_url"] == ""
+    assert result["failure_issue_counts"]["quote_integrity_failure"] == 1
+    report = article_pipeline.build_fact_check_report(
+        article, result, {"sources": []}
+    )
+    assert report["passed"] is False
+    assert report["findings"][0]["verdict"] == "unsupported"
+    assert report["findings"][0]["sentence"] == article_sentences(article)[0]
+
+
 def make_article():
     paragraph = (
         "Businesses should compare software features, pricing terms, "
