@@ -176,7 +176,7 @@ def _relevant_direct_evidence(finding, ledger, source_text_by_url):
             sentence_tokens & _tokens(claim + " " + quote + " " + qualification)
         )
         score = (1000 if quote_match else 0) + overlap
-        if quote_match or overlap >= 2 or (requested_url and url == requested_url):
+        if quote_match or overlap >= 2:
             ranked.append((score, index, {
                 "claim": claim[:500],
                 "source_url": url,
