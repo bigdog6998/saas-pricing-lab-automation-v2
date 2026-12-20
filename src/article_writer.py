@@ -1,4 +1,5 @@
 import ipaddress
+from collections import Counter
 import json
 import os
 import re
@@ -11,25 +12,38 @@ from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
-from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
+from .pipeline_contract import (
+    DEFAULT_WORD_TARGET,
+    MAX_ARTICLE_WORDS,
+    MIN_ARTICLE_WORDS,
+    count_article_words,
+    count_section_headings,
+    minimum_article_words,
+    required_section_headings,
+    validate_pipeline_contract,
+    validate_word_target,
+    render_stage_instructions,
+)
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import normalize_quote_text, quote_matches_source
 
 
-MAX_RESEARCH_LENGTH = 100000
+MAX_RESEARCH_LENGTH = 40000
 MAX_ARTICLE_LENGTH = 30000
 MAX_SOURCE_CONTENT_LENGTH = 100000
 MAX_SOURCE_RECORDS = 10
-MIN_ARTICLE_WORDS = 10
 
 
 class PublishedQuotationLedgerMismatchError(ValueError):
     """A published quotation failed a specific source or ledger check."""
 
-    def __init__(self, quotation: str, reason: str, matching_urls=None):
+    def __init__(self, quotation: str, reason: str, matching_urls=None, sentence="", source_url="", direct_urls=None):
         self.quotation = quotation
         self.reason = reason
         self.matching_urls = tuple(matching_urls or ())
+        self.sentence = sentence
+        self.source_url = source_url
+        self.direct_urls = tuple(direct_urls or ())
         preview = json.dumps(quotation[:240], ensure_ascii=False)
         super().__init__(
             f"Published quotation validation failed ({reason}); "
@@ -63,7 +77,7 @@ def valid_source_url(source_url: str) -> bool:
 
     try:
         ipaddress.ip_address(hostname)
-        return True
+        return False
     except ValueError:
         pass
 
@@ -118,24 +132,39 @@ def is_structured_article(article: str) -> bool:
     return len(words) >= MIN_ARTICLE_WORDS
 
 
-def _normalise_published_quote(value: str) -> str:
-    """Fold only HTML/typographic representation differences for comparison."""
-    return normalize_quote_text(value)
+PUBLISHED_QUOTE_PATTERNS = (
+    r'"([^"\n]{2,})"',
+    r"“([^”\n]{2,})”",
+    r"„([^”\n]{2,})”",
+    r"‘([^’\n]{2,})’",
+    r"(?<!\w)'([^'\n]{2,})'(?!\w)",
+)
+
+
+def _article_sentences(article: str) -> list[str]:
+    from .evidence_assistant import article_sentences
+    return article_sentences(article)
+
+
+def _quote_spans(sentence: str) -> list[str]:
+    scan = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", sentence)
+    scan = re.sub(r'\x60[^\x60]*\x60', "", scan)
+    return [
+        match.group(1)
+        for pattern in PUBLISHED_QUOTE_PATTERNS
+        for match in re.finditer(pattern, scan)
+    ]
 
 
 def _published_link_targets(article: str) -> set:
-    """Extract exact destinations from common clickable Markdown link forms."""
+    """Extract clickable destinations from Markdown links in the supplied text."""
     targets = set()
-
-    # Inline links, including angle-bracket destinations and optional titles.
     inline_link = re.compile(
         r'\[[^\]\n]+\]\(\s*(?:<([^>\n]+)>|([^\s)]+))'
         r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)'
     )
     for match in inline_link.finditer(article):
         targets.add(match.group(1) or match.group(2))
-
-    # Reference-style definitions count only when a matching reference is used.
     definitions = {}
     for match in re.finditer(
         r'(?mi)^\s*\[([^\]\n]+)\]:\s*(?:<([^>\n]+)>|(\S+))',
@@ -155,20 +184,25 @@ def _published_link_targets(article: str) -> set:
         )
         if reference.search(article) or collapsed.search(article):
             targets.add(destination)
-
-    # Markdown autolinks are clickable; bare URLs are not accepted as citations.
     for match in re.finditer(r'<(https://[^>\s]+)>', article, re.IGNORECASE):
         targets.add(match.group(1))
-
     return targets
 
 
-def add_missing_direct_quote_links(article: str, source_records: list, claim_evidence_map: list) -> str:
-    """Restore links only for exact quotations already verified as DIRECT evidence."""
-    if not isinstance(article, str) or not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        raise ValueError("Quotation link repair inputs are invalid.")
+def collect_published_quotation_issues(
+    article: str,
+    source_records: list,
+    claim_evidence_map: list,
+) -> list[dict]:
+    """Return exact quotation issues without stopping the pipeline before repair."""
+    if (
+        not isinstance(article, str)
+        or not isinstance(source_records, list)
+        or not isinstance(claim_evidence_map, list)
+    ):
+        raise ValueError("Article quotation validation inputs are invalid.")
 
-    sources = []
+    sources = {}
     for item in source_records:
         if (
             not isinstance(item, dict)
@@ -176,44 +210,80 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
             or not isinstance(item.get("content"), str)
             or not item["content"].strip()
         ):
-            raise ValueError("Verified source records are invalid for quotation link repair.")
-        sources.append((item["source_url"].strip(), item["content"]))
+            raise ValueError("Verified source records are invalid for quotation validation.")
+        sources[item["source_url"].strip()] = item["content"]
 
-    direct_entries = [
-        item for item in claim_evidence_map
-        if isinstance(item, dict)
-        and item.get("evidence_status") == "DIRECT"
-        and isinstance(item.get("source_url"), str)
-        and isinstance(item.get("quote"), str)
-    ]
-    linked_targets = _published_link_targets(article)
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    insertions = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, article):
-            quotation = match.group(1)
+    direct_entries = []
+    for item in claim_evidence_map:
+        if (
+            isinstance(item, dict)
+            and item.get("evidence_status") == "DIRECT"
+            and isinstance(item.get("source_url"), str)
+            and isinstance(item.get("quote"), str)
+        ):
+            source_text = sources.get(item["source_url"])
+            if source_text and quote_matches_source(item["quote"], source_text):
+                direct_entries.append(item)
+
+    issues = []
+    for sentence in _article_sentences(article):
+        sentence_links = _published_link_targets(sentence)
+        for quotation in _quote_spans(sentence):
             matching_urls = [
-                url for url, source_text in sources
+                url for url, source_text in sources.items()
                 if quote_matches_source(quotation, source_text)
             ]
-            direct_urls = [
-                item["source_url"] for item in direct_entries
+            direct_matches = [
+                item for item in direct_entries
                 if item["source_url"] in matching_urls
-                and _normalise_published_quote(item["quote"])
-                == _normalise_published_quote(quotation)
+                and quote_matches_source(quotation, item["quote"])
             ]
-            if not direct_urls:
+            direct_urls = sorted({item["source_url"] for item in direct_matches})
+            if not matching_urls:
+                reason = "not_found_in_fetched_source"
+            elif not direct_urls:
+                reason = "not_a_DIRECT_quote_for_matching_source"
+            elif not any(url in sentence_links for url in direct_urls):
+                reason = "missing_clickable_source_link"
+            else:
                 continue
-            source_url = direct_urls[0]
-            if source_url not in linked_targets:
-                insertions.append((match.end(), f" [Source]({source_url})"))
-                linked_targets.add(source_url)
+            selected_url = (direct_urls or matching_urls or [""])[0]
+            matching_entry = next(
+                (item for item in direct_matches if item["source_url"] == selected_url),
+                None,
+            )
+            issues.append({
+                "quotation": quotation,
+                "sentence": sentence,
+                "reason": reason,
+                "matching_urls": matching_urls,
+                "direct_urls": direct_urls,
+                "source_url": selected_url,
+                "evidence_quote": matching_entry.get("quote", "") if matching_entry else "",
+            })
+    return issues
+
+
+def add_missing_direct_quote_links(
+    article: str,
+    source_records: list,
+    claim_evidence_map: list,
+) -> str:
+    """Add an inline link only when a quote is exact DIRECT evidence from that source."""
+    issues = collect_published_quotation_issues(article, source_records, claim_evidence_map)
+    direct_by_quote = {}
+    for issue in issues:
+        if issue["reason"] == "missing_clickable_source_link" and issue["source_url"]:
+            direct_by_quote.setdefault((issue["sentence"], issue["quotation"]), issue["source_url"])
+
+    insertions = []
+    for (sentence, quotation), source_url in direct_by_quote.items():
+        occurrences = [match.start() for match in re.finditer(re.escape(sentence), article)]
+        if len(occurrences) != 1:
+            raise ValueError("Cannot safely attach a quote citation to a non-unique original sentence.")
+        if source_url in _published_link_targets(sentence):
+            continue
+        insertions.append((occurrences[0] + len(sentence), f" [Source]({source_url})"))
 
     repaired = article
     for position, link in sorted(insertions, reverse=True):
@@ -221,84 +291,35 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     return repaired
 
 
-def remove_repair_changed_quote_marks(original_article: str, repaired_article: str) -> str:
-    """Remove quote delimiters from any quote added or edited by repair."""
-    if not isinstance(original_article, str) or not isinstance(repaired_article, str):
-        raise ValueError("Article repair quotation inputs are invalid.")
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    def scan_text(value):
-        value = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', lambda m: ' ' * len(m.group(0)), value)
-        value = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', lambda m: ' ' * len(m.group(0)), value)
-        return value
-    original_scan = scan_text(original_article)
-    original_quotes = {
-        match.group(1)
-        for pattern in patterns
-        for match in re.finditer(pattern, original_scan)
-    }
-    repaired_scan = scan_text(repaired_article)
-    positions = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, repaired_scan):
-            if match.group(1) not in original_quotes:
-                positions.extend((match.start(), match.end() - 1))
-    result = repaired_article
-    for position in sorted(set(positions), reverse=True):
-        result = result[:position] + result[position + 1:]
-    return result
-
 def validate_repair_quotation_continuity(
     original_article: str,
     repaired_article: str,
     source_records: list = None,
     claim_evidence_map: list = None,
 ) -> None:
-    """Allow changed original quotes only when corrected to exact DIRECT source text."""
+    """Allow quote corrections only as one-for-one exact source restorations."""
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+    original_quotes = Counter(
+        quote for sentence in _article_sentences(original_article)
+        for quote in _quote_spans(sentence)
     )
-
-    def extract(text):
-        text = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", text)
-        text = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", text)
-        return {
-            quote
-            for pattern in patterns
-            for quote in re.findall(pattern, text)
-        }
-
-    original_quotes = extract(original_article)
-    repaired_quotes = extract(repaired_article)
-    introduced_quotes = repaired_quotes - original_quotes
-    removed_quotes = original_quotes - repaired_quotes
-    if not introduced_quotes:
+    repaired_quotes = Counter(
+        quote for sentence in _article_sentences(repaired_article)
+        for quote in _quote_spans(sentence)
+    )
+    introduced = repaired_quotes - original_quotes
+    removed = original_quotes - repaired_quotes
+    if not introduced:
         return
-    # A replacement quote is permitted only as a one-for-one correction of
-    # wording that actually appeared in the original article.
-    if len(introduced_quotes) > len(removed_quotes):
+    if sum(introduced.values()) > sum(removed.values()):
         raise ValueError(
             "Article repair introduced quotations that do not correspond to "
             "quotations in the original article."
         )
     if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        preview = sorted(introduced_quotes)[0][:160]
-        raise ValueError(
-            "Article repair introduced a new or rewritten direct quotation "
-            "without source verification: " + repr(preview)
-        )
+        raise ValueError("Article repair introduced a quotation without verified source and DIRECT-ledger evidence.")
 
     sources = {
         item.get("source_url"): item.get("content")
@@ -314,180 +335,45 @@ def validate_repair_quotation_continuity(
         and isinstance(item.get("source_url"), str)
         and isinstance(item.get("quote"), str)
     ]
-    for quotation in introduced_quotes:
+    for quotation, count in introduced.items():
         verified = any(
             sources.get(entry["source_url"])
-            and normalize_quote_text(entry["quote"]) == normalize_quote_text(quotation)
+            and quote_matches_source(quotation, entry["quote"])
             and quote_matches_source(quotation, sources[entry["source_url"]])
             for entry in direct_entries
+            for _ in range(count)
         )
         if not verified:
             raise ValueError(
-                "Article repair introduced a new or rewritten direct quotation "
-                "that does not exactly match a DIRECT ledger excerpt and its "
-                f"fetched source: {quotation[:160]!r}"
+                "Article repair introduced a quotation that does not exactly "
+                "match a DIRECT ledger excerpt and its fetched source: "
+                f"{quotation[:160]!r}"
             )
 
 
 def validate_published_quotations(
-    article: str, source_records: list, claim_evidence_map: list = None
+    article: str,
+    source_records: list,
+    claim_evidence_map: list = None,
 ) -> None:
-    """Require every substantial quotation to match fetched text character-for-character and be linked."""
-    if not isinstance(article, str) or not isinstance(source_records, list):
-        raise ValueError("Article quotation validation inputs are invalid.")
-
-    sources = []
-    for item in source_records:
-        if (
-            not isinstance(item, dict)
-            or not valid_source_url(item.get("source_url"))
-            or not isinstance(item.get("content"), str)
-            or not item["content"].strip()
-        ):
-            raise ValueError("Verified source records are invalid for quotation validation.")
-        sources.append((item["source_url"].strip(), item["content"]))
-
-    # Remove inline link constructs and reference definitions before scanning
-    # prose. Their quoted titles and destination metadata are not quotations.
-    quote_scan_article = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        "",
+    """Require each body quotation to match its same-source DIRECT ledger and inline link."""
+    if not isinstance(claim_evidence_map, list):
+        raise ValueError("A validated DIRECT claim ledger is required for quotation validation.")
+    issues = collect_published_quotation_issues(
         article,
+        source_records,
+        claim_evidence_map,
     )
-    quote_scan_article = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        "",
-        quote_scan_article,
-    )
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-    quotations = []
-    for pattern in patterns:
-        quotations.extend(re.findall(pattern, quote_scan_article))
-
-    allowed_quotes = None
-    if claim_evidence_map is not None:
-        if not isinstance(claim_evidence_map, list):
-            raise ValueError("Claim evidence map is invalid for quotation validation.")
-        allowed_quotes = {
-            (item.get("source_url"), item.get("quote"))
-            for item in claim_evidence_map
-            if isinstance(item, dict) and item.get("evidence_status") == "DIRECT"
-            and isinstance(item.get("source_url"), str)
-            and isinstance(item.get("quote"), str)
-        }
-
-    linked_targets = _published_link_targets(article)
-    for quotation in quotations:
-        exact = quotation
-        if not exact:
-            continue
-        matching_urls = [
-            url for url, source_text in sources
-            if quote_matches_source(exact, source_text)
-        ]
-        if not matching_urls:
-            raise PublishedQuotationLedgerMismatchError(
-                exact, "not_found_in_fetched_source"
-            )
-        if allowed_quotes is not None and not any(
-            ledger_url in matching_urls
-            and _normalise_published_quote(ledger_quote) == _normalise_published_quote(exact)
-            for ledger_url, ledger_quote in allowed_quotes
-        ):
-            raise PublishedQuotationLedgerMismatchError(
-                exact, "not_a_DIRECT_quote_for_matching_source", matching_urls
-            )
-        if not any(url in linked_targets for url in matching_urls):
-            raise ValueError(
-                "Every published quotation must have a clickable reference "
-                "to its matching source in the article."
-            )
-
-
-def remove_unapproved_quote_marks(
-    article: str, source_records: list, claim_evidence_map: list
-) -> str:
-    """Remove delimiters only for source-verbatim wording absent from the DIRECT ledger.
-
-    Wording absent from fetched sources remains quoted so the validator fails
-    closed. Unquoted wording remains subject to every later evidence gate.
-    """
-    if not isinstance(article, str):
-        raise ValueError("Article text is invalid for quotation repair.")
-    if not isinstance(source_records, list) or not isinstance(claim_evidence_map, list):
-        raise ValueError("Quotation repair evidence is invalid.")
-
-    sources = []
-    for item in source_records:
-        if (
-            not isinstance(item, dict)
-            or not valid_source_url(item.get("source_url"))
-            or not isinstance(item.get("content"), str)
-            or not item["content"].strip()
-        ):
-            raise ValueError("Verified source records are invalid for quotation repair.")
-        sources.append((item["source_url"].strip(), item["content"]))
-
-    direct_quotes = {
-        (item.get("source_url"), item.get("quote"))
-        for item in claim_evidence_map
-        if isinstance(item, dict)
-        and item.get("evidence_status") == "DIRECT"
-        and isinstance(item.get("source_url"), str)
-        and isinstance(item.get("quote"), str)
-    }
-
-    # Replace link syntax with equal-length spaces so quote offsets still
-    # refer to the original article and link-title metadata is ignored.
-    scan = re.sub(
-        r'\[[^\]\n]+\]\(\s*(?:<[^>\n]+>|[^\s)]+)'
-        r'(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^)]*\)))?\s*\)',
-        lambda match: " " * len(match.group(0)),
-        article,
-    )
-    scan = re.sub(
-        r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$',
-        lambda match: " " * len(match.group(0)),
-        scan,
-    )
-    patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
-    )
-
-    delimiter_spans = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, scan):
-            quotation = match.group(1)
-            matching_urls = [
-                url for url, source_text in sources
-                if quote_matches_source(quotation, source_text)
-            ]
-            if not matching_urls:
-                continue
-            has_direct_match = any(
-                ledger_url in matching_urls
-                and _normalise_published_quote(ledger_quote)
-                == _normalise_published_quote(quotation)
-                for ledger_url, ledger_quote in direct_quotes
-            )
-            if not has_direct_match:
-                delimiter_spans.append((match.start(1) - 1, match.end(1)))
-
-    repaired = article
-    for start, end in sorted(delimiter_spans, reverse=True):
-        repaired = repaired[:start] + repaired[start + 1:end] + repaired[end + 1:]
-    return repaired
+    if issues:
+        issue = issues[0]
+        raise PublishedQuotationLedgerMismatchError(
+            issue["quotation"],
+            issue["reason"],
+            issue["matching_urls"],
+            issue["sentence"],
+            issue["source_url"],
+            issue["direct_urls"],
+        )
 
 
 def write_article(
