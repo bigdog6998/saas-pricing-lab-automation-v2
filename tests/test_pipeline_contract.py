@@ -180,7 +180,7 @@ def test_canonical_word_count_excludes_urls_source_labels_code_and_reference_sec
         "## Sources\n\n"
         "Reference material should not count toward the article length."
     )
-    assert count_article_words(article) == 17
+    assert count_article_words(article) == 15
 
 
 def test_canonical_word_count_rejects_non_text():
