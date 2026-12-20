@@ -14,6 +14,7 @@ from google import genai
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .pipeline_contract import (
     MAX_ARTICLE_WORDS,
+    count_article_words,
     minimum_article_words,
     render_stage_instructions,
     validate_pipeline_contract,
@@ -311,7 +312,7 @@ def repair_article(article, research_record, diagnostics, title,
     if not isinstance(fact_check_report, dict):
         raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
     actionable_sentences = _actionable_repair_findings(fact_check_report)
-    current_word_count = len(re.findall(r"\b[\w'-]+\b", article))
+    current_word_count = count_article_words(article)
     if not actionable_sentences:
         return {
             "article": article,
@@ -521,7 +522,7 @@ JSON OUTPUT SHAPE:
             patch_payload,
             actionable_sentences=actionable_sentences,
         )
-        revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
+        revised_word_count = count_article_words(revised)
         if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
             raise RuntimeError("Patched article is not a structured Markdown article.")
     finally:
