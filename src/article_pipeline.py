@@ -1274,6 +1274,29 @@ def create_article(
             research_record,
         )
 
+    # Add an inline source link only when an original quotation is already
+    # verified against the same fetched source and DIRECT ledger entry.
+    linked_article = add_missing_direct_quote_links(
+        article_record["article"],
+        research_record.get("sources", []),
+        research_record.get("claim_evidence_map", []),
+    )
+    if linked_article != article_record["article"]:
+        article_record = {
+            **article_record,
+            "article": linked_article,
+            "word_count": count_article_words(linked_article),
+        }
+        checkpoint["article"] = article_record
+        save_progress(
+            topic_id,
+            ["draft"],
+            checkpoint_data=checkpoint,
+            replace_checkpoint=True,
+            path=progress_path,
+        )
+    validate_article_checkpoint(article_record, title, primary_keyword, research_record)
+
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
         saved_progress = load_progress(
