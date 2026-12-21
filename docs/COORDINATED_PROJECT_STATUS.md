@@ -223,7 +223,7 @@ This addendum records the latest review of PR #106 and the read-only production 
 
 - Dropbox archive creation, manifest validation, SHA-256 verification, bounded download, and isolated restore protections are present in the reviewed code. Remote retention remains dry-run only; no Dropbox snapshot deletion is implemented.
 - The manual Dropbox backup-verification workflow previously checked out a fixed historical commit (`d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66`, dated 2026-12-08). The current branch now changes this to `${{ github.sha }}` so a future manual verification tests the exact workflow-dispatch revision. This workflow edit has not yet been run against Dropbox; no Dropbox upload/download/restore was performed by this review.
-- The main safety workflow remains manual/push/PR driven and has no six-hour schedule. No schedule has been added.
+- The main safety workflow includes a six-hour cron trigger, but scheduled article processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. No activation variable has been set; the cron is configured but not active.
 - Gemini request defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. The existing validated configuration maxima are unchanged. Do not alter any Gemini limit or run a live Gemini test without explicit owner approval.
 
 ### Remaining gates confirmed
