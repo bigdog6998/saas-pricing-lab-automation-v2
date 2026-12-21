@@ -74,7 +74,7 @@ Only after the preceding gates are complete:
 
 - [ ] Review the exact operating cadence. The six-hour cron is configured but skipped by default. Only set `SIX_HOUR_AUTOMATION_ENABLED=true` after all launch gates are complete. It is one run every six hours (UTC), not a promise that an article will be produced every run.
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
-- [ ] Confirm Gemini limits remain at the existing 160 attempts per UTC day and 3,200 attempts per UTC month. Do not change limits or reset counters as part of launch.
+- [ ] Resolve the Gemini local-cap policy before launch. The current code and `SHARED_GEMINI_BUDGET.md` record requests/input characters but enforce **no local request-count or input-character caps**. This conflicts with the older 160/day and 3,200/month statement; those limits are not currently enforced. Do not enable the schedule until the owner explicitly chooses the policy. Provider quotas and billing controls remain separate.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
 - [ ] Give a distinct final approval before setting the schedule activation variable or enabling staging drafts. Production publishing/update capability is not implemented and requires a separate design and approval.
 
@@ -86,4 +86,4 @@ Only after the preceding gates are complete:
 - Auto-updates and outreach: disabled/not implemented.
 - Six-hour cron: configured; scheduled job is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. The code change did not set this variable.
 - IndexNow: disabled by default.
-- Gemini request limits and usage ledger: do not alter without explicit owner instruction.
+- Gemini usage ledger: records attempted requests and input characters, but currently imposes no local caps. The 160/day and 3,200/month figures are not enforced by the current code. Resolve the policy before activation and monitor actual Google provider quotas and billing separately.
