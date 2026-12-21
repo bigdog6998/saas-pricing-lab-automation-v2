@@ -87,3 +87,24 @@ def test_existing_canonical_slug_blocks_repair():
     with pytest.raises(PageBuilderConflictError):
         repair(make_builder(transport))
     assert not any(call[0] == "POST" for call in transport.calls)
+
+
+def test_uncertain_slug_update_recovers_by_read_only_verification():
+    from src.wordpress_page_builder import PageBuilderTransportError
+
+    class AppliedThenDisconnected(RepairTransport):
+        def __call__(self, method, url, payload, headers, timeout):
+            result = super().__call__(method, url, payload, headers, timeout)
+            if method == "POST" and url.endswith("/pages/35"):
+                raise PageBuilderTransportError("connection dropped after update")
+            return result
+
+    transport = AppliedThenDisconnected()
+    result = repair(make_builder(transport))
+    assert result["new_slug"] == "privacy-policy"
+    assert transport.page["slug"] == "privacy-policy"
+    assert sum(call[0] == "POST" for call in transport.calls) == 1
+    assert sum(
+        call[0] == "GET" and "/pages/35?" in call[1]
+        for call in transport.calls
+    ) >= 1
