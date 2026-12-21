@@ -45,6 +45,48 @@ def test_partial_credentials_fail_closed(monkeypatch, tmp_path):
         workflow.restore_latest(tmp_path)
 
 
+
+def test_restore_rejects_symlinked_data_directory(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    actual = _state(tmp_path / "actual-data")
+    linked = tmp_path / "data-link"
+    try:
+        linked.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="data directory.*symbolic link"):
+        workflow.restore_latest(linked)
+
+    assert (actual / "progress.json").exists()
+
+
+def test_restore_rejects_symlinked_current_gemini_ledger(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    external = tmp_path / "external-ledger.json"
+    external.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    ledger = data / "gemini_usage.json"
+    try:
+        ledger.symlink_to(external)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are unavailable on this platform.")
+
+    class FakeClient:
+        def list_backups(self):
+            return [{"name": "saas-pricing-lab-12345-1.zip", "path": "/snapshots/saas-pricing-lab-12345-1.zip"}]
+        def download(self, remote_path, destination):
+            raise AssertionError("Restore must stop before downloading when ledger is unsafe.")
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    # The unsafe ledger is checked after download/verification so the backup
+    # remains untouched; no live directory swap is allowed.
+    with pytest.raises(BackupError, match="Gemini usage ledger.*symbolic link"):
+        workflow.restore_latest(data)
+
+    assert ledger.is_symlink()
+
+
 def test_restore_uses_newest_verified_snapshot_and_swaps_complete_state(
     monkeypatch, tmp_path
 ):
