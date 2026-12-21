@@ -25,6 +25,7 @@ from .approved_sources import (
 DISCOVERY_POLICY_VERSION = 5
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 3
+MAX_DISCOVERY_PROVENANCE_RECORDS = MAX_DISCOVERY_CANDIDATES * MAX_DISCOVERY_ATTEMPTS
 BLOCKED_DISCOVERY_HOSTS = {
     "google.com", "googleusercontent.com", "bing.com", "search.yahoo.com",
     "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
@@ -513,7 +514,7 @@ def discover_official_source_urls(
                                 safe_host = None
                             if safe_host:
                                 rejected_host_examples.append(safe_host)
-                        if len(report["candidate_records"]) < MAX_DISCOVERY_CANDIDATES:
+                        if len(report["candidate_records"]) < MAX_DISCOVERY_PROVENANCE_RECORDS:
                             report["candidate_records"].append(candidate_record)
                         continue
                     if canonical in seen:
