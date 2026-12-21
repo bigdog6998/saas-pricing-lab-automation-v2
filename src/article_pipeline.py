@@ -822,7 +822,8 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
             if isinstance(durable_progress, dict) else {}
         )
         if (
-            isinstance(durable_checkpoint, dict)
+            stage != "research"
+            and isinstance(durable_checkpoint, dict)
             and durable_checkpoint.get("pipeline_inputs") == inputs
         ):
             for content_key in ("research", "article"):
