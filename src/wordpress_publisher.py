@@ -418,6 +418,7 @@ def create_wordpress_draft(
             intent_args = {
                 "topic_id": topic_id, "completed_steps": [],
                 "status": intent_status, "checkpoint_data": intent_checkpoint,
+                "expected_checkpoint_data": previous_checkpoint,
                 "replace_checkpoint": True,
             }
             if progress_path is not None:
@@ -451,7 +452,8 @@ def create_wordpress_draft(
             "completed_steps": [],
             "status": status,
             "checkpoint_data": checkpoint,
-            "replace_checkpoint": True,
+            "expected_checkpoint_data": previous_checkpoint,
+                "replace_checkpoint": True,
         }
         if progress_path is not None:
             save_args["path"] = progress_path
@@ -488,6 +490,7 @@ def create_wordpress_draft(
                 "completed_steps": [],
                 "status": status,
                 "checkpoint_data": checkpoint,
+                "expected_checkpoint_data": previous_checkpoint,
                 "replace_checkpoint": True,
             }
             if progress_path is not None:
@@ -529,7 +532,8 @@ def create_wordpress_draft(
             "wordpress_draft": draft,
             **({"wordpress_featured_image": featured_image_record} if featured_image_record else {}),
         },
-        "replace_checkpoint": True,
+        "expected_checkpoint_data": previous_checkpoint,
+                "replace_checkpoint": True,
     }
     if progress_path is not None:
         save_args["path"] = progress_path
