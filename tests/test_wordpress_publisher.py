@@ -56,7 +56,7 @@ def reviewed_article():
         },
         "approved_for_review": True,
         "pipeline_contract": contract,
-        "article_sha256": hashlib.sha256(b"CRM Pricing Guide\\0" + text.encode("utf-8")).hexdigest(),
+        "article_sha256": hashlib.sha256(b"CRM Pricing Guide\0" + text.encode("utf-8")).hexdigest(),
         "published": False,
     }
 
