@@ -18,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 STAGING_HOST = "staging.saaspricinglab.com"
+EXPECTED_USERNAME = "saas_automation"
 CONTACT_EMAIL = os.getenv("SITE_CONTACT_EMAIL", "SITE_CONTACT_EMAIL_REQUIRED").strip()
 CONTACT_EMAIL_CONFIGURED = bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", CONTACT_EMAIL))
 MAX_RESPONSE_BYTES = 1_000_000
@@ -265,6 +266,8 @@ class WordPressPageBuilder:
     def __init__(self, site_url, username, application_password, transport=None, timeout=15):
         if not all(isinstance(v, str) and v.strip() for v in (site_url, username, application_password)):
             raise ValueError("Staging WordPress URL and protected credentials are required.")
+        if username.strip() != EXPECTED_USERNAME:
+            raise ValueError("Page builder requires the dedicated saas_automation account.")
         parsed = urlsplit(site_url.strip())
         if (parsed.scheme != "https" or parsed.hostname != STAGING_HOST
                 or parsed.port not in (None, 443) or parsed.username or parsed.password
