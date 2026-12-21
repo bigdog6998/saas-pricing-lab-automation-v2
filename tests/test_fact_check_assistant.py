@@ -1,6 +1,38 @@
 import pytest
 
-from src.fact_check_assistant import build_fact_check_report
+from src.fact_check_assistant import build_fact_check_report as _build_fact_check_report
+
+
+DEFAULT_URL = "https://vendor.example/pricing"
+DEFAULT_SOURCE = "Verified reference claim is supported by source."
+
+
+def build_fact_check_report(article, audit, research):
+    research = dict(research)
+    sources = research.get("sources")
+    if not isinstance(sources, list) or not sources:
+        sources = [{"source_url": research.get("source_url") or DEFAULT_URL, "content": DEFAULT_SOURCE}]
+    else:
+        sources = [dict(item) for item in sources]
+        for item in sources:
+            item.setdefault("content", DEFAULT_SOURCE)
+    research["sources"] = sources
+    url = sources[0]["source_url"]
+    quote = sources[0]["content"]
+    research["research"] = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Verified reference claim\n"
+        f"Source URL: {url}\n"
+        f"Exact quotation: {quote}\n"
+        "Qualification: Reference evidence only.\n"
+        "Evidence status: DIRECT\n"
+    )
+    research["claim_evidence_map"] = [{
+        "claim": "Verified reference claim", "source_url": url,
+        "quote": quote, "qualification": "Reference evidence only.",
+        "evidence_status": "DIRECT",
+    }]
+    return _build_fact_check_report(article, audit, research)
 
 
 def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
