@@ -119,8 +119,8 @@ def test_fact_checker_preserves_complete_long_sentence_for_exact_repair_matching
     assert report["findings"][0]["sentence"] == sentence
 
 
-def test_fact_checker_supports_the_evidence_auditors_full_sentence_limit():
-    sentences = [f"Sentence number {index}." for index in range(1, 151)]
+def test_fact_checker_supports_more_than_300_evidence_audit_findings():
+    sentences = [f"Sentence number {index}." for index in range(1, 351)]
     article = " ".join(sentences)
     audit = {
         "passed": True,
@@ -131,8 +131,8 @@ def test_fact_checker_supports_the_evidence_auditors_full_sentence_limit():
 
     report = build_fact_check_report(article, audit, {"sources": []})
 
-    assert report["summary"]["article_sentences"] == 150
-    assert report["summary"]["reviewed_sentences"] == 150
+    assert report["summary"]["article_sentences"] == 350
+    assert report["summary"]["reviewed_sentences"] == 350
 
 
 @pytest.mark.parametrize("bad_audit", [None, {}, {"passed": "yes"}])
