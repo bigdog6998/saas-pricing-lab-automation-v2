@@ -362,3 +362,17 @@ PR #134 (`Harden adaptive research discovery and evidence roles`) is open for CI
 - Source-role and discovery-policy versions invalidate stale caches and checkpoints.
 - Evidence shortfalls now carry structured source/discovery diagnostics into failure checkpoints and isolated smoke-test logs.
 - The smoke test has five distinct publisher seeds and remains isolated. No live Gemini smoke test, WordPress draft, or website action was run during this phase.
+
+
+### 2026-12-21 audit reconciliation — current workflow and article-length controls
+
+This addendum supersedes earlier status statements in this document where they conflict with the current `main` branch.
+
+- The main workflow now contains the six-hour cron (`0 */6 * * *`). Scheduled article processing remains gated by the owner-controlled `SIX_HOUR_AUTOMATION_ENABLED` repository variable; the presence of a cron does not mean the schedule is active.
+- Public auto-publishing, automatic content updates, and outreach remain hard-disabled in the main workflow. The site registry also keeps this site disabled for automation and publishing.
+- The active editorial policy has a 300-word minimum and tiered heading requirements. There is no editorial maximum word count; 1,200+ words is preferred when the topic and evidence justify it.
+- The former 4,000-word processing ceiling described in the December 16 rebuild addendum is no longer an accurate description of the current pipeline. The writer, repair agent, and pipeline use a 100,000-character technical processing limit. This is a safety limit on input size, not an editorial word-count target.
+- The 19 configured article jobs and six comparison pairs were rechecked: topic IDs are unique, required job fields are present, and every comparison pair references two configured topics.
+- The Dropbox OAuth setup workflow was hardened to disable automatic HTTP redirects for authenticated requests and to attempt cleanup of one-time setup credentials even after cancellation. Regression checks were added.
+- The repository's full test suite was inspected for test discovery, skipped tests, assertions, mocks, and unintended live network calls. This audit did not execute the suite; all newly added regression tests still require an actual test run.
+- No WordPress staging or production write, Dropbox backup/restore, live Gemini request, or publishing action was performed during this audit.
