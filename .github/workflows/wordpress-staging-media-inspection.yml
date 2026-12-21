@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   inspect-staging-media:
-    if: ${{ inputs.confirm_staging_media_inspection == true }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_inspection == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
