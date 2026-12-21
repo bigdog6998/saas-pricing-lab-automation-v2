@@ -173,7 +173,7 @@ def test_wordpress_credentials_are_scoped_to_the_exact_operation_step():
     }
     for relative_path, step_name in cases.items():
         workflow = (ROOT / relative_path).read_text(encoding="utf-8")
-        job_setup = workflow.split("    steps:\\n", 1)[0]
+        job_setup = workflow.split("    steps:\n", 1)[0]
         assert "secrets.WP_USER" not in job_setup
         assert "secrets.WP_APP_PASSWORD" not in job_setup
         operation = _step_block(workflow, step_name)
