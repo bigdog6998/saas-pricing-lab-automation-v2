@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   restore-drill:
-    if: inputs.confirm_restore_drill == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_restore_drill == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
