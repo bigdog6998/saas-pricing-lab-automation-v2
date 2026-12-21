@@ -242,3 +242,45 @@ def test_main_writes_partial_report_without_crashing_when_inventory_fails(monkey
     assert "Legal pages published: unavailable" in output
     assert "Technical SEO audit valid: True" in output
     assert (tmp_path / "site-readonly-audit-report.json").is_file()
+
+
+def test_live_seo_audit_bounds_sitemap_traversal(monkeypatch):
+    monkeypatch.setattr(site_readonly_audit, "MAX_SITEMAP_FETCHES", 2)
+    monkeypatch.setattr(site_readonly_audit, "MAX_TOTAL_SITEMAP_ENTRIES", 100)
+    namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    index = (
+        f'<sitemapindex xmlns="{namespace}">'
+        + "".join(
+            f"<sitemap><loc>https://saaspricinglab.com/child-{number}.xml</loc></sitemap>"
+            for number in range(1, 4)
+        )
+        + "</sitemapindex>"
+    ).encode()
+    child = (
+        f'<urlset xmlns="{namespace}">'
+        "<url><loc>https://saaspricinglab.com/sample-page/</loc></url>"
+        "</urlset>"
+    ).encode()
+    page = (
+        '<html><head><title>Sample</title>'
+        '<link rel="canonical" href="https://saaspricinglab.com/sample-page/">'
+        '</head><body><h1>Sample</h1></body></html>'
+    ).encode()
+    sitemap_calls = []
+
+    def fetch(url, max_bytes, media_types):
+        if url.endswith("/robots.txt"):
+            return {"status": 200, "media_type": "text/plain", "body": b"User-agent: *\nSitemap: https://saaspricinglab.com/sitemap_index.xml\n", "headers": {}, "error": None}
+        if url.endswith("/sitemap_index.xml"):
+            sitemap_calls.append(url)
+            return {"status": 200, "media_type": "application/xml", "body": index, "headers": {}, "error": None}
+        if url.endswith(".xml"):
+            sitemap_calls.append(url)
+            return {"status": 200, "media_type": "application/xml", "body": child, "headers": {}, "error": None}
+        return {"status": 200, "media_type": "text/html", "body": page, "headers": {}, "error": None}
+
+    report = site_readonly_audit.audit_live_seo_resources(fetcher=fetch)
+    assert len(sitemap_calls) == 2
+    assert report["sitemap_fetch_count"] == 2
+    assert report["sitemap_fetch_limit"] == 2
+    assert any("2-fetch safety limit" in warning for warning in report["warnings"])
