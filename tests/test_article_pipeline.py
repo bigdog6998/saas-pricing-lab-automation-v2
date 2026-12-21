@@ -202,6 +202,22 @@ def make_article():
             "in the headline subscription amount."
         ),
         (
+            "Integration planning should start with the systems a team already depends on. "
+            "List the calendars, communication tools, accounting platforms, and data stores "
+            "that need to exchange information with the CRM. For each connection, identify "
+            "whether it is native, requires a third-party service, or needs custom work. "
+            "This inventory helps teams avoid assuming that every advertised connection "
+            "works in the same way for every subscription level."
+        ),
+        (
+            "Access and security questions should be documented alongside feature needs. "
+            "Review how administrators assign roles, remove former users, and control access "
+            "to sensitive records. Teams should also confirm whether audit history, export "
+            "controls, and account recovery procedures are described in the official "
+            "documentation. If a detail is absent, record it as an open question rather "
+            "than filling the gap with an assumption."
+        ),
+        (
             "A useful final comparison separates confirmed details from unanswered "
             "questions. Keep the source link beside each verified price or plan condition, "
             "record the date the page was checked, and mark unclear items for follow-up. "
@@ -225,15 +241,19 @@ def make_article():
 
 {paragraphs[3]}
 
+{paragraphs[7]}
+
 ## Billing and Support
 
 {paragraphs[4]}
 
 {paragraphs[5]}
 
+{paragraphs[6]}
+
 ## Conclusion
 
-{paragraphs[6]}
+{paragraphs[8]}
 """
 
 def make_research_record(title="CRM Software Pricing Guide", research_prompt="Research official CRM pricing.", contract_id=None):
