@@ -56,3 +56,27 @@ def test_discovery_does_not_repeat_a_pair_candidate():
     first = topic_discovery.discover_comparison_jobs(base_jobs)
     second = topic_discovery.discover_comparison_jobs(base_jobs + first)
     assert second == []
+
+
+
+def test_discovery_rejects_self_comparison_pair(tmp_path):
+    pair_file = tmp_path / "pairs.json"
+    pair_file.write_text(
+        json.dumps([
+            {"left_topic_id": "hubspot-pricing", "right_topic_id": "hubspot-pricing"}
+        ]),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="two different vendors"):
+        topic_discovery.discover_comparison_jobs(
+            load_article_jobs(),
+            pairs_path=pair_file,
+        )
+
+
+def test_discovery_skips_pair_with_too_many_approved_domains():
+    jobs = load_article_jobs()
+    left = {**jobs[0], "approved_domains": [f"left{i}.example" for i in range(6)]}
+    right = {**jobs[1], "approved_domains": [f"right{i}.example" for i in range(6)]}
+    candidates = topic_discovery.discover_comparison_jobs([left, right])
+    assert candidates == []
