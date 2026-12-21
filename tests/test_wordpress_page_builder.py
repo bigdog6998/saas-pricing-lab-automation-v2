@@ -143,6 +143,7 @@ def test_managed_pages_are_marked_as_owner_review_drafts_and_unknown_legal_facts
     ):
         assert required in privacy.content
     assert "[OWNER INPUT REQUIRED: content_license_and_permitted_use]" in terms.content
+    assert "[OWNER REVIEW REQUIRED: governing law and enforceability]" in terms.content
     assert "AdSense has not been approved or activated" not in privacy.content
     assert "not intended to collect personal information from children" not in privacy.content
 
