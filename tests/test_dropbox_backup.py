@@ -606,3 +606,37 @@ def test_dropbox_redirect_handler_refuses_redirects():
     assert handler.redirect_request(
         request, None, 302, "Found", {}, "https://attacker.example/collect"
     ) is None
+
+
+def test_dropbox_listing_rejects_snapshot_with_mismatched_remote_path(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [{
+            ".tag": "file",
+            "name": "saas-pricing-lab-12345-1.zip",
+            "path_display": "/other-folder/saas-pricing-lab-12345-1.zip",
+            "size": 123,
+            "server_modified": "2026-12-07T00:00:00Z",
+        }],
+        "has_more": False,
+    })
+
+    assert client.list_backups() == []
+
+
+def test_dropbox_listing_rejects_snapshot_larger_than_archive_limit(monkeypatch):
+    from src.dropbox_backup import MAX_ARCHIVE_BYTES
+
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
+        "entries": [{
+            ".tag": "file",
+            "name": "saas-pricing-lab-12345-1.zip",
+            "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
+            "size": MAX_ARCHIVE_BYTES + 1,
+            "server_modified": "2026-12-07T00:00:00Z",
+        }],
+        "has_more": False,
+    })
+
+    assert client.list_backups() == []
