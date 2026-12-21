@@ -49,11 +49,17 @@ class PublishedQuotationLedgerMismatchError(ValueError):
 def valid_source_url(source_url: str) -> bool:
     """Accept only well-formed HTTPS URLs using the standard HTTPS port."""
 
-    if not isinstance(source_url, str) or not source_url.strip():
+    if (
+        not isinstance(source_url, str)
+        or not source_url
+        or any(ord(character) < 32 or ord(character) == 127 for character in source_url)
+        or any(character.isspace() for character in source_url)
+        or "\\" in source_url
+    ):
         return False
 
     try:
-        parsed_url = urlparse(source_url.strip())
+        parsed_url = urlparse(source_url)
         hostname = parsed_url.hostname
         port = parsed_url.port
 
