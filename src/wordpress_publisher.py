@@ -263,13 +263,50 @@ def create_wordpress_draft(
 
     featured_media = None
     featured_image_record = None
-    if featured_image is not None:
+    pending_image = previous_checkpoint.get("wordpress_featured_image_pending")
+    if pending_image is not None:
+        if (
+            not isinstance(pending_image, dict)
+            or not isinstance(pending_image.get("media_id"), int)
+            or isinstance(pending_image.get("media_id"), bool)
+            or pending_image["media_id"] <= 0
+            or not isinstance(pending_image.get("input_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", pending_image["input_sha256"])
+            or not isinstance(pending_image.get("record"), dict)
+            or pending_image["record"].get("media_id") != pending_image["media_id"]
+        ):
+            raise WordPressConflictError("The pending WordPress featured-image checkpoint is invalid.")
+        if featured_image is not None:
+            if not isinstance(featured_image, dict) or not all(
+                key in featured_image for key in ("filename", "image_bytes", "alt_text")
+            ):
+                raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
+            if not isinstance(featured_image["image_bytes"], bytes):
+                raise ValueError("Featured image bytes must be supplied as bytes.")
+            fingerprint_input = "\\0".join((
+                featured_image["filename"],
+                featured_image["alt_text"],
+                featured_image.get("content_type") or "",
+            )).encode("utf-8") + b"\\0" + featured_image["image_bytes"]
+            if hashlib.sha256(fingerprint_input).hexdigest() != pending_image["input_sha256"]:
+                raise WordPressConflictError("A different featured image was supplied while draft recovery is pending.")
+        featured_media = pending_image["media_id"]
+        featured_image_record = pending_image["record"]
+    elif featured_image is not None:
         if not isinstance(featured_image, dict) or not all(
             key in featured_image for key in ("filename", "image_bytes", "alt_text")
         ):
             raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
+        if not isinstance(featured_image["image_bytes"], bytes):
+            raise ValueError("Featured image bytes must be supplied as bytes.")
         if not callable(getattr(client, "upload_image", None)):
             raise ValueError("The configured WordPress client does not support safe media uploads.")
+        fingerprint_input = "\\0".join((
+            featured_image["filename"],
+            featured_image["alt_text"],
+            featured_image.get("content_type") or "",
+        )).encode("utf-8") + b"\\0" + featured_image["image_bytes"]
+        input_sha256 = hashlib.sha256(fingerprint_input).hexdigest()
         featured_image_record = client.upload_image(
             featured_image["filename"], featured_image["image_bytes"],
             featured_image["alt_text"], featured_image.get("content_type"),
@@ -277,6 +314,24 @@ def create_wordpress_draft(
         featured_media = featured_image_record.get("media_id")
         if not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0:
             raise WordPressConflictError("WordPress did not return a verified featured image ID.")
+        pending_image = {
+            "media_id": featured_media,
+            "input_sha256": input_sha256,
+            "record": featured_image_record,
+        }
+        checkpoint = {**previous_checkpoint, "wordpress_featured_image_pending": pending_image}
+        status = progress.get("status", "in_progress") if isinstance(progress, dict) else "in_progress"
+        save_args = {
+            "topic_id": topic_id,
+            "completed_steps": [],
+            "status": status,
+            "checkpoint_data": checkpoint,
+            "replace_checkpoint": True,
+        }
+        if progress_path is not None:
+            save_args["path"] = progress_path
+        save_progress(**save_args)
+        previous_checkpoint = checkpoint
 
     uncertain_marker = previous_checkpoint.get("wordpress_draft_uncertain")
     if uncertain_marker is not None:
@@ -342,7 +397,10 @@ def create_wordpress_draft(
         "completed_steps": ["wordpress_draft_verified"],
         "status": status,
         "checkpoint_data": {
-            **{key: value for key, value in previous_checkpoint.items() if key != "wordpress_draft_uncertain"},
+            **{
+                key: value for key, value in previous_checkpoint.items()
+                if key not in {"wordpress_draft_uncertain", "wordpress_featured_image_pending"}
+            },
             "wordpress_draft": draft,
             **({"wordpress_featured_image": featured_image_record} if featured_image_record else {}),
         },
