@@ -8,6 +8,7 @@ from collections import Counter
 
 from .evidence_assistant import article_sentences
 from .quotation_matching import quote_matches_source
+from .research_pipeline import validate_research_claim_ledger_snapshot
 
 
 MAX_FINDINGS = 10_000  # bounded well above the 100,000-character article limit
@@ -30,6 +31,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
         raise ValueError("Fact checker requires the validated research record.")
 
     article_items = article_sentences(article)
+    # Rebuild the ledger from the saved original brief and fetched pages at this
+    # independent handoff too; do not trust a caller-supplied structured snapshot.
+    validate_research_claim_ledger_snapshot(research_record)
     reviewed = evidence_audit.get("sentences")
     if not isinstance(reviewed, list) or len(reviewed) > MAX_FINDINGS:
         raise ValueError("Fact checker received an invalid sentence audit.")
