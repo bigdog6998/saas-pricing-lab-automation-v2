@@ -67,7 +67,7 @@ def _validate_remote_backup_path(value: str) -> str:
         or value.count("/") != 2
         or "\\" in value
         or any(part in ("", ".", "..") for part in PurePosixPath(value).parts)
-        or not re.fullmatch(r"/snapshots/[A-Za-z0-9][A-Za-z0-9._-]{0,120}\\.zip", value)
+        or not re.fullmatch(r"/snapshots/[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip", value)
     ):
         raise BackupError("Dropbox backup path must be a ZIP directly inside /snapshots.")
     return value
