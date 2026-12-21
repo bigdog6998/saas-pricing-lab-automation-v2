@@ -2333,6 +2333,23 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved["checkpoint_data"]["article"]["article"] == repaired_article
     assert "500 users" not in saved["checkpoint_data"]["article"]["article"]
     assert saved["checkpoint_data"]["failure"]["stage"] == "quality_check"
+    saved_inputs = saved["checkpoint_data"]["pipeline_inputs"]
+    expected_contract = article_pipeline.build_pipeline_contract(
+        "CRM Software Pricing Guide",
+        "Research official CRM pricing.",
+        2200,
+    )
+    assert saved_inputs["title"] == "CRM Software Pricing Guide"
+    assert saved_inputs["research_prompt"] == "Research official CRM pricing."
+    assert saved_inputs["source_url"] == "https://example.com/pricing"
+    assert saved_inputs["additional_source_urls"] == []
+    assert saved_inputs["approved_domains"] == ["example.com"]
+    assert saved_inputs["vendor_domains"] == []
+    assert saved_inputs["primary_keyword"] == "CRM software"
+    assert saved_inputs["word_target"] == 2200
+    assert saved_inputs["pipeline_contract_id"] == expected_contract["contract_id"]
+    assert saved_inputs["research_policy_id"] == expected_contract["research_policy_id"]
+    assert saved_inputs["editorial_policy_id"] == expected_contract["editorial_policy_id"]
     article_pipeline.validate_research_checkpoint(
         research_record,
         "crm-pricing",
