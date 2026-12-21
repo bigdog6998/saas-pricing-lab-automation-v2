@@ -60,7 +60,7 @@ class MediaTransport:
 def make_client(fake):
     return WordPressDraftClient(
         "https://staging.saaspricinglab.com",
-        "site-user",
+        "saas_automation",
         "application-password",
         transport=fake.json_transport,
         media_transport=fake.upload_transport,
