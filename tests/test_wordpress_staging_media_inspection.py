@@ -69,3 +69,27 @@ def test_inspection_stops_after_five_full_pages():
     assert find_possible_test_media(client) == []
     assert len(client.calls) == MAX_PAGES
     assert all(method == "GET" for method, _ in client.calls)
+
+
+
+def test_inspection_rejects_overprivileged_account_roles(monkeypatch):
+    import pytest
+    import src.wordpress_staging_media_inspection as inspection
+
+    class FakeIdentityClient:
+        def __init__(self, *args, **kwargs):
+            self.api_root = "https://staging.saaspricinglab.com/wp-json/wp/v2"
+
+        def verify_current_user(self):
+            return {
+                "username": inspection.EXPECTED_USERNAME,
+                "roles": ["saas_automation", "administrator"],
+            }
+
+    monkeypatch.setenv(inspection.CONFIRMATION_ENV, "true")
+    monkeypatch.setenv("WP_USER", inspection.EXPECTED_USERNAME)
+    monkeypatch.setenv("WP_APP_PASSWORD", "test-password")
+    monkeypatch.setattr(inspection, "WordPressDraftClient", FakeIdentityClient)
+
+    with pytest.raises(SystemExit, match="expected SaaS Automation role"):
+        inspection.run_inspection()
