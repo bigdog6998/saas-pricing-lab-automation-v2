@@ -875,7 +875,7 @@ def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
     ).hexdigest()
     result["quality"]["article_sha256"] = result["article_sha256"]
     client = DraftClient()
-    with pytest.raises(ValueError, match="missing_clickable_source_link"):
+    with pytest.raises(ValueError, match="clickable reference is missing"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
