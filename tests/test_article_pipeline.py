@@ -2343,7 +2343,7 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved_inputs["research_prompt"] == "Research official CRM pricing."
     assert saved_inputs["source_url"] == "https://example.com/pricing"
     assert saved_inputs["additional_source_urls"] == []
-    assert saved_inputs["approved_domains"] == ["example.com"]
+    assert saved_inputs["approved_domains"] == article_pipeline.expand_approved_domains(["example.com"])
     assert saved_inputs["vendor_domains"] == []
     assert saved_inputs["primary_keyword"] == "CRM software"
     assert saved_inputs["word_target"] == 2200
