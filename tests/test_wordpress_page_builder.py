@@ -382,3 +382,47 @@ def test_lookup_rejects_malformed_or_mismatched_records_before_any_write(bad_rec
     with pytest.raises(page_builder_module.PageBuilderError, match="invalid or mismatched"):
         make_builder(malformed_transport).upsert_draft(spec)
     assert not any(call[0] == "POST" for call in transport.calls)
+
+
+@pytest.mark.parametrize("returned_id", [True, 0, -1, "101"])
+def test_create_rejects_invalid_returned_page_ids_without_followup_write(returned_id):
+    spec = PAGES[0]
+    calls = []
+
+    def malformed_create_response(method, url, payload, headers, timeout):
+        calls.append((method, url, payload))
+        if url.endswith("/users/me?context=edit"):
+            return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
+        if "/pages?" in url:
+            return []
+        if method == "POST" and url.endswith("/pages"):
+            return {"id": returned_id}
+        raise AssertionError((method, url))
+
+    with pytest.raises(page_builder_module.PageBuilderUncertainError, match="valid page ID"):
+        make_builder(malformed_create_response).upsert_draft(spec)
+    assert sum(call[0] == "POST" for call in calls) == 1
+    assert not any(call[0] == "GET" and "/pages/" in call[1] for call in calls)
+
+
+def test_update_rejects_boolean_acknowledgement_id():
+    spec = PAGES[1]
+    existing = response_page(spec, page_id=1)
+    calls = []
+
+    def malformed_update_response(method, url, payload, headers, timeout):
+        calls.append((method, url, payload))
+        if url.endswith("/users/me?context=edit"):
+            return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
+        if "/pages?" in url:
+            params = parse_qs(urlsplit(url).query)
+            status = params.get("status[]", [""])[0]
+            return [existing] if status == "draft" else []
+        if method == "POST" and url.endswith("/pages/1"):
+            return {"id": True}
+        raise AssertionError((method, url))
+
+    with pytest.raises(page_builder_module.PageBuilderUncertainError, match="confirm the draft update"):
+        make_builder(malformed_update_response).upsert_draft(spec)
+    assert sum(call[0] == "POST" for call in calls) == 1
+    assert not any(call[0] == "GET" and "/pages/1?" in call[1] for call in calls)
