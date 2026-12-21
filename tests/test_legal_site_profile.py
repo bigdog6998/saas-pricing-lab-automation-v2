@@ -19,6 +19,7 @@ def test_profile_preserves_confirmed_brand_contact_and_purpose():
     about = next(page for page in result["pages"] if page["slug"] == "about")
     assert "SaaS Pricing Lab" in about["content"]
     assert "contact@saaspricinglab.com" in about["content"]
+    assert "Operator information provided for owner review:" in about["content"]
     assert "operated by an individual" in about["content"]
     assert "individuals and businesses" in about["content"]
 
