@@ -191,15 +191,23 @@ def create_wordpress_draft(
     except (TypeError, ValueError):
         contract_valid = False
     article_payload = article_result.get("article")
+    article_title_for_hash = (
+        article_payload.get("title") if isinstance(article_payload, dict) else None
+    )
     article_text_for_hash = (
         article_payload.get("article") if isinstance(article_payload, dict) else None
     )
     article_hash_valid = (
-        isinstance(article_text_for_hash, str)
+        isinstance(article_title_for_hash, str)
+        and article_title_for_hash == article_result.get("title")
+        and isinstance(article_text_for_hash, str)
         and isinstance(article_result.get("article_sha256"), str)
         and re.fullmatch(r"[0-9a-f]{64}", article_result["article_sha256"]) is not None
-        and hashlib.sha256(article_text_for_hash.encode("utf-8")).hexdigest()
-        == article_result["article_sha256"]
+        and hashlib.sha256(
+            article_title_for_hash.encode("utf-8")
+            + b"\\0"
+            + article_text_for_hash.encode("utf-8")
+        ).hexdigest() == article_result["article_sha256"]
     )
     gates_valid = False
     if isinstance(gate_report, dict):
