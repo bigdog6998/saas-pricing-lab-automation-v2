@@ -22,7 +22,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p package/saas-pricing-lab-automation
+          workspace_root="$(realpath -e -- "$GITHUB_WORKSPACE")"
           while IFS= read -r -d '' file; do
+            # Never follow a tracked symlink (including a symlinked parent
+            # directory) into content outside the exact repository path.
+            if [ -L "$file" ] || [ ! -f "$file" ]; then continue; fi
+            resolved_file="$(realpath -e -- "$file")"
+            if [ "$resolved_file" != "$workspace_root/$file" ]; then
+              echo "Skipping non-canonical or symlinked tracked path: $file"
+              continue
+            fi
             case "$file" in
               .env|.env.*|*/.env|*/.env.*|.npmrc|*/.npmrc|.pypirc|*/.pypirc|*secrets.json|*credentials.json|*token.json|*private*key*|id_rsa*|*/id_rsa*|id_ed25519*|*/id_ed25519*|*.pem|*.key|*.p12|*.pfx|*.p7b|*.p7c|*.p8|*.jks|*.keystore|*.mobileprovision|*.tfstate|*.tfstate.backup) continue ;;
               */.git/*|.venv/*|venv/*|*/__pycache__/*|*/.pytest_cache/*|*/node_modules/*|*/dist/*|*/build/*) continue ;;
@@ -35,8 +44,9 @@ jobs:
           # Manual quality review
 
           This archive contains tracked source files from the merged main branch.
-          It excludes Git metadata, local environments, caches, compiled Python files,
-          and common secret/credential filenames, private keys, certificates, package-manager credentials, and Terraform state files.
+          It excludes Git metadata, symlinked/non-canonical paths, local environments, caches,
+          compiled Python files, and common secret/credential filenames, private keys,
+          certificates, package-manager credentials, and Terraform state files.
 
           ## Suggested review order
           1. README and project documentation.
