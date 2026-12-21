@@ -60,9 +60,10 @@ SAAS_PRICING_LAB_PROFILE = {
         "quality checks; AI assistance does not replace editorial responsibility."
     ),
     "monetization_and_conflicts": (
-        "For SaaS Pricing Lab only, AdSense is the sole planned revenue source and "
-        "is not yet active. No affiliate marketing, affiliate commissions, paid "
-        "sponsored articles, or paid product placements are planned. This statement "
+        "For SaaS Pricing Lab only, AdSense is the sole intended revenue source. "
+        "No affiliate marketing, affiliate commissions, paid sponsored articles, "
+        "or paid product placements are planned. Current AdSense approval and "
+        "activation status must be confirmed before publication. This statement "
         "must be updated before any monetization practice changes."
     ),
     "corrections_contact": "",
