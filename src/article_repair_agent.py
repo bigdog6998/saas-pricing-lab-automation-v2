@@ -15,7 +15,7 @@ from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
-MAX_REPAIR_ARTICLE_CHARS = 30000
+MAX_REPAIR_ARTICLE_CHARS = 100_000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
 MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
