@@ -7,9 +7,9 @@ WORKFLOW = Path(".github/workflows/main.yml")
 def test_restore_checks_completed_failed_runs_and_falls_back_to_older_artifacts():
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
-    assert "--status completed" in workflow
-    assert "--status success" not in workflow
-    assert 'select(.event != "pull_request")' in workflow
+    assert 'actions/artifacts?name=progress-state&per_page=100' in workflow
+    assert "gh api --paginate" in workflow
+    assert "select(.expired == false)" in workflow
     assert 'gh run download "$CANDIDATE_RUN_ID"' in workflow
     assert "trying an older completed run" in workflow
     assert "run_diagnostics" in workflow
@@ -34,10 +34,8 @@ def test_shared_gemini_ledger_restore_uses_newest_main_workflow_artifact():
     assert marker in workflow
     ledger_restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
-    assert "--workflow main.yml" in ledger_restore
-    assert "--branch main" in ledger_restore
-    assert "--status completed" in ledger_restore
-    assert 'select(.event != "pull_request")' in ledger_restore
-    assert 'select(.event == "workflow_dispatch")' not in ledger_restore
+    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in ledger_restore
+    assert "gh api --paginate" in ledger_restore
+    assert "select(.expired == false)" in ledger_restore
     assert 'gh run download "$RUN_ID" --name gemini-usage-state' in ledger_restore
     assert "trying an older completed run" in ledger_restore
