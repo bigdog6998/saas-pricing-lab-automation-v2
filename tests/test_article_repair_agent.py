@@ -453,6 +453,7 @@ def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
     qualification = "This price is available only to eligible monthly subscribers. " * 25
     record = _repair_inputs()
     record["sources"][0]["content"] = quote_text
+    record["source_quality_audit"] = evaluate_research_sources(record)
     record["claim_evidence_map"][0]["quote"] = quote_text
     record["claim_evidence_map"][0]["qualification"] = qualification
     captured = {}
