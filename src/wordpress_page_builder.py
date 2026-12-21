@@ -408,7 +408,12 @@ class WordPressPageBuilder:
                         "Draft update outcome is uncertain; read-only verification "
                         "did not confirm the requested content. No second write was sent."
                     ) from verify_error
-            if not isinstance(updated, dict) or updated.get("id") != page_id:
+            if (
+                not isinstance(updated, dict)
+                or not isinstance(updated.get("id"), int)
+                or isinstance(updated.get("id"), bool)
+                or updated["id"] != page_id
+            ):
                 raise PageBuilderUncertainError("WordPress did not confirm the draft update.")
             return self._verify_id(page_id, spec)
 
@@ -429,7 +434,12 @@ class WordPressPageBuilder:
             raise PageBuilderUncertainError(
                 "Page creation outcome is uncertain; no second create request was sent."
             ) from error
-        if not isinstance(created, dict) or not isinstance(created.get("id"), int):
+        if (
+            not isinstance(created, dict)
+            or not isinstance(created.get("id"), int)
+            or isinstance(created.get("id"), bool)
+            or created["id"] <= 0
+        ):
             raise PageBuilderUncertainError("WordPress did not return a valid page ID.")
         return self._verify_id(created["id"], spec)
 
