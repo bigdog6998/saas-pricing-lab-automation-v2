@@ -1,7 +1,8 @@
-"""Confirmed, non-secret SaaS Pricing Lab facts for legal-page draft preparation.
+"""Owner-confirmed and owner-reported non-secret facts for legal-page drafts.
 
-Unknown or not-yet-verified operational details are deliberately left blank so
-the legal-page planner keeps them visible as owner-input requirements.
+Reported but not independently verified details retain explicit caveats.
+Unknown operational or legal details remain blank so the planner exposes them
+as required owner input.
 """
 
 SAAS_PRICING_LAB_PROFILE = {
