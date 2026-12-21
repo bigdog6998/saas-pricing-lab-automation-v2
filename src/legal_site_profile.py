@@ -30,7 +30,7 @@ SAAS_PRICING_LAB_PROFILE = {
     "data_use": "",
     "cookies_and_storage": "",
     "analytics_services": (
-        "The site owner reports not being aware of Google Analytics being installed. "
+        "Site owner is not aware of Google Analytics being installed. "
         "This has not been independently verified; inspect the live WordPress plugin "
         "list, page source, scripts, and hosting/provider settings before policy approval."
     ),
@@ -56,7 +56,7 @@ SAAS_PRICING_LAB_PROFILE = {
     "data_retention": "",
     "privacy_rights_process": "",
     "children_privacy": (
-        "The owner-reported audience is general and not directed to children under "
+        "The owner reports a general audience that is not directed to children under "
         "13. Confirm the actual audience, content, data practices, and applicable "
         "requirements before publication."
     ),
