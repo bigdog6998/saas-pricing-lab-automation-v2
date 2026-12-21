@@ -226,3 +226,18 @@ def test_dropbox_verification_requires_explicit_approval_before_remote_upload():
     assert "required: true" in workflow
     assert "default: false" in workflow
     assert "inputs.confirm_synthetic_backup_upload == true" in workflow
+
+
+def test_live_network_workflows_require_main_branch_and_explicit_approval():
+    official = (
+        ROOT / ".github" / "workflows" / "official-source-live-test.yml"
+    ).read_text(encoding="utf-8")
+    assert "confirm_official_source_fetch:" in official
+    assert "required: true" in official
+    assert "default: false" in official
+    assert "if: github.ref == 'refs/heads/main' && inputs.confirm_official_source_fetch == true" in official
+
+    public_audit = (
+        ROOT / ".github" / "workflows" / "live-public-site-readonly-audit.yml"
+    ).read_text(encoding="utf-8")
+    assert "if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_audit == true" in public_audit
