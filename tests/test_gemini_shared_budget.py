@@ -190,3 +190,16 @@ def test_legacy_budget_environment_settings_are_ignored(monkeypatch, tmp_path):
     reserve_gemini_request("model-a", "second")
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["days"][datetime.now(timezone.utc).strftime("%Y-%m-%d")]["requests"] == 2
+
+
+def test_boolean_ledger_schema_version_is_rejected(monkeypatch, tmp_path):
+    path = tmp_path / "boolean-version.json"
+    path.write_text(json.dumps({
+        "version": True,
+        "days": {},
+        "months": {},
+    }), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+
+    with pytest.raises(GeminiBudgetExceeded, match="ledger is invalid"):
+        reserve_gemini_request("model-a", "prompt")
