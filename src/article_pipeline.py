@@ -1526,6 +1526,13 @@ def create_article(
             # handler must preserve this correction rather than the original draft.
             checkpoint["article"] = copy.deepcopy(article_record)
             checkpoint["pipeline_inputs"] = current_inputs
+            save_progress(
+                topic_id,
+                ["draft"],
+                checkpoint_data=checkpoint,
+                replace_checkpoint=True,
+                path=progress_path,
+            )
 
             # Repairs are untrusted: re-run the same exact quote gate before all reviews.
             _validate_article_quote_integrity(repaired_text, research_record)
