@@ -1097,3 +1097,29 @@ def test_repair_quotation_continuity_rejects_correction_not_exactly_in_source():
         article_writer.validate_repair_quotation_continuity(
             original, repaired, sources, ledger
         )
+
+
+def test_short_quoted_term_is_not_exempt_from_exact_source_validation():
+    article = 'The vendor calls this the “Pro” plan.'
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": 'The vendor calls this the “Pro” plan.',
+    }]
+    with pytest.raises(ValueError, match="not_a_DIRECT_quote_for_matching_source"):
+        article_writer.validate_published_quotations(article, sources, [])
+
+
+def test_short_new_quote_is_removed_by_repair_continuity_guard():
+    original = "# Pricing Guide\\n\\nThe vendor offers a standard plan."
+    repaired = '# Pricing Guide\\n\\nThe vendor calls it “Pro”.'
+    result = article_writer.remove_repair_changed_quote_marks(original, repaired)
+    assert "“" not in result
+    assert "”" not in result
+    assert "Pro" in result
+
+
+def test_short_changed_original_quote_is_detected_by_continuity_guard():
+    original = 'The vendor calls it “Basic”.'
+    repaired = 'The vendor calls it “Pro”.'
+    with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
+        article_writer.validate_repair_quotation_continuity(original, repaired)
