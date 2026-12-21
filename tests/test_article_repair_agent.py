@@ -9,6 +9,7 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger))
 
 from src.pipeline_contract import build_pipeline_contract
+from src.research_guardrails import evaluate_research_sources
 
 from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
