@@ -2287,3 +2287,20 @@ def test_quote_mismatch_error_preserves_complete_bounded_claim_and_quote():
     assert error.claim == claim[:10_000]
     assert error.quotation == quotation[:30_000]
     assert error.source_url == "https://vendor.example/pricing"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://127.0.0.1/pricing",
+        "https://10.0.0.1/pricing",
+        "https://169.254.169.254/latest/meta-data",
+        "https://[::1]/pricing",
+        "https://localhost/pricing",
+        "https://service.internal/pricing",
+    ],
+)
+def test_basic_research_url_validation_rejects_local_and_private_hosts(url):
+    assert research_pipeline.valid_https_url(url) is False
+
+
