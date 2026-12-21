@@ -157,10 +157,19 @@ def upload_verified_snapshot(
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
-    run_id = run_id or os.getenv("GITHUB_RUN_ID", "manual")
-    run_attempt = run_attempt or os.getenv("GITHUB_RUN_ATTEMPT", "1")
-    if not run_id.isalnum() or not run_attempt.isalnum():
-        raise BackupError("Backup run identifier is invalid.")
+    run_id = os.getenv("GITHUB_RUN_ID", "") if run_id is None else run_id
+    run_attempt = os.getenv("GITHUB_RUN_ATTEMPT", "1") if run_attempt is None else run_attempt
+    if (
+        not isinstance(run_id, str)
+        or not re.fullmatch(r"[0-9]{1,24}", run_id)
+        or int(run_id) <= 0
+        or not isinstance(run_attempt, str)
+        or not re.fullmatch(r"[0-9]{1,8}", run_attempt)
+        or int(run_attempt) <= 0
+    ):
+        raise BackupError(
+            "Backup run ID and attempt must be positive decimal GitHub identifiers."
+        )
 
     with tempfile.TemporaryDirectory(prefix="saas-pricing-dropbox-upload-") as temporary:
         root = Path(temporary)
