@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 from .research_guardrails import citation_integrity_assistant, confidence_score
 from .pipeline_contract import validate_pipeline_contract
+from .research_pipeline import validate_research_claim_ledger_snapshot
 
 
 MAX_ARTICLE_CHARS = 100_000
@@ -319,6 +320,9 @@ def run_assistant_suite(
         raise ValueError("Assistant suite requires bounded article text.")
     if not isinstance(evidence_audit, dict) or not isinstance(evidence_audit.get("passed"), bool):
         raise ValueError("Assistant suite requires a completed independent evidence audit.")
+    # The coordinator can be called independently of the evidence auditor.
+    # Rebuild the original claim ledger here as a separate fail-closed boundary.
+    validate_research_claim_ledger_snapshot(research_record)
     pipeline_contract = research_record.get("pipeline_contract")
     if pipeline_contract is not None:
         validate_pipeline_contract(pipeline_contract)
