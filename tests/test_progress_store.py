@@ -892,6 +892,22 @@ def test_progress_content_storage_rejects_symlinked_content_directory(tmp_path):
     assert not path.exists()
 
 
+def test_progress_save_rejects_symlinked_lock_file(tmp_path):
+    actual_lock = tmp_path / "external-lock"
+    actual_lock.write_text("do not touch", encoding="utf-8")
+    path = tmp_path / "progress.json"
+    linked_lock = tmp_path / "progress.json.lock"
+    try:
+        linked_lock.symlink_to(actual_lock)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Progress lock path.*symbolic link"):
+        save_progress("crm-pricing", ["research"], path=path)
+    assert actual_lock.read_text(encoding="utf-8") == "do not touch"
+    assert not path.exists()
+
+
 def test_progress_rejects_boolean_schema_version(tmp_path):
     path = tmp_path / "progress.json"
     path.write_text(json.dumps({"version": True, "topics": {}}), encoding="utf-8")
