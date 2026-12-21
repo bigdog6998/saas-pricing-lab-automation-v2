@@ -668,3 +668,25 @@ def test_discovery_attempt_diagnostics_are_immutable_snapshots(monkeypatch):
     assert len(attempts) >= 2
     assert attempts[0]["rejection_reasons"] is not attempts[1]["rejection_reasons"]
     assert attempts[0]["rejected_host_examples"] is not attempts[1]["rejected_host_examples"]
+
+
+def test_discovery_rejects_seed_list_larger_than_configured_source_limit(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+
+    with pytest.raises(ValueError, match="seed source count"):
+        source_discovery.discover_official_source_urls(
+            topic_id="bounded-seeds",
+            title="Bounded source discovery",
+            research_prompt="Find relevant evidence.",
+            seed_urls=[
+                "https://one.example/page",
+                "https://two.example/page",
+                "https://three.example/page",
+                "https://four.example/page",
+                "https://five.example/page",
+                "https://six.example/page",
+            ],
+            approved_domains=["example"],
+            max_sources=5,
+        )
