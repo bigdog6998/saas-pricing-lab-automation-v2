@@ -203,3 +203,18 @@ def test_boolean_ledger_schema_version_is_rejected(monkeypatch, tmp_path):
 
     with pytest.raises(GeminiBudgetExceeded, match="ledger is invalid"):
         reserve_gemini_request("model-a", "prompt")
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_nonstandard_json_constants_in_usage_ledger_are_rejected(
+    monkeypatch, tmp_path, constant
+):
+    path = tmp_path / "nonstandard-json.json"
+    path.write_text(
+        '{"version":1,"days":{},"months":{},"unexpected":' + constant + '}',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+
+    with pytest.raises(GeminiBudgetExceeded, match="ledger is invalid"):
+        reserve_gemini_request("model-a", "prompt")
