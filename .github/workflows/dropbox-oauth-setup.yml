@@ -102,7 +102,7 @@ jobs:
           PY
 
       - name: Remove one-time setup credentials
-        if: success() || failure()
+        if: always()
         env:
           GH_SECRETS_WRITE_TOKEN: ${{ secrets.GH_SECRETS_WRITE_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
