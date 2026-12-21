@@ -625,7 +625,10 @@ def _replace_repaired_claim_entry(
                 entry,
             )
             url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
-            quote_match = re.search(r"(?im)^Exact quotation\s*:\s*(.*?)\s*$", entry)
+            quote_match = re.search(
+                r"(?ims)^Exact quotation\s*:\s*(.*?)(?=^Qualification\s*:|^Evidence status\s*:|\Z)",
+                entry,
+            )
             if claim_match and url_match and quote_match:
                 entries.append({
                     "section": section,
