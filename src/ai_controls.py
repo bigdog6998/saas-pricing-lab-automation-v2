@@ -12,6 +12,19 @@ DEFAULT_SITE_ID = "saas-pricing-lab"
 SITE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
+def _reject_symlinked_path_components(path, description):
+    """Reject existing symlink components before reading or writing the usage ledger."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise GeminiBudgetExceeded(
+                f"{description} must not contain a symbolic link."
+            )
+    return absolute
+
+
 def _reject_json_constant(value):
     raise ValueError(f"Invalid JSON constant: {value}")
 
@@ -114,9 +127,16 @@ def reserve_gemini_request(model, prompt):
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
     # Gemini request and input-character caps have been removed. Usage is still
     # recorded for visibility, reconciliation, and cost monitoring.
-    path = Path(os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"))
+    path = _reject_symlinked_path_components(
+        os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"),
+        "Gemini usage ledger path",
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = path.with_suffix(path.suffix + ".lock")
+    path = _reject_symlinked_path_components(path, "Gemini usage ledger path")
+    lock_path = _reject_symlinked_path_components(
+        path.with_suffix(path.suffix + ".lock"),
+        "Gemini usage lock path",
+    )
     with lock_path.open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         if not path.is_file():
