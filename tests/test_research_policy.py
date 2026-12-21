@@ -102,6 +102,8 @@ def test_general_policy_requires_two_reputable_article_urls():
 def test_source_guardrails_allow_one_high_quality_page_for_narrow_pricing_policy():
     policy = build_research_policy(prompt="Current Acme CRM pricing and plans")
     report = evaluate_research_sources({
+        "title": "Acme CRM Pricing",
+        "prompt": "Current Acme CRM pricing and plans",
         "research_policy": policy,
         "sources": [
             make_source(
@@ -125,6 +127,8 @@ def test_source_guardrails_allow_one_reputable_page_but_keep_discovery_targets_f
         prompt="Explain market-wide SaaS pricing models and buyer trade-offs.",
     )
     report = evaluate_research_sources({
+        "title": "SaaS Pricing Models",
+        "prompt": "Explain market-wide SaaS pricing models and buyer trade-offs.",
         "research_policy": policy,
         "sources": [
             make_source(
@@ -148,6 +152,8 @@ def test_unknown_single_publisher_can_be_evaluated_without_an_independent_source
         prompt="Explain market-wide SaaS pricing models.",
     )
     report = evaluate_research_sources({
+        "title": "SaaS Pricing Models",
+        "prompt": "Explain market-wide SaaS pricing models.",
         "research_policy": policy,
         "sources": [
             make_source(
@@ -168,6 +174,10 @@ def test_unknown_single_publisher_can_be_evaluated_without_an_independent_source
 def test_source_guardrails_allow_one_page_for_narrow_customer_sentiment_scope():
     policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
     report = evaluate_research_sources({
+        "title": "CRM Customer Reviews",
+        "prompt": "Customer reviews and satisfaction for CRM software",
+        "title": "CRM Customer Reviews",
+        "prompt": "Customer reviews and satisfaction for CRM software",
         "research_policy": policy,
         "sources": [
             make_source(
@@ -231,6 +241,8 @@ def test_vendor_primary_source_does_not_count_toward_market_independent_floor():
     ]
     sources[0]["source_role"] = "vendor_primary"
     report = evaluate_research_sources({
+        "title": "SaaS Pricing Models",
+        "prompt": "Explain market-wide SaaS pricing models.",
         "research_policy": policy,
         "sources": sources,
         "vendor_domains": ["vendor.example"],
@@ -256,6 +268,8 @@ def test_two_vendor_primary_urls_satisfy_narrow_first_party_fact_policy():
     )
     second_source["source_role"] = "vendor_primary"
     report = evaluate_research_sources({
+        "title": "Acme CRM Pricing",
+        "prompt": "Current Acme CRM pricing and plans",
         "research_policy": policy,
         "sources": [source, second_source],
         "vendor_domains": ["acme.example"],
