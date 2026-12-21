@@ -294,11 +294,16 @@ class WordPressPageBuilder:
 
     def verify_identity(self):
         result = self._request("GET", self.api_root + "/users/me?" + urlencode({"context": "edit"}))
-        if (not isinstance(result, dict) or not isinstance(result.get("id"), int)
-                or result.get("username") != self.username
-                or result.get("roles") != ["saas_automation"]):
+        user_id = result.get("id") if isinstance(result, dict) else None
+        if (
+            not isinstance(user_id, int)
+            or isinstance(user_id, bool)
+            or user_id <= 0
+            or result.get("username") != self.username
+            or result.get("roles") != ["saas_automation"]
+        ):
             raise PageBuilderError("The dedicated saas_automation WordPress account could not be verified.")
-        return {"user_id": result["id"], "username": self.username, "roles": ["saas_automation"]}
+        return {"user_id": user_id, "username": self.username, "roles": ["saas_automation"]}
 
     def _lookup(self, slug):
         # WordPress installations may reject the special "any" status value.
