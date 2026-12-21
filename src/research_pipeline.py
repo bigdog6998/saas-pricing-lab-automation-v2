@@ -1220,11 +1220,17 @@ def research_official_source(
         }
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
-        readiness_section = complete_research_readiness(
-            result["research"],
-            source_content,
-            pipeline_contract=pipeline_contract,
-        )
+        if pipeline_contract is None:
+            readiness_section = complete_research_readiness(
+                result["research"],
+                source_content,
+            )
+        else:
+            readiness_section = complete_research_readiness(
+                result["research"],
+                source_content,
+                pipeline_contract=pipeline_contract,
+            )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
         repaired_brief = result["research"].rstrip() + "\n\n" + readiness_section.strip()
