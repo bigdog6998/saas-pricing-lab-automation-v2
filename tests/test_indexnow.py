@@ -137,6 +137,33 @@ def test_transport_failure_does_not_expose_transport_message():
     assert "secret-bearing" not in str(error.value)
 
 
+def test_rejects_unbounded_indexnow_input_before_transport():
+    from src.indexnow import MAX_URLS_PER_SUBMISSION
+
+    calls = []
+    urls = (URL for _ in range(MAX_URLS_PER_SUBMISSION + 1))
+    with pytest.raises(IndexNowError, match="cannot exceed"):
+        notify_indexnow(
+            urls,
+            key=KEY,
+            key_location=KEY_LOCATION,
+            enabled=True,
+            transport=lambda *args: calls.append(args) or 200,
+        )
+    assert calls == []
+
+
+def test_accepts_bounded_url_iterator():
+    result = notify_indexnow(
+        iter([URL]),
+        key=KEY,
+        key_location=KEY_LOCATION,
+        enabled=True,
+        transport=lambda *args: 200,
+    )
+    assert result == {"status": "submitted", "submitted": 1, "batches": 1}
+
+
 def test_timeout_must_be_bounded():
     with pytest.raises(IndexNowError):
         notify_indexnow(
