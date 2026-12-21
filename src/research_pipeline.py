@@ -1044,7 +1044,7 @@ def research_official_source(
                 continue
             if canonical_candidate_url in attempted_requested_urls:
                 continue
-            if len(verified_seed_urls) + discovery_candidate_count >= MAX_RESEARCH_SOURCES:
+            if len(attempted_requested_urls) >= MAX_RESEARCH_SOURCES:
                 break
             discovery_candidate_count += 1
             fetch_candidate(candidate_url)
