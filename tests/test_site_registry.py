@@ -96,6 +96,16 @@ def test_registry_rejects_public_domains_with_equivalent_trailing_dot(tmp_path):
         load_sites(path)
 
 
+
+def test_registry_rejects_www_and_apex_as_duplicate_domains(tmp_path):
+    path = write_registry(tmp_path, [
+        valid_site("one", "www.same.example"),
+        valid_site("two", "same.example"),
+    ])
+    with pytest.raises(SiteRegistryError, match="Duplicate public domain"):
+        load_sites(path)
+
+
 def test_registry_rejects_staging_on_public_host(tmp_path):
     site = valid_site()
     site["staging_url"] = site["public_url"]
