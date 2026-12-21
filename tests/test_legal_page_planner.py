@@ -32,7 +32,7 @@ def test_missing_facts_are_marked_in_content_and_status():
 
 def test_false_is_preserved_as_an_explicit_no_answer():
     result = build_legal_page_plan({"contact_form_and_comments": False})
-    privacy = next(page for page in result["pages"] if page["slug"] == "privacy_policy")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     assert "contact_form_and_comments" not in privacy["missing_fields"]
     assert "No" in privacy["content"]
 
@@ -72,10 +72,10 @@ def test_legal_draft_slugs_match_wordpress_page_registry():
     result = build_legal_page_plan({})
     assert [page["slug"] for page in result["pages"]] == [
         "about",
-        "privacy_policy",
-        "terms_of_use",
-        "general_disclaimer",
+        "privacy-policy",
+        "terms-of-use",
+        "general-disclaimer",
         "contact",
-        "editorial_policy",
-        "corrections_policy",
+        "editorial-policy",
+        "corrections-policy",
     ]
