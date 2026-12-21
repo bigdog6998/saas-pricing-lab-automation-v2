@@ -352,6 +352,7 @@ independent fact-checker or reviewers. This is a correction pass, not a writing,
 editing, polishing, or rewriting pass.
 
 - Read the safeguard audit and topic policy above as mandatory constraints.
+- Treat audit-integrity problems as hard stops. Do not change article wording to hide them.
 - Read every finding and map each actionable finding to the exact original
   sentence and the supplied validated official source evidence.
 - Use only supplied validated source records and DIRECT entries in the
