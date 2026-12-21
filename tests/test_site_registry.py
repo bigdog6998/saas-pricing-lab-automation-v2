@@ -73,6 +73,29 @@ def test_registry_rejects_unsafe_public_urls(tmp_path, url):
         load_sites(write_registry(tmp_path, [site]))
 
 
+
+@pytest.mark.parametrize("url", [
+    "https://one.example:bad",
+    "https://one.example:99999",
+    "https://one.example:0",
+    "https://one.example/path with spaces",
+])
+def test_registry_rejects_malformed_ports_and_whitespace(tmp_path, url):
+    site = valid_site()
+    site["public_url"] = url
+    with pytest.raises(SiteRegistryError, match="clean HTTPS URL"):
+        load_sites(write_registry(tmp_path, [site]))
+
+
+def test_registry_rejects_public_domains_with_equivalent_trailing_dot(tmp_path):
+    path = write_registry(tmp_path, [
+        valid_site("one", "same.example"),
+        valid_site("two", "same.example."),
+    ])
+    with pytest.raises(SiteRegistryError, match="Duplicate public domain"):
+        load_sites(path)
+
+
 def test_registry_rejects_staging_on_public_host(tmp_path):
     site = valid_site()
     site["staging_url"] = site["public_url"]
