@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   staging-featured-image-test:
-    if: ${{ inputs.confirm_staging_media_draft_test == true }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_draft_test == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
