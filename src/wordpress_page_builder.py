@@ -183,7 +183,7 @@ PAGES = (
         ("External Links", "Pages may link to external websites. Those sites operate under their own privacy policies and practices, which we do not control."),
         ("Retention and Security", "Actual retention periods, backup practices, security measures, and the process for privacy requests must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: data_retention_and_security]."),
         ("Children's Privacy", "Audience age, whether the site is directed to children, and any information collected from children must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: children_privacy]."),
-        ("Changes and Contact", "This policy may be updated when the website or its services change. The site does not publish a home address or phone number. No affiliate marketing or affiliate links are intended. Questions about this policy may be sent to " + CONTACT_EMAIL + "."),
+        ("Changes and Contact", "This policy may be updated when the website or its services change. This draft does not include a home address or phone number; the owner should confirm whether any additional contact channel is published. No affiliate marketing or affiliate links are intended. Questions about this policy may be sent to " + CONTACT_EMAIL + "."),
     ]),
     _page("terms-of-use", "Terms of Use", [
         (None, "By using SaaS Pricing Lab, you agree to use the website lawfully and in a way that does not interfere with its operation or other visitors' use."),
@@ -192,7 +192,7 @@ PAGES = (
         ("Intellectual Property", "Website text and original materials are intended to remain the property of their respective rights holders. Product names, logos, and trademarks belong to their owners; their appearance does not imply sponsorship or endorsement."),
         ("Third-Party Websites", "External links are provided for convenience. SaaS Pricing Lab does not control third-party websites, their availability, terms, pricing, or privacy practices."),
         ("No Warranties", "Content is provided on an informational basis and may be incomplete, outdated, or contain errors. To the extent permitted by law, the website is provided without warranties of any kind."),
-        ("Limitation and Changes", "To the extent permitted by applicable law, SaaS Pricing Lab is not responsible for losses arising from reliance on website information or third-party services. Nothing in these terms excludes liability that cannot lawfully be excluded. These terms may be updated; continued use after an update constitutes use under the revised terms."),
+        ("Limitation and Changes", "Any limitation of liability must be reviewed for the applicable jurisdiction and cannot exclude liability that the law does not permit to be excluded. Updated terms should be reviewed and made effective in accordance with applicable law. [OWNER REVIEW REQUIRED: governing law and enforceability]."),
         ("Contact", "Questions about these terms may be sent to " + CONTACT_EMAIL + "."),
     ]),
     _page("general-disclaimer", "General Disclaimer", [
