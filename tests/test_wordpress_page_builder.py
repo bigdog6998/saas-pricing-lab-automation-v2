@@ -201,7 +201,7 @@ def test_lookup_queries_each_standard_status_without_any():
     ]
     queries = [parse_qs(urlsplit(url).query) for url in lookups]
     statuses = [query["status[]"][0] for query in queries]
-    assert statuses == ["draft", "private", "publish", "pending", "future"]
+    assert statuses == ["draft", "private", "publish", "pending", "future", "trash"]
     assert all("status" not in query for query in queries)
     assert "any" not in statuses
 
