@@ -162,7 +162,7 @@ def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
     assert report["audit_issues"][-1]["errors"] == [
         "Evidence review sentence coverage does not match the article."
     ]
-    assert any("audit_issues" in item for item in report["repair_instructions"])
+    assert any("coverage" in item.lower() for item in report["repair_instructions"])
 
 
 def test_fact_checker_preserves_complete_long_sentence_for_exact_repair_matching():
@@ -378,7 +378,7 @@ def test_fact_checker_rejects_ledger_changed_after_original_brief():
 
 def test_fact_checker_validates_full_long_excerpt_before_display_truncation():
     url = "https://vendor.example/pricing"
-    quote = "The official source states: " + ("all eligible customers receive support. " * 12)
+    quote = ("The official source states: " + ("all eligible customers receive support. " * 12)).strip()
     research = {
         "research": (
             "## Claim-Level Evidence Map\\n"
