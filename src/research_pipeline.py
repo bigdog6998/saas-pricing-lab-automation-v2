@@ -1223,6 +1223,7 @@ def research_official_source(
         readiness_section = complete_research_readiness(
             result["research"],
             source_content,
+            pipeline_contract=pipeline_contract,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
             raise ValueError("Research-readiness recovery returned no decision.")
