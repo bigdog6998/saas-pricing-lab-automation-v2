@@ -724,6 +724,31 @@ def test_fetch_rejects_future_source_timestamp_before_synthesis(
     assert research_calls == []
 
 
+def test_research_context_labels_fetch_time_separately_from_publisher_dates(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+
+    result = research_pipeline.research_official_source(
+        "date-label-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert "FETCHED AT (UTC; retrieval time only, not publisher publication date):" in result["source_content"]
+    assert "VERIFIED AT:" not in result["source_content"]
+    assert result["sources"][0]["publisher_date_signals_verified"] is False
+    assert all(
+        signal["verification_status"] == "unverified"
+        for signal in result["sources"][0]["publisher_date_signals"]
+    )
+    assert len(fetch_calls) == 1
+    assert len(research_calls) == 1
+
+
 def test_cache_with_stale_individual_source_timestamp_is_refreshed(
     tmp_path, monkeypatch
 ):
