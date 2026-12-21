@@ -380,14 +380,13 @@ def test_fact_checker_validates_full_long_excerpt_before_display_truncation():
     url = "https://vendor.example/pricing"
     quote = ("The official source states: " + ("all eligible customers receive support. " * 12)).strip()
     research = {
-        "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: Eligible customers receive support.\\n"
-            f"Source URL: {url}\\n"
-            f"Exact quotation: {quote}\\n"
-            "Qualification: Applies to eligible customers.\\n"
-            "Evidence status: DIRECT\\n"
-        ),
+        "research": f"""## Claim-Level Evidence Map
+Claim: Eligible customers receive support.
+Source URL: {url}
+Exact quotation: {quote}
+Qualification: Applies to eligible customers.
+Evidence status: DIRECT
+""",
         "sources": [{"source_url": url, "content": quote}],
         "claim_evidence_map": [{
             "claim": "Eligible customers receive support.",
