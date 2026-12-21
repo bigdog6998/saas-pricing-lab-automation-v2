@@ -1164,3 +1164,26 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
         revised,
         revised_second,
     ]
+
+
+
+def test_claim_ledger_rejects_case_changed_direct_excerpt(monkeypatch):
+    record = research_record()
+    record["claim_evidence_map"][0]["quote"] = "the Basic plan costs $10 per month."
+    client = configure_auditor(monkeypatch, audit_payload())
+    with pytest.raises(ValueError, match="does not match its fetched source"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.", record
+        )
+    assert client.closed is False
+
+
+def test_auditor_rejects_case_changed_internal_evidence_excerpt(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    client = configure_auditor(
+        monkeypatch,
+        audit_payload(item(sentence, quote="the Basic plan costs $10 per month.")),
+    )
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+    assert result["passed"] is False
+    assert "quote_not_found_in_source" in result["failure_issue_counts"]
