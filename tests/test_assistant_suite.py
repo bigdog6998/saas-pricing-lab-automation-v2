@@ -167,7 +167,7 @@ def test_coordinator_rejects_stale_or_tampered_source_quality_audit():
     }
     with pytest.raises(ValueError, match="does not match the current fetched evidence"):
         run_assistant_suite(
-            sentence + "\\n\\n## Pricing\\nCompare documented plans.",
+            sentence + "\n\n## Pricing\nCompare documented plans.",
             "CRM pricing guide",
             "CRM pricing",
             research,
@@ -190,7 +190,7 @@ def test_coordinator_recomputes_source_quality_when_no_snapshot_is_saved():
     sentence = "The Basic plan costs $10 per month."
     research = record()
     result = run_assistant_suite(
-        sentence + "\\n\\n## Pricing\\nCompare documented plans.",
+        sentence + "\n\n## Pricing\nCompare documented plans.",
         "CRM pricing guide",
         "CRM pricing",
         research,
@@ -272,7 +272,7 @@ def test_compliance_does_not_borrow_support_from_another_sentence():
 
 def test_fact_checker_exposes_bounded_evidence_failure_counts():
     result = run_assistant_suite(
-        "A vendor offers a feature.\\n\\n## Overview\\nUseful guidance.",
+        "A vendor offers a feature.\n\n## Overview\nUseful guidance.",
         "CRM pricing guide",
         "CRM pricing",
         record(),
