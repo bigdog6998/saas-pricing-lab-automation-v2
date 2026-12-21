@@ -42,6 +42,8 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert report["findings"][1]["repair_action"] == "remove_or_narrow_to_direct_evidence"
     assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["repair_instructions"][-1]
+    assert "rewriter_instructions" not in report
+    assert "return a rewritten article" in report["repair_instructions"][0]
 
 
 def test_fact_checker_does_not_upgrade_an_unsupported_claim():
