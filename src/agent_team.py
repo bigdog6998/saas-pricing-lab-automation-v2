@@ -152,6 +152,9 @@ def validate_engineering_proposal(proposal: dict) -> dict:
     actions = proposal.get("actions", [])
     if not isinstance(actions, list) or len(actions) > 30:
         raise ValueError("Proposal actions must be a bounded list.")
+    # A malformed action must not disappear during normalization: silently
+    # dropping it could make a mixed safe/unsafe proposal appear approved.
+    malformed_action_count = sum(not isinstance(item, str) for item in actions)
     requested = sorted({item for item in actions if isinstance(item, str)})
     denied = sorted(set(requested) & FORBIDDEN_CAPABILITIES)
     unknown = sorted(set(requested) - {
@@ -163,9 +166,10 @@ def validate_engineering_proposal(proposal: dict) -> dict:
         "review_policy_readiness", "report_missing_integrations",
     })
     return {
-        "approved_for_advisory_work": not denied and not unknown,
+        "approved_for_advisory_work": not denied and not unknown and malformed_action_count == 0,
         "denied_actions": denied,
         "unknown_actions": unknown,
+        "malformed_action_count": malformed_action_count,
         "requires_human_approval": True,
         "may_merge_or_deploy": False,
     }
