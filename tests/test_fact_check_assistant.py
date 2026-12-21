@@ -224,3 +224,58 @@ def test_fact_checker_blocks_nonzero_or_malformed_reported_coverage_counters(
         issue["type"] == "reported_coverage_integrity_failure"
         for issue in report["audit_issues"]
     )
+
+
+
+def test_fact_checker_rejects_supported_finding_without_source_linked_exact_quote():
+    sentence = "The Pro plan costs $20 monthly."
+    report = build_fact_check_report(
+        sentence,
+        {
+            "passed": True,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": "https://vendor.example/pricing",
+                "quote": "",
+            }],
+        },
+        {
+            "sources": [{
+                "source_url": "https://vendor.example/pricing",
+                "content": "The Pro plan costs $20 monthly.",
+            }],
+        },
+    )
+
+    assert report["passed"] is False
+    assert any(
+        issue["type"] == "finding_integrity_failure"
+        for issue in report["audit_issues"]
+    )
+
+
+@pytest.mark.parametrize("verdict", ["unsupported", "uncertain"])
+def test_fact_checker_never_passes_unresolved_finding_even_if_audit_claims_passed(verdict):
+    sentence = "The Pro plan includes SSO."
+    report = build_fact_check_report(
+        sentence,
+        {
+            "passed": True,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": verdict,
+                "source_url": "",
+                "quote": "",
+            }],
+        },
+        {"sources": []},
+    )
+
+    assert report["passed"] is False
+    assert any(
+        issue["type"] == "finding_integrity_failure"
+        for issue in report["audit_issues"]
+    )
