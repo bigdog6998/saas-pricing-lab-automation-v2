@@ -110,6 +110,14 @@ def _repair_inputs():
             "checked_at": "2026-12-10T00:00:00Z",
             "content": "The Basic plan costs $10 monthly.",
         }],
+        "research": (
+            "## Claim-Level Evidence Map\\n"
+            "Claim: The Basic plan costs $10 monthly.\\n"
+            "Source URL: https://vendor.example/pricing\\n"
+            "Exact quotation: The Basic plan costs $10 monthly.\\n"
+            "Qualification: Monthly price as stated.\\n"
+            "Evidence status: DIRECT"
+        ),
         "research_policy": {
             "topic_class": "first_party_product_facts",
             "minimum_sources": 1,
@@ -166,7 +174,7 @@ def test_repair_agent_requires_claim_level_evidence_map():
 def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
     record = _repair_inputs()
     record["claim_evidence_map"][0]["quote"] = "The Enterprise plan is free."
-    with pytest.raises(ValueError, match="without matching source evidence"):
+    with pytest.raises(ValueError, match="cannot be rebuilt"):
         repair_article(
             article="# Draft\\n\\nA short draft.",
             research_record=record,
