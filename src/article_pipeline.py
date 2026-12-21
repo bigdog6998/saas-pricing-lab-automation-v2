@@ -48,6 +48,7 @@ from .article_writer import (
     write_article,
     PublishedQuotationLedgerMismatchError,
     validate_published_quotations,
+    validate_no_direct_quotations,
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
@@ -1441,6 +1442,18 @@ def create_article(
             research_record,
         )
 
+    # Enforce the finished-article policy on new and recovered drafts alike.
+    # Source verification is retained for repair diagnostics, but never waives
+    # the prohibition on direct quotations in an approved article.
+    try:
+        validate_no_direct_quotations(article_record["article"])
+    except Exception as error:
+        _record_stage_failure(
+            topic_id, "draft", error, checkpoint,
+            current_inputs, progress_path,
+        )
+        raise
+
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
         saved_progress = load_progress(
@@ -1667,8 +1680,10 @@ def create_article(
                 path=progress_path,
             )
 
-            # Repairs are untrusted: re-run the same exact quote gate before all reviews.
+            # Repairs are untrusted: verify original-source continuity first.
             _validate_article_quote_integrity(repaired_text, research_record)
+            # A source-verified quotation is still prohibited in finished prose.
+            validate_no_direct_quotations(repaired_text)
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(
