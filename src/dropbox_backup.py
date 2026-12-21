@@ -58,6 +58,21 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _validate_remote_backup_path(value: str) -> str:
+    """Limit remote file access to one ZIP directly inside the snapshots folder."""
+    if (
+        not isinstance(value, str)
+        or len(value) > 256
+        or not value.startswith("/snapshots/")
+        or value.count("/") != 2
+        or "\\" in value
+        or any(part in ("", ".", "..") for part in PurePosixPath(value).parts)
+        or not re.fullmatch(r"/snapshots/[A-Za-z0-9][A-Za-z0-9._-]{0,120}\\.zip", value)
+    ):
+        raise BackupError("Dropbox backup path must be a ZIP directly inside /snapshots.")
+    return value
+
+
 def _safe_relative(name: str) -> str:
     path = PurePosixPath(name)
     if (
@@ -211,9 +226,15 @@ def verify_backup_archive(archive_path: str | Path) -> dict:
                     _safe_relative(info.filename)
                 if info.file_size < 0:
                     raise BackupError("Backup archive contains an invalid entry.")
-            manifest = json.loads(archive.read(MANIFEST_NAME))
+            manifest = json.loads(
+                archive.read(MANIFEST_NAME),
+                parse_constant=lambda value: (_ for _ in ()).throw(
+                    ValueError(f"Invalid JSON constant: {value}")
+                ),
+            )
             if (
                 not isinstance(manifest, dict)
+                or isinstance(manifest.get("format_version"), bool)
                 or manifest.get("format_version") != 1
                 or not isinstance(manifest.get("files"), list)
             ):
@@ -299,6 +320,12 @@ class DropboxClient:
     """Minimal Dropbox API client using a refresh token and least-privilege app."""
 
     def __init__(self, app_key: str, app_secret: str, refresh_token: str, timeout: int = 30):
+        if (
+            not isinstance(timeout, (int, float))
+            or isinstance(timeout, bool)
+            or not 1 <= timeout <= 120
+        ):
+            raise BackupError("Dropbox request timeout must be between 1 and 120 seconds.")
         if not all(isinstance(value, str) and value.strip() for value in (
             app_key, app_secret, refresh_token
         )):
@@ -377,8 +404,7 @@ class DropboxClient:
         # The public upload method is a trust boundary: callers cannot bypass
         # integrity verification by invoking it without the orchestration layer.
         verify_backup_archive(path)
-        if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
-            raise BackupError("Dropbox backup path is invalid.")
+        remote_path = _validate_remote_backup_path(remote_path)
         token = self.access_token()
         argument = json.dumps({
             "path": remote_path,
@@ -429,8 +455,8 @@ class DropboxClient:
 
     def list_backups(self, folder: str = "/snapshots") -> list[dict]:
         """List all backup metadata pages; never downloads or deletes remote files."""
-        if not folder.startswith("/") or ".." in PurePosixPath(folder).parts:
-            raise BackupError("Dropbox backup folder is invalid.")
+        if folder != "/snapshots":
+            raise BackupError("Dropbox backup folder must be /snapshots.")
         listing_payload = {
             "path": folder,
             "recursive": False,
@@ -514,8 +540,7 @@ class DropboxClient:
         }
 
     def download(self, remote_path: str, destination: str | Path) -> dict:
-        if not remote_path.startswith("/") or ".." in PurePosixPath(remote_path).parts:
-            raise BackupError("Dropbox backup path is invalid.")
+        remote_path = _validate_remote_backup_path(remote_path)
         token = self.access_token()
         request = urllib.request.Request(
             f"{DROPBOX_CONTENT}/files/download",
