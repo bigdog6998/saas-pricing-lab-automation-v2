@@ -454,3 +454,25 @@ def test_page_lookup_includes_trashed_pages_before_creating_a_new_slug():
         if method == "GET" and "/pages?" in url
     ]
     assert "trash" in queried_statuses
+
+
+def test_page_diagnostic_queries_each_managed_page_status_once():
+    from src import wordpress_page_diagnostic
+    from src.wordpress_page_builder import LOOKUP_STATUSES
+
+    class EmptyInventoryBuilder:
+        api_root = "https://staging.saaspricinglab.com/wp-json/wp/v2"
+
+        def __init__(self):
+            self.statuses = []
+
+        def _request(self, method, url):
+            self.statuses.append(
+                parse_qs(urlsplit(url).query).get("status[]", [""])[0]
+            )
+            return []
+
+    builder = EmptyInventoryBuilder()
+    wordpress_page_diagnostic._unexpected_slug_candidates(builder, PAGES[:1])
+    assert builder.statuses == list(LOOKUP_STATUSES)
+    assert len(builder.statuses) == len(set(builder.statuses))
