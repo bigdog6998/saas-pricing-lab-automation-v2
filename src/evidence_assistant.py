@@ -61,7 +61,8 @@ ASSERTED_VENDOR_FACT = re.compile(
 NAMED_ENTITY_FACT = re.compile(
     r"\b[A-Z][A-Za-z0-9&.+-]*(?:\s+[A-Z][A-Za-z0-9&.+-]*){0,2}"
     r"\s+(?:costs?|charges?|includes?|offers?|provides?|supports?|"
-    r"allows?|requires?|guarantees?)\b"
+    r"allows?|requires?|guarantees?|has|have|had|is|are|was|were|"
+    r"contains?|uses?|serves?|operates?)\b"
 )
 
 
