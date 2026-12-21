@@ -196,9 +196,12 @@ class WordPressDraftClient:
             ) from error
 
     def _lookup(self, slug):
+        # Include every readable post status. Restricting this lookup to
+        # drafts can hide a published post with the same deterministic slug,
+        # causing WordPress to create a suffixed duplicate on the next POST.
         query = urlencode({
             "slug": slug,
-            "status": "draft",
+            "status": "any",
             "context": "edit",
             "_fields": "id,slug,status,title,content,excerpt,featured_media",
         })
