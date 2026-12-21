@@ -148,7 +148,7 @@ def load_progress(path=DEFAULT_PATH, include_content=True):
 
     if (
         not isinstance(data, dict)
-        or data.get("version") != 1
+        or isinstance(data.get("version"), bool) or data.get("version") != 1
         or not isinstance(data.get("topics"), dict)
     ):
         raise ValueError("Saved progress has an invalid format.")
