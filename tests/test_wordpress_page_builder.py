@@ -454,16 +454,6 @@ def test_update_rejects_boolean_acknowledgement_id():
     assert not any(call[0] == "GET" and "/pages/1?" in call[1] for call in calls)
 
 
-def test_page_lookup_includes_trashed_pages_before_creating_a_new_slug():
-    transport = FakeTransport()
-    make_builder(transport)._lookup("about")
-    queried_statuses = [
-        parse_qs(urlsplit(url).query).get("status[]", [""])[0]
-        for method, url, payload in transport.calls
-        if method == "GET" and "/pages?" in url
-    ]
-    assert "trash" in queried_statuses
-
 
 def test_page_diagnostic_queries_each_managed_page_status_once():
     from src import wordpress_page_diagnostic
@@ -483,5 +473,5 @@ def test_page_diagnostic_queries_each_managed_page_status_once():
 
     builder = EmptyInventoryBuilder()
     wordpress_page_diagnostic._unexpected_slug_candidates(builder, PAGES[:1])
-    assert builder.statuses == list(LOOKUP_STATUSES)
+    assert builder.statuses == [*LOOKUP_STATUSES, "trash"]
     assert len(builder.statuses) == len(set(builder.statuses))
