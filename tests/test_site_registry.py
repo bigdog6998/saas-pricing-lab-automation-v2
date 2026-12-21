@@ -127,3 +127,22 @@ def test_registry_requires_explicit_boolean_permissions(tmp_path):
     site["enabled"] = "yes"
     with pytest.raises(SiteRegistryError, match="explicit booleans"):
         load_sites(write_registry(tmp_path, [site]))
+
+
+def test_registry_rejects_boolean_schema_version(tmp_path):
+    path = tmp_path / "sites.json"
+    path.write_text(
+        json.dumps({"schema_version": True, "sites": [valid_site()]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(SiteRegistryError, match="schema is unsupported"):
+        load_sites(path)
+
+
+def test_registry_rejects_oversized_file_before_json_parsing(tmp_path):
+    from src.site_registry import MAX_REGISTRY_BYTES
+
+    path = tmp_path / "sites.json"
+    path.write_bytes(b" " * (MAX_REGISTRY_BYTES + 1))
+    with pytest.raises(SiteRegistryError, match="exceeds its allowed size"):
+        load_sites(path)
