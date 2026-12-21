@@ -254,7 +254,7 @@ def test_non_draft_page_is_never_modified(status):
     transport = FakeTransport([existing])
     with pytest.raises(PageBuilderConflictError):
         make_builder(transport).upsert_draft(spec)
-    assert not any(call[0] == "POST" for call in calls)
+    assert not any(call[0] == "POST" for call in transport.calls)
 
 
 def test_duplicate_slug_is_blocked():
@@ -423,7 +423,7 @@ def test_lookup_rejects_malformed_or_mismatched_records_before_any_write(bad_rec
 
     with pytest.raises(page_builder_module.PageBuilderError, match="invalid or mismatched"):
         make_builder(malformed_transport).upsert_draft(spec)
-    assert not any(call[0] == "POST" for call in transport.calls)
+    assert not any(call[0] == "POST" for call in calls)
 
 
 @pytest.mark.parametrize("returned_id", [True, 0, -1, "101"])
