@@ -640,3 +640,62 @@ def test_dropbox_listing_rejects_snapshot_larger_than_archive_limit(monkeypatch)
     })
 
     assert client.list_backups() == []
+
+
+def test_dropbox_rejects_remote_backup_paths_outside_snapshots(tmp_path, monkeypatch):
+    root = _source(tmp_path)
+    archive = tmp_path / "snapshot.zip"
+    create_backup_archive(root, archive)
+    client = DropboxClient("key", "secret", "refresh")
+    called = []
+    monkeypatch.setattr(client, "access_token", lambda: called.append(True) or "token")
+
+    for remote_path in (
+        "/other-folder/snapshot.zip",
+        "/snapshots/../outside.zip",
+        "/snapshots/nested/snapshot.zip",
+        "/snapshots/not-a-zip.txt",
+        "/snapshots\\\\outside.zip",
+    ):
+        with pytest.raises(BackupError, match="directly inside /snapshots"):
+            client.upload(archive, remote_path)
+        with pytest.raises(BackupError, match="directly inside /snapshots"):
+            client.download(remote_path, tmp_path / "download.zip")
+
+    assert called == []
+
+
+def test_dropbox_listing_cannot_create_or_read_arbitrary_folders(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    called = []
+    monkeypatch.setattr(client, "_api_json", lambda *args, **kwargs: called.append(args))
+    with pytest.raises(BackupError, match="must be /snapshots"):
+        client.list_backups("/other-folder")
+    assert called == []
+
+
+@pytest.mark.parametrize("timeout", [0, -1, 121, True, "30"])
+def test_dropbox_client_rejects_invalid_timeouts(timeout):
+    with pytest.raises(BackupError, match="timeout"):
+        DropboxClient("key", "secret", "refresh", timeout=timeout)
+
+
+def test_backup_manifest_rejects_boolean_format_version(tmp_path):
+    root = _source(tmp_path)
+    archive = tmp_path / "snapshot.zip"
+    create_backup_archive(root, archive)
+    changed = tmp_path / "boolean-version.zip"
+
+    with zipfile.ZipFile(archive, "r") as source, zipfile.ZipFile(
+        changed, "w", compression=zipfile.ZIP_DEFLATED
+    ) as target:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename == "backup-manifest.json":
+                manifest = json.loads(data)
+                manifest["format_version"] = True
+                data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+            target.writestr(item.filename, data)
+
+    with pytest.raises(BackupError, match="manifest is invalid"):
+        verify_backup_archive(changed)
