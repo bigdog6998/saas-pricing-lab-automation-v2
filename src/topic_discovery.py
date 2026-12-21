@@ -18,6 +18,10 @@ DEFAULT_COMPARISON_PAIRS_PATH = (
 MAX_PAIR_CONFIG_BYTES = 20_000
 
 
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 def _normalized_title(value):
     return " ".join(re.findall(r"[a-z0-9]+", value.lower()))
 
@@ -31,8 +35,11 @@ def _load_pairs(path):
     if len(raw) > MAX_PAIR_CONFIG_BYTES:
         raise ValueError("Comparison discovery configuration exceeds its size limit.")
     try:
-        pairs = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
+        pairs = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as error:
         raise ValueError("Comparison discovery configuration is invalid.") from error
     if not isinstance(pairs, list) or len(pairs) > 50:
         raise ValueError("Comparison discovery configuration is invalid.")
