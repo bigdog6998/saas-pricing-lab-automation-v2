@@ -254,6 +254,28 @@ def test_article_writer_fails_closed_instead_of_rewriting_after_quote_validation
 
 
 
+def test_article_writer_rejects_non_direct_claim_from_unknown_source(monkeypatch):
+    record = valid_research_record()
+    record["claim_evidence_map"].append({
+        "claim": "An unverified competitor comparison.",
+        "source_url": "https://unlisted.example/review",
+        "quote": "",
+        "qualification": "Insufficient evidence.",
+        "evidence_status": "AMBIGUOUS",
+    })
+    fake_client = setup_fake_client(monkeypatch)
+
+    with pytest.raises(ValueError, match="outside the fetched source inventory"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
+
+    assert fake_client.models.calls == 0
+    assert fake_client.closed is False
+
+
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     result = article_writer.write_article(
