@@ -159,6 +159,22 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
 
 
 
+def test_smoke_workflow_scopes_gemini_secret_to_live_api_step_only():
+    workflow = (
+        ROOT / ".github" / "workflows" / "article-pipeline-smoke-test.yml"
+    ).read_text(encoding="utf-8")
+    live_step = _step_block(workflow, "Run isolated article pipeline test")
+    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in live_step
+    job_block = workflow.split("  jobs:\n", 1)[1]
+    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" not in job_block.split(
+        "      - name: Run isolated article pipeline test", 1
+    )[0]
+    offline_step = _step_block(
+        workflow, "Run offline safety tests before live smoke test"
+    )
+    assert 'GEMINI_API_KEY: ""' in offline_step
+
+
 def test_dropbox_oauth_workflow_never_follows_authenticated_redirects():
     workflow = (
         ROOT / ".github" / "workflows" / "dropbox-oauth-setup.yml"
