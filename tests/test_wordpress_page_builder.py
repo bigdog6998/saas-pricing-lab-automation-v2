@@ -7,6 +7,7 @@ from src.wordpress_page_builder import (
     CONTACT_EMAIL,
     PAGES,
     PageBuilderConflictError,
+    PageBuilderError,
     PageBuilderResponseError,
     PageBuilderTransportError,
     PageSpec,
@@ -92,6 +93,22 @@ def test_only_staging_host_is_accepted():
     ):
         with pytest.raises(ValueError):
             WordPressPageBuilder(url, "saas_automation", "password")
+
+
+@pytest.mark.parametrize("user_id", [True, 0, -1, "4"])
+def test_identity_verification_rejects_invalid_user_ids(user_id):
+    class InvalidIdentity(FakeTransport):
+        def __call__(self, method, url, payload, headers, timeout):
+            if url.endswith("/users/me?context=edit"):
+                return {
+                    "id": user_id,
+                    "username": "saas_automation",
+                    "roles": ["saas_automation"],
+                }
+            return super().__call__(method, url, payload, headers, timeout)
+
+    with pytest.raises(PageBuilderError, match="could not be verified"):
+        make_builder(InvalidIdentity()).verify_identity()
 
 
 def test_all_eight_managed_pages_are_unique_and_use_hosting_email():
