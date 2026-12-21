@@ -443,3 +443,14 @@ def test_update_rejects_boolean_acknowledgement_id():
         make_builder(malformed_update_response).upsert_draft(spec)
     assert sum(call[0] == "POST" for call in calls) == 1
     assert not any(call[0] == "GET" and "/pages/1?" in call[1] for call in calls)
+
+
+def test_page_lookup_includes_trashed_pages_before_creating_a_new_slug():
+    transport = FakeTransport()
+    make_builder(transport)._lookup("about")
+    queried_statuses = [
+        parse_qs(urlsplit(url).query).get("status[]", [""])[0]
+        for method, url, payload in transport.calls
+        if method == "GET" and "/pages?" in url
+    ]
+    assert "trash" in queried_statuses
