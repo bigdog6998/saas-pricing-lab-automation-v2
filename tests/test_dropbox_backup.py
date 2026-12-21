@@ -40,6 +40,23 @@ def _source(tmp_path):
     return root
 
 
+def test_backup_rejects_symlinked_source_directory(tmp_path):
+    actual = tmp_path / "actual-data"
+    actual.mkdir()
+    (actual / "progress.json").write_text('{"version":1,"topics":{}}', encoding="utf-8")
+    (actual / "topics.json").write_text('{"version":1,"topics":{}}', encoding="utf-8")
+    linked = tmp_path / "data-link"
+    try:
+        linked.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="source directory.*symbolic link"):
+        create_backup_archive(linked, tmp_path / "backup.zip")
+
+    assert not (tmp_path / "backup.zip").exists()
+
+
 def test_compressed_archive_has_manifest_and_required_files(tmp_path):
     root = _source(tmp_path)
     archive = tmp_path / "snapshot.zip"
