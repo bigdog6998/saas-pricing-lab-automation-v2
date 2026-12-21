@@ -404,6 +404,69 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
 
 
 
+@pytest.mark.parametrize(
+    "failure_record",
+    [
+        {},
+        {"attempt_count": 0},
+        {"attempt_count": -1},
+        {"attempt_count": True},
+        {"attempt_count": "3"},
+    ],
+)
+def test_failed_job_with_invalid_retry_counter_is_held_for_review(
+    monkeypatch,
+    tmp_path,
+    failure_record,
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    job = valid_job()
+    path = tmp_path / "progress.json"
+    save_progress(
+        job["topic_id"],
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": failure_record,
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "additional_source_urls": job.get("additional_source_urls", []),
+                "approved_domains": sorted(
+                    job_runner.expand_approved_domains(["example.com"])
+                ),
+                "vendor_domains": ["example.com"],
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
+            },
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail(
+            "An invalid retry counter must not permit an automatic retry."
+        ),
+    )
+
+    result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == [job["topic_id"]]
+    assert result["published"] is False
+
+
 def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
     from src.progress_store import save_progress
 
