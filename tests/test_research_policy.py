@@ -198,6 +198,8 @@ def test_source_guardrails_allow_one_page_for_narrow_customer_sentiment_scope():
 def test_source_guardrails_accept_three_independent_domains_for_sentiment():
     policy = build_research_policy(prompt="Customer reviews and satisfaction for CRM software")
     report = evaluate_research_sources({
+        "title": "CRM Customer Reviews",
+        "prompt": "Customer reviews and satisfaction for CRM software",
         "research_policy": policy,
         "sources": [
             make_source(
