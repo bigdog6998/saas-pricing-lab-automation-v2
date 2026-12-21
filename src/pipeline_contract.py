@@ -13,7 +13,7 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 4
+CONTRACT_SCHEMA_VERSION = 5
 EDITORIAL_POLICY_VERSION = 3
 MIN_ARTICLE_WORDS = 300
 MAX_ARTICLE_WORDS = None
@@ -92,6 +92,7 @@ REQUIRED_GATES = (
     "claim_ledger",
     "article_preflight",
     "independent_evidence_audit",
+    "fact_check_integrity",
     "citation_integrity",
     "specialist_review",
     "editorial_quality",
