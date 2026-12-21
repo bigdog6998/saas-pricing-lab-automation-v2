@@ -457,14 +457,13 @@ def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
     record["source_quality_audit"] = evaluate_research_sources(record)
     record["claim_evidence_map"][0]["quote"] = quote_text
     record["claim_evidence_map"][0]["qualification"] = qualification
-    record["research"] = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Basic plan costs $10 monthly.\\n"
-        "Source URL: https://vendor.example/pricing\\n"
-        f"Exact quotation: {quote_text}\\n"
-        f"Qualification: {qualification}\\n"
-        "Evidence status: DIRECT"
-    )
+    record["research"] = f"""## Claim-Level Evidence Map
+Claim: The Basic plan costs $10 monthly.
+Source URL: https://vendor.example/pricing
+Exact quotation: {quote_text}
+Qualification: {qualification}
+Evidence status: DIRECT
+"""
     captured = {}
 
     class FakeClient:
