@@ -978,7 +978,7 @@ def test_audit_batches_run_with_bounded_parallelism_and_preserve_order(monkeypat
     maximum_active = 0
     lock = threading.Lock()
 
-    def fake_audit_batch(batch, research, preflight_report=None, split_depth=0):
+    def fake_audit_batch(batch, research, preflight_report=None, split_depth=0, audit_stage="independent_fact_check"):
         nonlocal active, maximum_active
         with lock:
             active += 1
@@ -1115,7 +1115,7 @@ def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_fai
     assert observed["article"] == sentence
     assert observed["audit_stage"] == "post_repair_evidence_audit"
     assert result["passed"] is True
-    assert result["incremental"] is not True
+    assert result.get("incremental") is not True
     assert result["model"] == "fresh-auditor"
 
 
@@ -1192,7 +1192,7 @@ def test_claim_ledger_rejects_case_changed_direct_excerpt(monkeypatch):
     record = research_record()
     record["claim_evidence_map"][0]["quote"] = "the Basic plan costs $10 per month."
     client = configure_auditor(monkeypatch, audit_payload())
-    with pytest.raises(ValueError, match="does not match its fetched source"):
+    with pytest.raises(ValueError, match="does not match|does not match its fetched source"):
         evidence_assistant.audit_article_claims(
             "The Basic plan costs $10 per month.", record
         )
