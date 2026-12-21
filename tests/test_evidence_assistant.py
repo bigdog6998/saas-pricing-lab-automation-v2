@@ -1200,3 +1200,19 @@ def test_auditor_rejects_case_changed_internal_evidence_excerpt(monkeypatch):
     result = evidence_assistant.audit_article_claims(sentence, research_record())
     assert result["passed"] is False
     assert "quote_not_found_in_source" in result["failure_issue_counts"]
+
+
+def test_evidence_auditor_rejects_ledger_snapshot_changed_after_original_brief(monkeypatch):
+    record = research_record()
+    record["claim_evidence_map"][0]["claim"] = "The Basic plan costs $999 per month."
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        evidence_assistant.genai,
+        "Client",
+        lambda **kwargs: pytest.fail("Model client must not be created."),
+    )
+    with pytest.raises(ValueError, match="cannot be rebuilt|does not match"):
+        evidence_assistant.audit_article_claims(
+            "The Basic plan costs $10 per month.",
+            record,
+        )
