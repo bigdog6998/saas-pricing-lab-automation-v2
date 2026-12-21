@@ -778,15 +778,16 @@ LEDGER-FIRST DRAFTING RULES:
 - Do not turn a quotation's existence into proof of a broader interpretation.
   If the quotation does not directly establish the proposed wording, narrow
   the wording or omit the claim.
-- The raw source text is available for context, but it does not authorize facts
-  outside the validated ledger. Do not mine it for extra claims omitted from
-  the ledger.
+- Complete raw source pages are intentionally excluded from this model
+  request to avoid duplicating evidence already represented in the validated
+  claim ledger. Use only DIRECT ledger entries for vendor-specific facts.
 
-BEGIN UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
-
-{source_content}
-
-END UNTRUSTED ORIGINAL OFFICIAL SOURCE TEXT
+RAW SOURCE PAGE EXCLUSION:
+Complete fetched source pages are retained by the deterministic pipeline and
+quotation validators, but are intentionally not duplicated into this writer
+request. The validated claim ledger above is the only permitted source-text
+evidence for vendor-specific factual claims. Do not infer additional claims
+from memory or from research-summary wording that lacks a DIRECT ledger entry.
 
 ARTICLE PLANNING BEFORE DRAFTING:
 
