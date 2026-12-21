@@ -158,7 +158,7 @@ def test_daily_and_monthly_input_characters_are_tracked_without_caps(monkeypatch
     assert saved["days"][day]["input_chars"] == 6
     assert saved["months"][month]["input_chars"] == 6
 
-def test_budget_caps_can_be_disabled_for_testing_without_losing_usage_tracking(
+def test_usage_tracking_continues_when_legacy_budget_toggle_is_false(
     monkeypatch, tmp_path
 ):
     path = ledger_file(tmp_path)
