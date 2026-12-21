@@ -83,6 +83,17 @@ def test_sitemap_rejects_wrong_root_and_malformed_xml():
         validate_sitemap_xml("<urlset>")
 
 
+def test_sitemap_converts_parser_recursion_failure_to_safe_validation_error(monkeypatch):
+    from src import seo_audit
+
+    def deeply_nested(_raw):
+        raise RecursionError("parser nesting limit")
+
+    monkeypatch.setattr(seo_audit.ElementTree, "fromstring", deeply_nested)
+    with pytest.raises(ValueError, match="nesting limits"):
+        validate_sitemap_xml("<urlset/>")
+
+
 def test_sitemap_rejects_dtd_and_entity_declarations():
     xml = f'<!DOCTYPE urlset [<!ENTITY x "expanded">]><urlset xmlns="{NS}"></urlset>'
     with pytest.raises(ValueError, match="DTD or entity"):
