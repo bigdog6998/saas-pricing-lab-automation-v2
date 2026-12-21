@@ -277,7 +277,15 @@ def create_wordpress_draft(
         raise WordPressConflictError("The saved article checkpoint is invalid.")
 
     previous_draft = previous_checkpoint.get("wordpress_draft")
-    if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
+    if "wordpress_draft" in previous_checkpoint and (
+        not isinstance(previous_draft, dict)
+        or not isinstance(previous_draft.get("post_id"), int)
+        or isinstance(previous_draft.get("post_id"), bool)
+        or previous_draft["post_id"] <= 0
+        or previous_draft.get("slug") != "spl-" + topic_id
+        or previous_draft.get("status") != "draft"
+        or not isinstance(previous_draft.get("recovered"), bool)
+    ):
         raise WordPressConflictError("The saved WordPress draft checkpoint is invalid.")
 
     pending_image_marker = previous_checkpoint.get("wordpress_featured_image_pending")
