@@ -7,13 +7,8 @@ the legal-page planner keeps them visible as owner-input requirements.
 SAAS_PRICING_LAB_PROFILE = {
     "site_name": "SaaS Pricing Lab",
     "site_url": "https://saaspricinglab.com",
-    "owner_identity": (
-        "SaaS Pricing Lab is operated personally by an individual. It is not "
-        "currently represented as an LLC or corporation. The public-facing "
-        "publication identity is SaaS Pricing Lab; no personal name should be "
-        "displayed in the public-facing policy."
-    ),
-    "contact_email": "contact@saaspricinglab.com",
+    "owner_identity": "",
+    "contact_email": "",
     "site_purpose": (
         "An independent informational website that helps individuals and "
         "businesses understand software pricing, compare SaaS plans, evaluate "
@@ -49,11 +44,7 @@ SAAS_PRICING_LAB_PROFILE = {
     "third_party_services": "",
     "data_retention": "",
     "privacy_rights_process": "",
-    "children_privacy": (
-        "The site is intended for a general audience and is not directed toward "
-        "children under 13. Actual age-related collection and applicable legal "
-        "requirements must be reviewed before publication."
-    ),
+    "children_privacy": "",
     "international_data_transfers": "",
     "contact_form_and_comments": "",
     "privacy_effective_date": "",
@@ -80,7 +71,7 @@ SAAS_PRICING_LAB_PROFILE = {
         "sponsored articles, or paid product placements are planned. This statement "
         "must be updated before any monetization practice changes."
     ),
-    "corrections_contact": "contact@saaspricinglab.com",
+    "corrections_contact": "",
     "corrections_process": (
         "Readers may report a suspected error by emailing the page URL, the statement "
         "at issue, and supporting evidence to contact@saaspricinglab.com. The planned "
