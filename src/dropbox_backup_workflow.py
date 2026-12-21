@@ -59,6 +59,8 @@ def restore_latest(
         os.replace(previous, target)
     if not target.is_dir():
         raise BackupError("Existing progress directory is unavailable.")
+    if (target / "gemini_usage.json").is_symlink():
+        raise BackupError("The current Gemini usage ledger must not be a symbolic link.")
 
     if minimum_run_id is None:
         minimum_run_id = os.getenv("DROPBOX_RESTORE_MIN_RUN_ID", "0")
@@ -97,8 +99,6 @@ def restore_latest(
         # its counters when such a legacy snapshot is applied.
         current_ledger = target / "gemini_usage.json"
         restored_ledger = restored / "gemini_usage.json"
-        if current_ledger.is_symlink():
-            raise BackupError("The current Gemini usage ledger must not be a symbolic link.")
         if current_ledger.is_file() and not restored_ledger.exists():
             shutil.copy2(current_ledger, restored_ledger)
 
