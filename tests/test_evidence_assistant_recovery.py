@@ -139,7 +139,7 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
 def test_audit_batch_has_no_total_request_or_wall_clock_budget(monkeypatch):
     calls = []
 
-    def fake_audit(article, research_record, preflight_report=None):
+    def fake_audit(article, research_record, preflight_report=None, audit_stage="independent_fact_check"):
         calls.append(article)
         return {"passed": True, "sentences": [article]}
 
