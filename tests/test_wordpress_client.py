@@ -34,7 +34,12 @@ class FakeWordPress:
                     post for post in self.posts
                     if post["slug"] == slug
                 ]
-                if status_filter != "any":
+                if status_filter == "any":
+                    matches = [
+                        post for post in matches
+                        if post["status"] != "trash"
+                    ]
+                else:
                     matches = [
                         post for post in matches
                         if post["status"] == status_filter
@@ -662,3 +667,22 @@ def test_client_rejects_non_dedicated_username_before_network_access():
             "site-user",
             "application-password",
         )
+
+
+def test_trashed_post_marker_blocks_recreation():
+    fake = FakeWordPress()
+    fake.posts.append({
+        "id": 102,
+        "slug": "spl-crm-pricing",
+        "status": "trash",
+        "title": {"raw": "Old CRM Pricing"},
+        "content": {"raw": "Old content"},
+        "excerpt": {"raw": ""},
+        "featured_media": 0,
+    })
+    client = make_client(fake)
+
+    with pytest.raises(WordPressConflictError, match="already uses this topic marker"):
+        client.create_draft("crm-pricing", "CRM Pricing", "New content")
+
+    assert fake.post_calls == 0
