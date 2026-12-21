@@ -710,3 +710,27 @@ def test_discovery_deduplicates_repeated_seeds_before_applying_source_limit(monk
     )
     assert result == urls
     assert result.report["target_met"] is True
+
+
+@pytest.mark.parametrize(
+    "target_sources,target_domains,target_independent_domains",
+    [
+        (3, 4, 2),
+        (4, 3, 4),
+    ],
+)
+def test_discovery_rejects_impossible_diversity_targets(
+    target_sources, target_domains, target_independent_domains
+):
+    with pytest.raises(ValueError, match="targets are invalid"):
+        source_discovery.discover_official_source_urls(
+            topic_id="impossible-targets",
+            title="Impossible source targets",
+            research_prompt="Find sources.",
+            seed_urls=["https://vendor.example/pricing"],
+            approved_domains=["vendor.example"],
+            max_sources=5,
+            target_sources=target_sources,
+            target_domains=target_domains,
+            target_independent_domains=target_independent_domains,
+        )
