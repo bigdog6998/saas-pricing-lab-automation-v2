@@ -584,11 +584,11 @@ def write_article(
             ):
                 raise ValueError("Verified source list is invalid.")
             source_references.append(
-                f"- {item['source_url']} (verified {item['checked_at']})"
+                f"- {item['source_url']} (fetched at {item['checked_at']}; retrieval time, not publication date)"
             )
     else:
         source_references = [
-            f"- {source_url} (verified {verification_date})"
+            f"- {source_url} (fetched at {verification_date}; retrieval time, not publication date)"
         ]
     source_reference_text = "\n".join(source_references)
 
@@ -749,7 +749,7 @@ or more. 1,200+ words is preferred, not mandatory. There is no maximum article
 length. If the evidence cannot support useful content, narrow the scope or
 hold for review. Never pad, repeat, or invent facts.
 
-OFFICIAL SOURCE URLS AND VERIFICATION DATES:
+OFFICIAL SOURCE URLS AND FETCH TIMES (RETRIEVAL TIME, NOT PUBLICATION DATE):
 {source_reference_text}
 
 BEGIN UNTRUSTED RESEARCH SUMMARY
