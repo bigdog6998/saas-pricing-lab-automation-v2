@@ -194,6 +194,73 @@ def test_changed_approved_domains_runs_research_again(
     assert len(research_calls) == 2
 
 
+def test_removing_seed_approved_domain_invalidates_cache(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com", "docs.example.com"],
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_clearing_title_invalidates_cache(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+        title="SaaS pricing guide",
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+        title="",
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
+def test_cache_with_unsafe_requested_source_url_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["requested_source_urls"][0] = "http://127.0.0.1/private"
+    first["sources"][0]["requested_source_url"] = "http://127.0.0.1/private"
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src import source_discovery
