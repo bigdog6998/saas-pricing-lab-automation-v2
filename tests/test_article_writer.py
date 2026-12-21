@@ -136,7 +136,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
 
 
 
-def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct_ledger(monkeypatch):
+def test_article_writer_rejects_source_quote_missing_from_direct_ledger(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
@@ -147,22 +147,11 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
         "## Pricing Considerations\n\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    corrected_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "The vendor provides pricing details for evaluation. "
-        "[Source 1](https://example.com/pricing)"
-    )
-    responses = [
-        type("Response", (), {"text": invalid_article})(),
-        type("Response", (), {"text": corrected_article})(),
-    ]
     prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return type("Response", (), {"text": invalid_article})(), primary_model
 
     monkeypatch.setattr(
         article_writer,
@@ -170,41 +159,38 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
         fake_generate,
     )
 
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert result["article"] == invalid_article.replace("“Another statement.”", "Another statement.")
     assert len(prompts) == 1
-    assert "MANDATORY QUOTATION CORRECTION" not in prompts[0]
     assert fake_client.closed is True
 
 
 
-def test_article_writer_does_not_run_a_second_full_article_generation_for_quote_issues(monkeypatch):
+def test_article_writer_rejects_fabricated_quotation_without_retrying_full_generation(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     invalid = FakeResponse()
     invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
-    corrected = FakeResponse()
-    responses = [invalid, corrected]
     prompts = []
+
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return invalid, primary_model
+
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=valid_research_record(),
-        primary_keyword="best CRM software",
-    )
-    expected = invalid.text.replace("“", "").replace("”", "")
-    assert result["article"] == expected
+
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
     assert len(prompts) == 1
-    assert "MANDATORY NO-QUOTATION CORRECTION" not in prompts[0]
-    assert "A fabricated quotation that is not in the source." in result["article"]
-    assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
 
 
@@ -895,8 +881,8 @@ def test_article_writer_still_rejects_changed_numeric_values_after_normalization
 
 
 
-def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_ledger(monkeypatch):
-    setup_fake_client(monkeypatch)
+def test_writer_rejects_source_verbatim_wording_instead_of_stripping_quote_marks(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
     record["source_content_length"] = len(record["source_content"])
@@ -906,23 +892,20 @@ def test_writer_removes_marks_from_source_verbatim_wording_missing_from_direct_l
         "## Pricing Considerations\n\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
-        prompts.append(prompt)
         return type("Response", (), {"text": source_verbatim_article})(), primary_model
 
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert len(prompts) == 1
-    assert "Another statement." in result["article"]
-    assert "“Another statement.”" not in result["article"]
     assert "Another statement." in record["source_content"]
+    assert fake_client.closed is True
 
 
 
@@ -1139,3 +1122,37 @@ def test_short_changed_original_quote_is_detected_by_continuity_guard():
     repaired = 'The vendor calls it “Pro”.'
     with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
         article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+def test_final_article_policy_rejects_source_verified_direct_quote():
+    article = (
+        'The vendor states, "Official CRM pricing details from the vendor website." '
+        "[Source](https://example.com/pricing)."
+    )
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations(article)
+
+
+def test_final_article_policy_rejects_curly_quotes_and_single_quoted_terms():
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations("The page calls this “annual billing.”")
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations("The plan is labelled 'premium'.")
+
+
+def test_final_article_policy_allows_contractions_and_markdown_link_titles():
+    article = (
+        "The vendor doesn't publish every billing detail. "
+        '[Source](https://example.com/pricing "Official pricing page").'
+    )
+    article_writer.validate_no_direct_quotations(article)
+
+
+def test_final_article_policy_allows_paraphrased_prose_without_quotes():
+    article = (
+        "# CRM Pricing\\n\\n"
+        "The vendor provides pricing details on its official website.\\n\\n"
+        "## What buyers should compare\\n\\n"
+        "Review billing periods and included features before choosing a plan."
+    )
+    article_writer.validate_no_direct_quotations(article)

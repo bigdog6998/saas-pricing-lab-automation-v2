@@ -429,6 +429,32 @@ def validate_published_quotations(
             )
 
 
+def validate_no_direct_quotations(article: str) -> None:
+    """Reject direct quotations in finished article prose, even if source-verified."""
+    if not isinstance(article, str):
+        raise ValueError("Article text is invalid for final quotation-policy validation.")
+
+    # Ignore Markdown link syntax and reference definitions, including optional
+    # quoted link-title metadata. Only article prose is checked.
+    scan = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', "", article)
+    scan = re.sub(r'(?mi)^\s*\[[^\]\n]+\]:\s*(?:<[^>\n]+>|\S+).*$', "", scan)
+    patterns = (
+        r'"([^"\n]+)"',
+        r"“([^”\n]+)”",
+        r"„([^”\n]+)”",
+        r"‘([^’\n]+)’",
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, scan)
+        if match:
+            raise ValueError(
+                "Finished article contains direct quotation wording; "
+                "rewrite it as an independently phrased paraphrase or remove it. "
+                f"Quotation detected: {match.group(1)[:120]!r}"
+            )
+
+
 def remove_unapproved_quote_marks(
     article: str, source_records: list, claim_evidence_map: list
 ) -> str:
@@ -958,13 +984,12 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
-        # No direct quotations are permitted in published prose. Strip quote
-        # delimiters; the remaining claims still face every evidence gate.
-        article = remove_repair_changed_quote_marks("", article)
-        # The writer is a single drafting stage, not a second rewrite agent.
-        # Remove quote delimiters once, then fail closed if any substantial
-        # quotation still violates source/ledger validation. The dedicated
-        # correction-only repair stage handles actionable article findings.
+        # Reject direct quotations before any transformation can hide them.
+        # Never convert copied source wording into apparent paraphrase by
+        # merely deleting its quotation delimiters.
+        validate_no_direct_quotations(article)
+        # Retain exact-source/DIRECT-ledger validation as a separate integrity
+        # check; it does not waive the no-direct-quotation publication policy.
         validate_published_quotations(
             article, publication_sources, claim_ledger
         )

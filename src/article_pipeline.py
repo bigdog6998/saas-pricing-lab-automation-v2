@@ -48,6 +48,7 @@ from .article_writer import (
     write_article,
     PublishedQuotationLedgerMismatchError,
     validate_published_quotations,
+    validate_no_direct_quotations,
     add_missing_direct_quote_links,
     remove_unapproved_quote_marks,
     validate_repair_quotation_continuity,
@@ -1441,6 +1442,18 @@ def create_article(
             research_record,
         )
 
+    # Enforce the finished-article policy on new and recovered drafts alike.
+    # Source verification is retained for repair diagnostics, but never waives
+    # the prohibition on direct quotations in an approved article.
+    try:
+        validate_no_direct_quotations(article_record["article"])
+    except Exception as error:
+        _record_stage_failure(
+            topic_id, "draft", error, checkpoint,
+            current_inputs, progress_path,
+        )
+        raise
+
     # Stage 3: Always run current quality checks, including on recovered drafts.
     try:
         saved_progress = load_progress(
@@ -1610,23 +1623,19 @@ def create_article(
                 break
 
             repaired_text = repair_report["article"]
-            # Compare repaired quotations with the original draft. Any changed
-            # wording must be an exact DIRECT-ledger quotation from the same
-            # fetched source; the publication validator independently checks it.
+            # Compare repaired quotations with the original draft first.
+            # A repair must not alter, reconstruct, or conceal quotation text.
             validate_repair_quotation_continuity(
                 article_record["article"],
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
+            # Enforce the finished-article policy on the raw repair output,
+            # before citation handling or any other transformation.
+            validate_no_direct_quotations(repaired_text)
             # Retain citation repair as a safety net for source-linked claims.
             repaired_text = add_missing_direct_quote_links(
-                repaired_text,
-                research_record.get("sources", []),
-                research_record.get("claim_evidence_map", []),
-            )
-            # Defensive cleanup: no direct quotation may survive to approval.
-            repaired_text = remove_unapproved_quote_marks(
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
@@ -1667,8 +1676,10 @@ def create_article(
                 path=progress_path,
             )
 
-            # Repairs are untrusted: re-run the same exact quote gate before all reviews.
+            # Repairs are untrusted: verify original-source continuity first.
             _validate_article_quote_integrity(repaired_text, research_record)
+            # A source-verified quotation is still prohibited in finished prose.
+            validate_no_direct_quotations(repaired_text)
 
             # Every repaired version must pass the same fresh independent gates.
             preflight_report = analyze_article_draft(
