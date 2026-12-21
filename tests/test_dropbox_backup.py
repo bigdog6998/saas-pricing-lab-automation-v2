@@ -787,6 +787,7 @@ def test_dropbox_upload_rejects_malformed_acknowledgements(tmp_path, monkeypatch
     archive = tmp_path / "snapshot.zip"
     create_backup_archive(root, archive)
     monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    monkeypatch.setattr(client, "_ensure_snapshots_folder", lambda: {})
     monkeypatch.setattr(client, "_request", lambda *args: json.dumps(response).encode())
 
     with pytest.raises(BackupError, match="did not confirm"):
