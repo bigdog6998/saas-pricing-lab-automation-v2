@@ -956,7 +956,7 @@ def research_official_source(
             canonical_requested_url = canonical_source_url(requested_url)
             if canonical_requested_url in attempted_requested_urls:
                 fetch_failure_count += 1
-                return
+                return "duplicate_request"
             attempted_requested_urls.add(canonical_requested_url)
             source = _fetch_source_with_retry(requested_url, fetch_domains)
         except EmergencyStopError:
@@ -981,7 +981,7 @@ def research_official_source(
                 f"{safe_requested_url} "
                 f"({type(error).__name__}: {reason or 'no detail supplied'})"
             )
-            return
+            return "fetch_failed"
 
         if (
             not isinstance(source, dict)
@@ -1010,7 +1010,7 @@ def research_official_source(
                 query="", fragment=""
             ).geturl()
             print(f"Official source skipped as unusable: {safe_url} ({content_problem})")
-            return
+            return "unusable_content"
 
         try:
             validate_source_url(source["source_url"], set(fetch_domains))
@@ -1041,7 +1041,7 @@ def research_official_source(
                 query="", fragment=""
             ).geturl()
             print(f"Official source skipped as duplicate: {safe_url} ({reason})")
-            return
+            return "duplicate_final_url" if duplicate_url else "duplicate_content"
 
         seen_content_hashes.add(content_hash)
         seen_contents.append(source["content"])
@@ -1054,6 +1054,7 @@ def research_official_source(
             "source_role": source_role(source["source_url"], normalized_vendor_domains),
             "content": source["content"],
         })
+        return "accepted"
 
     # Explicitly configured seeds are all attempted before any discovery
     # candidates, preserving the user's requested source priority.
@@ -1137,7 +1138,14 @@ def research_official_source(
             if len(attempted_requested_urls) >= MAX_RESEARCH_SOURCES:
                 break
             discovery_candidate_count += 1
-            fetch_candidate(candidate_url)
+            candidate_outcome = fetch_candidate(candidate_url)
+            candidate_id = hashlib.sha256(
+                candidate_url.encode("utf-8", errors="replace")
+            ).hexdigest()
+            for candidate_record in discovery_report.get("candidate_records", []):
+                if candidate_record.get("candidate_id") == candidate_id:
+                    candidate_record["fetch_outcome"] = candidate_outcome or "not_attempted"
+                    break
             if (
                 len(source_records) >= research_policy["target_sources"]
                 and distinct_source_domain_count(source_records) >= research_policy["target_domains"]
@@ -1414,6 +1422,7 @@ def research_official_source(
         "source_discovery": {
             "used_google_search": discovery_attempted,
             "search_attempts": discovery_report.get("attempts", []),
+            "candidate_records": discovery_report.get("candidate_records", []),
             "fallback_used": discovery_report.get("fallback_used", False),
             "candidate_count": discovery_report.get("candidate_count", 0),
             "rejected_unsafe_count": discovery_report.get("rejected_unsafe_count", 0),
