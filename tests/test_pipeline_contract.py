@@ -76,6 +76,16 @@ def test_all_required_gates_must_pass():
     assert result["disposition"] == "PASS"
 
 
+def test_fact_check_integrity_is_a_required_publication_gate():
+    reports = [make_gate_result(name, "PASS") for name in REQUIRED_GATES]
+    reports[REQUIRED_GATES.index("fact_check_integrity")] = make_gate_result(
+        "fact_check_integrity", "BLOCKED", errors=["Sentence coverage mismatch."]
+    )
+    result = aggregate_gate_results(reports)
+    assert result["passed"] is False
+    assert "fact_check_integrity" in result["blocking_gates"]
+
+
 def test_missing_required_gate_fails_closed_as_not_run():
     reports = [
         make_gate_result(name, "PASS")
