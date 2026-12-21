@@ -323,6 +323,34 @@ def audit_article_claims_incremental(
             audit_stage="post_repair_evidence_audit",
         )
 
+    # Sentence reuse cannot erase an earlier audit-wide integrity failure.
+    # Such failures are not necessarily attributable to one sentence, so a
+    # repaired article must receive a complete fresh audit before reuse resumes.
+    integrity_counters = (
+        "coverage_missing_count",
+        "coverage_unexpected_count",
+        "coverage_duplicate_count",
+        "audit_duplicate_sentence_count",
+    )
+    has_integrity_failure = any(
+        isinstance(previous_audit.get(key), int)
+        and not isinstance(previous_audit.get(key), bool)
+        and previous_audit.get(key) > 0
+        for key in integrity_counters
+    )
+    previous_errors = previous_audit.get("errors", [])
+    previous_diagnostics = previous_audit.get("failure_diagnostics", [])
+    has_unmapped_audit_error = (
+        not isinstance(previous_errors, list)
+        or not isinstance(previous_diagnostics, list)
+        or (bool(previous_errors) and not previous_diagnostics)
+    )
+    if has_integrity_failure or has_unmapped_audit_error:
+        return audit_article_claims(
+            article, research_record, preflight_report=preflight_report,
+            audit_stage="post_repair_evidence_audit",
+        )
+
     sources = _source_records(research_record)
     source_by_url = {item["source_url"]: item["content"] for item in sources}
     previous_by_text = {}
