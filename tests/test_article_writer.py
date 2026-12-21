@@ -876,7 +876,7 @@ def test_article_writer_rejects_visible_punctuation_changes(changed_quote):
         "qualification": "As stated on the pricing page.",
         "evidence_status": "DIRECT",
     }]
-    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
+    with pytest.raises(ValueError, match="Published quotation validation failed"):
         article_writer.validate_published_quotations(article, sources, ledger)
 
 
