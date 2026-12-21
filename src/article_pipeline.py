@@ -1,5 +1,6 @@
 
 import copy
+import hashlib
 import os
 import re
 
@@ -1745,6 +1746,10 @@ def create_article(
         "article": article_record,
         "quality": quality_result,
         "approved_for_review": quality_result["passed"],
+        "pipeline_contract": pipeline_contract,
+        "article_sha256": hashlib.sha256(
+            article_record["article"].encode("utf-8")
+        ).hexdigest(),
         "registration": registration,
         "published": False,
     }
