@@ -1414,6 +1414,11 @@ def create_article(
                 "Independent evidence audit rejected one or more article claims."
             )
             quality_result["passed"] = False
+        if not fact_check_report.get("passed"):
+            quality_result["errors"].append(
+                "Fact-check report detected incomplete sentence coverage or audit-integrity failures."
+            )
+            quality_result["passed"] = False
 
         # Run the coordinated specialist assistants after independent factual
         # verification and before topic registration. Review/blocked results
@@ -1578,6 +1583,11 @@ def create_article(
             if not evidence_audit.get("passed"):
                 quality_result["errors"].append(
                     "Independent evidence audit rejected one or more repaired article claims."
+                )
+                quality_result["passed"] = False
+            if not fact_check_report.get("passed"):
+                quality_result["errors"].append(
+                    "Post-repair fact-check detected incomplete sentence coverage or audit-integrity failures."
                 )
                 quality_result["passed"] = False
             assistant_report = run_assistant_suite(
