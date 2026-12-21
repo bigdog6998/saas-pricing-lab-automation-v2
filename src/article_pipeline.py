@@ -1174,7 +1174,8 @@ def create_article(
             research_record = None
             for key in ("research", "article", "quality", "registration"):
                 checkpoint.pop(key, None)
-            checkpoint.pop("failure", None)
+            # Evidence expiry invalidates the saved research, not the retry
+            # history for this unchanged job configuration.
 
     if research_record is None:
         checkpoint["pipeline_inputs"] = current_inputs
