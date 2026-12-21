@@ -1520,11 +1520,11 @@ def test_research_claim_ledger_snapshot_rejects_tampered_structured_ledger():
         "content": "The Basic plan costs $10 per month.",
     }]
     brief = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Basic plan costs $10 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Basic plan costs $10 per month.\\n"
-        "Qualification: Monthly price as stated.\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Basic plan costs $10 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Basic plan costs $10 per month.\n"
+        "Qualification: Monthly price as stated.\n"
         "Evidence status: DIRECT"
     )
     record = {
@@ -1548,11 +1548,11 @@ def test_research_claim_ledger_snapshot_accepts_exact_original_ledger():
         "content": "The Basic plan costs $10 per month.",
     }]
     brief = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Basic plan costs $10 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Basic plan costs $10 per month.\\n"
-        "Qualification: Monthly price as stated.\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Basic plan costs $10 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Basic plan costs $10 per month.\n"
+        "Qualification: Monthly price as stated.\n"
         "Evidence status: DIRECT"
     )
     parsed = research_pipeline.validate_claim_evidence_map(brief, source)
