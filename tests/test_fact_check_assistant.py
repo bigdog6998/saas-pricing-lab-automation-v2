@@ -373,3 +373,42 @@ def test_fact_checker_rejects_ledger_changed_after_original_brief():
             },
             research,
         )
+
+
+def test_fact_checker_validates_full_long_excerpt_before_display_truncation():
+    url = "https://vendor.example/pricing"
+    quote = "The official source states: " + ("all eligible customers receive support. " * 12)
+    research = {
+        "research": (
+            "## Claim-Level Evidence Map\\n"
+            "Claim: Eligible customers receive support.\\n"
+            f"Source URL: {url}\\n"
+            f"Exact quotation: {quote}\\n"
+            "Qualification: Applies to eligible customers.\\n"
+            "Evidence status: DIRECT\\n"
+        ),
+        "sources": [{"source_url": url, "content": quote}],
+        "claim_evidence_map": [{
+            "claim": "Eligible customers receive support.",
+            "source_url": url,
+            "quote": quote,
+            "qualification": "Applies to eligible customers.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+    report = _build_fact_check_report(
+        "Eligible customers receive support.",
+        {
+            "passed": True,
+            "errors": [],
+            "sentences": [{
+                "text": "Eligible customers receive support.",
+                "verdict": "supported",
+                "source_url": url,
+                "quote": quote,
+            }],
+        },
+        research,
+    )
+    assert report["passed"] is True
+    assert len(report["findings"][0]["evidence_quote"]) == 300
