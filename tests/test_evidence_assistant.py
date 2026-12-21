@@ -32,6 +32,19 @@ def research_record():
         "source_url": SOURCE_URL,
         "checked_at": "2026-12-10T12:00:00+00:00",
         "source_content": SOURCE_TEXT,
+        "research": (
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 per month.\n"
+            f"Source URL: {SOURCE_URL}\n"
+            "Exact quotation: The Basic plan costs $10 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n\n"
+            "Claim: The plan includes SSO.\n"
+            f"Source URL: {SOURCE_URL}\n"
+            "Exact quotation: \n"
+            "Qualification: Not established by the source.\n"
+            "Evidence status: ABSENT\n"
+        ),
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
             "source_url": SOURCE_URL,
