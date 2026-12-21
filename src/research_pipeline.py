@@ -529,7 +529,10 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         url = re.search(r"(?im)^\s*Source URL\s*:\s*(\S+)\s*$", entry)
         quote = re.search(r"(?ims)^\s*Exact quotation\s*:\s*(.*?)(?=^\s*Qualification\s*:)", entry)
         status = re.search(r"(?im)^\s*Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$", entry)
-        qualification = re.search(r"(?im)^\s*Qualification\s*:\s*(.*?)\s*$", entry)
+        qualification = re.search(
+            r"(?ims)^\s*Qualification\s*:\s*(.*?)(?=^\s*Evidence status\s*:)",
+            entry,
+        )
         if not claim or not all((url, quote, status, qualification)):
             raise ValueError("A claim evidence entry is missing a required field.")
         normalized_claim = " ".join(claim.split()).casefold()
