@@ -336,6 +336,13 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     ):
         jobs.extend(discover_comparison_jobs(jobs))
 
+    # Generated comparison jobs must pass the same complete schema and
+    # source-policy validation as manually configured jobs.
+    jobs = [validate_article_job(job) for job in jobs]
+    topic_ids = [job["topic_id"] for job in jobs]
+    if len(topic_ids) != len(set(topic_ids)):
+        raise ValueError("Article job queue contains duplicate topic IDs.")
+
     # Validate the complete configured/generated queue, not only topics that
     # happen to have been registered by earlier runs. This gate is local and
     # runs before any research, network access, or Gemini reservation.
