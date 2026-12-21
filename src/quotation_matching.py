@@ -16,7 +16,7 @@ _SPACE_TRANSLATION = str.maketrans({
 
 
 def normalize_quote_text(value: str) -> str:
-    """Normalize only known HTML/typographic representation differences."""
+    """Normalize only encoding-level and invisible representation differences."""
     if not isinstance(value, str):
         raise TypeError("Quotation text must be a string.")
     decoded = html.unescape(value)
