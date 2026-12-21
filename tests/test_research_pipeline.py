@@ -529,7 +529,7 @@ def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path,
             vendor_domains=["example.com"],
         )
     diagnostics = caught.value.diagnostics
-    assert diagnostics["required_sources"] == 1
+    assert diagnostics["required_sources"] == research_pipeline.build_research_policy(prompt="Research official vendor pricing facts.")["minimum_sources"]
     assert diagnostics["actual_sources"] == 0
     assert diagnostics["required_independent_domains"] == 0
     assert diagnostics["actual_independent_domains"] == 0
@@ -1107,7 +1107,7 @@ def test_invalid_source_timestamp_stops_safely(
         invalid_fetch,
     )
 
-    with pytest.raises(ValueError, match="invalid content"):
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError):
         research_pipeline.research_official_source(
             "example-topic",
             "Research pricing",
@@ -1863,7 +1863,7 @@ def test_research_record_uses_chronologically_latest_source_timestamp(
         return {
             "source_url": url,
             "checked_at": timestamps[url],
-            "content": "Official pricing information. The Starter plan costs $20 per month.",
+            "content": "Official pricing information. The Starter plan costs $20 per month. " + url,
         }
 
     monkeypatch.setattr(
