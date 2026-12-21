@@ -47,6 +47,18 @@ def test_rejects_unsafe_or_invalid_featured_images(filename, image_bytes, alt_te
         prepare_image_upload(filename, image_bytes, alt_text, content_type)
 
 
+
+@pytest.mark.parametrize("alt_text", [
+    "Pricing chart\\r\\nContent-Disposition: form-data; name=\\\"file\\\"",
+    "Pricing chart\\n--SaaSPricingLabMediaBoundary",
+    "Pricing chart\\x00hidden",
+    "Pricing chart\\x7fhidden",
+])
+def test_rejects_control_characters_in_multipart_alt_text(alt_text):
+    with pytest.raises(ValueError, match="control characters"):
+        prepare_image_upload("cover.png", PNG, alt_text, "image/png")
+
+
 def test_same_image_has_stable_deduplication_fingerprint():
     first = prepare_image_upload("cover.png", PNG, "Pricing chart", "image/png")
     second = prepare_image_upload("cover.png", PNG, "Pricing chart", "image/png")
