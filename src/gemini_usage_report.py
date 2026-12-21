@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .ai_controls import GeminiBudgetExceeded, MAX_LEDGER_BYTES, _normalize_ledger
+from .ai_controls import GeminiBudgetExceeded, MAX_LEDGER_BYTES, _normalize_ledger, _reject_json_constant
 
 
 def build_report(path=None, now=None):
@@ -17,10 +17,14 @@ def build_report(path=None, now=None):
         raise ValueError("Gemini usage ledger exceeds its size limit.")
     try:
         raw = raw_bytes.decode("utf-8")
-        original_data = json.loads(raw)
+        original_data = json.loads(raw, parse_constant=_reject_json_constant)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError("Gemini usage ledger is invalid.") from error
-    if not isinstance(original_data, dict) or original_data.get("version") not in (1, 2):
+    if (
+        not isinstance(original_data, dict)
+        or isinstance(original_data.get("version"), bool)
+        or original_data.get("version") not in (1, 2)
+    ):
         raise ValueError("Gemini usage ledger has an unsupported format.")
     original_version = original_data["version"]
     try:
