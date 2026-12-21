@@ -267,3 +267,18 @@ snapshots without topic context, and mismatched cached readiness. These code
 changes are committed, but GitHub Actions has not yet provided a completed
 runner execution for the latest commits. Until real test steps execute, these
 changes remain implementation-complete but runtime-unverified.
+
+
+## Phase 2 — saved research checkpoint snapshot enforcement
+
+Saved research checkpoints now fail closed when the original topic title or
+topic-adaptive research policy is absent, malformed, or different from the
+policy recomputed from the saved title and prompt. A checkpoint's stored
+Research Readiness object must also exactly match the READY decision and
+coverage/gap fields parsed from its saved research brief. Missing or altered
+readiness snapshots are rejected before checkpoint reuse.
+
+Regression tests cover a missing policy, missing readiness snapshot, and a
+readiness snapshot whose coverage text differs from the research brief. These
+changes are committed; GitHub Actions still needs to execute actual runner
+steps before the changes can be marked runtime-verified.
