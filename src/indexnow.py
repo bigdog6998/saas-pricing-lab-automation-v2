@@ -17,6 +17,7 @@ from .seo_audit import _canonical_url
 INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 CANONICAL_HOST = "saaspricinglab.com"
 MAX_URLS_PER_REQUEST = 10_000
+MAX_URLS_PER_SUBMISSION = 100_000
 MAX_URL_LENGTH = 2_048
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 
@@ -62,15 +63,19 @@ def _validate_urls(urls) -> list[str]:
     if isinstance(urls, (str, bytes)):
         raise IndexNowError("IndexNow URLs must be supplied as a list.")
     try:
-        values = list(urls)
+        iterator = iter(urls)
     except TypeError as error:
         raise IndexNowError("IndexNow URLs must be supplied as a list.") from error
-    if not values:
-        raise IndexNowError("At least one published URL is required.")
 
     unique = []
     seen = set()
-    for value in values:
+    item_count = 0
+    for value in iterator:
+        item_count += 1
+        if item_count > MAX_URLS_PER_SUBMISSION:
+            raise IndexNowError(
+                f"An IndexNow submission cannot exceed {MAX_URLS_PER_SUBMISSION} input URLs."
+            )
         if not isinstance(value, str) or not value or len(value) > MAX_URL_LENGTH:
             raise IndexNowError("An IndexNow URL is invalid.")
         if not _canonical_url(value):
@@ -78,6 +83,8 @@ def _validate_urls(urls) -> list[str]:
         if value not in seen:
             seen.add(value)
             unique.append(value)
+    if not unique:
+        raise IndexNowError("At least one published URL is required.")
     return unique
 
 
