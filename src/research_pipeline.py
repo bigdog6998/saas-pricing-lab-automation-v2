@@ -885,6 +885,9 @@ def research_official_source(
                 "The saved research cache is invalid."
             ) from error
 
+        if not isinstance(cached, dict):
+            raise ValueError("The saved research cache is invalid.")
+
         expected_contract_id = (
             pipeline_contract.get("contract_id")
             if isinstance(pipeline_contract, dict)
