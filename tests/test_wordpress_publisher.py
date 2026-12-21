@@ -57,7 +57,7 @@ def reviewed_article():
             "gate_report": gate_report,
             "pipeline_contract_id": contract["contract_id"],
             "article_sha256": hashlib.sha256(
-                b"CRM Pricing Guide\\0" + text.encode("utf-8")
+                b"CRM Pricing Guide\0" + text.encode("utf-8")
             ).hexdigest(),
         },
         "approved_for_review": True,
@@ -138,7 +138,7 @@ def test_publisher_rejects_quality_report_reused_for_changed_article(monkeypatch
     result["article"]["article"] += "<p>New unreviewed content.</p>"
     result["article_sha256"] = hashlib.sha256(
         result["title"].encode("utf-8")
-        + b"\\0"
+        + b"\0"
         + result["article"]["article"].encode("utf-8")
     ).hexdigest()
     client = DraftClient()
@@ -840,7 +840,7 @@ def test_publisher_rejects_quotation_without_matching_source_evidence(monkeypatc
         '[Official pricing](https://example.com/pricing)'
     )
     result["article_sha256"] = hashlib.sha256(
-        b"CRM Pricing Guide\\0" + result["article"]["article"].encode("utf-8")
+        b"CRM Pricing Guide\0" + result["article"]["article"].encode("utf-8")
     ).hexdigest()
     result["research"]["sources"][0]["content"] = "Price is $12 per user."
     result["research"]["claim_evidence_map"] = [{
@@ -861,7 +861,7 @@ def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
     result = reviewed_article()
     result["article"]["article"] = 'The vendor states “Verified content.”'
     result["article_sha256"] = hashlib.sha256(
-        b"CRM Pricing Guide\\0" + result["article"]["article"].encode("utf-8")
+        b"CRM Pricing Guide\0" + result["article"]["article"].encode("utf-8")
     ).hexdigest()
     result["research"]["claim_evidence_map"] = [{
         "source_url": "https://example.com/pricing",
