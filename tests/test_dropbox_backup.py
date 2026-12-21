@@ -834,3 +834,75 @@ def test_restore_rejects_malformed_optional_gemini_ledger(tmp_path):
 
     assert destination.exists()
     assert list(destination.iterdir()) == []
+
+
+
+def test_backup_and_restore_preserve_externalized_research_evidence(tmp_path):
+    from src.progress_store import load_topic_content, save_progress
+
+    source = tmp_path / "data"
+    source.mkdir()
+    (source / "topics.json").write_text(
+        '{"version":1,"topics":{}}', encoding="utf-8"
+    )
+    research_record = {
+        "topic_id": "crm-pricing",
+        "sources": [{
+            "source_url": "https://vendor.example/pricing",
+            "checked_at": "2026-12-21T00:00:00+00:00",
+            "content": "The Standard plan costs $20 per month.",
+            "source_role": "vendor_primary",
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+        }],
+        "claim_evidence_map": [{
+            "claim": "The Standard plan costs $20 per month.",
+            "source_url": "https://vendor.example/pricing",
+            "quote": "The Standard plan costs $20 per month.",
+            "evidence_status": "DIRECT",
+            "qualification": "Monthly price.",
+        }],
+        "research": "Evidence status: DIRECT",
+        "research_policy": {"minimum_sources": 1},
+    }
+    progress_path = source / "progress.json"
+    save_progress(
+        "crm-pricing",
+        ["research"],
+        path=progress_path,
+        checkpoint_data={"research": research_record},
+    )
+    archive = tmp_path / "evidence-snapshot.zip"
+    create_backup_archive(source, archive)
+
+    restored = tmp_path / "restored-evidence"
+    restore_backup_archive(archive, restored)
+    recovered = load_topic_content(
+        "crm-pricing", restored / "progress.json"
+    )
+
+    assert recovered == {"research": research_record}
+    assert recovered["research"]["claim_evidence_map"][0]["evidence_status"] == "DIRECT"
+    assert recovered["research"]["sources"][0]["content"] == (
+        "The Standard plan costs $20 per month."
+    )
+
+
+def test_backup_holds_the_shared_progress_lock_for_snapshot(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import src.progress_store as progress_store
+
+    root = _source(tmp_path)
+    actual_lock = progress_store._progress_lock
+    entered = []
+
+    @contextmanager
+    def observed_lock(path):
+        entered.append(path)
+        with actual_lock(path):
+            yield
+
+    monkeypatch.setattr(progress_store, "_progress_lock", observed_lock)
+    create_backup_archive(root, tmp_path / "locked-snapshot.zip")
+
+    assert entered == [root / "progress.json"]
