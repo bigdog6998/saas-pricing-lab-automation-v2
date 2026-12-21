@@ -7,7 +7,12 @@ from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
 from src.research_policy import build_research_policy
-from src.pipeline_contract import build_pipeline_contract
+from src.pipeline_contract import (
+    build_pipeline_contract,
+    REQUIRED_GATES,
+    make_gate_result,
+    aggregate_gate_results,
+)
 from src import research_guardrails
 from src.evidence_assistant import article_sentences
 
@@ -1272,6 +1277,56 @@ def test_quality_result_rejects_missing_fields():
         article_pipeline.validate_quality_result(
             {"passed": True}
         )
+
+
+def _valid_quality_result_for_validator():
+    gate_results = [
+        make_gate_result(gate, "PASS")
+        for gate in REQUIRED_GATES
+    ]
+    return {
+        "passed": True,
+        "errors": [],
+        "warnings": [],
+        "unsupported_numbers": [],
+        "pipeline_contract_id": "a" * 64,
+        "gate_report": aggregate_gate_results(gate_results),
+    }
+
+
+def test_quality_result_requires_final_gate_report():
+    quality = _valid_quality_result_for_validator()
+    quality.pop("gate_report")
+
+    with pytest.raises(ValueError, match="missing or invalid gate report"):
+        article_pipeline.validate_quality_result(quality)
+
+
+def test_quality_result_rejects_missing_required_gate():
+    quality = _valid_quality_result_for_validator()
+    quality["gate_report"]["gate_results"].pop()
+
+    with pytest.raises(ValueError, match="incomplete or inconsistent gate results"):
+        article_pipeline.validate_quality_result(quality)
+
+
+def test_quality_result_rejects_stale_pipeline_contract_id():
+    quality = _valid_quality_result_for_validator()
+
+    with pytest.raises(ValueError, match="missing or stale pipeline contract ID"):
+        article_pipeline.validate_quality_result(
+            quality,
+            expected_contract_id="b" * 64,
+        )
+
+
+def test_quality_result_accepts_complete_current_gate_report():
+    quality = _valid_quality_result_for_validator()
+
+    article_pipeline.validate_quality_result(
+        quality,
+        expected_contract_id="a" * 64,
+    )
 
 
 def test_quality_result_rejects_contradictory_pass():
