@@ -1907,6 +1907,32 @@ def test_research_rejects_symlinked_cache_directory_before_fetch(
     assert research_calls == []
 
 
+def test_research_rejects_symlinked_cache_parent_before_fetch(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+    outside = tmp_path / "outside-parent"
+    outside.mkdir()
+    linked_parent = tmp_path / "linked-data"
+    linked_parent.symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr(
+        research_pipeline, "CACHE_DIR", linked_parent / "research"
+    )
+
+    with pytest.raises(ValueError, match="cache path must not be a symbolic link"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
 def test_research_rejects_symlinked_topic_cache_before_reading(
     tmp_path, monkeypatch
 ):
