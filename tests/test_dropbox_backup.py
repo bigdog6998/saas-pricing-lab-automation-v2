@@ -458,6 +458,22 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
     assert verify_backup_archive(destination)["format_version"] == 1
 
 
+def test_dropbox_download_rejects_symlinked_parent_directory(tmp_path, monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    actual_parent = tmp_path / "actual-parent"
+    actual_parent.mkdir()
+    linked_parent = tmp_path / "linked-parent"
+    try:
+        linked_parent.symlink_to(actual_parent, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="download destination.*symbolic link"):
+        client.download("/snapshots/snapshot.zip", linked_parent / "download.zip")
+    assert not (actual_parent / "download.zip").exists()
+
+
 def test_dropbox_download_stops_at_size_limit_without_buffering_full_response(tmp_path, monkeypatch):
     from src.dropbox_backup import MAX_ARCHIVE_BYTES
 
