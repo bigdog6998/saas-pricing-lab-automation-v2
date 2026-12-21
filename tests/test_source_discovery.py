@@ -763,6 +763,7 @@ def test_discovery_deduplicates_repeated_seeds_before_applying_source_limit(monk
         seed_urls=urls + [urls[0], urls[1]],
         approved_domains=["example.com"],
         max_sources=5,
+        target_independent_domains=0,
     )
     assert result == urls
     assert result.report["target_met"] is True
