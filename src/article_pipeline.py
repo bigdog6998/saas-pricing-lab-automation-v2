@@ -1748,7 +1748,9 @@ def create_article(
         "approved_for_review": quality_result["passed"],
         "pipeline_contract": pipeline_contract,
         "article_sha256": hashlib.sha256(
-            article_record["article"].encode("utf-8")
+            article_record["title"].encode("utf-8")
+            + b"\\0"
+            + article_record["article"].encode("utf-8")
         ).hexdigest(),
         "registration": registration,
         "published": False,
