@@ -70,10 +70,15 @@ def valid_source_url(source_url: str) -> bool:
         return False
 
     try:
-        ipaddress.ip_address(hostname)
-        return True
+        address = ipaddress.ip_address(hostname)
+        return address.is_global
     except ValueError:
-        pass
+        normalized_host = hostname.casefold().rstrip(".")
+        if (
+            normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+        ):
+            return False
 
     if len(hostname) > 253:
         return False
