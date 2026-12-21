@@ -20,6 +20,8 @@ Integrated baseline: PR #24, PR #72, and coordinated reliability PR #73 are merg
 
 This is an engineering readiness record, not permission to activate automation.
 This document is a historical engineering record and must be refreshed when new code is integrated.
+
+**Current superseding note — 2026-12-21:** The current shared Gemini ledger records attempted requests and input characters but imposes no local caps. The 160/day and 3,200/month references below describe the earlier PR #73 baseline only; they are not enforced by the current code. Resolve the owner cap policy before schedule activation. See `SHARED_GEMINI_BUDGET.md` and `OWNER_FINAL_ACTION_PACKET.md`.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
