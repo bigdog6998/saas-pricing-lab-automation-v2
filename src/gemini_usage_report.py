@@ -4,7 +4,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .ai_controls import MAX_LEDGER_BYTES, _normalize_ledger
+from .ai_controls import GeminiBudgetExceeded, MAX_LEDGER_BYTES, _normalize_ledger
 
 
 def build_report(path=None, now=None):
@@ -25,7 +25,7 @@ def build_report(path=None, now=None):
     original_version = original_data["version"]
     try:
         data = _normalize_ledger(original_data)
-    except (TypeError, ValueError) as error:
+    except (GeminiBudgetExceeded, TypeError, ValueError) as error:
         raise ValueError("Gemini usage ledger counters are invalid.") from error
 
     moment = now or datetime.now(timezone.utc)
