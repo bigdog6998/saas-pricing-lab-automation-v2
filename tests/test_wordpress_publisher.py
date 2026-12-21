@@ -829,7 +829,7 @@ def test_publisher_rejects_quotation_without_matching_source_evidence(monkeypatc
         "evidence_status": "DIRECT",
     }]
     client = DraftClient()
-    with pytest.raises(ValueError, match="claim ledger cannot be rebuilt"):
+    with pytest.raises(ValueError, match="claim-level evidence map cannot be rebuilt"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
