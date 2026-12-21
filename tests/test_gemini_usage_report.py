@@ -45,6 +45,30 @@ def test_usage_report_explains_legacy_ledger_without_fabricating_site_usage(tmp_
     assert "predates per-site attribution" in report["legacy_v1_note"]
 
 
+
+@pytest.mark.parametrize("ledger", [
+    {"version": 2, "days": {"2026-12-12": {"requests": "7", "input_chars": 70}}, "months": {}, "sites": {}},
+    {"version": 2, "days": {}, "months": {}, "sites": {"bad/site": {"days": {}, "months": {}}}},
+    {"version": 2, "days": {}, "months": {}, "sites": {"site-one": {"days": {"2026-12-12": {"requests": -1, "input_chars": 0}}, "months": {}}}},
+])
+def test_usage_report_rejects_malformed_counters_and_site_ids(tmp_path, ledger):
+    path = tmp_path / "malformed.json"
+    path.write_text(json.dumps(ledger), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid|counters"):
+        build_report(path, datetime(2026, 12, 12, tzinfo=timezone.utc))
+
+
+def test_usage_report_rejects_ledger_larger_than_bounded_read_limit(tmp_path):
+    from src.ai_controls import MAX_LEDGER_BYTES
+
+    path = tmp_path / "oversized.json"
+    path.write_bytes(b" " * (MAX_LEDGER_BYTES + 1))
+
+    with pytest.raises(ValueError, match="size limit"):
+        build_report(path)
+
+
 def test_usage_report_fails_when_ledger_is_missing(tmp_path):
     with pytest.raises(FileNotFoundError, match="missing"):
         build_report(tmp_path / "missing.json")
