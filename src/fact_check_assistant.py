@@ -284,4 +284,3 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "The patched article must be independently audited again; this report is not approval.",
         ],
     }
-}
