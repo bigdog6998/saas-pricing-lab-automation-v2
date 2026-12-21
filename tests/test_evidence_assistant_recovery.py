@@ -6,14 +6,31 @@ from src import evidence_assistant
 
 
 def _record():
+    url = "https://vendor.example/pricing"
+    content = "Official pricing information."
     return {
-        "source_url": "https://vendor.example/pricing",
+        "source_url": url,
         "checked_at": "2026-12-10T12:00:00+00:00",
-        "source_content": "Official pricing information.",
-        "claim_evidence_map": [],
+        "source_content": content,
+        "research": (
+            "## Claim-Level Evidence Map\\n"
+            "Claim: Official pricing information is available.\\n"
+            f"Source URL: {url}\\n"
+            f"Exact quotation: {content}\\n"
+            "Qualification: Reference evidence only.\\n"
+            "Evidence status: DIRECT\\n"
+        ),
+        "claim_evidence_map": [{
+            "claim": "Official pricing information is available.",
+            "source_url": url,
+            "quote": content,
+            "qualification": "Reference evidence only.",
+            "evidence_status": "DIRECT",
+        }],
         "sources": [{
-            "source_url": "https://vendor.example/pricing",
-            "content": "Official pricing information.",
+            "source_url": url,
+            "checked_at": "2026-12-10T12:00:00+00:00",
+            "content": content,
         }],
     }
 
