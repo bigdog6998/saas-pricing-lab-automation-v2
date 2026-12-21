@@ -98,7 +98,25 @@ def _safe_relative(name: str) -> str:
 
 
 def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
-    """Create one compressed snapshot of state, article content, and research cache."""
+    """Create a consistent snapshot while progress writers are excluded."""
+    requested_root = _reject_symlinked_path_components(
+        data_dir, "Backup source directory"
+    )
+    if not requested_root.is_dir():
+        raise BackupError("Backup source directory is unavailable.")
+
+    # progress.json references immutable external content files. Hold the same
+    # inter-process lock used by save_progress from inventory through hashing
+    # and archive creation, so progress.json and its content/ files are one
+    # consistent checkpoint snapshot.
+    from .progress_store import _progress_lock
+
+    with _progress_lock(requested_root / "progress.json"):
+        return _create_backup_archive_locked(data_dir, archive_path)
+
+
+def _create_backup_archive_locked(data_dir: str | Path, archive_path: str | Path) -> dict:
+    """Create one compressed snapshot while the progress lock is held."""
     requested_root = _reject_symlinked_path_components(
         data_dir, "Backup source directory"
     )
