@@ -2,6 +2,7 @@ import pytest
 
 from src import wordpress_publisher
 from src.progress_store import get_topic_progress, save_progress
+from src.pipeline_contract import REQUIRED_GATES, make_gate_result, aggregate_gate_results
 from src.wordpress_client import WordPressConflictError
 
 
@@ -32,13 +33,22 @@ class DraftClient:
 
 def reviewed_article():
     text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
+    gate_results = [
+        make_gate_result(name, "PASS") for name in REQUIRED_GATES
+    ]
+    gate_report = aggregate_gate_results(gate_results)
     return {
         "title": "CRM Pricing Guide",
         "article": {
             "title": "CRM Pricing Guide",
             "article": text,
         },
-        "quality": {"passed": True, "evidence_audit": {"passed": True}, "gate_report": {"passed": True}},
+        "quality": {
+            "passed": True,
+            "evidence_audit": {"passed": True},
+            "gate_report": gate_report,
+            "pipeline_contract_id": "a" * 64,
+        },
         "approved_for_review": True,
         "published": False,
     }
@@ -74,7 +84,46 @@ def test_publisher_rejects_missing_independent_evidence_gate(monkeypatch):
     result = reviewed_article()
     result["quality"] = {"passed": True}
     client = DraftClient()
-    with pytest.raises(ValueError, match="including evidence audit and pipeline gates"):
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_recomputes_gate_report_and_rejects_missing_required_gate(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["quality"]["gate_report"]["gate_results"] = [
+        item for item in result["quality"]["gate_report"]["gate_results"]
+        if item["gate"] != "fact_check_integrity"
+    ]
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_rejects_gate_report_with_false_passing_summary(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["quality"]["gate_report"]["gate_results"][0]["status"] = "BLOCKED"
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_requires_pipeline_contract_identifier(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["quality"].pop("pipeline_contract_id")
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
