@@ -963,8 +963,9 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
     revised_second = "Compare renewal terms before committing."
     observed = {}
 
-    def fake_audit(article, research, preflight_report=None):
+    def fake_audit(article, research, preflight_report=None, audit_stage="independent_fact_check"):
         observed["article"] = article
+        observed["audit_stage"] = audit_stage
         return {
             "passed": True,
             "errors": [],
@@ -1009,6 +1010,7 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
     )
 
     assert observed["article"] == revised + "\n" + revised_second
+    assert observed["audit_stage"] == "post_repair_evidence_audit"
     assert result["passed"] is True
     assert result["incremental"] is True
     assert result["reused_sentence_count"] == 1
