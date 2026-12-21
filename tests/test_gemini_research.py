@@ -230,8 +230,8 @@ def test_readiness_recovery_receives_mandatory_pipeline_contract(monkeypatch):
             self.received_prompt = contents
             return type("Response", (), {
                 "text": (
-                    "DECISION: READY\\n"
-                    "CORE: Published plan and pricing details.\\n"
+                    "DECISION: READY\n"
+                    "CORE: Published plan and pricing details.\n"
                     "GAPS: Contract-specific enterprise terms."
                 )
             })()
@@ -244,7 +244,7 @@ def test_readiness_recovery_receives_mandatory_pipeline_contract(monkeypatch):
     )
 
     result = gemini_research.complete_research_readiness(
-        "## Source-Based Findings\\nVerified pricing facts.",
+        "## Source-Based Findings\nVerified pricing facts.",
         "Fetched source text is not copied into this prompt.",
         pipeline_contract=contract,
     )
