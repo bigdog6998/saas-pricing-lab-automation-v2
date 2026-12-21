@@ -1020,6 +1020,27 @@ def test_article_writer_accepts_research_at_pipeline_content_limit(monkeypatch):
     assert fake_client.closed is True
 
 
+
+def test_article_writer_preserves_long_claim_qualification_in_prompt(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    record = valid_research_record()
+    quote_text = "Official CRM pricing details from the vendor website. " + ("Additional source detail. " * 50)
+    qualification = "The listed amount applies only under the stated conditions. " * 30
+    record["source_content"] = quote_text
+    record["source_content_length"] = len(quote_text)
+    record["claim_evidence_map"][0]["quote"] = quote_text
+    record["claim_evidence_map"][0]["qualification"] = qualification
+
+    article_writer.write_article(
+        title="Best CRM Software",
+        research_record=record,
+        primary_keyword="best CRM software",
+    )
+
+    assert qualification in fake_client.models.contents
+    assert quote_text in fake_client.models.contents
+
+
 def test_article_writer_has_no_duplicate_top_level_definitions():
     module_path = Path(article_writer.__file__)
     syntax_tree = ast.parse(module_path.read_text(encoding="utf-8"))
