@@ -163,7 +163,7 @@ def test_main_workflow_credentials_are_scoped_to_authorized_steps_only():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
     )
-    job_setup = workflow.split("    steps:\\n", 1)[0]
+    job_setup = workflow.split("    steps:\n", 1)[0]
     for secret_name in ("GEMINI_API_KEY", "WP_USER", "WP_APP_PASSWORD"):
         assert f"secrets.{secret_name}" not in job_setup
 
