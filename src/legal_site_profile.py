@@ -61,7 +61,11 @@ SAAS_PRICING_LAB_PROFILE = {
         "requirements before publication."
     ),
     "international_data_transfers": "",
-    "contact_form_and_comments": "",
+    "contact_form_and_comments": (
+        "The owner reports that no newsletter signup is currently used. Whether "
+        "WordPress comments or contact forms are enabled, and what information "
+        "they process, has not been verified; inspect the live site before publication."
+    ),
     "privacy_effective_date": "",
     "editorial_research_process": (
         "Research topics and search intent; prioritize primary vendor documentation "
