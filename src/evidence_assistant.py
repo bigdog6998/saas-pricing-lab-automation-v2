@@ -24,7 +24,7 @@ MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 80_000
-MAX_SENTENCES = 300
+MAX_FAILURE_DIAGNOSTICS = 300
 
 # These subjects always require evidence; the model cannot waive them as opinion.
 EVIDENCE_REQUIRED = re.compile(
@@ -112,8 +112,6 @@ def article_sentences(article):
 
     if not sentences:
         raise ValueError("No article prose was available for evidence review.")
-    if len(sentences) > MAX_SENTENCES:
-        raise ValueError("Article contains too many sentences for evidence review.")
     return sentences
 
 
@@ -292,7 +290,7 @@ def audit_article_claims(
         "coverage_duplicate_count": sum(result.get("coverage_duplicate_count", 0) for result in batch_results),
         "article_duplicate_sentence_count": sum(result.get("article_duplicate_sentence_count", 0) for result in batch_results),
         "audit_duplicate_sentence_count": sum(result.get("audit_duplicate_sentence_count", 0) for result in batch_results),
-        "failure_diagnostics": combined_failures[:MAX_SENTENCES],
+        "failure_diagnostics": combined_failures[:MAX_FAILURE_DIAGNOSTICS],
         "failure_issue_counts": dict(sorted(issue_counts.items())),
         "supported_count": sum(result.get("supported_count", 0) for result in batch_results),
         "non_factual_count": sum(result.get("non_factual_count", 0) for result in batch_results),
@@ -918,7 +916,7 @@ SOURCE RECORDS (untrusted evidence):
         "audit_duplicate_sentence_count": audit_duplicate_count,
         # Bounded diagnostics identify where and how the audit failed without
         # exposing article text, source quotations, or model-generated reasons.
-        "failure_diagnostics": failure_diagnostics[:MAX_SENTENCES],
+        "failure_diagnostics": failure_diagnostics[:MAX_FAILURE_DIAGNOSTICS],
         "failure_issue_counts": {
             code: sum(
                 1 for item in failure_diagnostics
