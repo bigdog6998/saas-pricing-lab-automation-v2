@@ -60,13 +60,33 @@ def reviewed_article():
         "approved_for_review": True,
         "pipeline_contract": contract,
         "research": {
+            "title": "CRM Pricing Guide",
+            "prompt": "Research official CRM pricing and plan details.",
             "source_url": "https://example.com/pricing",
             "source_content": "Verified content.",
             "sources": [{
                 "source_url": "https://example.com/pricing",
                 "content": "Verified content.",
             }],
-            "claim_evidence_map": [],
+            "research": (
+                "## Claim-Level Evidence Map\\n"
+                "Claim: Verified content.\\n"
+                "Source URL: https://example.com/pricing\\n"
+                "Exact quotation: Verified content.\\n"
+                "Qualification: As stated on the official page.\\n"
+                "Evidence status: DIRECT\\n"
+                "## Research Readiness\\n"
+                "Decision: READY\\n"
+                "Core questions covered: pricing.\\n"
+                "Critical gaps: none"
+            ),
+            "claim_evidence_map": [{
+                "claim": "Verified content.",
+                "source_url": "https://example.com/pricing",
+                "quote": "Verified content.",
+                "qualification": "As stated on the official page.",
+                "evidence_status": "DIRECT",
+            }],
         },
         "article_sha256": hashlib.sha256(b"CRM Pricing Guide\0" + text.encode("utf-8")).hexdigest(),
         "published": False,
@@ -809,7 +829,7 @@ def test_publisher_rejects_quotation_without_matching_source_evidence(monkeypatc
         "evidence_status": "DIRECT",
     }]
     client = DraftClient()
-    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
+    with pytest.raises(ValueError, match="claim ledger cannot be rebuilt"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
