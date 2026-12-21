@@ -273,3 +273,8 @@ def test_automated_tests_respect_the_pytest_constraint_in_requirements():
     assert "pytest>=9.2.0,<10.0" in requirements
     assert "pip install -r requirements.txt" in workflow
     assert "pip install pytest" not in workflow
+
+
+def test_gemini_sdk_dependency_is_major_version_bounded():
+    requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    assert "google-genai>=2.34.0,<3.0" in requirements
