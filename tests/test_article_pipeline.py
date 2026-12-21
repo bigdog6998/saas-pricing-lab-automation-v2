@@ -2017,6 +2017,39 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved["checkpoint_data"]["failure"]["stage"] == "quality_check"
     assert registration_calls["registration"] == 0
 
+    # A new process/run must reuse the durable repaired article. It must not
+    # invoke the writer or run the correction agent a second time.
+    monkeypatch.setattr(
+        article_pipeline,
+        "write_article",
+        lambda **kwargs: (_ for _ in ()).throw(
+            AssertionError("Recovered repaired article must not be rewritten.")
+        ),
+    )
+    monkeypatch.setattr(
+        article_pipeline,
+        "audit_article_claims_incremental",
+        lambda article, research_record, previous_audit, preflight_report=None:
+            audit(article, research_record, preflight_report),
+    )
+
+    resumed = article_pipeline.create_article(
+        topic_id="crm-pricing",
+        title="CRM Software Pricing Guide",
+        research_prompt="Research official CRM pricing.",
+        source_url="https://example.com/pricing",
+        approved_domains=["example.com"],
+        primary_keyword="CRM software",
+        progress_path=tmp_path / "progress.json",
+    )
+
+    assert resumed["article"]["article"] == repaired_article
+    assert "500 users" not in resumed["article"]["article"]
+    assert resumed["approved_for_review"] is True
+    assert resumed["published"] is False
+    assert len(repair_calls) == 1
+    assert registration_calls["registration"] == 1
+
 
 def test_article_writer_receives_only_retained_verified_research_evidence(
     monkeypatch, tmp_path
