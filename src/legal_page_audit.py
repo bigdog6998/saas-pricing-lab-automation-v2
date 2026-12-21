@@ -11,7 +11,7 @@ REQUIRED_LEGAL_PAGES = (
     {"key": "about", "title": "About", "slug": "about"},
     {"key": "privacy_policy", "title": "Privacy Policy", "slug": "privacy-policy"},
     {"key": "terms_of_use", "title": "Terms of Use", "slug": "terms-of-use"},
-    {"key": "general_disclaimer", "title": "General Disclaimer", "slug": "disclaimer"},
+    {"key": "general_disclaimer", "title": "General Disclaimer", "slug": "general-disclaimer"},
     {"key": "contact", "title": "Contact", "slug": "contact"},
     {"key": "editorial_policy", "title": "Editorial Policy", "slug": "editorial-policy"},
     {"key": "corrections_policy", "title": "Corrections Policy", "slug": "corrections-policy"},
