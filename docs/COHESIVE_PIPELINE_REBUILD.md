@@ -321,3 +321,40 @@ is still pending actual GitHub Actions runner execution.
 ## Final claim-ledger gate revalidation
 
 The final article approval gate no longer treats a non-empty structured claim ledger as sufficient. It rebuilds the claim ledger from the saved original research brief and fetched source records, then requires an exact match with the structured snapshot. A missing brief, missing or altered source evidence, malformed ledger, or changed claim blocks the `claim_ledger` gate. This check is repeated at final approval in addition to the independent evidence auditor, fact-checker, specialist coordinator, and WordPress handoff checks. Regression coverage includes both a tampered-ledger rejection and a valid original-brief acceptance. GitHub Actions runner allocation has been unreliable; code changes are committed but test execution must be confirmed by a runner that actually starts.
+
+## Final checkpoint recovery and approval-binding audit
+
+The recovery path was reviewed across the article pipeline, progress store,
+job runner, pipeline contract, and WordPress draft boundary.
+
+- Saved research is revalidated against the current job inputs, topic policy,
+  contract ID, source inventory, source freshness, publisher-role and discovery
+  policy versions, readiness snapshot, source-content reconstruction, and
+  rebuilt claim-evidence ledger before reuse.
+- A research-input change clears the saved research/article/quality/registration
+  checkpoints and retains the prior research only as a comparison snapshot.
+  An article-input change clears article/quality/registration while preserving
+  still-valid research.
+- Recovered article text is validated against the current title, keyword,
+  source URL inventory, and word-count metadata. Quality checks, evidence audit,
+  fact check, specialist review, and final gate aggregation are rerun for every
+  recovered draft; saved quality approval is not used as a shortcut.
+- Progress writes use a file lock, atomic replacement, immutable content-addressed
+  payload files, integrity hashes, and compare-and-swap checkpoint updates.
+  Published status cannot be downgraded. WordPress draft creation persists a
+  pre-write intent and uses read-only recovery after uncertain outcomes.
+- One additional handoff gap was fixed: a passing quality report now carries
+  the SHA-256 digest of the exact article title and body it reviewed. The
+  WordPress boundary recomputes the article digest and requires an exact match
+  with both the outer article record and the quality report before accepting
+  approval. A regression test swaps article content while retaining the old
+  quality report and verifies that no WordPress request is made.
+- A regression test also checks that a mismatched expected article digest is
+  rejected by the quality-result validator.
+
+The implementation and regression tests are committed. GitHub Actions must
+complete real runner steps before these tests can be marked passed. Recent
+workflow attempts on the preceding commit ended with runner ID 0 and no
+executed steps; those are infrastructure failures, not test results. No live
+Gemini research, WordPress request, Dropbox operation, public publishing, or
+automation activation was performed during this audit.
