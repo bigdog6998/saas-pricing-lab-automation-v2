@@ -912,7 +912,9 @@ def research_official_source(
             if report["status"] != "pass":
                 raise ValueError("Saved research evidence requires review before drafting.")
             try:
-                validate_research_readiness(cached["research"])
+                parsed_readiness = validate_research_readiness(cached["research"])
+                if cached.get("research_readiness") != parsed_readiness:
+                    raise ValueError("Cached research readiness decision is missing or inconsistent.")
                 parsed_map = validate_claim_evidence_map(cached["research"], cached["sources"])
                 if cached.get("claim_evidence_map") != parsed_map:
                     raise ValueError("Cached claim evidence map is missing or inconsistent.")
