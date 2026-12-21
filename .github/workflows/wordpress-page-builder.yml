@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-staging-drafts:
-    if: inputs.confirm_staging_draft_creation == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_staging_draft_creation == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: wordpress-staging
