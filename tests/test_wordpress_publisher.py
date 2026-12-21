@@ -407,3 +407,112 @@ def test_published_topic_is_blocked_before_featured_image_upload(monkeypatch, tm
 
     assert upload_calls == []
     assert client.calls == []
+
+
+def test_uncertain_draft_recovery_reuses_saved_featured_media_without_reupload(
+    monkeypatch, tmp_path
+):
+    from src.wordpress_client import WordPressUncertainResult
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], status="completed", path=path)
+
+    class UncertainFeaturedClient(DraftClient):
+        def __init__(self):
+            super().__init__()
+            self.upload_calls = 0
+            self.lookup_media = []
+
+        def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.upload_calls += 1
+            return {
+                "media_id": 55,
+                "slug": "spl-img-test",
+                "source_url": "https://staging.saaspricinglab.com/chart.png",
+                "recovered": False,
+            }
+
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+            self.calls.append((topic_id, title, content, excerpt, featured_media))
+            raise WordPressUncertainResult("ambiguous create result")
+
+        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+            self.lookup_media.append(featured_media)
+            return {
+                "post_id": 321,
+                "slug": "spl-crm-pricing",
+                "status": "draft",
+                "recovered": True,
+            }
+
+    client = UncertainFeaturedClient()
+    image = {
+        "filename": "chart.png",
+        "image_bytes": b"image-bytes",
+        "alt_text": "CRM pricing comparison chart",
+        "content_type": "image/png",
+    }
+    with pytest.raises(WordPressUncertainResult):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=client, featured_image=image,
+        )
+
+    saved = get_topic_progress("crm-pricing", path)
+    assert saved["checkpoint_data"]["wordpress_featured_image_pending"]["media_id"] == 55
+    assert client.upload_calls == 1
+
+    result = wordpress_publisher.create_wordpress_draft(
+        "crm-pricing", reviewed_article(), progress_path=path, client=client
+    )
+    assert result["post_id"] == 321
+    assert client.upload_calls == 1
+    assert client.lookup_media == [55]
+    saved = get_topic_progress("crm-pricing", path)
+    assert "wordpress_featured_image_pending" not in saved["checkpoint_data"]
+    assert saved["checkpoint_data"]["wordpress_featured_image"]["media_id"] == 55
+
+
+def test_pending_featured_media_rejects_changed_image_during_recovery(
+    monkeypatch, tmp_path
+):
+    from src.wordpress_client import WordPressUncertainResult
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], status="completed", path=path)
+
+    class UncertainFeaturedClient(DraftClient):
+        def __init__(self):
+            super().__init__()
+            self.upload_calls = 0
+
+        def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.upload_calls += 1
+            return {"media_id": 55, "source_url": "https://staging.saaspricinglab.com/chart.png"}
+
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+            raise WordPressUncertainResult("ambiguous create result")
+
+        def find_verified_draft(self, *args, **kwargs):
+            return None
+
+    client = UncertainFeaturedClient()
+    original = {
+        "filename": "chart.png", "image_bytes": b"image-bytes",
+        "alt_text": "Pricing chart", "content_type": "image/png",
+    }
+    with pytest.raises(WordPressUncertainResult):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=client, featured_image=original,
+        )
+
+    changed = {**original, "image_bytes": b"different-image"}
+    with pytest.raises(WordPressConflictError, match="different featured image"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=client, featured_image=changed,
+        )
+    assert client.upload_calls == 1
