@@ -311,7 +311,7 @@ REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE — STRICT:
 - Before editing, re-read the complete ORIGINAL ARTICLE below and identify every
   quotation that was already present in that original draft.
 - For each original quotation, locate its matching source URL and matching
-  DIRECT claim-ledger entry and excerpt. Compare the complete quotation against that exact excerpt.
+  DIRECT ledger entry and its claim excerpt. Compare the complete quotation against that exact excerpt.
 - The deterministic pipeline has already verified each DIRECT excerpt against
   the complete fetched source; the final validator will verify the repaired
   quotation against the fetched source again.
