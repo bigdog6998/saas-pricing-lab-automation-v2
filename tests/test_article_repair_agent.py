@@ -444,3 +444,60 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
         }]}, actionable_sentences=["Repeated sentence."])
+
+
+
+def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
+    import src.article_repair_agent as repair_module
+
+    quote_text = "The Basic plan costs $10 monthly. " + ("Additional pricing detail. " * 40)
+    qualification = "This price is available only to eligible monthly subscribers. " * 25
+    record = _repair_inputs()
+    record["sources"][0]["content"] = quote_text
+    record["claim_evidence_map"][0]["quote"] = quote_text
+    record["claim_evidence_map"][0]["qualification"] = qualification
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def close(self):
+            pass
+
+    class FakeResponse:
+        text = '{"patches": []}'
+        candidates = []
+        prompt_feedback = None
+        usage_metadata = None
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(repair_module.genai, "Client", FakeClient)
+
+    def fake_generate(client, prompt, *args, **kwargs):
+        captured["prompt"] = prompt
+        return FakeResponse(), "test-repair-model"
+
+    monkeypatch.setattr(
+        repair_module, "generate_content_with_fallback", fake_generate
+    )
+
+    result = repair_module.repair_article(
+        article="# Pricing Guide\n\nThe Basic plan costs $10 monthly.",
+        research_record=record,
+        diagnostics={
+            "fact_check_report": {
+                "passed": False,
+                "findings": [{
+                    "verdict": "unsupported",
+                    "sentence": "The Basic plan costs $10 monthly.",
+                }],
+            }
+        },
+        title="Pricing Guide",
+        primary_keyword="pricing",
+    )
+
+    assert result["article"] == "# Pricing Guide\n\nThe Basic plan costs $10 monthly."
+    assert quote_text in captured["prompt"]
+    assert qualification in captured["prompt"]
