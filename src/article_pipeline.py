@@ -19,6 +19,7 @@ from .research_pipeline import (
     MAX_SOURCE_CONTENT,
     MAX_COMBINED_SOURCE_CONTENT,
     validate_claim_evidence_map,
+    validate_research_readiness,
 )
 from .research_policy import build_research_policy
 from .source_discovery import DISCOVERY_POLICY_VERSION
@@ -278,12 +279,15 @@ def validate_research_checkpoint(
             "Saved research checkpoint does not match the requested source."
         )
 
-    policy = build_research_policy(title=research_record.get("title", ""), prompt=prompt)
-    if (
-        research_record.get("research_policy") is not None
-        and research_record.get("research_policy") != policy
-    ):
-        raise ValueError("Saved research checkpoint has an invalid topic-adaptive evidence policy.")
+    title = research_record.get("title")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Saved research checkpoint is missing its original topic title.")
+    policy = build_research_policy(title=title, prompt=prompt)
+    saved_policy = research_record.get("research_policy")
+    if not isinstance(saved_policy, dict) or saved_policy != policy:
+        raise ValueError(
+            "Saved research checkpoint has a missing or invalid topic-adaptive evidence policy."
+        )
 
     if (
         research_record.get("source_role_version") != SOURCE_ROLE_VERSION
@@ -401,6 +405,17 @@ def validate_research_checkpoint(
     ):
         raise ValueError(
             "Saved research checkpoint contains invalid research content."
+        )
+
+    try:
+        parsed_readiness = validate_research_readiness(research)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "Saved research checkpoint has an invalid Research Readiness decision."
+        ) from error
+    if research_record.get("research_readiness") != parsed_readiness:
+        raise ValueError(
+            "Saved research checkpoint Research Readiness snapshot is missing or inconsistent."
         )
 
     source_content = research_record["source_content"]
