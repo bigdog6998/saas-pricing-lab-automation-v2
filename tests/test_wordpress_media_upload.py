@@ -10,7 +10,11 @@ from src.wordpress_client import (
 )
 
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+import base64
+
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+)
 
 
 def multipart_field(body, name):
