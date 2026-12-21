@@ -351,7 +351,8 @@ class WordPressPageBuilder:
             isinstance(page, dict)
             and page.get("slug") == spec.slug
             and page.get("status") == "draft"
-            and title == spec.title
+            and isinstance(title, str)
+            and bool(title.strip())
             and isinstance(content, str)
             and content.startswith(MANAGED_PAGE_MARKER)
         )
