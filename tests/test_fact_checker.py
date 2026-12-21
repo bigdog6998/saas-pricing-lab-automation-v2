@@ -35,6 +35,17 @@ def test_valid_research_record_passes():
     assert result["errors"] == []
 
 
+def test_boolean_source_content_length_is_rejected():
+    record = valid_record()
+    record["source_content"] = "x"
+    record["source_content_length"] = True
+
+    result = verify_research_record(record)
+
+    assert result["passed"] is False
+    assert "Original official source evidence is missing or invalid." in result["errors"]
+
+
 def test_missing_research_fails():
     record = valid_record()
     record["research"] = ""
