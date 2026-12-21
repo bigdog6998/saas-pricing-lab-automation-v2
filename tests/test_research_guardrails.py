@@ -6,6 +6,7 @@ import pytest
 from src.ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped, reserve_gemini_request
 from src import research_guardrails
 from src.research_guardrails import evaluate_research_sources, citation_integrity_assistant, confidence_score
+from src.research_policy import build_research_policy
 from src.approved_sources import source_role
 
 @pytest.fixture(autouse=True)
@@ -476,6 +477,35 @@ def test_recent_modified_signal_takes_precedence_over_old_published_date():
 
 
 
+def test_source_audit_rejects_policy_snapshot_mismatch():
+    data = {
+        "sources": [source(url="https://techcrunch.com/pricing")],
+        "title": "General research",
+        "prompt": "Explain general research considerations.",
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
+    }
+    data["research_policy"] = dict(data["research_policy"])
+    data["research_policy"]["minimum_sources"] = 0
+    with pytest.raises(ValueError, match="does not match the current topic policy snapshot"):
+        evaluate_research_sources(data)
+
+
+def test_source_audit_rejects_incomplete_policy_schema():
+    data = {
+        "sources": [source(url="https://techcrunch.com/pricing")],
+        "research_policy": {
+            "minimum_sources": 1,
+            "minimum_domains": 1,
+            "minimum_independent_domains": 0,
+        },
+    }
+    with pytest.raises(ValueError, match="policy schema is invalid"):
+        evaluate_research_sources(data)
+
+
 def test_unclassified_publisher_is_not_rejected_before_page_level_quality_review():
     item = source(
         url="https://newpublisher.example/research/saas-pricing",
@@ -483,11 +513,12 @@ def test_unclassified_publisher_is_not_rejected_before_page_level_quality_review
     )
     data = {
         "sources": [item],
-        "research_policy": {
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "minimum_independent_domains": 0,
-        },
+        "title": "General research",
+        "prompt": "Explain general research considerations.",
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
     }
     result = evaluate_research_sources(data)
     assert result["status"] == "pass"
