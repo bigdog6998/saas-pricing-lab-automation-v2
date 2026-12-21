@@ -39,6 +39,17 @@ class DropboxNotFoundError(BackupError):
     """Dropbox confirmed that a requested folder path does not exist."""
 
 
+def _reject_symlinked_path_components(path: str | Path, description: str) -> Path:
+    """Reject a destination whose existing path components redirect through symlinks."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise BackupError(f"{description} must not contain a symbolic link.")
+    return absolute
+
+
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Do not forward Dropbox authorization headers to redirect targets."""
 
@@ -282,11 +293,12 @@ def verify_backup_archive(archive_path: str | Path) -> dict:
 def restore_backup_archive(archive_path: str | Path, destination: str | Path) -> dict:
     """Restore only into a new or empty directory after complete verification."""
     manifest = verify_backup_archive(archive_path)
-    target = Path(destination)
-    # A symlink to an empty directory is not an isolated restore destination:
-    # accepting it could write restored state outside the caller's intended path.
-    if target.is_symlink():
-        raise BackupError("Restore destination must not be a symbolic link.")
+    # Check every existing component, not just the final path. A symlinked
+    # parent can redirect an apparently new destination outside the intended
+    # restore root while still passing a resolved-path containment check.
+    target = _reject_symlinked_path_components(
+        destination, "Restore destination"
+    )
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
         raise BackupError("Restore destination must be a new or empty directory.")
     target.mkdir(parents=True, exist_ok=True)
