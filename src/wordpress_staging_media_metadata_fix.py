@@ -7,7 +7,7 @@ It never uploads files, creates drafts, deletes media, or publishes content.
 import os
 from urllib.parse import urlencode, urlsplit
 
-from .wordpress_client import WordPressDraftClient
+from .wordpress_client import WordPressDraftClient, WordPressTransportError
 
 STAGING_SITE_URL = "https://staging.saaspricinglab.com"
 EXPECTED_USERNAME = "saas_automation"
@@ -53,12 +53,16 @@ def correct_test_media_metadata(client, media_id=TARGET_MEDIA_ID):
             "Staging media ID 22 did not match the exact expected test image; no change was made."
         )
 
-    # Do not send a second PATCH if the outcome becomes uncertain.
-    client._request(
-        "POST",
-        client.api_root + "/media/" + str(TARGET_MEDIA_ID),
-        {"title": TARGET_TITLE, "alt_text": TARGET_ALT_TEXT},
-    )
+    # If the connection drops after WordPress applies the update, recover
+    # with the read below. Never repeat the metadata write.
+    try:
+        client._request(
+            "POST",
+            client.api_root + "/media/" + str(TARGET_MEDIA_ID),
+            {"title": TARGET_TITLE, "alt_text": TARGET_ALT_TEXT},
+        )
+    except WordPressTransportError:
+        pass
 
     after = client._request("GET", _media_url(client, TARGET_MEDIA_ID))
     if (
