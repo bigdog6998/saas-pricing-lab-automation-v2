@@ -18,6 +18,7 @@ class _PageMetadataParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.canonical_hrefs = []
         self.robots_directives = []
+        self.meta_refresh_count = 0
         self.titles = []
         self.h1_count = 0
         self._in_title = False
@@ -36,6 +37,9 @@ class _PageMetadataParser(HTMLParser):
             content = values.get("content")
             if name in {"robots", "googlebot", "bingbot"} and isinstance(content, str):
                 self.robots_directives.append(content.casefold())
+            http_equiv = (values.get("http-equiv") or "").casefold().strip()
+            if http_equiv == "refresh":
+                self.meta_refresh_count += 1
         elif tag == "title":
             self._in_title = True
             self._title_parts = []
@@ -112,6 +116,9 @@ def audit_page_indexability(
         if _contains_noindex(directive):
             errors.append("HTML robots metadata contains a noindex directive.")
             break
+
+    if parser.meta_refresh_count:
+        errors.append("HTML contains a meta refresh directive that can redirect visitors away from the requested page.")
 
     x_robots = ""
     for name, value in response_headers.items():
