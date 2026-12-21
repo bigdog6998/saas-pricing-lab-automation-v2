@@ -8,6 +8,11 @@ from .official_sources import normalize_hostname
 
 DEFAULT_REGISTRY = Path("config/sites.json")
 SITE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+MAX_REGISTRY_BYTES = 1_000_000
+
+
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
 
 
 class SiteRegistryError(ValueError):
@@ -42,13 +47,26 @@ def _https_url(value, field, site_id):
 
 def load_sites(path=DEFAULT_REGISTRY):
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        with Path(path).open("rb") as handle:
+            raw = handle.read(MAX_REGISTRY_BYTES + 1)
+        if len(raw) > MAX_REGISTRY_BYTES:
+            raise SiteRegistryError("Site registry exceeds its allowed size.")
+        data = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+        )
     except FileNotFoundError as error:
         raise SiteRegistryError("Site registry is missing.") from error
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except SiteRegistryError:
+        raise
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as error:
         raise SiteRegistryError("Site registry cannot be read or parsed.") from error
 
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if (
+        not isinstance(data, dict)
+        or isinstance(data.get("schema_version"), bool)
+        or data.get("schema_version") != 1
+    ):
         raise SiteRegistryError("Site registry schema is unsupported.")
     sites = data.get("sites")
     if not isinstance(sites, list) or not sites:
