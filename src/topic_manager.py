@@ -74,7 +74,7 @@ def _validate_topics_data(data):
 
     if (
         not isinstance(data, dict)
-        or data.get("version") != 1
+        or isinstance(data.get("version"), bool) or data.get("version") != 1
         or not isinstance(data.get("topics"), dict)
     ):
         raise ValueError("The topic registry has an invalid format.")
