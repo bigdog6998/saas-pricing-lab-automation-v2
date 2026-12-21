@@ -137,7 +137,11 @@ class PageSpec:
 
 
 def _page(slug: str, title: str, sections: list[tuple[str | None, str]]) -> PageSpec:
-    blocks = []
+    # Every managed page is created as a staging draft. Keep a visible review
+    # marker so boilerplate is not mistaken for owner-approved publication copy.
+    blocks = [
+        "<p>STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION.</p>"
+    ]
     for heading, paragraph in sections:
         if heading:
             blocks.append(f"<h2>{escape(heading)}</h2>")
@@ -175,16 +179,16 @@ PAGES = (
         ("Information You Send", "If you email us, we receive the information and contact details you choose to include. We use that information as reasonably necessary to read and respond to your message, review source updates, or consider correction requests. Do not send passwords, payment details, or sensitive personal information."),
         ("Information Collected by the Website", "We do not claim that visitor accounts, contact forms, analytics, or other tracking tools are currently active. Technical information may be processed by the hosting provider or other services required to deliver and protect the website; the details depend on the services actually enabled."),
         ("Cookies and Third-Party Services", "The website or third-party services may use cookies or similar technologies where required for site operation, security, embedded content, or services that may be enabled in the future. This policy should be revised to identify specific tools and choices if they are added."),
-        ("Advertising", "Google AdSense is a planned possibility only; this policy does not represent that the site has been approved for AdSense or that advertising is currently active. If advertising is enabled, this policy will be updated to describe the applicable advertising and cookie practices before launch."),
+        ("Advertising", "Google AdSense is the intended revenue model. Current approval, activation, consent, cookie, and data-handling details must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: adsense_status_and_practices]."),
         ("External Links", "Pages may link to external websites. Those sites operate under their own privacy policies and practices, which we do not control."),
-        ("Retention and Security", "Messages may be retained for as long as reasonably needed to respond, maintain records of corrections, or meet legitimate operational needs. Reasonable safeguards are used, but no internet transmission or storage method can be guaranteed completely secure."),
-        ("Children's Privacy", "This website is not intended to collect personal information from children. If you believe a child has sent personal information, contact us so the matter can be reviewed."),
+        ("Retention and Security", "Actual retention periods, backup practices, security measures, and the process for privacy requests must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: data_retention_and_security]."),
+        ("Children's Privacy", "Audience age, whether the site is directed to children, and any information collected from children must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: children_privacy]."),
         ("Changes and Contact", "This policy may be updated when the website or its services change. The site does not publish a home address or phone number. No affiliate marketing or affiliate links are intended. Questions about this policy may be sent to " + CONTACT_EMAIL + "."),
     ]),
     _page("terms-of-use", "Terms of Use", [
         (None, "By using SaaS Pricing Lab, you agree to use the website lawfully and in a way that does not interfere with its operation or other visitors' use."),
         ("Informational Content", "The website provides general educational and informational material about software pricing, plans, features, and billing. It is not a substitute for reviewing a vendor's current terms or obtaining professional advice."),
-        ("Permitted Use", "You may access and use the content for personal, noncommercial reference. You may not copy, republish, or commercially redistribute substantial portions without permission, except where applicable law allows."),
+        ("Permitted Use", "Permitted use, reuse, and redistribution rights for website content must be confirmed by the owner before publication. [OWNER INPUT REQUIRED: content_license_and_permitted_use]."),
         ("Intellectual Property", "Website text and original materials are intended to remain the property of their respective rights holders. Product names, logos, and trademarks belong to their owners; their appearance does not imply sponsorship or endorsement."),
         ("Third-Party Websites", "External links are provided for convenience. SaaS Pricing Lab does not control third-party websites, their availability, terms, pricing, or privacy practices."),
         ("No Warranties", "Content is provided on an informational basis and may be incomplete, outdated, or contain errors. To the extent permitted by law, the website is provided without warranties of any kind."),
