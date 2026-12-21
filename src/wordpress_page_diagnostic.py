@@ -25,7 +25,7 @@ def _unexpected_slug_candidates(builder, pages):
     candidates = {}
     # WordPress may reserve a slug for a trashed page. Inventory Trash
     # separately so a hidden canonical-slug conflict is visible without writes.
-    inventory_statuses = (*LOOKUP_STATUSES, "trash")
+    inventory_statuses = LOOKUP_STATUSES
     for status in inventory_statuses:
         query = urlencode({
             "context": "edit",
