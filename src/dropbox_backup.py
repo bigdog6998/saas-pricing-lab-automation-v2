@@ -468,9 +468,12 @@ class DropboxClient:
                     and isinstance(entry.get("name"), str)
                     and re.fullmatch(r"saas-pricing-lab-[0-9]+-[0-9]+\.zip", entry["name"])
                     and isinstance(entry.get("path_display"), str)
+                    and entry.get("path_display") == (
+                        folder.rstrip("/") + "/" + entry["name"]
+                    )
                     and isinstance(entry.get("size"), int)
                     and not isinstance(entry.get("size"), bool)
-                    and entry["size"] >= 0
+                    and 0 <= entry["size"] <= MAX_ARCHIVE_BYTES
                 ):
                     backups.append({
                         "name": entry["name"],
