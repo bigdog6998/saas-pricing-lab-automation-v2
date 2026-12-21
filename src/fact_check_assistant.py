@@ -7,6 +7,7 @@ rewrites the article, or grants approval.
 from collections import Counter
 
 from .evidence_assistant import article_sentences
+from .quotation_matching import quote_matches_source
 
 
 MAX_FINDINGS = 10_000  # bounded well above the 100,000-character article limit
@@ -78,7 +79,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 not source_url
                 or source_text is None
                 or not quote.strip()
-                or _normalise(quote) not in _normalise(source_text)
+                or not quote_matches_source(quote, source_text)
             ):
                 finding_integrity_errors.append(
                     f"Supported finding {index} lacks a valid source-linked exact evidence excerpt."
