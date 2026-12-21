@@ -42,14 +42,30 @@ def _validate_bucket(bucket):
     return {"requests": bucket.get("requests", 0), "input_chars": bucket.get("input_chars", 0)}
 
 
+def _validate_period_buckets(values, date_format, label):
+    normalized = {}
+    for key, bucket in values.items():
+        if not isinstance(key, str):
+            raise GeminiBudgetExceeded(f"Gemini {label} usage key is invalid.")
+        expected_pattern = r"^\\d{4}-\\d{2}-\\d{2}$" if date_format == "%Y-%m-%d" else r"^\\d{4}-\\d{2}$"
+        if not re.fullmatch(expected_pattern, key):
+            raise GeminiBudgetExceeded(f"Gemini {label} usage key is invalid.")
+        try:
+            datetime.strptime(key, date_format)
+        except ValueError as error:
+            raise GeminiBudgetExceeded(f"Gemini {label} usage key is invalid.") from error
+        normalized[key] = _validate_bucket(bucket)
+    return normalized
+
+
 def _normalize_ledger(data):
     """Migrate legacy v1 ledgers in memory without discarding aggregate history."""
     if not isinstance(data, dict) or data.get("version") not in (1, 2):
         raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.")
     if not isinstance(data.get("days"), dict) or not isinstance(data.get("months"), dict):
         raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.")
-    days = {key: _validate_bucket(value) for key, value in data["days"].items()}
-    months = {key: _validate_bucket(value) for key, value in data["months"].items()}
+    days = _validate_period_buckets(data["days"], "%Y-%m-%d", "daily")
+    months = _validate_period_buckets(data["months"], "%Y-%m", "monthly")
     sites = data.get("sites", {})
     if data.get("version") == 1:
         sites = {}
