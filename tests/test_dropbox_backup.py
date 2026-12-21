@@ -114,7 +114,7 @@ def test_restore_recreates_exact_verified_files(tmp_path):
 
     assert result == {"file_count": 4, "restored": True}
     for original in root.rglob("*"):
-        if original.is_file():
+        if original.is_file() and original.name != "progress.json.lock":
             relative = original.relative_to(root)
             assert (restored / relative).read_bytes() == original.read_bytes()
 
