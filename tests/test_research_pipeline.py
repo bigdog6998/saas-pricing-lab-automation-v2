@@ -1883,3 +1883,48 @@ def test_failed_seed_fetches_still_consume_the_total_source_attempt_budget(
     assert len(set(attempted)) == research_pipeline.MAX_RESEARCH_SOURCES
     assert set(attempted).issubset(set(seed_urls))
     assert not set(attempted).intersection(discovered_urls)
+
+
+def test_research_rejects_symlinked_cache_directory_before_fetch(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+    outside = tmp_path / "outside-research"
+    outside.mkdir()
+    cache_dir.symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="cache path must not be a symbolic link"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
+def test_research_rejects_symlinked_topic_cache_before_reading(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+    cache_dir.mkdir(parents=True)
+    outside = tmp_path / "outside-cache.json"
+    outside.write_text("{}", encoding="utf-8")
+    (cache_dir / "example-topic.json").symlink_to(outside)
+
+    with pytest.raises(ValueError, match="cache path must not be a symbolic link"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
