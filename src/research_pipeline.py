@@ -1152,6 +1152,12 @@ def research_official_source(
                 and distinct_independent_source_domain_count(source_records) >= research_policy["target_independent_domains"]
             ):
                 break
+        for candidate_record in discovery_report.get("candidate_records", []):
+            if (
+                candidate_record.get("outcome") == "selected"
+                and "fetch_outcome" not in candidate_record
+            ):
+                candidate_record["fetch_outcome"] = "not_attempted"
         additional_sources_accepted = len(source_records) - sources_before_discovery
 
     independent_domain_count = distinct_independent_source_domain_count(source_records)
