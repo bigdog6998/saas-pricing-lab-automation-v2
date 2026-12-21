@@ -316,3 +316,8 @@ matching ledger. The WordPress test fixture now includes a complete original
 research brief and its matching ledger; its tampered-source case confirms the
 handoff rejects the mismatch before any WordPress request. Runtime verification
 is still pending actual GitHub Actions runner execution.
+
+
+## Final claim-ledger gate revalidation
+
+The final article approval gate no longer treats a non-empty structured claim ledger as sufficient. It rebuilds the claim ledger from the saved original research brief and fetched source records, then requires an exact match with the structured snapshot. A missing brief, missing or altered source evidence, malformed ledger, or changed claim blocks the `claim_ledger` gate. This check is repeated at final approval in addition to the independent evidence auditor, fact-checker, specialist coordinator, and WordPress handoff checks. Regression coverage includes both a tampered-ledger rejection and a valid original-brief acceptance. GitHub Actions runner allocation has been unreliable; code changes are committed but test execution must be confirmed by a runner that actually starts.
