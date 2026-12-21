@@ -2,6 +2,12 @@ name: Connect Dropbox backup
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_dropbox_connection:
+        description: "I approve exchanging the one-time Dropbox authorization code and storing the refresh token as a protected GitHub secret."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,7 +18,7 @@ concurrency:
 
 jobs:
   exchange-and-store:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.confirm_dropbox_connection == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
