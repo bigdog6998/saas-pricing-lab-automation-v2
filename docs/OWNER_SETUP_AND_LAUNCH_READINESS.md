@@ -8,7 +8,7 @@ This document is a preparation guide. It does not authorize merging, enabling au
 
 - The core application is integrated on `main`; PR #72 added exact least-privilege WordPress role enforcement. PR #73's Gemini budget, regression-test, documentation, and GitHub Actions maintenance changes are merged into `main`.
 - Automation and all website-facing permissions remain disabled by default.
-- The current workflow is a safety check; it has no six-hour publishing schedule.
+- The current workflow is a safety check with a six-hour cron trigger; scheduled article processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`.
 - WordPress integration is staging-only and draft-only. A separately approved staging end-to-end test created and remotely verified one unpublished draft with a featured image. No production WordPress writes or public publishing have been performed.
 - A separate staging copy is available at `https://staging.saaspricinglab.com`; the production site is `https://saaspricinglab.com`.
 - The first staging end-to-end draft test has already passed. Any additional staging write test still requires separate approval and must be limited to a specific operation. No production-site write, public publishing, updating, or scheduled content is authorized.
