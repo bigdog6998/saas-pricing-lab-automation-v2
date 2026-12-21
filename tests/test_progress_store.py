@@ -835,3 +835,11 @@ def test_progress_write_fsyncs_file_and_parent_directory(tmp_path, monkeypatch):
     monkeypatch.setattr("src.progress_store.os.fsync", recording_fsync)
     save_progress("durability-check", ["research"], path=tmp_path / "progress.json")
     assert len(calls) >= 2
+
+
+def test_progress_rejects_boolean_schema_version(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_text(json.dumps({"version": True, "topics": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid format"):
+        load_progress(path)
+
