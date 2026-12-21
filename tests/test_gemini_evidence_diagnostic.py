@@ -27,6 +27,9 @@ def test_diagnostic_uses_one_synthetic_sentence_and_source(monkeypatch, capsys):
     assert captured["article"] == diagnostic.TEST_ARTICLE
     assert len(captured["research_record"]["sources"]) == 1
     assert len(captured["research_record"]["claim_evidence_map"]) == 1
+    assert "## Claim-Level Evidence Map" in captured["research_record"]["research"]
+    assert diagnostic.TEST_ARTICLE in captured["research_record"]["research"]
+    assert "Evidence status: DIRECT" in captured["research_record"]["research"]
     output = capsys.readouterr().out
     assert "GEMINI EVIDENCE DIAGNOSTIC PASSED." in output
     assert "No article was generated, saved, or published." in output
