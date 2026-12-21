@@ -262,3 +262,14 @@ def test_main_workflow_does_not_restore_or_upload_dropbox_on_push():
     assert "confirm_dropbox_restore:" in workflow
     assert "confirm_dropbox_backup:" in workflow
     assert workflow.count("default: false") >= 2
+
+
+def test_automated_tests_respect_the_pytest_constraint_in_requirements():
+    workflow = (
+        ROOT / ".github" / "workflows" / "automated-tests.yml"
+    ).read_text(encoding="utf-8")
+    requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+
+    assert "pytest>=9.2.0,<10.0" in requirements
+    assert "pip install -r requirements.txt" in workflow
+    assert "pip install pytest" not in workflow
