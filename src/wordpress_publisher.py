@@ -19,8 +19,8 @@ from .research_pipeline import validate_research_claim_ledger_snapshot
 from .pipeline_contract import (
     aggregate_gate_results,
     validate_pipeline_contract,
-    validate_quality_result,
 )
+from .article_pipeline import validate_quality_result
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
