@@ -61,6 +61,37 @@ def test_citation_integrity_rechecks_exact_quote():
     audit["sentences"][0]["quote"] = "Pro plan costs $99"
     assert citation_integrity_assistant(audit, data)["status"] == "blocked"
 
+def test_confidence_score_excludes_reader_advice_from_factual_support_ratio():
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
+    result = confidence_score(
+        source_report,
+        {"citation_coverage": 1.0},
+        {
+            "sentence_count": 50,
+            "supported_count": 2,
+            "non_factual_count": 48,
+        },
+    )
+    assert result["components"]["factual_sentence_count"] == 2
+    assert result["components"]["supported_sentence_ratio"] == 1.0
+    assert result["passed_threshold"] is True
+
+
+def test_confidence_score_treats_zero_factual_sentences_as_full_coverage():
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
+    result = confidence_score(
+        source_report,
+        {"citation_coverage": 1.0},
+        {
+            "sentence_count": 12,
+            "supported_count": 0,
+            "non_factual_count": 12,
+        },
+    )
+    assert result["components"]["supported_sentence_ratio"] == 1.0
+    assert result["passed_threshold"] is True
+
+
 def test_confidence_score_is_bounded_and_explained():
     source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(source_report, {"citation_coverage": 1.0}, {
@@ -219,6 +250,21 @@ def test_citation_integrity_explains_failed_evidence_and_low_coverage():
     assert result["supported_sentences"] == 1
     assert result["factual_sentences"] == 3
     assert result["citation_coverage"] == pytest.approx(1 / 3, abs=0.0001)
+
+
+def test_confidence_score_rejects_supported_count_above_factual_count():
+    source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
+    result = confidence_score(
+        source_report,
+        {"citation_coverage": 1.0},
+        {
+            "sentence_count": 10,
+            "supported_count": 3,
+            "non_factual_count": 8,
+        },
+    )
+    assert result["passed_threshold"] is False
+    assert result["errors"]
 
 
 def test_confidence_score_explains_low_evidence_coverage_without_changing_threshold():
