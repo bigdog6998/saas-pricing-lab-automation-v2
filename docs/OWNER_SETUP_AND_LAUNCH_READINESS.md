@@ -2,6 +2,8 @@
 
 This document is a preparation guide. It does not authorize merging, enabling automation, creating WordPress drafts, or publishing public content.
 
+> **Current superseding note — 2026-12-21:** This checklist preserves the earlier PR #73 baseline. The current Gemini ledger records usage but imposes no local request-count or input-character caps. Its older 160/day and 3,200/month statements are historical, not current enforcement. Resolve the owner cap policy before schedule activation; see `SHARED_GEMINI_BUDGET.md` and `OWNER_FINAL_ACTION_PACKET.md`.
+
 ## Current safe state
 
 - The core application is integrated on `main`; PR #72 added exact least-privilege WordPress role enforcement. PR #73's Gemini budget, regression-test, documentation, and GitHub Actions maintenance changes are merged into `main`.
