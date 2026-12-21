@@ -134,6 +134,26 @@ def test_backup_refuses_missing_required_state(tmp_path):
         create_backup_archive(root, tmp_path / "snapshot.zip")
 
 
+def test_restore_rejects_destination_below_symlinked_parent(tmp_path):
+    root = _source(tmp_path)
+    archive = tmp_path / "snapshot.zip"
+    create_backup_archive(root, archive)
+
+    actual_parent = tmp_path / "actual-parent"
+    actual_parent.mkdir()
+    linked_parent = tmp_path / "linked-parent"
+    try:
+        linked_parent.symlink_to(actual_parent, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    destination = linked_parent / "restored"
+    with pytest.raises(BackupError, match="must not contain a symbolic link"):
+        restore_backup_archive(archive, destination)
+
+    assert not (actual_parent / "restored").exists()
+
+
 def test_restore_refuses_nonempty_destination(tmp_path):
     root = _source(tmp_path)
     archive = tmp_path / "snapshot.zip"
