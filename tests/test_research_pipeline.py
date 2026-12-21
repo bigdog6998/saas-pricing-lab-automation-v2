@@ -2153,3 +2153,30 @@ def test_research_rejects_symlinked_topic_cache_before_reading(
 
     assert fetch_calls == []
     assert research_calls == []
+
+
+
+def test_claim_evidence_map_rejects_duplicate_claims_even_with_different_formatting():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "requested_source_url": "https://example.com/pricing",
+        "content": "The Starter plan costs $20 per month.",
+    }]
+    entry = (
+        "Claim: Starter costs $20 monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly billing.\n"
+        "Evidence status: DIRECT\n"
+    )
+    duplicate = (
+        "Claim:   STARTER costs $20 monthly.  \n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly billing.\n"
+        "Evidence status: DIRECT\n"
+    )
+    brief = "## Claim-Level Evidence Map\n" + entry + "\n" + duplicate
+
+    with pytest.raises(ValueError, match="duplicate factual claim"):
+        research_pipeline.validate_claim_evidence_map(brief, source)
