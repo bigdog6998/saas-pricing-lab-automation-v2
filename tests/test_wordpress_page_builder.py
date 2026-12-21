@@ -130,6 +130,23 @@ def test_all_eight_managed_pages_are_unique_and_use_hosting_email():
     }
 
 
+def test_managed_pages_are_marked_as_owner_review_drafts_and_unknown_legal_facts_are_placeholders():
+    review_marker = "STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION."
+    assert all(page.content.startswith(f"<p>{review_marker}</p>") for page in PAGES)
+
+    privacy = next(page for page in PAGES if page.slug == "privacy-policy")
+    terms = next(page for page in PAGES if page.slug == "terms-of-use")
+    for required in (
+        "[OWNER INPUT REQUIRED: adsense_status_and_practices]",
+        "[OWNER INPUT REQUIRED: data_retention_and_security]",
+        "[OWNER INPUT REQUIRED: children_privacy]",
+    ):
+        assert required in privacy.content
+    assert "[OWNER INPUT REQUIRED: content_license_and_permitted_use]" in terms.content
+    assert "AdSense has not been approved or activated" not in privacy.content
+    assert "not intended to collect personal information from children" not in privacy.content
+
+
 def test_build_all_creates_and_verifies_eight_drafts():
     transport = FakeTransport()
     results = make_builder(transport).build_all()
