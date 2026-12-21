@@ -133,7 +133,8 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         prompt = (
             f"Create a careful US buyer comparison of {left_vendor} and {right_vendor}. "
-            "Use both supplied official vendor pricing pages as independent primary evidence. "
+            "Use each vendor's official pricing page as primary evidence only for that vendor's own facts. "
+            "Do not treat either vendor's page as independent publisher corroboration for the other vendor's claims. "
             "Compare only like-for-like facts: plan names, public USD prices, billing period, "
             "per-seat basis, minimums, usage allowances, feature limits, AI credits or metered "
             "charges, onboarding fees, add-ons, discounts, and contract conditions. "
