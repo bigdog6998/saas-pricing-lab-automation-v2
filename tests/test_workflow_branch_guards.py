@@ -391,16 +391,37 @@ def test_main_workflow_scopes_credentials_to_authorized_operations():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
     )
-    gemini = next(line for line in workflow.splitlines() if line.strip().startswith("GEMINI_API_KEY:"))
-    wp_user = next(line for line in workflow.splitlines() if line.strip().startswith("WP_USER:"))
-    wp_password = next(line for line in workflow.splitlines() if line.strip().startswith("WP_APP_PASSWORD:"))
-    draft_flag = next(line for line in workflow.splitlines() if line.strip().startswith("ALLOW_WORDPRESS_DRAFTS:"))
+    validate = _step_block(
+        workflow, "Validate article-runner credentials and permissions"
+    )
+    runner = _step_block(workflow, "Run safe starter")
+    connection = _step_block(
+        workflow, "Test Gemini API connection without website actions"
+    )
+    evidence = _step_block(
+        workflow, "Run lightweight Gemini evidence diagnostic without website actions"
+    )
 
-    assert "inputs.confirm_automation_run == true" in gemini
-    assert "inputs.test_gemini_connection == true" in gemini
-    assert "inputs.test_gemini_evidence_diagnostic == true" in gemini
-    for line in (wp_user, wp_password, draft_flag):
-        assert "inputs.confirm_automation_run == true" in line
-        assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in line
-    assert "github.event_name != 'pull_request'" not in gemini
-    assert "github.event_name != 'pull_request'" not in wp_user
+    for block in (validate, runner):
+        gemini = next(
+            line for line in block.splitlines()
+            if line.strip().startswith("GEMINI_API_KEY:")
+        )
+        wp_user = next(
+            line for line in block.splitlines()
+            if line.strip().startswith("WP_USER:")
+        )
+        wp_password = next(
+            line for line in block.splitlines()
+            if line.strip().startswith("WP_APP_PASSWORD:")
+        )
+        assert "inputs.confirm_automation_run == true" in gemini
+        assert "inputs.confirm_automation_run == true" in wp_user
+        assert "inputs.confirm_automation_run == true" in wp_password
+        assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in wp_user
+        assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in wp_password
+        assert "github.event_name != 'pull_request'" not in gemini
+        assert "github.event_name != 'pull_request'" not in wp_user
+
+    assert "secrets.GEMINI_API_KEY" in connection
+    assert "secrets.GEMINI_API_KEY" in evidence
