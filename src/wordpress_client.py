@@ -241,9 +241,20 @@ class WordPressDraftClient:
             post_excerpt.get("raw") if isinstance(post_excerpt, dict)
             else post_excerpt
         )
+        # When the caller omits optional metadata, verify WordPress's
+        # empty defaults rather than silently accepting unexpected values.
+        excerpt_matches = (
+            excerpt_raw in (None, "") if excerpt is None
+            else excerpt_raw == excerpt
+        )
+        featured_media_value = post.get("featured_media")
+        featured_media_matches = (
+            featured_media_value in (None, 0) if featured_media is None
+            else featured_media_value == featured_media
+        )
         return (
-            (excerpt is None or excerpt_raw == excerpt)
-            and (featured_media is None or post.get("featured_media") == featured_media)
+            excerpt_matches
+            and featured_media_matches
             and post.get("slug") == slug
             and post.get("status") == "draft"
             and isinstance(post.get("id"), int)
