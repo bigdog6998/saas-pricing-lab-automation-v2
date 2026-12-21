@@ -180,6 +180,34 @@ def test_existing_draft_is_updated_idempotently():
 
 
 @pytest.mark.parametrize("status", ["publish", "private", "future", "pending"])
+
+
+def test_uncertain_update_is_recovered_by_read_only_verification():
+    spec = PAGES[1]
+    existing = {
+        "id": 29, "slug": spec.slug, "status": "draft",
+        "title": {"raw": "Old About"}, "content": {"raw": "Old copy"},
+    }
+
+    class AppliedThenDisconnected(FakeTransport):
+        def __call__(self, method, url, payload, headers, timeout):
+            result = super().__call__(method, url, payload, headers, timeout)
+            if method == "POST" and "/pages/" in url:
+                raise PageBuilderTransportError("connection dropped after update")
+            return result
+
+    transport = AppliedThenDisconnected([existing])
+    result = make_builder(transport).upsert_draft(spec)
+
+    assert result["page_id"] == 29
+    assert result["status"] == "draft"
+    assert existing["title"]["raw"] == spec.title
+    assert existing["content"]["raw"] == spec.content
+    assert sum(call[0] == "POST" for call in transport.calls) == 1
+    assert sum(call[0] == "GET" and "/pages/29?" in call[1] for call in transport.calls) == 1
+
+
+@pytest.mark.parametrize("status", ["publish", "private", "future", "pending"])
 def test_non_draft_page_is_never_modified(status):
     spec = PAGES[0]
     existing = response_page(spec)
