@@ -14,6 +14,7 @@ from .dropbox_backup import (
     create_backup_archive,
     restore_backup_archive,
     verify_backup_archive,
+    _reject_symlinked_path_components,
 )
 from .dropbox_retention import plan_backup_retention
 
@@ -45,11 +46,14 @@ def restore_latest(
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
-    requested_target = Path(data_dir)
-    if requested_target.is_symlink():
-        raise BackupError("The project data directory must not be a symbolic link.")
+    requested_target = _reject_symlinked_path_components(
+        data_dir, "The project data directory"
+    )
     target = requested_target.resolve()
-    previous = target.with_name(target.name + ".pre-dropbox")
+    previous = _reject_symlinked_path_components(
+        target.with_name(target.name + ".pre-dropbox"),
+        "The previous recovery directory",
+    )
 
     # If the process stopped immediately after moving the live directory aside,
     # restore the original directory before attempting any new recovery.
