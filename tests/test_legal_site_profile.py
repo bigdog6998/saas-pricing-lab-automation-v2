@@ -80,13 +80,15 @@ def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption(
         "data_use",
         "data_retention",
         "privacy_rights_process",
-        "contact_form_and_comments",
     ):
         assert field in privacy["missing_fields"]
         assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
 
     assert "jurisdiction" in terms["missing_fields"]
     assert "[OWNER INPUT REQUIRED: jurisdiction]" in terms["content"]
+    assert "contact_form_and_comments" not in privacy["missing_fields"]
+    assert "no newsletter signup is currently used" in privacy["content"]
+    assert "has not been verified" in privacy["content"]
     assert "contact_response_expectations" in contact["missing_fields"]
     assert "[OWNER INPUT REQUIRED: contact_response_expectations]" in contact["content"]
 
