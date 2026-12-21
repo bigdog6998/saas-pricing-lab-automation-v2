@@ -87,7 +87,7 @@ def test_invalid_original_quote_becomes_actionable_repair_finding():
     assert result["sentences"][0]["source_url"] == ""
     assert result["failure_issue_counts"]["quote_integrity_failure"] == 1
     report = article_pipeline.build_fact_check_report(
-        article, result, {"sources": []}
+        article, result, make_research_record()
     )
     assert report["passed"] is False
     assert report["findings"][0]["verdict"] == "unsupported"
@@ -120,13 +120,7 @@ def test_all_invalid_original_quotes_are_mapped_for_one_repair_attempt():
         'The vendor states “fabricated quotation alpha”. '
         'The vendor states “fabricated quotation beta”.'
     )
-    research = {
-        "sources": [{
-            "source_url": "https://example.com/pricing",
-            "content": "Official pricing details.",
-        }],
-        "claim_evidence_map": [],
-    }
+    research = make_research_record()
 
     quote_errors = article_pipeline._collect_quote_integrity_errors(
         article, research
