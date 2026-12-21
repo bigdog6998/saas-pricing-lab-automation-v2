@@ -686,6 +686,44 @@ def test_research_cache_cleans_only_stale_topic_temp_files(
     assert other_topic.read_text(encoding="utf-8") == "unrelated"
 
 
+def test_fetch_rejects_future_source_timestamp_before_synthesis(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+
+    def future_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        return {
+            "source_url": url,
+            "checked_at": (
+                datetime.now(timezone.utc) + timedelta(minutes=5)
+            ).isoformat(),
+            "publisher_date_signals": [],
+            "publisher_date_signals_verified": False,
+            "content": (
+                "Official pricing information. The Starter plan costs $20 per month. "
+                f"Distinct source page: {url}."
+            ),
+        }
+
+    monkeypatch.setattr(
+        research_pipeline, "fetch_official_page", future_fetch
+    )
+
+    with pytest.raises(ValueError, match="invalid content"):
+        research_pipeline.research_official_source(
+            "future-timestamp-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert len(fetch_calls) == research_pipeline.MAX_SOURCE_FETCH_ATTEMPTS
+    assert research_calls == []
+
+
 def test_cache_with_stale_individual_source_timestamp_is_refreshed(
     tmp_path, monkeypatch
 ):
