@@ -15,7 +15,8 @@ def test_profile_preserves_confirmed_brand_contact_and_purpose():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     about = next(page for page in result["pages"] if page["slug"] == "about")
     assert "SaaS Pricing Lab" in about["content"]
-    assert "[OWNER INPUT REQUIRED: contact_email]" in about["content"]
+    assert "contact@saaspricinglab.com" in about["content"]
+    assert "operated by an individual" in about["content"]
     assert "individuals and businesses" in about["content"]
 
 
@@ -24,11 +25,8 @@ def test_unverified_privacy_facts_remain_visible_as_missing():
     privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     for field in (
         "cookies_and_storage",
-        "analytics_services",
-        "adsense_enabled",
         "adsense_data_use_and_cookies",
         "personalized_ads_controls",
-        "consent_management_platform",
         "third_party_services",
         "international_data_transfers",
         "privacy_effective_date",
@@ -37,14 +35,13 @@ def test_unverified_privacy_facts_remain_visible_as_missing():
         assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
 
 
-def test_unconfirmed_adsense_and_analytics_status_remain_owner_inputs():
+def test_owner_reported_adsense_and_analytics_statuses_keep_verification_caveats():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     editorial = next(page for page in result["pages"] if page["slug"] == "editorial-policy")
-    assert "analytics_services" in privacy["missing_fields"]
-    assert "adsense_enabled" in privacy["missing_fields"]
-    assert "[OWNER INPUT REQUIRED: analytics_services]" in privacy["content"]
-    assert "[OWNER INPUT REQUIRED: adsense_enabled]" in privacy["content"]
+    assert "not yet approved or active" in privacy["content"]
+    assert "not independently verified" in privacy["content"]
+    assert "must be rechecked before publication" in privacy["content"]
     assert "sole intended revenue source" in editorial["content"]
 
 
@@ -54,20 +51,19 @@ def test_planned_automation_is_not_described_as_already_active():
     assert "planned capability, not a claim" in corrections["content"]
 
 
-def test_unconfirmed_legal_identity_contact_and_child_privacy_remain_owner_inputs():
+def test_owner_reported_identity_contact_and_audience_are_qualified():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     about = next(page for page in result["pages"] if page["slug"] == "about")
     privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     corrections = next(page for page in result["pages"] if page["slug"] == "corrections-policy")
 
-    for field in ("owner_identity", "contact_email"):
-        assert field in about["missing_fields"]
-        assert f"[OWNER INPUT REQUIRED: {field}]" in about["content"]
-    assert "children_privacy" in privacy["missing_fields"]
-    assert "[OWNER INPUT REQUIRED: children_privacy]" in privacy["content"]
-    assert "corrections_contact" in corrections["missing_fields"]
-    assert "[OWNER INPUT REQUIRED: corrections_contact]" in corrections["content"]
-    assert "contact@saaspricinglab.com" not in str(result)
+    assert "owner_identity" not in about["missing_fields"]
+    assert "contact_email" not in about["missing_fields"]
+    assert "contact@saaspricinglab.com" in about["content"]
+    assert "children_privacy" not in privacy["missing_fields"]
+    assert "owner-reported audience" in privacy["content"]
+    assert "corrections_contact" not in corrections["missing_fields"]
+    assert "contact@saaspricinglab.com" in corrections["content"]
 
 
 def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption():
