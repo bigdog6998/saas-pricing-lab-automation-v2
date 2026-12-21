@@ -42,6 +42,23 @@ def test_discovery_rejects_duplicate_pairs(tmp_path):
         )
 
 
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_discovery_rejects_nonstandard_json_constants_in_pair_config(
+    tmp_path, constant
+):
+    pair_file = tmp_path / "pairs.json"
+    pair_file.write_text(
+        '[{"left_topic_id":"hubspot-pricing","right_topic_id":"salesforce-sales-pricing","extra":'
+        + constant + "}]",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="configuration is invalid"):
+        topic_discovery.discover_comparison_jobs(
+            load_article_jobs(),
+            pairs_path=pair_file,
+        )
+
+
 def test_discovery_rejects_invalid_pair_config(tmp_path):
     pair_file = tmp_path / "pairs.json"
     pair_file.write_text(json.dumps([{"left_topic_id": "../unsafe"}]))
