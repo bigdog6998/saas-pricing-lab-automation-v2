@@ -89,6 +89,18 @@ def test_runner_secrets_are_not_exposed_to_pull_request_jobs():
         assert "github.event_name != 'pull_request'" in line
 
 
+def test_manual_initialization_cannot_be_combined_with_dropbox_recovery_or_backup():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    validation = _step_block(workflow, "Validate manual activation inputs")
+    assert "CONFIRM_DROPBOX_RESTORE:" in validation
+    assert "CONFIRM_DROPBOX_BACKUP:" in validation
+    assert "State or Gemini-ledger initialization must be a separate run" in validation
+    assert '[ "$CONFIRM_DROPBOX_RESTORE" = "true" ]' in validation
+    assert '[ "$CONFIRM_DROPBOX_BACKUP" = "true" ]' in validation
+
+
 def test_public_publishing_updates_and_outreach_are_hard_disabled_in_runner_workflow():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
