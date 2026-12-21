@@ -217,12 +217,15 @@ jobs:
           import json
           import sys
           from pathlib import Path
-          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
 
           try:
-              raw = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+              raw = json.loads(
+                  Path(sys.argv[1]).read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
               _normalize_ledger(raw)
-          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded, ValueError) as error:
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
               print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
               raise SystemExit(1)
           PY
@@ -270,12 +273,15 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
 
           try:
-              raw = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
+              raw = json.loads(
+                  Path("data/gemini_usage.json").read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
               normalized = _normalize_ledger(raw)
-          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded) as error:
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
               raise SystemExit(f"Gemini usage ledger is invalid; refusing to continue: {error}") from error
 
           print(
