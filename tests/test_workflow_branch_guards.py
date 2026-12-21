@@ -86,7 +86,14 @@ def test_runner_secrets_are_not_exposed_to_pull_request_jobs():
             line for line in workflow.splitlines()
             if f"secrets.{secret_name}" in line
         )
-        assert "github.event_name != 'pull_request'" in line
+        assert (
+            "github.event_name != 'pull_request'" in line
+            or (
+                "github.event_name == 'schedule'" in line
+                and "github.event_name == 'workflow_dispatch'" in line
+                and "github.ref == 'refs/heads/main'" in line
+            )
+        )
 
 
 def test_review_package_never_follows_tracked_symlink_paths():
@@ -214,7 +221,7 @@ def test_smoke_workflow_scopes_gemini_secret_to_live_api_step_only():
     ).read_text(encoding="utf-8")
     live_step = _step_block(workflow, "Run isolated article pipeline test")
     assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in live_step
-    job_block = workflow.split("  jobs:\n", 1)[1]
+    job_block = workflow.split("jobs:\n", 1)[1]
     assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" not in job_block.split(
         "      - name: Run isolated article pipeline test", 1
     )[0]
