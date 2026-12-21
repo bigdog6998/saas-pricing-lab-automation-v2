@@ -23,6 +23,8 @@ from .wordpress_client import (
 
 
 
+EXPECTED_WORDPRESS_USERNAME = "saas_automation"
+
 ALLOWED_HTML_TAGS = {
     "a", "blockquote", "br", "code", "del", "em", "h1", "h2",
     "h3", "h4", "h5", "h6", "hr", "li", "ol", "p", "pre",
@@ -255,6 +257,7 @@ def create_wordpress_draft(
     if (
         not isinstance(identity, dict)
         or identity.get("read_only") is not True
+        or identity.get("username") != EXPECTED_WORDPRESS_USERNAME
         or identity.get("username") != getattr(client, "username", None)
         or identity.get("roles") != ["saas_automation"]
     ):
