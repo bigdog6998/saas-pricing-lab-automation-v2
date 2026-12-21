@@ -493,9 +493,23 @@ def test_source_audit_rejects_policy_snapshot_mismatch():
         evaluate_research_sources(data)
 
 
+
+def test_source_audit_rejects_policy_without_topic_context():
+    data = {
+        "sources": [source(url="https://techcrunch.com/pricing")],
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
+    }
+    with pytest.raises(ValueError, match="without its original topic title and prompt"):
+        evaluate_research_sources(data)
+
 def test_source_audit_rejects_stale_policy_version():
     data = {
         "sources": [source(url="https://techcrunch.com/pricing")],
+        "title": "General research",
+        "prompt": "Explain general research considerations.",
         "research_policy": build_research_policy(
             title="General research",
             prompt="Explain general research considerations.",
@@ -546,11 +560,12 @@ def test_unclassified_publisher_does_not_satisfy_independent_minimum():
     item["source_role"] = "unclassified_publisher"
     data = {
         "sources": [item],
-        "research_policy": {
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "minimum_independent_domains": 1,
-        },
+        "title": "General research",
+        "prompt": "Explain general research considerations.",
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
     }
     result = evaluate_research_sources(data)
     assert result["status"] == "review"
@@ -573,11 +588,12 @@ def test_community_directory_is_reported_but_not_counted_as_independent():
     item = source(url="https://producthunt.com/products/example")
     data = {
         "sources": [item],
-        "research_policy": {
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "minimum_independent_domains": 1,
-        },
+        "title": "General research",
+        "prompt": "Explain general research considerations.",
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
     }
     result = evaluate_research_sources(data)
     assert result["status"] == "review"
