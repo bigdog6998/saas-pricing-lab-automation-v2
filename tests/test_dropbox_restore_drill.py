@@ -29,8 +29,8 @@ def _archive(tmp_path):
     import zipfile
 
     payloads = {
-        "progress.json": b'{"topics":{"crm-pricing":{"status":"completed"}}}',
-        "topics.json": b'{"topics":{"crm-pricing":{"title":"CRM Pricing","status":"completed"}}}',
+        "progress.json": b'{"version":1,"topics":{"crm-pricing":{"status":"completed","completed_steps":[]}}}',
+        "topics.json": b'{"version":1,"topics":{"crm-pricing":{"title":"CRM Pricing","status":"completed"}}}',
         "content/crm-pricing.json": b'{"article":"Restored article checkpoint"}',
         "research/crm-pricing.json": b'{"research":"Verified official-source cache"}',
     }
