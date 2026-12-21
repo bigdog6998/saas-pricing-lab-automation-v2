@@ -146,6 +146,22 @@ def test_duplicate_headings_are_case_insensitive():
     assert "Duplicate section headings were detected." in result["errors"]
 
 
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "[OWNER INPUT REQUIRED: contact_email]",
+        "[OWNER REVIEW REQUIRED: governing_law]",
+        "STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION.",
+        "OWNER REVIEW REQUIRED — planning draft only",
+        "Owner publication checklist",
+    ],
+)
+def test_owner_review_markers_fail_article_quality(marker):
+    result = check_article_quality(make_valid_article() + "\\n\\n" + marker)
+    assert result["passed"] is False
+    assert "Unfinished placeholder text was detected." in result["errors"]
+
+
 def test_placeholder_text_fails():
     article = make_valid_article() + "\n\nTODO: Add more research."
 
