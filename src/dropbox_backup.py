@@ -322,14 +322,41 @@ def restore_backup_archive(archive_path: str | Path, destination: str | Path) ->
                         if not chunk:
                             break
                         sink.write(chunk)
-    except Exception:
+
+        # A valid ZIP and matching hashes prove byte integrity, not that the
+        # recovered application state is structurally usable. Validate the
+        # required registries and any optional Gemini ledger before accepting
+        # this directory as a restore candidate.
+        from .progress_store import load_progress
+        from .topic_manager import load_topics
+
+        load_progress(target / "progress.json", include_content=True)
+        load_topics(target / "topics.json")
+
+        ledger_path = target / "gemini_usage.json"
+        if ledger_path.exists():
+            from .ai_controls import _normalize_ledger, MAX_LEDGER_BYTES, _reject_json_constant
+
+            if ledger_path.stat().st_size > MAX_LEDGER_BYTES:
+                raise BackupError("Restored Gemini usage ledger exceeds its size limit.")
+            try:
+                ledger_data = json.loads(
+                    ledger_path.read_text(encoding="utf-8"),
+                    parse_constant=_reject_json_constant,
+                )
+                _normalize_ledger(ledger_data)
+            except (OSError, UnicodeDecodeError, ValueError, TypeError, RecursionError) as error:
+                raise BackupError("Restored Gemini usage ledger failed validation.") from error
+    except Exception as error:
         # Never leave a partially restored tree that could be mistaken as valid.
         for path in sorted(target.rglob("*"), reverse=True):
             if path.is_file() or path.is_symlink():
                 path.unlink()
             elif path.is_dir():
                 path.rmdir()
-        raise
+        if isinstance(error, BackupError):
+            raise
+        raise BackupError("Backup state contents failed application validation.") from error
     return {"file_count": len(manifest["files"]), "restored": True}
 
 
