@@ -313,6 +313,7 @@ def validate_cache_record(
         "research",
         "source_content",
         "model",
+        "model_config",
         "research_policy",
     )
 
@@ -425,11 +426,22 @@ def validate_cache_record(
         return False
 
     try:
-        source_hosts = {
-            normalize_hostname(urlparse(item["source_url"]).hostname)
+        requested_canonical_urls = {
+            urlparse(item["requested_source_url"])._replace(
+                netloc=normalize_hostname(urlparse(item["requested_source_url"]).hostname),
+                fragment="",
+            ).geturl().rstrip("/")
             for item in source_records
         }
-        if not cached_domains.issubset(set(approved_domains) | source_hosts):
+        if len(requested_canonical_urls) != len(source_records):
+            return False
+        source_hosts = {
+            normalize_hostname(urlparse(url).hostname)
+            for item in source_records
+            for url in (item["requested_source_url"], item["source_url"])
+        }
+        expected_cache_domains = set(approved_domains) | source_hosts
+        if cached_domains != expected_cache_domains:
             return False
         from .source_discovery import validate_discovered_source_url
         for item in source_records:
@@ -467,6 +479,16 @@ def validate_cache_record(
     if (
         not isinstance(cached["model"], str)
         or not cached["model"].strip()
+    ):
+        return False
+
+    expected_model_config = {
+        "primary": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        "fallback": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
+    }
+    if (
+        not all(isinstance(value, str) and value.strip() for value in expected_model_config.values())
+        or cached.get("model_config") != expected_model_config
     ):
         return False
 
@@ -1419,7 +1441,14 @@ def research_official_source(
         "source_url": source_records[0]["source_url"],
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,
-        "approved_domains": fetch_domains,
+        "approved_domains": sorted(
+            set(normalized_domains)
+            | {
+                normalize_hostname(urlparse(url).hostname)
+                for item in source_records
+                for url in (item["requested_source_url"], item["source_url"])
+            }
+        ),
         "seed_approved_domains": sorted(normalized_domains),
         "vendor_domains": normalized_vendor_domains,
         "source_role_version": SOURCE_ROLE_VERSION,
@@ -1433,6 +1462,10 @@ def research_official_source(
         "research": result["research"],
         "source_content": source_content,
         "model": result["model"],
+        "model_config": {
+            "primary": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            "fallback": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
+        },
         "source_content_length": len(source_content),
     }
 
