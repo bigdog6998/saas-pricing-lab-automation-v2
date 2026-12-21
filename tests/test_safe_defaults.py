@@ -63,7 +63,7 @@ def test_workflow_requires_explicit_initialization_or_verified_recovery_when_pro
     assert "No valid GitHub progress artifact was found" in workflow
     assert "explicitly approved Dropbox restore" in workflow
     assert "complete-state diagnostics will still block an empty or incomplete run" in workflow
-    assert "Refusing to initialize empty state automatically" in workflow
+    assert "Neither the saved GitHub artifact nor the Dropbox snapshot supplied all required state files" in workflow
     assert "confirm_dropbox_restore" in workflow
 
 
@@ -77,7 +77,8 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     main_workflow = (root / "main.yml").read_text(encoding="utf-8")
 
     # Only main.yml and this smoke workflow upload the shared ledger. Querying
-    # them separately prevents unrelated CI runs from crowding them out.
+    # them separately prevents unrelated CI runs from crowding them out
+    # of the 100-run window.
     assert "gh run list --workflow main.yml" in smoke_workflow
     assert (
         "gh run list --workflow article-pipeline-smoke-test.yml"
@@ -90,3 +91,4 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     assert 'name: gemini-usage-state' in main_workflow
     assert "group: gemini-global-usage-ledger-v2" in smoke_workflow
     assert "'gemini-global-usage-ledger-v2'" in main_workflow
+}
