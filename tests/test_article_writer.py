@@ -1139,3 +1139,37 @@ def test_short_changed_original_quote_is_detected_by_continuity_guard():
     repaired = 'The vendor calls it “Pro”.'
     with pytest.raises(ValueError, match="introduced a new or rewritten direct quotation"):
         article_writer.validate_repair_quotation_continuity(original, repaired)
+
+
+def test_final_article_policy_rejects_source_verified_direct_quote():
+    article = (
+        'The vendor states, "Official CRM pricing details from the vendor website." '
+        "[Source](https://example.com/pricing)."
+    )
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations(article)
+
+
+def test_final_article_policy_rejects_curly_quotes_and_single_quoted_terms():
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations("The page calls this “annual billing.”")
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.validate_no_direct_quotations("The plan is labelled 'premium'.")
+
+
+def test_final_article_policy_allows_contractions_and_markdown_link_titles():
+    article = (
+        "The vendor doesn't publish every billing detail. "
+        '[Source](https://example.com/pricing "Official pricing page").'
+    )
+    article_writer.validate_no_direct_quotations(article)
+
+
+def test_final_article_policy_allows_paraphrased_prose_without_quotes():
+    article = (
+        "# CRM Pricing\\n\\n"
+        "The vendor provides pricing details on its official website.\\n\\n"
+        "## What buyers should compare\\n\\n"
+        "Review billing periods and included features before choosing a plan."
+    )
+    article_writer.validate_no_direct_quotations(article)
