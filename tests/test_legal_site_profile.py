@@ -112,4 +112,10 @@ def test_profile_preserves_the_owner_facts_register_and_its_provenance():
     )
     assert audience.split(";")[0].casefold() in SAAS_PRICING_LAB_PROFILE["children_privacy"].casefold()
     assert "cookie banner" in SAAS_PRICING_LAB_PROFILE["consent_management_platform"]
+    assert reported["cookie_banner"].split(".")[0].casefold() in (
+        SAAS_PRICING_LAB_PROFILE["consent_management_platform"].casefold()
+    )
+    assert reported["newsletter"].split(".")[0].casefold() in (
+        SAAS_PRICING_LAB_PROFILE["contact_form_and_comments"].casefold()
+    )
     assert "Google AdSense" in SAAS_PRICING_LAB_PROFILE["monetization_and_conflicts"]
