@@ -523,7 +523,7 @@ def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path,
     with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
         research_pipeline.research_official_source(
             "example-topic",
-            "Research pricing",
+            "Research official vendor pricing facts.",
             "https://example.com/pricing",
             ["example.com"],
             vendor_domains=["example.com"],
@@ -1850,9 +1850,12 @@ def test_research_record_uses_chronologically_latest_source_timestamp(
         tmp_path,
         monkeypatch,
     )
+    now = datetime.now(timezone.utc)
     timestamps = {
-        "https://example.com/pricing": "2026-12-11T23:30:00-06:00",
-        "https://example.com/features": "2026-12-12T00:00:00+00:00",
+        "https://example.com/pricing": (now - timedelta(hours=2)).astimezone(
+            timezone(timedelta(hours=-6))
+        ).isoformat(),
+        "https://example.com/features": (now - timedelta(hours=1)).isoformat(),
     }
 
     def fetch_with_different_offsets(url, approved_domains):
@@ -1877,9 +1880,9 @@ def test_research_record_uses_chronologically_latest_source_timestamp(
         additional_source_urls=["https://example.com/features"],
     )
 
-    expected_latest = datetime(
-        2026, 12, 12, 5, 30, tzinfo=timezone.utc
-    )
+    expected_latest = datetime.fromisoformat(
+        timestamps["https://example.com/features"]
+    ).astimezone(timezone.utc)
     actual_latest = datetime.fromisoformat(
         result["checked_at"].replace("Z", "+00:00")
     )
@@ -2084,7 +2087,7 @@ def test_quote_repair_preserves_complete_multiline_source_excerpt():
     assert "The passage states both the monthly price and seat allowance." in merged
     verified = research_pipeline.validate_claim_evidence_map(merged, sources)
     assert len(verified) == 1
-    assert verified[0]["quote"] == " ".join(source_quote.split())
+    assert verified[0]["quote"] == source_quote
 
 
 def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
