@@ -544,6 +544,10 @@ def test_article_writer_rejects_invalid_source():
         "https://10.0.0.1/pricing",
         "https://[::1]/pricing",
         "https://localhost/pricing",
+        "https://example.com/pricing with spaces",
+        "https://example.com/pricing ",
+        "https://example.com\\\\@evil.example/pricing",
+        "https://example.com/pricing\\nnext",
     ],
 )
 def test_article_writer_rejects_unsafe_source_urls(source_url):
