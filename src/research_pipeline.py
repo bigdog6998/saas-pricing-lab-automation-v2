@@ -1,3 +1,4 @@
+import ipaddress
 import json
 import os
 import hashlib
@@ -203,10 +204,23 @@ def valid_https_url(url: str) -> bool:
 
     try:
         parsed = urlparse(url.strip())
+        hostname = parsed.hostname
+        if not hostname:
+            return False
+        try:
+            address = ipaddress.ip_address(hostname)
+            if not address.is_global:
+                return False
+        except ValueError:
+            normalized_host = hostname.casefold().rstrip(".")
+            if (
+                normalized_host == "localhost"
+                or normalized_host.endswith((".localhost", ".local", ".internal"))
+            ):
+                return False
 
         return (
             parsed.scheme.lower() == "https"
-            and bool(parsed.hostname)
             and parsed.username is None
             and parsed.password is None
             and parsed.port in (None, 443)
