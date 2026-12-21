@@ -14,7 +14,7 @@ from .topic_discovery import discover_comparison_jobs
 from .topic_manager import find_topic_overlaps
 from .approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from .source_discovery import DISCOVERY_POLICY_VERSION
-from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target
+from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target, build_pipeline_contract
 
 
 MAX_JOB_JSON_BYTES = 20_000
@@ -286,6 +286,9 @@ def _job_inputs_match(job, checkpoint):
         domains = sorted(expand_approved_domains(job["approved_domains"]))
     except (TypeError, ValueError):
         return False
+    contract = build_pipeline_contract(
+        job["title"], job["research_prompt"], job["word_target"]
+    )
     expected = {
         "title": job["title"],
         "research_prompt": job["research_prompt"],
@@ -300,6 +303,9 @@ def _job_inputs_match(job, checkpoint):
         "discovery_policy_version": DISCOVERY_POLICY_VERSION,
         "primary_keyword": job["primary_keyword"],
         "word_target": job["word_target"],
+        "pipeline_contract_id": contract["contract_id"],
+        "research_policy_id": contract["research_policy_id"],
+        "editorial_policy_id": contract["editorial_policy_id"],
     }
     return all(
         saved.get(
