@@ -59,6 +59,15 @@ def reviewed_article():
         },
         "approved_for_review": True,
         "pipeline_contract": contract,
+        "research": {
+            "source_url": "https://example.com/pricing",
+            "source_content": "Verified content.",
+            "sources": [{
+                "source_url": "https://example.com/pricing",
+                "content": "Verified content.",
+            }],
+            "claim_evidence_map": [],
+        },
         "article_sha256": hashlib.sha256(b"CRM Pricing Guide\0" + text.encode("utf-8")).hexdigest(),
         "published": False,
     }
@@ -777,6 +786,50 @@ def test_publisher_rejects_title_modified_after_quality_approval(monkeypatch):
     result["article"]["title"] = "A different title"
     client = DraftClient()
     with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_rejects_quotation_without_matching_source_evidence(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["article"]["article"] = (
+        'The vendor states “Price is $10 per user.” '
+        '[Official pricing](https://example.com/pricing)'
+    )
+    result["article_sha256"] = hashlib.sha256(
+        b"CRM Pricing Guide\\0" + result["article"]["article"].encode("utf-8")
+    ).hexdigest()
+    result["research"]["sources"][0]["content"] = "Price is $12 per user."
+    result["research"]["claim_evidence_map"] = [{
+        "source_url": "https://example.com/pricing",
+        "quote": "Price is $10 per user.",
+        "evidence_status": "DIRECT",
+    }]
+    client = DraftClient()
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["article"]["article"] = 'The vendor states “Verified content.”'
+    result["article_sha256"] = hashlib.sha256(
+        b"CRM Pricing Guide\\0" + result["article"]["article"].encode("utf-8")
+    ).hexdigest()
+    result["research"]["claim_evidence_map"] = [{
+        "source_url": "https://example.com/pricing",
+        "quote": "Verified content.",
+        "evidence_status": "DIRECT",
+    }]
+    client = DraftClient()
+    with pytest.raises(ValueError, match="missing_clickable_source_link"):
         wordpress_publisher.create_wordpress_draft(
             "crm-pricing", result, client=client
         )
