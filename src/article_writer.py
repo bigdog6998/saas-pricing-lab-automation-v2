@@ -207,11 +207,11 @@ def add_missing_direct_quote_links(article: str, source_records: list, claim_evi
     ]
     linked_targets = _published_link_targets(article)
     patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\n]+)"',
+        r'“([^”\n]+)”',
+        r'„([^”\n]+)”',
+        r'‘([^’\n]+)’',
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
     )
     insertions = []
     for pattern in patterns:
@@ -245,11 +245,11 @@ def remove_repair_changed_quote_marks(original_article: str, repaired_article: s
     if not isinstance(original_article, str) or not isinstance(repaired_article, str):
         raise ValueError("Article repair quotation inputs are invalid.")
     patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\n]+)"',
+        r'“([^”\n]+)”',
+        r'„([^”\n]+)”',
+        r'‘([^’\n]+)’',
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
     )
     def scan_text(value):
         value = re.sub(r'\[[^\]\n]+\]\([^\n]*\)', lambda m: ' ' * len(m.group(0)), value)
@@ -283,11 +283,11 @@ def validate_repair_quotation_continuity(
         raise ValueError("Article repair quotation-continuity inputs are invalid.")
 
     patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\n]+)"',
+        r"“([^”\n]+)”",
+        r"„([^”\n]+)”",
+        r"‘([^’\n]+)’",
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
     )
 
     def extract(text):
@@ -351,7 +351,7 @@ def validate_repair_quotation_continuity(
 def validate_published_quotations(
     article: str, source_records: list, claim_evidence_map: list = None
 ) -> None:
-    """Require every substantial quotation to match fetched text character-for-character and be linked."""
+    """Require every quotation, including short quoted terms, to match fetched text exactly and be linked."""
     if not isinstance(article, str) or not isinstance(source_records, list):
         raise ValueError("Article quotation validation inputs are invalid.")
 
@@ -380,11 +380,11 @@ def validate_published_quotations(
         quote_scan_article,
     )
     patterns = (
-        r'"([^"\n]{8,})"',
-        r"“([^”\n]{8,})”",
-        r"„([^”\n]{8,})”",
-        r"‘([^’\n]{8,})’",
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\n]+)"',
+        r"“([^”\n]+)”",
+        r"„([^”\n]+)”",
+        r"‘([^’\n]+)’",
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
     )
     quotations = []
     for pattern in patterns:
@@ -476,11 +476,11 @@ def remove_unapproved_quote_marks(
         scan,
     )
     patterns = (
-        r'"([^"\n]{8,})"',
-        r'“([^”\n]{8,})”',
-        r'„([^”\n]{8,})”',
-        r'‘([^’\n]{8,})’',
-        r"(?<!\w)'([^'\n]{8,})'(?!\w)",
+        r'"([^"\n]+)"',
+        r'“([^”\n]+)”',
+        r'„([^”\n]+)”',
+        r'‘([^’\n]+)’',
+        r"(?<!\w)'([^'\n]+)'(?!\w)",
     )
 
     delimiter_spans = []
