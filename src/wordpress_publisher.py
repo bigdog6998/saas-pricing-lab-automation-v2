@@ -14,6 +14,7 @@ import markdown
 
 from . import config
 from .progress_store import get_topic_progress, save_progress
+from .pipeline_contract import aggregate_gate_results
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
@@ -177,18 +178,36 @@ def create_wordpress_draft(
     if not isinstance(article_result, dict):
         raise ValueError("A reviewed article result is required.")
     quality = article_result.get("quality")
+    gate_report = quality.get("gate_report") if isinstance(quality, dict) else None
+    contract_id = quality.get("pipeline_contract_id") if isinstance(quality, dict) else None
+    gates_valid = False
+    if isinstance(gate_report, dict):
+        try:
+            recomputed_gates = aggregate_gate_results(
+                gate_report.get("gate_results", [])
+            )
+            gates_valid = (
+                gate_report.get("passed") is True
+                and gate_report.get("disposition") == "PASS"
+                and recomputed_gates["passed"] is True
+                and recomputed_gates["disposition"] == "PASS"
+                and gate_report.get("gate_results") == recomputed_gates["gate_results"]
+            )
+        except (TypeError, ValueError):
+            gates_valid = False
     if (
         article_result.get("approved_for_review") is not True
         or not isinstance(quality, dict)
         or quality.get("passed") is not True
         or not isinstance(quality.get("evidence_audit"), dict)
         or quality["evidence_audit"].get("passed") is not True
-        or not isinstance(quality.get("gate_report"), dict)
-        or quality["gate_report"].get("passed") is not True
+        or not gates_valid
+        or not isinstance(contract_id, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", contract_id)
         or article_result.get("published") is not False
     ):
         raise ValueError(
-            "Only an unpublished article that passed review, including evidence audit and pipeline gates, can be drafted."
+            "Only an unpublished article with a valid contract and every required review gate passed can be drafted."
         )
 
     article = article_result.get("article")
