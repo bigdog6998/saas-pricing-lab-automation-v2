@@ -91,4 +91,3 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     assert 'name: gemini-usage-state' in main_workflow
     assert "group: gemini-global-usage-ledger-v2" in smoke_workflow
     assert "'gemini-global-usage-ledger-v2'" in main_workflow
-}
