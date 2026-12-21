@@ -58,7 +58,7 @@ jobs:
           }
 
           def github(method, path, **kwargs):
-              response = requests.request(method, api + path, headers=headers, timeout=20, **kwargs)
+              response = requests.request(method, api + path, headers=headers, timeout=20, allow_redirects=False, **kwargs)
               if response.status_code not in (200, 201, 204):
                   raise RuntimeError("GitHub secret API returned HTTP " + str(response.status_code))
               return response
@@ -75,6 +75,7 @@ jobs:
                       "client_secret": app_secret,
                   },
                   timeout=20,
+                  allow_redirects=False,
               )
               if token_response.status_code != 200:
                   raise RuntimeError("Dropbox rejected the authorization code (HTTP " + str(token_response.status_code) + "). Generate a fresh code and retry.")
@@ -128,6 +129,7 @@ jobs:
                       f"{api}/repos/{repo}/actions/secrets/{name}",
                       headers=headers,
                       timeout=20,
+                      allow_redirects=False,
                   )
                   if response.status_code in (204, 404):
                       print("Removed temporary setup secret: " + name)
