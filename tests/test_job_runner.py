@@ -6,6 +6,17 @@ import pytest
 from src import job_runner
 
 
+def pipeline_contract_inputs(job):
+    contract = job_runner.build_pipeline_contract(
+        job["title"], job["research_prompt"], job["word_target"]
+    )
+    return {
+        "pipeline_contract_id": contract["contract_id"],
+        "research_policy_id": contract["research_policy_id"],
+        "editorial_policy_id": contract["editorial_policy_id"],
+    }
+
+
 def valid_job():
     return {
         "topic_id": "crm-pricing",
@@ -187,6 +198,7 @@ def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
+                **pipeline_contract_inputs(first_job),
             }
         },
         path=path,
@@ -238,6 +250,7 @@ def test_completed_queue_returns_empty_without_running_pipeline(
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
             }
         },
         path=path,
@@ -302,6 +315,7 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": first_job["primary_keyword"],
                 "word_target": first_job["word_target"],
+                **pipeline_contract_inputs(first_job),
             },
         },
         path=path,
@@ -352,6 +366,7 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
             },
         },
         path=path,
@@ -392,6 +407,7 @@ def test_needs_review_topic_is_held_until_inputs_change(monkeypatch, tmp_path):
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": job["primary_keyword"],
                 "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
             }
         },
         path=path,
@@ -435,6 +451,7 @@ def test_changed_job_inputs_allow_a_needs_review_topic_to_be_retried(
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": old_job["primary_keyword"],
                 "word_target": old_job["word_target"],
+                **pipeline_contract_inputs(old_job),
             }
         },
         path=path,
@@ -518,6 +535,7 @@ def test_default_runner_adds_discovered_comparison_candidates(
                 "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
                 "primary_keyword": existing["primary_keyword"],
                 "word_target": existing["word_target"],
+                **pipeline_contract_inputs(existing),
             }
         },
         path=path,
