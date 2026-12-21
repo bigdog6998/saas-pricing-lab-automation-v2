@@ -517,8 +517,9 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
     entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
     result = []
     for entry in entries[1:]:
-        claim_match = re.search(
-            r"(?ims)^\s*Claim\s*:\s*(.*?)(?=^\s*Source URL\s*:)",
+        # re.split removes the "Claim:" delimiter; each entry starts with claim text.
+        claim_match = re.match(
+            r"(?ims)^\\s*(.*?)(?=^\\s*Source URL\\s*:)",
             entry,
         )
         claim = " ".join(claim_match.group(1).split()) if claim_match else ""
