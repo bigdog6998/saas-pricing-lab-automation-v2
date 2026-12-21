@@ -76,6 +76,29 @@ def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
         job_runner.run_configured_job(json.dumps(job))
 
 
+def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
+    job = valid_job()
+    checkpoint = {
+        "pipeline_inputs": {
+            "title": job["title"],
+            "research_prompt": job["research_prompt"],
+            "source_url": job["source_url"],
+            "additional_source_urls": [],
+            "approved_domains": sorted(job_runner.expand_approved_domains(["example.com"])),
+            "vendor_domains": ["example.com"],
+            "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+            "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+            "primary_keyword": job["primary_keyword"],
+            "word_target": job["word_target"],
+            **pipeline_contract_inputs(job),
+        }
+    }
+
+    assert job_runner._job_inputs_match(job, checkpoint) is True
+    checkpoint["pipeline_inputs"].pop("pipeline_contract_id")
+    assert job_runner._job_inputs_match(job, checkpoint) is False
+
+
 def test_job_json_rejects_nonstandard_nan_value():
     raw = json.dumps(valid_job()).replace(
         '"word_target": 800',
