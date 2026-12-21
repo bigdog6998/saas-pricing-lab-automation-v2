@@ -15,7 +15,7 @@ from google import genai
 from google.genai import types as genai_types
 
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
-from .research_pipeline import valid_https_url
+from .research_pipeline import valid_https_url, validate_research_claim_ledger_snapshot
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import quote_matches_source
 from .pipeline_contract import render_stage_instructions
@@ -646,7 +646,7 @@ def _audit_article_claims_single_batch(
         ""
     )
     sources = _source_records(research_record)
-    claim_ledger = research_record.get("claim_evidence_map", [])
+    claim_ledger = validate_research_claim_ledger_snapshot(research_record)
     if not isinstance(claim_ledger, list) or len(claim_ledger) > 300:
         raise ValueError("Claim-level evidence ledger is invalid or exceeds its size limit.")
     source_text_by_url = {item["source_url"]: item["content"] for item in sources}
