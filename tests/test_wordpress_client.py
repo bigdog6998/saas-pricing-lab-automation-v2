@@ -24,7 +24,7 @@ class FakeWordPress:
         if method == "GET":
             query = parse_qs(urlsplit(url).query)
             if urlsplit(url).path.rstrip("/").endswith("/users/me"):
-                return {"id": 9, "username": "site-user", "roles": ["saas_automation"]}
+                return {"id": 9, "username": "saas_automation", "roles": ["saas_automation"]}
             if urlsplit(url).path.rstrip("/").endswith("/posts/101"):
                 return next((post for post in self.posts if post["id"] == 101), {})
             if "slug" in query:
@@ -72,7 +72,7 @@ class FakeWordPress:
 def make_client(fake):
     return WordPressDraftClient(
         "https://staging.saaspricinglab.com",
-        "site-user",
+        "saas_automation",
         "application-password",
         transport=fake.transport,
     )
@@ -326,17 +326,17 @@ def test_read_only_identity_verification_accepts_saas_automation_role():
 
     def transport(method, url, payload, headers, timeout):
         calls.append((method, url, payload))
-        return {"id": 7, "username": "site-user", "roles": ["saas_automation"]}
+        return {"id": 7, "username": "saas_automation", "roles": ["saas_automation"]}
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "site-user",
+        "https://staging.saaspricinglab.com", "saas_automation",
         "application-password", transport=transport,
     )
     result = client.verify_current_user()
 
     assert result == {
         "user_id": 7,
-        "username": "site-user",
+        "username": "saas_automation",
         "roles": ["saas_automation"],
         "read_only": True,
     }
@@ -350,10 +350,10 @@ def test_read_only_identity_verification_accepts_saas_automation_role():
     "response",
     [
         {"id": 7, "username": "different-user", "roles": ["saas_automation"]},
-        {"id": 7, "username": "site-user", "roles": ["administrator"]},
-        {"id": 7, "username": "site-user", "roles": ["saas_automation", "administrator"]},
-        {"id": 0, "username": "site-user", "roles": ["saas_automation"]},
-        {"id": 7, "username": "site-user", "roles": "contributor"},
+        {"id": 7, "username": "saas_automation", "roles": ["administrator"]},
+        {"id": 7, "username": "saas_automation", "roles": ["saas_automation", "administrator"]},
+        {"id": 0, "username": "saas_automation", "roles": ["saas_automation"]},
+        {"id": 7, "username": "saas_automation", "roles": "contributor"},
     ],
 )
 def test_read_only_identity_verification_rejects_unexpected_account(response):
@@ -366,7 +366,7 @@ def test_read_only_identity_verification_rejects_unexpected_account(response):
         return response
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "site-user",
+        "https://staging.saaspricinglab.com", "saas_automation",
         "application-password", transport=transport,
     )
     with pytest.raises(WordPressError, match="did not match"):
@@ -431,7 +431,7 @@ def test_read_only_post_id_lookup_returns_safe_metadata_without_content():
         assert method == "GET"
         assert payload is None
         if "/users/me?" in url:
-            return {"id": 7, "username": "site-user", "roles": ["saas_automation"]}
+            return {"id": 7, "username": "saas_automation", "roles": ["saas_automation"]}
         parsed = urlsplit(url)
         assert parsed.path.endswith("/posts/15")
         assert parse_qs(parsed.query) == {
@@ -445,7 +445,7 @@ def test_read_only_post_id_lookup_returns_safe_metadata_without_content():
         }
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "site-user",
+        "https://staging.saaspricinglab.com", "saas_automation",
         "application-password", transport=transport,
     )
     identity = client.verify_current_user()
@@ -479,7 +479,7 @@ def test_verify_current_user_requires_matching_saas_automation_identity():
     result = client.verify_current_user()
     assert result == {
         "user_id": 9,
-        "username": "site-user",
+        "username": "saas_automation",
         "roles": ["saas_automation"],
         "read_only": True,
     }
@@ -490,7 +490,7 @@ def test_verify_current_user_rejects_admin_role():
     original = fake.transport
     def admin_transport(method, url, payload, headers, timeout):
         if method == "GET" and urlsplit(url).path.rstrip("/").endswith("/users/me"):
-            return {"id": 9, "username": "site-user", "roles": ["administrator"]}
+            return {"id": 9, "username": "saas_automation", "roles": ["administrator"]}
         return original(method, url, payload, headers, timeout)
     from urllib.parse import urlsplit
     client = make_client(fake)
@@ -512,7 +512,7 @@ def test_draft_collection_lookups_explicitly_request_draft_status():
 
     client = WordPressDraftClient(
         "https://staging.saaspricinglab.com",
-        "site-user",
+        "saas_automation",
         "application-password",
         transport=transport,
     )
