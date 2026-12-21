@@ -275,6 +275,71 @@ def test_markdown_renderer_removes_script_and_unsafe_link_attributes():
 
 
 
+
+def test_contradictory_featured_image_checkpoint_states_are_rejected(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [], status="completed", path=path)
+    progress = get_topic_progress("crm-pricing", path)
+    checkpoint = dict(progress.get("checkpoint_data", {}))
+    checkpoint["wordpress_featured_image_pending"] = {
+        "media_id": 55,
+        "input_sha256": "a" * 64,
+        "record": {"media_id": 55},
+    }
+    checkpoint["wordpress_featured_image_upload_intent"] = {
+        "input_sha256": "a" * 64,
+        "recorded_at": "2026-12-21T00:00:00+00:00",
+    }
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data=checkpoint, replace_checkpoint=True,
+    )
+
+    client = DraftClient()
+    with pytest.raises(WordPressConflictError, match="contradictory"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+    assert client.calls == []
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        {"input_sha256": "bad", "recorded_at": "2026-12-21T00:00:00+00:00"},
+        {"input_sha256": "a" * 64, "recorded_at": ""},
+        "not-a-record",
+    ],
+)
+def test_malformed_featured_image_upload_intent_is_rejected(monkeypatch, tmp_path, marker):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data={"wordpress_featured_image_upload_intent": marker},
+        replace_checkpoint=True,
+    )
+    with pytest.raises(WordPressConflictError, match="upload-intent checkpoint is invalid"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=DraftClient()
+        )
+
+
+def test_malformed_uncertain_draft_checkpoint_is_rejected(monkeypatch, tmp_path):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data={"wordpress_draft_uncertain": {"slug": "wrong-topic"}},
+        replace_checkpoint=True,
+    )
+    with pytest.raises(WordPressConflictError, match="uncertain-draft checkpoint is invalid"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=DraftClient()
+        )
+
+
 def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
     monkeypatch, tmp_path
 ):
