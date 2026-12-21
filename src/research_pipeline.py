@@ -334,10 +334,12 @@ def validate_cache_record(
 
     if cached["prompt"] != prompt:
         return False
-    if title and cached.get("title") != title:
+    # The title is part of the research-policy input. Treat an omitted or
+    # cleared title as a real change rather than inheriting stale cached data.
+    if cached.get("title") != title:
         return False
 
-    policy = build_research_policy(title=title or cached.get("title", ""), prompt=prompt)
+    policy = build_research_policy(title=title, prompt=prompt)
     if cached.get("research_policy") != policy:
         return False
 
@@ -349,6 +351,8 @@ def validate_cache_record(
 
     try:
         cached_domains = normalize_approved_domains(cached["approved_domains"])
+        cached_seed_domains = normalize_approved_domains(cached.get("seed_approved_domains", []))
+        current_seed_domains = normalize_approved_domains(approved_domains)
         expected_vendor_values = approved_domains if vendor_domains is None else vendor_domains
         expected_vendor_domains = (
             normalize_approved_domains(expected_vendor_values)
@@ -360,6 +364,11 @@ def validate_cache_record(
             if cached_vendor_values else set()
         )
     except (TypeError, ValueError):
+        return False
+    # Discovered publisher hosts may legitimately extend approved_domains in
+    # the fetch inventory. Compare the original seed allowlist separately so
+    # removing or changing a seed domain always invalidates the cache.
+    if cached_seed_domains != current_seed_domains:
         return False
     if not set(approved_domains).issubset(cached_domains):
         return False
@@ -422,7 +431,10 @@ def validate_cache_record(
         }
         if not cached_domains.issubset(set(approved_domains) | source_hosts):
             return False
+        from .source_discovery import validate_discovered_source_url
         for item in source_records:
+            validate_discovered_source_url(item["requested_source_url"])
+            validate_discovered_source_url(item["source_url"])
             validate_source_url(item["source_url"], cached_domains)
     except (TypeError, ValueError):
         return False
@@ -1406,6 +1418,7 @@ def research_official_source(
         "source_urls": [item["source_url"] for item in source_records],
         "sources": source_records,
         "approved_domains": fetch_domains,
+        "seed_approved_domains": sorted(normalized_domains),
         "vendor_domains": normalized_vendor_domains,
         "source_role_version": SOURCE_ROLE_VERSION,
         "discovery_policy_version": DISCOVERY_POLICY_VERSION,
