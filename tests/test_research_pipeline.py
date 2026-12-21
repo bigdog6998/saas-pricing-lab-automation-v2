@@ -1294,6 +1294,46 @@ def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
         research_pipeline.validate_claim_evidence_map(brief.replace("https://example.com", "https://evil.example"), source)
 
 
+def test_claim_evidence_map_binds_each_quote_to_its_named_source():
+    sources = [
+        {
+            "source_url": "https://vendor.example/pricing",
+            "requested_source_url": "https://vendor.example/pricing",
+            "content": "The Starter plan costs $20 per month.",
+        },
+        {
+            "source_url": "https://publisher.example/review",
+            "requested_source_url": "https://publisher.example/review",
+            "content": "The review describes setup as straightforward.",
+        },
+    ]
+    brief = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan costs $20 per month.\\n"
+        "Source URL: https://vendor.example/pricing\\n"
+        "Exact quotation: The Starter plan costs $20 per month.\\n"
+        "Qualification: none stated\\n"
+        "Evidence status: DIRECT\\n\\n"
+        "Claim: The review describes setup as straightforward.\\n"
+        "Source URL: https://publisher.example/review\\n"
+        "Exact quotation: The review describes setup as straightforward.\\n"
+        "Qualification: none stated\\n"
+        "Evidence status: DIRECT\\n"
+    )
+    verified = research_pipeline.validate_claim_evidence_map(brief, sources)
+    assert [item["source_url"] for item in verified] == [
+        "https://vendor.example/pricing",
+        "https://publisher.example/review",
+    ]
+
+    misattributed = brief.replace(
+        "Source URL: https://publisher.example/review",
+        "Source URL: https://vendor.example/pricing",
+    )
+    with pytest.raises(research_pipeline.ClaimEvidenceQuoteMismatchError):
+        research_pipeline.validate_claim_evidence_map(misattributed, sources)
+
+
 def test_claim_evidence_map_preserves_wrapped_claim_text():
     source = [{
         "source_url": "https://example.com/pricing",
