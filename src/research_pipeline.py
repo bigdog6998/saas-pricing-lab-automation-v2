@@ -395,6 +395,8 @@ def validate_cache_record(
         not isinstance(item, dict)
         or item.get("requested_source_url") != requested_source_urls[index]
         or not isinstance(item.get("source_url"), str)
+        or not valid_https_url(item.get("source_url"))
+        or not valid_https_url(item.get("requested_source_url"))
         or not isinstance(item.get("content"), str)
         or not item["content"].strip()
         or len(item["content"]) > MAX_SOURCE_CONTENT
