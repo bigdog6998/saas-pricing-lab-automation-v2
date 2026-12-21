@@ -263,6 +263,30 @@ def test_wordpress_error_includes_only_sanitized_status_parameter_detail(monkeyp
     assert "DO_NOT_EXPOSE" not in message
 
 
+@pytest.mark.parametrize("content", [
+    f"<p>{CONTACT_EMAIL}</p><script>alert(1)</script>",
+    f'<p onclick="alert(1)">{CONTACT_EMAIL}</p>',
+    f"<p>{CONTACT_EMAIL}</p><img src=x onerror=alert(1)>",
+    f"<p>{CONTACT_EMAIL}</h2>",
+    f"<p>{CONTACT_EMAIL}<h2>nested</h2></p>",
+])
+def test_page_builder_rejects_markup_outside_safe_allowlist(content):
+    spec = PageSpec("about", "About", content)
+    transport = FakeTransport()
+    with pytest.raises(ValueError, match="markup"):
+        make_builder(transport).upsert_draft(spec)
+    assert transport.calls == []
+
+
+def test_page_builder_escapes_markup_in_page_text():
+    from src.wordpress_page_builder import _page
+
+    spec = _page("about", "About", [("Heading <unsafe>", f"Text <unsafe> & {CONTACT_EMAIL}")])
+    assert "<unsafe>" not in spec.content
+    assert "&lt;unsafe&gt;" in spec.content
+    assert "&amp;" in spec.content
+
+
 def test_missing_approved_contact_email_stops_before_wordpress_request(monkeypatch):
     monkeypatch.setattr(page_builder_module, "CONTACT_EMAIL_CONFIGURED", False)
     transport = FakeTransport()
