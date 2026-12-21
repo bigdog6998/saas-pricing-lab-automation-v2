@@ -742,6 +742,21 @@ def test_missing_external_content_fails_closed(tmp_path):
         load_topic_content("crm-pricing", path, metadata["topics"]["crm-pricing"])
 
 
+def test_direct_content_loader_rejects_unsafe_content_reference(tmp_path):
+    from src.progress_store import load_topic_content
+
+    malicious_record = {
+        "checkpoint_data": {
+            "content_ref": {
+                "version": 1,
+                "sha256": "../../outside",
+            }
+        }
+    }
+    with pytest.raises(ValueError, match="content reference is invalid"):
+        load_topic_content("crm-pricing", tmp_path / "progress.json", malicious_record)
+
+
 def test_modified_external_content_fails_integrity_check(tmp_path):
     from src.progress_store import load_topic_content
 
