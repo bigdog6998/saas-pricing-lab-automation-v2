@@ -26,7 +26,7 @@ MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
 VERIFY_ATTEMPTS = 5
 VERIFY_DELAY_SECONDS = 0.5
-LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future", "trash")
+LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future")
 ALLOWED_SLUGS = {
     "home", "about", "contact", "privacy-policy", "terms-of-use",
     "general-disclaimer", "editorial-policy", "corrections-policy",
