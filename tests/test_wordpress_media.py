@@ -1,12 +1,20 @@
+from io import BytesIO
+
 import pytest
+from PIL import Image
 
 from src.wordpress_media import prepare_image_upload
 
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
-JPEG = b"\xff\xd8\xff" + b"\x00" * 24
-WEBP = b"RIFF" + b"\x00\x00\x00\x00" + b"WEBP" + b"\x00" * 16
+def make_image(image_format):
+    output = BytesIO()
+    Image.new("RGB", (2, 2), "white").save(output, format=image_format)
+    return output.getvalue()
 
+
+PNG = make_image("PNG")
+JPEG = make_image("JPEG")
+WEBP = make_image("WEBP")
 
 @pytest.mark.parametrize(
     "filename,image_bytes,content_type",
@@ -69,3 +77,25 @@ def test_same_image_has_stable_deduplication_fingerprint():
 def test_rejects_filename_extension_that_disagrees_with_image_signature():
     with pytest.raises(ValueError, match="extension must match"):
         prepare_image_upload("cover.jpg", PNG, "Pricing chart", "image/png")
+
+
+
+@pytest.mark.parametrize(
+    "filename,image_bytes,content_type",
+    [
+        ("broken.png", b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 24, "image/png"),
+        ("broken.jpg", b"\\xff\\xd8\\xff" + b"\\x00" * 24, "image/jpeg"),
+        ("broken.webp", b"RIFF" + b"\\x00" * 4 + b"WEBP" + b"\\x00" * 16, "image/webp"),
+        ("wrong.png", JPEG, "image/png"),
+    ],
+)
+def test_rejects_header_only_or_mismatched_image_data(filename, image_bytes, content_type):
+    with pytest.raises(ValueError):
+        prepare_image_upload(filename, image_bytes, "Pricing chart", content_type)
+
+
+def test_rejects_images_over_safe_pixel_limit():
+    output = BytesIO()
+    Image.new("RGB", (7000, 6000), "white").save(output, format="PNG")
+    with pytest.raises(ValueError, match="40-megapixel"):
+        prepare_image_upload("huge.png", output.getvalue(), "Pricing chart", "image/png")
