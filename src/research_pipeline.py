@@ -917,6 +917,7 @@ def research_official_source(
             or not isinstance(source.get("source_url"), str)
             or not valid_https_url(source["source_url"])
             or not valid_timestamp(source.get("checked_at"))
+            or not cache_is_fresh(source.get("checked_at"))
         ):
             if (
                 isinstance(source, dict)
