@@ -122,7 +122,11 @@ def check_article(article: str, primary_keyword: str) -> dict:
         errors.append("Placeholder text was detected.")
 
     if re.search(
-        r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b",
+        r"\b(TODO|INSERT TEXT HERE|PLACEHOLDER)\b"
+        r"|\[\s*OWNER\s+(?:INPUT|REVIEW)\s+REQUIRED\s*:"
+        r"|STAGING DRAFT\s*[—-]\s*OWNER REVIEW REQUIRED BEFORE PUBLICATION"
+        r"|OWNER REVIEW REQUIRED\s*[—-]\s*PLANNING DRAFT ONLY"
+        r"|OWNER PUBLICATION CHECKLIST",
         text,
         re.IGNORECASE,
     ):
