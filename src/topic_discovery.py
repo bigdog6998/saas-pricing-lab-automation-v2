@@ -118,7 +118,7 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
             or any(not isinstance(domain, str) for domain in right_domains)
         ):
             continue
-        domains = sorted(set(left_domains + right_domains))
+        domains = sorted(set([*left_domains, *right_domains]))
         # A generated pair must fit the same bounded allowlist as a manually
         # configured job. Skip oversized pairs rather than letting one bad
         # catalog combination abort the entire scheduled queue.
