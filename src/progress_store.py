@@ -442,8 +442,13 @@ def save_progress(
     path=DEFAULT_PATH,
     checkpoint_data=None,
     replace_checkpoint=False,
+    expected_checkpoint_data=None,
 ):
-    """Save progress, optionally replacing previous checkpoint data."""
+    """Save progress, optionally replacing previous checkpoint data.
+
+    When expected_checkpoint_data is supplied, the update is rejected if
+    another worker changed the saved checkpoint since the caller read it.
+    """
 
     _validate_topic_id(topic_id)
     _validate_status(status)
@@ -460,6 +465,9 @@ def save_progress(
     if checkpoint_data is not None:
         _validate_checkpoint_data(checkpoint_data)
 
+    if expected_checkpoint_data is not None:
+        _validate_checkpoint_data(expected_checkpoint_data)
+
     path = Path(path)
     with _progress_lock(path):
         data = load_progress(path, include_content=False)
@@ -474,6 +482,14 @@ def save_progress(
         combined_steps = list(dict.fromkeys(previous_steps + completed_steps))
 
         previous_checkpoint = existing.get("checkpoint_data", {})
+
+        if (
+            expected_checkpoint_data is not None
+            and previous_checkpoint != expected_checkpoint_data
+        ):
+            raise RuntimeError(
+                "Saved checkpoint changed during this operation; refusing to overwrite newer progress."
+            )
 
         if replace_checkpoint:
             combined_checkpoint = checkpoint_data or {}
