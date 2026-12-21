@@ -78,8 +78,12 @@ def _normalize_ledger(data):
         if not isinstance(record, dict) or not isinstance(record.get("days", {}), dict) or not isinstance(record.get("months", {}), dict):
             raise GeminiBudgetExceeded("Gemini per-site usage counters are invalid.")
         normalized_sites[site_id] = {
-            "days": {key: _validate_bucket(value) for key, value in record.get("days", {}).items()},
-            "months": {key: _validate_bucket(value) for key, value in record.get("months", {}).items()},
+            "days": _validate_period_buckets(
+                record.get("days", {}), "%Y-%m-%d", "per-site daily"
+            ),
+            "months": _validate_period_buckets(
+                record.get("months", {}), "%Y-%m", "per-site monthly"
+            ),
         }
     return {"version": 2, "days": days, "months": months, "sites": normalized_sites}
 
