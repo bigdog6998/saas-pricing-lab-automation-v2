@@ -115,7 +115,7 @@ def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeyp
     assert records[1]["reason"]
     assert records[2]["outcome"] == "duplicate"
     assert all("canonical_url" not in item for item in records)
-    assert len(records) <= source_discovery.MAX_DISCOVERY_CANDIDATES
+    assert len(records) <= source_discovery.MAX_DISCOVERY_PROVENANCE_RECORDS
 
 
 def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypatch):
