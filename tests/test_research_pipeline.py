@@ -1843,3 +1843,43 @@ def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
             ["example.com"],
         )
     assert recovery_calls == []
+
+
+def test_failed_seed_fetches_still_consume_the_total_source_attempt_budget(
+    tmp_path, monkeypatch
+):
+    setup_research_mocks(tmp_path, monkeypatch)
+    from src import source_discovery
+
+    seed_urls = [
+        f"https://seed{i}.example/pricing" for i in range(10)
+    ]
+    discovered_urls = [
+        f"https://discovered{i}.example/research" for i in range(5)
+    ]
+    attempted = []
+
+    monkeypatch.setattr(
+        source_discovery,
+        "discover_official_source_urls",
+        lambda **kwargs: discovered_urls,
+    )
+
+    def always_fail(url, approved_domains):
+        attempted.append(url)
+        raise RuntimeError("source unavailable")
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", always_fail)
+
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError):
+        research_pipeline.research_official_source(
+            "source-attempt-budget",
+            "Research official pricing facts.",
+            seed_urls[0],
+            ["seed0.example"] + [f"seed{i}.example" for i in range(1, 10)],
+            additional_source_urls=seed_urls[1:],
+        )
+
+    assert len(set(attempted)) == research_pipeline.MAX_RESEARCH_SOURCES
+    assert set(attempted).issubset(set(seed_urls))
+    assert not set(attempted).intersection(discovered_urls)
