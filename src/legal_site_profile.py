@@ -7,8 +7,13 @@ the legal-page planner keeps them visible as owner-input requirements.
 SAAS_PRICING_LAB_PROFILE = {
     "site_name": "SaaS Pricing Lab",
     "site_url": "https://saaspricinglab.com",
-    "owner_identity": "",
-    "contact_email": "",
+    "owner_identity": (
+        "The site owner reports that SaaS Pricing Lab is operated by an individual "
+        "and that no separate legal entity has been identified. This does not supply "
+        "a personal name or establish the applicable jurisdiction; both must be "
+        "reviewed before publication."
+    ),
+    "contact_email": "contact@saaspricinglab.com",
     "site_purpose": (
         "An independent informational website that helps individuals and "
         "businesses understand software pricing, compare SaaS plans, evaluate "
@@ -24,21 +29,37 @@ SAAS_PRICING_LAB_PROFILE = {
     "data_collected": "",
     "data_use": "",
     "cookies_and_storage": "",
-    "analytics_services": "",
+    "analytics_services": (
+        "The site owner reports not being aware of Google Analytics being installed. "
+        "This has not been independently verified; inspect the live WordPress plugin "
+        "list, page source, scripts, and hosting/provider settings before policy approval."
+    ),
     "advertising_services": (
         "Google AdSense is the only intended revenue source for this website. "
-        "No affiliate links, affiliate commissions, paid sponsored articles, or "
-        "paid product placements are planned. Current implementation and approval "
-        "status must be confirmed before publication."
+        "The owner reported on 2026-12-10 that AdSense was not yet approved or active; "
+        "recheck the current account and site status before publication and update "
+        "this disclosure before activation. No affiliate links, affiliate commissions, "
+        "paid sponsored articles, or paid product placements are planned."
     ),
-    "adsense_enabled": "",
+    "adsense_enabled": (
+        "Owner-reported on 2026-12-10: No, AdSense was not yet approved or active. "
+        "This status must be rechecked before publication."
+    ),
     "adsense_data_use_and_cookies": "",
     "personalized_ads_controls": "",
-    "consent_management_platform": "",
+    "consent_management_platform": (
+        "No cookie banner was present when last discussed on 2026-12-10. Current "
+        "consent tooling, geographic behavior, and provider-required controls "
+        "remain unverified and must be checked before publication."
+    ),
     "third_party_services": "",
     "data_retention": "",
     "privacy_rights_process": "",
-    "children_privacy": "",
+    "children_privacy": (
+        "The owner-reported audience is general and not directed to children under "
+        "13. Confirm the actual audience, content, data practices, and applicable "
+        "requirements before publication."
+    ),
     "international_data_transfers": "",
     "contact_form_and_comments": "",
     "privacy_effective_date": "",
@@ -61,19 +82,19 @@ SAAS_PRICING_LAB_PROFILE = {
     ),
     "monetization_and_conflicts": (
         "For SaaS Pricing Lab only, AdSense is the sole intended revenue source. "
-        "No affiliate marketing, affiliate commissions, paid sponsored articles, "
-        "or paid product placements are planned. Current AdSense approval and "
-        "activation status must be confirmed before publication. This statement "
-        "must be updated before any monetization practice changes."
+        "The owner reported on 2026-12-10 that AdSense was not yet approved or active; "
+        "recheck before publication. No affiliate marketing, affiliate commissions, "
+        "paid sponsored articles, or paid product placements are planned. This "
+        "statement must be updated before any monetization practice changes."
     ),
-    "corrections_contact": "",
+    "corrections_contact": "contact@saaspricinglab.com",
     "corrections_process": (
-        "The proposed process is to review the reported page URL, the statement at "
-        "issue, and supporting evidence against reliable sources. Clear, low-risk "
+        "Readers may report a suspected error by emailing the page URL, the statement "
+        "at issue, and supporting evidence to contact@saaspricinglab.com. The proposed "
+        "process is to compare the report with reliable sources. Clear, low-risk "
         "factual corrections may be prepared after verification; uncertain, disputed, "
-        "or significant changes will be flagged for human review. The reporting "
-        "channel and operational process must be confirmed by the owner. This "
-        "automated process is a planned capability, not a claim that it is currently operating."
+        "or significant changes will be flagged for human review. This automated "
+        "process is a planned capability, not a claim that it is currently operating."
     ),
     "review_update_policy": (
         "The intended system will periodically review older articles for stale "
