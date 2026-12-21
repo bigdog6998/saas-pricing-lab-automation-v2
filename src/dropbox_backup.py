@@ -583,8 +583,13 @@ class DropboxClient:
             },
             method="POST",
         )
-        target = Path(destination)
+        target = _reject_symlinked_path_components(
+            destination, "Dropbox download destination"
+        )
         target.parent.mkdir(parents=True, exist_ok=True)
+        target = _reject_symlinked_path_components(
+            target, "Dropbox download destination"
+        )
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(
