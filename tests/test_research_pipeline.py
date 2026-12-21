@@ -742,6 +742,30 @@ def test_invalid_cache_json_stops_safely(tmp_path, monkeypatch):
     assert research_calls == []
 
 
+@pytest.mark.parametrize("invalid_cache", ["[]", "null", "42", '"text"'])
+def test_non_object_cache_json_stops_safely(
+    tmp_path, monkeypatch, invalid_cache
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "example-topic.json").write_text(
+        invalid_cache, encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="cache is invalid"):
+        research_pipeline.research_official_source(
+            "example-topic",
+            "Research pricing",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    assert fetch_calls == []
+    assert research_calls == []
+
+
 def test_incomplete_cache_stops_safely(tmp_path, monkeypatch):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(
         tmp_path,
