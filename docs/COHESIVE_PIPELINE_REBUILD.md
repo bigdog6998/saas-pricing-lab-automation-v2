@@ -245,3 +245,25 @@ This is a publisher-role heuristic, not proof of separate ownership, absence
 of commercial interests, or factual reliability. The page-level authority,
 methodology, freshness, contradiction, claim-evidence, citation, quality, and
 publication gates remain required.
+
+
+## Phase 2 — evidence snapshot reconciliation follow-up
+
+The assistant coordinator no longer trusts a stored source-quality report merely
+because it is a dictionary. It recomputes the deterministic audit from the
+current fetched source records, topic policy, and vendor identity, then rejects
+a saved report that differs. Safeguard-guided writing performs the same
+recomputation before it exposes audit findings to the writer.
+
+A supplied topic research policy must retain its original topic title and
+research prompt. The validator recomputes the expected policy from that
+context; a policy detached from its topic cannot be used to choose weaker
+evidence minimums. The pipeline also verifies that a cached readiness summary
+exactly matches the READY/HOLD decision and coverage/gap fields parsed from
+the saved research brief.
+
+Regression coverage was added for altered source-audit snapshots, policy
+snapshots without topic context, and mismatched cached readiness. These code
+changes are committed, but GitHub Actions has not yet provided a completed
+runner execution for the latest commits. Until real test steps execute, these
+changes remain implementation-complete but runtime-unverified.
