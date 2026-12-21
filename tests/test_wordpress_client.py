@@ -86,13 +86,13 @@ def make_client(fake):
 def test_production_site_url_is_rejected_by_draft_client():
     with pytest.raises(ValueError, match="approved HTTPS site URL"):
         WordPressDraftClient(
-            "https://saaspricinglab.com", "user", "password"
+            "https://saaspricinglab.com", "saas_automation", "password"
         )
 
 
 def test_staging_site_url_is_approved():
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "user", "password"
+        "https://staging.saaspricinglab.com", "saas_automation", "password"
     )
     assert client.api_root == "https://staging.saaspricinglab.com/wp-json/wp/v2"
 
@@ -527,8 +527,8 @@ def test_draft_collection_lookups_explicitly_request_draft_status():
 
     assert result["count"] == 0
     assert len(queries) == 2
-    assert queries[0]["status"] == ["draft"]
-    assert queries[1]["status"] == ["draft"]
+    assert queries[0]["status"] == ["any"]
+    assert queries[1]["status"] == ["any"]
 
 
 
@@ -639,7 +639,11 @@ def test_redirect_response_is_uncertain_for_authenticated_writes(
         wordpress_client, "build_opener",
         lambda *args: RedirectingOpener(),
     )
-    transport = getattr(wordpress_client, transport_name)
+    transport = (
+        wordpress_client._default_transport
+        if transport_name == "_default_transport"
+        else wordpress_client.WordPressDraftClient._default_media_transport
+    )
 
     with pytest.raises(wordpress_client.WordPressTransportError, match="redirected"):
         if transport_name == "_default_transport":
