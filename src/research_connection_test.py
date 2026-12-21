@@ -6,7 +6,7 @@ from .gemini_research import research
 def main():
     """Test the Gemini research connection without contacting WordPress."""
 
-    if not os.getenv("GEMINI_API_KEY"):
+    if not os.getenv("GEMINI_API_KEY", "").strip():
         raise RuntimeError(
             "GEMINI_API_KEY is not configured in GitHub Secrets."
         )
@@ -33,7 +33,12 @@ def main():
     if not isinstance(research_text, str) or not research_text.strip():
         raise RuntimeError("Gemini returned empty research.")
 
-    if result.get("source_content_length") <= 0:
+    source_length = result.get("source_content_length")
+    if (
+        not isinstance(source_length, int)
+        or isinstance(source_length, bool)
+        or source_length <= 0
+    ):
         raise RuntimeError("Source content was not processed.")
 
     print("Gemini research connection successful.")
