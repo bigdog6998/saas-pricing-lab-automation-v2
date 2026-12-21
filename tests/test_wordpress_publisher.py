@@ -9,7 +9,7 @@ from src.wordpress_client import WordPressConflictError
 class DraftClient:
     def __init__(self, result=None, api_root="https://staging.saaspricinglab.com/wp-json/wp/v2"):
         self.api_root = api_root
-        self.username = "staging-editor"
+        self.username = "saas_automation"
         self.result = result or {
             "post_id": 321,
             "slug": "spl-crm-pricing",
@@ -360,7 +360,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
             self.create_calls = 0
             self.lookup_calls = 0
 
-        username = "staging-editor"
+        username = "saas_automation"
 
         def verify_current_user(self):
             return {
