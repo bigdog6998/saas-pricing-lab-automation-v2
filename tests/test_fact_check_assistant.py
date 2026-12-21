@@ -46,6 +46,32 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert "return a rewritten article" in report["repair_instructions"][0]
 
 
+def test_fact_checker_blocks_coverage_mismatch_even_if_audit_claims_passed():
+    report = build_fact_check_report(
+        "First sentence. Second sentence.",
+        {
+            "passed": True,
+            "errors": [],
+            "sentences": [{
+                "text": "First sentence.",
+                "verdict": "non_factual",
+                "source_url": "",
+                "quote": "",
+                "reason": "Advice.",
+            }],
+        },
+        {"sources": []},
+    )
+
+    assert report["passed"] is False
+    assert report["status"] == "corrections_required"
+    assert report["summary"]["coverage_missing"] == 1
+    assert any(
+        issue["type"] == "sentence_coverage_mismatch"
+        for issue in report["audit_issues"]
+    )
+
+
 def test_fact_checker_does_not_upgrade_an_unsupported_claim():
     audit = {
         "passed": False,
