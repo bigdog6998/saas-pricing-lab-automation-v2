@@ -194,6 +194,28 @@ def test_changed_approved_domains_runs_research_again(
     assert len(research_calls) == 2
 
 
+def test_model_configuration_change_invalidates_research_cache(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    monkeypatch.setenv("GEMINI_MODEL", "model-one")
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    monkeypatch.setenv("GEMINI_MODEL", "model-two")
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_cache_created_with_pipeline_contract_is_not_reused_without_it(
     tmp_path, monkeypatch
 ):
