@@ -14,6 +14,7 @@ from src.pipeline_contract import (
     aggregate_gate_results,
 )
 from src import research_guardrails
+from src.research_guardrails import evaluate_research_sources
 from src.evidence_assistant import article_sentences
 
 
@@ -272,6 +273,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
     record["pipeline_contract_id"] = contract_id or build_pipeline_contract(
         title, research_prompt
     )["contract_id"]
+    record["source_quality_audit"] = evaluate_research_sources(record)
     return record
 
 def make_article_record():
