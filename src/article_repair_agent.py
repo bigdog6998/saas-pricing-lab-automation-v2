@@ -311,7 +311,10 @@ REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE — STRICT:
 - Before editing, re-read the complete ORIGINAL ARTICLE below and identify every
   quotation that was already present in that original draft.
 - For each original quotation, locate its matching source URL and matching
-  matching DIRECT ledger entry and its claim excerpt. Compare the complete quotation against that exact excerpt.
+  DIRECT ledger entry and its claim excerpt. If its wording differs from the
+  source, correct it to the exact original source wording only when that DIRECT
+  entry proves the correction; otherwise remove the quotation. Compare the
+  complete quotation against that exact excerpt.
 - The deterministic pipeline has already verified each DIRECT excerpt against
   the complete fetched source; the final validator will verify the repaired
   quotation against the fetched source again.
