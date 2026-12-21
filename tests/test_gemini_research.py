@@ -216,6 +216,46 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     assert fake_client.closed is True
 
 
+def test_readiness_recovery_receives_mandatory_pipeline_contract(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    from src.pipeline_contract import build_pipeline_contract
+
+    contract = build_pipeline_contract(
+        "SaaS pricing overview",
+        "Research documented SaaS pricing and plan details.",
+    )
+
+    class ReadinessClient(FakeClient):
+        def generate_content(self, model, contents, config=None):
+            self.received_prompt = contents
+            return type("Response", (), {
+                "text": (
+                    "DECISION: READY\\n"
+                    "CORE: Published plan and pricing details.\\n"
+                    "GAPS: Contract-specific enterprise terms."
+                )
+            })()
+
+    fake_client = ReadinessClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+
+    result = gemini_research.complete_research_readiness(
+        "## Source-Based Findings\\nVerified pricing facts.",
+        "Fetched source text is not copied into this prompt.",
+        pipeline_contract=contract,
+    )
+
+    assert "Decision: READY" in result
+    assert contract["contract_id"] in fake_client.received_prompt
+    assert "Stage: research_readiness" in fake_client.received_prompt
+    assert "Return exactly these three plain-text lines" in fake_client.received_prompt
+    assert fake_client.closed is True
+
+
 def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
