@@ -11,8 +11,8 @@ from src.dropbox_backup import (
 def test_compression_selection_keeps_exact_restorable_data(tmp_path):
     source = tmp_path / "source"
     source.mkdir()
-    (source / "progress.json").write_text('{"version":1}', encoding="utf-8")
-    (source / "topics.json").write_text('{"topics":[]}', encoding="utf-8")
+    (source / "progress.json").write_text('{"version":1,"topics":{}}', encoding="utf-8")
+    (source / "topics.json").write_text('{"version":1,"topics":{}}', encoding="utf-8")
     content_dir = source / "content"
     content_dir.mkdir()
     original = (b"pricing research and editorial state " * 12000) + bytes(range(256))
