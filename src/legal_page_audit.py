@@ -45,7 +45,11 @@ def audit_legal_pages(published_inventory, known_drafts=()):
             continue
         if item.get("status") != "publish":
             raise ValueError("Public inventory included a page that is not published.")
-        if not isinstance(item.get("id"), int) or isinstance(item.get("id"), bool):
+        if (
+            not isinstance(item.get("id"), int)
+            or isinstance(item.get("id"), bool)
+            or item["id"] <= 0
+        ):
             raise ValueError("Published page is missing a valid ID.")
         if not isinstance(item.get("title"), str) or not isinstance(item.get("slug"), str):
             raise ValueError("Published page is missing a valid title or slug.")
