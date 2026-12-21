@@ -2346,7 +2346,7 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
         saved["checkpoint_data"]["article"],
         "CRM Software Pricing Guide",
         "CRM software",
-        research_record,
+        saved["checkpoint_data"]["research"],
     )
     assert registration_calls["registration"] == 0
 
