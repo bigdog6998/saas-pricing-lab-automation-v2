@@ -14,7 +14,7 @@ import markdown
 
 from . import config
 from .progress_store import get_topic_progress, save_progress
-from .pipeline_contract import aggregate_gate_results
+from .pipeline_contract import aggregate_gate_results, validate_pipeline_contract
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
@@ -180,6 +180,27 @@ def create_wordpress_draft(
     quality = article_result.get("quality")
     gate_report = quality.get("gate_report") if isinstance(quality, dict) else None
     contract_id = quality.get("pipeline_contract_id") if isinstance(quality, dict) else None
+    pipeline_contract = article_result.get("pipeline_contract")
+    contract_valid = False
+    try:
+        validate_pipeline_contract(pipeline_contract)
+        contract_valid = (
+            pipeline_contract.get("contract_id") == contract_id
+            and pipeline_contract.get("title") == article_result.get("title")
+        )
+    except (TypeError, ValueError):
+        contract_valid = False
+    article_payload = article_result.get("article")
+    article_text_for_hash = (
+        article_payload.get("article") if isinstance(article_payload, dict) else None
+    )
+    article_hash_valid = (
+        isinstance(article_text_for_hash, str)
+        and isinstance(article_result.get("article_sha256"), str)
+        and re.fullmatch(r"[0-9a-f]{64}", article_result["article_sha256"]) is not None
+        and hashlib.sha256(article_text_for_hash.encode("utf-8")).hexdigest()
+        == article_result["article_sha256"]
+    )
     gates_valid = False
     if isinstance(gate_report, dict):
         try:
@@ -202,6 +223,8 @@ def create_wordpress_draft(
         or not isinstance(quality.get("evidence_audit"), dict)
         or quality["evidence_audit"].get("passed") is not True
         or not gates_valid
+        or not contract_valid
+        or not article_hash_valid
         or not isinstance(contract_id, str)
         or not re.fullmatch(r"[0-9a-f]{64}", contract_id)
         or article_result.get("published") is not False
