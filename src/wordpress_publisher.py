@@ -252,7 +252,7 @@ def create_wordpress_draft(
         or article_result.get("published") is not False
     ):
         raise ValueError(
-            "Only an unpublished article that passed review, with a valid contract and every required gate passed, can be drafted."
+            "Only an unpublished article that passed review, with a valid contract and every required review gate passed, can be drafted."
         )
 
     article = article_result.get("article")
