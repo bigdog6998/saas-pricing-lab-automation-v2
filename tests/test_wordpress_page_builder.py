@@ -212,7 +212,7 @@ def test_non_draft_page_is_never_modified(status):
     transport = FakeTransport([existing])
     with pytest.raises(PageBuilderConflictError):
         make_builder(transport).upsert_draft(spec)
-    assert not any(call[0] == "POST" for call in transport.calls)
+    assert not any(call[0] == "POST" for call in calls)
 
 
 def test_duplicate_slug_is_blocked():
@@ -362,9 +362,10 @@ def test_page_builder_redirects_are_uncertain_not_definite_rejections(
 ])
 def test_lookup_rejects_malformed_or_mismatched_records_before_any_write(bad_record):
     spec = PAGES[1]
-    transport = FakeTransport()
+    calls = []
 
     def malformed_transport(method, url, payload, headers, timeout):
+        calls.append((method, url, payload))
         if url.endswith("/users/me?context=edit"):
             return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
         if "/pages?" in url:
