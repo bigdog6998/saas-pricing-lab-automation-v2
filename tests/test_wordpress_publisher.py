@@ -39,7 +39,7 @@ def reviewed_article():
     title = "CRM Pricing Guide"
     text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
     digest = hashlib.sha256(
-        title.encode("utf-8") + b"\\0" + text.encode("utf-8")
+        title.encode("utf-8") + b"\0" + text.encode("utf-8")
     ).hexdigest()
     contract = build_pipeline_contract(
         title, "Research official CRM pricing and plan details."
