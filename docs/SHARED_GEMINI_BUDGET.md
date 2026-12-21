@@ -7,7 +7,7 @@
 - Per-site attribution using the `GEMINI_SITE_ID` environment variable.
 - Automatic in-memory migration of a valid version-1 ledger to version 2 without discarding aggregate day/month counters.
 - A required shared GitHub Actions artifact named `gemini-usage-state`.
-- Repository-wide workflow serialization through the concurrency group `gemini-global-usage-ledger`.
+- Repository-wide workflow serialization through the concurrency group `gemini-global-usage-ledger-v2`.
 - Retry attempts and model fallbacks are counted before each network request.
 - A read-only usage report that never reads or prints API credentials.
 - A validated, secret-free site registry with SaaS Pricing Lab as the only entry and all activation permissions disabled.
@@ -29,7 +29,7 @@ The concurrency group is the serialization mechanism for the artifact read/modif
 
 The starting registry is `config/sites.json`; it currently contains only SaaS Pricing Lab, with `enabled`, `automation_enabled`, and `publishing_enabled` all false. The validator rejects duplicate site IDs/domains, unsafe URLs, and permission combinations that would activate a disabled site. Adding a registry entry does not itself activate a site.
 
-For multiple sites operated from this same GitHub repository, assign each site a distinct `GEMINI_SITE_ID`, such as `saas-pricing-lab`, `site-two`, or `site-three`. All sites share the same global daily/monthly ceiling, while the version-2 ledger separately records each site's daily and monthly request and input-character totals.
+For multiple sites operated from this same GitHub repository, assign each site a distinct `GEMINI_SITE_ID`, such as `saas-pricing-lab`, `site-two`, or `site-three`. All sites share the same global usage history, while the version-2 ledger separately records each site's daily and monthly request and input-character totals. No local request-count or input-character ceilings are enforced.
 
 Do not copy this repository into several independent repositories and assume their artifacts are shared. GitHub Actions artifacts and concurrency groups are repository-scoped. A true cross-repository shared budget requires a central transactional service (for example, a database with atomic conditional updates or a dedicated budget API) and credentials for that service. Dropbox file storage by itself is not a safe substitute for atomic multi-writer reservations. Until that service exists, keep all Gemini-using site jobs in this repository and follow the integration contract above.
 
