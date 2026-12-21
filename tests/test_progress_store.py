@@ -764,7 +764,10 @@ def test_modified_external_content_fails_integrity_check(tmp_path):
         load_topic_content("crm-pricing", path, metadata["topics"]["crm-pricing"])
 
 
-def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
+def test_replacing_checkpoint_gracefully_retires_obsolete_external_content(tmp_path):
+    import os
+    import time
+
     path = tmp_path / "progress.json"
     save_progress(
         "crm-pricing",
@@ -787,13 +790,22 @@ def test_replacing_checkpoint_removes_obsolete_external_content(tmp_path):
         path=path,
     )
 
-    assert list(
-        (tmp_path / "content").glob(
-            hashlib.sha256(b"crm-pricing").hexdigest() + "-*.json"
-        )
-    ) == []
-    restored = get_topic_progress("crm-pricing", path)
-    assert restored["checkpoint_data"] == {"quality": {"passed": True}}
+    # A reader that opened the old progress file can still finish reading
+    # its immutable content record during the grace period.
+    assert content_paths[0].exists()
+    assert get_topic_progress("crm-pricing", path)["checkpoint_data"] == {
+        "quality": {"passed": True}
+    }
+
+    old_timestamp = time.time() - 2 * 24 * 60 * 60
+    os.utime(content_paths[0], (old_timestamp, old_timestamp))
+    save_progress(
+        "crm-pricing",
+        ["cleanup"],
+        checkpoint_data={"quality": {"passed": True}},
+        path=path,
+    )
+    assert not content_paths[0].exists()
 
 
 
