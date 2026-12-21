@@ -28,6 +28,16 @@ on:
         required: false
         type: boolean
         default: false
+      confirm_dropbox_restore:
+        description: "I approve restoring a verified Dropbox snapshot into the project data directory for this manual run."
+        required: false
+        type: boolean
+        default: false
+      confirm_dropbox_backup:
+        description: "I approve uploading and independently verifying one Dropbox backup for this manual run."
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "0 */6 * * *"
   push:
@@ -167,7 +177,7 @@ jobs:
           fi
 
       - name: Restore newest Dropbox snapshot when connected
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.DROPBOX_BACKUP_ENABLED == 'true' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_restore == true))
         env:
           DROPBOX_BACKUP_ACTION: restore
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -328,7 +338,7 @@ jobs:
         run: python -m src.gemini_evidence_diagnostic
 
       - name: Upload and independently verify Dropbox snapshot when connected
-        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
+        if: always() && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true' && vars.DROPBOX_BACKUP_ENABLED == 'true' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_backup == true))
         env:
           DROPBOX_BACKUP_ACTION: upload
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
