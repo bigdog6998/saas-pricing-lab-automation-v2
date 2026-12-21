@@ -50,6 +50,9 @@ def reviewed_article():
         },
         "quality": {
             "passed": True,
+            "errors": [],
+            "warnings": [],
+            "unsupported_numbers": [],
             "evidence_audit": {"passed": True},
             "gate_report": gate_report,
             "pipeline_contract_id": contract["contract_id"],
