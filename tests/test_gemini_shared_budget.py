@@ -218,3 +218,42 @@ def test_nonstandard_json_constants_in_usage_ledger_are_rejected(
 
     with pytest.raises(GeminiBudgetExceeded, match="ledger is invalid"):
         reserve_gemini_request("model-a", "prompt")
+
+
+def test_gemini_usage_ledger_rejects_symlinked_file_and_parent_paths(
+    monkeypatch, tmp_path
+):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    real_file = ledger_file(actual)
+    linked_file = tmp_path / "ledger-link.json"
+    linked_parent = tmp_path / "parent-link"
+    try:
+        linked_file.symlink_to(real_file)
+        linked_parent.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlinks are unavailable on this platform.")
+
+    for path in (linked_file, linked_parent / "gemini_usage.json"):
+        monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+        with pytest.raises(GeminiBudgetExceeded, match="ledger path.*symbolic link"):
+            reserve_gemini_request("model-a", "prompt")
+
+
+def test_gemini_usage_ledger_rejects_symlinked_lock_file(
+    monkeypatch, tmp_path
+):
+    path = ledger_file(tmp_path)
+    external_lock = tmp_path / "external-lock"
+    external_lock.write_text("do not touch", encoding="utf-8")
+    try:
+        path.with_suffix(path.suffix + ".lock").symlink_to(external_lock)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are unavailable on this platform.")
+
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    with pytest.raises(GeminiBudgetExceeded, match="lock path.*symbolic link"):
+        reserve_gemini_request("model-a", "prompt")
+    assert external_lock.read_text(encoding="utf-8") == "do not touch"
+
+
