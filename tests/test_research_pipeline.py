@@ -194,6 +194,39 @@ def test_changed_approved_domains_runs_research_again(
     assert len(research_calls) == 2
 
 
+def test_cache_created_with_pipeline_contract_is_not_reused_without_it(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    from src import pipeline_contract
+
+    monkeypatch.setattr(pipeline_contract, "validate_pipeline_contract", lambda value: None)
+    monkeypatch.setattr(pipeline_contract, "render_stage_instructions", lambda value, stage: "")
+    contract = {
+        "contract_id": "test-contract-v1",
+        "research_policy": research_pipeline.build_research_policy(
+            title="", prompt="Research pricing"
+        ),
+    }
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+        pipeline_contract=contract,
+    )
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_removing_seed_approved_domain_invalidates_cache(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
 
