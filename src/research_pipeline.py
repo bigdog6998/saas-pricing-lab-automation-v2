@@ -1221,7 +1221,7 @@ def research_official_source(
         if str(readiness_error) not in recoverable_readiness_errors:
             raise
         readiness_section = complete_research_readiness(
-            result["research"] + research_stage_prefix,
+            result["research"],
             source_content,
         )
         if not isinstance(readiness_section, str) or not readiness_section.strip():
