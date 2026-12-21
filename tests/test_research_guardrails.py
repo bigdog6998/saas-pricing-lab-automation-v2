@@ -252,6 +252,21 @@ def test_citation_integrity_explains_failed_evidence_and_low_coverage():
     assert result["citation_coverage"] == pytest.approx(1 / 3, abs=0.0001)
 
 
+def test_citation_integrity_gives_full_coverage_when_no_factual_claims_exist():
+    data = record(source(content="Vendor pricing information is available."))
+    audit = {
+        "passed": True,
+        "sentences": [
+            {"verdict": "non_factual", "source_url": "", "quote": ""},
+            {"verdict": "non_factual", "source_url": "", "quote": ""},
+        ],
+    }
+    result = citation_integrity_assistant(audit, data)
+    assert result["status"] == "pass"
+    assert result["factual_sentences"] == 0
+    assert result["citation_coverage"] == 1.0
+
+
 def test_confidence_score_rejects_supported_count_above_factual_count():
     source_report = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     result = confidence_score(
