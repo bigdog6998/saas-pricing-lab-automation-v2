@@ -21,17 +21,6 @@ def setup_research_mocks(tmp_path, monkeypatch):
     from src import research_guardrails
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 1)
     monkeypatch.setattr(research_guardrails, "MIN_DISTINCT_SOURCE_DOMAINS", 1)
-    test_policy = {
-        "version": 1, "topic_class": "test", "minimum_sources": 1,
-        "minimum_domains": 1, "minimum_independent_domains": 0,
-        "target_sources": 1, "target_domains": 1, "target_independent_domains": 0,
-        "maximum_sources": 10, "rationale": "Test fixture policy.",
-        "decision_rule": "Test-only policy.",
-    }
-    monkeypatch.setattr(
-        research_pipeline, "build_research_policy",
-        lambda title="", prompt="": test_policy,
-    )
     monkeypatch.setattr(
         "src.source_discovery.discover_official_source_urls",
         lambda **kwargs: list(kwargs["seed_urls"]),
