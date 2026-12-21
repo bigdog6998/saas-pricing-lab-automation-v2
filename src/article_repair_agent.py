@@ -21,7 +21,7 @@ MAX_REPAIR_SOURCE_RECORD_CHARS = 30000
 MAX_REPAIR_SOURCE_RECORDS = 10
 # A full 300-sentence ledger can exceed the old 24 KB cap. Never truncate it;
 # accept a bounded complete report or fail closed before calling the model.
-MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 400000
+MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 2_000_000
 
 
 def _serialize_fact_check_report(report):
