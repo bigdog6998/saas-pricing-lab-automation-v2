@@ -514,11 +514,15 @@ def save_progress(
             )
 
         if replace_checkpoint:
-            combined_checkpoint = checkpoint_data or {}
+            # Progress serialization externalizes bulky fields in-place. Keep
+            # that storage transformation isolated from the caller's live
+            # recovery checkpoint so later failure handlers retain research
+            # and article records in memory.
+            combined_checkpoint = copy.deepcopy(checkpoint_data or {})
         else:
             combined_checkpoint = {
-                **previous_checkpoint,
-                **(checkpoint_data or {}),
+                **copy.deepcopy(previous_checkpoint),
+                **copy.deepcopy(checkpoint_data or {}),
             }
 
         _validate_checkpoint_data(combined_checkpoint)
