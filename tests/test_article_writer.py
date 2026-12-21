@@ -136,7 +136,7 @@ def test_article_writer_returns_article_and_source(monkeypatch):
 
 
 
-def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct_ledger(monkeypatch):
+def test_article_writer_rejects_source_quote_missing_from_direct_ledger(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     record = valid_research_record()
     record["source_content"] += " Another statement."
@@ -147,22 +147,11 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
         "## Pricing Considerations\n\n"
         "“Another statement.” [Source 1](https://example.com/pricing)"
     )
-    corrected_article = (
-        "# Best CRM Software\n\n"
-        "A useful comparison article.\n\n"
-        "## Pricing Considerations\n\n"
-        "The vendor provides pricing details for evaluation. "
-        "[Source 1](https://example.com/pricing)"
-    )
-    responses = [
-        type("Response", (), {"text": invalid_article})(),
-        type("Response", (), {"text": corrected_article})(),
-    ]
     prompts = []
 
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return type("Response", (), {"text": invalid_article})(), primary_model
 
     monkeypatch.setattr(
         article_writer,
@@ -170,41 +159,38 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
         fake_generate,
     )
 
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=record,
-        primary_keyword="best CRM software",
-    )
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=record,
+            primary_keyword="best CRM software",
+        )
 
-    assert result["article"] == invalid_article.replace("“Another statement.”", "Another statement.")
     assert len(prompts) == 1
-    assert "MANDATORY QUOTATION CORRECTION" not in prompts[0]
     assert fake_client.closed is True
 
 
 
-def test_article_writer_does_not_run_a_second_full_article_generation_for_quote_issues(monkeypatch):
+def test_article_writer_rejects_fabricated_quotation_without_retrying_full_generation(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     invalid = FakeResponse()
     invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
-    corrected = FakeResponse()
-    responses = [invalid, corrected]
     prompts = []
+
     def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
         prompts.append(prompt)
-        return responses.pop(0), primary_model
+        return invalid, primary_model
+
     monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
-    result = article_writer.write_article(
-        title="Best CRM Software",
-        research_record=valid_research_record(),
-        primary_keyword="best CRM software",
-    )
-    expected = invalid.text.replace("“", "").replace("”", "")
-    assert result["article"] == expected
+
+    with pytest.raises(ValueError, match="Finished article contains direct quotation"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
     assert len(prompts) == 1
-    assert "MANDATORY NO-QUOTATION CORRECTION" not in prompts[0]
-    assert "A fabricated quotation that is not in the source." in result["article"]
-    assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
 
 
