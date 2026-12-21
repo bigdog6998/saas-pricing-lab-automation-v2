@@ -326,3 +326,41 @@ def test_public_inventory_rejects_unbounded_or_nontext_content():
         site_readonly_audit.audit_public_inventory([
             {**base, "content_text": "x" * (site_readonly_audit.MAX_CONTENT_TEXT_LENGTH + 1)}
         ])
+
+
+def test_main_prints_unresolved_owner_review_marker_count(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_production_site",
+        lambda: {
+            "inventory_available": True,
+            "published_posts": 3,
+            "published_pages": 7,
+            "total_links": 12,
+            "affiliate_or_tracking_link_count": 0,
+            "insecure_http_link_count": 0,
+            "staging_link_count": 0,
+            "unsafe_scheme_link_count": 0,
+            "owner_review_required_count": 2,
+            "legal_pages": {
+                "available": True,
+                "published_count": 7,
+                "missing_count": 0,
+            },
+            "technical_seo": {
+                "valid": True,
+                "robots": {"valid": True},
+                "indexable_page_sample_count": 5,
+                "page_sample_count": 5,
+            },
+        },
+    )
+
+    site_readonly_audit.main()
+
+    assert "Published content with unresolved owner-review markers: 2" in (
+        capsys.readouterr().out
+    )
+
+
