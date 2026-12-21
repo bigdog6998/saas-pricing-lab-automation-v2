@@ -156,6 +156,14 @@ def test_contract_distinguishes_writer_quote_ban_from_repair_quote_correction():
     assert "matching direct claim-ledger excerpt" in instructions
 
 
+def test_contract_rejects_changed_stage_specific_instructions():
+    contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
+    changed = copy.deepcopy(contract)
+    changed["stage_specific_instructions"]["targeted_repair"] = "Rewrite the article."
+    with pytest.raises(ValueError, match="stage-specific instructions"):
+        validate_pipeline_contract(changed)
+
+
 def test_contract_rejects_missing_or_changed_mandatory_rules():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     changed = copy.deepcopy(contract)
