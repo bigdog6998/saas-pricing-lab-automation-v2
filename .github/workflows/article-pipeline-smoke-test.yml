@@ -74,12 +74,13 @@ jobs:
           # Only these two workflows upload the shared ledger. Search each
           # independently so unrelated CI runs cannot crowd a producer out of
           # the 100-run window, then merge and sort both histories newest-first.
-          RUN_IDS=$(
-            {
-              gh run list --workflow main.yml --branch main --status completed --limit 100 --json databaseId,createdAt,event
-              gh run list --workflow article-pipeline-smoke-test.yml --branch main --status completed --limit 100 --json databaseId,createdAt,event
-            } | jq -s 'add | map(select(.event != "pull_request")) | unique_by(.databaseId) | sort_by(.createdAt) | reverse | .[].databaseId'
-          )
+          # The artifact name is unique to the two authorized ledger
+          # producers. Querying artifacts avoids the 100-run limit being
+          # crowded out by unrelated repository CI and audit workflows.
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gemini-usage-state&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
+            | awk '!seen[$0]++')
           RESTORED_LEDGER=false
           if [ -n "$RUN_IDS" ]; then
             while IFS= read -r RUN_ID; do
