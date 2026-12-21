@@ -164,6 +164,10 @@ def test_contract_distinguishes_writer_quote_ban_from_repair_quote_correction():
     assert "drafting writer must not introduce direct quotations" in instructions
     assert "existing quotations may be corrected only by the targeted repair stage" in instructions
     assert "matching direct claim-ledger excerpt" in instructions
+    assert "re-read the complete original article" in instructions
+    assert "preserve every word, capitalization, punctuation mark" in instructions
+    assert "if exact wording cannot be verified, remove the quotation" in instructions
+    assert "never introduce a new quotation" in instructions
 
 
 def test_contract_rejects_changed_stage_specific_instructions():
@@ -186,3 +190,31 @@ def test_unknown_stage_cannot_receive_a_partial_contract_prompt():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     with pytest.raises(ValueError, match="Unknown pipeline stage"):
         render_stage_instructions(contract, "invented_stage")
+
+
+def test_quotation_policy_is_carried_into_every_relevant_stage():
+    contract = build_pipeline_contract(
+        "SaaS Pricing Models",
+        "Explain market-wide pricing models using verified evidence.",
+    )
+    for stage in (
+        "article_drafting",
+        "independent_fact_check",
+        "targeted_repair",
+        "post_repair_evidence_audit",
+        "specialist_review",
+        "final_quality_gate",
+    ):
+        rendered = render_stage_instructions(contract, stage).casefold()
+        assert "quotation" in rendered
+        assert "direct claim-ledger excerpt" in rendered
+    repair = render_stage_instructions(contract, "targeted_repair").casefold()
+    assert "complete original article" in repair
+    assert "never introduce a quotation" in repair
+    assert "remove the quotation" in repair
+
+
+def test_contract_schema_version_is_bumped_for_shared_quote_policy_change():
+    contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
+    assert contract["schema_version"] == 6
+    assert validate_pipeline_contract(contract) == contract
