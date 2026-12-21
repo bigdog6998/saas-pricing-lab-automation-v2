@@ -495,7 +495,9 @@ def citation_integrity_assistant(audit, research_record):
         else:
             valid += 1
     factual = sum(1 for item in sentences if isinstance(item, dict) and item.get("verdict") in {"supported", "unsupported", "uncertain"})
-    coverage = round(valid / max(factual, 1), 4)
+    # Reader advice and editorial framing do not require source citations.
+    # With no factual sentences, citation coverage is vacuously complete.
+    coverage = round(valid / factual, 4) if factual else 1.0
     passed = bool(audit.get("passed")) and not errors and valid == len(supported)
     issue_codes = []
     if not audit.get("passed"):
@@ -530,15 +532,23 @@ def confidence_score(source_report, citation_report, evidence_audit):
 
     total = evidence_audit.get("sentence_count")
     supported = evidence_audit.get("supported_count")
+    non_factual = evidence_audit.get("non_factual_count", 0)
     if (
         not isinstance(total, int) or isinstance(total, bool) or total <= 0
         or not isinstance(supported, int) or isinstance(supported, bool)
-        or supported < 0 or supported > total
+        or supported < 0
+        or not isinstance(non_factual, int) or isinstance(non_factual, bool)
+        or non_factual < 0 or non_factual > total
+        or supported > total - non_factual
     ):
         errors.append("Evidence-audit sentence counts are invalid.")
+        factual = 0
         ratio = 0.0
     else:
-        ratio = supported / total
+        factual = total - non_factual
+        # Measure factual support only. Reader advice and editorial framing
+        # are deliberately classified separately and must not dilute this ratio.
+        ratio = supported / factual if factual else 1.0
 
     corroboration_report = source_report.get("corroboration")
     if not isinstance(corroboration_report, dict):
@@ -590,6 +600,7 @@ def confidence_score(source_report, citation_report, evidence_audit):
         "scale": "0.000-1.000",
         "components": {
             "supported_sentence_ratio": round(ratio, 3),
+            "factual_sentence_count": factual,
             "source_authority_heuristic": round(authority, 3),
             "independent_domain_corroboration": round(corroboration, 3),
             "citation_integrity_coverage": round(citations, 3),
