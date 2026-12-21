@@ -861,11 +861,13 @@ def research_official_source(
                 "The saved research cache is invalid."
             ) from error
 
+        expected_contract_id = (
+            pipeline_contract.get("contract_id")
+            if isinstance(pipeline_contract, dict)
+            else None
+        )
         if (
-            (pipeline_contract is None or (
-                isinstance(pipeline_contract, dict)
-                and cached.get("pipeline_contract_id") == pipeline_contract.get("contract_id")
-            ))
+            cached.get("pipeline_contract_id") == expected_contract_id
             and validate_cache_record(
                 cached,
                 topic_id,
