@@ -174,8 +174,7 @@ jobs:
               printf '{"version": 1, "topics": {}}\n' > data/progress.json
               printf '{"version": 1, "topics": {}}\n' > data/topics.json
             else
-              echo "::error::No valid previous progress artifact was found. Refusing to initialize empty state automatically. Use the manual first-run initialization option only when intentionally starting a new history."
-              exit 1
+              echo "::warning::No valid GitHub progress artifact was found. Continuing only so an explicitly approved Dropbox restore can supply the existing state; complete-state diagnostics will still block an empty or incomplete run."
             fi
           fi
 
@@ -244,11 +243,13 @@ jobs:
           fi
           rm -rf "$RESTORE_DIR"
           if [ "$RESTORED_LEDGER" != "true" ]; then
-            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
+            if [ -f data/gemini_usage.json ]; then
+              echo "No GitHub ledger artifact was found; retaining the ledger supplied by the verified Dropbox snapshot for validation below."
+            elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; then
               printf '{"version":1,"days":{},"months":{}}\n' > data/gemini_usage.json
               echo "Explicit first-run shared Gemini ledger initialization approved."
             else
-              echo "::error::No valid shared Gemini usage artifact found. Refusing to reuse an unrelated Dropbox/progress copy or reset usage history."
+              echo "::error::No valid shared Gemini usage artifact or verified Dropbox ledger was found. Refusing to reset usage history."
               exit 1
             fi
           fi
