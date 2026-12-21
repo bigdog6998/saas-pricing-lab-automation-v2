@@ -681,3 +681,34 @@ def test_pending_featured_media_rejects_changed_image_during_recovery(
             client=client, featured_image=changed,
         )
     assert client.upload_calls == 1
+
+
+@pytest.mark.parametrize(
+    "saved_draft",
+    [
+        {},
+        {"post_id": True, "slug": "spl-crm-pricing", "status": "draft", "recovered": False},
+        {"post_id": 0, "slug": "spl-crm-pricing", "status": "draft", "recovered": False},
+        {"post_id": 321, "slug": "spl-other-topic", "status": "draft", "recovered": False},
+        {"post_id": 321, "slug": "spl-crm-pricing", "status": "publish", "recovered": False},
+        {"post_id": 321, "slug": "spl-crm-pricing", "status": "draft"},
+        {"post_id": 321, "slug": "spl-crm-pricing", "status": "draft", "recovered": "yes"},
+    ],
+)
+def test_malformed_saved_wordpress_draft_checkpoint_is_rejected(
+    monkeypatch, tmp_path, saved_draft
+):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data={"wordpress_draft": saved_draft},
+    )
+    client = DraftClient()
+
+    with pytest.raises(WordPressConflictError, match="draft checkpoint is invalid"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path, client=client
+        )
+
+    assert client.calls == []
