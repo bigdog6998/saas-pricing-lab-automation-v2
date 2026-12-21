@@ -195,16 +195,25 @@ def audit_live_seo_resources(fetcher=None):
     sitemap_fetch_limit_reported = False
     sitemap_entry_limit_reported = False
 
+    def note_safety_limits():
+        nonlocal sitemap_fetch_limit_reported, sitemap_entry_limit_reported
+        if sitemap_fetch_count >= MAX_SITEMAP_FETCHES and not sitemap_fetch_limit_reported:
+            warnings.append(
+                f"Sitemap inspection stopped at the {MAX_SITEMAP_FETCHES}-fetch safety limit."
+            )
+            sitemap_fetch_limit_reported = True
+        if sitemap_entry_count >= MAX_TOTAL_SITEMAP_ENTRIES and not sitemap_entry_limit_reported:
+            warnings.append(
+                f"Sitemap inspection reached the {MAX_TOTAL_SITEMAP_ENTRIES}-entry safety limit."
+            )
+            sitemap_entry_limit_reported = True
+
     def inspect_sitemap(url, is_child=False, optional_fallback=False):
         nonlocal valid_sitemap_count, sitemap_fetch_count
         nonlocal sitemap_entry_count, sitemap_fetch_limit_reported
         nonlocal sitemap_entry_limit_reported
         if sitemap_fetch_count >= MAX_SITEMAP_FETCHES:
-            if not sitemap_fetch_limit_reported:
-                warnings.append(
-                    f"Sitemap inspection stopped at the {MAX_SITEMAP_FETCHES}-fetch safety limit."
-                )
-                sitemap_fetch_limit_reported = True
+            note_safety_limits()
             return
         sitemap_fetch_count += 1
         response = fetch(url, MAX_SITEMAP_BYTES, {"application/xml", "text/xml"})
@@ -239,11 +248,8 @@ def audit_live_seo_resources(fetcher=None):
         sitemap_reports.append({"url": url, **report})
         remaining_entries = max(0, MAX_TOTAL_SITEMAP_ENTRIES - sitemap_entry_count)
         sitemap_entry_count += report["entry_count"]
-        if report["entry_count"] > remaining_entries and not sitemap_entry_limit_reported:
-            warnings.append(
-                f"Sitemap inspection reached the {MAX_TOTAL_SITEMAP_ENTRIES}-entry safety limit."
-            )
-            sitemap_entry_limit_reported = True
+        if report["entry_count"] > remaining_entries or sitemap_entry_count >= MAX_TOTAL_SITEMAP_ENTRIES:
+            note_safety_limits()
         if not report["valid"]:
             target = warnings if optional_fallback else errors
             target.extend(f"Sitemap {url}: {item}" for item in report["errors"])
@@ -267,11 +273,13 @@ def audit_live_seo_resources(fetcher=None):
             )
         for child_url in child_urls[:MAX_SITEMAP_CHILDREN]:
             if sitemap_fetch_count >= MAX_SITEMAP_FETCHES or sitemap_entry_count >= MAX_TOTAL_SITEMAP_ENTRIES:
+                note_safety_limits()
                 break
             inspect_sitemap(child_url, is_child=True)
 
     for sitemap_url in sitemap_candidates:
         if sitemap_fetch_count >= MAX_SITEMAP_FETCHES or sitemap_entry_count >= MAX_TOTAL_SITEMAP_ENTRIES:
+            note_safety_limits()
             break
         page_count_before = len(page_urls)
         inspect_sitemap(
