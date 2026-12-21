@@ -395,6 +395,10 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
     archive = tmp_path / "snapshot.zip"
     create_backup_archive(root, archive)
     monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    ensured = []
+    monkeypatch.setattr(
+        client, "_ensure_snapshots_folder", lambda: ensured.append(True)
+    )
     captured = {}
 
     def fake_request(url, data, headers):
@@ -410,6 +414,7 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
     result = client.upload(archive, "/snapshots/snapshot.zip")
 
     assert result["rev"] == "rev-1"
+    assert ensured == [True]
     assert captured["data"] == archive.read_bytes()
     args = json.loads(captured["headers"]["Dropbox-API-Arg"])
     assert args["mode"] == "add"
