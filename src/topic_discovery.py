@@ -68,6 +68,8 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         left_id = pair["left_topic_id"]
         right_id = pair["right_topic_id"]
+        if left_id == right_id:
+            raise ValueError("A comparison pair must contain two different vendors.")
         pair_key = tuple(sorted((left_id, right_id)))
         if pair_key in seen_pairs:
             raise ValueError("Comparison discovery contains a duplicate pair.")
@@ -108,6 +110,11 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
         domains = sorted(set(
             left.get("approved_domains", []) + right.get("approved_domains", [])
         ))
+        # A generated pair must fit the same bounded allowlist as a manually
+        # configured job. Skip oversized pairs rather than letting one bad
+        # catalog combination abort the entire scheduled queue.
+        if len(domains) > 10:
+            continue
         try:
             approved = normalize_approved_domains(domains)
             validate_source_url(source_url, approved)
