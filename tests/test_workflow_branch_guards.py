@@ -89,6 +89,16 @@ def test_runner_secrets_are_not_exposed_to_pull_request_jobs():
         assert "github.event_name != 'pull_request'" in line
 
 
+def test_review_package_never_follows_tracked_symlink_paths():
+    workflow = (
+        ROOT / ".github" / "workflows" / "build-review-package.yml"
+    ).read_text(encoding="utf-8")
+    assert 'workspace_root="$(realpath -e -- "$GITHUB_WORKSPACE")"' in workflow
+    assert 'if [ -L "$file" ] || [ ! -f "$file" ]; then continue; fi' in workflow
+    assert 'resolved_file="$(realpath -e -- "$file")"' in workflow
+    assert 'if [ "$resolved_file" != "$workspace_root/$file" ]; then' in workflow
+
+
 def test_manual_initialization_cannot_be_combined_with_dropbox_recovery_or_backup():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
