@@ -1,5 +1,6 @@
 """Validated, secret-free registry for future multi-site operation."""
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -45,9 +46,21 @@ def _https_url(value, field, site_id):
     return value.rstrip("/")
 
 
+def _reject_symlinked_path_components(path):
+    """Keep the configuration read confined to its explicitly named path."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise SiteRegistryError("Site registry path must not contain a symbolic link.")
+    return absolute
+
+
 def load_sites(path=DEFAULT_REGISTRY):
     try:
-        with Path(path).open("rb") as handle:
+        safe_path = _reject_symlinked_path_components(path)
+        with safe_path.open("rb") as handle:
             raw = handle.read(MAX_REGISTRY_BYTES + 1)
         if len(raw) > MAX_REGISTRY_BYTES:
             raise SiteRegistryError("Site registry exceeds its allowed size.")
