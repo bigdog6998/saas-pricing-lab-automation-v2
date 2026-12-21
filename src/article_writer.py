@@ -138,7 +138,7 @@ def is_structured_article(article: str) -> bool:
 
 
 def _normalise_published_quote(value: str) -> str:
-    """Fold only HTML/typographic representation differences for comparison."""
+    """Fold only HTML encoding and invisible representation differences."""
     return normalize_quote_text(value)
 
 
