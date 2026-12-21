@@ -218,8 +218,21 @@ def _write_topic_content(topic_id, content, progress_path):
 
 def _read_topic_content(topic_id, content_ref, progress_path):
     """Read one bounded content record and verify its stored digest."""
+    if (
+        not isinstance(content_ref, dict)
+        or isinstance(content_ref.get("version"), bool)
+        or content_ref.get("version") != 1
+        or not isinstance(content_ref.get("sha256"), str)
+        or len(content_ref["sha256"]) != 64
+        or any(
+            character not in "0123456789abcdef"
+            for character in content_ref["sha256"]
+        )
+    ):
+        raise ValueError("Saved article content reference is invalid.")
+
     path = _content_file_path(
-        topic_id, progress_path, content_ref.get("sha256", "")
+        topic_id, progress_path, content_ref["sha256"]
     )
     try:
         with path.open("rb") as content_file:
