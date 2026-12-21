@@ -13,6 +13,7 @@ from .research_pipeline import (
     validate_topic_id,
     valid_https_url,
     valid_timestamp,
+    valid_publisher_date_signals,
     cache_is_fresh,
     MAX_RESEARCH_CONTENT,
     MAX_SOURCE_CONTENT,
@@ -434,6 +435,8 @@ def validate_research_checkpoint(
                 or not item["content"].strip()
                 or len(item["content"]) > MAX_SOURCE_CONTENT
                 or not valid_timestamp(item.get("checked_at"))
+                or not valid_publisher_date_signals(item.get("publisher_date_signals"))
+                or item.get("publisher_date_signals_verified") is not False
             ):
                 raise ValueError("Invalid source evidence.")
             validate_source_url(
@@ -445,7 +448,7 @@ def validate_research_checkpoint(
         rebuilt_evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
             f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
-            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
         if rebuilt_evidence != source_content:
