@@ -49,10 +49,10 @@ def test_rejects_unsafe_or_invalid_featured_images(filename, image_bytes, alt_te
 
 
 @pytest.mark.parametrize("alt_text", [
-    "Pricing chart\\r\\nContent-Disposition: form-data; name=\\\"file\\\"",
-    "Pricing chart\\n--SaaSPricingLabMediaBoundary",
-    "Pricing chart\\x00hidden",
-    "Pricing chart\\x7fhidden",
+    "Pricing chart\r\nContent-Disposition: form-data; name=\\\"file\\\"",
+    "Pricing chart\n--SaaSPricingLabMediaBoundary",
+    "Pricing chart\x00hidden",
+    "Pricing chart\x7fhidden",
 ])
 def test_rejects_control_characters_in_multipart_alt_text(alt_text):
     with pytest.raises(ValueError, match="control characters"):
