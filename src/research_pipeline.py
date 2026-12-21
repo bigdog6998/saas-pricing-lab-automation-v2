@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 from .gemini_research import research, complete_research_readiness
 from .research_policy import build_research_policy
-from .ai_controls import EmergencyStopError
+from .ai_controls import EmergencyStopError, assert_not_stopped
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .quotation_matching import quote_matches_source
 from .approved_sources import (
@@ -781,6 +781,9 @@ def research_official_source(
 ) -> dict:
     """Discover, fetch, and verify multiple approved official resources."""
 
+    # A warm cache must never bypass the emergency stop that would block a
+    # fresh Gemini request later in this same research operation.
+    assert_not_stopped()
     topic_id = validate_topic_id(topic_id)
 
     if not isinstance(prompt, str) or not prompt.strip():
