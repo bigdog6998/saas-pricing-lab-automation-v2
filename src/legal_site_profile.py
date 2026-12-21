@@ -24,23 +24,17 @@ SAAS_PRICING_LAB_PROFILE = {
     "data_collected": "",
     "data_use": "",
     "cookies_and_storage": "",
-    "analytics_services": (
-        "Google Analytics is not installed or active to the owner's knowledge. "
-        "This must be checked against the live site's code, WordPress configuration, "
-        "and hosting/provider settings before publication."
-    ),
+    "analytics_services": "",
     "advertising_services": (
-        "Google AdSense is the only planned revenue source for this website. "
-        "AdSense has not been approved or activated. No affiliate links, affiliate "
-        "commissions, paid sponsored articles, or paid product placements are planned."
+        "Google AdSense is the only intended revenue source for this website. "
+        "No affiliate links, affiliate commissions, paid sponsored articles, or "
+        "paid product placements are planned. Current implementation and approval "
+        "status must be confirmed before publication."
     ),
-    "adsense_enabled": "No. AdSense has not been approved or activated.",
+    "adsense_enabled": "",
     "adsense_data_use_and_cookies": "",
     "personalized_ads_controls": "",
-    "consent_management_platform": (
-        "No cookie banner was present when last discussed. The current consent "
-        "platform, regional behavior, and provider-required controls remain unverified."
-    ),
+    "consent_management_platform": "",
     "third_party_services": "",
     "data_retention": "",
     "privacy_rights_process": "",
@@ -73,12 +67,12 @@ SAAS_PRICING_LAB_PROFILE = {
     ),
     "corrections_contact": "",
     "corrections_process": (
-        "Readers may report a suspected error by emailing the page URL, the statement "
-        "at issue, and supporting evidence to contact@saaspricinglab.com. The planned "
-        "system will verify clear, low-risk factual corrections against reliable "
-        "sources; uncertain, disputed, or significant changes will be flagged for "
-        "human review. This automated process is a planned capability, not a claim "
-        "that it is currently operating."
+        "The proposed process is to review the reported page URL, the statement at "
+        "issue, and supporting evidence against reliable sources. Clear, low-risk "
+        "factual corrections may be prepared after verification; uncertain, disputed, "
+        "or significant changes will be flagged for human review. The reporting "
+        "channel and operational process must be confirmed by the owner. This "
+        "automated process is a planned capability, not a claim that it is currently operating."
     ),
     "review_update_policy": (
         "The intended system will periodically review older articles for stale "
