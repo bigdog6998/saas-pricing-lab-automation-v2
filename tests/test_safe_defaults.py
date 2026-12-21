@@ -60,6 +60,9 @@ def test_workflow_requires_explicit_initialization_or_verified_recovery_when_pro
 
     assert "initialize_state:" in workflow
     assert "INITIALIZE_STATE: ${{ inputs.initialize_state }}" in workflow
+    assert 'actions/artifacts?name=progress-state&per_page=100' in workflow
+    assert "gh api --paginate" in workflow
+    assert "select(.expired == false)" in workflow
     assert "No valid GitHub progress artifact was found" in workflow
     assert "explicitly approved Dropbox restore" in workflow
     assert "complete-state diagnostics will still block an empty or incomplete run" in workflow
@@ -76,16 +79,14 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     )
     main_workflow = (root / "main.yml").read_text(encoding="utf-8")
 
-    # Only main.yml and this smoke workflow upload the shared ledger. Querying
-    # them separately prevents unrelated CI runs from crowding them out
-    # of the 100-run window.
-    assert "gh run list --workflow main.yml" in smoke_workflow
-    assert (
-        "gh run list --workflow article-pipeline-smoke-test.yml"
-        in smoke_workflow
-    )
-    assert 'select(.event != "pull_request")' in smoke_workflow
-    assert "sort_by(.createdAt) | reverse" in smoke_workflow
+    # Both workflows discover saved ledgers by the unique artifact name,
+    # rather than searching a bounded list of unrelated workflow runs.
+    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in smoke_workflow
+    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in main_workflow
+    assert "gh api --paginate" in smoke_workflow
+    assert "gh api --paginate" in main_workflow
+    assert "select(.expired == false)" in smoke_workflow
+    assert "select(.expired == false)" in main_workflow
     assert "unique_by(.databaseId)" in smoke_workflow
     assert 'name: gemini-usage-state' in smoke_workflow
     assert 'name: gemini-usage-state' in main_workflow
