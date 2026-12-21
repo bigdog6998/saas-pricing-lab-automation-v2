@@ -2333,6 +2333,12 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved["checkpoint_data"]["article"]["article"] == repaired_article
     assert "500 users" not in saved["checkpoint_data"]["article"]["article"]
     assert saved["checkpoint_data"]["failure"]["stage"] == "quality_check"
+    article_pipeline.validate_article_checkpoint(
+        saved["checkpoint_data"]["article"],
+        "CRM Software Pricing Guide",
+        "CRM software",
+        saved["checkpoint_data"]["research"],
+    )
     assert registration_calls["registration"] == 0
 
     # A new process/run must reuse the durable repaired article. It must not
