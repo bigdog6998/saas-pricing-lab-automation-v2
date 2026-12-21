@@ -210,7 +210,7 @@ def test_existing_draft_is_updated_idempotently():
     spec = PAGES[1]
     existing = {
         "id": 29, "slug": spec.slug, "status": "draft",
-        "title": {"raw": "Old About"}, "content": {"raw": "Old copy"},
+        "title": {"raw": "Old About"}, "content": {"raw": page_builder_module.MANAGED_PAGE_MARKER + "\n<p>Old copy</p>"},
     }
     transport = FakeTransport([existing])
     result = make_builder(transport).upsert_draft(spec)
@@ -225,7 +225,7 @@ def test_uncertain_update_is_recovered_by_read_only_verification():
     spec = PAGES[1]
     existing = {
         "id": 29, "slug": spec.slug, "status": "draft",
-        "title": {"raw": "Old About"}, "content": {"raw": "Old copy"},
+        "title": {"raw": "Old About"}, "content": {"raw": page_builder_module.MANAGED_PAGE_MARKER + "\n<p>Old copy</p>"},
     }
 
     class AppliedThenDisconnected(FakeTransport):
