@@ -273,6 +273,8 @@ def create_wordpress_draft(
             or not isinstance(pending_image.get("input_sha256"), str)
             or not re.fullmatch(r"[0-9a-f]{64}", pending_image["input_sha256"])
             or not isinstance(pending_image.get("record"), dict)
+            or not isinstance(pending_image["record"].get("media_id"), int)
+            or isinstance(pending_image["record"].get("media_id"), bool)
             or pending_image["record"].get("media_id") != pending_image["media_id"]
         ):
             raise WordPressConflictError("The pending WordPress featured-image checkpoint is invalid.")
@@ -327,6 +329,8 @@ def create_wordpress_draft(
             featured_image["filename"], featured_image["image_bytes"],
             featured_image["alt_text"], featured_image.get("content_type"),
         )
+        if not isinstance(featured_image_record, dict):
+            raise WordPressConflictError("WordPress did not return a valid featured image record.")
         featured_media = featured_image_record.get("media_id")
         if not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0:
             raise WordPressConflictError("WordPress did not return a verified featured image ID.")
