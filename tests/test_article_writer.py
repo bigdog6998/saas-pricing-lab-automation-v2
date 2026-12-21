@@ -693,6 +693,7 @@ def test_article_writer_lists_every_verified_official_source(monkeypatch):
             "content": "Official feature comparison page.",
         },
     ]
+    record["source_quality_audit"] = evaluate_research_sources(record)
 
     result = article_writer.write_article(
         title="Best CRM Software",
