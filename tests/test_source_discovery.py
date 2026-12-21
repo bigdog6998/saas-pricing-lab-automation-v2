@@ -674,7 +674,7 @@ def test_discovery_rejects_seed_list_larger_than_configured_source_limit(monkeyp
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
 
-    with pytest.raises(ValueError, match="seed source count"):
+    with pytest.raises(ValueError, match="unique seed source count"):
         source_discovery.discover_official_source_urls(
             topic_id="bounded-seeds",
             title="Bounded source discovery",
@@ -690,3 +690,23 @@ def test_discovery_rejects_seed_list_larger_than_configured_source_limit(monkeyp
             approved_domains=["example"],
             max_sources=5,
         )
+
+
+def test_discovery_deduplicates_repeated_seeds_before_applying_source_limit(monkeypatch):
+    urls = [
+        "https://one.example/page",
+        "https://two.example/page",
+        "https://three.example/page",
+        "https://four.example/page",
+        "https://five.example/page",
+    ]
+    result = source_discovery.discover_official_source_urls(
+        topic_id="deduplicated-seeds",
+        title="Deduplicated source seeds",
+        research_prompt="Use the supplied verified sources.",
+        seed_urls=urls + [urls[0], urls[1]],
+        approved_domains=["example"],
+        max_sources=5,
+    )
+    assert result == urls
+    assert result.report["target_met"] is True
