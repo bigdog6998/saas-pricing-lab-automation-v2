@@ -282,3 +282,20 @@ Regression tests cover a missing policy, missing readiness snapshot, and a
 readiness snapshot whose coverage text differs from the research brief. These
 changes are committed; GitHub Actions still needs to execute actual runner
 steps before the changes can be marked runtime-verified.
+
+
+## Phase 2 — claim-ledger handoff revalidation
+
+A shared deterministic validator now rebuilds the structured claim-evidence
+ledger from the original saved research brief and the complete fetched source
+records, then requires exact equality with the stored ledger. The correction
+agent runs this check before using the ledger, and the WordPress draft boundary
+repeats it immediately before rendering or sending the draft. This prevents a
+changed or substituted structured ledger from being trusted merely because its
+individual quotation strings still resemble source text.
+
+Regression tests cover an altered claim in the structured ledger and an exact
+matching ledger. The WordPress test fixture now includes a complete original
+research brief and its matching ledger; its tampered-source case confirms the
+handoff rejects the mismatch before any WordPress request. Runtime verification
+is still pending actual GitHub Actions runner execution.
