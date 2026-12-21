@@ -2388,13 +2388,25 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
         "validate_article_checkpoint",
         capture_checkpoint_validation,
     )
+    original_get_topic_progress = article_pipeline.get_topic_progress
+    progress_snapshots = []
+
+    def capture_progress(topic_id, path):
+        record = original_get_topic_progress(topic_id, path)
+        progress_snapshots.append(record)
+        return record
+
+    monkeypatch.setattr(
+        article_pipeline, "get_topic_progress", capture_progress
+    )
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
         lambda **kwargs: (_ for _ in ()).throw(
             AssertionError(
                 "Recovered repaired article was not reused; "
-                f"checkpoint validation errors: {validation_errors}"
+                f"checkpoint validation errors: {validation_errors}; "
+                f"progress snapshots: {[list(item.get('checkpoint_data', {}).keys()) for item in progress_snapshots if isinstance(item, dict)]}"
             )
         ),
     )
