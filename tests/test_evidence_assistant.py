@@ -114,6 +114,14 @@ def test_evidence_auditor_receives_complete_long_claim_qualification(monkeypatch
         "qualification": qualification,
         "evidence_status": "DIRECT",
     }]
+    record["research"] = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Basic plan costs $10 per month.\\n"
+        f"Source URL: {SOURCE_URL}\\n"
+        "Exact quotation: The Basic plan costs $10 per month.\\n"
+        f"Qualification: {qualification}\\n"
+        "Evidence status: DIRECT\\n"
+    )
     sentence = "The Basic plan costs $10 per month."
     client = configure_auditor(
         monkeypatch,
