@@ -776,6 +776,11 @@ def research_official_source(
 
     cache_file = CACHE_DIR / f"{topic_id}.json"
 
+    # Research cache files are local trust-boundary inputs. Never follow a
+    # symlinked cache directory or topic cache, including dangling links.
+    if CACHE_DIR.is_symlink() or cache_file.is_symlink():
+        raise ValueError("The saved research cache path must not be a symbolic link.")
+
     if cache_file.exists():
         try:
             with cache_file.open("rb") as cache_handle:
@@ -1374,7 +1379,11 @@ def research_official_source(
         "source_content_length": len(source_content),
     }
 
+    if CACHE_DIR.is_symlink():
+        raise ValueError("The research cache directory must not be a symbolic link.")
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    if CACHE_DIR.is_symlink():
+        raise ValueError("The research cache directory must not be a symbolic link.")
 
     temporary_path = None
 
