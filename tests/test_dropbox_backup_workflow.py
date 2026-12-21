@@ -154,6 +154,36 @@ def test_restore_leaves_artifact_state_when_no_remote_snapshots(
     assert (data / "progress.json").read_bytes() == before
 
 
+@pytest.mark.parametrize(
+    "run_id,run_attempt",
+    [
+        ("manual", "1"),
+        ("verification-123", "1"),
+        ("12345", "zero"),
+        ("0", "1"),
+        ("12345", "0"),
+        (12345, "1"),
+    ],
+)
+def test_upload_rejects_non_numeric_or_non_positive_run_identifiers(
+    monkeypatch, tmp_path, run_id, run_attempt
+):
+    _set_credentials(monkeypatch)
+    data = _state(tmp_path / "data")
+    with pytest.raises(BackupError, match="positive decimal GitHub identifiers"):
+        workflow.upload_verified_snapshot(
+            data, run_id=run_id, run_attempt=run_attempt
+        )
+
+
+def test_upload_requires_github_run_id_when_not_supplied(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
+    data = _state(tmp_path / "data")
+    with pytest.raises(BackupError, match="positive decimal GitHub identifiers"):
+        workflow.upload_verified_snapshot(data)
+
+
 def test_upload_checks_capacity_and_download_verifies(monkeypatch, tmp_path):
     _set_credentials(monkeypatch)
     data = _state(tmp_path / "data")
