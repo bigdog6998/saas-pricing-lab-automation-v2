@@ -278,3 +278,13 @@ def test_automated_tests_respect_the_pytest_constraint_in_requirements():
 def test_gemini_sdk_dependency_is_major_version_bounded():
     requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     assert "google-genai>=2.34.0,<3.0" in requirements
+
+
+def test_workflow_gemini_ledger_restores_use_strict_json_validation():
+    for filename in ("main.yml", "article-pipeline-smoke-test.yml"):
+        workflow = (
+            ROOT / ".github" / "workflows" / filename
+        ).read_text(encoding="utf-8")
+        assert "parse_constant=_reject_json_constant" in workflow
+        assert "from src.ai_controls import" in workflow
+        assert "_normalize_ledger(raw)" in workflow
