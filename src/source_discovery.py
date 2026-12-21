@@ -298,10 +298,10 @@ def discover_official_source_urls(
         or not 1 <= target_sources <= max_sources
         or not isinstance(target_domains, int)
         or isinstance(target_domains, bool)
-        or not 1 <= target_domains <= max_sources
+        or not 1 <= target_domains <= target_sources
         or not isinstance(target_independent_domains, int)
         or isinstance(target_independent_domains, bool)
-        or not 0 <= target_independent_domains <= max_sources
+        or not 0 <= target_independent_domains <= target_domains
     ):
         raise ValueError("Source discovery targets are invalid.")
 
