@@ -1371,6 +1371,7 @@ def _valid_quality_result_for_validator():
         "warnings": [],
         "unsupported_numbers": [],
         "pipeline_contract_id": "a" * 64,
+        "article_sha256": "c" * 64,
         "gate_report": aggregate_gate_results(gate_results),
     }
 
@@ -1389,6 +1390,16 @@ def test_quality_result_rejects_missing_required_gate():
 
     with pytest.raises(ValueError, match="incomplete or inconsistent gate results"):
         article_pipeline.validate_quality_result(quality)
+
+
+def test_quality_result_rejects_article_hash_mismatch():
+    quality = _valid_quality_result_for_validator()
+
+    with pytest.raises(ValueError, match="not bound to the exact reviewed article"):
+        article_pipeline.validate_quality_result(
+            quality,
+            expected_article_sha256="d" * 64,
+        )
 
 
 def test_quality_result_rejects_stale_pipeline_contract_id():
