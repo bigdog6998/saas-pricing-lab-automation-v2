@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 
@@ -397,7 +398,20 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
 
     def discover(**kwargs):
         captured["seed_urls"] = kwargs["seed_urls"]
-        return ["https://publisher.example/research"]
+        candidate_url = "https://publisher.example/research"
+        return source_discovery.DiscoveryResult(
+            [candidate_url],
+            {
+                "candidate_records": [{
+                    "candidate_id": hashlib.sha256(
+                        candidate_url.encode("utf-8")
+                    ).hexdigest(),
+                    "attempt": 1,
+                    "model": "test-model",
+                    "outcome": "selected",
+                }]
+            },
+        )
 
     monkeypatch.setattr(source_discovery, "discover_official_source_urls", discover)
     original_fetch = research_pipeline.fetch_official_page
@@ -424,6 +438,7 @@ def test_discovery_runs_when_all_seed_pages_fail_to_fetch(tmp_path, monkeypatch)
     ]
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
+    assert result["source_discovery"]["candidate_records"][0]["fetch_outcome"] == "accepted"
 
 
 def test_transient_source_timeout_moves_to_discovered_alternative(tmp_path, monkeypatch):
