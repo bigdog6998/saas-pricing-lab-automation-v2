@@ -364,13 +364,16 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         if status == "failed" and inputs_match:
             failure = checkpoint.get("failure", {})
             attempts = (
-                failure.get("attempt_count", 0)
-                if isinstance(failure, dict) else 0
+                failure.get("attempt_count")
+                if isinstance(failure, dict) else None
             )
+            # A failed record without a trustworthy positive attempt count
+            # cannot safely be treated as a fresh job. Hold it for review.
             if (
-                isinstance(attempts, int)
-                and not isinstance(attempts, bool)
-                and attempts >= MAX_FAILURE_ATTEMPTS
+                not isinstance(attempts, int)
+                or isinstance(attempts, bool)
+                or attempts < 1
+                or attempts >= MAX_FAILURE_ATTEMPTS
             ):
                 exhausted_topics.append(job["topic_id"])
                 continue
