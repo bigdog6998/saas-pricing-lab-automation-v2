@@ -249,6 +249,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     }
     record = _repair_inputs()
     record["sources"][0]["content"] += " RAW_SOURCE_SENTINEL_NOT_FOR_MODEL"
+    record["source_quality_audit"] = evaluate_research_sources(record)
     result = repair_article(
         article="# Draft\n\nA short draft.",
         research_record=record,
