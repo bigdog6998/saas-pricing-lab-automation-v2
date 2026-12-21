@@ -111,11 +111,11 @@ def _repair_inputs():
             "content": "The Basic plan costs $10 monthly.",
         }],
         "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: The Basic plan costs $10 monthly.\\n"
-            "Source URL: https://vendor.example/pricing\\n"
-            "Exact quotation: The Basic plan costs $10 monthly.\\n"
-            "Qualification: Monthly price as stated.\\n"
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 monthly.\n"
+            "Source URL: https://vendor.example/pricing\n"
+            "Exact quotation: The Basic plan costs $10 monthly.\n"
+            "Qualification: Monthly price as stated.\n"
             "Evidence status: DIRECT"
         ),
         "research_policy": {
@@ -158,7 +158,7 @@ def test_repair_agent_requires_claim_level_evidence_map():
     record.pop("claim_evidence_map")
     with pytest.raises(ValueError, match="claim-level evidence map"):
         repair_article(
-            article="# Draft\\n\\nA short draft.",
+            article="# Draft\n\nA short draft.",
             research_record=record,
             diagnostics={
                 "fact_check_report": {
@@ -176,7 +176,7 @@ def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
     record["claim_evidence_map"][0]["quote"] = "The Enterprise plan is free."
     with pytest.raises(ValueError, match="cannot be rebuilt"):
         repair_article(
-            article="# Draft\\n\\nA short draft.",
+            article="# Draft\n\nA short draft.",
             research_record=record,
             diagnostics={
                 "fact_check_report": {
@@ -260,7 +260,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     record = _repair_inputs()
     record["sources"][0]["content"] += " RAW_SOURCE_SENTINEL_NOT_FOR_MODEL"
     result = repair_article(
-        article="# Draft\\n\\nA short draft.",
+        article="# Draft\n\nA short draft.",
         research_record=record,
         diagnostics=diagnostics,
         title="Pricing Guide",
@@ -345,7 +345,7 @@ def test_repair_returns_original_article_without_calling_model_when_not_needed(m
         raise AssertionError("Gemini must not run when no correction is necessary.")
 
     monkeypatch.setattr(repair_module, "generate_content_with_fallback", fail_if_called)
-    article = "# Draft\\n\\nAll claims are supported."
+    article = "# Draft\n\nAll claims are supported."
     result = repair_article(
         article=article,
         research_record={},
@@ -366,7 +366,7 @@ def test_repair_returns_original_article_without_calling_model_when_not_needed(m
 
 
 def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
-    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
+    article = "# Draft\n\nSupported sentence. Unsupported claim."
     payload = {
         "patches": [{
             "original_text": "Supported sentence.",
@@ -383,7 +383,7 @@ def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
 
 
 def test_repair_patch_can_only_change_a_reported_fix_sentence():
-    article = "# Draft\\n\\nSupported sentence. Unsupported claim."
+    article = "# Draft\n\nSupported sentence. Unsupported claim."
     payload = {
         "patches": [{
             "original_text": "Unsupported claim.",
@@ -396,7 +396,7 @@ def test_repair_patch_can_only_change_a_reported_fix_sentence():
         payload,
         actionable_sentences=["Unsupported claim."],
     )
-    assert revised == "# Draft\\n\\nSupported sentence. The supplied evidence does not establish this claim."
+    assert revised == "# Draft\n\nSupported sentence. The supplied evidence does not establish this claim."
     assert count == 1
 
 
@@ -432,7 +432,7 @@ def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
 def test_repair_agent_applies_only_unique_exact_patches():
     from src.article_repair_agent import _apply_repair_patches
 
-    original = "# Title\\n\\n## Section\\n\\nThe plan costs $10.\\n\\nAnother paragraph."
+    original = "# Title\n\n## Section\n\nThe plan costs $10.\n\nAnother paragraph."
     revised, count = _apply_repair_patches(original, {"patches": [{
         "original_text": "The plan costs $10.",
         "replacement_text": "The plan costs $12.",
@@ -445,7 +445,7 @@ def test_repair_agent_applies_only_unique_exact_patches():
 def test_repair_agent_rejects_ambiguous_patch_text():
     from src.article_repair_agent import _apply_repair_patches
 
-    original = "Repeated sentence.\\n\\nRepeated sentence."
+    original = "Repeated sentence.\n\nRepeated sentence."
     with pytest.raises(ValueError, match="one unique exact span"):
         _apply_repair_patches(original, {"patches": [{
             "original_text": "Repeated sentence.",
