@@ -89,7 +89,7 @@ Before Gemini receives fetched source text, deterministic preflight checks HTTPS
 
 After the sentence-level audit, citation integrity rechecks each supported sentence's source URL and non-trivial exact quotation. A transparent confidence score combines supported-sentence coverage, source-authority heuristic, domain diversity, and citation coverage. It is a triage score, not a probability of truth.
 
-Every Gemini request attempt, including retries and fallback calls, reserves against an atomic UTC daily/monthly request and input-character budget. Defaults: 160 attempts / 200,000 input characters daily and 3,200 attempts / 1,000,000 input characters monthly. These are usage ceilings, not USD estimates. Emergency stop: EMERGENCY_STOP=true or STOP_AUTOMATION marker file.
+Every Gemini request attempt, including retries and fallback calls, is recorded in the shared UTC daily/monthly usage ledger, with per-site attribution. The current implementation does not enforce local request-count or input-character ceilings; the ledger is for monitoring and attribution, not a hard spending cap. Provider quotas and billing controls remain separate, and the owner must resolve the local-cap policy before schedule activation. Emergency stop: EMERGENCY_STOP=true or STOP_AUTOMATION marker file.
 
 
 ## Editorial advice versus vendor claims
