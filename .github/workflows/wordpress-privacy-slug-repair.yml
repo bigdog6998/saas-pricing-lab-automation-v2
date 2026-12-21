@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   repair-staging-privacy-slug:
-    if: inputs.confirm_privacy_slug_repair == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_privacy_slug_repair == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: wordpress-staging
