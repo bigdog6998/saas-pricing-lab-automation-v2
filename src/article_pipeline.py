@@ -20,6 +20,7 @@ from .research_pipeline import (
     MAX_COMBINED_SOURCE_CONTENT,
     validate_claim_evidence_map,
     validate_research_readiness,
+    validate_research_claim_ledger_snapshot,
 )
 from .research_policy import build_research_policy
 from .source_discovery import DISCOVERY_POLICY_VERSION
@@ -900,8 +901,15 @@ def _build_pipeline_gate_report(
         "PASS" if isinstance(readiness, dict) and readiness.get("decision") == "READY"
         else "BLOCKED"
     )
-    ledger = research_record.get("claim_evidence_map")
-    ledger_gate = "PASS" if isinstance(ledger, list) and ledger else "BLOCKED"
+    ledger_validation_errors = []
+    try:
+        validate_research_claim_ledger_snapshot(research_record)
+        ledger_gate = "PASS"
+    except (TypeError, ValueError) as error:
+        ledger_gate = "BLOCKED"
+        ledger_validation_errors.append(
+            "Original research brief and fetched sources do not validate the saved claim ledger."
+        )
 
     preflight_status = preflight_report.get("status") if isinstance(preflight_report, dict) else None
     preflight_gate = (
@@ -952,7 +960,7 @@ def _build_pipeline_gate_report(
     reports = [
         make_gate_result("source_evidence", source_gate, errors=source_quality_audit.get("errors", [])),
         make_gate_result("research_readiness", readiness_gate),
-        make_gate_result("claim_ledger", ledger_gate),
+        make_gate_result("claim_ledger", ledger_gate, errors=ledger_validation_errors),
         make_gate_result("article_preflight", preflight_gate, errors=preflight_report.get("errors", []) if isinstance(preflight_report, dict) else []),
         make_gate_result("independent_evidence_audit", evidence_gate, errors=evidence_audit.get("errors", []) if isinstance(evidence_audit, dict) else []),
         make_gate_result(
