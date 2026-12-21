@@ -493,6 +493,20 @@ def test_source_audit_rejects_policy_snapshot_mismatch():
         evaluate_research_sources(data)
 
 
+def test_source_audit_rejects_stale_policy_version():
+    data = {
+        "sources": [source(url="https://techcrunch.com/pricing")],
+        "research_policy": build_research_policy(
+            title="General research",
+            prompt="Explain general research considerations.",
+        ),
+    }
+    data["research_policy"] = dict(data["research_policy"])
+    data["research_policy"]["version"] -= 1
+    with pytest.raises(ValueError, match="policy version is stale"):
+        evaluate_research_sources(data)
+
+
 def test_source_audit_rejects_incomplete_policy_schema():
     data = {
         "sources": [source(url="https://techcrunch.com/pricing")],
