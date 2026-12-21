@@ -13,7 +13,7 @@ from .approved_sources import (
     is_independent_source_role,
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
-from .research_policy import build_research_policy
+from .research_policy import build_research_policy, POLICY_VERSION
 from .quotation_matching import quote_matches_source
 
 INJECTION_PATTERNS = {
@@ -86,6 +86,8 @@ def _validated_policy(record):
     }
     if set(policy) != required:
         raise ValueError("Source review research policy schema is invalid.")
+    if policy.get("version") != POLICY_VERSION:
+        raise ValueError("Source review research policy version is stale.")
     return policy
 
 
