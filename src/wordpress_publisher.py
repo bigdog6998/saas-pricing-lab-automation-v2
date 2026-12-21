@@ -205,7 +205,7 @@ def create_wordpress_draft(
         and re.fullmatch(r"[0-9a-f]{64}", article_result["article_sha256"]) is not None
         and hashlib.sha256(
             article_title_for_hash.encode("utf-8")
-            + b"\\0"
+            + b"\0"
             + article_text_for_hash.encode("utf-8")
         ).hexdigest() == article_result["article_sha256"]
     )
@@ -386,7 +386,7 @@ def create_wordpress_draft(
                 featured_image["filename"],
                 featured_image["alt_text"],
                 featured_image.get("content_type") or "",
-            )).encode("utf-8") + b"\\0" + featured_image["image_bytes"]
+            )).encode("utf-8") + b"\0" + featured_image["image_bytes"]
             if hashlib.sha256(fingerprint_input).hexdigest() != pending_image["input_sha256"]:
                 raise WordPressConflictError("A different featured image was supplied while draft recovery is pending.")
         featured_media = pending_image["media_id"]
@@ -412,7 +412,7 @@ def create_wordpress_draft(
             featured_image["filename"],
             featured_image["alt_text"],
             featured_image.get("content_type") or "",
-        )).encode("utf-8") + b"\\0" + featured_image["image_bytes"]
+        )).encode("utf-8") + b"\0" + featured_image["image_bytes"]
         input_sha256 = hashlib.sha256(fingerprint_input).hexdigest()
         upload_intent = previous_checkpoint.get("wordpress_featured_image_upload_intent")
         if upload_intent is not None:
