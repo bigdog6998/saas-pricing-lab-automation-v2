@@ -79,8 +79,7 @@ def test_restore_rejects_symlinked_current_gemini_ledger(monkeypatch, tmp_path):
             raise AssertionError("Restore must stop before downloading when ledger is unsafe.")
 
     monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
-    # The unsafe ledger is checked after download/verification so the backup
-    # remains untouched; no live directory swap is allowed.
+    # The unsafe ledger is rejected before any remote download or live swap.
     with pytest.raises(BackupError, match="Gemini usage ledger.*symbolic link"):
         workflow.restore_latest(data)
 
