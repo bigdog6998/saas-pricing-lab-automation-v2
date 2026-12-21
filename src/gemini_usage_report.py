@@ -18,7 +18,7 @@ def build_report(path=None, now=None):
     try:
         raw = raw_bytes.decode("utf-8")
         original_data = json.loads(raw, parse_constant=_reject_json_constant)
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (UnicodeDecodeError, ValueError) as error:
         raise ValueError("Gemini usage ledger is invalid.") from error
     if (
         not isinstance(original_data, dict)
