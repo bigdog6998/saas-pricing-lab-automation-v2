@@ -90,6 +90,29 @@ def configure_auditor(monkeypatch, payload):
     return client
 
 
+
+def test_evidence_auditor_receives_complete_long_claim_qualification(monkeypatch):
+    qualification = "Per-user monthly billing applies only to eligible accounts. " * 30
+    record = research_record()
+    record["claim_evidence_map"] = [{
+        "claim": "The Basic plan costs $10 per month.",
+        "source_url": SOURCE_URL,
+        "quote": "The Basic plan costs $10 per month.",
+        "qualification": qualification,
+        "evidence_status": "DIRECT",
+    }]
+    sentence = "The Basic plan costs $10 per month."
+    client = configure_auditor(
+        monkeypatch,
+        audit_payload(item(sentence, quote="The Basic plan costs $10 per month.")),
+    )
+
+    result = evidence_assistant.audit_article_claims(sentence, record)
+
+    assert result["passed"] is True
+    assert qualification in client.captured["prompt"]
+
+
 def test_article_sentence_extraction_ignores_headings_and_code():
     article = r"""# Pricing
 
