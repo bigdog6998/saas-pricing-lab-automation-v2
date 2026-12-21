@@ -111,6 +111,15 @@ def test_identity_verification_rejects_invalid_user_ids(user_id):
         make_builder(InvalidIdentity()).verify_identity()
 
 
+def test_page_builder_rejects_non_dedicated_username():
+    with pytest.raises(ValueError, match="dedicated saas_automation account"):
+        WordPressPageBuilder(
+            "https://staging.saaspricinglab.com",
+            "site-user",
+            "test-password",
+        )
+
+
 def test_all_eight_managed_pages_are_unique_and_use_hosting_email():
     assert len(PAGES) == 8
     assert len({page.slug for page in PAGES}) == 8
