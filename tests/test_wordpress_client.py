@@ -202,7 +202,7 @@ def test_created_draft_is_verified_by_returned_id_not_collection_listing():
 )
 def test_rejects_unapproved_or_unsafe_site_urls(url):
     with pytest.raises(ValueError, match="approved HTTPS"):
-        WordPressDraftClient(url, "user", "password")
+        WordPressDraftClient(url, "saas_automation", "password")
 
 
 def test_rejects_invalid_topic_marker_and_empty_article():
@@ -296,7 +296,7 @@ def test_failed_readback_after_successful_create_is_recorded_as_uncertain():
         return {"id": 101}
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "saas_automation", "password",
         transport=transport,
     )
     with pytest.raises(WordPressUncertainResult, match="verification failed"):
