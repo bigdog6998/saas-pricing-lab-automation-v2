@@ -16,8 +16,16 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
         raise ValueError("Image filename contains unsupported characters.")
     if not isinstance(image_bytes, bytes) or not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
         raise ValueError("Image must be non-empty bytes no larger than 10 MB.")
-    if not isinstance(alt_text, str) or not alt_text.strip() or len(alt_text) > 500:
-        raise ValueError("Descriptive image alt text is required and must be at most 500 characters.")
+    if (
+        not isinstance(alt_text, str)
+        or not alt_text.strip()
+        or len(alt_text) > 500
+        or any(ord(character) < 32 or ord(character) == 127 for character in alt_text)
+    ):
+        raise ValueError(
+            "Descriptive image alt text is required, must be at most 500 characters, "
+            "and must not contain control characters."
+        )
 
     mime_type = None
     extension = None
