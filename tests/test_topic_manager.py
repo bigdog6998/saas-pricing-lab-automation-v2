@@ -277,3 +277,11 @@ def test_topic_registry_write_fsyncs_file_and_parent_directory(tmp_path, monkeyp
     monkeypatch.setattr("src.topic_manager.os.fsync", recording_fsync)
     topic_manager.register_topic("Durability Check", tmp_path / "topics.json")
     assert len(calls) >= 2
+
+
+def test_topic_registry_rejects_boolean_schema_version(tmp_path):
+    path = tmp_path / "topics.json"
+    path.write_text(json.dumps({"version": True, "topics": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid format"):
+        topic_manager.load_topics(path)
+
