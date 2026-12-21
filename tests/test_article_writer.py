@@ -634,7 +634,7 @@ def test_article_writer_accepts_articles_over_the_old_30000_character_limit(monk
         primary_keyword="best CRM software",
     )
 
-    assert result["article"] == long_article
+    assert result["article"] == long_article.strip()
     assert fake_client.closed is True
 
 
@@ -771,6 +771,7 @@ def test_article_writer_accepts_the_full_ten_source_research_limit(monkeypatch):
             "content": content,
         })
     record["sources"] = source_records
+    record["source_quality_audit"] = evaluate_research_sources(record)
 
     result = article_writer.write_article(
         title="Best CRM Software",
@@ -789,6 +790,8 @@ def test_article_writer_accepts_combined_source_evidence_over_30k(monkeypatch):
         "x" * 40000 + " Official CRM pricing details from the vendor website."
     )
     record["source_content_length"] = len(record["source_content"])
+    record["sources"][0]["content"] = record["source_content"]
+    record["source_quality_audit"] = evaluate_research_sources(record)
 
     result = article_writer.write_article(
         title="Best CRM Software",
@@ -1046,6 +1049,8 @@ def test_article_writer_preserves_long_claim_qualification_in_prompt(monkeypatch
     qualification = "The listed amount applies only under the stated conditions. " * 30
     record["source_content"] = quote_text
     record["source_content_length"] = len(quote_text)
+    record["sources"][0]["content"] = quote_text
+    record["source_quality_audit"] = evaluate_research_sources(record)
     record["claim_evidence_map"][0]["quote"] = quote_text
     record["claim_evidence_map"][0]["qualification"] = qualification
 
