@@ -1696,8 +1696,8 @@ def test_changing_additional_sources_invalidates_saved_research(
             ),
             "research_readiness": {
                 "decision": "READY",
-                "core_questions_covered": ["pricing", "plans", "billing"],
-                "critical_gaps": [],
+                "core_questions_covered": "pricing, plans, billing.",
+                "critical_gaps": "none",
             },
             "requested_source_url": seeds[0],
             "requested_source_urls": requested,
@@ -1722,7 +1722,10 @@ def test_changing_additional_sources_invalidates_saved_research(
                 "## Features and Limitations\nPublished features.\n"
                 "## Missing Information\nNot stated.\n"
                 "## Conflicting Information\nNo conflicts.\n"
-                "## General Observations\nCompare requirements."
+                "## General Observations\nCompare requirements.\n"
+                "## Research Readiness\nDecision: READY\n"
+                "Core questions covered: pricing, plans, billing.\n"
+                "Critical gaps: none"
             ),
             "claim_evidence_map": [{
                 "claim": records[0]["content"],
