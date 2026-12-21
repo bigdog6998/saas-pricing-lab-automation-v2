@@ -110,6 +110,38 @@ def test_generated_comparison_jobs_receive_full_queue_validation(monkeypatch):
         job_runner.run_configured_job()
 
 
+def test_expanded_generated_queue_cannot_exceed_job_limit(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+    monkeypatch.setattr(job_runner, "load_article_jobs", lambda raw=None: [valid_job()])
+    generated = [
+        {
+            **valid_job(),
+            "topic_id": f"generated-{index}",
+            "title": f"Distinct Vendor {index} Pricing Guide",
+            "primary_keyword": f"Distinct Vendor {index} pricing",
+        }
+        for index in range(job_runner.MAX_QUEUE_JOBS)
+    ]
+    monkeypatch.setattr(
+        job_runner,
+        "discover_comparison_jobs",
+        lambda jobs: generated,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("An oversized expanded queue must not run."),
+    )
+
+    with pytest.raises(ValueError, match="Expanded article job queue"):
+        job_runner.run_configured_job()
+
+
 def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
     job = valid_job()
     checkpoint = {
