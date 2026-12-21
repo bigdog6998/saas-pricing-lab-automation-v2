@@ -29,7 +29,17 @@ class FakeWordPress:
                 return next((post for post in self.posts if post["id"] == 101), {})
             if "slug" in query:
                 slug = query["slug"][0]
-                return [post for post in self.posts if post["slug"] == slug]
+                status_filter = query.get("status", ["any"])[0]
+                matches = [
+                    post for post in self.posts
+                    if post["slug"] == slug
+                ]
+                if status_filter != "any":
+                    matches = [
+                        post for post in matches
+                        if post["status"] == status_filter
+                    ]
+                return matches
             if "search" in query:
                 term = query["search"][0]
                 return [
@@ -304,7 +314,10 @@ def test_existing_published_post_is_never_treated_as_a_verified_draft():
             "crm-pricing", "CRM Pricing Guide", "<p>Content</p>"
         )
 
+    # The fake honors the API status filter: the published record is visible
+    # only because _lookup requests status=any. No duplicate POST is allowed.
     assert fake.post_calls == 1
+    assert len(fake.posts) == 1
 
 
 
