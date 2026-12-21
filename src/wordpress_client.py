@@ -491,6 +491,10 @@ class WordPressDraftClient:
             raise WordPressConflictError("Multiple media items use this image fingerprint.")
         if existing:
             item = existing[0]
+            if not isinstance(item, dict):
+                raise WordPressConflictError(
+                    "An existing image fingerprint has a malformed media record."
+                )
             if (
                 item.get("slug") != slug
                 or item.get("media_type") != "image"
