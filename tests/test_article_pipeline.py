@@ -2333,6 +2333,15 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved["checkpoint_data"]["article"]["article"] == repaired_article
     assert "500 users" not in saved["checkpoint_data"]["article"]["article"]
     assert saved["checkpoint_data"]["failure"]["stage"] == "quality_check"
+    article_pipeline.validate_research_checkpoint(
+        research_record,
+        "crm-pricing",
+        "Research official CRM pricing.",
+        "https://example.com/pricing",
+        approved_domains=research_record["approved_domains"],
+        additional_source_urls=[],
+        vendor_domains=[],
+    )
     article_pipeline.validate_article_checkpoint(
         saved["checkpoint_data"]["article"],
         "CRM Software Pricing Guide",
