@@ -743,7 +743,7 @@ def test_discovery_rejects_seed_list_larger_than_configured_source_limit(monkeyp
                 "https://five.example/page",
                 "https://six.example/page",
             ],
-            approved_domains=["example"],
+            approved_domains=["example.com"],
             max_sources=5,
         )
 
@@ -761,7 +761,7 @@ def test_discovery_deduplicates_repeated_seeds_before_applying_source_limit(monk
         title="Deduplicated source seeds",
         research_prompt="Use the supplied verified sources.",
         seed_urls=urls + [urls[0], urls[1]],
-        approved_domains=["example"],
+        approved_domains=["example.com"],
         max_sources=5,
     )
     assert result == urls
