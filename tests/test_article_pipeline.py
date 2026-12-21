@@ -1009,6 +1009,70 @@ def test_changed_research_prompt_refreshes_research_and_article(
     assert result["approved_for_review"] is True
 
 
+def test_stale_research_refresh_preserves_existing_failure_attempt_count(
+    monkeypatch,
+    tmp_path,
+):
+    configure_new_topic(monkeypatch)
+    progress_path = tmp_path / "progress.json"
+    title = "CRM Software Pricing Guide"
+    prompt = "Research official CRM pricing."
+    contract = build_pipeline_contract(title, prompt, 2200)
+    current_inputs = {
+        "title": title,
+        "research_prompt": prompt,
+        "source_url": "https://example.com/pricing",
+        "additional_source_urls": [],
+        "approved_domains": expand_approved_domains(["example.com"]),
+        "vendor_domains": [],
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
+        "primary_keyword": "CRM software",
+        "word_target": 2200,
+        "pipeline_contract_id": contract["contract_id"],
+        "research_policy_id": contract["research_policy_id"],
+        "editorial_policy_id": contract["editorial_policy_id"],
+    }
+    stale_research = make_research_record()
+    stale_research["checked_at"] = "2020-01-01T00:00:00+00:00"
+    save_progress(
+        "crm-pricing",
+        [],
+        status="failed",
+        checkpoint_data={
+            "research": stale_research,
+            "failure": {"attempt_count": 2, "stage": "research"},
+            "pipeline_inputs": current_inputs,
+        },
+        path=progress_path,
+    )
+
+    def fail_fresh_research(**kwargs):
+        raise RuntimeError("simulated fresh research outage")
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "research_official_source",
+        fail_fresh_research,
+    )
+
+    with pytest.raises(RuntimeError, match="simulated fresh research outage"):
+        article_pipeline.create_article(
+            topic_id="crm-pricing",
+            title=title,
+            research_prompt=prompt,
+            source_url="https://example.com/pricing",
+            approved_domains=["example.com"],
+            primary_keyword="CRM software",
+            progress_path=progress_path,
+        )
+
+    saved = get_topic_progress("crm-pricing", progress_path)
+    assert saved["status"] == "failed"
+    assert saved["checkpoint_data"]["failure"]["attempt_count"] == 3
+    assert "research" not in saved["checkpoint_data"]
+
+
 def test_research_checkpoint_rejects_stale_source_evidence():
     record = make_research_record()
     record["checked_at"] = "2020-01-01T00:00:00+00:00"
