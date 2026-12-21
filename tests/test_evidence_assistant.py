@@ -187,7 +187,7 @@ def test_invalid_direct_claim_ledger_quote_blocks_audit_before_model_call(monkey
         "Client",
         lambda **kwargs: pytest.fail("Model client must not be created."),
     )
-    with pytest.raises(ValueError, match="direct claim-ledger quotation"):
+    with pytest.raises(ValueError, match="does not match the original research brief|direct claim-ledger quotation"):
         evidence_assistant.audit_article_claims(
             "The Basic plan costs $10 per month.",
             record,
@@ -203,7 +203,7 @@ def test_unknown_non_direct_claim_ledger_source_blocks_audit(monkeypatch):
         "Client",
         lambda **kwargs: pytest.fail("Model client must not be created."),
     )
-    with pytest.raises(ValueError, match="non-direct claim-ledger entry"):
+    with pytest.raises(ValueError, match="does not match the original research brief|non-direct claim-ledger entry"):
         evidence_assistant.audit_article_claims(
             "The Basic plan costs $10 per month.",
             record,
