@@ -522,6 +522,39 @@ def test_google_grounding_redirect_without_single_https_target_is_rejected(monke
 
 
 
+
+@pytest.mark.parametrize("unsafe_url", [
+    "https://[malformed-ipv6",
+    "https://127.0.0.1/private",
+])
+def test_malformed_or_nonpublic_grounding_url_is_recorded_not_crashed(
+    monkeypatch, unsafe_url
+):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (response_with_urls(unsafe_url), "test-model"),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="saas-market",
+        title="SaaS pricing research",
+        research_prompt="Find independent SaaS pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert result == ["https://vendor.example/pricing"]
+    assert result.report["rejected_unsafe_count"] == source_discovery.MAX_DISCOVERY_ATTEMPTS
+    assert result.report["candidate_count"] == 0
+
+
 def test_discovery_uses_fallback_model_when_grounding_metadata_is_missing(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setenv("GEMINI_MODEL", "primary-model")
