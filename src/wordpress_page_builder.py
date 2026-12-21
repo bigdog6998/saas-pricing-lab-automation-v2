@@ -388,9 +388,16 @@ class WordPressPageBuilder:
                     "title": spec.title, "content": spec.content, "slug": spec.slug, "status": "draft",
                 })
             except PageBuilderTransportError as error:
-                raise PageBuilderUncertainError(
-                    "Draft update outcome is uncertain; no second write was sent."
-                ) from error
+                # The update may have been applied before the connection
+                # failed. Verify the existing page by ID using GET only.
+                # Never issue a second update POST from this recovery path.
+                try:
+                    return self._verify_id(page_id, spec)
+                except PageBuilderError as verify_error:
+                    raise PageBuilderUncertainError(
+                        "Draft update outcome is uncertain; read-only verification "
+                        "did not confirm the requested content. No second write was sent."
+                    ) from verify_error
             if not isinstance(updated, dict) or updated.get("id") != page_id:
                 raise PageBuilderUncertainError("WordPress did not confirm the draft update.")
             return self._verify_id(page_id, spec)
