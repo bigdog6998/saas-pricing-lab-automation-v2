@@ -79,6 +79,8 @@ def test_registry_rejects_unsafe_public_urls(tmp_path, url):
     "https://one.example:99999",
     "https://one.example:0",
     "https://one.example/path with spaces",
+    "https://one.example\\\\@evil.example",
+    "https://one.example/\\\\evil.example",
 ])
 def test_registry_rejects_malformed_ports_and_whitespace(tmp_path, url):
     site = valid_site()
