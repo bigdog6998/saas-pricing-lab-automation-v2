@@ -2148,23 +2148,31 @@ def test_pipeline_accepts_repaired_article_only_after_fresh_independent_pass(
 
     def audit(article, research, preflight_report=None):
         audit_calls.append(article)
-        repaired = "500 users" not in article
-        sentence = article_sentences(article)[0]
+        sentences = article_sentences(article)
+        unsupported = "500 users" in article
+        findings = [{
+            "text": sentence,
+            "verdict": (
+                "unsupported"
+                if unsupported and "500 users" in sentence
+                else "supported"
+            ),
+            "source_url": research["source_url"],
+            "quote": research["claim_evidence_map"][0]["quote"],
+        } for sentence in sentences]
+        supported_count = sum(
+            item["verdict"] == "supported" for item in findings
+        )
         return {
-            "passed": repaired,
-            "errors": [] if repaired else ["Unsupported user-limit claim."],
-            "sentence_count": 1,
-            "reviewed_count": 1,
-            "supported_count": 1 if repaired else 0,
+            "passed": not unsupported,
+            "errors": ["Unsupported user-limit claim."] if unsupported else [],
+            "sentence_count": len(sentences),
+            "reviewed_count": len(sentences),
+            "supported_count": supported_count,
             "non_factual_count": 0,
             "model": "test-auditor",
             "checked_at": "2026-12-10T00:00:00+00:00",
-            "sentences": [{
-                "text": sentence,
-                "verdict": "supported" if repaired else "unsupported",
-                "source_url": research["source_url"],
-                "quote": research["sources"][0]["content"][:500],
-            }],
+            "sentences": findings,
         }
 
     def repair(article, research_record, diagnostics, title,
@@ -2249,23 +2257,31 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
 
     def audit(article, research, preflight_report=None):
         audit_calls.append(article)
-        repaired = "500 users" not in article
-        sentence = article_sentences(article)[0]
+        sentences = article_sentences(article)
+        unsupported = "500 users" in article
+        findings = [{
+            "text": sentence,
+            "verdict": (
+                "unsupported"
+                if unsupported and "500 users" in sentence
+                else "supported"
+            ),
+            "source_url": research["source_url"],
+            "quote": research["claim_evidence_map"][0]["quote"],
+        } for sentence in sentences]
+        supported_count = sum(
+            item["verdict"] == "supported" for item in findings
+        )
         return {
-            "passed": repaired,
-            "errors": [] if repaired else ["Unsupported user-limit claim."],
-            "sentence_count": 1,
-            "reviewed_count": 1,
-            "supported_count": 1 if repaired else 0,
+            "passed": not unsupported,
+            "errors": ["Unsupported user-limit claim."] if unsupported else [],
+            "sentence_count": len(sentences),
+            "reviewed_count": len(sentences),
+            "supported_count": supported_count,
             "non_factual_count": 0,
             "model": "test-auditor",
             "checked_at": "2026-12-10T00:00:00+00:00",
-            "sentences": [{
-                "text": sentence,
-                "verdict": "supported" if repaired else "unsupported",
-                "source_url": research["source_url"],
-                "quote": research["sources"][0]["content"][:500],
-            }],
+            "sentences": findings,
         }
 
     def repair(article, research_record, diagnostics, title,
