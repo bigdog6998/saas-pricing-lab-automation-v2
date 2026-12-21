@@ -1863,7 +1863,7 @@ def test_research_record_uses_chronologically_latest_source_timestamp(
         return {
             "source_url": url,
             "checked_at": timestamps[url],
-            "content": "Official pricing information. The Starter plan costs $20 per month. " + url,
+            "content": (\n                "Official pricing information. The Starter plan costs $20 per month. "\n                + ("Pricing page details and billing conditions. " if url.endswith("/pricing") else "Feature page describes access controls and export capabilities. ")\n                + url\n            ),
         }
 
     monkeypatch.setattr(
