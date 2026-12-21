@@ -99,10 +99,16 @@ jobs:
           INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
           TEST_GEMINI_CONNECTION: ${{ inputs.test_gemini_connection }}
           TEST_GEMINI_EVIDENCE_DIAGNOSTIC: ${{ inputs.test_gemini_evidence_diagnostic }}
+          CONFIRM_DROPBOX_RESTORE: ${{ inputs.confirm_dropbox_restore }}
+          CONFIRM_DROPBOX_BACKUP: ${{ inputs.confirm_dropbox_backup }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM_AUTOMATION_RUN" = "true" ] && { [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; }; then
             echo "::error::State/budget initialization must be a separate manual run. Do not combine first-run initialization with article processing."
+            exit 1
+          fi
+          if { [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; } && { [ "$CONFIRM_DROPBOX_RESTORE" = "true" ] || [ "$CONFIRM_DROPBOX_BACKUP" = "true" ]; }; then
+            echo "::error::State or Gemini-ledger initialization must be a separate run from Dropbox restore or backup. This prevents an empty initialization from overwriting recovered history."
             exit 1
           fi
           if [ "$TEST_GEMINI_CONNECTION" = "true" ] && { [ "$CONFIRM_AUTOMATION_RUN" = "true" ] || [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ] || [ "$TEST_GEMINI_EVIDENCE_DIAGNOSTIC" = "true" ]; }; then
