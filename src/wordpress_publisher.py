@@ -74,14 +74,12 @@ def _is_affiliate_or_tracking_url(value):
     try:
         parsed = urlsplit(value.strip())
         host = (parsed.hostname or "").casefold().rstrip(".")
-        if not host:
-            return False
-        if any(
+        if host and any(
             host == domain or host.endswith("." + domain)
             for domain in _AFFILIATE_NETWORK_HOSTS | _LINK_SHORTENER_HOSTS
         ):
             return True
-        if "affiliate" in host or "referral" in host:
+        if host and ("affiliate" in host or "referral" in host):
             return True
         query_keys = {
             key.casefold() for key, _ in parse_qsl(
