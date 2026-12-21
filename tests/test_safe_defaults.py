@@ -1,4 +1,3 @@
-
 import importlib
 
 from src import config
@@ -50,7 +49,8 @@ def test_non_true_values_do_not_enable_permissions(monkeypatch):
     assert config.ALLOW_AUTOUPDATE is False
     assert config.ALLOW_OUTREACH is False
 
-def test_workflow_requires_explicit_initialization_when_progress_is_missing():
+
+def test_workflow_requires_explicit_initialization_or_verified_recovery_when_progress_is_missing():
     from pathlib import Path
 
     workflow = (
@@ -58,10 +58,13 @@ def test_workflow_requires_explicit_initialization_when_progress_is_missing():
         / ".github" / "workflows" / "main.yml"
     ).read_text(encoding="utf-8")
 
-    assert 'initialize_state:' in workflow
-    assert 'INITIALIZE_STATE: ${{ inputs.initialize_state }}' in workflow
-    assert 'No valid previous progress artifact was found' in workflow
-    assert 'Refusing to initialize empty state automatically' in workflow
+    assert "initialize_state:" in workflow
+    assert "INITIALIZE_STATE: ${{ inputs.initialize_state }}" in workflow
+    assert "No valid GitHub progress artifact was found" in workflow
+    assert "explicitly approved Dropbox restore" in workflow
+    assert "complete-state diagnostics will still block an empty or incomplete run" in workflow
+    assert "Refusing to initialize empty state automatically" in workflow
+    assert "confirm_dropbox_restore" in workflow
 
 
 def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
