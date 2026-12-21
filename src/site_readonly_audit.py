@@ -30,6 +30,8 @@ MAX_PAGE_SAMPLES = 10
 MAX_CONTENT_TEXT_LENGTH = 100_000
 OWNER_REVIEW_MARKERS = (
     "staging draft — owner review required before publication",
+    "owner review required — planning draft only",
+    "owner publication checklist",
     "[owner input required:",
     "[owner review required:",
 )
