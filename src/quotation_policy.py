@@ -12,9 +12,11 @@ SHARED QUOTATION-INTEGRITY CONTRACT — ALL PIPELINE STAGES:
    wording. If inaccurate, restore the exact wording supported by that same
    source and ledger. Do not paraphrase, shorten, embellish, or guess words.
 4. A quotation may remain only when its complete wording matches a DIRECT
-   ledger excerpt and the matching fetched source, allowing only documented
-   representation differences such as HTML entities or typography. Preserve
-   source wording, punctuation, numbers, units, and qualifications.
+   ledger excerpt and the matching fetched source. Decode HTML character
+   references and ignore only invisible encoding artifacts; do not substitute
+   visible punctuation glyphs. Curly quotes, straight quotes, hyphens, en dashes,
+   em dashes, capitalization, words, numbers, units, and qualifications must
+   match the source exactly.
 5. If exact wording cannot be verified, remove the quotation and any misleading
    attribution as needed; do not replace it with a guessed quotation. Never
    create a new quotation merely to improve the article or satisfy a reviewer.
