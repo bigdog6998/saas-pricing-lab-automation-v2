@@ -245,7 +245,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert result["article"].endswith("A short draft with the verified correction.")
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 32768
+    assert retry_settings[0]["config"].max_output_tokens == 8192
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
