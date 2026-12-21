@@ -138,3 +138,20 @@ def test_invalid_image_never_reaches_wordpress():
             "not-an-image.png", b"not image bytes", "Useful description"
         )
     assert fake.upload_calls == 0
+
+
+def test_existing_malformed_media_record_is_rejected_before_upload():
+    fake = MediaTransport()
+    client = make_client(fake)
+
+    def malformed_lookup(method, url, payload, headers, timeout):
+        if method == "GET" and urlsplit(url).path.endswith("/media"):
+            return [None]
+        return fake.json_transport(method, url, payload, headers, timeout)
+
+    client.transport = malformed_lookup
+    with pytest.raises(WordPressConflictError, match="malformed media record"):
+        client.upload_image(
+            "pricing-chart.png", PNG, "Pricing comparison chart", "image/png"
+        )
+    assert fake.upload_calls == 0
