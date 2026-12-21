@@ -15,7 +15,8 @@ def test_discovery_generates_distinct_two_vendor_comparisons():
     assert all(len(job["additional_source_urls"]) == 1 for job in candidates)
     assert all(len(job["approved_domains"]) == 2 for job in candidates)
     assert all(" vs " in job["title"] for job in candidates)
-    assert all("both supplied official vendor pricing pages" in job["research_prompt"] for job in candidates)
+    assert all("Use each vendor's official pricing page as primary evidence only for that vendor's own facts" in job["research_prompt"] for job in candidates)
+    assert all("Do not treat either vendor's page as independent publisher corroboration" in job["research_prompt"] for job in candidates)
 
 
 def test_discovery_skips_pairs_when_vendor_is_not_in_catalog():
