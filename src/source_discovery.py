@@ -354,11 +354,14 @@ def discover_official_source_urls(
     }
 
     def finish():
-        selected_canonical = {_canonical_url(url) for url in selected}
+        selected_canonical = {
+            hashlib.sha256(_canonical_url(url).encode("utf-8")).hexdigest()
+            for url in selected
+        }
         for candidate_record in report["candidate_records"]:
             if candidate_record["outcome"] == "eligible":
                 candidate_record["outcome"] = (
-                    "selected" if candidate_record["canonical_url"] in selected_canonical
+                    "selected" if candidate_record["canonical_key"] in selected_canonical
                     else "reserve"
                 )
         report["selected_urls"] = list(selected)
@@ -476,12 +479,14 @@ def discover_official_source_urls(
                         unwrapped_uri = _grounded_publisher_url(uri)
                         parsed = validate_discovered_source_url(unwrapped_uri)
                         safe_candidate_url = parsed._replace(
-                            query="", fragment="", username=None, password=None
+                            query="", fragment=""
                         ).geturl()[:2048]
                         candidate_record["url"] = safe_candidate_url
                         candidate_record["publisher_domain"] = normalize_hostname(parsed.hostname)
                         canonical = _canonical_url(unwrapped_uri)
-                        candidate_record["canonical_url"] = canonical
+                        candidate_record["canonical_key"] = hashlib.sha256(
+                            canonical.encode("utf-8")
+                        ).hexdigest()
                     except (TypeError, ValueError) as error:
                         rejected_unsafe += 1
                         reason = str(error)[:120] or type(error).__name__
