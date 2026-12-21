@@ -45,11 +45,16 @@ def restore_latest(
     if not _credentials_configured():
         return {"status": "skipped", "reason": "credentials_not_configured"}
 
-    target = Path(data_dir).resolve()
+    requested_target = Path(data_dir)
+    if requested_target.is_symlink():
+        raise BackupError("The project data directory must not be a symbolic link.")
+    target = requested_target.resolve()
     previous = target.with_name(target.name + ".pre-dropbox")
 
     # If the process stopped immediately after moving the live directory aside,
     # restore the original directory before attempting any new recovery.
+    if previous.is_symlink():
+        raise BackupError("The previous recovery directory must not be a symbolic link.")
     if not target.exists() and previous.is_dir():
         os.replace(previous, target)
     if not target.is_dir():
@@ -92,6 +97,8 @@ def restore_latest(
         # its counters when such a legacy snapshot is applied.
         current_ledger = target / "gemini_usage.json"
         restored_ledger = restored / "gemini_usage.json"
+        if current_ledger.is_symlink():
+            raise BackupError("The current Gemini usage ledger must not be a symbolic link.")
         if current_ledger.is_file() and not restored_ledger.exists():
             shutil.copy2(current_ledger, restored_ledger)
 
