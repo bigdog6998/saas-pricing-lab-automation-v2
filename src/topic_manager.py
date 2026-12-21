@@ -11,6 +11,17 @@ TOPICS_PATH = Path("data/topics.json")
 
 MAX_TOPICS_FILE_BYTES = 5_000_000
 
+def _reject_symlinked_path_components(path, description):
+    """Reject existing symlink components before topic-registry access."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"{description} must not contain a symbolic link.")
+    return absolute
+
+
 def _fsync_directory(directory):
     """Persist directory-entry changes after an atomic rename."""
     descriptor = os.open(str(directory), os.O_RDONLY)
@@ -113,7 +124,7 @@ def _serialize_topics(data):
 def load_topics(path=TOPICS_PATH) -> dict:
     """Load and validate the topic registry."""
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Topic registry path")
 
     if not path.exists():
         return {"version": 1, "topics": {}}
@@ -257,8 +268,9 @@ def get_registered_topic(title: str, path=TOPICS_PATH) -> dict | None:
 def _write_topics(data, path):
     """Atomically save the topic registry."""
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Topic registry path")
     path.parent.mkdir(parents=True, exist_ok=True)
+    path = _reject_symlinked_path_components(path, "Topic registry path")
 
     serialized = _serialize_topics(data)
     temporary_path = None
@@ -289,9 +301,12 @@ def register_topic(title: str, path=TOPICS_PATH) -> dict:
     if not isinstance(title, str) or not title.strip():
         raise ValueError("Topic text must be non-empty.")
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Topic registry path")
     path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = path.with_name(path.name + ".lock")
+    path = _reject_symlinked_path_components(path, "Topic registry path")
+    lock_path = _reject_symlinked_path_components(
+        path.with_name(path.name + ".lock"), "Topic registry lock path"
+    )
 
     # GitHub Actions and the target WordPress hosting environment are Linux.
     # Hold the lock across read/check/write so simultaneous workers cannot
