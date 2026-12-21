@@ -45,7 +45,7 @@ def test_unconfirmed_adsense_and_analytics_status_remain_owner_inputs():
     assert "adsense_enabled" in privacy["missing_fields"]
     assert "[OWNER INPUT REQUIRED: analytics_services]" in privacy["content"]
     assert "[OWNER INPUT REQUIRED: adsense_enabled]" in privacy["content"]
-    assert "sole planned revenue source" in editorial["content"]
+    assert "sole intended revenue source" in editorial["content"]
 
 
 def test_planned_automation_is_not_described_as_already_active():
