@@ -15,10 +15,20 @@ class SiteRegistryError(ValueError):
 def _https_url(value, field, site_id):
     if not isinstance(value, str) or not value:
         raise SiteRegistryError(f"{field} is required for site {site_id}.")
-    parsed = urlparse(value)
+    if any(character.isspace() for character in value):
+        raise SiteRegistryError(f"{field} must be a clean HTTPS URL for site {site_id}.")
+    try:
+        parsed = urlparse(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError as error:
+        raise SiteRegistryError(
+            f"{field} must be a clean HTTPS URL for site {site_id}."
+        ) from error
     if (
         parsed.scheme != "https"
-        or not parsed.hostname
+        or not hostname
+        or (port is not None and not 1 <= port <= 65535)
         or parsed.username is not None
         or parsed.password is not None
         or parsed.query
@@ -56,7 +66,7 @@ def load_sites(path=DEFAULT_REGISTRY):
         seen_ids.add(site_id)
 
         public_url = _https_url(item.get("public_url"), "public_url", site_id)
-        public_domain = urlparse(public_url).hostname.lower()
+        public_domain = urlparse(public_url).hostname.lower().rstrip(".")
         if public_domain in seen_domains:
             raise SiteRegistryError(f"Duplicate public domain: {public_domain}.")
         seen_domains.add(public_domain)
@@ -75,7 +85,7 @@ def load_sites(path=DEFAULT_REGISTRY):
         staging_url = item.get("staging_url")
         if staging_url is not None:
             staging_url = _https_url(staging_url, "staging_url", site_id)
-            if urlparse(staging_url).hostname.lower() == public_domain:
+            if urlparse(staging_url).hostname.lower().rstrip(".") == public_domain:
                 raise SiteRegistryError(f"Staging URL must not use the public host for site {site_id}.")
 
         display_name = item.get("display_name")
