@@ -19,13 +19,16 @@ class FakeClient:
         self.closed = True
 
 
-def response_with_urls(*urls):
+def response_with_urls(*urls, search_queries=None):
     chunks = [
         SimpleNamespace(web=SimpleNamespace(uri=url))
         for url in urls
     ]
     candidate = SimpleNamespace(
-        grounding_metadata=SimpleNamespace(grounding_chunks=chunks)
+        grounding_metadata=SimpleNamespace(
+            grounding_chunks=chunks,
+            web_search_queries=search_queries or [],
+        )
     )
     return SimpleNamespace(candidates=[candidate])
 
@@ -78,6 +81,7 @@ def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeyp
                 "https://techcrunch.com/market-report?tracking=private-token",
                 "https://127.0.0.1/private",
                 "https://techcrunch.com/market-report?tracking=private-token#duplicate",
+                search_queries=["Market SaaS pricing benchmarks", "independent SaaS pricing study"],
             ),
             "provenance-test-model",
         ),
@@ -101,6 +105,10 @@ def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeyp
     assert records[0]["attempt"] == 1
     assert records[0]["model"] == "provenance-test-model"
     assert records[0]["publisher_domain"] == "techcrunch.com"
+    assert records[0]["search_queries"] == [
+        "Market SaaS pricing benchmarks",
+        "independent SaaS pricing study",
+    ]
     assert "tracking" not in records[0]["url"]
     assert len(records[0]["candidate_id"]) == 64
     assert records[1]["outcome"] == "rejected_unsafe"
