@@ -72,13 +72,6 @@ def _validated_policy(record):
         ) if isinstance(record, dict) and (record.get("prompt") or record.get("title")) else None
     if not isinstance(policy, dict):
         return None
-    if isinstance(record, dict) and ("title" in record or "prompt" in record):
-        expected = build_research_policy(
-            title=record.get("title", ""),
-            prompt=record.get("prompt", ""),
-        )
-        if policy != expected:
-            raise ValueError("Source review research policy does not match the current topic policy snapshot.")
     required = {
         "version", "topic_class", "minimum_sources", "minimum_domains",
         "minimum_independent_domains", "target_sources", "target_domains",
@@ -88,6 +81,13 @@ def _validated_policy(record):
         raise ValueError("Source review research policy schema is invalid.")
     if policy.get("version") != POLICY_VERSION:
         raise ValueError("Source review research policy version is stale.")
+    if isinstance(record, dict) and ("title" in record or "prompt" in record):
+        expected = build_research_policy(
+            title=record.get("title", ""),
+            prompt=record.get("prompt", ""),
+        )
+        if policy != expected:
+            raise ValueError("Source review research policy does not match the current topic policy snapshot.")
     if isinstance(record, dict) and not ("title" in record or "prompt" in record):
         raise ValueError(
             "Source review policy cannot be trusted without its original topic title and prompt."
