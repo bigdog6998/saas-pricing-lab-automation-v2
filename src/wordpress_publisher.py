@@ -14,6 +14,7 @@ import markdown
 
 from . import config
 from .progress_store import get_topic_progress, save_progress
+from .article_writer import validate_published_quotations
 from .pipeline_contract import (
     aggregate_gate_results,
     validate_pipeline_contract,
@@ -258,6 +259,26 @@ def create_wordpress_draft(
         or not content_markdown.strip()
     ):
         raise ValueError("Reviewed article content is invalid.")
+
+    # Re-check quotation integrity at the final external handoff boundary.
+    # Earlier review results are not a substitute for exact source, DIRECT
+    # ledger, and clickable-citation validation on the actual draft payload.
+    research_record = article_result.get("research")
+    if not isinstance(research_record, dict):
+        raise ValueError("Verified research evidence is required for WordPress handoff.")
+    source_records = research_record.get("sources")
+    if not isinstance(source_records, list) or not source_records:
+        source_records = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }]
+    claim_evidence_map = research_record.get("claim_evidence_map")
+    if not isinstance(claim_evidence_map, list):
+        raise ValueError("Validated claim evidence is required for WordPress handoff.")
+    validate_published_quotations(
+        content_markdown, source_records, claim_evidence_map
+    )
+
     content = render_markdown_for_wordpress(content_markdown)
     excerpt = build_wordpress_excerpt(content_markdown)
 
