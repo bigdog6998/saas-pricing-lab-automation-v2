@@ -417,6 +417,10 @@ class DropboxClient:
         # integrity verification by invoking it without the orchestration layer.
         verify_backup_archive(path)
         remote_path = _validate_remote_backup_path(remote_path)
+        # A first verified upload may be the operation that initializes the
+        # dedicated snapshots folder. Ensure it exists before files/upload;
+        # restore/list workflows must not be required to run first.
+        self._ensure_snapshots_folder()
         token = self.access_token()
         argument = json.dumps({
             "path": remote_path,
@@ -474,12 +478,10 @@ class DropboxClient:
         except (ValueError, TypeError, json.JSONDecodeError) as error:
             raise BackupError("Dropbox returned an invalid API response.") from error
 
-    def list_backups(self, folder: str = "/snapshots") -> list[dict]:
-        """List all backup metadata pages; never downloads or deletes remote files."""
-        if folder != "/snapshots":
-            raise BackupError("Dropbox backup folder must be /snapshots.")
+    def _ensure_snapshots_folder(self) -> dict:
+        """Return the first snapshots listing page, creating the folder only if absent."""
         listing_payload = {
-            "path": folder,
+            "path": "/snapshots",
             "recursive": False,
             "include_deleted": False,
         }
@@ -490,7 +492,7 @@ class DropboxClient:
             # Authentication, permission, network, and other failures propagate.
             try:
                 self._api_json("files/create_folder_v2", {
-                    "path": folder,
+                    "path": "/snapshots",
                     "autorename": False,
                 })
             except BackupError:
@@ -498,6 +500,15 @@ class DropboxClient:
                 # listing is authoritative and will surface any real failure.
                 pass
             result = self._api_json("files/list_folder", listing_payload)
+        if not isinstance(result, dict) or not isinstance(result.get("entries"), list):
+            raise BackupError("Dropbox backup listing was invalid.")
+        return result
+
+    def list_backups(self, folder: str = "/snapshots") -> list[dict]:
+        """List all backup metadata pages; never downloads or deletes remote files."""
+        if folder != "/snapshots":
+            raise BackupError("Dropbox backup folder must be /snapshots.")
+        result = self._ensure_snapshots_folder()
         backups = []
         seen_cursors = set()
         page_count = 0
