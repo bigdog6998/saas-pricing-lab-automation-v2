@@ -255,6 +255,10 @@ def test_markdown_is_rendered_to_wordpress_html_and_sanitized():
         "https://bit.ly/example",
         "https://vendor.example/affiliate-link",
         "https://vendor.example/referral/offer",
+        "/pricing?ref=partner123",
+        "/pricing?utm_source=newsletter",
+        "/affiliate/offer",
+        "?ref=affiliate",
     ],
 )
 def test_markdown_renderer_blocks_affiliate_referral_and_tracking_links(url):
