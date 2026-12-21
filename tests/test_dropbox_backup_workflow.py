@@ -46,6 +46,26 @@ def test_partial_credentials_fail_closed(monkeypatch, tmp_path):
 
 
 
+def test_restore_rejects_data_directory_below_symlinked_parent(monkeypatch, tmp_path):
+    _set_credentials(monkeypatch)
+    actual_parent = tmp_path / "actual-parent"
+    actual_parent.mkdir()
+    linked_parent = tmp_path / "linked-parent"
+    try:
+        linked_parent.symlink_to(actual_parent, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    class FakeClient:
+        def list_backups(self):
+            pytest.fail("Restore must reject the path before Dropbox access.")
+
+    monkeypatch.setattr(workflow, "client_from_environment", FakeClient)
+    with pytest.raises(BackupError, match="must not contain a symbolic link"):
+        workflow.restore_latest(linked_parent / "data")
+    assert not (actual_parent / "data").exists()
+
+
 def test_restore_rejects_symlinked_data_directory(monkeypatch, tmp_path):
     _set_credentials(monkeypatch)
     actual = _state(tmp_path / "actual-data")
