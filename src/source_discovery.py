@@ -478,6 +478,10 @@ def discover_official_source_urls(
                     try:
                         unwrapped_uri = _grounded_publisher_url(uri)
                         parsed = validate_discovered_source_url(unwrapped_uri)
+                        candidate_id = hashlib.sha256(
+                            unwrapped_uri.encode("utf-8", errors="replace")
+                        ).hexdigest()
+                        candidate_record["candidate_id"] = candidate_id
                         safe_candidate_url = parsed._replace(
                             query="", fragment=""
                         ).geturl()[:2048]
