@@ -441,9 +441,19 @@ def discover_official_source_urls(
                         rejected_unsafe += 1
                         reason = str(error)[:120] or type(error).__name__
                         rejection_reasons[reason] = rejection_reasons.get(reason, 0) + 1
-                        raw_host = urlparse(uri).hostname if isinstance(uri, str) else None
+                        raw_host = None
+                        if isinstance(uri, str):
+                            try:
+                                raw_host = urlparse(uri).hostname
+                            except ValueError:
+                                raw_host = None
                         if raw_host and len(rejected_host_examples) < 5:
-                            rejected_host_examples.append(normalize_hostname(raw_host))
+                            try:
+                                safe_host = normalize_hostname(raw_host)
+                            except ValueError:
+                                safe_host = None
+                            if safe_host:
+                                rejected_host_examples.append(safe_host)
                         continue
                     canonical = _canonical_url(uri)
                     if canonical in seen:
