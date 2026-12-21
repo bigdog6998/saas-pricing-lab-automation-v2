@@ -984,13 +984,12 @@ Do not include commentary about these instructions.
             "source_url": source_url,
             "content": source_content,
         }]
-        # No direct quotations are permitted in published prose. Strip quote
-        # delimiters; the remaining claims still face every evidence gate.
-        article = remove_repair_changed_quote_marks("", article)
-        # The writer is a single drafting stage, not a second rewrite agent.
-        # Remove quote delimiters once, then fail closed if any substantial
-        # quotation still violates source/ledger validation. The dedicated
-        # correction-only repair stage handles actionable article findings.
+        # Reject direct quotations before any transformation can hide them.
+        # Never convert copied source wording into apparent paraphrase by
+        # merely deleting its quotation delimiters.
+        validate_no_direct_quotations(article)
+        # Retain exact-source/DIRECT-ledger validation as a separate integrity
+        # check; it does not waive the no-direct-quotation publication policy.
         validate_published_quotations(
             article, publication_sources, claim_ledger
         )
