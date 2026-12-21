@@ -390,7 +390,7 @@ def complete_research_readiness(research_text: str, source_content: str) -> str:
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
     prompt = f"""Assess whether the existing research brief supports a useful, focused article.
-Use ONLY the supplied brief and fetched source text. Do not invent facts or fill evidence gaps.
+Use ONLY the supplied research brief. The brief already contains the source-attributed findings and exact evidence excerpts; do not invent facts or fill evidence gaps. The deterministic pipeline separately verifies every DIRECT quotation against the complete fetched source text after this recovery decision.
 Return exactly these three plain-text lines, with no JSON, markdown, code fences, introduction, or extra fields:
 DECISION: READY
 CORE: name the concrete core questions answered by the evidence
@@ -402,9 +402,6 @@ Do not rewrite, amend, or validate quotations. This call supplies only the missi
 
 EXISTING RESEARCH BRIEF:
 {research_text}
-
-FETCHED OFFICIAL SOURCE TEXT:
-{source_content}
 """
     client = genai.Client(
         api_key=api_key.strip(),
