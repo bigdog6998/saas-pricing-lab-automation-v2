@@ -1521,6 +1521,12 @@ def create_article(
                 article_record, title, primary_keyword, research_record
             )
 
+            # Persist the corrected article in the in-memory recovery checkpoint
+            # before independent re-review. If a later gate raises, the failure
+            # handler must preserve this correction rather than the original draft.
+            checkpoint["article"] = copy.deepcopy(article_record)
+            checkpoint["pipeline_inputs"] = current_inputs
+
             # Repairs are untrusted: re-run the same exact quote gate before all reviews.
             _validate_article_quote_integrity(repaired_text, research_record)
 
