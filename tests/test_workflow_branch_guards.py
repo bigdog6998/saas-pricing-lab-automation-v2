@@ -166,3 +166,63 @@ def test_dropbox_oauth_cleanup_runs_after_success_failure_or_cancellation():
     cleanup = _step_block(workflow, "Remove one-time setup credentials")
     assert "if: always()" in cleanup
     assert 'for name in ("DROPBOX_AUTH_CODE_TEMP", "GH_SECRETS_WRITE_TOKEN")' in workflow
+
+
+def test_secret_bearing_manual_workflows_are_restricted_to_main():
+    protected_workflows = {
+        ".github/workflows/dropbox-oauth-setup.yml": (
+            "  exchange-and-store:\n    if: github.ref == 'refs/heads/main'"
+        ),
+        ".github/workflows/dropbox-backup-verification.yml": (
+            "  verify:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_synthetic_backup_upload == true"
+        ),
+        ".github/workflows/dropbox-restore-drill.yml": (
+            "  restore-drill:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_restore_drill == true"
+        ),
+        ".github/workflows/wordpress-page-builder.yml": (
+            "  build-staging-drafts:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_staging_draft_creation == true"
+        ),
+        ".github/workflows/wordpress-privacy-slug-repair.yml": (
+            "  repair-staging-privacy-slug:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_privacy_slug_repair == true"
+        ),
+        ".github/workflows/wordpress-staging-media-draft-test.yml": (
+            "  staging-featured-image-test:\n    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_draft_test == true }}"
+        ),
+        ".github/workflows/wordpress-staging-media-metadata-fix.yml": (
+            "  fix-staging-test-media:\n    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_metadata_fix == true }}"
+        ),
+        ".github/workflows/wordpress-staging-one-draft-test.yml": (
+            "  create-one-staging-draft:\n    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_create_one_draft == true }}"
+        ),
+        ".github/workflows/wordpress-readonly-diagnostic.yml": (
+            "  diagnose-staging:\n    if: github.ref == 'refs/heads/main'"
+        ),
+        ".github/workflows/wordpress-staging-connection-check.yml": (
+            "  verify-staging-account:\n    if: github.ref == 'refs/heads/main'"
+        ),
+        ".github/workflows/wordpress-staging-draft-read-only-diagnostic.yml": (
+            "  inspect-existing-draft:\n    if: github.ref == 'refs/heads/main'"
+        ),
+        ".github/workflows/wordpress-staging-media-inspection.yml": (
+            "  inspect-staging-media:\n    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_inspection == true }}"
+        ),
+        ".github/workflows/wordpress-staging-post-id-read-only-diagnostic.yml": (
+            "  inspect-known-post:\n    if: github.ref == 'refs/heads/main'"
+        ),
+    }
+
+    for relative_path, required_guard in protected_workflows.items():
+        workflow = (ROOT / relative_path).read_text(encoding="utf-8")
+        assert required_guard in workflow, (
+            f"{relative_path} must enforce its main-branch guard"
+        )
+
+
+def test_dropbox_verification_requires_explicit_approval_before_remote_upload():
+    workflow = (
+        ROOT / ".github" / "workflows" / "dropbox-backup-verification.yml"
+    ).read_text(encoding="utf-8")
+    assert "confirm_synthetic_backup_upload:" in workflow
+    assert "required: true" in workflow
+    assert "default: false" in workflow
+    assert "inputs.confirm_synthetic_backup_upload == true" in workflow
