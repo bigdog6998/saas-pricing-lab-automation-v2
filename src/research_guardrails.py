@@ -63,11 +63,35 @@ def source_content_is_duplicate(content, existing_contents, threshold=0.90):
     return False
 
 
-def _policy_values(record):
+def _validated_policy(record):
     policy = record.get("research_policy") if isinstance(record, dict) else None
     if policy is None:
-        policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
+        policy = build_research_policy(
+            title=record.get("title", ""),
+            prompt=record.get("prompt", ""),
+        ) if isinstance(record, dict) and (record.get("prompt") or record.get("title")) else None
     if not isinstance(policy, dict):
+        return None
+    if isinstance(record, dict) and ("title" in record or "prompt" in record):
+        expected = build_research_policy(
+            title=record.get("title", ""),
+            prompt=record.get("prompt", ""),
+        )
+        if policy != expected:
+            raise ValueError("Source review research policy does not match the current topic policy snapshot.")
+    required = {
+        "version", "topic_class", "minimum_sources", "minimum_domains",
+        "minimum_independent_domains", "target_sources", "target_domains",
+        "target_independent_domains", "maximum_sources", "rationale", "decision_rule",
+    }
+    if set(policy) != required:
+        raise ValueError("Source review research policy schema is invalid.")
+    return policy
+
+
+def _policy_values(record):
+    policy = _validated_policy(record)
+    if policy is None:
         return MIN_RESEARCH_SOURCES, 1
     minimum_sources = policy.get("minimum_sources")
     minimum_domains = policy.get("minimum_domains")
@@ -82,10 +106,8 @@ def _policy_values(record):
 
 
 def _minimum_independent_domains(record):
-    policy = record.get("research_policy") if isinstance(record, dict) else None
+    policy = _validated_policy(record)
     if policy is None:
-        policy = build_research_policy(prompt=record.get("prompt", "")) if isinstance(record, dict) and record.get("prompt") else None
-    if not isinstance(policy, dict):
         return 0
     minimum = policy.get("minimum_independent_domains", 0)
     if (
@@ -422,6 +444,7 @@ def evaluate_research_sources(record):
     )
     return {
         "status": status,
+        "research_policy": _validated_policy(record),
         "source_count": len(rows),
         "minimum_source_count": _policy_values(record)[0],
         "minimum_domain_count": minimum_domains,
