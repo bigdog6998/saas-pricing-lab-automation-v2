@@ -1,4 +1,5 @@
 import json
+import time
 
 import json
 from datetime import datetime, timedelta, timezone
@@ -655,6 +656,34 @@ def test_research_cache_write_fsyncs_file_and_directory(
     assert json.loads(
         (cache_dir / "fsync-cache-topic.json").read_text(encoding="utf-8")
     ) == result
+
+
+def test_research_cache_cleans_only_stale_topic_temp_files(
+    tmp_path, monkeypatch
+):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    cache_dir.mkdir(parents=True)
+    stale = cache_dir / ".example-topic-abandoned.tmp"
+    recent = cache_dir / ".example-topic-recent.tmp"
+    other_topic = cache_dir / ".another-topic-abandoned.tmp"
+    stale.write_text("partial", encoding="utf-8")
+    recent.write_text("active", encoding="utf-8")
+    other_topic.write_text("unrelated", encoding="utf-8")
+    old_time = time.time() - research_pipeline.CACHE_MAX_AGE.total_seconds() - 60
+    import os
+    os.utime(stale, (old_time, old_time))
+    os.utime(other_topic, (old_time, old_time))
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert not stale.exists()
+    assert recent.read_text(encoding="utf-8") == "active"
+    assert other_topic.read_text(encoding="utf-8") == "unrelated"
 
 
 def test_cache_with_invalid_research_is_refreshed(
