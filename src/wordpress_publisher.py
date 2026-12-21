@@ -462,8 +462,16 @@ def create_wordpress_draft(
 
     uncertain_marker = previous_checkpoint.get("wordpress_draft_uncertain")
     if uncertain_marker is not None:
-        # Once a POST outcome is ambiguous, later runs are read-only until
-        # the exact remote draft can be confirmed. Never auto-POST again.
+        # The marker is persisted before the first non-idempotent POST.
+        # Any later run is read-only until the exact remote draft is found.
+        if (
+            uncertain_marker.get("slug") != "spl-" + topic_id
+            or uncertain_marker.get("title_sha256") != hashlib.sha256(title.encode("utf-8")).hexdigest()
+            or uncertain_marker.get("content_sha256") != hashlib.sha256(content.encode("utf-8")).hexdigest()
+        ):
+            raise WordPressConflictError(
+                "A different article is associated with the pending WordPress create attempt."
+            )
         draft = client.find_verified_draft(topic_id, title, content, excerpt, featured_media)
         if draft is None:
             raise WordPressUncertainResult(
@@ -471,32 +479,39 @@ def create_wordpress_draft(
                 "No new create request was sent; manual verification is required."
             )
     else:
-        try:
-            draft = client.create_draft(
-                topic_id, title, content, excerpt=excerpt,
-                featured_media=featured_media,
-            )
-        except WordPressUncertainResult:
-            marker = {
-                "slug": "spl-" + topic_id,
-                "title_sha256": hashlib.sha256(title.encode("utf-8")).hexdigest(),
-                "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
-                "recorded_at": datetime.now(timezone.utc).isoformat(),
-            }
-            checkpoint = {**previous_checkpoint, "wordpress_draft_uncertain": marker}
-            status = progress.get("status", "in_progress") if isinstance(progress, dict) else "in_progress"
-            save_args = {
-                "topic_id": topic_id,
-                "completed_steps": [],
-                "status": status,
-                "checkpoint_data": checkpoint,
-                "expected_checkpoint_data": previous_checkpoint,
-                "replace_checkpoint": True,
-            }
-            if progress_path is not None:
-                save_args["path"] = progress_path
-            save_progress(**save_args)
-            raise
+        # Claim the topic's draft-create operation under the progress-store
+        # lock before POST. Concurrent or restarted workers with a stale
+        # checkpoint cannot pass this compare-and-swap and create duplicates.
+        marker = {
+            "slug": "spl-" + topic_id,
+            "title_sha256": hashlib.sha256(title.encode("utf-8")).hexdigest(),
+            "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+        }
+        intent_checkpoint = {
+            **previous_checkpoint,
+            "wordpress_draft_uncertain": marker,
+        }
+        intent_status = progress.get("status", "in_progress") if isinstance(progress, dict) else "in_progress"
+        intent_args = {
+            "topic_id": topic_id,
+            "completed_steps": [],
+            "status": intent_status,
+            "checkpoint_data": intent_checkpoint,
+            "expected_checkpoint_data": previous_checkpoint,
+            "replace_checkpoint": True,
+        }
+        if progress_path is not None:
+            intent_args["path"] = progress_path
+        save_progress(**intent_args)
+        previous_checkpoint = intent_checkpoint
+
+        # If the POST outcome is uncertain, leave the pre-write marker in
+        # place. Recovery is read-only and never sends a second POST.
+        draft = client.create_draft(
+            topic_id, title, content, excerpt=excerpt,
+            featured_media=featured_media,
+        )
 
     if (
         not isinstance(draft, dict)
