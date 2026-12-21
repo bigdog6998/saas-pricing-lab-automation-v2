@@ -1027,7 +1027,9 @@ def research_official_source(
                 raise ValueError(
                     "An official source exceeds the allowed evidence limit."
                 )
-            raise ValueError("An official source returned invalid content.")
+            fetch_failure_count += 1
+            print("Official source skipped because its fetched content or timestamp was invalid.")
+            return "invalid_content"
 
         content_problem = source_content_quality_problem(source["content"])
         if content_problem:
@@ -1159,7 +1161,14 @@ def research_official_source(
             except (TypeError, ValueError):
                 fetch_failure_count += 1
                 continue
-            if canonical_candidate_url in attempted_requested_urls:
+            already_fetched_urls = {
+                canonical_source_url(item["source_url"])
+                for item in source_records
+            }
+            if (
+                canonical_candidate_url in attempted_requested_urls
+                or canonical_candidate_url in already_fetched_urls
+            ):
                 continue
             if len(attempted_requested_urls) >= MAX_RESEARCH_SOURCES:
                 break
