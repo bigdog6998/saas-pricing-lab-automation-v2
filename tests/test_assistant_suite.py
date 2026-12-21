@@ -28,12 +28,12 @@ def record(content=TEXT, checked="2026-12-10T12:00:00+00:00"):
         "checked_at": checked,
         "source_content": content,
         "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: Source text verified for this audit fixture.\\n"
-            f"Source URL: {URL}\\n"
-            f"Exact quotation: {content}\\n"
-            "Qualification: Fixture source wording only.\\n"
-            "Evidence status: DIRECT\\n"
+            "## Claim-Level Evidence Map\n"
+            "Claim: Source text verified for this audit fixture.\n"
+            f"Source URL: {URL}\n"
+            f"Exact quotation: {content}\n"
+            "Qualification: Fixture source wording only.\n"
+            "Evidence status: DIRECT\n"
         ),
         "claim_evidence_map": [{
             "claim": "Source text verified for this audit fixture.",
