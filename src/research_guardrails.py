@@ -88,6 +88,10 @@ def _validated_policy(record):
         raise ValueError("Source review research policy schema is invalid.")
     if policy.get("version") != POLICY_VERSION:
         raise ValueError("Source review research policy version is stale.")
+    if isinstance(record, dict) and not ("title" in record or "prompt" in record):
+        raise ValueError(
+            "Source review policy cannot be trusted without its original topic title and prompt."
+        )
     return policy
 
 
