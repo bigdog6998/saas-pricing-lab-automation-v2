@@ -27,6 +27,12 @@ MAX_SITEMAP_CHILDREN = 20
 MAX_SITEMAP_FETCHES = 25
 MAX_TOTAL_SITEMAP_ENTRIES = 100_000
 MAX_PAGE_SAMPLES = 10
+MAX_CONTENT_TEXT_LENGTH = 100_000
+OWNER_REVIEW_MARKERS = (
+    "staging draft — owner review required before publication",
+    "[owner input required:",
+    "[owner review required:",
+)
 SEO_REQUEST_TIMEOUT_SECONDS = 15
 SEO_USER_AGENT = "SaaSPricingLabReadOnlySEOAudit/1.0"
 
@@ -373,6 +379,7 @@ def audit_public_inventory(inventory):
     insecure_http_links = []
     staging_links = []
     unsafe_scheme_links = []
+    owner_review_required_content = []
     total_links = 0
     post_count = 0
     page_count = 0
@@ -398,6 +405,26 @@ def audit_public_inventory(inventory):
             page_count += 1
         else:
             raise ValueError("Published site inventory contains an unknown content type.")
+
+        content_text = item.get("content_text", "")
+        if (
+            not isinstance(content_text, str)
+            or len(content_text) > MAX_CONTENT_TEXT_LENGTH
+        ):
+            raise ValueError("Published content text is invalid or exceeds its safe limit.")
+        normalized_content = content_text.casefold()
+        found_markers = [
+            marker for marker in OWNER_REVIEW_MARKERS
+            if marker in normalized_content
+        ]
+        if found_markers:
+            owner_review_required_content.append({
+                "content_type": item_type,
+                "content_id": item_id,
+                "title": item["title"],
+                "slug": item["slug"],
+                "markers": found_markers,
+            })
 
         links = item.get("links", [])
         if not isinstance(links, list) or len(links) > 500:
@@ -454,6 +481,8 @@ def audit_public_inventory(inventory):
         "staging_links": staging_links,
         "unsafe_scheme_link_count": len(unsafe_scheme_links),
         "unsafe_scheme_links": unsafe_scheme_links,
+        "owner_review_required_count": len(owner_review_required_content),
+        "owner_review_required_content": owner_review_required_content,
         "legal_pages": legal,
         "automatic_changes_allowed": False,
         "limitations": [
