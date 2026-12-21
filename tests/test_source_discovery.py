@@ -4,8 +4,6 @@ import pytest
 
 from src import source_discovery
 
-import pytest
-
 @pytest.fixture(autouse=True)
 def legacy_single_domain_discovery(monkeypatch):
     # Focused legacy tests exercise URL extraction; production diversity is
