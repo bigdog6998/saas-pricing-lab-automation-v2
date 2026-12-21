@@ -19,6 +19,17 @@ ORPHAN_CONTENT_GRACE_SECONDS = 24 * 60 * 60
 CONTENT_KEYS = {"research", "article"}
 
 
+def _reject_symlinked_path_components(path, description):
+    """Reject existing symlink components before reading or writing state."""
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"{description} must not contain a symbolic link.")
+    return absolute
+
+
 def _fsync_directory(directory):
     """Persist directory-entry changes after an atomic rename."""
     descriptor = os.open(str(directory), os.O_RDONLY)
@@ -119,7 +130,7 @@ def _validate_topic_record(record):
 def load_progress(path=DEFAULT_PATH, include_content=True):
     """Load and validate saved project progress."""
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Progress path")
 
     if not path.exists():
         return {"version": 1, "topics": {}}
@@ -195,8 +206,12 @@ def _write_topic_content(topic_id, content, progress_path):
         raise ValueError("Article content record exceeds the allowed size.")
 
     digest = hashlib.sha256(raw).hexdigest()
-    path = _content_file_path(topic_id, progress_path, digest)
+    path = _reject_symlinked_path_components(
+        _content_file_path(topic_id, progress_path, digest),
+        "Progress content path",
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
+    path = _reject_symlinked_path_components(path, "Progress content path")
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -231,8 +246,9 @@ def _read_topic_content(topic_id, content_ref, progress_path):
     ):
         raise ValueError("Saved article content reference is invalid.")
 
-    path = _content_file_path(
-        topic_id, progress_path, content_ref["sha256"]
+    path = _reject_symlinked_path_components(
+        _content_file_path(topic_id, progress_path, content_ref["sha256"]),
+        "Progress content path",
     )
     try:
         with path.open("rb") as content_file:
@@ -336,7 +352,9 @@ def _externalize_progress_content(data, progress_path):
 
 def _cleanup_orphaned_content(data, progress_path):
     """Remove superseded content files only after progress points to new data."""
-    content_dir = Path(progress_path).parent / "content"
+    content_dir = _reject_symlinked_path_components(
+        Path(progress_path).parent / "content", "Progress content directory"
+    )
     if not content_dir.exists():
         return
     referenced = set()
@@ -390,8 +408,9 @@ def _serialize_progress(data):
 def _write_progress(data, path):
     """Atomically write progress to disk."""
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Progress path")
     path.parent.mkdir(parents=True, exist_ok=True)
+    path = _reject_symlinked_path_components(path, "Progress path")
 
     _externalize_progress_content(data, path)
     serialized = _serialize_progress(data)
@@ -423,9 +442,12 @@ def _write_progress(data, path):
 def _progress_lock(path):
     """Serialize progress read-modify-write operations across workers."""
 
-    path = Path(path)
+    path = _reject_symlinked_path_components(path, "Progress path")
     path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path = path.with_name(path.name + ".lock")
+    path = _reject_symlinked_path_components(path, "Progress path")
+    lock_path = _reject_symlinked_path_components(
+        path.with_name(path.name + ".lock"), "Progress lock path"
+    )
 
     with lock_path.open("a", encoding="utf-8") as lock_file:
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
