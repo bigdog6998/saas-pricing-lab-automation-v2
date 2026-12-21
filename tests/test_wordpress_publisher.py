@@ -264,6 +264,7 @@ def test_refuses_to_overwrite_different_saved_draft_id(monkeypatch, tmp_path):
                 "post_id": 123,
                 "slug": "spl-crm-pricing",
                 "status": "draft",
+                "recovered": False,
             }
         },
         path=path,
