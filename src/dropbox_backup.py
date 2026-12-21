@@ -103,7 +103,9 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
         data_dir, "Backup source directory"
     )
     root = requested_root.resolve()
-    output = Path(archive_path)
+    output = _reject_symlinked_path_components(
+        archive_path, "Backup archive output"
+    )
     if not root.is_dir():
         raise BackupError("Backup source directory is unavailable.")
 
@@ -165,6 +167,9 @@ def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dic
     if sum(item["size"] for item in files) + len(manifest_bytes) > MAX_UNPACKED_BYTES:
         raise BackupError("Backup source exceeds the allowed uncompressed size.")
     output.parent.mkdir(parents=True, exist_ok=True)
+    output = _reject_symlinked_path_components(
+        output, "Backup archive output"
+    )
     temporary_paths = []
     compression_methods = (
         (zipfile.ZIP_DEFLATED, 9),
