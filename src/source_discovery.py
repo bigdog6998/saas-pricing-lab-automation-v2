@@ -281,11 +281,6 @@ def discover_official_source_urls(
         or not 5 <= max_sources <= 10
     ):
         raise ValueError("The source discovery limit must be between five and ten.")
-    if len(seed_urls) > max_sources:
-        raise ValueError(
-            "The seed source count cannot exceed the configured discovery limit."
-        )
-
     target_sources = max_sources if target_sources is None else target_sources
     target_domains = min(3, max_sources) if target_domains is None else target_domains
     vendor_domains = [] if vendor_domains is None else vendor_domains
@@ -321,6 +316,10 @@ def discover_official_source_urls(
         if canonical not in seen:
             selected.append(url)
             seen.add(canonical)
+    if len(selected) > max_sources:
+        raise ValueError(
+            "The unique seed source count cannot exceed the configured discovery limit."
+        )
 
     report = {
         "attempts": [],
