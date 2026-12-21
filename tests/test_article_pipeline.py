@@ -1,4 +1,5 @@
 import pytest
+from datetime import datetime, timezone
 
 
 from src import article_pipeline
@@ -197,7 +198,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
         "Official billing terms and renewal conditions for CRM plans.",
         "Official credit and add-on terms for CRM plans.",
     ]
-    checked = "2026-12-04T12:00:00+00:00"
+    checked = datetime.now(timezone.utc).isoformat()
     sources = [
         {
             "requested_source_url": url,
@@ -1006,6 +1007,19 @@ def test_changed_research_prompt_refreshes_research_and_article(
     saved = get_topic_progress("crm-pricing", progress_path)
     assert saved["checkpoint_data"]["previous_research"] == old_research
     assert result["approved_for_review"] is True
+
+
+def test_research_checkpoint_rejects_stale_source_evidence():
+    record = make_research_record()
+    record["checked_at"] = "2020-01-01T00:00:00+00:00"
+
+    with pytest.raises(ValueError, match="24-hour evidence freshness window"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
 
 
 def test_research_checkpoint_rejects_invalid_source_url():
