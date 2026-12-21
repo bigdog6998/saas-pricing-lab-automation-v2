@@ -264,8 +264,8 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
         ),
         "research_readiness": {
             "decision": "READY",
-            "core_questions_covered": ["pricing", "plans", "billing"],
-            "critical_gaps": [],
+            "core_questions_covered": "pricing, plan features, limits, billing.",
+            "critical_gaps": "none",
         },
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 per month.",
@@ -1255,6 +1255,42 @@ def test_research_checkpoint_rejects_invalid_timestamp(timestamp):
             "https://example.com/pricing",
         )
 
+
+
+def test_research_checkpoint_rejects_missing_topic_policy():
+    record = make_research_record()
+    record.pop("research_policy")
+    with pytest.raises(ValueError, match="missing or invalid topic-adaptive evidence policy"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_research_checkpoint_rejects_mismatched_readiness_snapshot():
+    record = make_research_record()
+    record["research_readiness"]["core_questions_covered"] = "pricing only"
+    with pytest.raises(ValueError, match="Research Readiness snapshot is missing or inconsistent"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
+
+
+def test_research_checkpoint_rejects_missing_readiness_snapshot():
+    record = make_research_record()
+    record.pop("research_readiness")
+    with pytest.raises(ValueError, match="Research Readiness snapshot is missing or inconsistent"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+        )
 
 def test_research_checkpoint_rejects_oversized_research():
     record = make_research_record()
