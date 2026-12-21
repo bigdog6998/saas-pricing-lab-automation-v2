@@ -142,10 +142,17 @@ def test_dropbox_oauth_workflow_never_follows_authenticated_redirects():
         ROOT / ".github" / "workflows" / "dropbox-oauth-setup.yml"
     ).read_text(encoding="utf-8")
 
-    assert workflow.count("allow_redirects=False") == 3
-    for method in ("requests.request(", "requests.post(", "requests.delete("):
-        start = workflow.index(method)
-        end = workflow.index("\n              )", start) if method == "requests.post(" else (
-            workflow.index("\n                  )", start) if method == "requests.delete(" else workflow.index("\n", start)
-        )
-        assert "allow_redirects=False" in workflow[start:end + 40]
+    assert (
+        "requests.request(method, api + path, headers=headers, timeout=20, "
+        "allow_redirects=False, **kwargs)"
+    ) in workflow
+    assert (
+        "timeout=20,\n"
+        "                  allow_redirects=False,\n"
+        "              )"
+    ) in workflow
+    assert (
+        "timeout=20,\n"
+        "                      allow_redirects=False,\n"
+        "                  )"
+    ) in workflow
