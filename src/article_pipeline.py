@@ -892,10 +892,27 @@ def _build_pipeline_gate_report(
         "PASS" if isinstance(evidence_audit, dict) and evidence_audit.get("passed") is True
         else "BLOCKED"
     )
-    fact_check_gate = (
-        "PASS" if isinstance(fact_check_report, dict) and fact_check_report.get("passed") is True
-        else "BLOCKED"
+    fact_check_issues = (
+        fact_check_report.get("audit_issues")
+        if isinstance(fact_check_report, dict) else None
     )
+    fact_check_errors = (
+        fact_check_report.get("audit_errors")
+        if isinstance(fact_check_report, dict) else None
+    )
+    fact_check_integrity_ok = (
+        isinstance(fact_check_report, dict)
+        and fact_check_report.get("passed") is True
+        and isinstance(fact_check_issues, list)
+        and isinstance(fact_check_errors, list)
+        and not fact_check_errors
+        and all(
+            isinstance(issue, dict)
+            and issue.get("type") == "duplicate_article_sentences"
+            for issue in fact_check_issues
+        )
+    )
+    fact_check_gate = "PASS" if fact_check_integrity_ok else "BLOCKED"
     citation = assistant_report.get("citation_integrity", {}) if isinstance(assistant_report, dict) else {}
     citation_gate = (
         "PASS" if isinstance(citation, dict) and citation.get("status") == "pass"
