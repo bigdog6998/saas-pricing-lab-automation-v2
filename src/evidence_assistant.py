@@ -24,6 +24,9 @@ MAX_ARTICLE_CHARS = 100_000
 MAX_SOURCE_CHARS = 30_000
 MAX_SOURCE_RECORDS = 10
 MAX_AUDIT_RESPONSE_CHARS = 80_000
+MAX_CLAIM_TEXT_CHARS = 10_000
+MAX_CLAIM_QUOTE_CHARS = 30_000
+MAX_CLAIM_LEDGER_BYTES = 100_000
 MAX_FAILURE_DIAGNOSTICS = 300
 
 # These subjects always require evidence; the model cannot waive them as opinion.
@@ -657,10 +660,10 @@ def _audit_article_claims_single_batch(
         qualification = entry.get("qualification")
         evidence_status = entry.get("evidence_status")
         if (
-            not isinstance(claim, str) or not claim.strip() or len(claim) > 1000
+            not isinstance(claim, str) or not claim.strip() or len(claim) > MAX_CLAIM_TEXT_CHARS
             or not isinstance(source_url, str) or len(source_url) > 2048
-            or not isinstance(quote, str) or len(quote) > 1000
-            or not isinstance(qualification, str) or len(qualification) > 1000
+            or not isinstance(quote, str) or len(quote) > MAX_CLAIM_QUOTE_CHARS
+            or not isinstance(qualification, str) or len(qualification) > MAX_CLAIM_TEXT_CHARS
             or evidence_status not in allowed_ledger_statuses
         ):
             raise ValueError("Claim-level evidence ledger contains an invalid entry.")
@@ -681,6 +684,8 @@ def _audit_article_claims_single_batch(
             "qualification": qualification,
             "evidence_status": evidence_status,
         })
+    if len(json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > MAX_CLAIM_LEDGER_BYTES:
+        raise ValueError("Claim-level evidence ledger exceeds its safe preservation limit.")
     safe_claim_ledger = _select_batch_claim_ledger(sentences, safe_claim_ledger)
     source_payload = [
         {
