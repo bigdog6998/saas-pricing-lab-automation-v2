@@ -57,6 +57,21 @@ def test_backup_rejects_symlinked_source_directory(tmp_path):
     assert not (tmp_path / "backup.zip").exists()
 
 
+def test_backup_rejects_source_below_symlinked_parent(tmp_path):
+    actual_parent = tmp_path / "actual-parent"
+    actual_parent.mkdir()
+    source = _source(actual_parent)
+    linked_parent = tmp_path / "linked-parent"
+    try:
+        linked_parent.symlink_to(actual_parent, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(BackupError, match="must not contain a symbolic link"):
+        create_backup_archive(linked_parent / "data", tmp_path / "backup.zip")
+    assert not (tmp_path / "backup.zip").exists()
+
+
 def test_compressed_archive_has_manifest_and_required_files(tmp_path):
     root = _source(tmp_path)
     archive = tmp_path / "snapshot.zip"
