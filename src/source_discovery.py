@@ -470,6 +470,11 @@ def discover_official_source_urls(
                         "model": str(used_model)[:100],
                         "response_candidate_index": response_candidate_index,
                         "grounding_chunk_index": chunk_index,
+                        "search_queries": [
+                            " ".join(str(query).split())[:200]
+                            for query in queries[:5]
+                            if isinstance(query, str) and query.strip()
+                        ],
                         "url": safe_candidate_url,
                         "publisher_domain": None,
                         "outcome": "pending",
