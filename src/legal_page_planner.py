@@ -60,7 +60,7 @@ def _page_body(slug, facts):
     templates = {
         "about": [
             ("What this site does", f"{v('site_name')} is an independent informational publication. {v('site_purpose')}"),
-            ("Who operates the site", f"This publication is operated by {v('owner_identity')}. The public-facing publication name is {v('site_name')}."),
+            ("Who operates the site", f"Operator information provided for owner review: {v('owner_identity')} The public-facing publication name is {v('site_name')}."),
             ("Editorial approach", "Our goal is to explain software pricing and product information clearly. Readers should check vendors' current terms and pricing before making a purchasing decision."),
             ("Contact", f"Questions or feedback may be sent to {v('contact_email')}."),
         ],
