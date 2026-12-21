@@ -50,7 +50,7 @@ def _stub_independent_evidence_audit(monkeypatch):
                 "text": sentence,
                 "verdict": "supported",
                 "source_url": research_record["source_url"],
-                "quote": (research_record.get("sources") or [{"content": research_record["source_content"]}])[0]["content"][:500],
+                "quote": research_record["claim_evidence_map"][0]["quote"],
             } for sentence in article_sentences(article)],
         },
     )
