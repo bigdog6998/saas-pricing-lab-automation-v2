@@ -288,3 +288,22 @@ def test_workflow_gemini_ledger_restores_use_strict_json_validation():
         assert "parse_constant=_reject_json_constant" in workflow
         assert "from src.ai_controls import" in workflow
         assert "_normalize_ledger(raw)" in workflow
+
+
+def test_main_workflow_scopes_credentials_to_authorized_operations():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    gemini = next(line for line in workflow.splitlines() if line.strip().startswith("GEMINI_API_KEY:"))
+    wp_user = next(line for line in workflow.splitlines() if line.strip().startswith("WP_USER:"))
+    wp_password = next(line for line in workflow.splitlines() if line.strip().startswith("WP_APP_PASSWORD:"))
+    draft_flag = next(line for line in workflow.splitlines() if line.strip().startswith("ALLOW_WORDPRESS_DRAFTS:"))
+
+    assert "inputs.confirm_automation_run == true" in gemini
+    assert "inputs.test_gemini_connection == true" in gemini
+    assert "inputs.test_gemini_evidence_diagnostic == true" in gemini
+    for line in (wp_user, wp_password, draft_flag):
+        assert "inputs.confirm_automation_run == true" in line
+        assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in line
+    assert "github.event_name != 'pull_request'" not in gemini
+    assert "github.event_name != 'pull_request'" not in wp_user
