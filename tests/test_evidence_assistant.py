@@ -666,7 +666,7 @@ def test_article_over_300_sentences_is_fully_audited_in_bounded_batches(monkeypa
     )
 
     result = evidence_assistant.audit_article_claims(
-        "\\n".join(sentences),
+        "\n".join(sentences),
         research_record(),
     )
 
