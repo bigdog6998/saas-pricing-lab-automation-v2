@@ -1623,23 +1623,19 @@ def create_article(
                 break
 
             repaired_text = repair_report["article"]
-            # Compare repaired quotations with the original draft. Any changed
-            # wording must be an exact DIRECT-ledger quotation from the same
-            # fetched source; the publication validator independently checks it.
+            # Compare repaired quotations with the original draft first.
+            # A repair must not alter, reconstruct, or conceal quotation text.
             validate_repair_quotation_continuity(
                 article_record["article"],
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
             )
+            # Enforce the finished-article policy on the raw repair output,
+            # before citation handling or any other transformation.
+            validate_no_direct_quotations(repaired_text)
             # Retain citation repair as a safety net for source-linked claims.
             repaired_text = add_missing_direct_quote_links(
-                repaired_text,
-                research_record.get("sources", []),
-                research_record.get("claim_evidence_map", []),
-            )
-            # Defensive cleanup: no direct quotation may survive to approval.
-            repaired_text = remove_unapproved_quote_marks(
                 repaired_text,
                 research_record.get("sources", []),
                 research_record.get("claim_evidence_map", []),
