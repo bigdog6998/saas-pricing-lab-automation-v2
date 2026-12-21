@@ -199,7 +199,7 @@ def test_article_writer_removes_delimiters_from_source_quote_missing_from_direct
 
 
 
-def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch):
+def test_article_writer_does_not_run_a_second_full_article_generation_for_quote_issues(monkeypatch):
     fake_client = setup_fake_client(monkeypatch)
     invalid = FakeResponse()
     invalid.text = invalid.text + '\\n\\nThe vendor says, “A fabricated quotation that is not in the source.” [Source](https://example.com/pricing)'
@@ -222,6 +222,36 @@ def test_article_writer_retries_when_quote_is_not_in_fetched_source(monkeypatch)
     assert "A fabricated quotation that is not in the source." in result["article"]
     assert "“" not in result["article"] and "”" not in result["article"]
     assert fake_client.closed is True
+
+
+
+def test_article_writer_fails_closed_instead_of_rewriting_after_quote_validation_error(monkeypatch):
+    fake_client = setup_fake_client(monkeypatch)
+    calls = []
+
+    def fake_generate(client, prompt, primary_model, fallback_model, config=None, **kwargs):
+        calls.append(prompt)
+        return FakeResponse(), primary_model
+
+    monkeypatch.setattr(article_writer, "generate_content_with_fallback", fake_generate)
+    monkeypatch.setattr(
+        article_writer,
+        "validate_published_quotations",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            ValueError("simulated quotation validation failure")
+        ),
+    )
+
+    with pytest.raises(ValueError, match="simulated quotation validation failure"):
+        article_writer.write_article(
+            title="Best CRM Software",
+            research_record=valid_research_record(),
+            primary_keyword="best CRM software",
+        )
+
+    assert len(calls) == 1
+    assert fake_client.closed is True
+
 
 
 def test_article_writer_includes_validated_claim_ledger_in_prompt(monkeypatch):
