@@ -284,3 +284,45 @@ def test_live_seo_audit_bounds_sitemap_traversal(monkeypatch):
     assert report["sitemap_fetch_count"] == 2
     assert report["sitemap_fetch_limit"] == 2
     assert any("2-fetch safety limit" in warning for warning in report["warnings"])
+
+
+def test_public_inventory_flags_unresolved_owner_review_markers():
+    report = site_readonly_audit.audit_public_inventory([
+        {
+            "id": 99,
+            "type": "page",
+            "status": "publish",
+            "title": "Privacy Policy",
+            "slug": "privacy-policy",
+            "links": [],
+            "content_text": (
+                "STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION. "
+                "[OWNER INPUT REQUIRED: children_privacy]"
+            ),
+        }
+    ])
+
+    assert report["owner_review_required_count"] == 1
+    flagged = report["owner_review_required_content"][0]
+    assert flagged["content_id"] == 99
+    assert flagged["slug"] == "privacy-policy"
+    assert len(flagged["markers"]) == 2
+
+
+def test_public_inventory_rejects_unbounded_or_nontext_content():
+    base = {
+        "id": 100,
+        "type": "page",
+        "status": "publish",
+        "title": "About",
+        "slug": "about",
+        "links": [],
+    }
+    with pytest.raises(ValueError, match="content text"):
+        site_readonly_audit.audit_public_inventory([
+            {**base, "content_text": ["not", "text"]}
+        ])
+    with pytest.raises(ValueError, match="content text"):
+        site_readonly_audit.audit_public_inventory([
+            {**base, "content_text": "x" * (site_readonly_audit.MAX_CONTENT_TEXT_LENGTH + 1)}
+        ])
