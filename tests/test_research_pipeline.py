@@ -2180,3 +2180,30 @@ def test_claim_evidence_map_rejects_duplicate_claims_even_with_different_formatt
 
     with pytest.raises(ValueError, match="duplicate factual claim"):
         research_pipeline.validate_claim_evidence_map(brief, source)
+
+
+
+def test_claim_evidence_map_preserves_multiline_qualifications():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "requested_source_url": "https://example.com/pricing",
+        "content": "The Pro plan costs $20 per user per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Pro costs $20 per user monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Pro plan costs $20 per user per month.\n"
+        "Qualification: Price is per user, not per organization.\n"
+        "The listed amount applies to monthly billing only.\n"
+        "Regional taxes may apply.\n"
+        "Evidence status: DIRECT\n"
+    )
+
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+
+    assert result[0]["qualification"] == (
+        "Price is per user, not per organization. "
+        "The listed amount applies to monthly billing only. "
+        "Regional taxes may apply."
+    )
