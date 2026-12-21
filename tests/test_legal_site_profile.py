@@ -24,8 +24,11 @@ def test_unverified_privacy_facts_remain_visible_as_missing():
     privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     for field in (
         "cookies_and_storage",
+        "analytics_services",
+        "adsense_enabled",
         "adsense_data_use_and_cookies",
         "personalized_ads_controls",
+        "consent_management_platform",
         "third_party_services",
         "international_data_transfers",
         "privacy_effective_date",
@@ -34,13 +37,15 @@ def test_unverified_privacy_facts_remain_visible_as_missing():
         assert f"[OWNER INPUT REQUIRED: {field}]" in privacy["content"]
 
 
-def test_profile_does_not_claim_adsense_is_active_or_ga_is_installed():
+def test_unconfirmed_adsense_and_analytics_status_remain_owner_inputs():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     editorial = next(page for page in result["pages"] if page["slug"] == "editorial-policy")
-    assert "not been approved or activated" in privacy["content"]
-    assert "not installed or active to the owner's knowledge" in privacy["content"]
-    assert "planned revenue source" in editorial["content"]
+    assert "analytics_services" in privacy["missing_fields"]
+    assert "adsense_enabled" in privacy["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: analytics_services]" in privacy["content"]
+    assert "[OWNER INPUT REQUIRED: adsense_enabled]" in privacy["content"]
+    assert "sole planned revenue source" in editorial["content"]
 
 
 def test_planned_automation_is_not_described_as_already_active():
