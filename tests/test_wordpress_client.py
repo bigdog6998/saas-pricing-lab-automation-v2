@@ -528,7 +528,7 @@ def test_draft_collection_lookups_explicitly_request_draft_status():
     assert result["count"] == 0
     assert len(queries) == 2
     assert queries[0]["status"] == ["any"]
-    assert queries[1]["status"] == ["any"]
+    assert queries[1]["status"] == ["draft"]
 
 
 
