@@ -1998,7 +1998,7 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     )
 
     with pytest.raises(RuntimeError, match="simulated post-repair audit outage"):
-            article_pipeline.create_article(
+        article_pipeline.create_article(
             topic_id="crm-pricing",
             title="CRM Software Pricing Guide",
             research_prompt="Research official CRM pricing.",
@@ -2006,7 +2006,7 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
             approved_domains=["example.com"],
             primary_keyword="CRM software",
             progress_path=tmp_path / "progress.json",
-    )
+        )
 
     saved = article_pipeline.get_topic_progress(
         "crm-pricing", tmp_path / "progress.json"
