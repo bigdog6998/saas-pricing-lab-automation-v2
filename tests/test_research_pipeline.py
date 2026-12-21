@@ -2190,11 +2190,11 @@ def test_claim_evidence_map_accepts_html_entity_equivalent_quote():
 )
 def test_claim_evidence_map_rejects_visible_punctuation_changes(changed_quote):
     brief = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Pro plan has a monthly price range.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        f"Exact quotation: {changed_quote}\\n"
-        "Qualification: As stated.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Pro plan has a monthly price range.\n"
+        "Source URL: https://example.com/pricing\n"
+        f"Exact quotation: {changed_quote}\n"
+        "Qualification: As stated.\nEvidence status: DIRECT\n"
     )
     sources = [{
         "source_url": "https://example.com/pricing",
