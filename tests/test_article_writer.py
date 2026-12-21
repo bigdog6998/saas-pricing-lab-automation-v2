@@ -876,7 +876,7 @@ def test_article_writer_accepts_html_entities_without_changing_visible_punctuati
     ],
 )
 def test_article_writer_rejects_visible_punctuation_changes(changed_quote):
-    article = f'"{changed_quote}" [Source](https://example.com/pricing)'
+    article = f'“{changed_quote}” [Source](https://example.com/pricing)'
     source_quote = "The “Pro” plan costs $20–$30 per month."
     sources = [{
         "source_url": "https://example.com/pricing",
