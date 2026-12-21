@@ -159,6 +159,33 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
 
 
 
+def test_main_workflow_credentials_are_scoped_to_authorized_steps_only():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    job_setup = workflow.split("    steps:\\n", 1)[0]
+    for secret_name in ("GEMINI_API_KEY", "WP_USER", "WP_APP_PASSWORD"):
+        assert f"secrets.{secret_name}" not in job_setup
+
+    install = _step_block(workflow, "Install dependencies")
+    assert "secrets." not in install
+
+    for step_name in (
+        "Validate article-runner credentials and permissions",
+        "Run safe starter",
+    ):
+        block = _step_block(workflow, step_name)
+        assert "secrets.GEMINI_API_KEY" in block
+        assert "secrets.WP_USER" in block
+        assert "secrets.WP_APP_PASSWORD" in block
+
+    for step_name in (
+        "Test Gemini API connection without website actions",
+        "Run lightweight Gemini evidence diagnostic without website actions",
+    ):
+        assert "secrets.GEMINI_API_KEY" in _step_block(workflow, step_name)
+
+
 def test_wordpress_credentials_are_scoped_to_the_exact_operation_step():
     cases = {
         ".github/workflows/wordpress-page-builder.yml": (
