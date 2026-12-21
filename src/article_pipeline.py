@@ -612,8 +612,11 @@ def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
             return True
 
     return False
-def validate_quality_result(quality_result: dict) -> None:
-    """Reject malformed or contradictory quality-check results."""
+def validate_quality_result(
+    quality_result: dict,
+    expected_contract_id: str = None,
+) -> None:
+    """Reject malformed, incomplete, or contradictory final quality results."""
 
     if not isinstance(quality_result, dict):
         raise ValueError("Article quality checker returned invalid results.")
@@ -662,20 +665,36 @@ def validate_quality_result(quality_result: dict) -> None:
             "Article quality checker returned inconsistent results."
         )
 
-    if "gate_report" in quality_result:
-        gate_report = quality_result.get("gate_report")
-        if not isinstance(gate_report, dict):
-            raise ValueError("Article quality checker returned an invalid gate report.")
-        try:
-            recomputed_gates = aggregate_gate_results(gate_report.get("gate_results", []))
-        except (TypeError, ValueError) as error:
-            raise ValueError("Article quality checker returned an invalid gate report.") from error
-        if (
-            gate_report.get("disposition") != recomputed_gates["disposition"]
-            or gate_report.get("passed") is not recomputed_gates["passed"]
-            or quality_result["passed"] is not recomputed_gates["passed"]
-        ):
-            raise ValueError("Article quality checker returned inconsistent gate results.")
+    # Final approval is impossible without the complete, current gate report.
+    gate_report = quality_result.get("gate_report")
+    if not isinstance(gate_report, dict):
+        raise ValueError("Article quality checker returned a missing or invalid gate report.")
+
+    contract_id = quality_result.get("pipeline_contract_id")
+    if (
+        not isinstance(contract_id, str)
+        or re.fullmatch(r"[0-9a-f]{64}", contract_id) is None
+        or (
+            expected_contract_id is not None
+            and contract_id != expected_contract_id
+        )
+    ):
+        raise ValueError("Article quality checker returned a missing or stale pipeline contract ID.")
+
+    try:
+        raw_gate_results = gate_report.get("gate_results")
+        recomputed_gates = aggregate_gate_results(raw_gate_results)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Article quality checker returned an invalid gate report.") from error
+
+    if (
+        raw_gate_results != recomputed_gates["gate_results"]
+        or gate_report.get("gate_results") != recomputed_gates["gate_results"]
+        or gate_report.get("disposition") != recomputed_gates["disposition"]
+        or gate_report.get("passed") is not recomputed_gates["passed"]
+        or quality_result["passed"] is not recomputed_gates["passed"]
+    ):
+        raise ValueError("Article quality checker returned incomplete or inconsistent gate results.")
 
 
 def validate_registration(registration: dict, title: str) -> None:
@@ -1637,7 +1656,7 @@ def create_article(
                 "approval_granted": False,
             }
 
-        validate_quality_result(quality_result)
+        validate_quality_result(quality_result, expected_contract_id=pipeline_contract["contract_id"])
     except Exception as error:
         _record_stage_failure(
             topic_id, "quality_check", error, checkpoint,
