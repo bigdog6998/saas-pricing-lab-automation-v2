@@ -8,7 +8,7 @@ from collections.abc import Mapping
 
 PAGE_FIELDS = {
     "about": ("site_name", "site_purpose", "owner_identity", "contact_email"),
-    "privacy": (
+    "privacy_policy": (
         "site_name", "site_url", "owner_identity", "contact_email",
         "data_collected", "data_use", "cookies_and_storage",
         "analytics_services", "advertising_services", "adsense_enabled",
@@ -18,8 +18,8 @@ PAGE_FIELDS = {
         "international_data_transfers", "contact_form_and_comments",
         "privacy_effective_date",
     ),
-    "terms": ("site_name", "site_url", "owner_identity", "jurisdiction", "contact_email"),
-    "disclaimer": ("site_name", "site_purpose", "content_scope", "contact_email"),
+    "terms_of_use": ("site_name", "site_url", "owner_identity", "jurisdiction", "contact_email"),
+    "general_disclaimer": ("site_name", "site_purpose", "content_scope", "contact_email"),
     "contact": ("site_name", "contact_email", "contact_response_expectations"),
     "editorial": (
         "site_name", "editorial_research_process", "editorial_review_process",
@@ -64,7 +64,7 @@ def _page_body(slug, facts):
             ("Editorial approach", "Our goal is to explain software pricing and product information clearly. Readers should check vendors' current terms and pricing before making a purchasing decision."),
             ("Contact", f"Questions or feedback may be sent to {v('contact_email')}."),
         ],
-        "privacy": [
+        "privacy_policy": [
             ("Who is responsible", f"This policy describes privacy practices for {v('site_name')} ({v('site_url')}), operated by {v('owner_identity')}."),
             ("Information that may be processed", f"Categories of information collected by this site and its providers: {v('data_collected')}. Site operation and security may involve technical information such as IP addresses, browser details, device/request information, and security logs. Other information collected through forms, comments, or direct messages is: {v('contact_form_and_comments')}."),
             ("How information is used", f"Information is used for site operation, security, responding to inquiries, and the additional purposes described here: {v('data_use')}."),
@@ -77,7 +77,7 @@ def _page_body(slug, facts):
             ("Children's privacy", f"Audience and children's privacy practices: {v('children_privacy')}."),
             ("Contact and effective date", f"Privacy questions: {v('contact_email')}. Effective date: {v('privacy_effective_date')}."),
         ],
-        "terms": [
+        "terms_of_use": [
             ("Agreement and scope", f"These terms apply to use of {v('site_name')} at {v('site_url')}. By using the site, visitors agree to use it lawfully and in accordance with these terms."),
             ("Informational content only", "The site provides general information about software, SaaS products, pricing, plans, and features. Content is not professional, legal, financial, tax, security, or procurement advice."),
             ("Accuracy and changing products", "Software plans, prices, features, availability, and vendor terms can change without notice. Readers should verify important details directly with the vendor before relying on them."),
@@ -86,7 +86,7 @@ def _page_body(slug, facts):
             ("Disclaimers and limitations", "The site is provided on an informational basis. To the extent permitted by applicable law, no guarantee is made that content is complete, current, or error-free. Any legally enforceable limitation must be reviewed for the stated jurisdiction."),
             ("Governing law and contact", f"Jurisdiction and governing-law details for review: {v('jurisdiction')}. Contact: {v('contact_email')}."),
         ],
-        "disclaimer": [
+        "general_disclaimer": [
             ("Informational purpose", f"{v('site_name')} provides general informational content. Its purpose is: {v('site_purpose')}."),
             ("No professional advice", "Articles are not legal, financial, tax, cybersecurity, or other professional advice. Readers should assess their own needs and seek qualified advice where appropriate."),
             ("Pricing and product information", f"Content scope and limitations: {v('content_scope')}. Prices, plan names, features, taxes, discounts, and availability may vary by country, currency, billing term, and vendor changes."),
