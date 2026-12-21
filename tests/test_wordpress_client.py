@@ -572,6 +572,32 @@ def test_featured_media_is_attached_and_verified_on_the_draft():
     assert fake.post_calls == 1
 
 
+
+
+def test_existing_draft_with_unrequested_excerpt_is_a_conflict():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    fake.posts[0]["excerpt"] = {"raw": "Unexpected excerpt"}
+
+    with pytest.raises(WordPressConflictError, match="different content"):
+        client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+
+    assert fake.post_calls == 1
+
+
+def test_existing_draft_with_unrequested_featured_media_is_a_conflict():
+    fake = FakeWordPress()
+    client = make_client(fake)
+    client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+    fake.posts[0]["featured_media"] = 55
+
+    with pytest.raises(WordPressConflictError, match="different content"):
+        client.create_draft("crm-pricing", "CRM Pricing Guide", "<p>Content</p>")
+
+    assert fake.post_calls == 1
+
+
 def test_invalid_featured_media_id_is_rejected_before_wordpress_write():
     fake = FakeWordPress()
     with pytest.raises(ValueError, match="Featured media ID"):
