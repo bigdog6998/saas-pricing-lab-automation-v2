@@ -636,6 +636,7 @@ def checkpoint_matches_title(checkpoint: dict, title: str) -> bool:
 def validate_quality_result(
     quality_result: dict,
     expected_contract_id: str = None,
+    expected_article_sha256: str = None,
 ) -> None:
     """Reject malformed, incomplete, or contradictory final quality results."""
 
@@ -685,6 +686,17 @@ def validate_quality_result(
         raise ValueError(
             "Article quality checker returned inconsistent results."
         )
+
+    article_digest = quality_result.get("article_sha256")
+    if (
+        not isinstance(article_digest, str)
+        or re.fullmatch(r"[0-9a-f]{64}", article_digest) is None
+        or (
+            expected_article_sha256 is not None
+            and article_digest != expected_article_sha256
+        )
+    ):
+        raise ValueError("Article quality result is not bound to the exact reviewed article.")
 
     # Final approval is impossible without the complete, current gate report.
     gate_report = quality_result.get("gate_report")
@@ -1701,7 +1713,16 @@ def create_article(
                 "approval_granted": False,
             }
 
-        validate_quality_result(quality_result, expected_contract_id=pipeline_contract["contract_id"])
+        quality_result["article_sha256"] = hashlib.sha256(
+            article_record["title"].encode("utf-8")
+            + b"\\0"
+            + article_record["article"].encode("utf-8")
+        ).hexdigest()
+        validate_quality_result(
+            quality_result,
+            expected_contract_id=pipeline_contract["contract_id"],
+            expected_article_sha256=quality_result["article_sha256"],
+        )
     except Exception as error:
         _record_stage_failure(
             topic_id, "quality_check", error, checkpoint,
