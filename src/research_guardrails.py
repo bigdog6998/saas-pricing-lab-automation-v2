@@ -127,13 +127,31 @@ def _records(record):
     for item in rows:
         if not isinstance(item, dict):
             raise ValueError("Malformed source record.")
-        parsed = urlparse(item.get("source_url") if isinstance(item.get("source_url"), str) else "")
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raw_url = item.get("source_url") if isinstance(item.get("source_url"), str) else ""
+        if (
+            not raw_url
+            or any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in raw_url)
+            or "\\" in raw_url
+        ):
+            raise ValueError("Source review requires a well-formed HTTPS source URL.")
+        try:
+            parsed = urlparse(raw_url)
+            port = parsed.port
+            normalized_host = normalize_hostname(parsed.hostname)
+        except (TypeError, ValueError):
+            raise ValueError("Source review requires a well-formed HTTPS source URL.")
+        if (
+            parsed.scheme.lower() != "https"
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or port not in (None, 443)
+        ):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
         canonical_url = parsed._replace(
-            netloc=normalize_hostname(parsed.hostname),
+            netloc=normalized_host,
             fragment="",
         ).geturl().rstrip("/")
         content_hash = hashlib.sha256(item["content"].encode("utf-8")).hexdigest()
