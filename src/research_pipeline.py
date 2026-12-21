@@ -1,4 +1,5 @@
 import json
+import os
 import hashlib
 import html
 import re
@@ -1423,6 +1424,7 @@ def research_official_source(
             )
 
             temporary_file.flush()
+            os.fsync(temporary_file.fileno())
 
         if temporary_path.stat().st_size > MAX_CACHE_BYTES:
             raise ValueError(
@@ -1430,6 +1432,11 @@ def research_official_source(
             )
 
         temporary_path.replace(cache_file)
+        directory_fd = os.open(str(CACHE_DIR), os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
 
     finally:
         if temporary_path and temporary_path.exists():
