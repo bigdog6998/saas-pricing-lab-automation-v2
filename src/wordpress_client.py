@@ -209,22 +209,16 @@ class WordPressDraftClient:
         # Include every readable post status. Restricting this lookup to
         # drafts can hide a published post with the same deterministic slug,
         # causing WordPress to create a suffixed duplicate on the next POST.
-        fields = "id,slug,status,title,content,excerpt,featured_media"
-        matches = []
-        # WordPress status=any excludes Trash. Check it separately so a
-        # trashed marker cannot be silently recreated with a suffixed slug.
-        for status in ("any", "trash"):
-            query = urlencode({
-                "slug": slug,
-                "status": status,
-                "context": "edit",
-                "_fields": fields,
-            })
-            result = self._request("GET", self.api_root + "/posts?" + query)
-            if not isinstance(result, list):
-                raise WordPressError("WordPress returned an invalid post lookup.")
-            matches.extend(result)
-        return matches
+        query = urlencode({
+            "slug": slug,
+            "status": "any",
+            "context": "edit",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media",
+        })
+        result = self._request("GET", self.api_root + "/posts?" + query)
+        if not isinstance(result, list):
+            raise WordPressError("WordPress returned an invalid post lookup.")
+        return result
 
     def _get_post_by_id(self, post_id):
         """Read one post directly by the ID returned from WordPress create."""
