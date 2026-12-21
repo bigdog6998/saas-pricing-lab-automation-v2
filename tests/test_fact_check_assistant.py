@@ -335,3 +335,41 @@ def test_fact_checker_rejects_case_changed_source_excerpt():
     report = build_fact_check_report(sentence, audit, research)
     assert report["passed"] is False
     assert report["summary"]["finding_integrity_errors"]
+
+
+def test_fact_checker_rejects_ledger_changed_after_original_brief():
+    url = "https://vendor.example/pricing"
+    quote = "The Pro plan costs $20 monthly."
+    research = {
+        "research": (
+            "## Claim-Level Evidence Map\\n"
+            "Claim: The Pro plan costs $20 monthly.\\n"
+            f"Source URL: {url}\\n"
+            f"Exact quotation: {quote}\\n"
+            "Qualification: Monthly billing.\\n"
+            "Evidence status: DIRECT\\n"
+        ),
+        "sources": [{"source_url": url, "content": quote}],
+        "claim_evidence_map": [{
+            "claim": "The Pro plan costs $200 monthly.",
+            "source_url": url,
+            "quote": quote,
+            "qualification": "Monthly billing.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+    with pytest.raises(ValueError, match="does not match|cannot be rebuilt"):
+        _build_fact_check_report(
+            "Review the plan before choosing.",
+            {
+                "passed": True,
+                "errors": [],
+                "sentences": [{
+                    "text": "Review the plan before choosing.",
+                    "verdict": "non_factual",
+                    "source_url": "",
+                    "quote": "",
+                }],
+            },
+            research,
+        )
