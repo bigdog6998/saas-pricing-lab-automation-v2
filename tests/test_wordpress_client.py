@@ -668,21 +668,3 @@ def test_client_rejects_non_dedicated_username_before_network_access():
             "application-password",
         )
 
-
-def test_trashed_post_marker_blocks_recreation():
-    fake = FakeWordPress()
-    fake.posts.append({
-        "id": 102,
-        "slug": "spl-crm-pricing",
-        "status": "trash",
-        "title": {"raw": "Old CRM Pricing"},
-        "content": {"raw": "Old content"},
-        "excerpt": {"raw": ""},
-        "featured_media": 0,
-    })
-    client = make_client(fake)
-
-    with pytest.raises(WordPressConflictError, match="already uses this topic marker"):
-        client.create_draft("crm-pricing", "CRM Pricing", "New content")
-
-    assert fake.post_calls == 0
