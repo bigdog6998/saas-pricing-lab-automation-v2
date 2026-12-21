@@ -2406,7 +2406,8 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
             AssertionError(
                 "Recovered repaired article was not reused; "
                 f"checkpoint validation errors: {validation_errors}; "
-                f"progress snapshots: {[list(item.get('checkpoint_data', {}).keys()) for item in progress_snapshots if isinstance(item, dict)]}"
+                f"progress snapshots: {[list(item.get('checkpoint_data', {}).keys()) for item in progress_snapshots if isinstance(item, dict)]}; "
+                f"saved inputs: {[item.get('checkpoint_data', {}).get('pipeline_inputs') for item in progress_snapshots if isinstance(item, dict)]}"
             )
         ),
     )
