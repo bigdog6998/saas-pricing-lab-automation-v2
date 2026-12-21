@@ -843,3 +843,53 @@ def test_progress_rejects_boolean_schema_version(tmp_path):
     with pytest.raises(ValueError, match="invalid format"):
         load_progress(path)
 
+
+
+def test_rejects_checkpoint_update_based_on_stale_snapshot(tmp_path):
+    path = tmp_path / "progress.json"
+    initial = {"wordpress_draft_uncertain": {"slug": "spl-crm-pricing"}}
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data=initial,
+    )
+
+    # Simulate a second worker updating the checkpoint after the first
+    # worker read its snapshot.
+    newer = {
+        **initial,
+        "wordpress_featured_image": {"media_id": 55},
+    }
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data=newer,
+    )
+
+    stale_replacement = {"wordpress_draft": {"post_id": 321}}
+    with pytest.raises(RuntimeError, match="checkpoint changed"):
+        save_progress(
+            "crm-pricing", [], status="completed", path=path,
+            checkpoint_data=stale_replacement,
+            replace_checkpoint=True,
+            expected_checkpoint_data=initial,
+        )
+
+    assert get_topic_progress("crm-pricing", path)["checkpoint_data"] == newer
+
+
+def test_checkpoint_compare_and_swap_accepts_current_snapshot(tmp_path):
+    path = tmp_path / "progress.json"
+    current = {"research": {"summary": "verified"}}
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data=current,
+    )
+
+    replacement = {"quality": {"passed": True}}
+    save_progress(
+        "crm-pricing", [], status="completed", path=path,
+        checkpoint_data=replacement,
+        replace_checkpoint=True,
+        expected_checkpoint_data=current,
+    )
+
+    assert get_topic_progress("crm-pricing", path)["checkpoint_data"] == replacement
