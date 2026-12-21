@@ -2183,6 +2183,31 @@ def test_claim_evidence_map_rejects_duplicate_claims_even_with_different_formatt
 
 
 
+def test_claim_evidence_map_preserves_long_exact_quotes_and_qualifications():
+    quote_text = "The Pro plan costs $20 per user per month. " * 30
+    qualification_text = "Eligibility and billing qualification. " * 35
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "requested_source_url": "https://example.com/pricing",
+        "content": quote_text,
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: Pro pricing is $20 per user monthly.\n"
+        "Source URL: https://example.com/pricing\n"
+        f"Exact quotation: {quote_text}\n"
+        f"Qualification: {qualification_text}\n"
+        "Evidence status: DIRECT\n"
+    )
+
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+
+    assert len(result[0]["quote"]) > 1000
+    assert result[0]["quote"] == quote_text
+    assert result[0]["qualification"] == qualification_text
+
+
+
 def test_claim_evidence_map_preserves_multiline_qualifications():
     source = [{
         "source_url": "https://example.com/pricing",
