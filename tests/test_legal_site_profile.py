@@ -64,7 +64,7 @@ def test_owner_reported_identity_contact_and_audience_are_qualified():
     assert "contact_email" not in about["missing_fields"]
     assert "contact@saaspricinglab.com" in about["content"]
     assert "children_privacy" not in privacy["missing_fields"]
-    assert "owner-reported audience" in privacy["content"]
+    assert "owner reports a general audience" in privacy["content"]
     assert "corrections_contact" not in corrections["missing_fields"]
     assert "contact@saaspricinglab.com" in corrections["content"]
 
