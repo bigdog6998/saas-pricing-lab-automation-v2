@@ -179,9 +179,6 @@ def test_existing_draft_is_updated_idempotently():
     assert sum(call[0] == "POST" for call in transport.calls) == 1
 
 
-@pytest.mark.parametrize("status", ["publish", "private", "future", "pending"])
-
-
 def test_uncertain_update_is_recovered_by_read_only_verification():
     spec = PAGES[1]
     existing = {
@@ -355,3 +352,32 @@ def test_page_builder_redirects_are_uncertain_not_definite_rejections(
             {"Authorization": "Basic test"},
             10,
         )
+
+
+@pytest.mark.parametrize("bad_record", [
+    {"id": True, "slug": "about", "status": "draft"},
+    {"id": 0, "slug": "about", "status": "draft"},
+    {"id": 31, "slug": "different-page", "status": "draft"},
+    {"id": 31, "slug": "about", "status": "publish"},
+])
+def test_lookup_rejects_malformed_or_mismatched_records_before_any_write(bad_record):
+    spec = PAGES[1]
+    transport = FakeTransport()
+
+    def malformed_transport(method, url, payload, headers, timeout):
+        if url.endswith("/users/me?context=edit"):
+            return {"id": 4, "username": "saas_automation", "roles": ["saas_automation"]}
+        if "/pages?" in url:
+            params = parse_qs(urlsplit(url).query)
+            if params.get("status[]", [""])[0] == "draft":
+                return [{
+                    **bad_record,
+                    "title": {"raw": spec.title},
+                    "content": {"raw": spec.content},
+                }]
+            return []
+        raise AssertionError((method, url))
+
+    with pytest.raises(page_builder_module.PageBuilderError, match="invalid or mismatched"):
+        make_builder(malformed_transport).upsert_draft(spec)
+    assert not any(call[0] == "POST" for call in transport.calls)
