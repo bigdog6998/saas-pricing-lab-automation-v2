@@ -409,12 +409,10 @@ def test_vendor_feature_assertion_inside_advice_line_is_still_screened():
     article = "Review this carefully: the vendor includes SSO on every plan."
     assert find_unsupported_claim_phrases(article, "The vendor publishes product documentation.") == ["SSO"]
 
-def test_research_record_accepts_combined_source_evidence_over_30k():
-
 def test_research_record_accepts_research_over_30k_when_within_pipeline_limit():
     record = valid_record()
     record["research"] = (
-        record["research"] + "\n\n" + ("Verified source-backed research. " * 1200)
+        record["research"] + "\\n\\n" + ("Verified source-backed research. " * 1200)
     )
 
     result = verify_research_record(record)
@@ -424,6 +422,8 @@ def test_research_record_accepts_research_over_30k_when_within_pipeline_limit():
     assert result["passed"] is True
     assert result["errors"] == []
 
+
+def test_research_record_accepts_combined_source_evidence_over_30k():
     record = valid_record()
     record["source_content"] = (
         "The Basic plan costs $10 per month. " + ("official evidence " * 3000)
