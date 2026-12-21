@@ -105,6 +105,20 @@ def test_non_200_response_is_not_indexable():
     assert any("not 200" in item for item in result["errors"])
 
 
+@pytest.mark.parametrize(
+    "refresh",
+    [
+        '<meta http-equiv="refresh" content="0;url=/other/">',
+        '<META HTTP-EQUIV="Refresh" content="5">',
+    ],
+)
+def test_meta_refresh_redirect_is_not_reported_as_indexable(refresh):
+    html = f'<link rel="canonical" href="{URL}">{refresh}'
+    result = audit_page_indexability(html, requested_url=URL)
+    assert result["valid"] is False
+    assert any("meta refresh" in item for item in result["errors"])
+
+
 def test_missing_title_and_h1_are_warnings_not_parser_crashes():
     html = f'<link rel="canonical" href="{URL}">'
     result = audit_page_indexability(html, requested_url=URL)
