@@ -606,3 +606,50 @@ def test_invalid_featured_media_id_is_rejected_before_wordpress_write():
             featured_media=True,
         )
     assert fake.post_calls == 0
+
+
+
+@pytest.mark.parametrize("transport_name", ["_default_transport", "_default_media_transport"])
+@pytest.mark.parametrize("status_code", [301, 302, 307, 308])
+def test_redirect_response_is_uncertain_for_authenticated_writes(
+    monkeypatch, transport_name, status_code
+):
+    from urllib.error import HTTPError
+    import src.wordpress_client as wordpress_client
+
+    def reject_redirect(*args, **kwargs):
+        raise HTTPError(
+            "https://staging.saaspricinglab.com/wp-json/wp/v2/posts",
+            status_code,
+            "redirect",
+            hdrs=None,
+            fp=None,
+        )
+
+    class RedirectingOpener:
+        def open(self, *args, **kwargs):
+            return reject_redirect(*args, **kwargs)
+
+    monkeypatch.setattr(
+        wordpress_client, "build_opener",
+        lambda *args: RedirectingOpener(),
+    )
+    transport = getattr(wordpress_client, transport_name)
+
+    with pytest.raises(wordpress_client.WordPressTransportError, match="redirected"):
+        if transport_name == "_default_transport":
+            transport(
+                "POST",
+                "https://staging.saaspricinglab.com/wp-json/wp/v2/posts",
+                {"status": "draft"},
+                {"Authorization": "Basic test"},
+                10,
+            )
+        else:
+            transport(
+                "POST",
+                "https://staging.saaspricinglab.com/wp-json/wp/v2/media",
+                b"image-bytes",
+                {"Authorization": "Basic test"},
+                10,
+            )
