@@ -280,6 +280,36 @@ def create_wordpress_draft(
     if "wordpress_draft" in previous_checkpoint and not isinstance(previous_draft, dict):
         raise WordPressConflictError("The saved WordPress draft checkpoint is invalid.")
 
+    pending_image_marker = previous_checkpoint.get("wordpress_featured_image_pending")
+    upload_intent_marker = previous_checkpoint.get("wordpress_featured_image_upload_intent")
+    if pending_image_marker is not None and upload_intent_marker is not None:
+        raise WordPressConflictError(
+            "The saved WordPress image checkpoint contains contradictory pending and upload-intent states."
+        )
+    if upload_intent_marker is not None and (
+        not isinstance(upload_intent_marker, dict)
+        or not isinstance(upload_intent_marker.get("input_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", upload_intent_marker["input_sha256"])
+        or not isinstance(upload_intent_marker.get("recorded_at"), str)
+        or not upload_intent_marker["recorded_at"].strip()
+    ):
+        raise WordPressConflictError(
+            "The saved WordPress featured-image upload-intent checkpoint is invalid."
+        )
+
+    uncertain_marker = previous_checkpoint.get("wordpress_draft_uncertain")
+    if uncertain_marker is not None and (
+        not isinstance(uncertain_marker, dict)
+        or uncertain_marker.get("slug") != "spl-" + topic_id
+        or not isinstance(uncertain_marker.get("title_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", uncertain_marker["title_sha256"])
+        or not isinstance(uncertain_marker.get("content_sha256"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", uncertain_marker["content_sha256"])
+        or not isinstance(uncertain_marker.get("recorded_at"), str)
+        or not uncertain_marker["recorded_at"].strip()
+    ):
+        raise WordPressConflictError("The saved WordPress uncertain-draft checkpoint is invalid.")
+
     featured_media = None
     featured_image_record = None
     pending_image = previous_checkpoint.get("wordpress_featured_image_pending")
