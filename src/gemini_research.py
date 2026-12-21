@@ -366,7 +366,11 @@ Do not include commentary about these instructions.
 
 
 
-def complete_research_readiness(research_text: str, source_content: str) -> str:
+def complete_research_readiness(
+    research_text: str,
+    source_content: str,
+    pipeline_contract: dict = None,
+) -> str:
     """Recover a missing readiness decision using a small, plain-text protocol.
 
     JSON mode was unreliable in live Gemini responses even with a constrained
@@ -389,7 +393,17 @@ def complete_research_readiness(research_text: str, source_content: str) -> str:
     if not isinstance(model, str) or not model.strip():
         raise RuntimeError("GEMINI_MODEL is invalid.")
 
+    contract_instructions = ""
+    if pipeline_contract is not None:
+        from .pipeline_contract import validate_pipeline_contract, render_stage_instructions
+        validate_pipeline_contract(pipeline_contract)
+        contract_instructions = render_stage_instructions(
+            pipeline_contract, "research_readiness"
+        )
+
     prompt = f"""Assess whether the existing research brief supports a useful, focused article.
+{contract_instructions}
+
 Use ONLY the supplied research brief. The brief already contains the source-attributed findings and exact evidence excerpts; do not invent facts or fill evidence gaps. The deterministic pipeline separately verifies every DIRECT quotation against the complete fetched source text after this recovery decision.
 Return exactly these three plain-text lines, with no JSON, markdown, code fences, introduction, or extra fields:
 DECISION: READY
