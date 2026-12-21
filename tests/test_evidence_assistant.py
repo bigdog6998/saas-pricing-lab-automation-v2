@@ -1010,6 +1010,59 @@ def test_later_exact_ledger_evidence_is_prioritized_over_flattened_page_start():
 
 
 
+def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_failure(monkeypatch):
+    sentence = "The Basic plan costs $10 per month."
+    observed = {}
+
+    def fake_audit(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        observed["article"] = article
+        observed["audit_stage"] = audit_stage
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 0,
+            "non_factual_count": 1,
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "model": "fresh-auditor",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "non_factual",
+                "source_url": "",
+                "quote": "",
+                "reason": "Fresh independent review.",
+            }],
+        }
+
+    monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
+    previous = {
+        "passed": False,
+        "errors": ["Evidence review sentence coverage does not match the article."],
+        "coverage_missing_count": 1,
+        "coverage_unexpected_count": 0,
+        "coverage_duplicate_count": 0,
+        "audit_duplicate_sentence_count": 0,
+        "failure_diagnostics": [],
+        "sentences": [
+            item(sentence, quote="The Basic plan costs $10 per month."),
+        ],
+    }
+
+    result = evidence_assistant.audit_article_claims_incremental(
+        sentence,
+        research_record(),
+        previous,
+    )
+
+    assert observed["article"] == sentence
+    assert observed["audit_stage"] == "post_repair_evidence_audit"
+    assert result["passed"] is True
+    assert result["incremental"] is not True
+    assert result["model"] == "fresh-auditor"
+
+
 def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_ones(monkeypatch):
     supported = "The Basic plan costs $10 per month."
     revised = "Review whether SSO is included before choosing."
