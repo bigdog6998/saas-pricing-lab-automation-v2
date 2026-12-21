@@ -573,7 +573,11 @@ def test_article_writer_rejects_non_article_responses(
 
 
 def test_article_writer_accepts_articles_over_the_old_30000_character_limit(monkeypatch):
-    long_article = (\n        "# Best CRM Software\\n\\n"\n        "## Pricing Considerations\\n\\n"\n        + ("Useful article content. " * 1500)\n    )
+    long_article = (
+        "# Best CRM Software\n\n"
+        "## Pricing Considerations\n\n"
+        + ("Useful article content. " * 1500)
+    )
     assert len(long_article) > 30000
     fake_client = setup_fake_client(
         monkeypatch,
