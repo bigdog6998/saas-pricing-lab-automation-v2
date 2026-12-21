@@ -13,7 +13,7 @@ from typing import Iterable
 from .research_policy import build_research_policy
 
 
-CONTRACT_SCHEMA_VERSION = 3
+CONTRACT_SCHEMA_VERSION = 4
 EDITORIAL_POLICY_VERSION = 3
 MIN_ARTICLE_WORDS = 300
 MAX_ARTICLE_WORDS = None
@@ -187,6 +187,8 @@ def build_pipeline_contract(
         "stage_sequence": list(STAGE_SEQUENCE),
         "mandatory_instructions": list(MANDATORY_STAGE_INSTRUCTIONS),
         "mandatory_instructions_id": _digest({"instructions": list(MANDATORY_STAGE_INSTRUCTIONS), "stage_sequence": list(STAGE_SEQUENCE)}),
+        "stage_specific_instructions": dict(STAGE_SPECIFIC_INSTRUCTIONS),
+        "stage_specific_instructions_id": _digest({"instructions": dict(STAGE_SPECIFIC_INSTRUCTIONS), "stage_sequence": list(STAGE_SEQUENCE)}),
         "invariants": [
             "Model output cannot waive, weaken, or override deterministic gates.",
             "Missing or malformed required evidence fails closed.",
@@ -248,6 +250,11 @@ def validate_pipeline_contract(contract: dict) -> dict:
         raise ValueError("Pipeline contract required-gate sequence is invalid.")
     if contract.get("stage_sequence") != list(STAGE_SEQUENCE):
         raise ValueError("Pipeline contract stage sequence is invalid.")
+    if contract.get("stage_specific_instructions") != STAGE_SPECIFIC_INSTRUCTIONS:
+        raise ValueError("Pipeline contract stage-specific instructions are missing or altered.")
+    expected_stage_instruction_id = _digest({"instructions": dict(STAGE_SPECIFIC_INSTRUCTIONS), "stage_sequence": list(STAGE_SEQUENCE)})
+    if contract.get("stage_specific_instructions_id") != expected_stage_instruction_id:
+        raise ValueError("Pipeline contract stage-specific instruction fingerprint is invalid.")
     if contract.get("mandatory_instructions") != list(MANDATORY_STAGE_INSTRUCTIONS):
         raise ValueError("Pipeline contract mandatory instructions are missing or altered.")
     expected_instruction_id = _digest({"instructions": list(MANDATORY_STAGE_INSTRUCTIONS), "stage_sequence": list(STAGE_SEQUENCE)})
