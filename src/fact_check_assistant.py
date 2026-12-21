@@ -281,6 +281,6 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "Do not treat general advice as proof of a vendor feature, price, policy, or guarantee.",
             "If the approved sources cannot verify a claim, remove that claim rather than inventing or substituting a fact.",
             "Never invent a quotation, source URL, price, feature, plan limit, date, statistic, or entitlement.",
-            "The patched article must be independently audited again; this report is not approval.",
+            "The patched article must be independently fact-checked again and independently audited; this report is not approval.",
         ],
     }
