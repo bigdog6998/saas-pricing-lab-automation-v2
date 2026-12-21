@@ -14,7 +14,11 @@ import markdown
 
 from . import config
 from .progress_store import get_topic_progress, save_progress
-from .pipeline_contract import aggregate_gate_results, validate_pipeline_contract
+from .pipeline_contract import (
+    aggregate_gate_results,
+    validate_pipeline_contract,
+    validate_quality_result,
+)
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
@@ -212,6 +216,7 @@ def create_wordpress_draft(
     gates_valid = False
     if isinstance(gate_report, dict):
         try:
+            validate_quality_result(quality, expected_contract_id=contract_id)
             recomputed_gates = aggregate_gate_results(
                 gate_report.get("gate_results", [])
             )
