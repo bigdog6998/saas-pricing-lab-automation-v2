@@ -810,6 +810,33 @@ def _record_stage_failure(topic_id, stage, error, checkpoint, inputs, path):
     """Persist a minimal, secret-safe failure marker without losing checkpoints."""
 
     failure_checkpoint = copy.deepcopy(checkpoint)
+
+    # A stage may fail after a later checkpoint write has externalized bulky
+    # research/article content. Re-read the durable record before writing the
+    # failure marker so a transient in-memory checkpoint cannot discard the
+    # verified research snapshot needed to resume the repaired article.
+    try:
+        durable_progress = get_topic_progress(topic_id, path)
+        durable_checkpoint = (
+            durable_progress.get("checkpoint_data", {})
+            if isinstance(durable_progress, dict) else {}
+        )
+        if (
+            isinstance(durable_checkpoint, dict)
+            and durable_checkpoint.get("pipeline_inputs") == inputs
+        ):
+            for content_key in ("research", "article"):
+                if (
+                    content_key not in failure_checkpoint
+                    and isinstance(durable_checkpoint.get(content_key), dict)
+                ):
+                    failure_checkpoint[content_key] = copy.deepcopy(
+                        durable_checkpoint[content_key]
+                    )
+    except Exception:
+        # Failure reporting must never mask the original pipeline exception.
+        pass
+
     failure_checkpoint["pipeline_inputs"] = inputs
     previous_failure = failure_checkpoint.get("failure", {})
     previous_attempts = (
