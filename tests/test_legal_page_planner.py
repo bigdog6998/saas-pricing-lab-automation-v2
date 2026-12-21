@@ -52,7 +52,7 @@ def test_complete_profile_is_review_ready_but_never_publishable():
 
 def test_privacy_draft_covers_advertising_and_privacy_topics():
     result = build_legal_page_plan({})
-    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     for phrase in (
         "Cookies and similar technologies",
         "Advertising and AdSense",
