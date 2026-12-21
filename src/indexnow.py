@@ -10,13 +10,23 @@ import os
 import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from .seo_audit import _canonical_url
 
 INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 CANONICAL_HOST = "saaspricinglab.com"
 MAX_URLS_PER_REQUEST = 10_000
 MAX_URL_LENGTH = 2_048
 KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
+
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Prevent an IndexNow endpoint redirect from forwarding the key payload."""
+
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        return None
 
 
 class IndexNowError(RuntimeError):
@@ -32,15 +42,16 @@ def _validate_key(key: str) -> str:
 def _validate_key_location(key_location: str, key: str) -> str:
     if not isinstance(key_location, str) or len(key_location) > MAX_URL_LENGTH:
         raise IndexNowError("IndexNow key location is invalid.")
-    parsed = urlsplit(key_location)
+    if any(character.isspace() or ord(character) < 32 for character in key_location):
+        raise IndexNowError("IndexNow key location is invalid.")
+    try:
+        parsed = urlsplit(key_location)
+        port = parsed.port
+    except ValueError as error:
+        raise IndexNowError("IndexNow key location is invalid.") from error
     if (
-        parsed.scheme != "https"
-        or parsed.hostname != CANONICAL_HOST
-        or parsed.port not in (None, 443)
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.query
-        or parsed.fragment
+        not _canonical_url(key_location)
+        or port not in (None, 443)
         or parsed.path != f"/{key}.txt"
     ):
         raise IndexNowError("IndexNow key location must be the site's HTTPS key file.")
@@ -62,17 +73,7 @@ def _validate_urls(urls) -> list[str]:
     for value in values:
         if not isinstance(value, str) or not value or len(value) > MAX_URL_LENGTH:
             raise IndexNowError("An IndexNow URL is invalid.")
-        parsed = urlsplit(value)
-        if (
-            parsed.scheme != "https"
-            or parsed.hostname != CANONICAL_HOST
-            or parsed.port not in (None, 443)
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.query
-            or parsed.fragment
-            or not parsed.path.startswith("/")
-        ):
+        if not _canonical_url(value):
             raise IndexNowError("Only canonical HTTPS URLs on the production site may be submitted.")
         if value not in seen:
             seen.add(value)
@@ -91,7 +92,8 @@ def _default_transport(url: str, payload: dict, timeout: int) -> int:
         method="POST",
     )
     try:
-        with urlopen(request, timeout=timeout) as response:
+        opener = build_opener(_NoRedirectHandler())
+        with opener.open(request, timeout=timeout) as response:
             return response.status
     except HTTPError as error:
         # Do not expose response bodies, which may contain request details.
