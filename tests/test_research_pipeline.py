@@ -337,6 +337,33 @@ def test_clearing_title_invalidates_cache(tmp_path, monkeypatch):
     assert len(research_calls) == 2
 
 
+def test_cache_with_malformed_source_url_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first["sources"][0]["source_url"] = "https://"
+    first["source_urls"][0] = "https://"
+    first["source_url"] = "https://"
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+
+    refreshed = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert refreshed["sources"][0]["source_url"] == "https://example.com/pricing"
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_cache_with_unsafe_requested_source_url_is_refreshed(tmp_path, monkeypatch):
     cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     first = research_pipeline.research_official_source(
