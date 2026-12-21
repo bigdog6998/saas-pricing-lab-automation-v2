@@ -334,6 +334,18 @@ def test_imperative_sentence_with_named_vendor_claim_is_not_advice(monkeypatch):
     assert any("incorrectly labelled non-factual" in error for error in result["errors"])
 
 
+def test_imperative_sentence_with_named_vendor_has_claim_is_not_advice(monkeypatch):
+    sentence = "Compare the options carefully because Acme has SSO."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
 def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
     sentence = "The vendor guarantees a price lock for annual contracts."
     payload = audit_payload(item(
