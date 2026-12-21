@@ -50,6 +50,13 @@ def _default_transport(method, url, payload, headers, timeout):
         with opener.open(request, timeout=timeout) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except HTTPError as error:
+        if 300 <= error.code < 400:
+            # A redirect response to a write request is not proof that the
+            # server did not process it. Treat it as uncertain so callers
+            # verify by read-only lookup and never blindly repeat the POST.
+            raise WordPressTransportError(
+                "WordPress redirected the request; its outcome may be uncertain."
+            ) from error
         if error.code >= 500:
             raise WordPressTransportError(
                 "WordPress returned a server error; the request outcome may be uncertain."
@@ -414,6 +421,12 @@ class WordPressDraftClient:
             with opener.open(request, timeout=timeout) as response:
                 raw = response.read(MAX_RESPONSE_BYTES + 1)
         except HTTPError as error:
+            if 300 <= error.code < 400:
+                # A media POST may have been accepted before a redirect was
+                # returned; callers must perform read-only recovery only.
+                raise WordPressTransportError(
+                    "WordPress redirected the media request; its outcome may be uncertain."
+                ) from error
             if error.code >= 500:
                 raise WordPressTransportError("WordPress media server error.") from error
             raise WordPressResponseError("WordPress rejected the media request.") from error
