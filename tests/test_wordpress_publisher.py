@@ -523,6 +523,57 @@ def test_uncertain_draft_recovery_reuses_saved_featured_media_without_reupload(
     assert saved["checkpoint_data"]["wordpress_featured_image"]["media_id"] == 55
 
 
+
+def test_uncertain_featured_image_upload_is_checkpointed_before_post_and_never_retried(
+    monkeypatch, tmp_path
+):
+    from src.wordpress_client import WordPressUncertainResult
+
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    path = tmp_path / "progress.json"
+    save_progress("crm-pricing", [ "quality_check" ], status="completed", path=path)
+
+    class UncertainUploadClient(DraftClient):
+        def __init__(self):
+            super().__init__()
+            self.upload_calls = 0
+            self.lookup_calls = 0
+
+        def upload_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.upload_calls += 1
+            raise WordPressUncertainResult("simulated lost media response")
+
+        def find_verified_image(self, filename, image_bytes, alt_text, content_type=None):
+            self.lookup_calls += 1
+            return None
+
+    client = UncertainUploadClient()
+    image = {
+        "filename": "chart.png", "image_bytes": b"image-bytes",
+        "alt_text": "CRM pricing chart", "content_type": "image/png",
+    }
+
+    with pytest.raises(WordPressUncertainResult, match="simulated lost media response"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=client, featured_image=image,
+        )
+
+    saved = get_topic_progress("crm-pricing", path)
+    intent = saved["checkpoint_data"]["wordpress_featured_image_upload_intent"]
+    assert len(intent["input_sha256"]) == 64
+    assert client.upload_calls == 1
+
+    with pytest.raises(WordPressUncertainResult, match="No second upload was sent"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), progress_path=path,
+            client=client, featured_image=image,
+        )
+
+    assert client.upload_calls == 1
+    assert client.lookup_calls == 1
+
+
 def test_pending_featured_media_rejects_changed_image_during_recovery(
     monkeypatch, tmp_path
 ):
