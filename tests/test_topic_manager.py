@@ -285,3 +285,52 @@ def test_topic_registry_rejects_boolean_schema_version(tmp_path):
     with pytest.raises(ValueError, match="invalid format"):
         topic_manager.load_topics(path)
 
+
+
+def test_topic_registry_rejects_symlinked_file_and_parent_paths(tmp_path):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    real_file = actual / "topics.json"
+    real_file.write_text(json.dumps({"version": 1, "topics": {}}), encoding="utf-8")
+    linked_file = tmp_path / "topics-link.json"
+    linked_parent = tmp_path / "parent-link"
+    try:
+        linked_file.symlink_to(real_file)
+        linked_parent.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Topic registry path.*symbolic link"):
+        topic_manager.load_topics(linked_file)
+    with pytest.raises(ValueError, match="Topic registry path.*symbolic link"):
+        topic_manager.load_topics(linked_parent / "topics.json")
+
+
+def test_topic_registration_rejects_symlinked_parent_before_writing(tmp_path):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    linked_parent = tmp_path / "parent-link"
+    try:
+        linked_parent.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Topic registry path.*symbolic link"):
+        topic_manager.register_topic("CRM Pricing", linked_parent / "topics.json")
+    assert not (actual / "topics.json").exists()
+
+
+def test_topic_registration_rejects_symlinked_lock_file(tmp_path):
+    actual_lock = tmp_path / "external-lock"
+    actual_lock.write_text("do not touch", encoding="utf-8")
+    registry = tmp_path / "topics.json"
+    linked_lock = tmp_path / "topics.json.lock"
+    try:
+        linked_lock.symlink_to(actual_lock)
+    except (OSError, NotImplementedError):
+        pytest.skip("File symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Topic registry lock path.*symbolic link"):
+        topic_manager.register_topic("CRM Pricing", registry)
+    assert actual_lock.read_text(encoding="utf-8") == "do not touch"
+    assert not registry.exists()
