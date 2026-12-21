@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from src.legal_page_planner import build_legal_page_plan
 from src.legal_site_profile import SAAS_PRICING_LAB_PROFILE
 
@@ -86,3 +89,25 @@ def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption(
     assert "[OWNER INPUT REQUIRED: jurisdiction]" in terms["content"]
     assert "contact_response_expectations" in contact["missing_fields"]
     assert "[OWNER INPUT REQUIRED: contact_response_expectations]" in contact["content"]
+
+
+def test_profile_preserves_the_owner_facts_register_and_its_provenance():
+    facts_path = Path(__file__).resolve().parents[1] / "config" / "legal_site_facts.json"
+    facts = json.loads(facts_path.read_text(encoding="utf-8"))
+    confirmed = facts["confirmed_by_site_owner"]
+    reported = facts["user_reported_not_independently_verified"]
+    audience = facts["audience_and_scope"]["audience"]
+
+    assert SAAS_PRICING_LAB_PROFILE["contact_email"] == confirmed["contact_email"]
+    assert "operated by an individual" in SAAS_PRICING_LAB_PROFILE["owner_identity"]
+    assert confirmed["operator_description"].split(";")[0].casefold() in (
+        SAAS_PRICING_LAB_PROFILE["owner_identity"].casefold()
+    )
+    assert "not yet approved or active" in SAAS_PRICING_LAB_PROFILE["adsense_enabled"]
+    assert "not aware" in SAAS_PRICING_LAB_PROFILE["analytics_services"]
+    assert reported["analytics"].split(".")[0].casefold() in (
+        SAAS_PRICING_LAB_PROFILE["analytics_services"].casefold()
+    )
+    assert audience.split(";")[0].casefold() in SAAS_PRICING_LAB_PROFILE["children_privacy"].casefold()
+    assert "cookie banner" in SAAS_PRICING_LAB_PROFILE["consent_management_platform"]
+    assert "Google AdSense" in SAAS_PRICING_LAB_PROFILE["monetization_and_conflicts"]
