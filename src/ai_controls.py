@@ -12,6 +12,10 @@ DEFAULT_SITE_ID = "saas-pricing-lab"
 SITE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
+def _reject_json_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 class EmergencyStopError(RuntimeError):
     pass
 
@@ -126,8 +130,10 @@ def reserve_gemini_request(model, prompt):
         if not raw.strip():
             raise GeminiBudgetExceeded("Gemini usage ledger is empty; refusing API calls.")
         try:
-            data = _normalize_ledger(json.loads(raw))
-        except (ValueError, UnicodeDecodeError) as error:
+            data = _normalize_ledger(
+                json.loads(raw, parse_constant=_reject_json_constant)
+            )
+        except (ValueError, UnicodeDecodeError, RecursionError) as error:
             raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.") from error
 
         daily = data["days"].get(day, _empty_bucket())
