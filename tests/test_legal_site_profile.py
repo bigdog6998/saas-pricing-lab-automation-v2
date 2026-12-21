@@ -15,7 +15,7 @@ def test_profile_preserves_confirmed_brand_contact_and_purpose():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     about = next(page for page in result["pages"] if page["slug"] == "about")
     assert "SaaS Pricing Lab" in about["content"]
-    assert "contact@saaspricinglab.com" in about["content"]
+    assert "[OWNER INPUT REQUIRED: contact_email]" in about["content"]
     assert "individuals and businesses" in about["content"]
 
 
@@ -47,6 +47,22 @@ def test_planned_automation_is_not_described_as_already_active():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
     corrections = next(page for page in result["pages"] if page["slug"] == "corrections-policy")
     assert "planned capability, not a claim" in corrections["content"]
+
+
+def test_unconfirmed_legal_identity_contact_and_child_privacy_remain_owner_inputs():
+    result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
+    about = next(page for page in result["pages"] if page["slug"] == "about")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
+    corrections = next(page for page in result["pages"] if page["slug"] == "corrections-policy")
+
+    for field in ("owner_identity", "contact_email"):
+        assert field in about["missing_fields"]
+        assert f"[OWNER INPUT REQUIRED: {field}]" in about["content"]
+    assert "children_privacy" in privacy["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: children_privacy]" in privacy["content"]
+    assert "corrections_contact" in corrections["missing_fields"]
+    assert "[OWNER INPUT REQUIRED: corrections_contact]" in corrections["content"]
+    assert "contact@saaspricinglab.com" not in str(result)
 
 
 def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption():
