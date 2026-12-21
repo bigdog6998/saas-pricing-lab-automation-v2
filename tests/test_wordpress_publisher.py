@@ -54,6 +54,17 @@ def reviewed_article():
     }
 
 
+def test_publisher_rejects_non_dedicated_account_even_with_expected_role(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    client = DraftClient()
+    client.username = "site-user"
+    with pytest.raises(PermissionError, match="dedicated SaaS Automation role"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", reviewed_article(), client=client
+        )
+    assert client.calls == []
+
+
 def test_draft_creation_is_disabled_by_default(monkeypatch):
     monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", False)
     with pytest.raises(PermissionError, match="disabled"):
