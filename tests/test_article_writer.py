@@ -57,8 +57,8 @@ def valid_research_record(word_target=2200):
         "research": "Official research about CRM pricing.",
         "source_url": "https://example.com/pricing",
         "checked_at": "2026-12-05T12:00:00+00:00",
-        "source_content": "Official CRM pricing details from the vendor website.",
-        "source_content_length": len("Official CRM pricing details from the vendor website."),
+        "source_content": "Official CRM pricing details from the vendor website. RAW_SOURCE_PAGE_SENTINEL.",
+        "source_content_length": len("Official CRM pricing details from the vendor website. RAW_SOURCE_PAGE_SENTINEL."),
         "research_policy": {
             "topic_class": "first_party_product_facts",
             "minimum_sources": 1,
@@ -146,7 +146,8 @@ def test_article_writer_returns_article_and_source(monkeypatch):
     assert result["model"] == "gemini-4-carbon"
     assert fake_client.models.config.max_output_tokens == 32768
     assert fake_client.models.config.thinking_config.thinking_level.value == "HIGH"
-    assert "Official CRM pricing details from the vendor website." in fake_client.models.contents
+    assert "Official CRM pricing details from the vendor website." in fake_client.models.contents  # validated ledger excerpt
+    assert "RAW_SOURCE_PAGE_SENTINEL" not in fake_client.models.contents
     assert fake_client.closed is True
 
 
