@@ -27,7 +27,7 @@ MAX_TITLE_LENGTH = 200
 MANAGED_PAGE_MARKER = "<p>STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION.</p>"
 VERIFY_ATTEMPTS = 5
 VERIFY_DELAY_SECONDS = 0.5
-LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future")
+LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future", "trash")
 ALLOWED_SLUGS = {
     "home", "about", "contact", "privacy-policy", "terms-of-use",
     "general-disclaimer", "editorial-policy", "corrections-policy",
