@@ -59,6 +59,47 @@ def test_rejects_noncanonical_or_private_urls(url):
         )
 
 
+@pytest.mark.parametrize("url", [
+    "https://saaspricinglab.com\\\\@evil.example/article/",
+    "https://saaspricinglab.com/%2e%2e/private/",
+    "https://saaspricinglab.com//external-path/",
+    "https://saaspricinglab.com:bad/article/",
+    "https://[malformed-ipv6/article/",
+])
+def test_rejects_malformed_or_noncanonical_url_paths(url):
+    with pytest.raises(IndexNowError):
+        notify_indexnow(
+            [url], key=KEY, key_location=KEY_LOCATION,
+            enabled=True, transport=lambda *args: 200,
+        )
+
+
+def test_default_transport_does_not_follow_redirects(monkeypatch):
+    from src import indexnow
+
+    observed = {}
+
+    class FakeOpener:
+        def open(self, request, timeout):
+            observed["request"] = request
+            observed["timeout"] = timeout
+            raise indexnow.HTTPError(
+                INDEXNOW_ENDPOINT, 307, "redirect", {}, None
+            )
+
+    monkeypatch.setattr(indexnow, "build_opener", lambda handler: FakeOpener())
+    with pytest.raises(IndexNowError, match="rejected"):
+        indexnow._default_transport(
+            INDEXNOW_ENDPOINT,
+            {"host": "saaspricinglab.com", "key": KEY},
+            15,
+        )
+
+    assert observed["request"].full_url == INDEXNOW_ENDPOINT
+    assert observed["timeout"] == 15
+
+
+
 def test_rejects_wrong_key_file_location():
     with pytest.raises(IndexNowError):
         notify_indexnow(
