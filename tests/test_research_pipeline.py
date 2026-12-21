@@ -686,6 +686,46 @@ def test_research_cache_cleans_only_stale_topic_temp_files(
     assert other_topic.read_text(encoding="utf-8") == "unrelated"
 
 
+def test_cache_with_stale_individual_source_timestamp_is_refreshed(
+    tmp_path, monkeypatch
+):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(
+        tmp_path, monkeypatch
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    cache_file = cache_dir / "example-topic.json"
+    cached = json.loads(cache_file.read_text(encoding="utf-8"))
+    original_timestamp = cached["sources"][0]["checked_at"]
+    stale_timestamp = (
+        datetime.now(timezone.utc) - timedelta(hours=25)
+    ).isoformat()
+    cached["sources"][0]["checked_at"] = stale_timestamp
+    cached["source_content"] = cached["source_content"].replace(
+        original_timestamp,
+        stale_timestamp,
+        1,
+    )
+    cache_file.write_text(json.dumps(cached), encoding="utf-8")
+
+    refreshed = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert refreshed["sources"][0]["checked_at"] != stale_timestamp
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_cache_with_invalid_research_is_refreshed(
     tmp_path,
     monkeypatch,
