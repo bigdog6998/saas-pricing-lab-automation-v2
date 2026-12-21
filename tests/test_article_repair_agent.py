@@ -27,6 +27,22 @@ def test_repair_quote_matching_normalizes_newlines_and_repeated_spaces():
     assert _normalise_quote(quote) == _normalise_quote(source)
 
 
+def test_repair_agent_accepts_article_over_the_old_30000_character_limit():
+    from src.article_repair_agent import MAX_REPAIR_ARTICLE_CHARS
+
+    article = "x" * 40000
+    assert len(article) < MAX_REPAIR_ARTICLE_CHARS
+    result = repair_article(
+        article,
+        research_record={},
+        diagnostics={"fact_check_report": {"passed": True, "findings": []}},
+        title="Long Article",
+        primary_keyword="long article",
+    )
+    assert result["article"] == article
+    assert result["repair_required"] is False
+
+
 def test_repair_agent_requires_validated_official_source_evidence():
     with pytest.raises(ValueError):
         _source_records({"sources": []})
