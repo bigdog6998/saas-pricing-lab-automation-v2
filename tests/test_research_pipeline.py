@@ -1647,7 +1647,7 @@ def test_claim_evidence_map_preserves_multiline_exact_quotation():
 
 
 
-def test_claim_evidence_map_accepts_html_and_typographic_representation_equivalents():
+def test_claim_evidence_map_rejects_visible_punctuation_substitutions():
     source = [{
         "source_url": "https://example.com/pricing",
         "content": "The Starter plan costs $20&nbsp;per month — billed annually.",
@@ -1658,8 +1658,8 @@ def test_claim_evidence_map_accepts_html_and_typographic_representation_equivale
         "Exact quotation: The Starter plan costs $20 per month - billed annually.\n"
         "Qualification: Annual billing.\nEvidence status: DIRECT\n"
     )
-    result = research_pipeline.validate_claim_evidence_map(brief, source)
-    assert result[0]["evidence_status"] == "DIRECT"
+    with pytest.raises(research_pipeline.ClaimEvidenceQuoteMismatchError):
+        research_pipeline.validate_claim_evidence_map(brief, source)
 
 
 def test_claim_evidence_map_accepts_exact_contiguous_excerpt_without_sentence_final_period():
@@ -2538,8 +2538,8 @@ def test_claim_evidence_map_preserves_long_exact_quotes_and_qualifications():
     result = research_pipeline.validate_claim_evidence_map(brief, source)
 
     assert len(result[0]["quote"]) > 1000
-    assert result[0]["quote"] == quote_text
-    assert result[0]["qualification"] == qualification_text
+    assert result[0]["quote"] == quote_text.strip()
+    assert result[0]["qualification"] == qualification_text.strip()
 
 
 
