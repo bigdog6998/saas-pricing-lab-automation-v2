@@ -1215,6 +1215,8 @@ def research_official_source(
     source_quality_audit = evaluate_research_sources({
         "sources": source_records,
         "research_policy": research_policy,
+        "title": title,
+        "prompt": prompt,
         "vendor_domains": normalized_vendor_domains,
     })
     if source_quality_audit["status"] != "pass":
