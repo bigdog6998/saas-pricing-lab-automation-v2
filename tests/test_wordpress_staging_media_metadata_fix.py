@@ -1,5 +1,6 @@
 import pytest
 
+from src.wordpress_client import WordPressTransportError
 from src.wordpress_staging_media_metadata_fix import (
     TARGET_ALT_TEXT,
     TARGET_FILENAME,
@@ -36,7 +37,7 @@ class FakeClient:
             return dict(self.item, title=dict(self.item["title"]))
         if method == "POST":
             if self.fail_patch:
-                raise RuntimeError("simulated uncertain update")
+                raise WordPressTransportError("simulated uncertain update")
             self.item["title"] = {"raw": payload["title"]}
             self.item["alt_text"] = payload["alt_text"]
             return {"id": TARGET_MEDIA_ID}
@@ -89,9 +90,9 @@ def test_refuses_non_image_before_update():
 def test_does_not_retry_uncertain_patch():
     client = FakeClient(fail_patch=True)
 
-    with pytest.raises(RuntimeError, match="simulated uncertain update"):
+    with pytest.raises(RuntimeError, match="verification failed"):
         correct_test_media_metadata(client)
-    assert [call[0] for call in client.calls] == ["GET", "POST"]
+    assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
 
 
 def test_detects_failed_post_update_verification():
@@ -107,4 +108,25 @@ def test_detects_failed_post_update_verification():
     client._request = request_without_persisting
     with pytest.raises(RuntimeError, match="verification failed"):
         correct_test_media_metadata(client)
+    assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
+
+
+def test_recovers_uncertain_patch_when_wordpress_applied_it():
+    client = FakeClient()
+
+    def apply_then_disconnect(method, url, payload=None):
+        client.calls.append((method, url, payload))
+        if method == "GET":
+            return dict(client.item, title=dict(client.item["title"]))
+        if method == "POST":
+            client.item["title"] = {"raw": payload["title"]}
+            client.item["alt_text"] = payload["alt_text"]
+            raise WordPressTransportError("connection dropped after update")
+        raise AssertionError("Unexpected HTTP method")
+
+    client._request = apply_then_disconnect
+    result = correct_test_media_metadata(client)
+
+    assert result["title_verified"] is True
+    assert result["alt_text_verified"] is True
     assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
