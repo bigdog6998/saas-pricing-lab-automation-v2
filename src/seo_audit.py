@@ -94,8 +94,8 @@ def validate_sitemap_xml(xml_content, *, canonical_host=CANONICAL_HOST):
         raise ValueError("Sitemap XML must not contain a DTD or entity declaration.")
     try:
         root = ElementTree.fromstring(raw)
-    except ElementTree.ParseError as error:
-        raise ValueError("Sitemap XML is malformed.") from error
+    except (ElementTree.ParseError, RecursionError) as error:
+        raise ValueError("Sitemap XML is malformed or exceeds parser nesting limits.") from error
 
     if root.tag not in (_URLSET, _SITEMAP_INDEX):
         raise ValueError("XML root must be a standard sitemap urlset or sitemapindex.")
