@@ -159,6 +159,28 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
 
 
 
+def test_wordpress_credentials_are_scoped_to_the_exact_operation_step():
+    cases = {
+        ".github/workflows/wordpress-page-builder.yml": (
+            "Create or update the eight staging pages as drafts"
+        ),
+        ".github/workflows/wordpress-privacy-slug-repair.yml": (
+            "Repair only verified staging page ID 35"
+        ),
+        ".github/workflows/wordpress-readonly-diagnostic.yml": (
+            "Inspect staging account and page lookup responses (GET only)"
+        ),
+    }
+    for relative_path, step_name in cases.items():
+        workflow = (ROOT / relative_path).read_text(encoding="utf-8")
+        job_setup = workflow.split("    steps:\\n", 1)[0]
+        assert "secrets.WP_USER" not in job_setup
+        assert "secrets.WP_APP_PASSWORD" not in job_setup
+        operation = _step_block(workflow, step_name)
+        assert "secrets.WP_USER" in operation
+        assert "secrets.WP_APP_PASSWORD" in operation
+
+
 def test_smoke_workflow_scopes_gemini_secret_to_live_api_step_only():
     workflow = (
         ROOT / ".github" / "workflows" / "article-pipeline-smoke-test.yml"
