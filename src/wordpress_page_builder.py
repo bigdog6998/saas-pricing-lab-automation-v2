@@ -6,6 +6,7 @@ publishes, schedules, deletes, or edits pages outside its allowlisted slugs.
 from __future__ import annotations
 
 import base64
+from html import escape
 import json
 import os
 import re
@@ -131,8 +132,8 @@ def _page(slug: str, title: str, sections: list[tuple[str | None, str]]) -> Page
     blocks = []
     for heading, paragraph in sections:
         if heading:
-            blocks.append(f"<h2>{heading}</h2>")
-        blocks.append(f"<p>{paragraph}</p>")
+            blocks.append(f"<h2>{escape(heading)}</h2>")
+        blocks.append(f"<p>{escape(paragraph)}</p>")
     return PageSpec(slug, title, "\n".join(blocks))
 
 
@@ -210,6 +211,29 @@ PAGES = (
 )
 
 
+def _validate_managed_markup(content: str) -> None:
+    """Allow only balanced, attribute-free paragraph and section-heading tags."""
+    tokens = re.findall(r"</?[^>]+>", content)
+    allowed = {"<p>", "</p>", "<h2>", "</h2>"}
+    if any(token not in allowed for token in tokens):
+        raise ValueError("Page content contains markup outside the safe tag allowlist.")
+    remaining = re.sub(r"</?[^>]+>", "", content)
+    if "<" in remaining or ">" in remaining:
+        raise ValueError("Page content contains malformed HTML markup.")
+    stack = []
+    for token in tokens:
+        if token in {"<p>", "<h2>"}:
+            if stack:
+                raise ValueError("Page content contains improperly nested markup.")
+            stack.append(token[1:-1])
+        else:
+            closing = token[2:-1]
+            if not stack or stack.pop() != closing:
+                raise ValueError("Page content contains unbalanced markup.")
+    if stack:
+        raise ValueError("Page content contains unbalanced markup.")
+
+
 def _validate_page(spec: PageSpec) -> None:
     if not CONTACT_EMAIL_CONFIGURED:
         raise ValueError(
@@ -223,8 +247,7 @@ def _validate_page(spec: PageSpec) -> None:
         raise ValueError("Page title is invalid.")
     if not isinstance(spec.content, str) or not spec.content.strip() or len(spec.content) > MAX_CONTENT_LENGTH:
         raise ValueError("Page content is invalid.")
-    if "<script" in spec.content.casefold() or "<iframe" in spec.content.casefold():
-        raise ValueError("Unsafe page content was rejected.")
+    _validate_managed_markup(spec.content)
     if CONTACT_EMAIL not in spec.content:
         raise ValueError("Every managed page must include the approved contact email.")
 
