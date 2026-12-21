@@ -937,44 +937,13 @@ Do not include commentary about these instructions.
         # No direct quotations are permitted in published prose. Strip quote
         # delimiters; the remaining claims still face every evidence gate.
         article = remove_repair_changed_quote_marks("", article)
-        try:
-            validate_published_quotations(article, publication_sources, claim_ledger)
-        except PublishedQuotationLedgerMismatchError as quote_error:
-            # Defensive recovery: regenerate without direct quotations.
-            correction_prompt = (
-                prompt
-                + "\n\nMANDATORY NO-QUOTATION CORRECTION: Rewrite the complete "
-                "article with no direct quotations, blockquotes, testimonials, or "
-                "source wording inside quotation marks. Paraphrase only claims "
-                "supported by the matching DIRECT evidence, preserve every "
-                "qualification and limitation, and cite the matching source. "
-                "If a claim cannot be safely paraphrased, omit it. Do not add "
-                "facts or weaken any evidence, citation, quality, or approval rule. "
-                "Rejected quoted wording (for identification only; do not reuse): "
-                + json.dumps(quote_error.quotation, ensure_ascii=False)
-            )
-            corrected_response, model = generate_content_with_fallback(
-                client,
-                correction_prompt,
-                model,
-                fallback_model,
-                config=generation_config,
-            )
-            corrected_article = getattr(corrected_response, "text", None)
-            if not isinstance(corrected_article, str) or not corrected_article.strip():
-                raise RuntimeError("Gemini returned an empty quotation-corrected article.")
-            article = corrected_article.strip()
-            article = remove_repair_changed_quote_marks("", article)
-            if len(article) > MAX_ARTICLE_LENGTH:
-                raise ValueError("The corrected article exceeds the allowed size.")
-            if not is_structured_article(article):
-                raise RuntimeError(
-                    "Gemini returned a quotation-corrected response that does not "
-                    "meet the minimum article structure requirements."
-                )
-            validate_published_quotations(
-                article, publication_sources, claim_ledger
-            )
+        # The writer is a single drafting stage, not a second rewrite agent.
+        # Remove quote delimiters once, then fail closed if any substantial
+        # quotation still violates source/ledger validation. The dedicated
+        # correction-only repair stage handles actionable article findings.
+        validate_published_quotations(
+            article, publication_sources, claim_ledger
+        )
 
     finally:
         client.close()
