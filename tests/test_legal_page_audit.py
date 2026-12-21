@@ -93,3 +93,16 @@ def test_non_page_content_does_not_satisfy_legal_page_requirement():
     }])
     about = next(item for item in report["required_pages"] if item["key"] == "about")
     assert about["status"] == "missing_review_before_creation"
+
+
+def test_general_disclaimer_uses_wordpress_canonical_slug():
+    report = audit_legal_pages([
+        page(77, "General Disclaimer", "general-disclaimer")
+    ])
+    disclaimer = next(
+        item for item in report["required_pages"]
+        if item["key"] == "general_disclaimer"
+    )
+    assert disclaimer["status"] == "published"
+    assert disclaimer["published_page_id"] == 77
+    assert disclaimer["slug"] == "general-disclaimer"
