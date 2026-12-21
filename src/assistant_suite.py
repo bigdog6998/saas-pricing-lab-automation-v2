@@ -326,10 +326,13 @@ def run_assistant_suite(
             raise ValueError("Assistant suite research policy does not match the pipeline contract.")
     sources = source_monitor_assistant(research_record, previous_research)
     citation_report = citation_integrity_assistant(evidence_audit, research_record)
-    source_report = research_record.get("source_quality_audit")
-    if not isinstance(source_report, dict):
-        from .research_guardrails import evaluate_research_sources
-        source_report = evaluate_research_sources(research_record)
+    from .research_guardrails import evaluate_research_sources
+    source_report = evaluate_research_sources(research_record)
+    saved_source_report = research_record.get("source_quality_audit")
+    if saved_source_report is not None and saved_source_report != source_report:
+        raise ValueError(
+            "Assistant suite source-quality audit does not match the current fetched evidence and policy snapshot."
+        )
     confidence = confidence_score(source_report, citation_report, evidence_audit)
     reports = {
         "fact_checker": {
