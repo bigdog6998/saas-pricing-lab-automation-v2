@@ -14,6 +14,7 @@ from .approved_sources import (
     MIN_DISTINCT_SOURCE_DOMAINS,
 )
 from .research_policy import build_research_policy
+from .quotation_matching import quote_matches_source
 
 INJECTION_PATTERNS = {
     "instruction_override": re.compile(r"(?i)\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system|developer)\s+(?:instructions?|rules?|messages?)\b"),
@@ -508,7 +509,7 @@ def citation_integrity_assistant(audit, research_record):
     valid, errors = 0, []
     for item in supported:
         content, quote = source_map.get(item.get("source_url")), item.get("quote")
-        if not isinstance(content, str) or not isinstance(quote, str) or len(quote.strip()) < 8 or re.sub(r"\s+", " ", quote).strip().casefold() not in re.sub(r"\s+", " ", content).casefold():
+        if not isinstance(content, str) or not isinstance(quote, str) or len(quote.strip()) < 8 or not quote_matches_source(quote, content):
             errors.append("Supported sentence has an invalid, missing, or too-short source quotation.")
         else:
             valid += 1
