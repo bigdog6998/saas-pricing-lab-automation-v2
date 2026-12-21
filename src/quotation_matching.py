@@ -1,32 +1,17 @@
-"""Narrow equivalence rules for publisher text extraction and HTML rendering.
+"""Strict quotation matching with only invisible/encoding-level equivalence.
 
-Only representation-level differences are folded: HTML character references,
-non-breaking spaces, zero-width formatting marks, canonical Unicode composition,
-and typographic quote/dash glyphs. Letters, words, digits, currency values,
-operators, and substantive punctuation remain significant.
+HTML character references, non-breaking spaces, zero-width formatting marks,
+and canonical Unicode composition are normalized. Visible punctuation glyphs,
+including curly quotes and dash variants, remain exact and significant.
 """
 import html
 import unicodedata
 
 
-_TRANSLATION = str.maketrans({
+_SPACE_TRANSLATION = str.maketrans({
     "\u00a0": " ",
     "\u202f": " ",
     "\u2007": " ",
-    "\u2010": "-",
-    "\u2011": "-",
-    "\u2012": "-",
-    "\u2013": "-",
-    "\u2014": "-",
-    "\u2015": "-",
-    "\u2018": "'",
-    "\u2019": "'",
-    "\u201a": "'",
-    "\u201b": "'",
-    "\u201c": '"',
-    "\u201d": '"',
-    "\u201e": '"',
-    "\u201f": '"',
 })
 
 
@@ -35,8 +20,8 @@ def normalize_quote_text(value: str) -> str:
     if not isinstance(value, str):
         raise TypeError("Quotation text must be a string.")
     decoded = html.unescape(value)
-    decoded = unicodedata.normalize("NFC", decoded).translate(_TRANSLATION)
-    return decoded.replace("\u200b", "").replace("\u2060", "").replace("\ufeff", "").replace("\u00ad", "")
+    decoded = unicodedata.normalize("NFC", decoded).translate(_SPACE_TRANSLATION)
+    return decoded.replace("\u200b", "").replace("\u2060", "").replace("\ufeff", "")
 
 
 def quote_matches_source(quotation: str, source_text: str) -> bool:
