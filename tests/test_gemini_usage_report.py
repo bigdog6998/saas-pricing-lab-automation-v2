@@ -79,3 +79,18 @@ def test_usage_report_rejects_unsupported_schema(tmp_path):
     path.write_text('{"version":99,"days":{},"months":{}}', encoding="utf-8")
     with pytest.raises(ValueError, match="unsupported"):
         build_report(path)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"version":true,"days":{},"months":{}}',
+        '{"version":2,"days":{},"months":{},"unexpected":NaN}',
+        '{"version":2,"days":{},"months":{},"unexpected":Infinity}',
+    ],
+)
+def test_usage_report_rejects_boolean_versions_and_nonstandard_json(tmp_path, raw):
+    path = tmp_path / "invalid-json.json"
+    path.write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError):
+        build_report(path, datetime(2026, 12, 12, tzinfo=timezone.utc))
