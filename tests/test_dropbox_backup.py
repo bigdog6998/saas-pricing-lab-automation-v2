@@ -263,6 +263,44 @@ def test_dropbox_lists_all_pages_of_snapshots(monkeypatch):
     assert len(calls) == 2
 
 
+
+def test_dropbox_listing_rejects_repeated_pagination_cursor(monkeypatch):
+    client = DropboxClient("key", "secret", "refresh")
+    calls = []
+
+    def fake_api(endpoint, payload=None):
+        calls.append((endpoint, payload))
+        return {"entries": [], "has_more": True, "cursor": "same-cursor"}
+
+    monkeypatch.setattr(client, "_api_json", fake_api)
+    with pytest.raises(BackupError, match="pagination was invalid"):
+        client.list_backups()
+
+    assert len(calls) == 2
+
+
+def test_dropbox_listing_stops_after_bounded_page_count(monkeypatch):
+    import src.dropbox_backup as backup_module
+
+    client = DropboxClient("key", "secret", "refresh")
+    monkeypatch.setattr(backup_module, "MAX_BACKUP_LIST_PAGES", 2)
+    calls = []
+
+    def fake_api(endpoint, payload=None):
+        calls.append((endpoint, payload))
+        return {
+            "entries": [],
+            "has_more": True,
+            "cursor": f"cursor-{len(calls)}",
+        }
+
+    monkeypatch.setattr(client, "_api_json", fake_api)
+    with pytest.raises(BackupError, match="page limit"):
+        client.list_backups()
+
+    assert len(calls) == 2
+
+
 def test_dropbox_listing_rejects_missing_pagination_cursor(monkeypatch):
     client = DropboxClient("key", "secret", "refresh")
     monkeypatch.setattr(client, "_api_json", lambda endpoint, payload=None: {
