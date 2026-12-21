@@ -426,6 +426,40 @@ class WordPressDraftClient:
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise WordPressTransportError("WordPress media response was unreadable.") from error
 
+    def find_verified_image(self, filename, image_bytes, alt_text, content_type=None):
+        """Read-only recovery lookup; never creates media."""
+        from .wordpress_media import prepare_image_upload
+
+        prepared = prepare_image_upload(filename, image_bytes, alt_text, content_type)
+        query = urlencode({
+            "slug": prepared["slug"],
+            "context": "edit",
+            "_fields": "id,slug,media_type,mime_type,alt_text,source_url",
+        })
+        existing = self._request("GET", self.api_root + "/media?" + query)
+        if not isinstance(existing, list):
+            raise WordPressError("WordPress returned an invalid media lookup.")
+        if len(existing) > 1:
+            raise WordPressConflictError("Multiple media items use this image fingerprint.")
+        if not existing:
+            return None
+        item = existing[0]
+        if (
+            not isinstance(item, dict)
+            or item.get("slug") != prepared["slug"]
+            or item.get("media_type") != "image"
+            or item.get("mime_type") != prepared["mime_type"]
+            or item.get("alt_text") != prepared["alt_text"]
+            or not isinstance(item.get("id"), int)
+            or isinstance(item.get("id"), bool)
+            or item["id"] <= 0
+        ):
+            raise WordPressConflictError("An existing image fingerprint has conflicting metadata.")
+        return {
+            "media_id": item["id"], "slug": prepared["slug"],
+            "source_url": item.get("source_url"), "recovered": True,
+        }
+
     def upload_image(self, filename, image_bytes, alt_text, content_type=None):
         """Upload a validated image once and recover by its content fingerprint."""
         from .wordpress_media import prepare_image_upload
