@@ -111,6 +111,23 @@ def test_detects_failed_post_update_verification():
     assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
 
 
+@pytest.mark.parametrize("malformed_title", [None, "unexpected title shape", []])
+def test_malformed_title_readback_fails_cleanly_without_retry(malformed_title):
+    client = FakeClient()
+    original_request = client._request
+
+    def malformed_readback(method, url, payload=None):
+        result = original_request(method, url, payload)
+        if method == "GET" and len([call for call in client.calls if call[0] == "GET"]) == 2:
+            result["title"] = malformed_title
+        return result
+
+    client._request = malformed_readback
+    with pytest.raises(RuntimeError, match="verification failed"):
+        correct_test_media_metadata(client)
+    assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
+
+
 def test_recovers_uncertain_patch_when_wordpress_applied_it():
     client = FakeClient()
 
