@@ -69,15 +69,15 @@ def reviewed_article():
                 "content": "Verified content.",
             }],
             "research": (
-                "## Claim-Level Evidence Map\\n"
-                "Claim: Verified content.\\n"
-                "Source URL: https://example.com/pricing\\n"
-                "Exact quotation: Verified content.\\n"
-                "Qualification: As stated on the official page.\\n"
-                "Evidence status: DIRECT\\n"
-                "## Research Readiness\\n"
-                "Decision: READY\\n"
-                "Core questions covered: pricing.\\n"
+                "## Claim-Level Evidence Map\n"
+                "Claim: Verified content.\n"
+                "Source URL: https://example.com/pricing\n"
+                "Exact quotation: Verified content.\n"
+                "Qualification: As stated on the official page.\n"
+                "Evidence status: DIRECT\n"
+                "## Research Readiness\n"
+                "Decision: READY\n"
+                "Core questions covered: pricing.\n"
                 "Critical gaps: none"
             ),
             "claim_evidence_map": [{
