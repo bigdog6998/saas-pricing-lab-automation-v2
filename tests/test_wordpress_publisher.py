@@ -34,39 +34,45 @@ class DraftClient:
 
 
 def reviewed_article():
+    from src.article_pipeline import validate_quality_result
+
+    title = "CRM Pricing Guide"
     text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
+    digest = hashlib.sha256(
+        title.encode("utf-8") + b"\\0" + text.encode("utf-8")
+    ).hexdigest()
     contract = build_pipeline_contract(
-        "CRM Pricing Guide", "Research official CRM pricing and plan details."
+        title, "Research official CRM pricing and plan details."
     )
-    gate_results = [
+    gate_report = aggregate_gate_results([
         make_gate_result(name, "PASS") for name in REQUIRED_GATES
-    ]
-    gate_report = aggregate_gate_results(gate_results)
+    ])
+    quality = {
+        "article_sha256": digest,
+        "passed": True,
+        "errors": [],
+        "warnings": [],
+        "unsupported_numbers": [],
+        "evidence_audit": {"passed": True},
+        "gate_report": gate_report,
+        "pipeline_contract_id": contract["contract_id"],
+    }
+    validate_quality_result(
+        quality,
+        expected_contract_id=contract["contract_id"],
+        expected_article_sha256=digest,
+    )
     return {
-        "title": "CRM Pricing Guide",
+        "title": title,
         "article": {
-            "title": "CRM Pricing Guide",
+            "title": title,
             "article": text,
         },
-        "quality": {
-            "article_sha256": hashlib.sha256(
-                b"CRM Pricing Guide\\0" + text.encode("utf-8")
-            ).hexdigest(),
-            "passed": True,
-            "errors": [],
-            "warnings": [],
-            "unsupported_numbers": [],
-            "evidence_audit": {"passed": True},
-            "gate_report": gate_report,
-            "pipeline_contract_id": contract["contract_id"],
-            "article_sha256": hashlib.sha256(
-                b"CRM Pricing Guide\0" + text.encode("utf-8")
-            ).hexdigest(),
-        },
+        "quality": quality,
         "approved_for_review": True,
         "pipeline_contract": contract,
         "research": {
-            "title": "CRM Pricing Guide",
+            "title": title,
             "prompt": "Research official CRM pricing and plan details.",
             "source_url": "https://example.com/pricing",
             "source_content": "Verified content.",
@@ -75,15 +81,15 @@ def reviewed_article():
                 "content": "Verified content.",
             }],
             "research": (
-                "## Claim-Level Evidence Map\n"
-                "Claim: Verified content.\n"
-                "Source URL: https://example.com/pricing\n"
-                "Exact quotation: Verified content.\n"
-                "Qualification: As stated on the official page.\n"
-                "Evidence status: DIRECT\n"
-                "## Research Readiness\n"
-                "Decision: READY\n"
-                "Core questions covered: pricing.\n"
+                "## Claim-Level Evidence Map\\n"
+                "Claim: Verified content.\\n"
+                "Source URL: https://example.com/pricing\\n"
+                "Exact quotation: Verified content.\\n"
+                "Qualification: As stated on the official page.\\n"
+                "Evidence status: DIRECT\\n"
+                "## Research Readiness\\n"
+                "Decision: READY\\n"
+                "Core questions covered: pricing.\\n"
                 "Critical gaps: none"
             ),
             "claim_evidence_map": [{
@@ -94,7 +100,7 @@ def reviewed_article():
                 "evidence_status": "DIRECT",
             }],
         },
-        "article_sha256": hashlib.sha256(b"CRM Pricing Guide\0" + text.encode("utf-8")).hexdigest(),
+        "article_sha256": digest,
         "published": False,
     }
 
