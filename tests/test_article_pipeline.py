@@ -1156,6 +1156,20 @@ def test_research_checkpoint_accepts_current_approved_domain():
     assert result is None
 
 
+def test_research_checkpoint_rejects_individually_stale_source_evidence():
+    record = make_research_record()
+    record["sources"][0]["checked_at"] = "2020-01-01T00:00:00+00:00"
+
+    with pytest.raises(ValueError, match="invalid additional source evidence"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+
+
 def test_research_checkpoint_rejects_verified_publisher_date_signals():
     record = make_research_record()
     record["sources"][0]["publisher_date_signals_verified"] = True
@@ -1597,7 +1611,7 @@ def test_changing_additional_sources_invalidates_saved_research(
             {
                 "requested_source_url": url,
                 "source_url": url,
-                "checked_at": f"2026-12-05T12:{index:02d}:00+00:00",
+                "checked_at": datetime.now(timezone.utc).isoformat(),
                 "publisher_date_signals": [],
                 "publisher_date_signals_verified": False,
                 "source_role": "unclassified_publisher",
