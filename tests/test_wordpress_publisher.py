@@ -56,6 +56,9 @@ def reviewed_article():
             "evidence_audit": {"passed": True},
             "gate_report": gate_report,
             "pipeline_contract_id": contract["contract_id"],
+            "article_sha256": hashlib.sha256(
+                b"CRM Pricing Guide\\0" + text.encode("utf-8")
+            ).hexdigest(),
         },
         "approved_for_review": True,
         "pipeline_contract": contract,
@@ -127,6 +130,23 @@ def test_only_unpublished_passing_review_can_be_drafted(monkeypatch, result):
             "crm-pricing", result, client=DraftClient()
         )
 
+
+
+def test_publisher_rejects_quality_report_reused_for_changed_article(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["article"]["article"] += "<p>New unreviewed content.</p>"
+    result["article_sha256"] = hashlib.sha256(
+        result["title"].encode("utf-8")
+        + b"\\0"
+        + result["article"]["article"].encode("utf-8")
+    ).hexdigest()
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
 
 
 def test_publisher_rejects_missing_independent_evidence_gate(monkeypatch):
