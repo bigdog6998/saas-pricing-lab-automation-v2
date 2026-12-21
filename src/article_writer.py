@@ -19,6 +19,9 @@ from .quotation_matching import normalize_quote_text, quote_matches_source
 MAX_RESEARCH_LENGTH = 100000
 MAX_ARTICLE_LENGTH = 100_000
 MAX_SOURCE_CONTENT_LENGTH = 100000
+MAX_CLAIM_TEXT_CHARS = 10_000
+MAX_CLAIM_QUOTE_CHARS = 30_000
+MAX_CLAIM_LEDGER_BYTES = 100_000
 MAX_SOURCE_RECORDS = 10
 MIN_ARTICLE_WORDS = 10
 
@@ -624,6 +627,10 @@ def write_article(
             or not isinstance(item.get("source_url"), str)
             or not isinstance(item.get("quote"), str)
             or not isinstance(item.get("qualification"), str)
+            or len(item["claim"]) > MAX_CLAIM_TEXT_CHARS
+            or len(item["quote"]) > MAX_CLAIM_QUOTE_CHARS
+            or len(item["qualification"]) > MAX_CLAIM_TEXT_CHARS
+            or len(item["source_url"]) > 2048
         ):
             raise ValueError("The claim-level evidence map contains an invalid entry.")
         if item["source_url"] not in source_text_by_url:
@@ -639,15 +646,17 @@ def write_article(
             ):
                 raise ValueError("A direct claim-ledger quotation does not match its fetched source.")
         safe_claim_ledger.append({
-            "claim": item["claim"][:1000],
-            "source_url": item["source_url"][:2048],
-            "exact_quote": item["quote"][:1000],
-            "qualification": item["qualification"][:1000],
+            "claim": item["claim"],
+            "source_url": item["source_url"],
+            "exact_quote": item["quote"],
+            "qualification": item["qualification"],
             "evidence_status": item["evidence_status"],
         })
     if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
         raise ValueError("The claim-level evidence map contains no directly supported claims.")
     claim_ledger_text = json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":"))
+    if len(claim_ledger_text.encode("utf-8")) > MAX_CLAIM_LEDGER_BYTES:
+        raise ValueError("The claim-level evidence ledger exceeds its safe preservation limit.")
     prompt = f"""
 You are an experienced SaaS researcher and editorial writer.
 
