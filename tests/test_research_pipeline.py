@@ -216,6 +216,30 @@ def test_emergency_stop_blocks_research_cache_reuse(tmp_path, monkeypatch):
     assert len(research_calls) == 1
 
 
+def test_legacy_cache_without_model_config_is_refreshed(tmp_path, monkeypatch):
+    cache_dir, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    first = research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+    first.pop("model_config")
+    (cache_dir / "example-topic.json").write_text(
+        json.dumps(first), encoding="utf-8"
+    )
+
+    research_pipeline.research_official_source(
+        "example-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 2
+
+
 def test_model_configuration_change_invalidates_research_cache(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     monkeypatch.setenv("GEMINI_MODEL", "model-one")
