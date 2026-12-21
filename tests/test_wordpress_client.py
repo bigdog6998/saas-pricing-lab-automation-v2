@@ -234,7 +234,7 @@ def test_definite_wordpress_http_error_is_not_treated_as_ambiguous_timeout():
         return []
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "user", "password",
+        "https://staging.saaspricinglab.com", "saas_automation", "password",
         transport=reject_post,
     )
     with pytest.raises(WordPressResponseError):
