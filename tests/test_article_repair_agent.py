@@ -124,11 +124,11 @@ def _repair_inputs():
             "content": content,
         }],
         "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: The Basic plan costs $10 monthly.\\n"
-            f"Source URL: {url}\\n"
-            "Exact quotation: The Basic plan costs $10 monthly.\\n"
-            "Qualification: Monthly price as stated.\\n"
+            "## Claim-Level Evidence Map\n"
+            "Claim: The Basic plan costs $10 monthly.\n"
+            f"Source URL: {url}\n"
+            "Exact quotation: The Basic plan costs $10 monthly.\n"
+            "Qualification: Monthly price as stated.\n"
             "Evidence status: DIRECT"
         ),
         "research_policy": build_research_policy(title=title, prompt=prompt),
