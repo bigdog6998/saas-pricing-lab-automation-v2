@@ -1308,17 +1308,17 @@ def test_claim_evidence_map_binds_each_quote_to_its_named_source():
         },
     ]
     brief = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        "Source URL: https://vendor.example/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: none stated\\n"
-        "Evidence status: DIRECT\\n\\n"
-        "Claim: The review describes setup as straightforward.\\n"
-        "Source URL: https://publisher.example/review\\n"
-        "Exact quotation: The review describes setup as straightforward.\\n"
-        "Qualification: none stated\\n"
-        "Evidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        "Source URL: https://vendor.example/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: none stated\n"
+        "Evidence status: DIRECT\n\n"
+        "Claim: The review describes setup as straightforward.\n"
+        "Source URL: https://publisher.example/review\n"
+        "Exact quotation: The review describes setup as straightforward.\n"
+        "Qualification: none stated\n"
+        "Evidence status: DIRECT\n"
     )
     verified = research_pipeline.validate_claim_evidence_map(brief, sources)
     assert [item["source_url"] for item in verified] == [
