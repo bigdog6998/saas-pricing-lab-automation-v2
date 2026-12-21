@@ -60,6 +60,16 @@ def _stub_independent_evidence_audit(monkeypatch):
         lambda article, research_record, previous_audit, preflight_report=None:
             article_pipeline.audit_article_claims(article, research_record, preflight_report),
     )
+    monkeypatch.setattr(
+        article_pipeline,
+        "run_assistant_suite",
+        lambda **kwargs: {
+            "passed": True,
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+            "assistants": [],
+        },
+    )
 from src.progress_store import get_topic_progress, save_progress
 
 
