@@ -1511,6 +1511,55 @@ def test_research_readiness_allows_ready_brief_with_out_of_scope_gaps():
     assert "annual billing conditions" in result["critical_gaps"]
 
 
+
+
+
+def test_research_claim_ledger_snapshot_rejects_tampered_structured_ledger():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Basic plan costs $10 per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Basic plan costs $10 per month.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Basic plan costs $10 per month.\\n"
+        "Qualification: Monthly price as stated.\\n"
+        "Evidence status: DIRECT"
+    )
+    record = {
+        "research": brief,
+        "sources": source,
+        "claim_evidence_map": [{
+            "claim": "The Basic plan costs $100 per month.",
+            "source_url": "https://example.com/pricing",
+            "quote": "The Basic plan costs $10 per month.",
+            "qualification": "Monthly price as stated.",
+            "evidence_status": "DIRECT",
+        }],
+    }
+    with pytest.raises(ValueError, match="does not match the original research brief"):
+        research_pipeline.validate_research_claim_ledger_snapshot(record)
+
+
+def test_research_claim_ledger_snapshot_accepts_exact_original_ledger():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Basic plan costs $10 per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Basic plan costs $10 per month.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Basic plan costs $10 per month.\\n"
+        "Qualification: Monthly price as stated.\\n"
+        "Evidence status: DIRECT"
+    )
+    parsed = research_pipeline.validate_claim_evidence_map(brief, source)
+    record = {"research": brief, "sources": source, "claim_evidence_map": parsed}
+    assert research_pipeline.validate_research_claim_ledger_snapshot(record) == parsed
+
+
 def test_claim_evidence_map_checks_exact_quotes_and_source_urls():
     source = [{"source_url": "https://example.com/pricing", "content": "The Starter plan costs $20 per month."}]
     brief = (
