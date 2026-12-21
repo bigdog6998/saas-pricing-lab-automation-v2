@@ -17,7 +17,7 @@ class SiteRegistryError(ValueError):
 def _https_url(value, field, site_id):
     if not isinstance(value, str) or not value:
         raise SiteRegistryError(f"{field} is required for site {site_id}.")
-    if any(character.isspace() for character in value):
+    if any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in value) or "\\" in value:
         raise SiteRegistryError(f"{field} must be a clean HTTPS URL for site {site_id}.")
     try:
         parsed = urlparse(value)
