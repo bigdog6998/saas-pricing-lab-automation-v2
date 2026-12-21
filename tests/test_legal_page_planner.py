@@ -76,6 +76,6 @@ def test_legal_draft_slugs_match_wordpress_page_registry():
         "terms_of_use",
         "general_disclaimer",
         "contact",
-        "editorial",
-        "corrections",
+        "editorial_policy",
+        "corrections_policy",
     ]
