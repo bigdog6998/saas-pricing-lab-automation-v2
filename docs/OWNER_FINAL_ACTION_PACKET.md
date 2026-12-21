@@ -16,7 +16,7 @@ This packet consolidates owner-only decisions and external account checks so the
 - [x] PR #139 refreshed the current status and activation documentation; all required checks passed and it was merged.
 - [x] PR #70 was closed as superseded: the exact dedicated `saas_automation` role is already enforced in `main`.
 - [x] PR #103 was closed as superseded: the current read-only audit preserves partial technical results and fails safely when the public inventory is unavailable.
-- [ ] Review PR #128 (read-only slug conflicts across registered WordPress content types) before deciding whether to merge. Dependabot PRs remain separate dependency-review items.
+- [x] PR #128 (read-only slug conflicts across registered WordPress content types) was merged on 2026-12-16; the diagnostic remains read-only and checks other registered content types. Dependabot PRs remain separate dependency-review items.
 - [ ] If a future run is marked failed without accessible step logs, open the repository's **Actions** tab, select the failed run, then open its failed job to inspect the first red step. A screenshot of the failure summary/step name (with secrets hidden) is enough; never paste credentials or raw environment values into chat.
 
 ## 2. Full website backup and recovery — DirectAdmin / SpeedyConnect
