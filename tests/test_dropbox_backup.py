@@ -791,3 +791,46 @@ def test_dropbox_upload_rejects_malformed_acknowledgements(tmp_path, monkeypatch
 
     with pytest.raises(BackupError, match="did not confirm"):
         client.upload(archive, "/snapshots/snapshot.zip")
+
+
+
+def test_restore_rejects_invalid_progress_state_before_accepting_directory(tmp_path):
+    source = _source(tmp_path)
+    (source / "progress.json").write_text('{"unexpected": true}', encoding="utf-8")
+    archive = tmp_path / "invalid-progress.zip"
+    create_backup_archive(source, archive)
+    destination = tmp_path / "restored"
+
+    with pytest.raises(BackupError, match="application validation"):
+        restore_backup_archive(archive, destination)
+
+    assert destination.exists()
+    assert list(destination.iterdir()) == []
+
+
+def test_restore_rejects_invalid_topic_registry_before_accepting_directory(tmp_path):
+    source = _source(tmp_path)
+    (source / "topics.json").write_text('{"version": 1, "topics": {"x": {}}}', encoding="utf-8")
+    archive = tmp_path / "invalid-topics.zip"
+    create_backup_archive(source, archive)
+    destination = tmp_path / "restored"
+
+    with pytest.raises(BackupError, match="application validation"):
+        restore_backup_archive(archive, destination)
+
+    assert destination.exists()
+    assert list(destination.iterdir()) == []
+
+
+def test_restore_rejects_malformed_optional_gemini_ledger(tmp_path):
+    source = _source(tmp_path)
+    (source / "gemini_usage.json").write_text('{"version": 2, "days": [], "months": {}}', encoding="utf-8")
+    archive = tmp_path / "invalid-ledger.zip"
+    create_backup_archive(source, archive)
+    destination = tmp_path / "restored"
+
+    with pytest.raises(BackupError, match="Gemini usage ledger failed validation"):
+        restore_backup_archive(archive, destination)
+
+    assert destination.exists()
+    assert list(destination.iterdir()) == []
