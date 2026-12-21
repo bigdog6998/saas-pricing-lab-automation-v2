@@ -18,6 +18,9 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
         "Research, independent fact-checking, citation verification, specialist",
         "final approval remain mandatory",
         "Repair cannot approve its own work",
+        "do not substitute",
+        "visible punctuation glyphs",
+        "match the source exactly",
     ):
         assert phrase in policy
 
