@@ -24,6 +24,7 @@ CONTACT_EMAIL_CONFIGURED = bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", CONTAC
 MAX_RESPONSE_BYTES = 1_000_000
 MAX_CONTENT_LENGTH = 100_000
 MAX_TITLE_LENGTH = 200
+MANAGED_PAGE_MARKER = "<p>STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION.</p>"
 VERIFY_ATTEMPTS = 5
 VERIFY_DELAY_SECONDS = 0.5
 LOOKUP_STATUSES = ("draft", "private", "publish", "pending", "future")
@@ -139,9 +140,7 @@ class PageSpec:
 def _page(slug: str, title: str, sections: list[tuple[str | None, str]]) -> PageSpec:
     # Every managed page is created as a staging draft. Keep a visible review
     # marker so boilerplate is not mistaken for owner-approved publication copy.
-    blocks = [
-        "<p>STAGING DRAFT — OWNER REVIEW REQUIRED BEFORE PUBLICATION.</p>"
-    ]
+    blocks = [MANAGED_PAGE_MARKER]
     for heading, paragraph in sections:
         if heading:
             blocks.append(f"<h2>{escape(heading)}</h2>")
@@ -260,6 +259,8 @@ def _validate_page(spec: PageSpec) -> None:
     if not isinstance(spec.content, str) or not spec.content.strip() or len(spec.content) > MAX_CONTENT_LENGTH:
         raise ValueError("Page content is invalid.")
     _validate_managed_markup(spec.content)
+    if not spec.content.startswith(MANAGED_PAGE_MARKER):
+        raise ValueError("Managed page content must retain the staging ownership marker.")
     if CONTACT_EMAIL not in spec.content:
         raise ValueError("Every managed page must include the approved contact email.")
 
@@ -342,12 +343,22 @@ class WordPressPageBuilder:
                 found[page_id] = page
         return list(found.values())
 
-    def _matches(self, page, spec):
+    def _is_managed_draft(self, page, spec):
+        """Recognize only a draft carrying this builder's visible ownership marker."""
+        title = self._raw(page.get("title")) if isinstance(page, dict) else None
+        content = self._raw(page.get("content")) if isinstance(page, dict) else None
         return (
             isinstance(page, dict)
             and page.get("slug") == spec.slug
             and page.get("status") == "draft"
-            and self._raw(page.get("title")) == spec.title
+            and title == spec.title
+            and isinstance(content, str)
+            and content.startswith(MANAGED_PAGE_MARKER)
+        )
+
+    def _matches(self, page, spec):
+        return (
+            self._is_managed_draft(page, spec)
             and self._raw(page.get("content")) == spec.content
             and isinstance(page.get("id"), int)
             and not isinstance(page.get("id"), bool)
@@ -401,6 +412,10 @@ class WordPressPageBuilder:
             if page.get("status") != "draft":
                 raise PageBuilderConflictError(
                     "A non-draft page uses a managed slug; published or scheduled pages are never modified."
+                )
+            if not self._is_managed_draft(page, spec):
+                raise PageBuilderConflictError(
+                    "An existing draft uses a managed slug but lacks the expected ownership marker; no changes were made."
                 )
             page_id = page.get("id")
             if not isinstance(page_id, int) or isinstance(page_id, bool) or page_id <= 0:
