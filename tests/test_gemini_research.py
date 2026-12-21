@@ -207,6 +207,9 @@ def test_readiness_recovery_uses_strict_plain_text_protocol(monkeypatch):
     assert "Core questions covered: What plans and prices are documented?" in result
     assert "Critical gaps: Independent market comparison is not covered." in result
     assert "Return exactly these three plain-text lines" in fake_client.received_prompt
+    assert "EXISTING RESEARCH BRIEF:" in fake_client.received_prompt
+    assert "FETCHED OFFICIAL SOURCE TEXT:" not in fake_client.received_prompt
+    assert "Official source: Starter costs $20 per month." not in fake_client.received_prompt
     assert "Return ONLY valid JSON" not in fake_client.received_prompt
     assert fake_client.received_config.max_output_tokens == 300
     assert fake_client.received_config.response_schema is None
