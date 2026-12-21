@@ -88,6 +88,27 @@ def test_invalid_original_quote_becomes_actionable_repair_finding():
     assert report["findings"][0]["sentence"] == article_sentences(article)[0]
 
 
+
+def test_quote_repair_fails_closed_when_audit_sentence_mapping_is_wrong():
+    article = 'The vendor states “fabricated quotation”.'
+    audit = {
+        "passed": True,
+        "errors": [],
+        "sentences": [{
+            "text": "A different sentence was reviewed.",
+            "verdict": "supported",
+            "source_url": "https://example.com/pricing",
+            "quote": "Official pricing details.",
+        }],
+    }
+    error = article_pipeline.PublishedQuotationLedgerMismatchError(
+        "fabricated quotation", "not_found_in_fetched_source"
+    )
+
+    with pytest.raises(ValueError, match="sentence mapping is inconsistent"):
+        article_pipeline._attach_quote_integrity_failure(article, audit, error)
+
+
 def test_all_invalid_original_quotes_are_mapped_for_one_repair_attempt():
     article = (
         'The vendor states “fabricated quotation alpha”. '
