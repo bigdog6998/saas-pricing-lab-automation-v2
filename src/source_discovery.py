@@ -4,6 +4,7 @@ The curated source catalogue is not a discovery boundary. Search results are
 untrusted candidates; evidence requires safe fetching, deduplication, and
 claim-appropriate source-quality review.
 """
+import ipaddress
 import os
 from urllib.parse import parse_qs, urlparse
 
@@ -54,6 +55,18 @@ def validate_discovered_source_url(url):
     ):
         raise ValueError("Discovered source URL failed HTTPS safety checks.")
     hostname = normalize_hostname(parsed.hostname)
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        normalized_host = hostname.casefold().rstrip(".")
+        if (
+            normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+        ):
+            raise ValueError("Discovered source URL must not target a local host.")
+    else:
+        if not address.is_global:
+            raise ValueError("Discovered source URL must not target a local or private address.")
     if parsed.path.lower().endswith((".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")):
         raise ValueError("Direct document downloads are not supported by the HTML research fetcher.")
     if hostname in BLOCKED_DISCOVERY_HOSTS or any(
