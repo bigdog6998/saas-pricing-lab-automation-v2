@@ -2232,3 +2232,17 @@ def test_claim_evidence_map_preserves_multiline_qualifications():
         "The listed amount applies to monthly billing only. "
         "Regional taxes may apply."
     )
+
+
+def test_quote_mismatch_error_preserves_complete_bounded_claim_and_quote():
+    claim = "claim-" + ("c" * 10_100)
+    quotation = "quote-" + ("q" * 30_100)
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim=claim,
+        source_url="https://vendor.example/pricing",
+        quotation=quotation,
+    )
+    assert error.claim == claim[:10_000]
+    assert error.quotation == quotation[:30_000]
+    assert error.source_url == "https://vendor.example/pricing"
