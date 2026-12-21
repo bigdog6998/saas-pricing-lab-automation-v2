@@ -272,7 +272,7 @@ def test_article_writer_rejects_non_direct_claim_from_unknown_source(monkeypatch
             primary_keyword="best CRM software",
         )
 
-    assert fake_client.models.calls == 0
+    assert fake_client.models.contents is None
     assert fake_client.closed is False
 
 
