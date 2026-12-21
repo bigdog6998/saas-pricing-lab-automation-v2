@@ -468,13 +468,14 @@ LEDGER CONSTRAINTS:
             "required": ["patches"],
         }
         generation_config = genai_types.GenerateContentConfig(
-            max_output_tokens=32768,
+            # Repair returns compact exact-span patches, never a replacement
+            # article. 8K leaves room for many corrections without an oversized
+            # completion allowance that a patch-only response does not need.
+            max_output_tokens=8192,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
             thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
         )
-        # Preserve the full article rather than allowing a short default
-        # completion to silently replace a substantive draft with a summary.
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
             config=generation_config,
