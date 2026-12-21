@@ -54,9 +54,9 @@ class ClaimEvidenceQuoteMismatchError(ValueError):
 
     def __init__(self, message, *, claim="", source_url="", quotation=""):
         super().__init__(message)
-        self.claim = str(claim)[:1000]
+        self.claim = str(claim)[:10_000]
         self.source_url = str(source_url)[:2048]
-        self.quotation = str(quotation)[:1000]
+        self.quotation = str(quotation)[:30_000]
 
 
 class InsufficientResearchEvidenceError(RuntimeError):
