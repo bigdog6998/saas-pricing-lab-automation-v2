@@ -491,3 +491,37 @@ def test_page_diagnostic_queries_each_managed_page_status_once():
     wordpress_page_diagnostic._unexpected_slug_candidates(builder, PAGES[:1])
     assert builder.statuses == [*LOOKUP_STATUSES, "trash"]
     assert len(builder.statuses) == len(set(builder.statuses))
+
+
+
+def test_unmanaged_draft_with_managed_slug_is_never_overwritten():
+    spec = PAGES[0]
+    unrelated = response_page(spec)
+    unrelated["content"] = {"raw": "<p>Owner's unrelated draft.</p>"}
+    transport = FakeTransport(pages=[unrelated])
+    builder = make_builder(transport)
+    with pytest.raises(PageBuilderConflictError, match="lacks the expected ownership marker"):
+        builder.upsert_draft(spec)
+    assert not any(call[0] == "POST" for call in transport.calls)
+
+
+def test_managed_slug_draft_with_changed_title_is_never_overwritten():
+    spec = PAGES[0]
+    unrelated = response_page(spec)
+    unrelated["title"] = {"raw": "A different owner draft"}
+    transport = FakeTransport(pages=[unrelated])
+    builder = make_builder(transport)
+    with pytest.raises(PageBuilderConflictError, match="lacks the expected ownership marker"):
+        builder.upsert_draft(spec)
+    assert not any(call[0] == "POST" for call in transport.calls)
+
+
+def test_custom_managed_page_must_retain_visible_ownership_marker():
+    spec = PageSpec(
+        slug="about",
+        title="About",
+        content=f"<p>Owner's page content. {page_builder_module.CONTACT_EMAIL}</p>",
+    )
+    builder = make_builder(FakeTransport())
+    with pytest.raises(ValueError, match="ownership marker"):
+        builder.upsert_draft(spec)
