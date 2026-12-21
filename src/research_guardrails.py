@@ -665,15 +665,29 @@ def build_safeguard_writing_guidance(research_record):
     if not isinstance(research_record, dict):
         raise ValueError("Safeguard-guided writing requires a research record.")
 
+    policy = _validated_policy(research_record)
+    if not isinstance(policy, dict):
+        raise ValueError("Safeguard-guided writing requires the topic research policy.")
+
     audit = research_record.get("source_quality_audit")
+    sources = research_record.get("sources")
     if not isinstance(audit, dict) or audit.get("status") != "pass":
         raise ValueError(
             "Safeguard-guided writing requires a passed source-quality audit."
         )
-
-    policy = research_record.get("research_policy")
-    if not isinstance(policy, dict):
-        raise ValueError("Safeguard-guided writing requires the topic research policy.")
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("Safeguard-guided writing requires fetched source records.")
+    expected_audit = evaluate_research_sources({
+        "sources": sources,
+        "research_policy": policy,
+        "title": research_record.get("title", ""),
+        "prompt": research_record.get("prompt", ""),
+        "vendor_domains": research_record.get("vendor_domains", []),
+    })
+    if audit != expected_audit or expected_audit.get("status") != "pass":
+        raise ValueError(
+            "Safeguard-guided writing requires a current source audit matching the exact evidence and policy snapshot."
+        )
 
     claim_map = research_record.get("claim_evidence_map")
     if not isinstance(claim_map, list) or not claim_map:
