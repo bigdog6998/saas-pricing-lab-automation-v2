@@ -14,6 +14,7 @@ from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
+from .research_pipeline import validate_research_claim_ledger_snapshot
 
 MAX_REPAIR_ARTICLE_CHARS = 100_000
 MAX_REPAIR_DIAGNOSTIC_CHARS = 12000
@@ -242,8 +243,8 @@ def repair_article(article, research_record, diagnostics, title,
         for item in sources
     ], ensure_ascii=False, separators=(",", ":"))
 
-    claim_ledger = research_record.get("claim_evidence_map")
-    if not isinstance(claim_ledger, list) or not claim_ledger:
+    claim_ledger = validate_research_claim_ledger_snapshot(research_record)
+    if not claim_ledger:
         raise ValueError("Repair agent requires the validated claim-level evidence map.")
     source_text_by_url = {item["source_url"]: item["content"] for item in sources}
     safe_claim_ledger = []
