@@ -493,20 +493,6 @@ def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkey
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
     from src import source_discovery
 
-    policy = {
-        "version": 99, "topic_class": "test_market",
-        "minimum_sources": 1, "minimum_domains": 1,
-        "minimum_independent_domains": 0,
-        "target_sources": 5, "target_domains": 3,
-        "target_independent_domains": 2, "maximum_sources": 10,
-        "rationale": "Broader discovery is preferred, not mandatory.",
-        "decision_rule": "One verified source is the floor; claims must remain narrow.",
-    }
-    monkeypatch.setattr(
-        research_pipeline, "build_research_policy",
-        lambda title="", prompt="": policy,
-    )
-
     def failed_discovery(**kwargs):
         raise TimeoutError("Grounded search timed out")
 
@@ -526,27 +512,14 @@ def test_discovery_failure_does_not_discard_one_verified_source(tmp_path, monkey
     assert len(fetch_calls) == 1
     assert len(research_calls) == 1
 
-
 def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
-    strict_policy = {
-        "version": 99,
-        "topic_class": "test_market",
-        "minimum_sources": 2,
-        "minimum_domains": 2,
-        "minimum_independent_domains": 1,
-        "target_sources": 2,
-        "target_domains": 2,
-        "target_independent_domains": 1,
-        "maximum_sources": 10,
-        "rationale": "Test-only stricter evidence floor.",
-        "decision_rule": "Do not draft until evidence floors pass.",
-    }
-    monkeypatch.setattr(
-        research_pipeline,
-        "build_research_policy",
-        lambda title="", prompt="": strict_policy,
-    )
+
+    def failed_fetch(url, approved_domains):
+        fetch_calls.append((url, approved_domains))
+        raise TimeoutError("Official source timed out")
+
+    monkeypatch.setattr(research_pipeline, "fetch_official_page", failed_fetch)
     with pytest.raises(research_pipeline.InsufficientResearchEvidenceError) as caught:
         research_pipeline.research_official_source(
             "example-topic",
@@ -556,14 +529,13 @@ def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path,
             vendor_domains=["example.com"],
         )
     diagnostics = caught.value.diagnostics
-    assert diagnostics["required_sources"] == 2
-    assert diagnostics["actual_sources"] == 1
-    assert diagnostics["required_independent_domains"] == 1
+    assert diagnostics["required_sources"] == 1
+    assert diagnostics["actual_sources"] == 0
+    assert diagnostics["required_independent_domains"] == 0
     assert diagnostics["actual_independent_domains"] == 0
-    assert diagnostics["source_inventory"][0]["source_role"] == "vendor_primary"
+    assert diagnostics["source_inventory"] == []
     assert len(fetch_calls) == 1
     assert research_calls == []
-
 
 def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
     _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
