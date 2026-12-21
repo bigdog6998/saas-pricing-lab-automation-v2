@@ -76,6 +76,40 @@ def test_invalid_job_is_rejected_before_pipeline(monkeypatch, job):
         job_runner.run_configured_job(json.dumps(job))
 
 
+def test_generated_comparison_jobs_receive_full_queue_validation(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.delenv("ARTICLE_JOBS_JSON", raising=False)
+    monkeypatch.delenv("ARTICLE_JOB_JSON", raising=False)
+    monkeypatch.setattr(job_runner, "load_article_jobs", lambda raw=None: [valid_job()])
+    generated = {
+        **valid_job(),
+        "topic_id": "generated-comparison",
+        "title": "Vendor A vs Vendor B Pricing",
+        "approved_domains": [f"vendor{i}.example" for i in range(11)],
+        "vendor_domains": [],
+        "primary_keyword": "Vendor A vs Vendor B pricing",
+        "additional_source_urls": ["https://vendor0.example/pricing"],
+    }
+    monkeypatch.setattr(
+        job_runner,
+        "discover_comparison_jobs",
+        lambda jobs: [generated],
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail(
+            "Generated jobs must pass the same schema validation as configured jobs."
+        ),
+    )
+
+    with pytest.raises(ValueError, match="approved domains are invalid"):
+        job_runner.run_configured_job()
+
+
 def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
     job = valid_job()
     checkpoint = {
