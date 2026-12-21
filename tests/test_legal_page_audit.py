@@ -106,3 +106,9 @@ def test_general_disclaimer_uses_wordpress_canonical_slug():
     assert disclaimer["status"] == "published"
     assert disclaimer["published_page_id"] == 77
     assert disclaimer["slug"] == "general-disclaimer"
+
+
+@pytest.mark.parametrize("invalid_id", [0, -1, True])
+def test_published_page_requires_positive_non_boolean_id(invalid_id):
+    with pytest.raises(ValueError, match="valid ID"):
+        audit_legal_pages([page(invalid_id, "About", "about")])
