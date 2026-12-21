@@ -366,7 +366,7 @@ def test_dropbox_upload_uses_add_only_and_conflict_protection(tmp_path, monkeypa
         captured.update({"url": url, "data": data, "headers": headers})
         return json.dumps({
             "path_lower": "/snapshots/snapshot.zip",
-            "path_display": "/snapshots/saas-pricing-lab-12345-1.zip",
+            "path_display": "/snapshots/snapshot.zip",
             "size": len(data),
             "rev": "rev-1",
         }).encode()
@@ -699,3 +699,24 @@ def test_backup_manifest_rejects_boolean_format_version(tmp_path):
 
     with pytest.raises(BackupError, match="manifest is invalid"):
         verify_backup_archive(changed)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        [],
+        {"path_lower": "/snapshots/snapshot.zip", "path_display": "/other/snapshot.zip", "size": 10, "rev": "rev"},
+        {"path_lower": "/snapshots/snapshot.zip", "path_display": "/snapshots/snapshot.zip", "size": True, "rev": "rev"},
+        {"path_lower": "/snapshots/snapshot.zip", "path_display": "/snapshots/snapshot.zip", "size": 10, "rev": ""},
+    ],
+)
+def test_dropbox_upload_rejects_malformed_acknowledgements(tmp_path, monkeypatch, response):
+    client = DropboxClient("key", "secret", "refresh")
+    root = _source(tmp_path)
+    archive = tmp_path / "snapshot.zip"
+    create_backup_archive(root, archive)
+    monkeypatch.setattr(client, "access_token", lambda: "short-lived-token")
+    monkeypatch.setattr(client, "_request", lambda *args: json.dumps(response).encode())
+
+    with pytest.raises(BackupError, match="did not confirm"):
+        client.upload(archive, "/snapshots/snapshot.zip")
