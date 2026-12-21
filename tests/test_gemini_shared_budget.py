@@ -56,6 +56,23 @@ def test_invalid_site_identifier_fails_closed(monkeypatch, tmp_path, site_id):
         reserve_gemini_request("model-a", "prompt")
 
 
+@pytest.mark.parametrize("days,months", [
+    ({"not-a-date": {"requests": 1, "input_chars": 1}}, {}),
+    ({"2026-02-30": {"requests": 1, "input_chars": 1}}, {}),
+    ({}, {"2026-13": {"requests": 1, "input_chars": 1}}),
+    ({}, {"2026-1": {"requests": 1, "input_chars": 1}}),
+])
+def test_malformed_usage_period_keys_fail_closed(monkeypatch, tmp_path, days, months):
+    path = tmp_path / "bad-periods.json"
+    path.write_text(json.dumps({
+        "version": 1, "days": days, "months": months,
+    }), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+
+    with pytest.raises(GeminiBudgetExceeded, match="usage key is invalid"):
+        reserve_gemini_request("model-a", "prompt")
+
+
 def test_malformed_site_history_fails_closed(monkeypatch, tmp_path):
     path = tmp_path / "bad.json"
     path.write_text(json.dumps({
