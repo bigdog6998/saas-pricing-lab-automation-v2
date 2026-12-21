@@ -12,6 +12,7 @@ from .research_pipeline import (
     validate_topic_id,
     valid_https_url,
     valid_timestamp,
+    cache_is_fresh,
     MAX_RESEARCH_CONTENT,
     MAX_SOURCE_CONTENT,
     MAX_COMBINED_SOURCE_CONTENT,
@@ -383,6 +384,10 @@ def validate_research_checkpoint(
     if not valid_timestamp(research_record["checked_at"]):
         raise ValueError(
             "Saved research checkpoint contains an invalid verification date."
+        )
+    if not cache_is_fresh(research_record["checked_at"]):
+        raise ValueError(
+            "Saved research checkpoint is older than the 24-hour evidence freshness window."
         )
 
     research = research_record["research"]
