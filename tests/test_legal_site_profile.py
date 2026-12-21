@@ -21,7 +21,7 @@ def test_profile_preserves_confirmed_brand_contact_and_purpose():
 
 def test_unverified_privacy_facts_remain_visible_as_missing():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
-    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
     for field in (
         "cookies_and_storage",
         "adsense_data_use_and_cookies",
@@ -36,8 +36,8 @@ def test_unverified_privacy_facts_remain_visible_as_missing():
 
 def test_profile_does_not_claim_adsense_is_active_or_ga_is_installed():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
-    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
-    editorial = next(page for page in result["pages"] if page["slug"] == "editorial")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
+    editorial = next(page for page in result["pages"] if page["slug"] == "editorial-policy")
     assert "not been approved or activated" in privacy["content"]
     assert "not installed or active to the owner's knowledge" in privacy["content"]
     assert "planned revenue source" in editorial["content"]
@@ -45,14 +45,14 @@ def test_profile_does_not_claim_adsense_is_active_or_ga_is_installed():
 
 def test_planned_automation_is_not_described_as_already_active():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
-    corrections = next(page for page in result["pages"] if page["slug"] == "corrections")
+    corrections = next(page for page in result["pages"] if page["slug"] == "corrections-policy")
     assert "planned capability, not a claim" in corrections["content"]
 
 
 def test_unverified_operator_and_privacy_practices_are_not_filled_by_assumption():
     result = build_legal_page_plan(SAAS_PRICING_LAB_PROFILE)
-    privacy = next(page for page in result["pages"] if page["slug"] == "privacy")
-    terms = next(page for page in result["pages"] if page["slug"] == "terms")
+    privacy = next(page for page in result["pages"] if page["slug"] == "privacy-policy")
+    terms = next(page for page in result["pages"] if page["slug"] == "terms-of-use")
     contact = next(page for page in result["pages"] if page["slug"] == "contact")
 
     for field in (
