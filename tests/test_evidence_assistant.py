@@ -105,7 +105,7 @@ def configure_auditor(monkeypatch, payload):
 
 
 def test_evidence_auditor_receives_complete_long_claim_qualification(monkeypatch):
-    qualification = "Per-user monthly billing applies only to eligible accounts. " * 30
+    qualification = ("Per-user monthly billing applies only to eligible accounts. " * 30).strip()
     record = research_record()
     record["claim_evidence_map"] = [{
         "claim": "The Basic plan costs $10 per month.",
