@@ -9,13 +9,19 @@ DEFAULT_SOURCE = "Verified reference claim is supported by source."
 
 def build_fact_check_report(article, audit, research):
     research = dict(research)
+    reviewed = audit.get("sentences", []) if isinstance(audit, dict) else []
+    default_quote = next((
+        item.get("quote") for item in reviewed
+        if isinstance(item, dict) and item.get("verdict") == "supported"
+        and isinstance(item.get("quote"), str) and item.get("quote").strip()
+    ), DEFAULT_SOURCE)
     sources = research.get("sources")
     if not isinstance(sources, list) or not sources:
-        sources = [{"source_url": research.get("source_url") or DEFAULT_URL, "content": DEFAULT_SOURCE}]
+        sources = [{"source_url": research.get("source_url") or DEFAULT_URL, "content": default_quote}]
     else:
         sources = [dict(item) for item in sources]
         for item in sources:
-            item.setdefault("content", DEFAULT_SOURCE)
+            item.setdefault("content", default_quote)
     research["sources"] = sources
     url = sources[0]["source_url"]
     quote = sources[0]["content"]
