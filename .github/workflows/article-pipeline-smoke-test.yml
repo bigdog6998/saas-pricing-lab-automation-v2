@@ -93,12 +93,15 @@ jobs:
           import json
           import sys
           from pathlib import Path
-          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
 
           try:
-              raw = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+              raw = json.loads(
+                  Path(sys.argv[1]).read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
               _normalize_ledger(raw)
-          except (OSError, UnicodeDecodeError, json.JSONDecodeError, GeminiBudgetExceeded, ValueError) as error:
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
               print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
               raise SystemExit(1)
           PY
@@ -125,12 +128,18 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          ledger = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"))
-          if (not isinstance(ledger, dict) or ledger.get("version") not in (1, 2)
-                  or not isinstance(ledger.get("days"), dict)
-                  or not isinstance(ledger.get("months"), dict)
-                  or (ledger.get("version") == 2 and not isinstance(ledger.get("sites"), dict))):
-              raise SystemExit("Gemini usage ledger is invalid; refusing to run.")
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
+
+          try:
+              ledger = json.loads(
+                  Path("data/gemini_usage.json").read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
+              _normalize_ledger(ledger)
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
+              raise SystemExit(
+                  f"Gemini usage ledger is invalid; refusing to run: {type(error).__name__}"
+              ) from error
           PY
 
       - name: Run isolated article pipeline test
