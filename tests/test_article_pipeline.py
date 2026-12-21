@@ -219,7 +219,7 @@ def make_research_record(title="CRM Software Pricing Guide", research_prompt="Re
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
         f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
-        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(sources)
     )
     record = {
@@ -1156,6 +1156,37 @@ def test_research_checkpoint_accepts_current_approved_domain():
     assert result is None
 
 
+def test_research_checkpoint_rejects_verified_publisher_date_signals():
+    record = make_research_record()
+    record["sources"][0]["publisher_date_signals_verified"] = True
+
+    with pytest.raises(ValueError, match="invalid additional source evidence"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+
+
+def test_research_checkpoint_rejects_malformed_publisher_date_signals():
+    record = make_research_record()
+    record["sources"][0]["publisher_date_signals"] = [
+        {"signal_type": "invented", "value": "2026-12-01",
+         "source": "html_meta:date", "verification_status": "unverified"}
+    ]
+
+    with pytest.raises(ValueError, match="invalid additional source evidence"):
+        article_pipeline.validate_research_checkpoint(
+            record,
+            "crm-pricing",
+            "Research official CRM pricing.",
+            "https://example.com/pricing",
+            approved_domains=["example.com"],
+        )
+
+
 def test_research_checkpoint_rejects_forged_independent_publisher_role():
     record = make_research_record()
     record["sources"][0]["source_role"] = "industry_reporting"
@@ -1577,7 +1608,7 @@ def test_changing_additional_sources_invalidates_saved_research(
         evidence = "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
             f"SOURCE ROLE: {item.get('source_role', 'unclassified_publisher')}\n"
-            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(records)
         )
         return {
@@ -2187,7 +2218,7 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
     research_record["source_content"] = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
         f"SOURCE ROLE: {item['source_role']}\n"
-        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(accepted_sources)
     )
     research_record["source_content_length"] = len(
