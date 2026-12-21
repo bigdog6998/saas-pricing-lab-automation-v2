@@ -315,9 +315,19 @@ class WordPressPageBuilder:
             if not isinstance(result, list):
                 raise PageBuilderError("WordPress returned an invalid page lookup.")
             for page in result:
-                if not isinstance(page, dict) or not isinstance(page.get("id"), int):
-                    raise PageBuilderError("WordPress returned an invalid page lookup.")
-                found[page["id"]] = page
+                page_id = page.get("id") if isinstance(page, dict) else None
+                if (
+                    not isinstance(page, dict)
+                    or not isinstance(page_id, int)
+                    or isinstance(page_id, bool)
+                    or page_id <= 0
+                    or page.get("slug") != slug
+                    or page.get("status") != status
+                ):
+                    raise PageBuilderError(
+                        "WordPress returned an invalid or mismatched page lookup."
+                    )
+                found[page_id] = page
         return list(found.values())
 
     def _matches(self, page, spec):
