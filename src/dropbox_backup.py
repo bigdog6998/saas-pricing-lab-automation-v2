@@ -39,6 +39,17 @@ class DropboxNotFoundError(BackupError):
     """Dropbox confirmed that a requested folder path does not exist."""
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Do not forward Dropbox authorization headers to redirect targets."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _dropbox_opener():
+    return urllib.request.build_opener(_NoRedirectHandler())
+
+
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -301,7 +312,7 @@ class DropboxClient:
     def _request(self, url: str, data: bytes, headers: dict) -> bytes:
         request = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with _dropbox_opener().open(request, timeout=self.timeout) as response:
                 raw = response.read(MAX_API_RESPONSE_BYTES + 1)
                 if len(raw) > MAX_API_RESPONSE_BYTES:
                     raise BackupError("Dropbox API response exceeded the safe size limit.")
@@ -522,7 +533,7 @@ class DropboxClient:
                 temporary = Path(handle.name)
                 total = 0
                 try:
-                    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    with _dropbox_opener().open(request, timeout=self.timeout) as response:
                         while True:
                             # Read at most one bounded chunk beyond the limit.
                             chunk = response.read(min(1024 * 1024, MAX_ARCHIVE_BYTES - total + 1))
