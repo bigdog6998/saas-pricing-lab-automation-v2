@@ -82,6 +82,8 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         left_keyword = left.get("primary_keyword", "")
         right_keyword = right.get("primary_keyword", "")
+        if not isinstance(left_keyword, str) or not isinstance(right_keyword, str):
+            continue
         left_vendor = re.sub(r"\s+pricing$", "", left_keyword, flags=re.I).strip()
         right_vendor = re.sub(r"\s+pricing$", "", right_keyword, flags=re.I).strip()
         if not left_vendor or not right_vendor:
@@ -107,9 +109,16 @@ def discover_comparison_jobs(base_jobs, pairs_path=DEFAULT_COMPARISON_PAIRS_PATH
 
         source_url = left.get("source_url")
         additional_source_url = right.get("source_url")
-        domains = sorted(set(
-            left.get("approved_domains", []) + right.get("approved_domains", [])
-        ))
+        left_domains = left.get("approved_domains")
+        right_domains = right.get("approved_domains")
+        if (
+            not isinstance(left_domains, (list, tuple))
+            or not isinstance(right_domains, (list, tuple))
+            or any(not isinstance(domain, str) for domain in left_domains)
+            or any(not isinstance(domain, str) for domain in right_domains)
+        ):
+            continue
+        domains = sorted(set(left_domains + right_domains))
         # A generated pair must fit the same bounded allowlist as a manually
         # configured job. Skip oversized pairs rather than letting one bad
         # catalog combination abort the entire scheduled queue.
