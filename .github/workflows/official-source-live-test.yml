@@ -2,12 +2,19 @@ name: Official source live test
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_official_source_fetch:
+        description: "I approve one live HTTPS fetch of the configured official pricing source."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   live-test:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_official_source_fetch == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
