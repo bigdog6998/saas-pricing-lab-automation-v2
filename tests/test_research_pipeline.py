@@ -1156,6 +1156,28 @@ def test_claim_evidence_map_preserves_wrapped_claim_text():
     )
 
 
+
+def test_claim_evidence_map_preserves_multiline_exact_quotation():
+    source = [{
+        "source_url": "https://example.com/pricing",
+        "content": "The Starter plan\\ncosts $20 per month.",
+    }]
+    brief = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan price is $20 monthly.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Starter plan\\n"
+        "costs $20 per month.\\n"
+        "Qualification: Monthly billing.\\n"
+        "Evidence status: DIRECT\\n"
+    )
+
+    result = research_pipeline.validate_claim_evidence_map(brief, source)
+
+    assert result[0]["quote"] == "The Starter plan\\ncosts $20 per month."
+
+
+
 def test_claim_evidence_map_accepts_html_and_typographic_representation_equivalents():
     source = [{
         "source_url": "https://example.com/pricing",
