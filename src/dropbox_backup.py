@@ -26,6 +26,7 @@ MAX_UNPACKED_BYTES = 500 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 10_001  # Includes the manifest entry.
 MAX_MANIFEST_BYTES = 4 * 1024 * 1024
 MAX_API_RESPONSE_BYTES = 1024 * 1024
+MAX_BACKUP_LIST_PAGES = 100
 DROPBOX_API = "https://api.dropboxapi.com/2"
 DROPBOX_CONTENT = "https://content.dropboxapi.com/2"
 
@@ -437,7 +438,12 @@ class DropboxClient:
                 pass
             result = self._api_json("files/list_folder", listing_payload)
         backups = []
+        seen_cursors = set()
+        page_count = 0
         while True:
+            page_count += 1
+            if page_count > MAX_BACKUP_LIST_PAGES:
+                raise BackupError("Dropbox backup listing exceeded its page limit.")
             entries = result.get("entries")
             if not isinstance(entries, list):
                 raise BackupError("Dropbox backup listing was invalid.")
@@ -462,8 +468,13 @@ class DropboxClient:
             if result.get("has_more") is not True:
                 break
             cursor = result.get("cursor")
-            if not isinstance(cursor, str) or not cursor:
+            if (
+                not isinstance(cursor, str)
+                or not cursor
+                or cursor in seen_cursors
+            ):
                 raise BackupError("Dropbox backup listing pagination was invalid.")
+            seen_cursors.add(cursor)
             result = self._api_json("files/list_folder/continue", {"cursor": cursor})
         return sorted(backups, key=lambda item: item.get("server_modified") or "", reverse=True)
 
