@@ -630,6 +630,33 @@ def test_invalid_cache_timestamp_is_refreshed_safely(
     assert len(research_calls) == 2
 
 
+def test_research_cache_write_fsyncs_file_and_directory(
+    tmp_path, monkeypatch
+):
+    cache_dir, _, _ = setup_research_mocks(tmp_path, monkeypatch)
+    fsync_calls = []
+    real_fsync = research_pipeline.os.fsync
+
+    def record_fsync(descriptor):
+        fsync_calls.append(descriptor)
+        return real_fsync(descriptor)
+
+    monkeypatch.setattr(research_pipeline.os, "fsync", record_fsync)
+
+    result = research_pipeline.research_official_source(
+        "fsync-cache-topic",
+        "Research pricing",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert (cache_dir / "fsync-cache-topic.json").exists()
+    assert len(fsync_calls) == 2
+    assert json.loads(
+        (cache_dir / "fsync-cache-topic.json").read_text(encoding="utf-8")
+    ) == result
+
+
 def test_cache_with_invalid_research_is_refreshed(
     tmp_path,
     monkeypatch,
