@@ -241,3 +241,24 @@ def test_live_network_workflows_require_main_branch_and_explicit_approval():
         ROOT / ".github" / "workflows" / "live-public-site-readonly-audit.yml"
     ).read_text(encoding="utf-8")
     assert "if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_audit == true" in public_audit
+
+
+def test_main_workflow_does_not_restore_or_upload_dropbox_on_push():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
+        encoding="utf-8"
+    )
+    restore = _step_block(workflow, "Restore newest Dropbox snapshot when connected")
+    upload = _step_block(workflow, "Upload and independently verify Dropbox snapshot when connected")
+
+    required = "vars.DROPBOX_BACKUP_ENABLED == 'true'"
+    schedule_gate = "github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true'"
+    manual_restore = "github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_restore == true"
+    manual_upload = "github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_backup == true"
+
+    assert required in restore and schedule_gate in restore and manual_restore in restore
+    assert required in upload and schedule_gate in upload and manual_upload in upload
+    assert "github.event_name == 'push'" not in restore
+    assert "github.event_name == 'push'" not in upload
+    assert "confirm_dropbox_restore:" in workflow
+    assert "confirm_dropbox_backup:" in workflow
+    assert workflow.count("default: false") >= 2
