@@ -535,11 +535,21 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         )
         if not claim or not all((url, quote, status, qualification)):
             raise ValueError("A claim evidence entry is missing a required field.")
+        claim_text = " ".join(claim.split())
+        qualification_text = " ".join(qualification.group(1).split())
+        excerpt_text = quote.group(1).strip().strip('"“”')
+        if (
+            len(claim_text) > 10_000
+            or len(qualification_text) > 10_000
+            or len(excerpt_text) > MAX_SOURCE_CONTENT
+            or len(url.group(1)) > 2048
+        ):
+            raise ValueError("A claim evidence field exceeds its safe preservation limit.")
         normalized_claim = " ".join(claim.split()).casefold()
         if normalized_claim in seen_claims:
             raise ValueError("Claim-Level Evidence Map contains a duplicate factual claim.")
         seen_claims.add(normalized_claim)
-        source_url, excerpt, verdict = url.group(1), quote.group(1).strip().strip('"“”'), status.group(1)
+        source_url, excerpt, verdict = url.group(1), excerpt_text, status.group(1)
         if verdict == "DIRECT":
             if source_url not in sources:
                 raise ValueError("A direct research claim cites a source URL that was not fetched.")
@@ -555,7 +565,9 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
                 )
         elif source_url not in sources and source_url.lower() not in {"none", "n/a", "not applicable"}:
             raise ValueError("A non-direct research claim cites an unknown source URL.")
-        result.append({"claim": claim[:1000], "source_url": source_url, "quote": excerpt[:1000], "qualification": qualification.group(1).strip()[:1000], "evidence_status": verdict})
+        result.append({"claim": claim_text, "source_url": source_url, "quote": excerpt, "qualification": qualification_text, "evidence_status": verdict})
+    if len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > MAX_RESEARCH_CONTENT:
+        raise ValueError("Claim-Level Evidence Map exceeds its safe preservation limit.")
     if not result or not any(x["evidence_status"] == "DIRECT" for x in result):
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
