@@ -19,6 +19,7 @@ from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target, build_
 
 MAX_JOB_JSON_BYTES = 20_000
 MAX_QUEUE_JSON_BYTES = 100_000
+MAX_QUEUE_JOBS = 100
 DEFAULT_JOB_QUEUE_PATH = (
     Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
 )
@@ -204,7 +205,7 @@ def load_article_jobs(raw_jobs=None):
 
     if isinstance(parsed, dict):
         parsed = [parsed]
-    if not isinstance(parsed, list) or not 1 <= len(parsed) <= 100:
+    if not isinstance(parsed, list) or not 1 <= len(parsed) <= MAX_QUEUE_JOBS:
         raise ValueError("Article job queue must contain between 1 and 100 jobs.")
 
     jobs = [validate_article_job(item) for item in parsed]
@@ -335,6 +336,9 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         os.getenv("ARTICLE_JOBS_JSON") or os.getenv("ARTICLE_JOB_JSON")
     ):
         jobs.extend(discover_comparison_jobs(jobs))
+
+    if len(jobs) > MAX_QUEUE_JOBS:
+        raise ValueError("Expanded article job queue exceeds the allowed job count.")
 
     # Generated comparison jobs must pass the same complete schema and
     # source-policy validation as manually configured jobs.
