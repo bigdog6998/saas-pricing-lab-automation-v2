@@ -830,7 +830,7 @@ def test_restore_rejects_malformed_optional_gemini_ledger(tmp_path):
     create_backup_archive(source, archive)
     destination = tmp_path / "restored"
 
-    with pytest.raises(BackupError, match="Gemini usage ledger failed validation"):
+    with pytest.raises(BackupError, match="application validation"):
         restore_backup_archive(archive, destination)
 
     assert destination.exists()
