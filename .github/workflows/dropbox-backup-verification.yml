@@ -2,6 +2,12 @@ name: Dropbox backup verification
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_synthetic_backup_upload:
+        description: "I approve uploading and then downloading one synthetic test archive in Dropbox; no project/site data is included."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,6 +18,7 @@ concurrency:
 
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_synthetic_backup_upload == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
