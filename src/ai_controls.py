@@ -47,7 +47,7 @@ def _validate_period_buckets(values, date_format, label):
     for key, bucket in values.items():
         if not isinstance(key, str):
             raise GeminiBudgetExceeded(f"Gemini {label} usage key is invalid.")
-        expected_pattern = r"^\\d{4}-\\d{2}-\\d{2}$" if date_format == "%Y-%m-%d" else r"^\\d{4}-\\d{2}$"
+        expected_pattern = r"^\d{4}-\d{2}-\d{2}$" if date_format == "%Y-%m-%d" else r"^\d{4}-\d{2}$"
         if not re.fullmatch(expected_pattern, key):
             raise GeminiBudgetExceeded(f"Gemini {label} usage key is invalid.")
         try:
