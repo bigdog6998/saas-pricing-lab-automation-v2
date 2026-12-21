@@ -104,54 +104,44 @@ def test_repair_agent_rejects_oversized_fact_check_report_without_truncating():
 
 
 def _repair_inputs():
+    from src.research_policy import build_research_policy
+    from src.research_guardrails import evaluate_research_sources
+
+    title = "Pricing Guide"
+    prompt = "Research official vendor pricing."
+    url = "https://vendor.example/pricing"
+    checked_at = "2026-12-10T00:00:00Z"
+    content = "The Basic plan costs $10 monthly."
     record = {
+        "title": title,
+        "prompt": prompt,
+        "vendor_domains": [],
         "sources": [{
-            "source_url": "https://vendor.example/pricing",
-            "checked_at": "2026-12-10T00:00:00Z",
-            "content": "The Basic plan costs $10 monthly.",
+            "source_url": url,
+            "requested_source_url": url,
+            "checked_at": checked_at,
+            "content": content,
         }],
         "research": (
-            "## Claim-Level Evidence Map\n"
-            "Claim: The Basic plan costs $10 monthly.\n"
-            "Source URL: https://vendor.example/pricing\n"
-            "Exact quotation: The Basic plan costs $10 monthly.\n"
-            "Qualification: Monthly price as stated.\n"
+            "## Claim-Level Evidence Map\\n"
+            "Claim: The Basic plan costs $10 monthly.\\n"
+            f"Source URL: {url}\\n"
+            "Exact quotation: The Basic plan costs $10 monthly.\\n"
+            "Qualification: Monthly price as stated.\\n"
             "Evidence status: DIRECT"
         ),
-        "research_policy": {
-            "topic_class": "first_party_product_facts",
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "target_sources": 5,
-            "target_domains": 3,
-            "rationale": "First-party source can establish a narrow vendor fact.",
-        },
-        "source_quality_audit": {
-            "status": "pass",
-            "source_count": 1,
-            "independent_domain_count": 1,
-            "authority": [],
-            "corroboration": {"status": "single_domain_only", "independent_domain_count": 1, "score": 0.55},
-            "prompt_injection": {"detected": False, "findings": []},
-            "pricing_verification": {"pricing_freshness_verified": False, "freshness_basis": "retrieval_age_only"},
-            "contradictions": [],
-            "product_version_verification": {"versions_found": [], "conflict_detected": False},
-            "provisional_confidence": 0.7,
-            "limitations": ["Role scores are heuristic."],
-        },
+        "research_policy": build_research_policy(title=title, prompt=prompt),
         "claim_evidence_map": [{
             "claim": "The Basic plan costs $10 monthly.",
-            "source_url": "https://vendor.example/pricing",
-            "quote": "The Basic plan costs $10 monthly.",
+            "source_url": url,
+            "quote": content,
             "qualification": "Monthly price as stated.",
             "evidence_status": "DIRECT",
         }],
     }
-    record["pipeline_contract"] = build_pipeline_contract(
-        "Pricing Guide", "Research official vendor pricing."
-    )
+    record["source_quality_audit"] = evaluate_research_sources(record)
+    record["pipeline_contract"] = build_pipeline_contract(title, prompt)
     return record
-
 
 def test_repair_agent_requires_claim_level_evidence_map():
     record = _repair_inputs()
