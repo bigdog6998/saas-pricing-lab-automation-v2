@@ -2331,8 +2331,8 @@ def test_article_writer_receives_only_retained_verified_research_evidence(
 def test_final_gate_blocks_contradictory_fact_check_integrity_report():
     report = article_pipeline._build_pipeline_gate_report(
         research_record={
+            **make_research_record(),
             "research_readiness": {"decision": "READY"},
-            "claim_evidence_map": [{"claim": "A supported claim."}],
         },
         source_quality_audit={"status": "pass", "errors": []},
         preflight_report={"status": "pass", "errors": []},
@@ -2356,9 +2356,55 @@ def test_final_gate_blocks_contradictory_fact_check_integrity_report():
 def test_final_gate_allows_only_nonblocking_duplicate_sentence_diagnostic():
     report = article_pipeline._build_pipeline_gate_report(
         research_record={
+            **make_research_record(),
             "research_readiness": {"decision": "READY"},
-            "claim_evidence_map": [{"claim": "A supported claim."}],
         },
+        source_quality_audit={"status": "pass", "errors": []},
+        preflight_report={"status": "pass", "errors": []},
+        evidence_audit={"passed": True, "errors": []},
+        fact_check_report={
+            "passed": True,
+            "audit_errors": [],
+            "audit_issues": [{"type": "duplicate_article_sentences"}],
+        },
+        assistant_report={
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+        quality_result={"errors": [], "duplicate_article_ids": []},
+        editorial_quality_passed=True,
+    )
+    assert report["passed"] is True
+
+
+def test_final_gate_blocks_tampered_claim_ledger_snapshot():
+    research = make_research_record()
+    research["claim_evidence_map"][0]["claim"] = "A different fabricated claim."
+    report = article_pipeline._build_pipeline_gate_report(
+        research_record=research,
+        source_quality_audit={"status": "pass", "errors": []},
+        preflight_report={"status": "pass", "errors": []},
+        evidence_audit={"passed": True, "errors": []},
+        fact_check_report={
+            "passed": True,
+            "audit_errors": [],
+            "audit_issues": [],
+        },
+        assistant_report={
+            "disposition": "pass",
+            "citation_integrity": {"status": "pass", "errors": []},
+        },
+        quality_result={"errors": [], "duplicate_article_ids": []},
+        editorial_quality_passed=True,
+    )
+    assert report["passed"] is False
+    assert "claim_ledger" in report["blocking_gates"]
+
+
+def test_final_gate_accepts_only_ledger_rebuilt_from_original_brief():
+    research = make_research_record()
+    report = article_pipeline._build_pipeline_gate_report(
+        research_record=research,
         source_quality_audit={"status": "pass", "errors": []},
         preflight_report={"status": "pass", "errors": []},
         evidence_audit={"passed": True, "errors": []},
