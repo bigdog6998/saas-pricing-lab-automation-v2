@@ -171,7 +171,7 @@ def test_dropbox_oauth_cleanup_runs_after_success_failure_or_cancellation():
 def test_secret_bearing_manual_workflows_are_restricted_to_main():
     protected_workflows = {
         ".github/workflows/dropbox-oauth-setup.yml": (
-            "  exchange-and-store:\n    if: github.ref == 'refs/heads/main'"
+            "  exchange-and-store:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_dropbox_connection == true"
         ),
         ".github/workflows/dropbox-backup-verification.yml": (
             "  verify:\n    if: github.ref == 'refs/heads/main' && inputs.confirm_synthetic_backup_upload == true"
@@ -216,6 +216,16 @@ def test_secret_bearing_manual_workflows_are_restricted_to_main():
         assert required_guard in workflow, (
             f"{relative_path} must enforce its main-branch guard"
         )
+
+
+def test_dropbox_oauth_requires_explicit_approval_before_secret_exchange():
+    workflow = (
+        ROOT / ".github" / "workflows" / "dropbox-oauth-setup.yml"
+    ).read_text(encoding="utf-8")
+    assert "confirm_dropbox_connection:" in workflow
+    assert "required: true" in workflow
+    assert "default: false" in workflow
+    assert "inputs.confirm_dropbox_connection == true" in workflow
 
 
 def test_dropbox_verification_requires_explicit_approval_before_remote_upload():
