@@ -4,6 +4,7 @@ The curated source catalogue is not a discovery boundary. Search results are
 untrusted candidates; evidence requires safe fetching, deduplication, and
 claim-appropriate source-quality review.
 """
+import hashlib
 import ipaddress
 import os
 from urllib.parse import parse_qs, urlparse
@@ -340,6 +341,7 @@ def discover_official_source_urls(
         "target_domains": target_domains,
         "target_independent_domains": target_independent_domains,
         "candidate_count": 0,
+        "candidate_records": [],
         "rejected_unsafe_count": 0,
         "rejection_reasons": {},
         "rejected_host_examples": [],
@@ -352,6 +354,13 @@ def discover_official_source_urls(
     }
 
     def finish():
+        selected_canonical = {_canonical_url(url) for url in selected}
+        for candidate_record in report["candidate_records"]:
+            if candidate_record["outcome"] == "eligible":
+                candidate_record["outcome"] = (
+                    "selected" if candidate_record["canonical_url"] in selected_canonical
+                    else "reserve"
+                )
         report["selected_urls"] = list(selected)
         report["selected_domains"] = sorted({source_domain(url) for url in selected})
         report["selected_independent_domains"] = sorted(_independent_domains(selected, vendor_domains))
@@ -435,7 +444,7 @@ def discover_official_source_urls(
             grounding_chunk_count = 0
             web_chunk_count = 0
             search_query_count = 0
-            for response_candidate in response_candidates:
+            for response_candidate_index, response_candidate in enumerate(response_candidates):
                 metadata = getattr(response_candidate, "grounding_metadata", None)
                 if metadata is None:
                     continue
@@ -444,25 +453,45 @@ def discover_official_source_urls(
                 grounding_chunk_count += len(chunks)
                 queries = getattr(metadata, "web_search_queries", None) or []
                 search_query_count += len(queries)
-                for chunk in chunks:
+                for chunk_index, chunk in enumerate(chunks):
                     web = getattr(chunk, "web", None)
                     uri = getattr(web, "uri", None) if web is not None else None
                     if not isinstance(uri, str) or not uri.strip():
                         continue
                     web_chunk_count += 1
+                    safe_candidate_url = "<invalid grounded URL>"
+                    candidate_id = hashlib.sha256(uri.encode("utf-8", errors="replace")).hexdigest()
+                    candidate_record = {
+                        "candidate_id": candidate_id,
+                        "attempt": attempt,
+                        "model": str(used_model)[:100],
+                        "response_candidate_index": response_candidate_index,
+                        "grounding_chunk_index": chunk_index,
+                        "url": safe_candidate_url,
+                        "publisher_domain": None,
+                        "outcome": "pending",
+                        "reason": None,
+                    }
                     try:
-                        uri = _grounded_publisher_url(uri)
-                        parsed = validate_discovered_source_url(uri)
+                        unwrapped_uri = _grounded_publisher_url(uri)
+                        parsed = validate_discovered_source_url(unwrapped_uri)
+                        safe_candidate_url = parsed._replace(
+                            query="", fragment="", username=None, password=None
+                        ).geturl()[:2048]
+                        candidate_record["url"] = safe_candidate_url
+                        candidate_record["publisher_domain"] = normalize_hostname(parsed.hostname)
+                        canonical = _canonical_url(unwrapped_uri)
+                        candidate_record["canonical_url"] = canonical
                     except (TypeError, ValueError) as error:
                         rejected_unsafe += 1
                         reason = str(error)[:120] or type(error).__name__
                         rejection_reasons[reason] = rejection_reasons.get(reason, 0) + 1
-                        raw_host = None
-                        if isinstance(uri, str):
-                            try:
-                                raw_host = urlparse(uri).hostname
-                            except ValueError:
-                                raw_host = None
+                        candidate_record["outcome"] = "rejected_unsafe"
+                        candidate_record["reason"] = reason
+                        try:
+                            raw_host = urlparse(uri).hostname
+                        except ValueError:
+                            raw_host = None
                         if raw_host and len(rejected_host_examples) < 5:
                             try:
                                 safe_host = normalize_hostname(raw_host)
@@ -470,13 +499,21 @@ def discover_official_source_urls(
                                 safe_host = None
                             if safe_host:
                                 rejected_host_examples.append(safe_host)
+                        if len(report["candidate_records"]) < MAX_DISCOVERY_CANDIDATES:
+                            report["candidate_records"].append(candidate_record)
                         continue
-                    canonical = _canonical_url(uri)
                     if canonical in seen:
                         duplicates += 1
+                        candidate_record["outcome"] = "duplicate"
+                        candidate_record["reason"] = "canonical URL already encountered"
+                        if len(report["candidate_records"]) < MAX_DISCOVERY_CANDIDATES:
+                            report["candidate_records"].append(candidate_record)
                         continue
                     seen.add(canonical)
-                    attempt_candidates.append(uri)
+                    attempt_candidates.append(unwrapped_uri)
+                    candidate_record["outcome"] = "eligible"
+                    if len(report["candidate_records"]) < MAX_DISCOVERY_CANDIDATES:
+                        report["candidate_records"].append(candidate_record)
                     if len(candidates) + len(attempt_candidates) >= MAX_DISCOVERY_CANDIDATES:
                         break
                 if len(candidates) + len(attempt_candidates) >= MAX_DISCOVERY_CANDIDATES:
@@ -523,6 +560,9 @@ def discover_official_source_urls(
                 "web_search_query_count": search_query_count,
                 "diagnostic_code": diagnostic_code,
                 "grounded_candidates": len(attempt_candidates),
+                "candidate_records": sum(
+                    1 for item in report["candidate_records"] if item["attempt"] == attempt
+                ),
                 "rejected_unsafe": rejected_unsafe,
                 "rejection_reasons": dict(rejection_reasons),
                 "rejected_host_examples": list(rejected_host_examples),
