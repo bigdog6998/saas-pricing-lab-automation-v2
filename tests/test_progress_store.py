@@ -837,6 +837,61 @@ def test_progress_write_fsyncs_file_and_parent_directory(tmp_path, monkeypatch):
     assert len(calls) >= 2
 
 
+def test_progress_load_rejects_symlinked_file_and_parent_paths(tmp_path):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    real_file = actual / "progress.json"
+    real_file.write_text('{"version":1,"topics":{}}', encoding="utf-8")
+    linked_file = tmp_path / "progress-link.json"
+    linked_parent = tmp_path / "parent-link"
+    try:
+        linked_file.symlink_to(real_file)
+        linked_parent.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Progress path.*symbolic link"):
+        load_progress(linked_file)
+    with pytest.raises(ValueError, match="Progress path.*symbolic link"):
+        load_progress(linked_parent / "progress.json")
+
+
+def test_progress_save_rejects_symlinked_parent_before_writing(tmp_path):
+    actual = tmp_path / "actual"
+    actual.mkdir()
+    linked_parent = tmp_path / "parent-link"
+    try:
+        linked_parent.symlink_to(actual, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Progress path.*symbolic link"):
+        save_progress("crm-pricing", ["research"], path=linked_parent / "progress.json")
+    assert not (actual / "progress.json").exists()
+
+
+def test_progress_content_storage_rejects_symlinked_content_directory(tmp_path):
+    path = tmp_path / "data" / "progress.json"
+    path.parent.mkdir()
+    external = tmp_path / "external-content"
+    external.mkdir()
+    linked_content = path.parent / "content"
+    try:
+        linked_content.symlink_to(external, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are unavailable on this platform.")
+
+    with pytest.raises(ValueError, match="Progress content path.*symbolic link"):
+        save_progress(
+            "crm-pricing",
+            ["draft"],
+            checkpoint_data={"article": {"article": "Sensitive article content."}},
+            path=path,
+        )
+    assert list(external.iterdir()) == []
+    assert not path.exists()
+
+
 def test_progress_rejects_boolean_schema_version(tmp_path):
     path = tmp_path / "progress.json"
     path.write_text(json.dumps({"version": True, "topics": {}}), encoding="utf-8")
