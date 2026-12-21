@@ -653,3 +653,12 @@ def test_redirect_response_is_uncertain_for_authenticated_writes(
                 {"Authorization": "Basic test"},
                 10,
             )
+
+
+def test_client_rejects_non_dedicated_username_before_network_access():
+    with pytest.raises(ValueError, match="dedicated saas_automation account"):
+        WordPressDraftClient(
+            "https://staging.saaspricinglab.com",
+            "site-user",
+            "application-password",
+        )
