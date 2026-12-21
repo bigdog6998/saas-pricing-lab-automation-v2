@@ -1392,6 +1392,24 @@ def test_quality_result_rejects_missing_required_gate():
         article_pipeline.validate_quality_result(quality)
 
 
+def test_quality_result_allows_intermediate_report_before_article_hash_is_attached():
+    quality = _valid_quality_result_for_validator()
+    quality.pop("article_sha256")
+
+    article_pipeline.validate_quality_result(quality)
+
+
+def test_quality_result_requires_article_hash_when_expected_digest_is_supplied():
+    quality = _valid_quality_result_for_validator()
+    quality.pop("article_sha256")
+
+    with pytest.raises(ValueError, match="not bound to the exact reviewed article"):
+        article_pipeline.validate_quality_result(
+            quality,
+            expected_article_sha256="c" * 64,
+        )
+
+
 def test_quality_result_rejects_article_hash_mismatch():
     quality = _valid_quality_result_for_validator()
 
