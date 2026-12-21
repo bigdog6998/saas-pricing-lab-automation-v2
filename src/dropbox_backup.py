@@ -424,8 +424,17 @@ class DropboxClient:
         )
         try:
             result = json.loads(raw)
-            if result.get("path_lower") != remote_path.lower():
-                raise ValueError("unexpected remote path")
+            if (
+                not isinstance(result, dict)
+                or result.get("path_lower") != remote_path.lower()
+                or result.get("path_display") != remote_path
+                or isinstance(result.get("size"), bool)
+                or not isinstance(result.get("size"), int)
+                or not 0 <= result["size"] <= MAX_ARCHIVE_BYTES
+                or not isinstance(result.get("rev"), str)
+                or not result["rev"].strip()
+            ):
+                raise ValueError("unexpected upload acknowledgement")
             return {
                 "path": result["path_display"],
                 "size": result["size"],
