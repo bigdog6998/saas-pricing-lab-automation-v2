@@ -23,7 +23,9 @@ def test_verified_checkpoint_is_backed_up_after_pipeline_failure():
     assert "if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'" in workflow
     assert "Save progress even when article processing fails" in workflow
     assert "Save shared Gemini usage ledger" in workflow
-    assert workflow.count("if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'") == 3
+    assert workflow.count("if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'") == 2
+    backup = workflow.split("- name: Upload and independently verify Dropbox snapshot when connected", 1)[1].split("\n      - name:", 1)[0]
+    assert "steps.verify_state.outputs.state_ready == 'true'" in backup
 
 
 def test_shared_gemini_ledger_restore_uses_newest_main_workflow_artifact():
