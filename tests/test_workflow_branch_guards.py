@@ -156,3 +156,13 @@ def test_dropbox_oauth_workflow_never_follows_authenticated_redirects():
         "                      allow_redirects=False,\n"
         "                  )"
     ) in workflow
+
+
+
+def test_dropbox_oauth_cleanup_runs_after_success_failure_or_cancellation():
+    workflow = (
+        ROOT / ".github" / "workflows" / "dropbox-oauth-setup.yml"
+    ).read_text(encoding="utf-8")
+    cleanup = _step_block(workflow, "Remove one-time setup credentials")
+    assert "if: always()" in cleanup
+    assert 'for name in ("DROPBOX_AUTH_CODE_TEMP", "GH_SECRETS_WRITE_TOKEN")' in workflow
