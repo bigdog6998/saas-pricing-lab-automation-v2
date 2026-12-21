@@ -615,6 +615,30 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
 
+def validate_research_claim_ledger_snapshot(research_record: dict) -> list:
+    """Rebuild the structured claim ledger from its saved brief and fetched sources."""
+    if not isinstance(research_record, dict):
+        raise ValueError("A validated research record is required for claim-ledger handoff.")
+    research_text = research_record.get("research")
+    source_records = research_record.get("sources")
+    if not isinstance(source_records, list) or not source_records:
+        source_records = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }]
+    try:
+        parsed = validate_claim_evidence_map(research_text, source_records)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "Research claim ledger cannot be rebuilt from its saved brief and fetched sources."
+        ) from error
+    if research_record.get("claim_evidence_map") != parsed:
+        raise ValueError(
+            "Research claim ledger does not match the original research brief and fetched sources."
+        )
+    return parsed
+
+
 def _replace_repaired_claim_entry(
     original_research: str,
     repaired_research: str,
