@@ -435,6 +435,7 @@ def validate_research_checkpoint(
                 or not item["content"].strip()
                 or len(item["content"]) > MAX_SOURCE_CONTENT
                 or not valid_timestamp(item.get("checked_at"))
+                or not cache_is_fresh(item.get("checked_at"))
                 or not valid_publisher_date_signals(item.get("publisher_date_signals"))
                 or item.get("publisher_date_signals_verified") is not False
             ):
