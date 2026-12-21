@@ -712,7 +712,7 @@ def test_fetch_rejects_future_source_timestamp_before_synthesis(
         research_pipeline, "fetch_official_page", future_fetch
     )
 
-    with pytest.raises(ValueError, match="invalid content"):
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError):
         research_pipeline.research_official_source(
             "future-timestamp-topic",
             "Research pricing",
@@ -720,7 +720,7 @@ def test_fetch_rejects_future_source_timestamp_before_synthesis(
             ["example.com"],
         )
 
-    assert len(fetch_calls) == research_pipeline.MAX_SOURCE_FETCH_ATTEMPTS
+    assert len(fetch_calls) == 1
     assert research_calls == []
 
 
