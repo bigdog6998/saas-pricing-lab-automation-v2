@@ -218,7 +218,14 @@ def create_wordpress_draft(
     gates_valid = False
     if isinstance(gate_report, dict):
         try:
-            validate_quality_result(quality, expected_contract_id=contract_id)
+            validate_quality_result(
+                quality,
+                expected_contract_id=contract_id,
+                expected_article_sha256=(
+                    article_result.get("article_sha256")
+                    if article_hash_valid else None
+                ),
+            )
             recomputed_gates = aggregate_gate_results(
                 gate_report.get("gate_results", [])
             )
