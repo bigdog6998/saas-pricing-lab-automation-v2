@@ -540,6 +540,10 @@ def test_article_writer_rejects_invalid_source():
         "https://example.com:invalid/pricing",
         "ftp://example.com/pricing",
         "javascript:alert(1)",
+        "https://127.0.0.1/pricing",
+        "https://10.0.0.1/pricing",
+        "https://[::1]/pricing",
+        "https://localhost/pricing",
     ],
 )
 def test_article_writer_rejects_unsafe_source_urls(source_url):
