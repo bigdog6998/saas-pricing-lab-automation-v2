@@ -626,6 +626,10 @@ def write_article(
             or not isinstance(item.get("qualification"), str)
         ):
             raise ValueError("The claim-level evidence map contains an invalid entry.")
+        if item["source_url"] not in source_text_by_url:
+            raise ValueError(
+                "A claim-ledger entry references a URL outside the fetched source inventory."
+            )
         if item["evidence_status"] == "DIRECT":
             source_text = source_text_by_url.get(item["source_url"])
             if (
