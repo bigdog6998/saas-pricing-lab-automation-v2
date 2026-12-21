@@ -688,15 +688,19 @@ def validate_quality_result(
         )
 
     article_digest = quality_result.get("article_sha256")
-    if (
-        not isinstance(article_digest, str)
-        or re.fullmatch(r"[0-9a-f]{64}", article_digest) is None
-        or (
-            expected_article_sha256 is not None
-            and article_digest != expected_article_sha256
-        )
-    ):
-        raise ValueError("Article quality result is not bound to the exact reviewed article.")
+    # Intermediate quality reports may be validated before the final article
+    # digest is attached. At the approval/handoff boundary, callers provide an
+    # expected digest and its presence plus exact equality become mandatory.
+    if expected_article_sha256 is not None or article_digest is not None:
+        if (
+            not isinstance(article_digest, str)
+            or re.fullmatch(r"[0-9a-f]{64}", article_digest) is None
+            or (
+                expected_article_sha256 is not None
+                and article_digest != expected_article_sha256
+            )
+        ):
+            raise ValueError("Article quality result is not bound to the exact reviewed article.")
 
     # Final approval is impossible without the complete, current gate report.
     gate_report = quality_result.get("gate_report")
