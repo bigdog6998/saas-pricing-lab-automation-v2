@@ -157,7 +157,7 @@ def test_duplicate_headings_are_case_insensitive():
     ],
 )
 def test_owner_review_markers_fail_article_quality(marker):
-    result = check_article_quality(make_valid_article() + "\\n\\n" + marker)
+    result = check_article(make_valid_article() + "\\n\\n" + marker, "CRM software")
     assert result["passed"] is False
     assert "Unfinished placeholder text was detected." in result["errors"]
 
