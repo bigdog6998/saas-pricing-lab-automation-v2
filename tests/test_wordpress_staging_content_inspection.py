@@ -21,7 +21,7 @@ def test_read_only_post_id_content_inspection_compares_without_returning_content
         }
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "site-user",
+        "https://staging.saaspricinglab.com", "saas_automation",
         "application-password", transport=transport,
     )
     result = client.inspect_post_content_by_id(16, TITLE, CONTENT)
@@ -46,7 +46,7 @@ def test_read_only_post_id_content_inspection_flags_mismatch():
         }
 
     client = WordPressDraftClient(
-        "https://staging.saaspricinglab.com", "site-user",
+        "https://staging.saaspricinglab.com", "saas_automation",
         "application-password", transport=transport,
     )
     result = client.inspect_post_content_by_id(17, TITLE, CONTENT)
