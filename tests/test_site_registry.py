@@ -146,3 +146,22 @@ def test_registry_rejects_oversized_file_before_json_parsing(tmp_path):
     path.write_bytes(b" " * (MAX_REGISTRY_BYTES + 1))
     with pytest.raises(SiteRegistryError, match="exceeds its allowed size"):
         load_sites(path)
+
+
+
+def test_registry_rejects_symlinked_registry_file(tmp_path):
+    target = write_registry(tmp_path, [valid_site()])
+    link = tmp_path / "linked-sites.json"
+    link.symlink_to(target)
+    with pytest.raises(SiteRegistryError, match="symbolic link"):
+        load_sites(link)
+
+
+def test_registry_rejects_symlinked_parent_directory(tmp_path):
+    real_dir = tmp_path / "real"
+    real_dir.mkdir()
+    write_registry(real_dir, [valid_site()])
+    link_dir = tmp_path / "linked"
+    link_dir.symlink_to(real_dir, target_is_directory=True)
+    with pytest.raises(SiteRegistryError, match="symbolic link"):
+        load_sites(link_dir / "sites.json")
