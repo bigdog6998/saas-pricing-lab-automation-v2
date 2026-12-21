@@ -404,7 +404,7 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
             chunk, self.data = self.data[:size], self.data[size:]
             return chunk
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(payload))
+    monkeypatch.setattr("urllib.request.build_opener", lambda *handlers: type("FakeOpener", (), {"open": lambda self, request, timeout: FakeResponse(payload)})())
     destination = tmp_path / "downloaded.zip"
     destination.write_bytes(b"previous-known-good")
     result = client.download("/snapshots/snapshot.zip", destination)
@@ -412,7 +412,7 @@ def test_dropbox_download_verifies_before_replacing_destination(tmp_path, monkey
     assert result["size"] == len(payload)
     assert verify_backup_archive(destination)["format_version"] == 1
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: FakeResponse(b"not a zip"))
+    monkeypatch.setattr("urllib.request.build_opener", lambda *handlers: type("FakeOpener", (), {"open": lambda self, request, timeout: FakeResponse(b"not a zip")})())
     with pytest.raises(BackupError):
         client.download("/snapshots/bad.zip", destination)
     assert verify_backup_archive(destination)["format_version"] == 1
@@ -440,7 +440,7 @@ def test_dropbox_download_stops_at_size_limit_without_buffering_full_response(tm
             return b"x" * amount
 
     response = OversizedResponse()
-    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: response)
+    monkeypatch.setattr("urllib.request.build_opener", lambda *handlers: type("FakeOpener", (), {"open": lambda self, request, timeout: response})())
     destination = tmp_path / "oversized-download.zip"
 
     with pytest.raises(BackupError, match="allowed size"):
@@ -594,3 +594,15 @@ def test_restore_rejects_symlinked_empty_destination(tmp_path):
         restore_backup_archive(archive, destination)
 
     assert list(external.iterdir()) == []
+
+
+def test_dropbox_redirect_handler_refuses_redirects():
+    from src.dropbox_backup import _NoRedirectHandler
+
+    handler = _NoRedirectHandler()
+    request = __import__("urllib.request", fromlist=["Request"]).Request(
+        "https://api.dropboxapi.com/2/files/list_folder"
+    )
+    assert handler.redirect_request(
+        request, None, 302, "Found", {}, "https://attacker.example/collect"
+    ) is None
