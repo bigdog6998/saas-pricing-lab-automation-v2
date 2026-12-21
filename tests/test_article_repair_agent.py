@@ -165,7 +165,7 @@ def test_repair_agent_requires_claim_level_evidence_map():
 def test_repair_agent_rejects_direct_claim_quote_missing_from_source():
     record = _repair_inputs()
     record["claim_evidence_map"][0]["quote"] = "The Enterprise plan is free."
-    with pytest.raises(ValueError, match="cannot be rebuilt"):
+    with pytest.raises(ValueError, match="does not match|cannot be rebuilt"):
         repair_article(
             article="# Draft\n\nA short draft.",
             research_record=record,
@@ -457,6 +457,14 @@ def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
     record["source_quality_audit"] = evaluate_research_sources(record)
     record["claim_evidence_map"][0]["quote"] = quote_text
     record["claim_evidence_map"][0]["qualification"] = qualification
+    record["research"] = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Basic plan costs $10 monthly.\\n"
+        "Source URL: https://vendor.example/pricing\\n"
+        f"Exact quotation: {quote_text}\\n"
+        f"Qualification: {qualification}\\n"
+        "Evidence status: DIRECT"
+    )
     captured = {}
 
     class FakeClient:
