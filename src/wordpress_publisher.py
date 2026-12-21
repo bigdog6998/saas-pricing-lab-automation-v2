@@ -281,8 +281,16 @@ def create_wordpress_draft(
                 key in featured_image for key in ("filename", "image_bytes", "alt_text")
             ):
                 raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
-            if not isinstance(featured_image["image_bytes"], bytes):
-                raise ValueError("Featured image bytes must be supplied as bytes.")
+            if (
+                not isinstance(featured_image["filename"], str)
+                or not featured_image["filename"].strip()
+                or not isinstance(featured_image["alt_text"], str)
+                or not featured_image["alt_text"].strip()
+                or (featured_image.get("content_type") is not None and not isinstance(featured_image.get("content_type"), str))
+                or not isinstance(featured_image["image_bytes"], bytes)
+                or not featured_image["image_bytes"]
+            ):
+                raise ValueError("Featured image filename, bytes, alt text, and content type must be valid.")
             fingerprint_input = "\\0".join((
                 featured_image["filename"],
                 featured_image["alt_text"],
@@ -297,8 +305,16 @@ def create_wordpress_draft(
             key in featured_image for key in ("filename", "image_bytes", "alt_text")
         ):
             raise ValueError("Featured image must include filename, image_bytes, and alt_text.")
-        if not isinstance(featured_image["image_bytes"], bytes):
-            raise ValueError("Featured image bytes must be supplied as bytes.")
+        if (
+            not isinstance(featured_image["filename"], str)
+            or not featured_image["filename"].strip()
+            or not isinstance(featured_image["alt_text"], str)
+            or not featured_image["alt_text"].strip()
+            or (featured_image.get("content_type") is not None and not isinstance(featured_image.get("content_type"), str))
+            or not isinstance(featured_image["image_bytes"], bytes)
+            or not featured_image["image_bytes"]
+        ):
+            raise ValueError("Featured image filename, bytes, alt text, and content type must be valid.")
         if not callable(getattr(client, "upload_image", None)):
             raise ValueError("The configured WordPress client does not support safe media uploads.")
         fingerprint_input = "\\0".join((
