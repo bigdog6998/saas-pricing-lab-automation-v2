@@ -4,6 +4,8 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .official_sources import normalize_hostname
+
 DEFAULT_REGISTRY = Path("config/sites.json")
 SITE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
@@ -66,7 +68,7 @@ def load_sites(path=DEFAULT_REGISTRY):
         seen_ids.add(site_id)
 
         public_url = _https_url(item.get("public_url"), "public_url", site_id)
-        public_domain = urlparse(public_url).hostname.lower().rstrip(".")
+        public_domain = normalize_hostname(urlparse(public_url).hostname)
         if public_domain in seen_domains:
             raise SiteRegistryError(f"Duplicate public domain: {public_domain}.")
         seen_domains.add(public_domain)
@@ -85,7 +87,7 @@ def load_sites(path=DEFAULT_REGISTRY):
         staging_url = item.get("staging_url")
         if staging_url is not None:
             staging_url = _https_url(staging_url, "staging_url", site_id)
-            if urlparse(staging_url).hostname.lower().rstrip(".") == public_domain:
+            if normalize_hostname(urlparse(staging_url).hostname) == public_domain:
                 raise SiteRegistryError(f"Staging URL must not use the public host for site {site_id}.")
 
         display_name = item.get("display_name")
