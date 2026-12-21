@@ -34,6 +34,8 @@ def verify_research_record(research_record: dict) -> dict:
         not isinstance(source_content, str)
         or not source_content.strip()
         or len(source_content) > MAX_SOURCE_CONTENT_LENGTH
+        or not isinstance(research_record.get("source_content_length"), int)
+        or isinstance(research_record.get("source_content_length"), bool)
         or research_record.get("source_content_length") != len(source_content)
     ):
         errors.append("Original official source evidence is missing or invalid.")
