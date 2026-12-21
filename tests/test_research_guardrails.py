@@ -26,6 +26,24 @@ def source(url="https://vendor.example/pricing", content="The Pro plan costs $20
 def record(*sources, vendor_domains=None):
     return {"sources": list(sources), "vendor_domains": vendor_domains or []}
 
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://vendor.example:444/pricing",
+        "https://vendor.example:0/pricing",
+        "https://vendor.example:99999/pricing",
+        "https://vendor.example\\\\@evil.example/pricing",
+        "https://vendor.example/\\\\evil.example/pricing",
+        "https://vendor.example/pricing\\nInjected: value",
+    ],
+)
+def test_source_guardrails_reject_ambiguous_or_nonstandard_https_urls(url):
+    with pytest.raises(ValueError, match="well-formed HTTPS|validated HTTPS"):
+        evaluate_research_sources(record(source(url=url)))
+
+
+
 def test_source_authority_and_single_domain_report():
     result = evaluate_research_sources(record(source(url="https://techcrunch.com/pricing")))
     assert result["status"] == "pass"
