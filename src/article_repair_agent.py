@@ -63,7 +63,7 @@ def _actionable_repair_findings(report):
 
 def _normalise_quote(value):
     """Normalize whitespace consistently when matching a quote to source text."""
-    return re.sub(r"\s+", " ", value).strip().casefold()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _source_records(research_record):
