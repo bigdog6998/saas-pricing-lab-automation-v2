@@ -572,6 +572,24 @@ def test_article_writer_rejects_non_article_responses(
     assert fake_client.closed is True
 
 
+def test_article_writer_accepts_articles_over_the_old_30000_character_limit(monkeypatch):
+    long_article = "# Best CRM Software\\n\\n" + ("Useful article content. " * 1500)
+    assert len(long_article) > 30000
+    fake_client = setup_fake_client(
+        monkeypatch,
+        response=type("Response", (), {"text": long_article})(),
+    )
+
+    result = article_writer.write_article(
+        title="Best CRM Software",
+        research_record=valid_research_record(),
+        primary_keyword="best CRM software",
+    )
+
+    assert result["article"] == long_article
+    assert fake_client.closed is True
+
+
 def test_article_writer_rejects_oversized_article(monkeypatch):
     oversized_text = (
         "# Best CRM Software\n\n"
