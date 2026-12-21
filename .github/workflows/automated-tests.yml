@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: automated-tests-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep each pushed revision's test result; do not cancel an active run.
+  cancel-in-progress: false
 
 jobs:
   tests:
