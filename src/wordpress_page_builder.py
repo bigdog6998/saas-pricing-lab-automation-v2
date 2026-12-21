@@ -66,6 +66,13 @@ def _transport(method, url, payload, headers, timeout):
         with build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except HTTPError as error:
+        if 300 <= error.code < 400:
+            # Redirects are not definite failures: WordPress or an upstream
+            # proxy may have processed a write before returning the redirect.
+            # Treat the result as uncertain so callers verify by GET only.
+            raise PageBuilderTransportError(
+                "WordPress redirected the request; write outcome may be uncertain."
+            ) from error
         if error.code >= 500:
             raise PageBuilderTransportError(
                 "WordPress server error; write outcome may be uncertain."
