@@ -22,6 +22,9 @@ MAX_REPAIR_SOURCE_RECORDS = 10
 # A full 300-sentence ledger can exceed the old 24 KB cap. Never truncate it;
 # accept a bounded complete report or fail closed before calling the model.
 MAX_REPAIR_FACT_CHECK_REPORT_CHARS = 2_000_000
+MAX_REPAIR_CLAIM_TEXT_CHARS = 10_000
+MAX_REPAIR_CLAIM_QUOTE_CHARS = 30_000
+MAX_REPAIR_CLAIM_LEDGER_BYTES = 100_000
 
 
 def _serialize_fact_check_report(report):
@@ -252,6 +255,10 @@ def repair_article(article, research_record, diagnostics, title,
             or not isinstance(item.get("source_url"), str)
             or not isinstance(item.get("quote"), str)
             or not isinstance(item.get("qualification"), str)
+            or len(item["claim"]) > MAX_REPAIR_CLAIM_TEXT_CHARS
+            or len(item["quote"]) > MAX_REPAIR_CLAIM_QUOTE_CHARS
+            or len(item["qualification"]) > MAX_REPAIR_CLAIM_TEXT_CHARS
+            or len(item["source_url"]) > 2048
         ):
             raise ValueError("Repair agent received an invalid claim-level evidence entry.")
         if item["evidence_status"] == "DIRECT":
@@ -263,13 +270,15 @@ def repair_article(article, research_record, diagnostics, title,
             ):
                 raise ValueError("Repair agent received a direct claim without matching source evidence.")
         safe_claim_ledger.append({
-            "claim": item["claim"][:1000],
-            "source_url": item["source_url"][:2048],
-            "exact_quote": item["quote"][:1000],
-            "qualification": item["qualification"][:1000],
+            "claim": item["claim"],
+            "source_url": item["source_url"],
+            "exact_quote": item["quote"],
+            "qualification": item["qualification"],
             "evidence_status": item["evidence_status"],
         })
     claim_ledger_text = json.dumps(safe_claim_ledger, ensure_ascii=False, separators=(",", ":"))
+    if len(claim_ledger_text.encode("utf-8")) > MAX_REPAIR_CLAIM_LEDGER_BYTES:
+        raise ValueError("Repair agent claim ledger exceeds its safe preservation limit.")
     if not any(item["evidence_status"] == "DIRECT" for item in safe_claim_ledger):
         raise ValueError("Repair agent requires at least one directly supported claim.")
 
