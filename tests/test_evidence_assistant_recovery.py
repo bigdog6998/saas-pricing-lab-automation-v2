@@ -13,12 +13,12 @@ def _record():
         "checked_at": "2026-12-10T12:00:00+00:00",
         "source_content": content,
         "research": (
-            "## Claim-Level Evidence Map\\n"
-            "Claim: Official pricing information is available.\\n"
-            f"Source URL: {url}\\n"
-            f"Exact quotation: {content}\\n"
-            "Qualification: Reference evidence only.\\n"
-            "Evidence status: DIRECT\\n"
+            "## Claim-Level Evidence Map\n"
+            "Claim: Official pricing information is available.\n"
+            f"Source URL: {url}\n"
+            f"Exact quotation: {content}\n"
+            "Qualification: Reference evidence only.\n"
+            "Evidence status: DIRECT\n"
         ),
         "claim_evidence_map": [{
             "claim": "Official pricing information is available.",
