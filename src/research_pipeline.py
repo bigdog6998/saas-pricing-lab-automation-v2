@@ -438,7 +438,7 @@ def validate_cache_record(
         or cached["source_content"] != "\n\n".join(
             f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
             f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
-            f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+            f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
             for index, item in enumerate(source_records)
         )
     ):
@@ -1135,7 +1135,7 @@ def research_official_source(
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
         f"SOURCE ROLE: {item.get('source_role', 'unclassified')}\n"
-        f"VERIFIED AT: {item['checked_at']}\n{item['content']}"
+        f"FETCHED AT (UTC; retrieval time only, not publisher publication date): {item['checked_at']}\n{item['content']}"
         for index, item in enumerate(source_records)
     )
     if len(source_content) > MAX_COMBINED_SOURCE_CONTENT:
