@@ -365,7 +365,7 @@ def test_dropbox_listing_stops_after_bounded_page_count(monkeypatch):
     with pytest.raises(BackupError, match="page limit"):
         client.list_backups()
 
-    assert len(calls) == 2
+    assert len(calls) == 3  # Folder check plus the two permitted listing pages.
 
 
 def test_dropbox_listing_rejects_missing_pagination_cursor(monkeypatch):
