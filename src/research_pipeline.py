@@ -518,6 +518,7 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
                 sources[source_key] = item["content"]
     entries = re.split(r"(?im)^\s*Claim\s*:\s*", section.group(1))
     result = []
+    seen_claims = set()
     for entry in entries[1:]:
         # re.split removes the "Claim:" delimiter; each entry starts with claim text.
         claim_match = re.match(
@@ -531,6 +532,10 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         qualification = re.search(r"(?im)^\s*Qualification\s*:\s*(.*?)\s*$", entry)
         if not claim or not all((url, quote, status, qualification)):
             raise ValueError("A claim evidence entry is missing a required field.")
+        normalized_claim = " ".join(claim.split()).casefold()
+        if normalized_claim in seen_claims:
+            raise ValueError("Claim-Level Evidence Map contains a duplicate factual claim.")
+        seen_claims.add(normalized_claim)
         source_url, excerpt, verdict = url.group(1), quote.group(1).strip().strip('"“”'), status.group(1)
         if verdict == "DIRECT":
             if source_url not in sources:
