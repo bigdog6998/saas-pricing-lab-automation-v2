@@ -550,6 +550,10 @@ def main():
     print(f"Insecure HTTP links flagged: {report.get('insecure_http_link_count', 'unavailable')}")
     print(f"Staging links flagged: {report.get('staging_link_count', 'unavailable')}")
     print(f"Unsafe-scheme links flagged: {report.get('unsafe_scheme_link_count', 'unavailable')}")
+    print(
+        "Published content with unresolved owner-review markers: "
+        f"{report.get('owner_review_required_count', 'unavailable')}"
+    )
     legal_pages = report.get("legal_pages")
     if isinstance(legal_pages, dict) and isinstance(legal_pages.get("published_count"), int):
         print(f"Legal pages published: {legal_pages['published_count']}/7")
