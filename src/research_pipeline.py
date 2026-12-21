@@ -634,7 +634,7 @@ def validate_research_claim_ledger_snapshot(research_record: dict) -> list:
         ) from error
     if research_record.get("claim_evidence_map") != parsed:
         raise ValueError(
-            "Research claim ledger does not match the original research brief and fetched sources."
+            "Research claim-level evidence map does not match the original research brief and fetched sources."
         )
     return parsed
 
