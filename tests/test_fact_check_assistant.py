@@ -97,7 +97,7 @@ def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
     assert report["audit_issues"][-1]["errors"] == [
         "Evidence review sentence coverage does not match the article."
     ]
-    assert any("audit_issues" in item for item in report["rewriter_instructions"])
+    assert any("audit_issues" in item for item in report["repair_instructions"])
 
 
 def test_fact_checker_preserves_complete_long_sentence_for_exact_repair_matching():
