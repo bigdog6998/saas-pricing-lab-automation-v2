@@ -776,9 +776,17 @@ def research_official_source(
 
     cache_file = CACHE_DIR / f"{topic_id}.json"
 
-    # Research cache files are local trust-boundary inputs. Never follow a
-    # symlinked cache directory or topic cache, including dangling links.
-    if CACHE_DIR.is_symlink() or cache_file.is_symlink():
+    # Research cache files are local trust-boundary inputs. Reject symlinks
+    # in every path component, not only the final cache directory: a symlinked
+    # parent (for example, data/) would otherwise redirect the entire cache.
+    cache_path = CACHE_DIR
+    while True:
+        if cache_path.is_symlink():
+            raise ValueError("The saved research cache path must not be a symbolic link.")
+        if cache_path.parent == cache_path:
+            break
+        cache_path = cache_path.parent
+    if cache_file.is_symlink():
         raise ValueError("The saved research cache path must not be a symbolic link.")
 
     if cache_file.exists():
@@ -1379,11 +1387,21 @@ def research_official_source(
         "source_content_length": len(source_content),
     }
 
-    if CACHE_DIR.is_symlink():
-        raise ValueError("The research cache directory must not be a symbolic link.")
+    cache_path = CACHE_DIR
+    while True:
+        if cache_path.is_symlink():
+            raise ValueError("The research cache directory must not be a symbolic link.")
+        if cache_path.parent == cache_path:
+            break
+        cache_path = cache_path.parent
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    if CACHE_DIR.is_symlink():
-        raise ValueError("The research cache directory must not be a symbolic link.")
+    cache_path = CACHE_DIR
+    while True:
+        if cache_path.is_symlink():
+            raise ValueError("The research cache directory must not be a symbolic link.")
+        if cache_path.parent == cache_path:
+            break
+        cache_path = cache_path.parent
 
     temporary_path = None
 
