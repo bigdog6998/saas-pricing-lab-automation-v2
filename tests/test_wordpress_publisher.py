@@ -2,7 +2,7 @@ import pytest
 
 from src import wordpress_publisher
 from src.progress_store import get_topic_progress, save_progress
-from src.pipeline_contract import REQUIRED_GATES, make_gate_result, aggregate_gate_results
+from src.pipeline_contract import REQUIRED_GATES, make_gate_result, aggregate_gate_results, build_pipeline_contract
 from src.wordpress_client import WordPressConflictError
 
 
@@ -33,6 +33,9 @@ class DraftClient:
 
 def reviewed_article():
     text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
+    contract = build_pipeline_contract(
+        "CRM Pricing Guide", "Research official CRM pricing and plan details."
+    )
     gate_results = [
         make_gate_result(name, "PASS") for name in REQUIRED_GATES
     ]
@@ -47,9 +50,11 @@ def reviewed_article():
             "passed": True,
             "evidence_audit": {"passed": True},
             "gate_report": gate_report,
-            "pipeline_contract_id": "a" * 64,
+            "pipeline_contract_id": contract["contract_id"],
         },
         "approved_for_review": True,
+        "pipeline_contract": contract,
+        "article_sha256": __import__("hashlib").sha256(text.encode("utf-8")).hexdigest(),
         "published": False,
     }
 
@@ -730,4 +735,31 @@ def test_malformed_saved_wordpress_draft_checkpoint_is_rejected(
             "crm-pricing", reviewed_article(), progress_path=path, client=client
         )
 
+    assert client.calls == []
+
+
+
+def test_publisher_rejects_article_modified_after_quality_approval(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["article"]["article"] += "<p>Unreviewed injected content.</p>"
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+def test_publisher_rejects_pipeline_contract_that_does_not_match_quality_id(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["pipeline_contract"] = build_pipeline_contract(
+        "CRM Pricing Guide", "A different research scope."
+    )
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
     assert client.calls == []
