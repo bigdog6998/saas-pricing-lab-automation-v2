@@ -12,6 +12,8 @@ def isolate_gemini_usage_ledger(monkeypatch, tmp_path):
 
 from src import article_writer
 from src.pipeline_contract import build_pipeline_contract
+from src.research_policy import build_research_policy
+from src.research_guardrails import evaluate_research_sources
 
 
 class FakeResponse:
@@ -53,60 +55,42 @@ class FakeClient:
 
 
 def valid_research_record(word_target=2200):
+    title = "Best CRM Software"
+    prompt = "Research official CRM pricing."
+    source_url = "https://example.com/pricing"
+    checked_at = "2026-12-05T12:00:00+00:00"
+    source_content = (
+        "Official CRM pricing details from the vendor website. "
+        "RAW_SOURCE_PAGE_SENTINEL."
+    )
+    source_record = {
+        "source_url": source_url,
+        "requested_source_url": source_url,
+        "checked_at": checked_at,
+        "content": source_content,
+    }
     record = {
+        "title": title,
+        "prompt": prompt,
         "research": "Official research about CRM pricing.",
-        "source_url": "https://example.com/pricing",
-        "checked_at": "2026-12-05T12:00:00+00:00",
-        "source_content": "Official CRM pricing details from the vendor website. RAW_SOURCE_PAGE_SENTINEL.",
-        "source_content_length": len("Official CRM pricing details from the vendor website. RAW_SOURCE_PAGE_SENTINEL."),
-        "research_policy": {
-            "topic_class": "first_party_product_facts",
-            "minimum_sources": 1,
-            "minimum_domains": 1,
-            "target_sources": 5,
-            "target_domains": 3,
-            "rationale": "First-party source can establish a narrow vendor fact.",
-        },
-        "source_quality_audit": {
-            "status": "pass",
-            "source_count": 1,
-            "independent_domain_count": 1,
-            "authority": [{
-                "source_url": "https://example.com/pricing",
-                "source_role": "vendor_primary",
-                "category": "vendor_primary",
-                "authority_score": 0.96,
-                "authority_note": "Role-based triage only.",
-            }],
-            "corroboration": {
-                "status": "single_domain_only",
-                "independent_domain_count": 1,
-                "score": 0.55,
-                "note": "One publisher only.",
-            },
-            "prompt_injection": {"detected": False, "findings": []},
-            "pricing_verification": {
-                "pricing_freshness_verified": False,
-                "freshness_basis": "retrieval_age_only",
-                "timestamp_meaning": "Retrieval date only.",
-                "checks": [],
-                "stale_retrieval_sources": [],
-            },
-            "contradictions": [],
-            "product_version_verification": {"versions_found": [], "conflict_detected": False},
-            "provisional_confidence": 0.7,
-            "limitations": ["Role scores are heuristic."],
-        },
+        "source_url": source_url,
+        "checked_at": checked_at,
+        "source_content": source_content,
+        "source_content_length": len(source_content),
+        "sources": [source_record],
+        "vendor_domains": [],
+        "research_policy": build_research_policy(title=title, prompt=prompt),
         "claim_evidence_map": [{
             "claim": "Official CRM pricing details are available.",
-            "source_url": "https://example.com/pricing",
+            "source_url": source_url,
             "quote": "Official CRM pricing details from the vendor website.",
             "qualification": "The source does not specify individual prices.",
             "evidence_status": "DIRECT",
         }],
     }
+    record["source_quality_audit"] = evaluate_research_sources(record)
     record["pipeline_contract"] = build_pipeline_contract(
-        "Best CRM Software", "Research official CRM pricing.", word_target=word_target
+        title, prompt, word_target=word_target
     )
     return record
 
