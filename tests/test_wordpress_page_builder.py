@@ -294,3 +294,36 @@ def test_missing_approved_contact_email_stops_before_wordpress_request(monkeypat
         make_builder(transport).build_all(PAGES[:1])
     assert transport.calls == []
 
+
+
+@pytest.mark.parametrize("status_code", [301, 302, 307, 308])
+def test_page_builder_redirects_are_uncertain_not_definite_rejections(
+    monkeypatch, status_code
+):
+    from urllib.error import HTTPError
+
+    def raise_redirect(*args, **kwargs):
+        raise HTTPError(
+            "https://staging.saaspricinglab.com/wp-json/wp/v2/pages",
+            status_code,
+            "redirect",
+            hdrs=None,
+            fp=None,
+        )
+
+    class RedirectingOpener:
+        def open(self, *args, **kwargs):
+            return raise_redirect(*args, **kwargs)
+
+    monkeypatch.setattr(
+        page_builder_module, "build_opener",
+        lambda *args: RedirectingOpener(),
+    )
+    with pytest.raises(PageBuilderTransportError, match="redirected"):
+        page_builder_module._transport(
+            "POST",
+            "https://staging.saaspricinglab.com/wp-json/wp/v2/pages",
+            {"status": "draft"},
+            {"Authorization": "Basic test"},
+            10,
+        )
