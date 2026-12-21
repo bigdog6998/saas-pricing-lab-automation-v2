@@ -15,6 +15,7 @@ DEFAULT_PATH = Path("data/progress.json")
 MAX_CHECKPOINT_BYTES = 1_000_000
 MAX_CONTENT_RECORD_BYTES = 500_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
+ORPHAN_CONTENT_GRACE_SECONDS = 24 * 60 * 60
 CONTENT_KEYS = {"research", "article"}
 
 
@@ -338,8 +339,18 @@ def _cleanup_orphaned_content(data, progress_path):
                     topic_id, progress_path, content_ref["sha256"]
                 ).name
             )
+    now = datetime.now(timezone.utc).timestamp()
     for path in content_dir.glob("*.json"):
-        if path.name not in referenced:
+        if path.name in referenced:
+            continue
+        # A reader may have loaded the previous progress.json just before an
+        # atomic replacement. Keep old immutable content long enough for that
+        # reader to finish instead of deleting its referenced file immediately.
+        try:
+            age_seconds = now - path.stat().st_mtime
+        except OSError:
+            continue
+        if age_seconds >= ORPHAN_CONTENT_GRACE_SECONDS:
             path.unlink()
 
 def _serialize_progress(data):
