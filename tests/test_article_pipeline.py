@@ -2345,6 +2345,8 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     assert saved_inputs["additional_source_urls"] == []
     assert saved_inputs["approved_domains"] == article_pipeline.expand_approved_domains(["example.com"])
     assert saved_inputs["vendor_domains"] == []
+    assert saved_inputs["source_role_version"] == article_pipeline.SOURCE_ROLE_VERSION
+    assert saved_inputs["discovery_policy_version"] == article_pipeline.DISCOVERY_POLICY_VERSION
     assert saved_inputs["primary_keyword"] == "CRM software"
     assert saved_inputs["word_target"] == 2200
     assert saved_inputs["pipeline_contract_id"] == expected_contract["contract_id"]
