@@ -136,12 +136,10 @@ def test_managed_pages_are_marked_as_owner_review_drafts_and_unknown_legal_facts
 
     privacy = next(page for page in PAGES if page.slug == "privacy-policy")
     terms = next(page for page in PAGES if page.slug == "terms-of-use")
-    for required in (
-        "[OWNER INPUT REQUIRED: adsense_status_and_practices]",
-        "[OWNER INPUT REQUIRED: data_retention_and_security]",
-        "[OWNER INPUT REQUIRED: children_privacy]",
-    ):
-        assert required in privacy.content
+    assert "owner reported on 2026-12-10" in privacy.content
+    assert "not yet approved or active" in privacy.content
+    assert "general audience and is not directed to children under 13" in privacy.content
+    assert "[OWNER INPUT REQUIRED: data_retention_and_security]" in privacy.content
     assert "[OWNER INPUT REQUIRED: content_license_and_permitted_use]" in terms.content
     assert "[OWNER REVIEW REQUIRED: governing law and enforceability]" in terms.content
     assert "AdSense has not been approved or activated" not in privacy.content
