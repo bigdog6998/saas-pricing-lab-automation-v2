@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 from src import wordpress_publisher
@@ -54,7 +56,7 @@ def reviewed_article():
         },
         "approved_for_review": True,
         "pipeline_contract": contract,
-        "article_sha256": __import__("hashlib").sha256(text.encode("utf-8")).hexdigest(),
+        "article_sha256": hashlib.sha256(b"CRM Pricing Guide\\0" + text.encode("utf-8")).hexdigest(),
         "published": False,
     }
 
@@ -757,6 +759,19 @@ def test_publisher_rejects_pipeline_contract_that_does_not_match_quality_id(monk
     result["pipeline_contract"] = build_pipeline_contract(
         "CRM Pricing Guide", "A different research scope."
     )
+    client = DraftClient()
+    with pytest.raises(ValueError, match="valid contract and every required review gate"):
+        wordpress_publisher.create_wordpress_draft(
+            "crm-pricing", result, client=client
+        )
+    assert client.calls == []
+
+
+
+def test_publisher_rejects_title_modified_after_quality_approval(monkeypatch):
+    monkeypatch.setattr(wordpress_publisher.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    result = reviewed_article()
+    result["article"]["title"] = "A different title"
     client = DraftClient()
     with pytest.raises(ValueError, match="valid contract and every required review gate"):
         wordpress_publisher.create_wordpress_draft(
