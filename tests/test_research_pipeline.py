@@ -1141,12 +1141,12 @@ def test_claim_evidence_map_preserves_wrapped_claim_text():
         "content": "The Starter plan costs $20 per month.",
     }]
     brief = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20\\n"
-        "per month for monthly billing.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Starter plan costs $20 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20\n"
+        "per month for monthly billing.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
 
     result = research_pipeline.validate_claim_evidence_map(brief, source)
