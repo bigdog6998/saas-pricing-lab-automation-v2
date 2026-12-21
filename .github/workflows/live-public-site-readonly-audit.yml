@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   audit:
-    if: inputs.confirm_read_only_audit == true
+    if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_audit == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
