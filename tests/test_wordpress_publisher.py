@@ -368,6 +368,10 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
 
         def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
             self.create_calls += 1
+            saved_before_post = get_topic_progress("crm-pricing", path)
+            marker_before_post = saved_before_post["checkpoint_data"].get("wordpress_draft_uncertain")
+            assert marker_before_post is not None
+            assert marker_before_post["slug"] == "spl-crm-pricing"
             raise WordPressUncertainResult("verification could not be completed")
 
         def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
