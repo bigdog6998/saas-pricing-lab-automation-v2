@@ -99,9 +99,9 @@ def _safe_relative(name: str) -> str:
 
 def create_backup_archive(data_dir: str | Path, archive_path: str | Path) -> dict:
     """Create one compressed snapshot of state, article content, and research cache."""
-    requested_root = Path(data_dir)
-    if requested_root.is_symlink():
-        raise BackupError("Backup source directory must not be a symbolic link.")
+    requested_root = _reject_symlinked_path_components(
+        data_dir, "Backup source directory"
+    )
     root = requested_root.resolve()
     output = Path(archive_path)
     if not root.is_dir():
