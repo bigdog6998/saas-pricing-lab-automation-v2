@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   fix-staging-test-media:
-    if: ${{ inputs.confirm_staging_media_metadata_fix == true }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_staging_media_metadata_fix == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
