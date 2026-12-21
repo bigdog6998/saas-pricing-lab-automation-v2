@@ -851,6 +851,7 @@ def test_publisher_rejects_quotation_without_matching_source_evidence(monkeypatc
     result["article_sha256"] = hashlib.sha256(
         b"CRM Pricing Guide\0" + result["article"]["article"].encode("utf-8")
     ).hexdigest()
+    result["quality"]["article_sha256"] = result["article_sha256"]
     result["research"]["sources"][0]["content"] = "Price is $12 per user."
     result["research"]["claim_evidence_map"] = [{
         "source_url": "https://example.com/pricing",
@@ -872,6 +873,7 @@ def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
     result["article_sha256"] = hashlib.sha256(
         b"CRM Pricing Guide\0" + result["article"]["article"].encode("utf-8")
     ).hexdigest()
+    result["quality"]["article_sha256"] = result["article_sha256"]
     result["research"]["claim_evidence_map"] = [{
         "source_url": "https://example.com/pricing",
         "quote": "Verified content.",
