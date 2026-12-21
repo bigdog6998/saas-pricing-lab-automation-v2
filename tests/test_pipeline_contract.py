@@ -143,6 +143,9 @@ def test_contract_contains_one_strict_rule_set_for_every_stage():
     assert all("mandatory" in prompt.casefold() for prompt in rendered)
     assert all("HANDOFF REQUIREMENT" in prompt for prompt in rendered)
     assert all("Never invent" in prompt for prompt in rendered)
+    repair_prompt = render_stage_instructions(contract, "targeted_repair")
+    assert "minimal, exact, non-overlapping text patches" in repair_prompt
+    assert "Do not rewrite, rephrase, polish, regenerate" in repair_prompt
 
 
 def test_contract_distinguishes_writer_quote_ban_from_repair_quote_correction():
