@@ -80,3 +80,16 @@ def test_discovery_skips_pair_with_too_many_approved_domains():
     right = {**jobs[1], "approved_domains": [f"right{i}.example" for i in range(6)]}
     candidates = topic_discovery.discover_comparison_jobs([left, right])
     assert candidates == []
+
+
+def test_discovery_skips_malformed_vendor_domain_lists_without_aborting():
+    jobs = load_article_jobs()
+    left = {**jobs[0], "approved_domains": "vendor.example"}
+    right = {**jobs[1], "approved_domains": ["other.example"]}
+    assert topic_discovery.discover_comparison_jobs([left, right]) == []
+
+
+def test_discovery_skips_non_text_vendor_keywords_without_aborting():
+    jobs = load_article_jobs()
+    left = {**jobs[0], "primary_keyword": ["not", "text"]}
+    assert topic_discovery.discover_comparison_jobs([left, jobs[1]]) == []
