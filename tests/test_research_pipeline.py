@@ -1131,7 +1131,7 @@ def test_invalid_source_url_stops_safely(tmp_path, monkeypatch):
         invalid_fetch,
     )
 
-    with pytest.raises(ValueError, match="invalid content"):
+    with pytest.raises(research_pipeline.InsufficientResearchEvidenceError):
         research_pipeline.research_official_source(
             "example-topic",
             "Research pricing",
