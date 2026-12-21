@@ -9,7 +9,7 @@ from collections import Counter
 from .evidence_assistant import article_sentences
 
 
-MAX_FINDINGS = 300
+MAX_FINDINGS = 10_000  # bounded well above the 100,000-character article limit
 MAX_QUOTE_CHARS = 300
 MAX_SOURCE_URL_CHARS = 512
 MAX_REASON_CHARS = 200
