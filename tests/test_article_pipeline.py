@@ -34,18 +34,18 @@ def _stub_independent_evidence_audit(monkeypatch):
         lambda article, research_record, preflight_report=None: {
             "passed": True,
             "errors": [],
-            "sentence_count": 1,
-            "reviewed_count": 1,
-            "supported_count": 1,
+            "sentence_count": len(article_sentences(article)),
+            "reviewed_count": len(article_sentences(article)),
+            "supported_count": len(article_sentences(article)),
             "non_factual_count": 0,
             "model": "test-auditor",
             "checked_at": "2026-12-10T00:00:00+00:00",
             "sentences": [{
-                "text": article_sentences(article)[0],
+                "text": sentence,
                 "verdict": "supported",
                 "source_url": research_record["source_url"],
                 "quote": (research_record.get("sources") or [{"content": research_record["source_content"]}])[0]["content"][:500],
-            }],
+            } for sentence in article_sentences(article)],
         },
     )
     monkeypatch.setattr(
