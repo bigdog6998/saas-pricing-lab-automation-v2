@@ -501,3 +501,16 @@ def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
     assert result["article"] == "# Pricing Guide\n\nThe Basic plan costs $10 monthly."
     assert quote_text in captured["prompt"]
     assert qualification in captured["prompt"]
+
+
+
+def test_repair_quote_matching_preserves_case_exactly():
+    source = "The Basic plan costs $10 monthly."
+    altered_case = "the basic plan costs $10 monthly."
+    assert _normalise_quote(altered_case) not in _normalise_quote(source)
+
+
+def test_repair_quote_matching_still_allows_whitespace_formatting():
+    source = "The Basic plan costs $10 monthly."
+    wrapped = "The Basic plan costs\\n   $10 monthly."
+    assert _normalise_quote(wrapped) == _normalise_quote(source)
