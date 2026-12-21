@@ -66,16 +66,16 @@ jobs:
       # SIX_HOUR_AUTOMATION_ENABLED repository variable; manual runs require
       # confirm_automation_run on main. Push/PR safety checks never process jobs.
       AUTOMATION_ENABLED: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) }}
-      ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
+      ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
       ALLOW_AUTOPUBLISH: "false"
       ALLOW_AUTOUPDATE: "false"
       ALLOW_OUTREACH: "false"
       # The publisher enforces this staging-only destination in code as well.
       WP_URL: "https://staging.saaspricinglab.com"
       WP_INVENTORY_URL: "https://saaspricinglab.com"
-      GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.GEMINI_API_KEY || '' }}
-      WP_USER: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.WP_USER || '' }}
-      WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.WP_APP_PASSWORD || '' }}
+      GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && (inputs.confirm_automation_run == true || inputs.test_gemini_connection == true || inputs.test_gemini_evidence_diagnostic == true))) && secrets.GEMINI_API_KEY || '' }}
+      WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
+      WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_APP_PASSWORD || '' }}
 
     steps:
       - name: Check out repository
