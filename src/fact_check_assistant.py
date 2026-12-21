@@ -94,7 +94,43 @@ def build_fact_check_report(article, evidence_audit, research_record):
         audit_errors = ["Evidence audit returned malformed error diagnostics."]
     audit_errors = [str(error)[:300] for error in audit_errors[:30]]
 
+    # Do not trust a green boolean or a complete-looking sentence list when
+    # the auditor's own coverage counters report omissions, extras, or
+    # duplicates. Validate counter types as well: bool is an int subclass.
+    coverage_counter_names = (
+        "coverage_missing_count",
+        "coverage_unexpected_count",
+        "coverage_duplicate_count",
+    )
+    reported_coverage = {}
+    malformed_coverage_counters = []
+    for name in coverage_counter_names:
+        value = evidence_audit.get(name, 0)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            malformed_coverage_counters.append(name)
+            reported_coverage[name] = None
+        else:
+            reported_coverage[name] = value
+
+    reported_coverage_failures = {
+        name: value
+        for name, value in reported_coverage.items()
+        if value is not None and value > 0
+    }
+
     audit_issues = []
+    if malformed_coverage_counters or reported_coverage_failures:
+        audit_issues.append({
+            "type": "reported_coverage_integrity_failure",
+            "reported_coverage": reported_coverage,
+            "malformed_counters": malformed_coverage_counters,
+            "instruction": (
+                "AUDIT INTEGRITY FAILURE: the evidence auditor reported incomplete "
+                "or malformed coverage counters. Do not rewrite article prose to "
+                "manipulate these counters. Require a fresh valid independent audit; "
+                "the article remains blocked until resolved."
+            ),
+        })
     if missing or unexpected:
         audit_issues.append({
             "type": "sentence_coverage_mismatch",
@@ -147,7 +183,14 @@ def build_fact_check_report(article, evidence_audit, research_record):
             if isinstance(item, dict) and isinstance(item.get("source_url"), str)
         ]
 
-    integrity_passed = not (missing or unexpected or audit_duplicates or audit_errors)
+    integrity_passed = not (
+        missing
+        or unexpected
+        or audit_duplicates
+        or audit_errors
+        or malformed_coverage_counters
+        or reported_coverage_failures
+    )
     report_passed = evidence_audit["passed"] is True and integrity_passed
 
     return {
@@ -167,6 +210,8 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "coverage_unexpected": unexpected,
             "article_duplicate_sentences": article_duplicates,
             "audit_duplicate_records": audit_duplicates,
+            "reported_coverage_failures": reported_coverage_failures,
+            "malformed_coverage_counters": malformed_coverage_counters,
         },
         "approved_source_urls": source_urls,
         "findings": findings,
