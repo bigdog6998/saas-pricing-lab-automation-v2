@@ -134,3 +134,18 @@ def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
     restore_position = workflow.index("Restore prior Gemini usage ledger", pytest_position)
     smoke_position = workflow.index("Run isolated article pipeline test", restore_position)
     assert offline_position < pytest_position < restore_position < smoke_position
+
+
+
+def test_dropbox_oauth_workflow_never_follows_authenticated_redirects():
+    workflow = (
+        ROOT / ".github" / "workflows" / "dropbox-oauth-setup.yml"
+    ).read_text(encoding="utf-8")
+
+    assert workflow.count("allow_redirects=False") == 3
+    for method in ("requests.request(", "requests.post(", "requests.delete("):
+        start = workflow.index(method)
+        end = workflow.index("\n              )", start) if method == "requests.post(" else (
+            workflow.index("\n                  )", start) if method == "requests.delete(" else workflow.index("\n", start)
+        )
+        assert "allow_redirects=False" in workflow[start:end + 40]
