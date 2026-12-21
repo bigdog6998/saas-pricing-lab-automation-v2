@@ -153,6 +153,7 @@ def test_fact_checker_explains_sentence_coverage_and_duplicate_issues():
     assert report["summary"]["article_duplicate_sentences"] == 1
     assert report["summary"]["audit_duplicate_records"] == 1
     assert {item["type"] for item in report["audit_issues"]} == {
+        "finding_integrity_failure",
         "sentence_coverage_mismatch",
         "duplicate_audit_records",
         "duplicate_article_sentences",
