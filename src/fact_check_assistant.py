@@ -33,7 +33,23 @@ def build_fact_check_report(article, evidence_audit, research_record):
     if not isinstance(reviewed, list) or len(reviewed) > MAX_FINDINGS:
         raise ValueError("Fact checker received an invalid sentence audit.")
 
+    sources = research_record.get("sources")
+    if not isinstance(sources, list) or not sources:
+        sources = [{
+            "source_url": research_record.get("source_url"),
+            "content": research_record.get("source_content"),
+        }]
+    source_text_by_url = {}
+    for source in sources:
+        if not isinstance(source, dict):
+            raise ValueError("Fact checker received an invalid research source.")
+        url = source.get("source_url")
+        content = source.get("content")
+        if isinstance(url, str) and isinstance(content, str):
+            source_text_by_url[url] = content
+
     findings = []
+    finding_integrity_errors = []
     for index, item in enumerate(reviewed, start=1):
         if not isinstance(item, dict):
             raise ValueError("Fact checker received a malformed sentence audit.")
@@ -54,6 +70,24 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "reason": item.get("reason", "")[:MAX_REASON_CHARS]
                 if isinstance(item.get("reason"), str) else "",
         }
+        if verdict == "supported":
+            source_url = finding["source_url"]
+            quote = finding["evidence_quote"]
+            source_text = source_text_by_url.get(source_url)
+            if (
+                not source_url
+                or source_text is None
+                or not quote.strip()
+                or _normalise(quote) not in _normalise(source_text)
+            ):
+                finding_integrity_errors.append(
+                    f"Supported finding {index} lacks a valid source-linked exact evidence excerpt."
+                )
+        elif verdict in {"unsupported", "uncertain"}:
+            finding_integrity_errors.append(
+                f"Finding {index} remains {verdict} and cannot pass fact-check."
+            )
+
         finding["issue_type"] = {
             "supported": "verified_fact",
             "unsupported": "unsupported_fact",
@@ -119,6 +153,16 @@ def build_fact_check_report(article, evidence_audit, research_record):
     }
 
     audit_issues = []
+    if finding_integrity_errors:
+        audit_issues.append({
+            "type": "finding_integrity_failure",
+            "errors": finding_integrity_errors[:30],
+            "instruction": (
+                "AUDIT INTEGRITY FAILURE: a supported finding lacks verifiable "
+                "source-linked evidence, or a finding remains unsupported/uncertain. "
+                "Do not treat this report as approval; require correction and a fresh audit."
+            ),
+        })
     if malformed_coverage_counters or reported_coverage_failures:
         audit_issues.append({
             "type": "reported_coverage_integrity_failure",
@@ -190,6 +234,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
         or audit_errors
         or malformed_coverage_counters
         or reported_coverage_failures
+        or finding_integrity_errors
     )
     report_passed = evidence_audit["passed"] is True and integrity_passed
 
@@ -212,6 +257,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "audit_duplicate_records": audit_duplicates,
             "reported_coverage_failures": reported_coverage_failures,
             "malformed_coverage_counters": malformed_coverage_counters,
+            "finding_integrity_errors": finding_integrity_errors[:30],
         },
         "approved_source_urls": source_urls,
         "findings": findings,
