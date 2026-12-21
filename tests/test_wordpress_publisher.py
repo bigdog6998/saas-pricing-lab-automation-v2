@@ -874,13 +874,6 @@ def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
         b"CRM Pricing Guide\0" + result["article"]["article"].encode("utf-8")
     ).hexdigest()
     result["quality"]["article_sha256"] = result["article_sha256"]
-    result["research"]["claim_evidence_map"] = [{
-        "claim": "Verified content.",
-        "source_url": "https://example.com/pricing",
-        "quote": "Verified content.",
-        "qualification": "As stated on the official page.",
-        "evidence_status": "DIRECT",
-    }]
     client = DraftClient()
     with pytest.raises(ValueError, match="missing_clickable_source_link"):
         wordpress_publisher.create_wordpress_draft(
