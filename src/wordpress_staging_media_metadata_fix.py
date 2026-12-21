@@ -65,11 +65,18 @@ def correct_test_media_metadata(client, media_id=TARGET_MEDIA_ID):
         pass
 
     after = client._request("GET", _media_url(client, TARGET_MEDIA_ID))
+    title_data = after.get("title") if isinstance(after, dict) else None
+    verified_title = (
+        title_data.get("raw")
+        if isinstance(title_data, dict)
+        and isinstance(title_data.get("raw"), str)
+        else None
+    )
     if (
         not isinstance(after, dict)
         or after.get("id") != TARGET_MEDIA_ID
         or _media_filename(after) != TARGET_FILENAME
-        or after.get("title", {}).get("raw") != TARGET_TITLE
+        or verified_title != TARGET_TITLE
         or after.get("alt_text") != TARGET_ALT_TEXT
     ):
         raise RuntimeError(
