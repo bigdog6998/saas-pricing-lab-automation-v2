@@ -181,12 +181,14 @@ MAX_AUDIT_SPLIT_DEPTH = 3
 
 def _audit_batch_with_bounded_split(
     sentences, research_record, preflight_report=None, split_depth=0,
+    audit_stage="independent_fact_check",
 ):
     """Audit a batch without an arbitrary total request or elapsed-time cap."""
     article = "\n".join(sentences)
     try:
         return [_audit_article_claims_single_batch(
-            article, research_record, preflight_report=preflight_report
+            article, research_record, preflight_report=preflight_report,
+            audit_stage=audit_stage,
         )]
     except ValueError as error:
         message = str(error).lower()
@@ -216,11 +218,15 @@ def _audit_batch_with_bounded_split(
             research_record,
             preflight_report=preflight_report,
             split_depth=split_depth + 1,
+            audit_stage=audit_stage,
         ))
     return results
 
 
-def _audit_batches_concurrently(batches, research_record, preflight_report=None):
+def _audit_batches_concurrently(
+    batches, research_record, preflight_report=None,
+    audit_stage="independent_fact_check",
+):
     """Run bounded independent audit batches and preserve their input order."""
     if not batches:
         return []
@@ -230,13 +236,17 @@ def _audit_batches_concurrently(batches, research_record, preflight_report=None)
         grouped_results = list(executor.map(
             lambda batch: _audit_batch_with_bounded_split(
                 batch, research_record, preflight_report=preflight_report,
+                audit_stage=audit_stage,
             ),
             batches,
         ))
     return [result for group in grouped_results for result in group]
 
 
-def audit_article_claims(article, research_record, preflight_report=None):
+def audit_article_claims(
+    article, research_record, preflight_report=None,
+    audit_stage="independent_fact_check",
+):
     """Audit all article sentences in bounded batches, then combine fail-closed."""
     sentences = article_sentences(article)
     batches = [
@@ -247,6 +257,7 @@ def audit_article_claims(article, research_record, preflight_report=None):
     # batch audit. Input order is preserved for deterministic diagnostics.
     batch_results = _audit_batches_concurrently(
         batches, research_record, preflight_report=preflight_report,
+        audit_stage=audit_stage,
     )
 
     combined_sentences = []
@@ -310,7 +321,8 @@ def audit_article_claims_incremental(
         previous_audit.get("sentences"), list
     ):
         return audit_article_claims(
-            article, research_record, preflight_report=preflight_report
+            article, research_record, preflight_report=preflight_report,
+            audit_stage="post_repair_evidence_audit",
         )
 
     sources = _source_records(research_record)
@@ -361,6 +373,7 @@ def audit_article_claims_incremental(
             "\n".join(pending_sentences),
             research_record,
             preflight_report=preflight_report,
+            audit_stage="post_repair_evidence_audit",
         )
         fresh_records = fresh.get("sentences", [])
         if not isinstance(fresh_records, list) or len(fresh_records) != len(pending_sentences):
@@ -583,7 +596,10 @@ def _select_batch_claim_ledger(sentences, ledger):
     return selected[:24]
 
 
-def _audit_article_claims_single_batch(article, research_record, preflight_report=None):
+def _audit_article_claims_single_batch(
+    article, research_record, preflight_report=None,
+    audit_stage="independent_fact_check",
+):
     """Audit every prose sentence against fetched source text using Gemini.
 
     The model is not trusted to certify itself: source URLs, exact quote
@@ -591,8 +607,10 @@ def _audit_article_claims_single_batch(article, research_record, preflight_repor
     """
     sentences = article_sentences(article)
     pipeline_contract = research_record.get("pipeline_contract")
+    if audit_stage not in {"independent_fact_check", "post_repair_evidence_audit"}:
+        raise ValueError("Evidence audit stage is invalid.")
     contract_instructions = (
-        render_stage_instructions(pipeline_contract, "independent_fact_check")
+        render_stage_instructions(pipeline_contract, audit_stage)
         if pipeline_contract is not None else
         ""
     )
