@@ -87,7 +87,7 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     assert "gh api --paginate" in main_workflow
     assert "select(.expired == false)" in smoke_workflow
     assert "select(.expired == false)" in main_workflow
-    assert "unique_by(.databaseId)" in smoke_workflow
+    assert "awk '!seen[$0]++'" in smoke_workflow
     assert 'name: gemini-usage-state' in smoke_workflow
     assert 'name: gemini-usage-state' in main_workflow
     assert "group: gemini-global-usage-ledger-v2" in smoke_workflow
