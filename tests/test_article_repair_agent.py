@@ -449,8 +449,8 @@ def test_repair_agent_rejects_ambiguous_patch_text():
 def test_repair_agent_preserves_long_claim_qualification_in_prompt(monkeypatch):
     import src.article_repair_agent as repair_module
 
-    quote_text = "The Basic plan costs $10 monthly. " + ("Additional pricing detail. " * 40)
-    qualification = "This price is available only to eligible monthly subscribers. " * 25
+    quote_text = ("The Basic plan costs $10 monthly. " + ("Additional pricing detail. " * 40)).strip()
+    qualification = ("This price is available only to eligible monthly subscribers. " * 25).strip()
     record = _repair_inputs()
     record["sources"][0]["content"] = quote_text
     record["source_quality_audit"] = evaluate_research_sources(record)
