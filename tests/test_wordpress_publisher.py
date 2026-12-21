@@ -49,6 +49,9 @@ def reviewed_article():
             "article": text,
         },
         "quality": {
+            "article_sha256": hashlib.sha256(
+                b"CRM Pricing Guide\\0" + text.encode("utf-8")
+            ).hexdigest(),
             "passed": True,
             "errors": [],
             "warnings": [],
