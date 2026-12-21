@@ -1,6 +1,10 @@
 """Safe preparation helpers for WordPress staging featured images."""
 import hashlib
+import io
 import re
+import warnings
+
+from PIL import Image, UnidentifiedImageError
 
 MAX_IMAGE_BYTES = 10_000_000
 _ALLOWED = {
@@ -27,18 +31,44 @@ def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
             "and must not contain control characters."
         )
 
-    mime_type = None
-    extension = None
-    if image_bytes.startswith(_ALLOWED["image/jpeg"][0]):
-        mime_type, extension = "image/jpeg", ".jpg"
-    elif image_bytes.startswith(_ALLOWED["image/png"][0]):
-        mime_type, extension = "image/png", ".png"
-    elif image_bytes.startswith(b"RIFF") and image_bytes[8:12] == b"WEBP":
-        mime_type, extension = "image/webp", ".webp"
-    expected_extension = _ALLOWED[mime_type][1] if mime_type in _ALLOWED else ".webp"
-    if mime_type is None or not filename.lower().endswith(expected_extension):
+    expected_mime_type = content_type
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                detected_format = image.format
+                width, height = image.size
+                if (
+                    not isinstance(width, int)
+                    or not isinstance(height, int)
+                    or width <= 0
+                    or height <= 0
+                    or width * height > 40_000_000
+                ):
+                    raise ValueError("Image dimensions exceed the safe 40-megapixel limit.")
+                image.verify()
+            # Reopen and fully decode after verify(); this rejects files with a
+            # valid-looking header but truncated or corrupt image data.
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                image.load()
+    except ValueError:
+        raise
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError,
+            Image.DecompressionBombWarning) as error:
+        raise ValueError("Image bytes must contain a complete, decodable JPEG, PNG, or WebP image.") from error
+
+    format_details = {
+        "JPEG": ("image/jpeg", ".jpg"),
+        "PNG": ("image/png", ".png"),
+        "WEBP": ("image/webp", ".webp"),
+    }
+    detected = format_details.get(detected_format)
+    if detected is None:
+        raise ValueError("Only JPEG, PNG, and WebP images are supported.")
+    mime_type, expected_extension = detected
+    if not filename.lower().endswith(expected_extension):
         raise ValueError("Image filename extension must match its image bytes.")
-    if mime_type is None or (content_type is not None and content_type != mime_type):
+    if expected_mime_type is not None and expected_mime_type != mime_type:
         raise ValueError("Image bytes must match JPEG, PNG, or WebP content.")
     digest = hashlib.sha256(image_bytes).hexdigest()
     slug = "spl-img-" + digest[:32]
