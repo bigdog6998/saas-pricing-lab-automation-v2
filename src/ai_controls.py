@@ -60,7 +60,11 @@ def _validate_period_buckets(values, date_format, label):
 
 def _normalize_ledger(data):
     """Migrate legacy v1 ledgers in memory without discarding aggregate history."""
-    if not isinstance(data, dict) or data.get("version") not in (1, 2):
+    if (
+        not isinstance(data, dict)
+        or isinstance(data.get("version"), bool)
+        or data.get("version") not in (1, 2)
+    ):
         raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.")
     if not isinstance(data.get("days"), dict) or not isinstance(data.get("months"), dict):
         raise GeminiBudgetExceeded("Gemini usage ledger is invalid; refusing API calls.")
