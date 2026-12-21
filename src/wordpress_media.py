@@ -7,12 +7,6 @@ import warnings
 from PIL import Image, UnidentifiedImageError
 
 MAX_IMAGE_BYTES = 10_000_000
-_ALLOWED = {
-    "image/jpeg": (b"\xff\xd8\xff", ".jpg"),
-    "image/png": (b"\x89PNG\r\n\x1a\n", ".png"),
-    "image/webp": (b"RIFF", ".webp"),
-}
-
 
 def prepare_image_upload(filename, image_bytes, alt_text, content_type=None):
     """Validate an image and return deterministic upload metadata and multipart bytes."""
