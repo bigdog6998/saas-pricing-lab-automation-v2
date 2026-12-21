@@ -489,7 +489,7 @@ def test_page_diagnostic_queries_each_managed_page_status_once():
 
     builder = EmptyInventoryBuilder()
     wordpress_page_diagnostic._unexpected_slug_candidates(builder, PAGES[:1])
-    assert builder.statuses == [*LOOKUP_STATUSES, "trash"]
+    assert builder.statuses == list(LOOKUP_STATUSES)
     assert len(builder.statuses) == len(set(builder.statuses))
 
 
