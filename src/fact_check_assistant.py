@@ -65,19 +65,24 @@ def build_fact_check_report(article, evidence_audit, research_record):
         if verdict not in {"supported", "unsupported", "uncertain", "non_factual"}:
             raise ValueError("Fact checker received an unknown evidence verdict.")
 
+        raw_source_url = item.get("source_url", "")
+        raw_quote = item.get("quote", "")
         finding = {
             "sentence_number": index,
             "sentence": sentence,
             "verdict": verdict,
-            "source_url": item.get("source_url", "")[:MAX_SOURCE_URL_CHARS] if isinstance(item.get("source_url"), str) else "",
-            "evidence_quote": item.get("quote", "")[:MAX_QUOTE_CHARS]
-                if isinstance(item.get("quote"), str) else "",
+            "source_url": raw_source_url[:MAX_SOURCE_URL_CHARS]
+                if isinstance(raw_source_url, str) else "",
+            "evidence_quote": raw_quote[:MAX_QUOTE_CHARS]
+                if isinstance(raw_quote, str) else "",
             "reason": item.get("reason", "")[:MAX_REASON_CHARS]
                 if isinstance(item.get("reason"), str) else "",
         }
         if verdict == "supported":
-            source_url = finding["source_url"]
-            quote = finding["evidence_quote"]
+            # Validate the complete original fields before shortening display
+            # values; truncation must never turn valid evidence into a mismatch.
+            source_url = raw_source_url if isinstance(raw_source_url, str) else ""
+            quote = raw_quote if isinstance(raw_quote, str) else ""
             source_text = source_text_by_url.get(source_url)
             if (
                 not source_url
