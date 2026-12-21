@@ -431,7 +431,7 @@ def audit_article_claims_incremental(
             ).values()
         ),
         "audit_duplicate_sentence_count": 0,
-        "failure_diagnostics": failures[:MAX_SENTENCES],
+        "failure_diagnostics": failures[:MAX_FAILURE_DIAGNOSTICS],
         "failure_issue_counts": dict(sorted(issue_counts.items())),
         "supported_count": supported,
         "non_factual_count": non_factual,
