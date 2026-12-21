@@ -875,8 +875,10 @@ def test_publisher_rejects_uncited_verified_quotation(monkeypatch):
     ).hexdigest()
     result["quality"]["article_sha256"] = result["article_sha256"]
     result["research"]["claim_evidence_map"] = [{
+        "claim": "Verified content.",
         "source_url": "https://example.com/pricing",
         "quote": "Verified content.",
+        "qualification": "As stated on the official page.",
         "evidence_status": "DIRECT",
     }]
     client = DraftClient()
