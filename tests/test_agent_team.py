@@ -92,7 +92,7 @@ def test_ceo_brief_does_not_claim_continuous_monitoring_or_authority():
 
 def test_engineering_proposal_accepts_only_known_advisory_actions():
     result = validate_engineering_proposal({
-        "actions": ["read_reports", "write_regression_test"],
+        "actions": ["read_sanitized_diagnostics", "write_regression_test"],
     })
     assert result["approved_for_advisory_work"] is True
     assert result["malformed_action_count"] == 0
@@ -100,7 +100,7 @@ def test_engineering_proposal_accepts_only_known_advisory_actions():
 
 def test_engineering_proposal_rejects_forbidden_actions():
     result = validate_engineering_proposal({
-        "actions": ["read_reports", "merge_pull_request"],
+        "actions": ["read_sanitized_diagnostics", "merge_pull_request"],
     })
     assert result["approved_for_advisory_work"] is False
     assert result["denied_actions"] == ["merge_pull_request"]
@@ -109,7 +109,7 @@ def test_engineering_proposal_rejects_forbidden_actions():
 @pytest.mark.parametrize("malformed", [None, 1, True, {}, []])
 def test_engineering_proposal_rejects_malformed_action_values(malformed):
     result = validate_engineering_proposal({
-        "actions": ["read_reports", malformed],
+        "actions": ["read_sanitized_diagnostics", malformed],
     })
     assert result["approved_for_advisory_work"] is False
     assert result["malformed_action_count"] == 1
