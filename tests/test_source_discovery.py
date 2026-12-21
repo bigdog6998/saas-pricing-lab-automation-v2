@@ -67,6 +67,49 @@ def test_discovery_returns_grounded_unique_urls_across_open_web(monkeypatch):
     ]
 
 
+def test_candidate_provenance_records_selected_duplicate_and_unsafe_urls(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (
+            response_with_urls(
+                "https://techcrunch.com/market-report?tracking=private-token",
+                "https://127.0.0.1/private",
+                "https://techcrunch.com/market-report?tracking=private-token#duplicate",
+            ),
+            "provenance-test-model",
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="market-provenance",
+        title="Market research provenance",
+        research_prompt="Find independent market research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    records = result.report["candidate_records"]
+    assert len(records) == 3
+    assert records[0]["outcome"] == "selected"
+    assert records[0]["attempt"] == 1
+    assert records[0]["model"] == "provenance-test-model"
+    assert records[0]["publisher_domain"] == "techcrunch.com"
+    assert "tracking" not in records[0]["url"]
+    assert len(records[0]["candidate_id"]) == 64
+    assert records[1]["outcome"] == "rejected_unsafe"
+    assert records[1]["reason"]
+    assert records[2]["outcome"] == "duplicate"
+    assert all("canonical_url" not in item for item in records)
+    assert len(records) <= source_discovery.MAX_DISCOVERY_CANDIDATES
+
+
 def test_discovery_holds_when_fewer_than_five_official_pages_are_found(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
