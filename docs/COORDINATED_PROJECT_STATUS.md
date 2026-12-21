@@ -71,7 +71,7 @@ The following remain disabled until the relevant readiness gates are passed and 
 
 The existing WordPress integration remains staging-only and draft-only. The one previously approved staging end-to-end write test is complete; do not repeat staging writes without fresh, specific approval. Do not write to production, publish content, or perform a restore as part of routine preparation.
 
-Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC month. Validated configuration maxima remain 500/day and 5,000/month. Do not alter these limits without explicit owner instruction. No live Gemini research request is implied by passing offline tests.
+The current Gemini ledger records attempted requests and input characters by UTC day/month and site, but it enforces no local request-count or input-character ceilings. This differs from older documentation that listed 160/day and 3,200/month (with higher configuration maxima); those figures are not enforced by the current code. The owner must explicitly resolve the cap policy before enabling the six-hour schedule. Provider quotas and billing controls remain separate. No live Gemini research request is implied by passing offline tests.
 
 ## Workstreams and acceptance gates
 
