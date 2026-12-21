@@ -1804,6 +1804,47 @@ def test_quote_repair_accepts_standalone_entry_without_section_heading():
     assert verified[0]["quote"] == "The Starter plan costs $20 per month."
 
 
+def test_quote_repair_preserves_complete_multiline_source_excerpt():
+    source_url = "https://example.com/pricing"
+    source_quote = (
+        "The Starter plan costs $20 per month.\n"
+        "The plan includes 5 seats for each user."
+    )
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month and includes 5 seats per user.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Original quote was inaccurate.\n"
+        "Evidence status: DIRECT\n"
+    )
+    repaired = (
+        "Claim: The Starter plan costs $20 per month and includes 5 seats per user.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "The plan includes 5 seats for each user.\n"
+        "Qualification: The passage states both the monthly price and seat allowance.\n"
+        "Evidence status: DIRECT\n"
+    )
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month and includes 5 seats per user.",
+        source_url=source_url,
+        quotation="The Starter plan costs $25 per month.",
+    )
+    sources = [{"source_url": source_url, "content": source_quote}]
+
+    merged = research_pipeline._replace_repaired_claim_entry(
+        original, repaired, error, source_records=sources
+    )
+
+    assert "Exact quotation: " + source_quote in merged
+    assert "The passage states both the monthly price and seat allowance." in merged
+    verified = research_pipeline.validate_claim_evidence_map(merged, sources)
+    assert len(verified) == 1
+    assert verified[0]["quote"] == " ".join(source_quote.split())
+
+
 def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
     original = (
         "## Claim-Level Evidence Map\n"
