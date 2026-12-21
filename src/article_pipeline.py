@@ -159,6 +159,20 @@ def _attach_quote_integrity_failure(article_text, evidence_audit, error):
         raise ValueError(
             "An invalid original quotation has no matching evidence-audit sentence."
         )
+    # Never assume the model-backed auditor preserved article sentence order.
+    # Before mutating a record, prove that the record at that index is the exact
+    # sentence containing the invalid quotation; otherwise fail closed.
+    for matched_index in matched_indexes:
+        record = records[matched_index]
+        if (
+            not isinstance(record, dict)
+            or not isinstance(record.get("text"), str)
+            or " ".join(record["text"].split()).casefold()
+            != " ".join(article_items[matched_index].split()).casefold()
+        ):
+            raise ValueError(
+                "Quotation repair was blocked because the evidence-audit sentence mapping is inconsistent."
+            )
     errors = evidence_audit.setdefault("errors", [])
     diagnostics = evidence_audit.setdefault("failure_diagnostics", [])
     counts = evidence_audit.setdefault("failure_issue_counts", {})
