@@ -321,7 +321,7 @@ def create_wordpress_draft(
                 raise WordPressConflictError("A different featured image was supplied while draft recovery is pending.")
         featured_media = pending_image["media_id"]
         featured_image_record = pending_image["record"]
-    elif featured_image is not None:
+    elif featured_image is not None or "wordpress_featured_image_upload_intent" in previous_checkpoint:
         if not isinstance(featured_image, dict) or not all(
             key in featured_image for key in ("filename", "image_bytes", "alt_text")
         ):
@@ -344,10 +344,52 @@ def create_wordpress_draft(
             featured_image.get("content_type") or "",
         )).encode("utf-8") + b"\\0" + featured_image["image_bytes"]
         input_sha256 = hashlib.sha256(fingerprint_input).hexdigest()
-        featured_image_record = client.upload_image(
-            featured_image["filename"], featured_image["image_bytes"],
-            featured_image["alt_text"], featured_image.get("content_type"),
-        )
+        upload_intent = previous_checkpoint.get("wordpress_featured_image_upload_intent")
+        if upload_intent is not None:
+            if (
+                not isinstance(upload_intent, dict)
+                or upload_intent.get("input_sha256") != input_sha256
+            ):
+                raise WordPressConflictError(
+                    "A different featured image was supplied while image-upload recovery is pending."
+                )
+            lookup = getattr(client, "find_verified_image", None)
+            if not callable(lookup):
+                raise WordPressUncertainResult(
+                    "A previous image upload is unresolved and this client cannot perform read-only recovery."
+                )
+            featured_image_record = lookup(
+                featured_image["filename"], featured_image["image_bytes"],
+                featured_image["alt_text"], featured_image.get("content_type"),
+            )
+            if featured_image_record is None:
+                raise WordPressUncertainResult(
+                    "A previous image upload remains unconfirmed. No second upload was sent."
+                )
+        else:
+            # Persist intent BEFORE the non-idempotent media POST. If the
+            # process stops or the response is lost, later runs only look up.
+            intent_checkpoint = {
+                **previous_checkpoint,
+                "wordpress_featured_image_upload_intent": {
+                    "input_sha256": input_sha256,
+                    "recorded_at": datetime.now(timezone.utc).isoformat(),
+                },
+            }
+            intent_status = progress.get("status", "in_progress") if isinstance(progress, dict) else "in_progress"
+            intent_args = {
+                "topic_id": topic_id, "completed_steps": [],
+                "status": intent_status, "checkpoint_data": intent_checkpoint,
+                "replace_checkpoint": True,
+            }
+            if progress_path is not None:
+                intent_args["path"] = progress_path
+            save_progress(**intent_args)
+            previous_checkpoint = intent_checkpoint
+            featured_image_record = client.upload_image(
+                featured_image["filename"], featured_image["image_bytes"],
+                featured_image["alt_text"], featured_image.get("content_type"),
+            )
         if not isinstance(featured_image_record, dict):
             raise WordPressConflictError("WordPress did not return a valid featured image record.")
         featured_media = featured_image_record.get("media_id")
@@ -358,7 +400,13 @@ def create_wordpress_draft(
             "input_sha256": input_sha256,
             "record": featured_image_record,
         }
-        checkpoint = {**previous_checkpoint, "wordpress_featured_image_pending": pending_image}
+        checkpoint = {
+            **{
+                key: value for key, value in previous_checkpoint.items()
+                if key != "wordpress_featured_image_upload_intent"
+            },
+            "wordpress_featured_image_pending": pending_image,
+        }
         status = progress.get("status", "in_progress") if isinstance(progress, dict) else "in_progress"
         save_args = {
             "topic_id": topic_id,
