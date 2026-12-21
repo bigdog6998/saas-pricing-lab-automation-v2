@@ -223,6 +223,10 @@ def test_non_string_article_fails():
         "https://",
         "https://example.com:8080/pricing",
         "https://user@example.com/pricing",
+        "https://127.0.0.1/pricing",
+        "https://10.0.0.1/pricing",
+        "https://[::1]/pricing",
+        "https://localhost/pricing",
     ],
 )
 def test_invalid_source_variations_fail(source_url):
