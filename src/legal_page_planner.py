@@ -21,11 +21,11 @@ PAGE_FIELDS = {
     "terms_of_use": ("site_name", "site_url", "owner_identity", "jurisdiction", "contact_email"),
     "general_disclaimer": ("site_name", "site_purpose", "content_scope", "contact_email"),
     "contact": ("site_name", "contact_email", "contact_response_expectations"),
-    "editorial": (
+    "editorial_policy": (
         "site_name", "editorial_research_process", "editorial_review_process",
         "editorial_ai_use", "monetization_and_conflicts", "corrections_contact",
     ),
-    "corrections": (
+    "corrections_policy": (
         "site_name", "corrections_contact", "corrections_process",
         "review_update_policy",
     ),
@@ -99,7 +99,7 @@ def _page_body(slug, facts):
             ("Response expectations", f"Our target response time is {v('contact_response_expectations')}. This is an aim, not a guaranteed response deadline."),
             ("Privacy-related requests", f"For privacy requests, use {v('contact_email')} and clearly identify the request. Additional verification may be needed before action is taken."),
         ],
-        "editorial": [
+        "editorial_policy": [
             ("Editorial purpose", f"{v('site_name')} aims to help readers understand software pricing, compare SaaS plans, and evaluate features using clear, useful, and current information."),
             ("Research and sourcing", f"Research process: {v('editorial_research_process')}. Pricing and feature claims should be checked against vendor documentation or other reliable primary sources, with dates and regional context recorded where possible."),
             ("Writing and review", f"Review process: {v('editorial_review_process')}. Articles should be original, readable, useful for the searcher's intent, and checked for factual accuracy, broken links, and material omissions."),
@@ -107,7 +107,7 @@ def _page_body(slug, facts):
             ("Independence and monetization", f"Monetization and potential conflicts: {v('monetization_and_conflicts')}. Any future change to advertising, sponsorship, affiliate, or other commercial arrangements must be reflected accurately before it begins."),
             ("Corrections", f"Send correction requests to {v('corrections_contact')}."),
         ],
-        "corrections": [
+        "corrections_policy": [
             ("How to report an issue", f"Send the page URL, the statement in question, and supporting evidence to {v('corrections_contact')}."),
             ("How reports are assessed", f"Correction review process: {v('corrections_process')}. Reports are assessed against reliable sources, with particular care for pricing, product availability, plan limits, and feature changes."),
             ("How changes are handled", "Clear, low-risk factual errors may be corrected after verification. Disputed, uncertain, or materially consequential changes should be escalated for human review. Significant changes should be documented transparently where appropriate."),
