@@ -279,3 +279,21 @@ def test_fact_checker_never_passes_unresolved_finding_even_if_audit_claims_passe
         issue["type"] == "finding_integrity_failure"
         for issue in report["audit_issues"]
     )
+
+
+
+def test_fact_checker_rejects_case_changed_source_excerpt():
+    sentence = "The Pro plan costs $20 monthly."
+    audit = {"passed": True, "sentences": [{
+        "text": sentence,
+        "verdict": "supported",
+        "source_url": "https://vendor.example/pricing",
+        "quote": "the Pro plan costs $20 monthly.",
+    }]}
+    research = {"sources": [{
+        "source_url": "https://vendor.example/pricing",
+        "content": "The Pro plan costs $20 monthly.",
+    }]}
+    report = build_fact_check_report(sentence, audit, research)
+    assert report["passed"] is False
+    assert report["summary"]["finding_integrity_errors"]
