@@ -1404,6 +1404,27 @@ def research_official_source(
             break
         cache_path = cache_path.parent
 
+    # Remove only abandoned temporary files for this topic. A 24-hour
+    # grace period avoids touching a file belonging to a live or recently
+    # interrupted write; unrelated cache files are never scanned or removed.
+    temporary_prefix = f".{topic_id}-"
+    stale_before = time.time() - CACHE_MAX_AGE.total_seconds()
+    for candidate in CACHE_DIR.glob(f"{temporary_prefix}*.tmp"):
+        try:
+            candidate_stat = candidate.lstat()
+            if (
+                candidate.is_symlink()
+                or not candidate.is_file()
+                or candidate_stat.st_mtime >= stale_before
+            ):
+                continue
+            candidate.unlink()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            # Cleanup is best-effort; the new cache write must remain usable.
+            continue
+
     temporary_path = None
 
     try:
@@ -1411,6 +1432,7 @@ def research_official_source(
             mode="w",
             encoding="utf-8",
             dir=CACHE_DIR,
+            prefix=temporary_prefix,
             suffix=".tmp",
             delete=False,
         ) as temporary_file:
