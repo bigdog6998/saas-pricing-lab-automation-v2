@@ -147,10 +147,13 @@ def build_fact_check_report(article, evidence_audit, research_record):
             if isinstance(item, dict) and isinstance(item.get("source_url"), str)
         ]
 
+    integrity_passed = not (missing or unexpected or audit_duplicates or audit_errors)
+    report_passed = evidence_audit["passed"] is True and integrity_passed
+
     return {
         "agent": "fact_check_feedback_bridge",
-        "status": "pass" if evidence_audit["passed"] else "corrections_required",
-        "passed": evidence_audit["passed"],
+        "status": "pass" if report_passed else "corrections_required",
+        "passed": report_passed,
         "summary": {
             "article_sentences": len(article_items),
             "reviewed_sentences": len(findings),
