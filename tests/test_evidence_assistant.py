@@ -628,6 +628,59 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
 
 
 
+
+def test_article_over_300_sentences_is_fully_audited_in_bounded_batches(monkeypatch):
+    sentences = [
+        f"Compare plan options carefully before selecting provider {index}."
+        for index in range(1, 302)
+    ]
+
+    def fake_single_batch(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        batch = evidence_assistant.article_sentences(article)
+        return {
+            "passed": True,
+            "sentences": [
+                {"text": sentence, "verdict": "non_factual", "source_url": "", "reason": "Reader advice."}
+                for sentence in batch
+            ],
+            "errors": [],
+            "sentence_count": len(batch),
+            "reviewed_count": len(batch),
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "supported_count": 0,
+            "non_factual_count": len(batch),
+            "advisory_count": len(batch),
+            "coverage_missing_count": 0,
+            "coverage_unexpected_count": 0,
+            "coverage_duplicate_count": 0,
+            "article_duplicate_sentence_count": 0,
+            "audit_duplicate_sentence_count": 0,
+            "model": "test-auditor",
+        }
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_article_claims_single_batch",
+        fake_single_batch,
+    )
+
+    result = evidence_assistant.audit_article_claims(
+        "\\n".join(sentences),
+        research_record(),
+    )
+
+    expected_batches = (
+        len(sentences) + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES - 1
+    ) // evidence_assistant.MAX_AUDIT_BATCH_SENTENCES
+    assert result["passed"] is True
+    assert result["sentence_count"] == 301
+    assert result["reviewed_count"] == 301
+    assert result["batch_count"] == expected_batches
+    assert result["non_factual_count"] == 301
+    assert [item["text"] for item in result["sentences"]] == sentences
+
+
 def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     sentences = [
         "Compare plan options carefully before selecting provider one.",
