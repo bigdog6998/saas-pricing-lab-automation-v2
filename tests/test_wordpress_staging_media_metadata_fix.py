@@ -147,3 +147,22 @@ def test_recovers_uncertain_patch_when_wordpress_applied_it():
     assert result["title_verified"] is True
     assert result["alt_text_verified"] is True
     assert [call[0] for call in client.calls] == ["GET", "POST", "GET"]
+
+
+def test_staging_metadata_fix_rejects_additional_account_roles(monkeypatch):
+    from src import wordpress_staging_media_metadata_fix as module
+
+    class UnexpectedRolesClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def verify_current_user(self):
+            return {"username": "saas_automation", "roles": ["saas_automation", "administrator"]}
+
+    monkeypatch.setenv(module.CONFIRMATION_ENV, "true")
+    monkeypatch.setenv("WP_USER", "saas_automation")
+    monkeypatch.setenv("WP_APP_PASSWORD", "test-secret")
+    monkeypatch.setattr(module, "WordPressDraftClient", UnexpectedRolesClient)
+
+    with pytest.raises(SystemExit, match="expected SaaS Automation role"):
+        module.run_fix()
