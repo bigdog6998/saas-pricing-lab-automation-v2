@@ -847,7 +847,7 @@ def test_article_writer_rejects_failed_source_quality_audit(monkeypatch):
             primary_keyword="best CRM software",
         )
 
-def test_article_writer_accepts_html_entities_and_typographic_rendering_equivalents():
+def test_article_writer_accepts_html_entities_without_changing_visible_punctuation():
     source_quote = "The “Pro” plan costs $20–$30 per month."
     article = (
         '"The &ldquo;Pro&rdquo; plan costs&#160;$20&#8211;$30 per month." '
@@ -865,6 +865,32 @@ def test_article_writer_accepts_html_entities_and_typographic_rendering_equivale
         "evidence_status": "DIRECT",
     }]
     article_writer.validate_published_quotations(article, sources, ledger)
+
+
+@pytest.mark.parametrize(
+    "changed_quote",
+    [
+        'The "Pro" plan costs $20–$30 per month.',
+        "The “Pro” plan costs $20-$30 per month.",
+        "The “Pro” plan costs $20—$30 per month.",
+    ],
+)
+def test_article_writer_rejects_visible_punctuation_changes(changed_quote):
+    article = f'"{changed_quote}" [Source](https://example.com/pricing)'
+    source_quote = "The “Pro” plan costs $20–$30 per month."
+    sources = [{
+        "source_url": "https://example.com/pricing",
+        "content": source_quote,
+    }]
+    ledger = [{
+        "claim": "The Pro plan has a monthly price range.",
+        "source_url": "https://example.com/pricing",
+        "quote": source_quote,
+        "qualification": "As stated on the pricing page.",
+        "evidence_status": "DIRECT",
+    }]
+    with pytest.raises(ValueError, match="not_found_in_fetched_source"):
+        article_writer.validate_published_quotations(article, sources, ledger)
 
 
 def test_article_writer_still_rejects_changed_numeric_values_after_normalization():
