@@ -142,7 +142,7 @@ def build_legal_page_plan(profile):
             "- Obtain separate explicit owner approval before any WordPress page is created or published.",
         ])
         pages.append({
-            "slug": slug,
+            "slug": slug.replace("_", "-"),
             "title": slug.replace("_", " ").title(),
             "status": "needs_user_input" if missing else "ready_for_owner_review",
             "missing_fields": missing,
