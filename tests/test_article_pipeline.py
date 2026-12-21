@@ -2369,13 +2369,33 @@ def test_repaired_article_is_preserved_when_post_repair_review_raises(
     )
     assert registration_calls["registration"] == 0
 
-    # A new process/run must reuse the durable repaired article. It must not
-    # invoke the writer or run the correction agent a second time.
+    # A new process/run must reuse the durable repaired article. Capture any
+    # validation rejection so a regression identifies why the checkpoint was lost.
+    validation_errors = []
+    original_validate_article_checkpoint = article_pipeline.validate_article_checkpoint
+
+    def capture_checkpoint_validation(article, title, primary_keyword, research):
+        try:
+            return original_validate_article_checkpoint(
+                article, title, primary_keyword, research
+            )
+        except Exception as error:
+            validation_errors.append(str(error))
+            raise
+
+    monkeypatch.setattr(
+        article_pipeline,
+        "validate_article_checkpoint",
+        capture_checkpoint_validation,
+    )
     monkeypatch.setattr(
         article_pipeline,
         "write_article",
         lambda **kwargs: (_ for _ in ()).throw(
-            AssertionError("Recovered repaired article must not be rewritten.")
+            AssertionError(
+                "Recovered repaired article was not reused; "
+                f"checkpoint validation errors: {validation_errors}"
+            )
         ),
     )
     monkeypatch.setattr(
