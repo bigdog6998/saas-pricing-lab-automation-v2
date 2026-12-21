@@ -534,7 +534,7 @@ def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path,
     assert diagnostics["required_independent_domains"] == 0
     assert diagnostics["actual_independent_domains"] == 0
     assert diagnostics["source_inventory"] == []
-    assert len(fetch_calls) == 1
+    assert len(fetch_calls) == 2  # One bounded transient-error retry.
     assert research_calls == []
 
 def test_changed_vendor_domains_runs_research_again(tmp_path, monkeypatch):
