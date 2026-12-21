@@ -38,7 +38,7 @@ SAAS_PRICING_LAB_PROFILE = {
     "advertising_services": (
         "Google AdSense is the only intended revenue source for this website. "
         "The owner reported on 2026-12-10 that AdSense was not yet approved or active; "
-        "recheck the current account and site status before publication and update "
+        "this owner-reported status has not been independently verified; recheck the current account and site status before publication and update "
         "this disclosure before activation. No affiliate links, affiliate commissions, "
         "paid sponsored articles, or paid product placements are planned."
     ),
@@ -86,7 +86,7 @@ SAAS_PRICING_LAB_PROFILE = {
         "quality checks; AI assistance does not replace editorial responsibility."
     ),
     "monetization_and_conflicts": (
-        "For SaaS Pricing Lab only, AdSense is the sole intended revenue source. "
+        "For SaaS Pricing Lab only, Google AdSense (AdSense) is the sole intended revenue source. "
         "The owner reported on 2026-12-10 that AdSense was not yet approved or active; "
         "recheck before publication. No affiliate marketing, affiliate commissions, "
         "paid sponsored articles, or paid product placements are planned. This "
