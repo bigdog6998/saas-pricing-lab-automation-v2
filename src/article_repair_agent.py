@@ -176,6 +176,8 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
 
 def repair_article(article, research_record, diagnostics, title,
                    primary_keyword, word_target=2200):
+    # Every retained quotation requires its matching DIRECT ledger entry.
+    # Treat audit-integrity problems as hard stops; do not hide them by changing prose.
     """Make one evidence-bounded repair attempt; final approval is external."""
     if not isinstance(article, str) or not article.strip() or len(article) > MAX_REPAIR_ARTICLE_CHARS:
         raise ValueError("Repair agent received invalid article text.")
