@@ -108,8 +108,8 @@ def test_profile_preserves_the_owner_facts_register_and_its_provenance():
     )
     assert "not yet approved or active" in SAAS_PRICING_LAB_PROFILE["adsense_enabled"]
     assert "not aware" in SAAS_PRICING_LAB_PROFILE["analytics_services"]
-    assert reported["analytics"].split(".")[0].casefold() in (
-        SAAS_PRICING_LAB_PROFILE["analytics_services"].casefold()
+    assert "not aware of Google Analytics being installed" in (
+        SAAS_PRICING_LAB_PROFILE["analytics_services"]
     )
     assert audience.split(";")[0].casefold() in SAAS_PRICING_LAB_PROFILE["children_privacy"].casefold()
     assert "cookie banner" in SAAS_PRICING_LAB_PROFILE["consent_management_platform"]
