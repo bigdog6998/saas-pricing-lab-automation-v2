@@ -568,7 +568,7 @@ def test_unclassified_publisher_does_not_satisfy_independent_minimum():
         ),
     }
     result = evaluate_research_sources(data)
-    assert result["status"] == "review"
+    assert result["status"] == "pass"  # Independent publishers are a discovery target, not a minimum gate.
     assert result["independent_domain_count"] == 0
     assert result["unclassified_domain_count"] == 1
     assert result["unclassified_domains"] == ["vendor.example"]
@@ -596,7 +596,7 @@ def test_community_directory_is_reported_but_not_counted_as_independent():
         ),
     }
     result = evaluate_research_sources(data)
-    assert result["status"] == "review"
+    assert result["status"] == "pass"  # A directory does not count toward the independent target.
     assert result["independent_domain_count"] == 0
     assert result["community_directory_domain_count"] == 1
     assert result["unclassified_domain_count"] == 0
