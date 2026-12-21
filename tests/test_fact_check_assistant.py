@@ -191,3 +191,36 @@ def test_fact_checker_always_passes_audit_errors_to_correction_stage():
     assert report["audit_issues"][-1]["errors"] == [
         "A quotation did not match the fetched source."
     ]
+
+
+
+@pytest.mark.parametrize(
+    "counter_name,counter_value",
+    [
+        ("coverage_missing_count", 1),
+        ("coverage_unexpected_count", 2),
+        ("coverage_duplicate_count", 1),
+        ("coverage_missing_count", True),
+        ("coverage_unexpected_count", -1),
+        ("coverage_duplicate_count", "0"),
+    ],
+)
+def test_fact_checker_blocks_nonzero_or_malformed_reported_coverage_counters(
+    counter_name, counter_value
+):
+    sentence = "A complete sentence."
+    audit = {
+        "passed": True,
+        "errors": [],
+        "sentences": [{"text": sentence, "verdict": "non_factual"}],
+        counter_name: counter_value,
+    }
+
+    report = build_fact_check_report(sentence, audit, {"sources": []})
+
+    assert report["passed"] is False
+    assert report["status"] == "corrections_required"
+    assert any(
+        issue["type"] == "reported_coverage_integrity_failure"
+        for issue in report["audit_issues"]
+    )
