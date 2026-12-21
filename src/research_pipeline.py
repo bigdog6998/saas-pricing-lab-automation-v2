@@ -313,7 +313,6 @@ def validate_cache_record(
         "research",
         "source_content",
         "model",
-        "model_config",
         "research_policy",
     )
 
