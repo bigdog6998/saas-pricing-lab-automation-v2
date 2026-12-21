@@ -24,7 +24,6 @@ def test_all_automation_permissions_are_disabled_by_default(monkeypatch):
     assert config.ALLOW_AUTOUPDATE is False
     assert config.ALLOW_OUTREACH is False
     assert config.ALLOW_WORDPRESS_DRAFTS is False
-    assert config.ALLOW_WORDPRESS_DRAFTS is False
 
 
 def test_permissions_are_enabled_only_by_explicit_true(monkeypatch):
@@ -86,4 +85,5 @@ def test_smoke_test_restores_newest_ledger_from_artifact_producer_workflows():
     assert "unique_by(.databaseId)" in smoke_workflow
     assert 'name: gemini-usage-state' in smoke_workflow
     assert 'name: gemini-usage-state' in main_workflow
-    assert 'group: gemini-global-usage-ledger' in smoke_workflow
+    assert "group: gemini-global-usage-ledger-v2" in smoke_workflow
+    assert "'gemini-global-usage-ledger-v2'" in main_workflow
