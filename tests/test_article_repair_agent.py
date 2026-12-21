@@ -512,5 +512,5 @@ def test_repair_quote_matching_preserves_case_exactly():
 
 def test_repair_quote_matching_still_allows_whitespace_formatting():
     source = "The Basic plan costs $10 monthly."
-    wrapped = "The Basic plan costs\\n   $10 monthly."
+    wrapped = "The Basic plan costs\n   $10 monthly."
     assert _normalise_quote(wrapped) == _normalise_quote(source)
