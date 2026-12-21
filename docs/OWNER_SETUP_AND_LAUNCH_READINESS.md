@@ -149,5 +149,5 @@ The staging environment and dedicated `saas_automation` account are already conf
 - PR #73 is merged into `main` (merge commit `aabef2b4db84eefb8cfaac7596d77b8d14470439`). Its reviewed head passed 707 automated tests, the safety check, 246 quality-gate tests, and 27 retry/recovery tests. Post-merge Automated tests (run 49112975715) and Safety check (run 49112975660) both passed.
 - Gemini request-count defaults remain exactly 160 attempts per UTC day and 3,200 per UTC month. Validated configuration maxima remain 500/day and 5,000/month. No live Gemini API request was made during these code checks.
 - The verified staging draft test is historical approval for that one test only. No repeat staging write is authorized by this status note.
-- Public publishing, auto-updates, outreach, and the six-hour schedule remain disabled. The schedule is design-only; no cron trigger is configured.
+- Public publishing, auto-updates, outreach, and six-hour article processing remain disabled. The cron trigger is configured, but the scheduled job skips unless `SIX_HOUR_AUTOMATION_ENABLED=true`.
 - Dropbox backup code and isolated restore tests exist. A synthetic Dropbox verification was successful, but a full populated project snapshot and a complete website/database/media backup are not yet verified.
