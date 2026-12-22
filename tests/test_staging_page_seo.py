@@ -63,6 +63,41 @@ def test_update_page_seo_metadata_changes_only_yoast_meta_and_verifies():
     assert [item[0] for item in calls] == ["GET", "POST", "GET"]
 
 
+def test_update_page_seo_metadata_accepts_html_entity_encoded_title():
+    calls = []
+    expected_meta = {
+        "_yoast_wpseo_title": SEO["title"],
+        "_yoast_wpseo_metadesc": SEO["description"],
+        "_yoast_wpseo_focuskw": SEO["focus_keyword"],
+    }
+
+    def transport(method, url, payload, headers, timeout):
+        calls.append((method, url, payload))
+        if method == "GET" and "/pages/158?" in url:
+            return {
+                "id": 158,
+                "status": "publish",
+                "title": {"raw": "Articles &amp; Research"},
+                "meta": expected_meta,
+            }
+        raise AssertionError("Unexpected WordPress request.")
+
+    client = WordPressDraftClient(
+        "https://staging.saaspricinglab.com",
+        "saas_automation",
+        "application-password",
+        transport=transport,
+    )
+    result = client.update_page_seo_metadata(158, "Articles & Research", SEO)
+    assert result == {
+        "page_id": 158,
+        "updated": False,
+        "verified": True,
+        "recovered": True,
+    }
+    assert [item[0] for item in calls] == ["GET"]
+
+
 def test_update_page_seo_metadata_refuses_wrong_page_title_before_write():
     calls = []
 
