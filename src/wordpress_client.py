@@ -187,9 +187,13 @@ class WordPressDraftClient:
                 raise WordPressError("WordPress returned an invalid page record.")
             title_value = page.get("title")
             title_raw = title_value.get("raw") if isinstance(title_value, dict) else title_value
-            if title_raw != expected_title or page.get("status") != "publish":
+            title_matches = title_raw == expected_title
+            status_matches = page.get("status") == "publish"
+            if not title_matches or not status_matches:
                 raise WordPressConflictError(
-                    "The staging page ID, exact title, or published status did not match the approved SEO registry."
+                    "Staging page verification failed "
+                    f"(page_id={page_id}, title_matches={title_matches}, "
+                    f"status_matches={status_matches})."
                 )
             page_meta = page.get("meta")
             return (
