@@ -347,7 +347,7 @@ def test_live_network_workflows_require_main_branch_and_explicit_approval():
     assert "if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.confirm_read_only_audit == true)" in public_audit
     assert "schedule:" in public_audit
     assert 'cron: "30 13 * * 1"' in public_audit
-    assert "inputs.confirm_read_only_audit:" in public_audit
+    assert "confirm_read_only_audit:" in public_audit
     assert "default: false" in public_audit
 
 
