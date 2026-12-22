@@ -2,6 +2,7 @@
 import base64
 import json
 import re
+from html import unescape
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -187,7 +188,12 @@ class WordPressDraftClient:
                 raise WordPressError("WordPress returned an invalid page record.")
             title_value = page.get("title")
             title_raw = title_value.get("raw") if isinstance(title_value, dict) else title_value
-            title_matches = title_raw == expected_title
+            # WordPress may return an HTML-entity-encoded raw title. Decode
+            # entities before the exact comparison; do not relax page identity.
+            title_matches = (
+                isinstance(title_raw, str)
+                and unescape(title_raw) == expected_title
+            )
             status_matches = page.get("status") == "publish"
             if not title_matches or not status_matches:
                 raise WordPressConflictError(
