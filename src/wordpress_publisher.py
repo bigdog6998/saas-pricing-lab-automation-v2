@@ -21,6 +21,7 @@ from .pipeline_contract import (
     validate_pipeline_contract,
 )
 from .article_pipeline import validate_quality_result
+from .seo_metadata import build_seo_metadata
 from .wordpress_client import (
     WordPressConflictError,
     WordPressDraftClient,
@@ -288,6 +289,9 @@ def create_wordpress_draft(
 
     content = render_markdown_for_wordpress(content_markdown)
     excerpt = build_wordpress_excerpt(content_markdown)
+    seo_metadata = build_seo_metadata(
+        title, content_markdown, article_result.get("primary_keyword", "")
+    )
 
     if client is None:
         site_url = os.getenv("WP_URL", "").strip()
@@ -537,7 +541,10 @@ def create_wordpress_draft(
             raise WordPressConflictError(
                 "A different article is associated with the pending WordPress create attempt."
             )
-        draft = client.find_verified_draft(topic_id, title, content, excerpt, featured_media)
+        draft = client.find_verified_draft(
+            topic_id, title, content, excerpt, featured_media,
+            seo_metadata=seo_metadata,
+        )
         if draft is None:
             raise WordPressUncertainResult(
                 "A previous WordPress create attempt is still unconfirmed. "
@@ -576,6 +583,7 @@ def create_wordpress_draft(
         draft = client.create_draft(
             topic_id, title, content, excerpt=excerpt,
             featured_media=featured_media,
+            seo_metadata=seo_metadata,
         )
 
     if (

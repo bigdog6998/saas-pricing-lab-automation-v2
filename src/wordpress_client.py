@@ -213,7 +213,7 @@ class WordPressDraftClient:
             "slug": slug,
             "status": "any",
             "context": "edit",
-            "_fields": "id,slug,status,title,content,excerpt,featured_media",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media,meta",
         })
         result = self._request("GET", self.api_root + "/posts?" + query)
         if not isinstance(result, list):
@@ -224,7 +224,7 @@ class WordPressDraftClient:
         """Read one post directly by the ID returned from WordPress create."""
         query = urlencode({
             "context": "edit",
-            "_fields": "id,slug,status,title,content,excerpt,featured_media",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media,meta",
         })
         result = self._request(
             "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
@@ -234,7 +234,7 @@ class WordPressDraftClient:
         return result
 
     @staticmethod
-    def _matches(post, slug, title, content, excerpt=None, featured_media=None):
+    def _matches(post, slug, title, content, excerpt=None, featured_media=None, seo_metadata=None):
         if not isinstance(post, dict):
             return False
         post_title = post.get("title")
@@ -262,9 +262,21 @@ class WordPressDraftClient:
             featured_media_value in (None, 0) if featured_media is None
             else featured_media_value == featured_media
         )
+        seo_matches = True
+        if seo_metadata is not None:
+            from .seo_metadata import validate_seo_metadata
+            expected = validate_seo_metadata(seo_metadata)
+            post_meta = post.get("meta")
+            seo_matches = (
+                isinstance(post_meta, dict)
+                and post_meta.get("_yoast_wpseo_title") == expected["title"]
+                and post_meta.get("_yoast_wpseo_metadesc") == expected["description"]
+                and post_meta.get("_yoast_wpseo_focuskw") == expected["focus_keyword"]
+            )
         return (
             excerpt_matches
             and featured_media_matches
+            and seo_matches
             and post.get("slug") == slug
             and post.get("status") == "draft"
             and isinstance(post.get("id"), int)
@@ -274,7 +286,7 @@ class WordPressDraftClient:
             and content_raw == content
         )
 
-    def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+    def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
         """Read-only lookup used to resolve previously ambiguous create attempts."""
         slug = self._validate_article(topic_id, title, content)
         existing = self._lookup(slug)
@@ -285,7 +297,7 @@ class WordPressDraftClient:
         if not existing:
             return None
         post = existing[0]
-        if not self._matches(post, slug, title, content, excerpt, featured_media):
+        if not self._matches(post, slug, title, content, excerpt, featured_media, seo_metadata):
             raise WordPressConflictError(
                 "A WordPress post already uses this topic marker with different content."
             )
@@ -578,7 +590,7 @@ class WordPressDraftClient:
             "source_url": verified.get("source_url"), "recovered": False,
         }
 
-    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
         """Create a draft once, or recover an identical existing draft."""
         slug = self._validate_article(topic_id, title, content)
         if excerpt is not None and (
@@ -590,7 +602,12 @@ class WordPressDraftClient:
             not isinstance(featured_media, int) or isinstance(featured_media, bool) or featured_media <= 0
         ):
             raise ValueError("Featured media ID must be a positive integer.")
-        existing = self.find_verified_draft(topic_id, title, content, excerpt, featured_media)
+        if seo_metadata is not None:
+            from .seo_metadata import validate_seo_metadata
+            seo_metadata = validate_seo_metadata(seo_metadata)
+        existing = self.find_verified_draft(
+            topic_id, title, content, excerpt, featured_media, seo_metadata
+        )
         if existing is not None:
             return existing
 
@@ -604,6 +621,14 @@ class WordPressDraftClient:
             payload["excerpt"] = excerpt
         if featured_media is not None:
             payload["featured_media"] = featured_media
+        if seo_metadata is not None:
+            # Yoast SEO 29.0+ registers these fields for authenticated REST
+            # writes on public post types. Exact read-back below is mandatory.
+            payload["meta"] = {
+                "_yoast_wpseo_title": seo_metadata["title"],
+                "_yoast_wpseo_metadesc": seo_metadata["description"],
+                "_yoast_wpseo_focuskw": seo_metadata["focus_keyword"],
+            }
         try:
             created = self._request("POST", self.api_root + "/posts", payload)
         except WordPressTransportError as error:
@@ -617,7 +642,7 @@ class WordPressDraftClient:
                 ) from verify_error
             if (
                 len(recovered) == 1
-                and self._matches(recovered[0], slug, title, content, excerpt, featured_media)
+                and self._matches(recovered[0], slug, title, content, excerpt, featured_media, seo_metadata)
             ):
                 post = recovered[0]
                 return {
@@ -654,7 +679,7 @@ class WordPressDraftClient:
             ) from error
 
         if (
-            not self._matches(post, slug, title, content, excerpt, featured_media)
+            not self._matches(post, slug, title, content, excerpt, featured_media, seo_metadata)
             or post.get("id") != created["id"]
         ):
             raise WordPressUncertainResult(
