@@ -6,11 +6,69 @@ Page body content, publication status, URLs, and production are untouched.
 from __future__ import annotations
 
 import os
+import re
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .wordpress_client import WordPressDraftClient
 
 
 STAGING_URL = "https://staging.saaspricinglab.com"
+
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        return None
+
+
+class _RobotsParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.noindex = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag.casefold() != "meta":
+            return
+        values = {name.casefold(): value for name, value in attrs if name}
+        name = (values.get("name") or "").casefold()
+        content = (values.get("content") or "").casefold()
+        if name in {"robots", "googlebot", "bingbot"} and re.search(
+            r"(?:^|[,\\s;])(?:noindex|none)(?:$|[,\\s;])", content
+        ):
+            self.noindex = True
+
+
+def verify_staging_noindex():
+    """Require a public staging noindex signal before any metadata write."""
+    request = Request(
+        STAGING_URL + "/",
+        headers={"User-Agent": "SaaSPricingLabSEOSetup/1.0"},
+        method="GET",
+    )
+    try:
+        opener = build_opener(_NoRedirectHandler())
+        with opener.open(request, timeout=20) as response:
+            if response.status != 200 or response.geturl() != STAGING_URL + "/":
+                raise PermissionError("Staging homepage response did not match the expected HTTPS URL.")
+            raw = response.read(2 * 1024 * 1024 + 1)
+            headers = response.headers
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        raise RuntimeError("Could not verify staging noindex before SEO metadata changes.") from error
+    if len(raw) > 2 * 1024 * 1024:
+        raise RuntimeError("Staging homepage exceeded the safe noindex verification size limit.")
+    parser = _RobotsParser()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    x_robots = headers.get("X-Robots-Tag", "")
+    if not parser.noindex and not re.search(
+        r"(?:^|[,\\s;])(?:noindex|none)(?:$|[,\\s;])",
+        str(x_robots).casefold(),
+    ):
+        raise PermissionError(
+            "Staging noindex could not be verified; no page SEO metadata was changed."
+        )
+
 
 PAGE_SEO = (
     {
@@ -123,6 +181,7 @@ def update_existing_staging_pages(client=None):
     ):
         raise PermissionError("The dedicated SaaS Automation WordPress account is required.")
 
+    verify_staging_noindex()
     results = []
     for page in PAGE_SEO:
         result = client.update_page_seo_metadata(
