@@ -257,7 +257,7 @@ def test_saves_verified_draft_id_without_marking_article_published(
     assert result["post_id"] == 321
     assert client.calls[0][:2] == ("crm-pricing", "CRM Pricing Guide")
     assert "<h1>CRM Pricing Guide</h1>" in client.calls[0][2]
-    assert "<p>Verified content.</p>" in client.calls[0][2]
+    assert "<p>Verified content. This guide explains" in client.calls[0][2]
     assert saved["status"] == "completed"
     assert saved["checkpoint_data"]["wordpress_draft"]["post_id"] == 321
 
