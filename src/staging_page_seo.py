@@ -18,7 +18,7 @@ PAGE_SEO = (
         "expected_title": "Understand SaaS Pricing. Make Smarter Software Decisions.",
         "seo": {
             "title": "SaaS Pricing Lab | Understand SaaS Pricing",
-            "description": "SaaS Pricing Lab helps you understand software pricing. We research plans, explain pricing differences, and compare options to help you make smarter software decisions.",
+            "description": "SaaS Pricing Lab explains software pricing, compares plans, and highlights differences to help you make informed software decisions.",
             "focus_keyword": "SaaS pricing",
         },
     },
