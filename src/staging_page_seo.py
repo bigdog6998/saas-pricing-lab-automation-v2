@@ -35,7 +35,7 @@ class _RobotsParser(HTMLParser):
         name = (values.get("name") or "").casefold()
         content = (values.get("content") or "").casefold()
         if name in {"robots", "googlebot", "bingbot"} and re.search(
-            r"(?:^|[,\\s;])(?:noindex|none)(?:$|[,\\s;])", content
+            r"(?:^|[,\s;])(?:noindex|none)(?:$|[,\s;])", content
         ):
             self.noindex = True
 
@@ -62,7 +62,7 @@ def verify_staging_noindex():
     parser.feed(raw.decode("utf-8", errors="replace"))
     x_robots = headers.get("X-Robots-Tag", "")
     if not parser.noindex and not re.search(
-        r"(?:^|[,\\s;])(?:noindex|none)(?:$|[,\\s;])",
+        r"(?:^|[,\s;])(?:noindex|none)(?:$|[,\s;])",
         str(x_robots).casefold(),
     ):
         raise PermissionError(
