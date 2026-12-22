@@ -462,7 +462,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
             assert marker_before_post["slug"] == "spl-crm-pricing"
             raise WordPressUncertainResult("verification could not be completed")
 
-        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
             self.lookup_calls += 1
             return None
 
@@ -643,7 +643,7 @@ def test_uncertain_draft_recovery_reuses_saved_featured_media_without_reupload(
             self.calls.append((topic_id, title, content, excerpt, featured_media))
             raise WordPressUncertainResult("ambiguous create result")
 
-        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        def find_verified_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
             self.lookup_media.append(featured_media)
             return {
                 "post_id": 321,
