@@ -26,7 +26,7 @@ def test_create_draft_writes_and_verifies_yoast_metadata():
         if method == "POST" and url.endswith("/posts"):
             assert payload["meta"] == expected_meta
             return {"id": 42}
-        if method == "GET" and url.endswith("/posts/42?context=edit"):
+        if method == "GET" and "/posts/42?" in url:
             return {
                 "id": 42,
                 "slug": "spl-crm-pricing",
