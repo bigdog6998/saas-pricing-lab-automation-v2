@@ -1,6 +1,6 @@
 import pytest
 
-from src.staging_page_seo import PAGE_SEO, update_existing_staging_pages
+from src.staging_page_seo import PAGE_SEO, _RobotsParser, update_existing_staging_pages
 from src.wordpress_client import WordPressDraftClient, WordPressConflictError
 
 
@@ -97,3 +97,15 @@ def test_staging_page_update_rejects_production_url(monkeypatch):
     monkeypatch.setenv("WP_URL", "https://saaspricinglab.com")
     with pytest.raises(PermissionError, match="restricted to staging"):
         update_existing_staging_pages(client=object())
+
+
+def test_noindex_parser_recognizes_wordpress_robots_meta():
+    parser = _RobotsParser()
+    parser.feed('<html><head><meta name="robots" content="noindex, nofollow"></head></html>')
+    assert parser.noindex is True
+
+
+def test_noindex_parser_does_not_treat_index_as_noindex():
+    parser = _RobotsParser()
+    parser.feed('<meta name="robots" content="index, follow">')
+    assert parser.noindex is False
