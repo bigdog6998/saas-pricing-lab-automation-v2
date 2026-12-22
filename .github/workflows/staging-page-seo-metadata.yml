@@ -19,8 +19,8 @@ jobs:
     timeout-minutes: 10
     env:
       WP_URL: "https://staging.saaspricinglab.com"
-      WP_USER: \${{ secrets.WP_USER }}
-      WP_APP_PASSWORD: \${{ secrets.WP_APP_PASSWORD }}
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
       CONFIRM_STAGING_PAGE_SEO_UPDATE: "true"
     steps:
       - name: Check out main
