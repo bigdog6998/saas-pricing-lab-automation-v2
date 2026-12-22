@@ -224,7 +224,7 @@ class WordPressDraftClient:
         """Read one post directly by the ID returned from WordPress create."""
         query = urlencode({
             "context": "edit",
-            "_fields": "id,slug,status,title,content,excerpt,featured_media",
+            "_fields": "id,slug,status,title,content,excerpt,featured_media,meta",
         })
         result = self._request(
             "GET", self.api_root + "/posts/" + str(post_id) + "?" + query
