@@ -28,7 +28,7 @@ class DraftClient:
             "read_only": True,
         }
 
-    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+    def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
         self.calls.append((topic_id, title, content, excerpt, featured_media))
         return self.result
 
@@ -37,7 +37,11 @@ def reviewed_article():
     from src.article_pipeline import validate_quality_result
 
     title = "CRM Pricing Guide"
-    text = "<h1>CRM Pricing Guide</h1><p>Verified content.</p>"
+    text = (
+        "<h1>CRM Pricing Guide</h1><p>Verified content. This guide explains "
+        "the main CRM pricing considerations and helps buyers compare plans "
+        "using source-verified details.</p>"
+    )
     digest = hashlib.sha256(
         title.encode("utf-8") + b"\0" + text.encode("utf-8")
     ).hexdigest()
@@ -64,6 +68,7 @@ def reviewed_article():
     )
     return {
         "title": title,
+        "primary_keyword": "CRM pricing",
         "article": {
             "title": title,
             "article": text,
@@ -449,7 +454,7 @@ def test_uncertain_wordpress_result_is_checkpointed_for_read_only_recovery(
                 "read_only": True,
             }
 
-        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
             self.create_calls += 1
             saved_before_post = get_topic_progress("crm-pricing", path)
             marker_before_post = saved_before_post["checkpoint_data"].get("wordpress_draft_uncertain")
@@ -634,7 +639,7 @@ def test_uncertain_draft_recovery_reuses_saved_featured_media_without_reupload(
                 "recovered": False,
             }
 
-        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
             self.calls.append((topic_id, title, content, excerpt, featured_media))
             raise WordPressUncertainResult("ambiguous create result")
 
@@ -744,7 +749,7 @@ def test_pending_featured_media_rejects_changed_image_during_recovery(
             self.upload_calls += 1
             return {"media_id": 55, "source_url": "https://staging.saaspricinglab.com/chart.png"}
 
-        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None):
+        def create_draft(self, topic_id, title, content, excerpt=None, featured_media=None, seo_metadata=None):
             raise WordPressUncertainResult("ambiguous create result")
 
         def find_verified_draft(self, *args, **kwargs):
