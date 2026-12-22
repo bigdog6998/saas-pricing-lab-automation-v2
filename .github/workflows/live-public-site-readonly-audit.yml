@@ -1,6 +1,8 @@
 name: Live public site read-only audit
 
 on:
+  schedule:
+    - cron: "30 13 * * 1" # Every Monday at 13:30 UTC
   workflow_dispatch:
     inputs:
       confirm_read_only_audit:
@@ -18,7 +20,7 @@ concurrency:
 
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_audit == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.confirm_read_only_audit == true)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -53,6 +55,7 @@ jobs:
         run: |
           {
             echo "## Live public site read-only audit"
+            echo "- Schedule: weekly on Mondays at 13:30 UTC; manual runs remain available with confirmation"
             echo "- Target: https://saaspricinglab.com"
             echo "- Authentication: none"
             echo "- WordPress method: unauthenticated GET only"
@@ -61,4 +64,5 @@ jobs:
             echo "- Drafts, edits, deletes, publishing: not performed"
             echo "- Automatic link or legal-page changes: not allowed"
             echo "- Search Console or AdSense access: not used"
+            echo "- SEO findings fail the run after the JSON report is saved, so problems are visible as a failed check"
           } >> "$GITHUB_STEP_SUMMARY"
