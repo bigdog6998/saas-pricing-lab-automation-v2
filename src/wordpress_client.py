@@ -158,6 +158,76 @@ class WordPressDraftClient:
             "read_only": True,
         }
 
+    def update_page_seo_metadata(self, page_id, expected_title, seo_metadata):
+        """Update only Yoast SEO metadata for one verified published staging page."""
+        from .seo_metadata import validate_seo_metadata
+
+        if (
+            not isinstance(page_id, int) or isinstance(page_id, bool)
+            or page_id <= 0
+            or not isinstance(expected_title, str) or not expected_title.strip()
+        ):
+            raise ValueError("A positive page ID and exact expected page title are required.")
+        metadata = validate_seo_metadata(seo_metadata)
+        pages_root = self.api_root.rsplit("/posts", 1)[0] + "/pages"
+        query = urlencode({
+            "context": "edit",
+            "_fields": "id,status,title,meta",
+        })
+        page_url = pages_root + "/" + str(page_id) + "?" + query
+        expected_meta = {
+            "_yoast_wpseo_title": metadata["title"],
+            "_yoast_wpseo_metadesc": metadata["description"],
+            "_yoast_wpseo_focuskw": metadata["focus_keyword"],
+        }
+
+        def read_and_verify():
+            page = self._request("GET", page_url)
+            if not isinstance(page, dict) or page.get("id") != page_id:
+                raise WordPressError("WordPress returned an invalid page record.")
+            title_value = page.get("title")
+            title_raw = title_value.get("raw") if isinstance(title_value, dict) else title_value
+            if title_raw != expected_title or page.get("status") != "publish":
+                raise WordPressConflictError(
+                    "The staging page ID, exact title, or published status did not match the approved SEO registry."
+                )
+            page_meta = page.get("meta")
+            return (
+                isinstance(page_meta, dict)
+                and all(page_meta.get(key) == value for key, value in expected_meta.items())
+            )
+
+        if read_and_verify():
+            return {"page_id": page_id, "updated": False, "verified": True, "recovered": True}
+
+        try:
+            updated = self._request(
+                "POST",
+                pages_root + "/" + str(page_id),
+                {"meta": expected_meta},
+            )
+        except WordPressTransportError as error:
+            try:
+                if read_and_verify():
+                    return {"page_id": page_id, "updated": False, "verified": True, "recovered": True}
+            except WordPressError as verify_error:
+                raise WordPressUncertainResult(
+                    "The page SEO update may have succeeded, but read-back verification failed."
+                ) from verify_error
+            raise WordPressUncertainResult(
+                "The page SEO update outcome is uncertain; no second write was sent."
+            ) from error
+
+        if not isinstance(updated, dict) or updated.get("id") != page_id:
+            raise WordPressUncertainResult(
+                "WordPress did not confirm the expected page ID; no second write was sent."
+            )
+        if not read_and_verify():
+            raise WordPressUncertainResult(
+                "The page SEO metadata could not be verified exactly; no second write was sent."
+            )
+        return {"page_id": page_id, "updated": True, "verified": True, "recovered": False}
+
     @staticmethod
     def _validate_article(topic_id, title, content):
         if (

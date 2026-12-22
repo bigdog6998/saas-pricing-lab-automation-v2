@@ -1,0 +1,49 @@
+name: Staging page SEO metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_page_seo_update:
+        description: "I approve updating SEO titles and descriptions on the nine existing staging pages only."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  update-staging-page-seo:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_staging_page_seo_update == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WP_URL: "https://staging.saaspricinglab.com"
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      CONFIRM_STAGING_PAGE_SEO_UPDATE: "true"
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate staging-only credentials and approval
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$WP_URL" = "https://staging.saaspricinglab.com"
+          test "$CONFIRM_STAGING_PAGE_SEO_UPDATE" = "true"
+          test -n "$WP_USER"
+          test -n "$WP_APP_PASSWORD"
+
+      - name: Update and verify SEO metadata on existing staging pages
+        run: python -m src.staging_page_seo
