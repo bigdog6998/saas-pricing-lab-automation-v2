@@ -81,7 +81,10 @@ def test_update_page_seo_metadata_refuses_wrong_page_title_before_write():
         "application-password",
         transport=transport,
     )
-    with pytest.raises(WordPressConflictError, match="exact title"):
+    with pytest.raises(
+        WordPressConflictError,
+        match=r"title_matches=False, status_matches=True",
+    ):
         client.update_page_seo_metadata(97, "About SaaS Pricing Lab", SEO)
     assert [item[0] for item in calls] == ["GET"]
 
