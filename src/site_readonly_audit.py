@@ -571,6 +571,11 @@ def main():
     if report.get("inventory_available") is False:
         print(f"Public inventory error: {report.get('error', 'unknown error')}")
         raise SystemExit("Audit incomplete: public WordPress inventory was unavailable; partial report was saved.")
+    if isinstance(technical, dict) and technical.get("valid") is False:
+        raise SystemExit(
+            "Technical SEO audit found one or more indexability errors; "
+            "the JSON report was saved for review."
+        )
 
 
 if __name__ == "__main__":
