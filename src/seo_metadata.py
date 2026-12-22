@@ -18,6 +18,7 @@ MIN_META_DESCRIPTION = 70
 def _plain_text(value: str) -> str:
     value = re.sub(r"\[([^\]]+)\]\((?:https?://)[^)]+\)", r"\1", value)
     value = re.sub(r"<https?://[^>]+>", " ", value)
+    value = re.sub(r"<[^>]*>", " ", value)
     value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"[*_~>#]", " ", value)
     value = html.unescape(value)
