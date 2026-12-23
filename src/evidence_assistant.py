@@ -747,6 +747,30 @@ Rules:
 - If sources conflict, mark the sentence uncertain.
 - Keep each reason to 8 words or fewer to limit response size.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
+- POST-REPAIR REPLACEMENT RULE — REQUIRED:
+  Apply this rule to every sentence in the final article, including every sentence
+  introduced or rewritten by the repair stage. A replacement is not trusted merely
+  because the repair model supplied it or described it as editorial prose.
+  First determine whether the complete replacement sentence makes any factual,
+  product-specific, vendor-specific, pricing, feature, policy, date, numerical,
+  causal, outcome, guarantee, or other verifiable assertion. If it does, classify
+  it as factual and require direct support from the supplied fetched source text
+  and a matching DIRECT claim-ledger entry with all qualifications preserved.
+  AMBIGUOUS, CONFLICTING, and ABSENT ledger entries never support a replacement.
+  If direct support is unavailable, mark the sentence unsupported or uncertain;
+  do not relabel it non_factual to make the repaired article pass.
+  A replacement may be non_factual only when its entire meaning is genuinely
+  connective, navigational, or editorial (for example, a neutral transition that
+  introduces the next discussion) and it adds no verifiable claim or implied
+  product/vendor promise. Reader advice is also non_factual only when it does not
+  assert that a named vendor or product has a feature, price, policy, or outcome.
+  Do not invent replacement facts, sources, quotes, or qualifications. Do not use
+  generic padding, promotional wording, or vague statements to conceal missing
+  evidence. If neither a directly supported factual replacement nor genuinely
+  non-factual connective prose is appropriate, the sentence should be removed.
+  Reassess the full sentence independently; do not inherit the failed sentence's
+  prior verdict, evidence, or non-factual label. Every sentence must still receive
+  exactly one verdict and satisfy the existing one-to-one article coverage checks.
 - Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
   mixed advice/factual statements, and likely factual claims. Treat these only
