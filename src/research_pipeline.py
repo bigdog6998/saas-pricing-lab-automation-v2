@@ -234,7 +234,7 @@ def valid_https_url(url: str) -> bool:
             and parsed.password is None
             and parsed.port in (None, 443)
             and not any(character.isspace() for character in url)
-            and "\" not in url
+            and "\\" not in url
         )
     except ValueError:
         return False
@@ -754,8 +754,6 @@ def _replace_repaired_claim_entry(
     def candidate_is_safe(item):
         if canonical_url(item["url"]) != expected_source:
             return False
-        # Extract status and qualification without changing the legacy entry
-        # parser's accepted formatting or multiline behavior.
         status = re.search(
             r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$",
             item["entry"],
@@ -778,8 +776,6 @@ def _replace_repaired_claim_entry(
         and candidate_is_safe(item)
     ]
     if not repaired_matches:
-        # Rephrased claims are allowed only when their DIRECT quotation is
-        # independently verified against the exact fetched source.
         repaired_matches = [
             item for item in repaired_entries
             if candidate_is_safe(item)
@@ -788,6 +784,29 @@ def _replace_repaired_claim_entry(
                 item["entry"],
             )
         ]
+
+    if len(repaired_matches) != 1:
+        # Some model responses restate the claim while fixing the quote. In
+        # that case, source identity plus a verbatim quote is the only allowed
+        # fallback; multiple candidates remain ambiguous and fail closed.
+        source_texts = {}
+        for record in source_records or []:
+            if not isinstance(record, dict) or not isinstance(record.get("content"), str):
+                continue
+            for key in (record.get("source_url"), record.get("requested_source_url")):
+                if isinstance(key, str) and key.strip():
+                    source_texts[canonical_url(key)] = record["content"]
+        expected_source = canonical_url(quote_error.source_url)
+        verified_candidates = []
+        for item in repaired_entries:
+            if canonical_url(item["url"]) != expected_source:
+                continue
+            source_text = source_texts.get(expected_source)
+            if source_text and len(item["quote"]) >= 8 and quote_matches_source(
+                item["quote"], source_text
+            ):
+                verified_candidates.append(item)
+        repaired_matches = verified_candidates
 
     if len(repaired_matches) != 1:
         raise ValueError(
