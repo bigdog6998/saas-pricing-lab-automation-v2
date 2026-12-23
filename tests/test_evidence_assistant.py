@@ -258,6 +258,33 @@ def test_uncertain_claim_fails_closed(monkeypatch):
     assert result["passed"] is False
 
 
+def test_generic_business_vocabulary_is_not_enough_to_force_factual_verdict(monkeypatch):
+    sentence = (
+        "A plan comparison offers a framework for organizing questions "
+        "about each service."
+    )
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["sentences"][0]["verdict"] == "non_factual"
+    assert result["failure_issue_counts"] == {}
+
+
+def test_direct_vendor_assertion_still_requires_evidence_without_feature_keyword(monkeypatch):
+    sentence = "The vendor lists customer support as an included service."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is False
+    assert result["sentences"][0]["verdict"] == "unsupported"
+    assert result["failure_issue_counts"]["factual_claim_mislabeled_non_factual"] == 1
+
+
 def test_model_cannot_label_sso_claim_as_non_factual(monkeypatch):
     sentence = "This plan includes SSO."
     payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
