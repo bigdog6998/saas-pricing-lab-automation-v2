@@ -396,6 +396,29 @@ def test_imperative_sentence_with_named_vendor_has_claim_is_not_advice(monkeypat
     assert any("incorrectly labelled non-factual" in error for error in result["errors"])
 
 
+def test_ask_vendor_whether_feature_is_available_is_reader_advice(monkeypatch):
+    sentence = "Ask the vendor whether its plan includes SSO before signing."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+    assert result["sentences"][0]["verdict"] == "non_factual"
+
+
+def test_confirm_whether_named_vendor_supports_feature_is_reader_advice(monkeypatch):
+    sentence = "Confirm whether Acme supports SAML before selecting a plan."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+
+
 def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
     sentence = "The vendor guarantees a price lock for annual contracts."
     payload = audit_payload(item(
