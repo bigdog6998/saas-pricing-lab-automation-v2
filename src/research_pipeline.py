@@ -52,11 +52,26 @@ MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
 class ClaimEvidenceQuoteMismatchError(ValueError):
     """A model-declared direct quotation is not verbatim in its fetched source."""
 
-    def __init__(self, message, *, claim="", source_url="", quotation=""):
-        super().__init__(message)
+    def __init__(self, message, *, claim="", source_url="", quotation="", diagnostics=None):
         self.claim = str(claim)[:10_000]
         self.source_url = str(source_url)[:2048]
         self.quotation = str(quotation)[:30_000]
+        self.diagnostics = [
+            {
+                "attempt": int(item.get("attempt", 0)),
+                "status": str(item.get("status", "unknown"))[:80],
+                "detail": str(item.get("detail", ""))[:240],
+            }
+            for item in (diagnostics or [])
+            if isinstance(item, dict)
+        ][:MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS]
+        summary = "; ".join(
+            f"repair {item['attempt']}: {item['status']} ({item['detail']})"
+            for item in self.diagnostics
+        )
+        if summary:
+            message = f"{message} Repair diagnostics: {summary}"
+        super().__init__(message)
 
 
 class InsufficientResearchEvidenceError(RuntimeError):
@@ -1386,6 +1401,7 @@ def research_official_source(
         research_readiness = validate_research_readiness(result["research"])
 
     quote_repair_attempts = 0
+    quote_repair_diagnostics = []
     while True:
         try:
             claim_evidence_map = validate_claim_evidence_map(
@@ -1393,9 +1409,31 @@ def research_official_source(
             )
             break
         except ClaimEvidenceQuoteMismatchError as quote_error:
+            if quote_repair_diagnostics:
+                quote_repair_diagnostics[-1] = {
+                    "attempt": quote_repair_diagnostics[-1]["attempt"],
+                    "status": "replacement_failed_exact_source_check",
+                    "detail": "The merged replacement still failed deterministic source verification.",
+                }
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
+                quote_error.diagnostics = quote_repair_diagnostics
+                summary = "; ".join(
+                    f"repair {item['attempt']}: {item['status']} ({item['detail']})"
+                    for item in quote_repair_diagnostics
+                )
+                print(
+                    "Claim quotation verification failed closed. "
+                    f"Source: {quote_error.source_url[:300]}. "
+                    f"Rejected quotation excerpt: {quote_error.quotation[:300]!r}. "
+                    f"Repair diagnostics: {summary or 'no repair response was accepted'}"
+                )
                 raise
             quote_repair_attempts += 1
+            quote_repair_diagnostics.append({
+                "attempt": quote_repair_attempts,
+                "status": "repair_requested",
+                "detail": "Exact-source replacement requested; verification pending.",
+            })
             # A bounded, targeted repair may correct more than one independent
             # quote mismatch across successive responses. The deterministic
             # source-text verifier remains authoritative after every attempt.
@@ -1437,12 +1475,31 @@ def research_official_source(
             # Keep the original, already validated readiness decision and
             # every unrelated research section intact. Merge only the one
             # corrected evidence entry, then re-run exact source verification.
-            merged_research = _replace_repaired_claim_entry(
-                result["research"],
-                repaired["research"],
-                quote_error,
-                source_records=source_records,
-            )
+            try:
+                merged_research = _replace_repaired_claim_entry(
+                    result["research"],
+                    repaired["research"],
+                    quote_error,
+                    source_records=source_records,
+                )
+            except (TypeError, ValueError) as repair_error:
+                quote_repair_diagnostics[-1] = {
+                    "attempt": quote_repair_attempts,
+                    "status": "replacement_rejected",
+                    "detail": str(repair_error)[:240],
+                }
+                raise ClaimEvidenceQuoteMismatchError(
+                    "The bounded claim-quote repair was rejected; the claim remains unverified.",
+                    claim=quote_error.claim,
+                    source_url=quote_error.source_url,
+                    quotation=quote_error.quotation,
+                    diagnostics=quote_repair_diagnostics,
+                ) from repair_error
+            quote_repair_diagnostics[-1] = {
+                "attempt": quote_repair_attempts,
+                "status": "replacement_merged_recheck_pending",
+                "detail": "Replacement passed entry-shape checks; full evidence map is being revalidated.",
+            }
             result = dict(result)
             result["research"] = merged_research
             result["model"] = repaired["model"]
