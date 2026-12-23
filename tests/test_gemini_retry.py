@@ -516,3 +516,61 @@ def test_dictionary_generation_config_receives_thinking_when_none():
     )
 
     assert result.thinking_config.thinking_level.value == "MINIMAL"
+
+
+
+def test_successful_generation_logs_token_usage_without_content(capsys):
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            usage = type("Usage", (), {
+                "prompt_token_count": 1200,
+                "candidates_token_count": 350,
+                "total_token_count": 1550,
+                "cached_content_token_count": 100,
+                "thoughts_token_count": 40,
+            })()
+            return type("Response", (), {
+                "text": "PRIVATE GENERATED CONTENT",
+                "usage_metadata": usage,
+            })()
+
+    class FakeClient:
+        models = FakeModels()
+
+    response, model = generate_content_with_fallback(
+        FakeClient(), "PRIVATE PROMPT CONTENT", "primary-model", "fallback-model",
+        sleep=lambda delay: None,
+    )
+    output = capsys.readouterr().out
+
+    assert response.text == "PRIVATE GENERATED CONTENT"
+    assert model == "primary-model"
+    assert "[GEMINI USAGE] model=primary-model" in output
+    assert "prompt_tokens=1200" in output
+    assert "output_tokens=350" in output
+    assert "total_tokens=1550" in output
+    assert "cached_tokens=100" in output
+    assert "thinking_tokens=40" in output
+    assert "PRIVATE PROMPT CONTENT" not in output
+    assert "PRIVATE GENERATED CONTENT" not in output
+
+
+def test_successful_generation_reports_missing_usage_metadata(capsys):
+    from src.gemini_retry import generate_content_with_fallback
+
+    class FakeModels:
+        def generate_content(self, model, contents, config=None):
+            return type("Response", (), {"text": "response"})()
+
+    class FakeClient:
+        models = FakeModels()
+
+    generate_content_with_fallback(
+        FakeClient(), "prompt", "primary-model", "fallback-model",
+        sleep=lambda delay: None,
+    )
+    output = capsys.readouterr().out
+
+    assert "[GEMINI USAGE] model=primary-model metadata=missing" in output
