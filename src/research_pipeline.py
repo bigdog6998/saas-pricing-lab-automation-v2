@@ -234,7 +234,7 @@ def valid_https_url(url: str) -> bool:
             and parsed.password is None
             and parsed.port in (None, 443)
             and not any(character.isspace() for character in url)
-            and "\\" not in url
+            and "\" not in url
         )
     except ValueError:
         return False
@@ -757,11 +757,11 @@ def _replace_repaired_claim_entry(
         # Extract status and qualification without changing the legacy entry
         # parser's accepted formatting or multiline behavior.
         status = re.search(
-            r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$",
+            r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$",
             item["entry"],
         )
         qualification = re.search(
-            r"(?ims)^Qualification\\s*:\s*(.*?)(?=^Evidence status\s*:|\Z)",
+            r"(?ims)^Qualification\s*:\s*(.*?)(?=^Evidence status\s*:|\Z)",
             item["entry"],
         )
         if not status or not qualification or not qualification.group(1).strip():
