@@ -1452,7 +1452,11 @@ def research_official_source(
             )
             break
         except ClaimEvidenceQuoteMismatchError as quote_error:
-            if quote_repair_diagnostics:
+            if (
+                quote_repair_diagnostics
+                and quote_repair_diagnostics[-1]["status"]
+                == "replacement_merged_recheck_pending"
+            ):
                 quote_repair_diagnostics[-1] = {
                     "attempt": quote_repair_diagnostics[-1]["attempt"],
                     "status": "replacement_failed_exact_source_check",
@@ -1531,13 +1535,10 @@ def research_official_source(
                     "status": "replacement_rejected",
                     "detail": str(repair_error)[:240],
                 }
-                raise ClaimEvidenceQuoteMismatchError(
-                    "The bounded claim-quote repair was rejected; the claim remains unverified.",
-                    claim=quote_error.claim,
-                    source_url=quote_error.source_url,
-                    quotation=quote_error.quotation,
-                    diagnostics=quote_repair_diagnostics,
-                ) from repair_error
+                # A rejected candidate is not a verified repair. Keep the
+                # original research unchanged and spend the next bounded
+                # attempt on the same mismatch instead of aborting early.
+                continue
             quote_repair_diagnostics[-1] = {
                 "attempt": quote_repair_attempts,
                 "status": "replacement_merged_recheck_pending",
