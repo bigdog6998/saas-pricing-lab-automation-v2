@@ -70,6 +70,16 @@ def _actionable_repair_targets(report):
                 "finding_number": finding_number,
                 "verdict": verdict,
                 "sentence": sentence,
+                "source_url": item.get("source_url", "")[:512]
+                    if isinstance(item.get("source_url"), str) else "",
+                "evidence_quote": item.get("evidence_quote", "")[:300]
+                    if isinstance(item.get("evidence_quote"), str) else "",
+                "reason": item.get("reason", "")[:200]
+                    if isinstance(item.get("reason"), str) else "",
+                "issue_type": item.get("issue_type", "")
+                    if isinstance(item.get("issue_type"), str) else "",
+                "repair_action": item.get("repair_action", "")
+                    if isinstance(item.get("repair_action"), str) else "",
             })
     # A passed report is authoritative: never invoke a model just to make
     # stylistic changes or to satisfy non-blocking review suggestions.
@@ -134,7 +144,9 @@ def _compact_repair_diagnostics(diagnostics):
         }
         issue_counts = audit.get("failure_issue_counts")
         if isinstance(issue_counts, dict):
-            compact["evidence_audit"]["failure_issue_counts"] = issue_counts
+            compact["evidence_audit"]["failure_issue_counts"] = dict(
+                list(issue_counts.items())[:20]
+            )
         compact["evidence_audit"]["errors"] = short_strings(audit.get("errors"))
     assistants = diagnostics.get("assistant_suite")
     if isinstance(assistants, dict):
@@ -534,7 +546,7 @@ diagnostics. You must process it before editing:
 5. Before returning patches, account for every actionable finding and ensure
    each FIX has either been addressed by a minimal patch or explicitly remains
    unresolved. Do not claim approval.
-7. The patched original article will be independently fact-checked again. Any remaining
+6. The patched original article will be independently fact-checked again. Any remaining
    unsupported or uncertain claim will keep the article blocked.
 8. Read every item in the report's audit_issues list. Treat audit-integrity
    problems (including reviewer coverage mismatches, duplicate audit records,
@@ -654,9 +666,49 @@ LEDGER CONSTRAINTS:
             patch_payload = json.loads(cleaned)
         except json.JSONDecodeError as error:
             raise RuntimeError("Repair agent did not return valid JSON patches.") from error
-        revised, patch_count = _apply_repair_patches(
-            article, patch_payload, actionable_findings=actionable_findings
-        )
+        try:
+            revised, patch_count = _apply_repair_patches(
+                article, patch_payload, actionable_findings=actionable_findings
+            )
+        except ValueError as error:
+            target_by_number = {
+                item["finding_number"]: item["sentence"]
+                for item in actionable_findings
+            }
+            patches = patch_payload.get("patches", []) if isinstance(patch_payload, dict) else []
+            print(
+                "[REPAIR PATCH REJECTION] "
+                f"error={str(error)[:160]} "
+                f"patch_count={len(patches) if isinstance(patches, list) else 'invalid'} "
+                f"actionable_finding_count={len(actionable_findings)}"
+            )
+            if isinstance(patches, list):
+                for index, patch in enumerate(patches[:20], start=1):
+                    if not isinstance(patch, dict):
+                        print(f"[REPAIR PATCH REJECTION] patch={index} malformed=true")
+                        continue
+                    number = patch.get("finding_number")
+                    original = patch.get("original_text")
+                    target = target_by_number.get(number)
+                    exact_count = (
+                        article.count(original)
+                        if isinstance(original, str) and original else 0
+                    )
+                    target_match = (
+                        _normalise_repair_target(original)
+                        in _normalise_repair_target(target)
+                        if isinstance(original, str) and isinstance(target, str)
+                        else False
+                    )
+                    print(
+                        "[REPAIR PATCH REJECTION] "
+                        f"patch={index} finding_number={number} "
+                        f"target_exists={isinstance(target, str)} "
+                        f"normalized_target_match={target_match} "
+                        f"original_exact_occurrences={exact_count} "
+                        f"original_chars={len(original) if isinstance(original, str) else 'invalid'}"
+                    )
+            raise
         revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
         if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):

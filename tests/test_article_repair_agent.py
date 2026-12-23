@@ -290,6 +290,8 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "VALIDATED OFFICIAL SOURCE INVENTORY" in prompts[0]
     assert "The Basic plan costs $10 monthly." in prompts[0]
     assert "RAW_SOURCE_SENTINEL_NOT_FOR_MODEL" not in prompts[0]
+    assert "A short draft." in prompts[0]
+    assert "finding_number" in prompts[0]
 
 
 
@@ -457,8 +459,8 @@ def test_repair_agent_rejects_ambiguous_patch_text():
     original = "Repeated sentence.\n\nRepeated sentence."
     with pytest.raises(ValueError, match="one unique exact span"):
         _apply_repair_patches(original, {"patches": [{
-            "finding_number": 1,
-        "original_text": "Repeated sentence.",
+                "finding_number": 1,
+            "original_text": "Repeated sentence.",
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
         }]}, actionable_findings=[{
@@ -579,6 +581,11 @@ def test_repair_targets_preserve_fact_checker_sentence_numbers():
         "finding_number": 8,
         "verdict": "unsupported",
         "sentence": "Fix this claim.",
+        "source_url": "",
+        "evidence_quote": "",
+        "reason": "",
+        "issue_type": "",
+        "repair_action": "",
     }]
 
 
