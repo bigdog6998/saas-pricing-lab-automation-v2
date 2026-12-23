@@ -666,7 +666,7 @@ def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvi
         raise ValueError("The original claim could not be uniquely identified for safe downgrade.")
 
     start, end, entry = matches[0]
-    trailing_newlines = entry[len(entry.rstrip("\\r\\n")):]
+    trailing_newlines = entry[len(entry.rstrip("\r\n")):]
     entry, quote_count = re.subn(
         r"(?ims)^Exact quotation\s*:\s*.*?(?=^Qualification\s*:)",
         "Exact quotation: \n",
