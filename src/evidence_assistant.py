@@ -71,8 +71,8 @@ NAMED_ENTITY_FACT = re.compile(
 
 
 ADVICE_QUESTION = re.compile(
-    r"\\b(?:ask|check|confirm|verify|clarify|determine|investigate|establish|"
-    r"review|discuss)\\b[^.!?]{0,180}\\b(?:whether|if)\\b",
+    r"\b(?:ask|check|confirm|verify|clarify|determine|investigate|establish|"
+    r"review|discuss)\b[^.!?]{0,180}\b(?:whether|if)\b",
     re.IGNORECASE,
 )
 
