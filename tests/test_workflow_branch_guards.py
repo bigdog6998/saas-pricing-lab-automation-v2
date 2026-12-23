@@ -344,7 +344,11 @@ def test_live_network_workflows_require_main_branch_and_explicit_approval():
     public_audit = (
         ROOT / ".github" / "workflows" / "live-public-site-readonly-audit.yml"
     ).read_text(encoding="utf-8")
-    assert "if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_audit == true" in public_audit
+    assert "if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.confirm_read_only_audit == true)" in public_audit
+    assert "schedule:" in public_audit
+    assert 'cron: "30 13 * * 1"' in public_audit
+    assert "confirm_read_only_audit:" in public_audit
+    assert "default: false" in public_audit
 
 
 def test_main_workflow_does_not_restore_or_upload_dropbox_on_push():

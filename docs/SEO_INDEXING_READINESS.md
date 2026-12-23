@@ -45,18 +45,19 @@ The repository now includes `src/seo_audit.py`:
 Use the helpers against a saved copy of the live `robots.txt` and sitemap response only after retrieving those files through an approved read-only method. A successful unit test does not establish the current live site's SEO configuration.
 
 
-## Manual public-site audit (read-only)
+## Automated weekly public-site audit (read-only)
 
-The manual GitHub Actions workflow `Live public site read-only audit` runs `src/site_readonly_audit.py` against the production WordPress public REST API.
+The GitHub Actions workflow `Live public site read-only audit` runs `src/site_readonly_audit.py` against the production WordPress public REST API.
 
 - It uses unauthenticated GET requests only and is limited to the fixed production host `https://saaspricinglab.com`.
 - It inventories publicly published posts and pages, extracts bounded link lists, flags affiliate/referral/tracking URLs, insecure HTTP links, staging-host links, and unsafe URL schemes, and checks the seven required legal/trust pages.
 - It also fetches `robots.txt`, declared sitemap files (or the common WordPress/SEO-plugin sitemap paths when none are declared), up to 20 child sitemaps per index, and up to 10 canonical page URLs. HTTPS connections use a pinned public IP; redirects and noncanonical hosts are not followed. The page sample is checked for HTTP status, canonical URL, and HTML/header noindex directives.
 - It never reads private drafts, authenticates to WordPress, edits or removes links, creates legal pages, publishes content, or changes site settings.
-- The workflow is manual-dispatch only. The boolean confirmation must be selected before it runs. Its JSON report is retained as a GitHub Actions artifact for seven days.
+- The workflow runs automatically every Monday at 13:30 UTC on the `main` branch. Manual runs remain available and require the existing boolean confirmation. Its JSON report is retained as a GitHub Actions artifact for seven days.
+- Technical indexability errors or an unavailable public inventory cause the workflow to fail after saving its report, making problems visible in GitHub Actions instead of showing a misleading green result. Inventory findings such as missing legal pages and flagged links remain report items for owner review.
 - The report is not a compliance determination. It does not verify Search Console, AdSense approval, consent behavior, cookies, or whether Google has indexed the site. A sample of up to 10 sitemap pages is not a complete crawl of every URL.
 
-The live audit has not yet been run. A successful offline test of its parser does not establish what is currently published on the website.
+A successful offline test of the parser does not establish what is currently published on the website. The scheduled audit checks the live public site independently and never performs website writes.
 
 ## Guardrails
 

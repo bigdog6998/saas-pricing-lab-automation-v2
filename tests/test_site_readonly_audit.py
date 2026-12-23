@@ -364,3 +364,41 @@ def test_main_prints_unresolved_owner_review_marker_count(monkeypatch, tmp_path,
     )
 
 
+
+
+
+def test_main_fails_when_technical_seo_has_indexability_errors(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        site_readonly_audit,
+        "audit_live_production_site",
+        lambda: {
+            "inventory_available": True,
+            "published_posts": 1,
+            "published_pages": 1,
+            "total_links": 0,
+            "affiliate_or_tracking_link_count": 0,
+            "insecure_http_link_count": 0,
+            "staging_link_count": 0,
+            "unsafe_scheme_link_count": 0,
+            "owner_review_required_count": 0,
+            "legal_pages": {"published_count": 0, "missing_count": 7},
+            "technical_seo": {
+                "valid": False,
+                "robots": {"valid": True},
+                "indexable_page_sample_count": 0,
+                "page_sample_count": 1,
+                "errors": ["Page is missing a canonical link."],
+            },
+            "automatic_changes_allowed": False,
+        },
+    )
+
+    with pytest.raises(SystemExit, match="Technical SEO audit found"):
+        site_readonly_audit.main()
+
+    report = json.loads(
+        (tmp_path / "site-readonly-audit-report.json").read_text(encoding="utf-8")
+    )
+    assert report["technical_seo"]["valid"] is False
+    assert "Technical SEO audit valid: False" in capsys.readouterr().out
