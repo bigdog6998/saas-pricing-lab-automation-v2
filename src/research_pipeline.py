@@ -1533,7 +1533,7 @@ def research_official_source(
                 result["research"] = result["research"]
                 downgraded_claim_count = 0
                 maximum_downgrades = len(
-                    re.findall(r"(?im)^Claim\\s*:", result["research"])
+                    re.findall(r"(?im)^Claim\s*:", result["research"])
                 )
                 for _ in range(maximum_downgrades):
                     try:
