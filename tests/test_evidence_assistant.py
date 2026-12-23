@@ -166,13 +166,11 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
 
     assert result["passed"] is True
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
-    assert "POST-REPAIR REPLACEMENT RULE — REQUIRED" in client.captured["prompt"]
-    assert "A replacement is not trusted merely" in client.captured["prompt"]
+    assert "POST-REPAIR CHECK" in client.captured["prompt"]
     assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
-    assert "genuinely non-factual connective prose" in client.captured["prompt"]
-    assert "do not relabel it non_factual" in client.captured["prompt"]
-    assert "the sentence should be removed" in client.captured["prompt"]
-    assert "Reassess the full sentence independently" in client.captured["prompt"]
+    assert "ask/check/confirm whether a vendor" in client.captured["prompt"]
+    assert " ".join(client.captured["prompt"].split()).find("never disguise a factual claim as editorial prose") >= 0
+    assert "Remove a sentence when neither" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
@@ -394,6 +392,29 @@ def test_imperative_sentence_with_named_vendor_has_claim_is_not_advice(monkeypat
     assert result["passed"] is False
     assert result["sentences"][0]["verdict"] == "unsupported"
     assert any("incorrectly labelled non-factual" in error for error in result["errors"])
+
+
+def test_ask_vendor_whether_feature_is_available_is_reader_advice(monkeypatch):
+    sentence = "Ask the vendor whether its plan includes SSO before signing."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
+    assert result["sentences"][0]["verdict"] == "non_factual"
+
+
+def test_confirm_whether_named_vendor_supports_feature_is_reader_advice(monkeypatch):
+    sentence = "Confirm whether Acme supports SAML before selecting a plan."
+    payload = audit_payload(item(sentence, verdict="non_factual", quote="", url=""))
+    configure_auditor(monkeypatch, payload)
+
+    result = evidence_assistant.audit_article_claims(sentence, research_record())
+
+    assert result["passed"] is True
+    assert result["advisory_count"] == 1
 
 
 def test_actual_vendor_guarantee_claim_still_requires_evidence(monkeypatch):
