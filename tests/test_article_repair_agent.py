@@ -406,6 +406,48 @@ def test_repair_patch_can_only_change_a_reported_fix_sentence():
     assert count == 1
 
 
+def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsys):
+    article = "# Draft\\n\\nFirst unsupported claim. Second unsupported claim."
+    payload = {
+        "patches": [
+            {
+                "finding_number": 1,
+                "original_text": "First unsupported claim.",
+                "replacement_text": "The first claim is not established by the supplied evidence.",
+                "reason": "The official source does not establish the first claim.",
+            },
+            {
+                "finding_number": 2,
+                "original_text": "First unsupported claim.",
+                "replacement_text": "A different correction.",
+                "reason": "This incorrectly targets the first finding.",
+            },
+        ]
+    }
+    revised, count = _apply_repair_patches(
+        article,
+        payload,
+        actionable_findings=[
+            {
+                "finding_number": 1,
+                "verdict": "unsupported",
+                "sentence": "First unsupported claim.",
+            },
+            {
+                "finding_number": 2,
+                "verdict": "unsupported",
+                "sentence": "Second unsupported claim.",
+            },
+        ],
+    )
+    assert revised == (
+        "# Draft\\n\\nThe first claim is not established by the supplied evidence. "
+        "Second unsupported claim."
+    )
+    assert count == 1
+    assert "[REPAIR PATCH SUMMARY] accepted=1 rejected=1" in capsys.readouterr().out
+
+
 def test_repair_response_diagnostics_log_metadata_without_article_text(capsys):
     import src.article_repair_agent as repair_module
 
