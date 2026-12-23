@@ -241,7 +241,7 @@ def _repair_response_diagnostics(response, article_text):
 
 
 def _apply_repair_patches(article, payload, actionable_findings=None):
-    """Apply exact, non-overlapping patches only inside their numbered FIX finding."""
+    """Apply each exact, non-overlapping patch that passes its numbered FIX target."""
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
         raise ValueError("Repair agent returned an invalid patch document.")
     patches = payload["patches"]
@@ -265,45 +265,69 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
         targets[item["finding_number"]] = item["sentence"]
     validated = []
     occupied = []
-    for patch in patches:
-        if not isinstance(patch, dict) or set(patch) != {
-            "finding_number", "original_text", "replacement_text", "reason"
-        }:
-            raise ValueError("Repair agent returned an invalid patch entry.")
-        finding_number = patch["finding_number"]
-        original = patch["original_text"]
-        replacement = patch["replacement_text"]
-        reason = patch["reason"]
-        if (
-            not isinstance(finding_number, int)
-            or isinstance(finding_number, bool)
-            or finding_number not in targets
-        ):
-            raise ValueError("Repair patch does not identify an actionable fact-check finding.")
-        if (
-            not isinstance(original, str) or not original.strip()
-            or not isinstance(replacement, str)
-            or not isinstance(reason, str) or not reason.strip()
-        ):
-            raise ValueError("Repair agent returned an incomplete patch.")
-        if original == replacement:
-            raise ValueError("Repair agent returned a no-op patch.")
-        if _normalise_repair_target(original) not in _normalise_repair_target(
-            targets[finding_number]
-        ):
-            raise ValueError(
-                "Repair patch is not contained in its identified actionable fact-check sentence."
+    rejected_count = 0
+    for patch_index, patch in enumerate(patches, start=1):
+        try:
+            if not isinstance(patch, dict) or set(patch) != {
+                "finding_number", "original_text", "replacement_text", "reason"
+            }:
+                raise ValueError("Repair agent returned an invalid patch entry.")
+            finding_number = patch["finding_number"]
+            original = patch["original_text"]
+            replacement = patch["replacement_text"]
+            reason = patch["reason"]
+            if (
+                not isinstance(finding_number, int)
+                or isinstance(finding_number, bool)
+                or finding_number not in targets
+            ):
+                raise ValueError(
+                    "Repair patch does not identify an actionable fact-check finding."
+                )
+            if (
+                not isinstance(original, str) or not original.strip()
+                or not isinstance(replacement, str)
+                or not isinstance(reason, str) or not reason.strip()
+            ):
+                raise ValueError("Repair agent returned an incomplete patch.")
+            if original == replacement:
+                raise ValueError("Repair agent returned a no-op patch.")
+            if _normalise_repair_target(original) not in _normalise_repair_target(
+                targets[finding_number]
+            ):
+                raise ValueError(
+                    "Repair patch is not contained in its identified actionable fact-check sentence."
+                )
+            first = article.find(original)
+            if first < 0 or article.find(original, first + 1) >= 0:
+                raise ValueError(
+                    "Repair patch does not identify one unique exact span in the original article."
+                )
+            end = first + len(original)
+            if any(
+                first < prior_end and prior_start < end
+                for prior_start, prior_end in occupied
+            ):
+                raise ValueError("Repair agent returned overlapping article patches.")
+        except ValueError as error:
+            rejected_count += 1
+            print(
+                "[REPAIR PATCH SKIPPED] "
+                f"patch={patch_index} error={str(error)[:160]}"
             )
-        first = article.find(original)
-        if first < 0 or article.find(original, first + 1) >= 0:
-            raise ValueError(
-                "Repair patch does not identify one unique exact span in the original article."
-            )
-        end = first + len(original)
-        if any(first < prior_end and prior_start < end for prior_start, prior_end in occupied):
-            raise ValueError("Repair agent returned overlapping article patches.")
+            continue
         occupied.append((first, end))
         validated.append((first, original, replacement))
+    if patches and not validated:
+        raise ValueError(
+            f"No repair patches passed validation; rejected_patch_count={rejected_count}."
+        )
+    if rejected_count:
+        print(
+            "[REPAIR PATCH SUMMARY] "
+            f"accepted={len(validated)} rejected={rejected_count}; "
+            "independent post-repair gates remain mandatory."
+        )
     revised = article
     for _, original, replacement in sorted(validated, reverse=True):
         revised = revised.replace(original, replacement, 1)
