@@ -1633,6 +1633,24 @@ def create_article(
                     "no_progress": True,
                     "approval_granted": False,
                 })
+                # Preserve the no-progress outcome in the returned article
+                # and quality report, while keeping every approval gate closed.
+                article_record = {
+                    **article_record,
+                    "repair": {
+                        "agent": "article_repair",
+                        "model": repair_report.get("model", "unknown"),
+                        "attempts": repair_attempt,
+                        "history": repair_history,
+                        "approval_granted": False,
+                    },
+                }
+                quality_result["repair_agent"] = {
+                    "agent": "article_repair",
+                    "attempts": repair_attempt,
+                    "history": repair_history,
+                    "approval_granted": False,
+                }
                 # Repeating the same failed correction cannot improve the
                 # article and would only spend more model budget.
                 break
