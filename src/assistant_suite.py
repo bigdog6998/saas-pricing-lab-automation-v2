@@ -352,7 +352,11 @@ def run_assistant_suite(
     from .research_guardrails import evaluate_research_sources
     source_report = evaluate_research_sources(research_record)
     saved_source_report = research_record.get("source_quality_audit")
-    if (\n        saved_source_report is not None\n        and _source_quality_comparison_snapshot(saved_source_report)\n        != _source_quality_comparison_snapshot(source_report)\n    ):
+    if (
+        saved_source_report is not None
+        and _source_quality_comparison_snapshot(saved_source_report)
+        != _source_quality_comparison_snapshot(source_report)
+    ):
         raise ValueError(
             "Assistant suite source-quality audit does not match the current fetched evidence and policy snapshot."
         )
