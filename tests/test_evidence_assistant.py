@@ -166,6 +166,13 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
 
     assert result["passed"] is True
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
+    assert "POST-REPAIR REPLACEMENT RULE — REQUIRED" in client.captured["prompt"]
+    assert "A replacement is not trusted merely" in client.captured["prompt"]
+    assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
+    assert "genuinely non-factual connective prose" in client.captured["prompt"]
+    assert "do not relabel it non_factual" in client.captured["prompt"]
+    assert "the sentence should be removed" in client.captured["prompt"]
+    assert "Reassess the full sentence independently" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2

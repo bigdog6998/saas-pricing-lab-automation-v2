@@ -276,6 +276,10 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["allow_fallback"] is False
     assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
+    assert "REPLACEMENT-AND-READABILITY RULE" in prompts[0]
+    assert "genuinely non-factual connective/editorial prose" in prompts[0]
+    assert "Never add generic padding" in prompts[0]
+    assert "downstream independent evidence audit and fact-checker" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
     assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
     assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
