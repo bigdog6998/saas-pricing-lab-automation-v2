@@ -532,7 +532,8 @@ def test_article_pipeline_stops_after_one_independently_rejected_repair(
     # The mock deliberately returns the unchanged article, so the
     # no-progress safeguard must stop after the first repair attempt.
     assert len(repair_calls) == 1
-    assert len(audit_calls) == 2  # initial audit plus post-repair verification
+    # The no-progress safeguard stops before another independent audit.
+    assert len(audit_calls) == 1
     assert result["article"]["repair"]["attempts"] == 1
     assert len(result["article"]["repair"]["history"]) == 1
     assert result["article"]["repair"]["history"][0]["no_progress"] is True
