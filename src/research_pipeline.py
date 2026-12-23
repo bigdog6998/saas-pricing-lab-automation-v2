@@ -1409,6 +1409,12 @@ def research_official_source(
             )
             break
         except ClaimEvidenceQuoteMismatchError as quote_error:
+            if quote_repair_diagnostics:
+                quote_repair_diagnostics[-1] = {
+                    "attempt": quote_repair_diagnostics[-1]["attempt"],
+                    "status": "replacement_failed_exact_source_check",
+                    "detail": "The merged replacement still failed deterministic source verification.",
+                }
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
                 quote_error.diagnostics = quote_repair_diagnostics
                 summary = "; ".join(
