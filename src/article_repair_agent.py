@@ -546,9 +546,9 @@ editing, polishing, or rewriting pass.
       fits naturally, and let the surrounding paragraph stand or be adjusted
       only through separately reported actionable findings.
   Prefer (a) when the evidence supplies a relevant fact. Use (b) only when it
-  improves readability without adding factual meaning. Never add generic
-  Never add generic padding, vague promotional claims, or "fluff" that disguises an unsupported
-  assertion. Never use a non-factual transition to evade the fact-checker.
+  improves readability without adding factual meaning. Never add generic padding,
+  vague promotional claims, or "fluff" that disguises an unsupported assertion.
+  Never use a non-factual transition to evade the fact-checker.
   The downstream independent evidence audit and fact-checker must verify every
   replacement; a replacement is not approved because the repair model wrote it.
   Keep every patch inside the exact sentence belonging to its numbered finding.
