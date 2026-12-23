@@ -531,6 +531,28 @@ editing, polishing, or rewriting pass.
   narrower correction is directly established by the supplied evidence, replace
   only that exact span with the narrow verified wording. Never guess or use
   model memory, common practice, or inference as evidence.
+- REPLACEMENT-AND-READABILITY RULE — REQUIRED FOR EVERY FAILED SENTENCE:
+  Do not leave a failed factual sentence in place merely because deleting it
+  makes the paragraph awkward. First remove the unsupported wording. Then, only
+  within that same exact actionable sentence, choose one of these outcomes:
+  (a) replace it with a concise factual sentence whose complete meaning and
+      qualifications are directly established by a supplied DIRECT claim-ledger
+      entry; or
+  (b) replace it with genuinely non-factual connective/editorial prose that
+      only introduces, transitions between, or explains the surrounding
+      discussion and does not imply a product feature, price, date, statistic,
+      policy, outcome, cause, guarantee, or other verifiable fact; or
+  (c) remove the sentence with an empty replacement when neither safe option
+      fits naturally, and let the surrounding paragraph stand or be adjusted
+      only through separately reported actionable findings.
+  Prefer (a) when the evidence supplies a relevant fact. Use (b) only when it
+  improves readability without adding factual meaning. Never add generic
+  padding, vague promotional claims, or "fluff" that disguises an unsupported
+  assertion. Never use a non-factual transition to evade the fact-checker.
+  The downstream independent evidence audit and fact-checker must verify every
+  replacement; a replacement is not approved because the repair model wrote it.
+  Keep every patch inside the exact sentence belonging to its numbered finding.
+  Do not alter supported sentences or unrelated paragraph text.
 - Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
   reorganize, regenerate, or create any article content outside those minimal
   patches. Do not create replacement sections or new explanations.
