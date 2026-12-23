@@ -33,6 +33,25 @@ RISKY_COMPLIANCE_TERMS = re.compile(
 )
 
 
+def _source_quality_comparison_snapshot(value):
+    """Remove only clock-relative age counters before comparing saved audits.
+
+    The underlying timestamps, source hashes, policy, classifications, freshness
+    decisions, and all other audit fields remain part of the comparison. This
+    prevents harmless seconds/minutes of elapsed time from invalidating an
+    otherwise identical audit without weakening evidence or policy checks.
+    """
+    if isinstance(value, dict):
+        return {
+            key: _source_quality_comparison_snapshot(item)
+            for key, item in value.items()
+            if key not in {"retrieval_age_days", "age_days"}
+        }
+    if isinstance(value, list):
+        return [_source_quality_comparison_snapshot(item) for item in value]
+    return value
+
+
 def _text(value):
     return value if isinstance(value, str) else ""
 
@@ -333,7 +352,11 @@ def run_assistant_suite(
     from .research_guardrails import evaluate_research_sources
     source_report = evaluate_research_sources(research_record)
     saved_source_report = research_record.get("source_quality_audit")
-    if saved_source_report is not None and saved_source_report != source_report:
+    if (
+        saved_source_report is not None
+        and _source_quality_comparison_snapshot(saved_source_report)
+        != _source_quality_comparison_snapshot(source_report)
+    ):
         raise ValueError(
             "Assistant suite source-quality audit does not match the current fetched evidence and policy snapshot."
         )
