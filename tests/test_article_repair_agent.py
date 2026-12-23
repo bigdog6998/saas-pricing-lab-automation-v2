@@ -522,3 +522,22 @@ def test_repair_quote_matching_still_allows_whitespace_formatting():
     source = "The Basic plan costs $10 monthly."
     wrapped = "The Basic plan costs\n   $10 monthly."
     assert _normalise_quote(wrapped) == _normalise_quote(source)
+
+
+
+def test_safeguard_guidance_accepts_clock_relative_source_audit_age_drift():
+    from src.research_guardrails import build_safeguard_writing_guidance
+
+    record = _repair_inputs()
+    record["source_quality_audit"]["pricing_verification"]["checks"][0]["retrieval_age_days"] += 1
+    guidance = build_safeguard_writing_guidance(record)
+    assert isinstance(guidance, dict)
+
+
+def test_safeguard_guidance_rejects_changed_source_evidence():
+    from src.research_guardrails import build_safeguard_writing_guidance
+
+    record = _repair_inputs()
+    record["sources"][0]["content"] += " Materially changed evidence."
+    with pytest.raises(ValueError, match="current source audit matching"):
+        build_safeguard_writing_guidance(record)
