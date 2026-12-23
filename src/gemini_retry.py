@@ -173,15 +173,44 @@ def _bounded_generation_config(config=None, model="gemini-3.8-flash"):
     return genai_types.GenerateContentConfig(**values)
 
 
+def _log_response_usage(model, response):
+    """Log token totals without exposing prompts, responses, or credentials."""
+    usage = getattr(response, "usage_metadata", None)
+    if usage is None:
+        print(
+            "[GEMINI USAGE] "
+            f"model={str(model)[:80]} metadata=missing"
+        )
+        return
+
+    fields = (
+        ("prompt_tokens", "prompt_token_count"),
+        ("output_tokens", "candidates_token_count"),
+        ("total_tokens", "total_token_count"),
+        ("cached_tokens", "cached_content_token_count"),
+        ("thinking_tokens", "thoughts_token_count"),
+    )
+    values = []
+    for label, attribute in fields:
+        value = getattr(usage, attribute, None)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            values.append(f"{label}={value}")
+    if not values:
+        values.append("metadata=present_without_token_counts")
+    print(f"[GEMINI USAGE] model={str(model)[:80]} " + " ".join(values))
+
+
 def _budgeted_generate(client, model, prompt, config=None):
     assert_not_stopped()
     bounded_config = _bounded_generation_config(config, model)
     reserve_gemini_request(model, prompt)
-    return client.models.generate_content(
+    response = client.models.generate_content(
         model=model,
         contents=prompt,
         config=bounded_config,
     )
+    _log_response_usage(model, response)
+    return response
 
 
 def generate_content_with_fallback(
