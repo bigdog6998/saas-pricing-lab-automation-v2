@@ -529,7 +529,7 @@ def test_safeguard_guidance_accepts_clock_relative_source_audit_age_drift():
     from src.research_guardrails import build_safeguard_writing_guidance
 
     record = _repair_inputs()
-    record["source_quality_audit"]["freshness"][0]["retrieval_age_days"] += 1
+    record["source_quality_audit"]["pricing_verification"]["checks"][0]["retrieval_age_days"] += 1
     guidance = build_safeguard_writing_guidance(record)
     assert isinstance(guidance, dict)
 
