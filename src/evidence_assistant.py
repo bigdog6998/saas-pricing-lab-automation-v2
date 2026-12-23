@@ -70,11 +70,26 @@ NAMED_ENTITY_FACT = re.compile(
 )
 
 
+ADVICE_QUESTION = re.compile(
+    r"\\b(?:ask|check|confirm|verify|clarify|determine|investigate|establish|"
+    r"review|discuss)\\b[^.!?]{0,180}\\b(?:whether|if)\\b",
+    re.IGNORECASE,
+)
+
+
 def _is_clear_advice(sentence):
-    """Recognize narrow imperative recommendations without excusing vendor facts."""
-    if not ADVICE_OPENING.search(sentence.strip()):
+    """Recognize reader instructions, including questions they should verify.
+
+    A vendor/product phrase inside an explicit 'ask/check whether' instruction
+    is not itself an assertion that the feature or policy exists. Keep ordinary
+    declarative vendor claims subject to the factual evidence gate.
+    """
+    cleaned = sentence.strip()
+    if not ADVICE_OPENING.search(cleaned):
         return False
-    if ASSERTED_VENDOR_FACT.search(sentence) or NAMED_ENTITY_FACT.search(sentence):
+    if ADVICE_QUESTION.search(cleaned):
+        return True
+    if ASSERTED_VENDOR_FACT.search(cleaned) or NAMED_ENTITY_FACT.search(cleaned):
         return False
     return True
 
@@ -747,30 +762,21 @@ Rules:
 - If sources conflict, mark the sentence uncertain.
 - Keep each reason to 8 words or fewer to limit response size.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
-- POST-REPAIR REPLACEMENT RULE — REQUIRED:
-  Apply this rule to every sentence in the final article, including every sentence
-  introduced or rewritten by the repair stage. A replacement is not trusted merely
-  because the repair model supplied it or described it as editorial prose.
-  First determine whether the complete replacement sentence makes any factual,
-  product-specific, vendor-specific, pricing, feature, policy, date, numerical,
-  causal, outcome, guarantee, or other verifiable assertion. If it does, classify
-  it as factual and require direct support from the supplied fetched source text
-  and a matching DIRECT claim-ledger entry with all qualifications preserved.
-  AMBIGUOUS, CONFLICTING, and ABSENT ledger entries never support a replacement.
-  If direct support is unavailable, mark the sentence unsupported or uncertain;
-  do not relabel it non_factual to make the repaired article pass.
-  A replacement may be non_factual only when it is genuinely non-factual connective prose,
-  navigational, or editorial (for example, a neutral transition that
-  introduces the next discussion) and it adds no verifiable claim or implied
-  product/vendor promise. Reader advice is also non_factual only when it does not
-  assert that a named vendor or product has a feature, price, policy, or outcome.
-  Do not invent replacement facts, sources, quotes, or qualifications. Do not use
-  generic padding, promotional wording, or vague statements to conceal missing
-  evidence. If neither a directly supported factual replacement nor genuinely
-  non-factual connective prose is appropriate, the sentence should be removed.
-  Reassess the full sentence independently; do not inherit the failed sentence's
-  prior verdict, evidence, or non-factual label. Every sentence must still receive
-  exactly one verdict and satisfy the existing one-to-one article coverage checks.
+- POST-REPAIR CHECK:
+  Apply the same evidence rules to every final sentence, including rewritten
+  sentences. A factual statement about a vendor, product, price, feature, policy,
+  date, number, guarantee, cause, or outcome needs direct support in the supplied
+  source text and a matching DIRECT claim-ledger entry, with qualifications intact.
+  AMBIGUOUS, CONFLICTING, and ABSENT entries are not support.
+  If evidence is missing, use unsupported or uncertain; never disguise a factual
+  claim as editorial prose. Genuine transitions and reader instructions are
+  non_factual when they do not assert that a vendor/product actually has a feature,
+  price, policy, or outcome. Phrases such as "ask/check/confirm whether a vendor
+  offers a feature" are questions for the reader to investigate, not claims that
+  the feature exists. Do not invent facts, sources, quotations, or qualifications,
+  and do not add padding. Remove a sentence when neither a supported factual
+  statement nor useful non-factual guidance is possible. Give each input sentence
+  one verdict, exactly once, without adding, omitting, or rewriting audit records.
 - Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
   mixed advice/factual statements, and likely factual claims. Treat these only
