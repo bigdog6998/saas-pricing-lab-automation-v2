@@ -64,7 +64,7 @@ def setup_research_mocks(tmp_path, monkeypatch):
                 "Claim: The Starter plan costs $20 per month.\n"
                 f"Source URL: {evidence_url}\n"
                 "Exact quotation: The Starter plan costs $20 per month.\n"
-                "Qualification: Monthly price as stated.\n"
+                "Qualification: Page overview.\n"
                 "Evidence status: DIRECT\n"
                 "## Source-Based Findings\nVerified official information.\n"
                 "## Pricing and Plans\nVerified pricing details.\n"
@@ -1485,7 +1485,7 @@ def test_research_claim_ledger_snapshot_rejects_tampered_structured_ledger():
         "Claim: The Basic plan costs $10 per month.\n"
         "Source URL: https://example.com/pricing\n"
         "Exact quotation: The Basic plan costs $10 per month.\n"
-        "Qualification: Monthly price as stated.\n"
+        "Qualification: Page overview.\n"
         "Evidence status: DIRECT"
     )
     record = {
@@ -1513,7 +1513,7 @@ def test_research_claim_ledger_snapshot_accepts_exact_original_ledger():
         "Claim: The Basic plan costs $10 per month.\n"
         "Source URL: https://example.com/pricing\n"
         "Exact quotation: The Basic plan costs $10 per month.\n"
-        "Qualification: Monthly price as stated.\n"
+        "Qualification: Page overview.\n"
         "Evidence status: DIRECT"
     )
     parsed = research_pipeline.validate_claim_evidence_map(brief, source)
@@ -1739,10 +1739,10 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     )
     initial = valid_research("initial", source_content=source_text)
     second_entry = (
-        "\nClaim: The Pro plan costs $40 per month.\n"
+        "\nClaim: The page provides official pricing information.\n"
         "Source URL: https://example.com/pricing\n"
-        "Exact quotation: The Pro plan costs $40 per month.\n"
-        "Qualification: Monthly price as stated.\n"
+        "Exact quotation: Official pricing information.\n"
+        "Qualification: Page overview.\n"
         "Evidence status: DIRECT\n"
     )
     initial["research"] = initial["research"].replace(
@@ -1757,7 +1757,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
             "Claim: The Starter plan costs $20 per month.\n"
             "Source URL: https://example.com/pricing\n"
             "Exact quotation: The Starter plan costs $25 per month.\n"
-            "Qualification: Monthly price as stated.\n"
+            "Qualification: Page overview.\n"
             "Evidence status: DIRECT\n"
         ),
         "model": "repair-model",
@@ -1845,7 +1845,7 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
             "Claim: The Starter plan costs $20 per month.\n"
             "Source URL: https://example.com/pricing\n"
             "Exact quotation: The Starter plan costs $20 per month.\n"
-            "Qualification: Monthly price as stated.\n"
+            "Qualification: Page overview.\n"
             "Evidence status: DIRECT\n"
         ),        "model": "repair-model",
     }
@@ -2381,7 +2381,7 @@ def test_missing_research_readiness_is_recovered_without_rewriting_evidence(
         "Claim: The Starter plan costs $20 per month.\n"
         "Source URL: https://example.com/pricing\n"
         "Exact quotation: The Starter plan costs $20 per month.\n"
-        "Qualification: Monthly price as stated.\n"
+        "Qualification: Page overview.\n"
         "Evidence status: DIRECT\n"
         "## Source-Based Findings\nVerified official information.\n"
         "## Pricing and Plans\nVerified pricing details.\n"
@@ -2426,7 +2426,7 @@ def test_valid_hold_readiness_is_not_retried_as_ready(tmp_path, monkeypatch):
         "Claim: The Starter plan costs $20 per month.\n"
         "Source URL: https://example.com/pricing\n"
         "Exact quotation: The Starter plan costs $20 per month.\n"
-        "Qualification: Monthly price as stated.\n"
+        "Qualification: Page overview.\n"
         "Evidence status: DIRECT\n"
         "## Research Readiness\n"
         "Decision: HOLD\n"
