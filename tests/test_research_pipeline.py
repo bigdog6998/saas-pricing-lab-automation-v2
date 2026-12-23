@@ -2580,4 +2580,36 @@ def test_quote_mismatch_error_preserves_complete_bounded_claim_and_quote():
 def test_basic_research_url_validation_rejects_local_and_private_hosts(url):
     assert research_pipeline.valid_https_url(url) is False
 
+def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="A supported claim.",
+        source_url="https://example.com/pricing",
+        quotation="A rejected quotation.",
+        diagnostics=[
+            {
+                "attempt": 1,
+                "status": "replacement_rejected",
+                "detail": "The replacement did not match the fetched source.",
+            },
+            {
+                "attempt": 2,
+                "status": "replacement_failed_exact_source_check",
+                "detail": "The merged replacement still failed deterministic source verification.",
+            },
+            {
+                "attempt": 3,
+                "status": "ignored",
+                "detail": "This entry exceeds the configured repair-attempt limit.",
+            },
+        ],
+    )
+
+    assert len(error.diagnostics) == research_pipeline.MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS
+    assert [item["status"] for item in error.diagnostics] == [
+        "replacement_rejected",
+        "replacement_failed_exact_source_check",
+    ]
+    assert "repair 1: replacement_rejected" in str(error)
+    assert "repair 2: replacement_failed_exact_source_check" in str(error)
 
