@@ -207,7 +207,7 @@ def test_coordinator_accepts_elapsed_time_in_source_quality_age_counters():
     research = record(checked="2026-12-22T12:00:00+00:00")
     saved = evaluate_research_sources(research)
     # These are presentation-age counters, not changes to the source or policy.
-    saved["pricing_verification"]["checks"][0]["retrieval_age_days"] = 0
+    saved["pricing_verification"]["checks"][0]["retrieval_age_days"] = 1
     research["source_quality_audit"] = saved
 
     sentence = "The Basic plan costs $10 per month."
