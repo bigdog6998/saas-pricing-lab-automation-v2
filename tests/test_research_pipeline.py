@@ -2580,6 +2580,34 @@ def test_quote_mismatch_error_preserves_complete_bounded_claim_and_quote():
 def test_basic_research_url_validation_rejects_local_and_private_hosts(url):
     assert research_pipeline.valid_https_url(url) is False
 
+def test_quote_repair_recheck_diagnostic_distinguishes_same_and_next_claim():
+    previous = {
+        "claim": "Original claim one.",
+        "source_url": "https://example.com/one",
+    }
+
+    same_claim = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="Original claim one.",
+        source_url="https://example.com/one",
+    )
+    next_claim = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="Original claim two.",
+        source_url="https://example.com/two",
+    )
+
+    same_result = research_pipeline._quote_repair_recheck_diagnostic(
+        previous, same_claim
+    )
+    next_result = research_pipeline._quote_repair_recheck_diagnostic(
+        previous, next_claim
+    )
+
+    assert same_result["status"] == "replacement_failed_exact_source_check"
+    assert next_result["status"] == "replacement_verified_next_claim_mismatch"
+
+
 def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
     error = research_pipeline.ClaimEvidenceQuoteMismatchError(
         "quote mismatch",
