@@ -47,7 +47,7 @@ EVIDENCE_REQUIRED = re.compile(
 
 ADVICE_OPENING = re.compile(
     r"^(?:(?:before|prior to)\s+(?:signing|buying|choosing|selecting|committing),?\s*)?"
-    r"(?:review|compare|consider|check|ask|verify|assess|evaluate|examine|read|"
+    r"(?:review|compare|consider|check|ask|confirm|verify|clarify|determine|investigate|establish|assess|evaluate|examine|read|"
     r"discuss|document|negotiate|prioritize|avoid|choose|select|look for|"
     r"pay attention to)\b|"
     r"^you should\s+(?:review|compare|consider|check|ask|verify|assess|evaluate)\b",
