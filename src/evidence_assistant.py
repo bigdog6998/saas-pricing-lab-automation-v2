@@ -759,8 +759,8 @@ Rules:
   AMBIGUOUS, CONFLICTING, and ABSENT ledger entries never support a replacement.
   If direct support is unavailable, mark the sentence unsupported or uncertain;
   do not relabel it non_factual to make the repaired article pass.
-  A replacement may be non_factual only when its entire meaning is genuinely
-  connective, navigational, or editorial (for example, a neutral transition that
+  A replacement may be non_factual only when it is genuinely non-factual connective prose,
+  navigational, or editorial (for example, a neutral transition that
   introduces the next discussion) and it adds no verifiable claim or implied
   product/vendor promise. Reader advice is also non_factual only when it does not
   assert that a named vendor or product has a feature, price, policy, or outcome.
