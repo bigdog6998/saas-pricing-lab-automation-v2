@@ -273,7 +273,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
-    assert retry_settings[0]["allow_fallback"] is False
+    assert retry_settings[0]["allow_fallback"] is True
     assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
     assert "REPLACEMENT-AND-READABILITY RULE" in prompts[0]
