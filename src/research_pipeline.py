@@ -666,6 +666,7 @@ def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvi
         raise ValueError("The original claim could not be uniquely identified for safe downgrade.")
 
     start, end, entry = matches[0]
+    trailing_newlines = entry[len(entry.rstrip("\\r\\n")):]
     entry, quote_count = re.subn(
         r"(?ims)^Exact quotation\s*:\s*.*?(?=^Qualification\s*:)",
         "Exact quotation: \n",
@@ -686,6 +687,9 @@ def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvi
     )
     if quote_count != 1 or qualification_count != 1 or status_count != 1:
         raise ValueError("The invalid claim entry could not be safely downgraded.")
+    # The status replacement may consume trailing whitespace. Restore the
+    # original entry boundary so the next Claim field stays on its own line.
+    entry += trailing_newlines
 
     merged_body = body[:start] + entry + body[end:]
     return research_text[:section.start(1)] + merged_body + research_text[section.end(1):]
