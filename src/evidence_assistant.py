@@ -34,14 +34,14 @@ MAX_FAILURE_DIAGNOSTICS = 300
 # always require evidence. Generic business words and verbs do not: otherwise
 # harmless prose such as "compare the service options" is misclassified.
 EVIDENCE_REQUIRED = re.compile(
-    r"\\b(?:\\d+(?:[.,]\\d+)?%?|\\$\\s*\\d|€\\s*\\d|£\\s*\\d|"
-    r"SSO|SAML|SOC\\s*2|GDPR|HIPAA|API\\s+access|single\\s+sign[- ]on|"
-    r"unlimited|free\\s+(?:plan|trial)|uptime|availability|integrat(?:e|es|ion)|"
-    r"starts\\s+at|available\\s+on|only\\s+on)\\b|"
-    r"\\b(?:vendor|provider|company|plan|service|product|contract|agreement)\\b"
-    r"(?:\\s+(?:currently|also|only|actually|officially|publicly|always|never|now|still))*"
-    r"\\s+\\bguarantees?\\b|"
-    r"\\b(?:is|are|was|were|will be)\\s+guaranteed\\b",
+    r"\b(?:\d+(?:[.,]\d+)?%?|\$\s*\d|€\s*\d|£\s*\d|"
+    r"SSO|SAML|SOC\s*2|GDPR|HIPAA|API\s+access|single\s+sign[- ]on|"
+    r"unlimited|free\s+(?:plan|trial)|uptime|availability|integrat(?:e|es|ion)|"
+    r"starts\s+at|available\s+on|only\s+on)\b|"
+    r"\b(?:vendor|provider|company|plan|service|product|contract|agreement)\b"
+    r"(?:\s+(?:currently|also|only|actually|officially|publicly|always|never|now|still))*"
+    r"\s+\bguarantees?\b|"
+    r"\b(?:is|are|was|were|will be)\s+guaranteed\b",
     re.IGNORECASE,
 )
 
@@ -60,12 +60,12 @@ ADVICE_OPENING = re.compile(
 # followed directly by a factual predicate. Do not match an incidental noun
 # inside editorial phrasing such as "A plan comparison offers a framework".
 ASSERTED_VENDOR_FACT = re.compile(
-    r"^\\s*(?:(?:the|a|an|this|that|each|every|our|your)\\s+)?"
+    r"^\s*(?:(?:the|a|an|this|that|each|every|our|your)\s+)?"
     r"(?:vendor|provider|company|plan|service|product|platform|application|"
-    r"software|tool|suite|system|subscription|account|API)\\s+"
-    r"(?:(?:currently|also|only|actually|officially|publicly|always|never|now|still)\\s+)*"
+    r"software|tool|suite|system|subscription|account|API)\s+"
+    r"(?:(?:currently|also|only|actually|officially|publicly|always|never|now|still)\s+)*"
     r"(?:costs?|charges?|includes?|offers?|provides?|supports?|allows?|"
-    r"requires?|guarantees?|has|have|lists?|states?|reports?)\\b",
+    r"requires?|guarantees?|has|have|lists?|states?|reports?)\b",
     re.IGNORECASE,
 )
 NAMED_ENTITY_FACT = re.compile(
