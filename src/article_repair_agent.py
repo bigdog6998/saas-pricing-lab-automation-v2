@@ -266,6 +266,7 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
     validated = []
     occupied = []
     rejected_count = 0
+    first_rejection_message = None
     for patch_index, patch in enumerate(patches, start=1):
         try:
             if not isinstance(patch, dict) or set(patch) != {
@@ -311,6 +312,8 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
                 raise ValueError("Repair agent returned overlapping article patches.")
         except ValueError as error:
             rejected_count += 1
+            if first_rejection_message is None:
+                first_rejection_message = str(error)
             print(
                 "[REPAIR PATCH SKIPPED] "
                 f"patch={patch_index} error={str(error)[:160]}"
@@ -320,7 +323,8 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
         validated.append((first, original, replacement))
     if patches and not validated:
         raise ValueError(
-            f"No repair patches passed validation; rejected_patch_count={rejected_count}."
+            first_rejection_message
+            or f"No repair patches passed validation; rejected_patch_count={rejected_count}."
         )
     if rejected_count:
         print(
