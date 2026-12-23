@@ -643,11 +643,12 @@ LEDGER CONSTRAINTS:
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
     # Repair emits compact exact-span patches, not a replacement article.
-    # Keep generation budgets bounded so large evidence prompts leave room for JSON.
-    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-carbon").strip()
+    # Use Flash first; Carbon is reserved for transient API failures. Exact-span
+    # patch validation and the independent re-audit remain mandatory.
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.8-flash").strip()
     fallback_model = os.getenv(
         "GEMINI_REPAIR_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-4-carbon"),
     ).strip()
     if not model or not fallback_model:
         raise RuntimeError("Gemini repair model configuration is invalid.")
@@ -660,9 +661,9 @@ LEDGER CONSTRAINTS:
         # The repair prompt includes the complete draft, fact-check report,
         # evidence ledger, safeguards, and source records. High thinking can
         # consume the entire 32K output budget before returning article text.
-        # Keep the frontier repair model, full evidence, and output allowance,
-        # but use medium thinking so the model has room to emit the repaired
-        # article. Independent deterministic and editorial gates remain intact.
+        # Keep the full evidence and bounded output allowance. Low thinking
+        # leaves room for compact JSON patches; Carbon is used only if Flash
+        # encounters a retryable API failure. Independent gates remain intact.
         repair_patch_schema = {
             "type": "OBJECT",
             "properties": {
@@ -698,7 +699,7 @@ LEDGER CONSTRAINTS:
             config=generation_config,
             max_attempts=2,
             fallback_max_attempts=1,
-            allow_fallback=False,
+            allow_fallback=True,
         )
 
         def read_repair_text(candidate):
