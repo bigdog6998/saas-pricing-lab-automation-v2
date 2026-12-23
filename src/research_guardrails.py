@@ -660,6 +660,23 @@ def confidence_score(source_report, citation_report, evidence_audit):
     }
 
 
+def _source_quality_comparison_snapshot(value):
+    """Ignore only clock-relative counters when comparing saved source audits.
+
+    Timestamps, source content, policy, classifications, freshness decisions,
+    and every other audit field remain part of the comparison.
+    """
+    if isinstance(value, dict):
+        return {
+            key: _source_quality_comparison_snapshot(item)
+            for key, item in value.items()
+            if key not in {"retrieval_age_days", "age_days"}
+        }
+    if isinstance(value, list):
+        return [_source_quality_comparison_snapshot(item) for item in value]
+    return value
+
+
 def build_safeguard_writing_guidance(research_record):
     """Turn passed deterministic safeguards into an explicit writing blueprint.
 
@@ -688,7 +705,11 @@ def build_safeguard_writing_guidance(research_record):
         "prompt": research_record.get("prompt", ""),
         "vendor_domains": research_record.get("vendor_domains", []),
     })
-    if audit != expected_audit or expected_audit.get("status") != "pass":
+    if (
+        _source_quality_comparison_snapshot(audit)
+        != _source_quality_comparison_snapshot(expected_audit)
+        or expected_audit.get("status") != "pass"
+    ):
         raise ValueError(
             "Safeguard-guided writing requires a current source audit matching the exact evidence and policy snapshot."
         )
