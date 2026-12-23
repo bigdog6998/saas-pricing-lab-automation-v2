@@ -40,15 +40,16 @@ def _serialize_fact_check_report(report):
     return serialized
 
 
-def _actionable_repair_findings(report):
-    """Return only sentence-level findings explicitly marked for correction."""
+def _actionable_repair_targets(report):
+    """Return numbered, sentence-level findings explicitly marked for correction."""
     if not isinstance(report, dict) or not isinstance(report.get("passed"), bool):
         raise ValueError("Repair agent received an invalid fact-checker verdict.")
     findings = report.get("findings")
     if not isinstance(findings, list):
         raise ValueError("Repair agent requires a structured finding list.")
     actionable = []
-    for item in findings:
+    seen_numbers = set()
+    for index, item in enumerate(findings, start=1):
         if not isinstance(item, dict):
             raise ValueError("Repair agent received a malformed fact-check finding.")
         verdict = item.get("verdict")
@@ -56,15 +57,127 @@ def _actionable_repair_findings(report):
         if verdict in {"unsupported", "uncertain"}:
             if not isinstance(sentence, str) or not sentence.strip():
                 raise ValueError("Actionable fact-check finding has no exact article sentence.")
-            actionable.append(sentence)
+            finding_number = item.get("sentence_number", index)
+            if (
+                not isinstance(finding_number, int)
+                or isinstance(finding_number, bool)
+                or finding_number < 1
+                or finding_number in seen_numbers
+            ):
+                raise ValueError("Actionable fact-check finding has an invalid or duplicate sentence number.")
+            seen_numbers.add(finding_number)
+            actionable.append({
+                "finding_number": finding_number,
+                "verdict": verdict,
+                "sentence": sentence,
+                "source_url": item.get("source_url", "")[:512]
+                    if isinstance(item.get("source_url"), str) else "",
+                "evidence_quote": item.get("evidence_quote", "")[:300]
+                    if isinstance(item.get("evidence_quote"), str) else "",
+                "reason": item.get("reason", "")[:200]
+                    if isinstance(item.get("reason"), str) else "",
+                "issue_type": item.get("issue_type", "")
+                    if isinstance(item.get("issue_type"), str) else "",
+                "repair_action": item.get("repair_action", "")
+                    if isinstance(item.get("repair_action"), str) else "",
+            })
     # A passed report is authoritative: never invoke a model just to make
     # stylistic changes or to satisfy non-blocking review suggestions.
     return actionable if report["passed"] is False else []
 
 
+def _actionable_repair_findings(report):
+    """Compatibility helper returning only the exact actionable sentence text."""
+    return [item["sentence"] for item in _actionable_repair_targets(report)]
+
+
+def _compact_fact_check_report(report, actionable_findings):
+    """Keep actionable targets and blocking audit diagnostics, not duplicate KEEP prose."""
+    if not isinstance(report, dict):
+        raise ValueError("Repair agent requires a structured fact-check report.")
+    audit_issues = report.get("audit_issues", [])
+    audit_errors = report.get("audit_errors", [])
+    summary = report.get("summary", {})
+    if not isinstance(audit_issues, list) or not isinstance(audit_errors, list):
+        raise ValueError("Fact-check report contains malformed audit diagnostics.")
+    if not isinstance(summary, dict):
+        raise ValueError("Fact-check report contains a malformed summary.")
+    return {
+        "passed": report["passed"],
+        "actionable_findings": actionable_findings,
+        "summary": summary,
+        "audit_issues": audit_issues,
+        "audit_errors": audit_errors,
+    }
+
+
+def _compact_repair_diagnostics(diagnostics):
+    """Retain gate outcomes and concise errors without duplicating full audit payloads."""
+    def short_strings(value, limit=12, chars=240):
+        if not isinstance(value, list):
+            return []
+        return [
+            "".join(char for char in item if char.isprintable())[:chars]
+            for item in value[:limit]
+            if isinstance(item, str)
+        ]
+
+    compact = {}
+    quality = diagnostics.get("quality")
+    if isinstance(quality, dict):
+        compact["quality"] = {
+            "passed": quality.get("passed"),
+            "word_count": quality.get("word_count"),
+            "errors": short_strings(quality.get("errors")),
+            "warnings": short_strings(quality.get("warnings")),
+        }
+    audit = diagnostics.get("evidence_audit")
+    if isinstance(audit, dict):
+        compact["evidence_audit"] = {
+            key: audit.get(key)
+            for key in (
+                "passed", "reviewed_count", "sentence_count", "supported_count",
+                "advisory_count", "non_factual_count", "coverage_missing_count",
+                "coverage_unexpected_count", "coverage_duplicate_count",
+            )
+            if key in audit
+        }
+        issue_counts = audit.get("failure_issue_counts")
+        if isinstance(issue_counts, dict):
+            compact["evidence_audit"]["failure_issue_counts"] = dict(
+                list(issue_counts.items())[:20]
+            )
+        compact["evidence_audit"]["errors"] = short_strings(audit.get("errors"))
+    assistants = diagnostics.get("assistant_suite")
+    if isinstance(assistants, dict):
+        compact["assistant_suite"] = {
+            key: assistants.get(key)
+            for key in (
+                "passed", "disposition", "blocking_assistants",
+                "review_assistants", "advisory_assistants",
+            )
+            if key in assistants
+        }
+    preflight = diagnostics.get("preflight")
+    if isinstance(preflight, dict):
+        compact["preflight"] = {
+            "status": preflight.get("status"),
+            "errors": short_strings(preflight.get("errors")),
+            "warnings": short_strings(preflight.get("warnings")),
+        }
+    return compact
+
+
 def _normalise_quote(value):
     """Normalize whitespace consistently when matching a quote to source text."""
     return re.sub(r"\s+", " ", value).strip()
+
+
+def _normalise_repair_target(value):
+    """Normalize only presentation differences used by the evidence sentence splitter."""
+    value = re.sub(r"https?://\S+", "[source link]", value or "")
+    value = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", value)
+    return re.sub(r"\s+", " ", value).strip().casefold()
 
 
 def _source_records(research_record):
@@ -127,23 +240,46 @@ def _repair_response_diagnostics(response, article_text):
 
 
 
-def _apply_repair_patches(article, payload, actionable_sentences=None):
-    """Apply exact, non-overlapping patches only inside fact-checker FIX sentences."""
+def _apply_repair_patches(article, payload, actionable_findings=None):
+    """Apply exact, non-overlapping patches only inside their numbered FIX finding."""
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
         raise ValueError("Repair agent returned an invalid patch document.")
     patches = payload["patches"]
     if not isinstance(patches, list):
         raise ValueError("Repair agent patch list is invalid.")
+    if not isinstance(actionable_findings, list):
+        raise ValueError("Repair agent requires numbered actionable fact-check findings.")
+    targets = {}
+    for item in actionable_findings:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("finding_number"), int)
+            or isinstance(item.get("finding_number"), bool)
+            or item["finding_number"] < 1
+            or item.get("verdict") not in {"unsupported", "uncertain"}
+            or not isinstance(item.get("sentence"), str)
+            or not item["sentence"].strip()
+            or item["finding_number"] in targets
+        ):
+            raise ValueError("Repair agent received an invalid numbered fact-check target.")
+        targets[item["finding_number"]] = item["sentence"]
     validated = []
     occupied = []
     for patch in patches:
         if not isinstance(patch, dict) or set(patch) != {
-            "original_text", "replacement_text", "reason"
+            "finding_number", "original_text", "replacement_text", "reason"
         }:
             raise ValueError("Repair agent returned an invalid patch entry.")
+        finding_number = patch["finding_number"]
         original = patch["original_text"]
         replacement = patch["replacement_text"]
         reason = patch["reason"]
+        if (
+            not isinstance(finding_number, int)
+            or isinstance(finding_number, bool)
+            or finding_number not in targets
+        ):
+            raise ValueError("Repair patch does not identify an actionable fact-check finding.")
         if (
             not isinstance(original, str) or not original.strip()
             or not isinstance(replacement, str)
@@ -152,11 +288,11 @@ def _apply_repair_patches(article, payload, actionable_sentences=None):
             raise ValueError("Repair agent returned an incomplete patch.")
         if original == replacement:
             raise ValueError("Repair agent returned a no-op patch.")
-        if not isinstance(actionable_sentences, list) or not any(
-            original in sentence for sentence in actionable_sentences
+        if _normalise_repair_target(original) not in _normalise_repair_target(
+            targets[finding_number]
         ):
             raise ValueError(
-                "Repair patch is not contained in an explicitly actionable fact-check sentence."
+                "Repair patch is not contained in its identified actionable fact-check sentence."
             )
         first = article.find(original)
         if first < 0 or article.find(original, first + 1) >= 0:
@@ -190,8 +326,8 @@ def repair_article(article, research_record, diagnostics, title,
     fact_check_report = diagnostics.get("fact_check_report")
     if not isinstance(fact_check_report, dict):
         raise ValueError("Repair agent requires the dedicated fact-checker correction report.")
-    actionable_sentences = _actionable_repair_findings(fact_check_report)
-    if not actionable_sentences:
+    actionable_findings = _actionable_repair_targets(fact_check_report)
+    if not actionable_findings:
         return {
             "article": article,
             "model": "not-run",
@@ -291,11 +427,11 @@ def repair_article(article, research_record, diagnostics, title,
 
     # Keep the correction brief separate and intact. General diagnostics are
     # lower priority and may be shortened, but fact-check instructions may not.
-    fact_check_text = _serialize_fact_check_report(fact_check_report)
-    other_diagnostics = {
-        key: value for key, value in diagnostics.items()
-        if key != "fact_check_report"
-    }
+    compact_fact_check_report = _compact_fact_check_report(
+        fact_check_report, actionable_findings
+    )
+    fact_check_text = _serialize_fact_check_report(compact_fact_check_report)
+    other_diagnostics = _compact_repair_diagnostics(diagnostics)
     diagnostic_text = json.dumps(other_diagnostics, ensure_ascii=False, default=str)
     diagnostic_text = diagnostic_text[:MAX_REPAIR_DIAGNOSTIC_CHARS]
     prompt = f"""
@@ -355,8 +491,9 @@ editing, polishing, or rewriting pass.
 
 - Read the safeguard audit and topic policy above as mandatory constraints.
 - Treat audit-integrity problems as hard stops. Do not change article wording to hide them.
-- Read every finding and map each actionable finding to the exact original
-  sentence and the supplied validated official source evidence.
+- Map every numbered actionable finding to its exact original sentence and the
+  supplied validated official source evidence. Non-actionable findings are
+  protected by the deterministic patch boundary and must remain unchanged.
 - Use only supplied validated source records and DIRECT entries in the
   claim-level evidence ledger for vendor-specific factual corrections.
 - Correct only the smallest exact contiguous span needed, normally one sentence.
@@ -377,11 +514,14 @@ editing, polishing, or rewriting pass.
   including punctuation, numbers, units, conditions, and qualifications.
   If exact wording cannot be verified, remove that quotation and misleading
   attribution. Never invent or paraphrase a quotation.
-- Return only the compact JSON patch object specified below. Every
+- Return only the compact JSON patch object specified below. Every patch must
+  include finding_number, copied from the matching actionable finding. Every
   original_text must be copied character-for-character from the original
   article and occur exactly once. Keep patches non-overlapping and minimal.
-- Every patch must be contained within the exact sentence of an unsupported or
-  uncertain finding. Never patch a supported or general-advice sentence.
+- Every patch must include the exact finding_number from the compact correction
+  brief. Its original_text must be an exact, unique span in the ORIGINAL ARTICLE
+  and must belong to that numbered unsupported or uncertain finding. Never patch
+  a supported or general-advice sentence.
 - Return an empty patches array when no specific evidence-backed correction
   is required. Do not return the original article, a revised article, a section,
   a summary, or commentary.
@@ -392,21 +532,21 @@ MANDATORY FACT-CHECKER CORRECTION BRIEF:
 This is a dedicated, independent fact-checker's report on the original
 article. It is NOT optional feedback, a suggestion, or ordinary background
 diagnostics. You must process it before editing:
-1. Read every finding in the report, not just the summary.
+1. Read every actionable finding in the compact report. Supported and general-advice
+   findings are intentionally omitted from the model context: the Python patch
+   validator makes every sentence outside a numbered actionable finding immutable.
 2. For every FIX finding, correct or remove only that exact sentence/claim using
    only the supplied validated official source records. If those records do
    not establish the claim, remove that sentence or narrow it only to what the supplied source
    establishes. Never guess.
-3. For every KEEP finding, preserve the supported meaning and qualifications;
-   do not broaden, embellish, or silently drop it.
-4. For KEEP AS GENERAL ADVICE, retain it only if it does not imply a vendor or
-   product-specific fact.
-5. Do not skip, dismiss, override, or relabel a finding because it is awkward,
-   reduces word count, or conflicts with your preferred wording.
-6. Before returning patches, account for every finding and ensure each FIX has
-   either been addressed by a minimal patch or explicitly remains unresolved.
-   Do not claim approval.
-7. The patched original article will be independently fact-checked again. Any remaining
+3. Supported and general-advice findings are not sent as editable targets; the
+   patch validator makes them immutable. Never change them.
+4. Do not skip, dismiss, override, or relabel an actionable finding because it
+   is awkward, reduces word count, or conflicts with your preferred wording.
+5. Before returning patches, account for every actionable finding and ensure
+   each FIX has either been addressed by a minimal patch or explicitly remains
+   unresolved. Do not claim approval.
+6. The patched original article will be independently fact-checked again. Any remaining
    unsupported or uncertain claim will keep the article blocked.
 8. Read every item in the report's audit_issues list. Treat audit-integrity
    problems (including reviewer coverage mismatches, duplicate audit records,
@@ -481,11 +621,15 @@ LEDGER CONSTRAINTS:
                     "items": {
                         "type": "OBJECT",
                         "properties": {
+                            "finding_number": {"type": "INTEGER"},
                             "original_text": {"type": "STRING"},
                             "replacement_text": {"type": "STRING"},
                             "reason": {"type": "STRING"},
                         },
-                        "required": ["original_text", "replacement_text", "reason"],
+                        "required": [
+                            "finding_number", "original_text",
+                            "replacement_text", "reason"
+                        ],
                     },
                 },
             },
@@ -522,9 +666,49 @@ LEDGER CONSTRAINTS:
             patch_payload = json.loads(cleaned)
         except json.JSONDecodeError as error:
             raise RuntimeError("Repair agent did not return valid JSON patches.") from error
-        revised, patch_count = _apply_repair_patches(
-            article, patch_payload, actionable_sentences=actionable_sentences
-        )
+        try:
+            revised, patch_count = _apply_repair_patches(
+                article, patch_payload, actionable_findings=actionable_findings
+            )
+        except ValueError as error:
+            target_by_number = {
+                item["finding_number"]: item["sentence"]
+                for item in actionable_findings
+            }
+            patches = patch_payload.get("patches", []) if isinstance(patch_payload, dict) else []
+            print(
+                "[REPAIR PATCH REJECTION] "
+                f"error={str(error)[:160]} "
+                f"patch_count={len(patches) if isinstance(patches, list) else 'invalid'} "
+                f"actionable_finding_count={len(actionable_findings)}"
+            )
+            if isinstance(patches, list):
+                for index, patch in enumerate(patches[:20], start=1):
+                    if not isinstance(patch, dict):
+                        print(f"[REPAIR PATCH REJECTION] patch={index} malformed=true")
+                        continue
+                    number = patch.get("finding_number")
+                    original = patch.get("original_text")
+                    target = target_by_number.get(number)
+                    exact_count = (
+                        article.count(original)
+                        if isinstance(original, str) and original else 0
+                    )
+                    target_match = (
+                        _normalise_repair_target(original)
+                        in _normalise_repair_target(target)
+                        if isinstance(original, str) and isinstance(target, str)
+                        else False
+                    )
+                    print(
+                        "[REPAIR PATCH REJECTION] "
+                        f"patch={index} finding_number={number} "
+                        f"target_exists={isinstance(target, str)} "
+                        f"normalized_target_match={target_match} "
+                        f"original_exact_occurrences={exact_count} "
+                        f"original_chars={len(original) if isinstance(original, str) else 'invalid'}"
+                    )
+            raise
         revised_word_count = len(re.findall(r"\b[\w'-]+\b", revised))
         heading_count = len(re.findall(r"(?m)^#{2,6}\s+\S", revised))
         if not revised.strip() or not re.search(r"(?m)^#{1,6}\s+\S", revised):
