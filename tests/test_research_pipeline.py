@@ -1729,6 +1729,97 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     assert len(fetch_calls) == 1
 
 
+def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
+    valid_research = research_pipeline.research
+    source_text = (
+        "Official pricing information. The Starter plan costs $20 per month. "
+        "The Pro plan costs $40 per month."
+    )
+    initial = valid_research("initial", source_content=source_text)
+    second_entry = (
+        "\\nClaim: The Pro plan costs $40 per month.\\n"
+        "Source URL: https://example.com/pricing\\n"
+        "Exact quotation: The Pro plan costs $40 per month.\\n"
+        "Qualification: Monthly price as stated.\\n"
+        "Evidence status: DIRECT\\n"
+    )
+    initial["research"] = initial["research"].replace(
+        "## Source-Based Findings", second_entry + "## Source-Based Findings"
+    )
+    initial["research"] = initial["research"].replace(
+        "Exact quotation: The Starter plan costs $20 per month.",
+        "Exact quotation: The Starter plan costs $25 per month.",
+    )
+    invalid_repair = {
+        "research": (
+            "Claim: The Starter plan costs $20 per month.\\n"
+            "Source URL: https://example.com/pricing\\n"
+            "Exact quotation: The Starter plan costs $25 per month.\\n"
+            "Qualification: Monthly price as stated.\\n"
+            "Evidence status: DIRECT\\n"
+        ),
+        "model": "repair-model",
+    }
+    responses = [initial, invalid_repair, invalid_repair]
+    prompts = []
+
+    def research_with_rejected_repairs(prompt, source_content=""):
+        prompts.append(prompt)
+        if responses:
+            return responses.pop(0)
+        raise AssertionError("The pipeline made more repair calls than its bounded limit.")
+
+    monkeypatch.setattr(research_pipeline, "research", research_with_rejected_repairs)
+    result = research_pipeline.research_official_source(
+        "quote-repair-fail-closed",
+        "Research official pricing.",
+        "https://example.com/pricing",
+        ["example.com"],
+    )
+
+    assert len(prompts) == 3
+    assert [item["evidence_status"] for item in result["claim_evidence_map"]] == [
+        "ABSENT", "DIRECT"
+    ]
+    assert result["claim_evidence_map"][0]["quote"] == ""
+    assert result["claim_evidence_map"][1]["quote"] == "The Pro plan costs $40 per month."
+    assert "The Starter plan costs $20 per month." in result["research"]
+    assert "Exact quotation: " in result["research"]
+    assert result["claim_quote_repair_diagnostics"][-1]["status"] == "downgraded_to_absent"
+    assert len(fetch_calls) == 1
+
+
+def test_unverifiable_quote_downgrade_fails_when_no_direct_claims_remain():
+    source_url = "https://example.com/pricing"
+    research_text = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan costs $20 per month.\\n"
+        f"Source URL: {source_url}\\n"
+        "Exact quotation: The Starter plan costs $25 per month.\\n"
+        "Qualification: Monthly price.\\n"
+        "Evidence status: DIRECT\\n"
+    )
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url=source_url,
+        quotation="The Starter plan costs $25 per month.",
+    )
+    downgraded = research_pipeline._downgrade_unverified_direct_claim(
+        research_text, error
+    )
+    assert "Evidence status: ABSENT" in downgraded
+    assert "Exact quotation: \\n" in downgraded
+    with pytest.raises(ValueError, match="no directly verified claims"):
+        research_pipeline.validate_claim_evidence_map(
+            downgraded,
+            [{"source_url": source_url, "content": "The Starter plan costs $20 per month."}],
+        )
+
+
 def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
     tmp_path, monkeypatch
 ):
