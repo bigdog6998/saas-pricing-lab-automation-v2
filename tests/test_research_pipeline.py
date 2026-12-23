@@ -1740,11 +1740,11 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     )
     initial = valid_research("initial", source_content=source_text)
     second_entry = (
-        "\\nClaim: The Pro plan costs $40 per month.\\n"
-        "Source URL: https://example.com/pricing\\n"
-        "Exact quotation: The Pro plan costs $40 per month.\\n"
-        "Qualification: Monthly price as stated.\\n"
-        "Evidence status: DIRECT\\n"
+        "\nClaim: The Pro plan costs $40 per month.\n"
+        "Source URL: https://example.com/pricing\n"
+        "Exact quotation: The Pro plan costs $40 per month.\n"
+        "Qualification: Monthly price as stated.\n"
+        "Evidence status: DIRECT\n"
     )
     initial["research"] = initial["research"].replace(
         "## Source-Based Findings", second_entry + "## Source-Based Findings"
@@ -1755,11 +1755,11 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     )
     invalid_repair = {
         "research": (
-            "Claim: The Starter plan costs $20 per month.\\n"
-            "Source URL: https://example.com/pricing\\n"
-            "Exact quotation: The Starter plan costs $25 per month.\\n"
-            "Qualification: Monthly price as stated.\\n"
-            "Evidence status: DIRECT\\n"
+            "Claim: The Starter plan costs $20 per month.\n"
+            "Source URL: https://example.com/pricing\n"
+            "Exact quotation: The Starter plan costs $25 per month.\n"
+            "Qualification: Monthly price as stated.\n"
+            "Evidence status: DIRECT\n"
         ),
         "model": "repair-model",
     }
@@ -1795,12 +1795,12 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
 def test_unverifiable_quote_downgrade_fails_when_no_direct_claims_remain():
     source_url = "https://example.com/pricing"
     research_text = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        f"Source URL: {source_url}\\n"
-        "Exact quotation: The Starter plan costs $25 per month.\\n"
-        "Qualification: Monthly price.\\n"
-        "Evidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\n"
+        "Evidence status: DIRECT\n"
     )
     error = research_pipeline.ClaimEvidenceQuoteMismatchError(
         "quote mismatch",
@@ -1812,7 +1812,7 @@ def test_unverifiable_quote_downgrade_fails_when_no_direct_claims_remain():
         research_text, error
     )
     assert "Evidence status: ABSENT" in downgraded
-    assert "Exact quotation: \\n" in downgraded
+    assert "Exact quotation: \n" in downgraded
     with pytest.raises(ValueError, match="no directly verified claims"):
         research_pipeline.validate_claim_evidence_map(
             downgraded,
