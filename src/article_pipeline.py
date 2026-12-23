@@ -1585,12 +1585,13 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow one evidence-bounded repair attempt. Each attempt
-        # receives the latest independent diagnostics and is followed by a
-        # completely fresh preflight, evidence audit, fact-check report, and
-        # specialist review. The repair agent never approves its own output.
+        # Allow up to two evidence-bounded correction passes. A first pass
+        # can legitimately leave a sentence unresolved or reject an unsafe
+        # patch; the next pass receives only the latest independently verified
+        # findings. Every pass is re-audited and the repair agent never approves
+        # its own output. Stop early when a pass makes no article change.
         repair_history = []
-        for repair_attempt in range(1, 2):
+        for repair_attempt in range(1, 3):
             if quality_result["passed"]:
                 break
 
@@ -1623,6 +1624,18 @@ def create_article(
                 break
 
             repaired_text = repair_report["article"]
+            if repaired_text == article_record["article"]:
+                repair_history.append({
+                    "attempt": repair_attempt,
+                    "model": repair_report.get("model", "unknown"),
+                    "word_count": repair_report.get("word_count", len(repaired_text.split())),
+                    "patch_count": repair_report.get("patch_count", 0),
+                    "no_progress": True,
+                    "approval_granted": False,
+                })
+                # Repeating the same failed correction cannot improve the
+                # article and would only spend more model budget.
+                break
             # Compare repaired quotations with the original draft first.
             # A repair must not alter, reconstruct, or conceal quotation text.
             validate_repair_quotation_continuity(
