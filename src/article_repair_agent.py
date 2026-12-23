@@ -452,8 +452,8 @@ LEDGER CONSTRAINTS:
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
-    # Repair is at least as reasoning-intensive as drafting. Do not silently
-    # downgrade this quality-critical stage when the frontier model is unavailable.
+    # Repair emits compact exact-span patches, not a replacement article.
+    # Keep generation budgets bounded so large evidence prompts leave room for JSON.
     model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
         "GEMINI_REPAIR_FALLBACK_MODEL",
@@ -492,13 +492,12 @@ LEDGER CONSTRAINTS:
             "required": ["patches"],
         }
         generation_config = genai_types.GenerateContentConfig(
-            # Repair returns compact exact-span patches, never a replacement
-            # article. 8K leaves room for many corrections without an oversized
-            # completion allowance that a patch-only response does not need.
-            max_output_tokens=8192,
+            # Patch JSON is intentionally small; reserve context for the
+            # complete evidence-bound prompt and avoid MAX_TOKENS empty responses.
+            max_output_tokens=4096,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
-            thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
+            thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
         )
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
