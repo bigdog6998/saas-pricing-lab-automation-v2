@@ -757,11 +757,11 @@ def _replace_repaired_claim_entry(
         # Extract status and qualification without changing the legacy entry
         # parser's accepted formatting or multiline behavior.
         status = re.search(
-            r"(?im)^Evidence status\\s*:\\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$",
+            r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$",
             item["entry"],
         )
         qualification = re.search(
-            r"(?ims)^Qualification\\s*:\\s*(.*?)(?=^Evidence status\\s*:|\\Z)",
+            r"(?ims)^Qualification\\s*:\s*(.*?)(?=^Evidence status\s*:|\\Z)",
             item["entry"],
         )
         if not status or not qualification or not qualification.group(1).strip():
@@ -784,7 +784,7 @@ def _replace_repaired_claim_entry(
             item for item in repaired_entries
             if candidate_is_safe(item)
             and re.search(
-                r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+                r"(?im)^Evidence status\s*:\s*DIRECT\\s*$",
                 item["entry"],
             )
         ]
