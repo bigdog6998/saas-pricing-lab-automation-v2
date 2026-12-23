@@ -2121,8 +2121,12 @@ def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
         quotation="The Starter plan costs $25 per month.",
     )
 
+    source_records = [{
+        "source_url": "https://example.com/pricing/",
+        "content": "Official pricing. The Starter plan costs $20 per month.",
+    }]
     merged = research_pipeline._replace_repaired_claim_entry(
-        original, repaired, error
+        original, repaired, error, source_records=source_records
     )
     assert "Claim: The Starter plan costs $20 per month.\n" in merged
     assert "Source URL: https://example.com/pricing/\n" in merged

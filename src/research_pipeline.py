@@ -737,11 +737,54 @@ def _replace_repaired_claim_entry(
         )
     original = original_matches[0]
 
-    # First prefer the exact original claim, as in the normal repair path.
+    # Resolve the fetched source before selecting any replacement. A matching
+    # claim string alone is not sufficient to trust a repaired quotation.
+    source_texts = {}
+    for record in source_records or []:
+        if not isinstance(record, dict) or not isinstance(record.get("content"), str):
+            continue
+        for key in (record.get("source_url"), record.get("requested_source_url")):
+            if isinstance(key, str) and key.strip():
+                source_texts[canonical_url(key)] = record["content"]
+    expected_source = canonical_url(quote_error.source_url)
+    source_text = source_texts.get(expected_source)
+    if not source_text:
+        raise ValueError("The fetched source text for the rejected quotation is unavailable.")
+
+    def candidate_is_safe(item):
+        if canonical_url(item["url"]) != expected_source:
+            return False
+        status = re.search(
+            r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$",
+            item["entry"],
+        )
+        qualification = re.search(
+            r"(?ims)^Qualification\s*:\s*(.*?)(?=^Evidence status\s*:|\Z)",
+            item["entry"],
+        )
+        if not status or not qualification or not qualification.group(1).strip():
+            return False
+        if status.group(1) == "DIRECT":
+            return len(item["quote"]) >= 8 and quote_matches_source(
+                item["quote"], source_text
+            )
+        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"}
+
     repaired_matches = [
         item for item in repaired_entries
         if item["claim"] == normalized_claim(quote_error.claim)
+        and candidate_is_safe(item)
     ]
+    if not repaired_matches:
+        repaired_matches = [
+            item for item in repaired_entries
+            if candidate_is_safe(item)
+            and re.search(
+                r"(?im)^Evidence status\s*:\s*DIRECT\s*$",
+                item["entry"],
+            )
+        ]
+
     if len(repaired_matches) != 1:
         # Some model responses restate the claim while fixing the quote. In
         # that case, source identity plus a verbatim quote is the only allowed
@@ -1409,7 +1452,11 @@ def research_official_source(
             )
             break
         except ClaimEvidenceQuoteMismatchError as quote_error:
-            if quote_repair_diagnostics:
+            if (
+                quote_repair_diagnostics
+                and quote_repair_diagnostics[-1]["status"]
+                == "replacement_merged_recheck_pending"
+            ):
                 quote_repair_diagnostics[-1] = {
                     "attempt": quote_repair_diagnostics[-1]["attempt"],
                     "status": "replacement_failed_exact_source_check",
@@ -1488,13 +1535,10 @@ def research_official_source(
                     "status": "replacement_rejected",
                     "detail": str(repair_error)[:240],
                 }
-                raise ClaimEvidenceQuoteMismatchError(
-                    "The bounded claim-quote repair was rejected; the claim remains unverified.",
-                    claim=quote_error.claim,
-                    source_url=quote_error.source_url,
-                    quotation=quote_error.quotation,
-                    diagnostics=quote_repair_diagnostics,
-                ) from repair_error
+                # A rejected candidate is not a verified repair. Keep the
+                # original research unchanged and spend the next bounded
+                # attempt on the same mismatch instead of aborting early.
+                continue
             quote_repair_diagnostics[-1] = {
                 "attempt": quote_repair_attempts,
                 "status": "replacement_merged_recheck_pending",
