@@ -201,6 +201,66 @@ def test_coordinator_rejects_stale_or_tampered_source_quality_audit():
         )
 
 
+def test_coordinator_accepts_elapsed_time_in_source_quality_age_counters():
+    from src.research_guardrails import evaluate_research_sources
+
+    research = record(checked="2026-12-22T12:00:00+00:00")
+    saved = evaluate_research_sources(research)
+    # These are presentation-age counters, not changes to the source or policy.
+    saved["pricing_verification"]["checks"][0]["retrieval_age_days"] = 0
+    research["source_quality_audit"] = saved
+
+    sentence = "The Basic plan costs $10 per month."
+    result = run_assistant_suite(
+        sentence + "\\n\\n## Pricing\\nCompare documented plans.",
+        "CRM pricing guide",
+        "CRM pricing",
+        research,
+        {
+            "passed": True,
+            "supported_count": 1,
+            "sentence_count": 1,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": URL,
+                "quote": "The Basic plan costs $10 per month",
+            }],
+        },
+    )
+    assert result["source_quality_audit"]["source_count"] == 1
+
+
+def test_coordinator_still_rejects_changed_source_hash_in_saved_audit():
+    from src.research_guardrails import evaluate_research_sources
+
+    research = record(checked="2026-12-22T12:00:00+00:00")
+    research["source_quality_audit"] = evaluate_research_sources(research)
+    research["source_quality_audit"]["source_hashes"][0]["sha256"] = "0" * 64
+
+    sentence = "The Basic plan costs $10 per month."
+    with pytest.raises(ValueError, match="does not match the current fetched evidence"):
+        run_assistant_suite(
+            sentence + "\\n\\n## Pricing\\nCompare documented plans.",
+            "CRM pricing guide",
+            "CRM pricing",
+            research,
+            {
+                "passed": True,
+                "supported_count": 1,
+                "sentence_count": 1,
+                "errors": [],
+                "sentences": [{
+                    "text": sentence,
+                    "verdict": "supported",
+                    "source_url": URL,
+                    "quote": "The Basic plan costs $10 per month",
+                }],
+            },
+        )
+
+
 def test_coordinator_recomputes_source_quality_when_no_snapshot_is_saved():
     sentence = "The Basic plan costs $10 per month."
     research = record()
