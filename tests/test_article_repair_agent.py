@@ -15,6 +15,8 @@ from src.article_repair_agent import (
     MAX_REPAIR_FACT_CHECK_REPORT_CHARS,
     _serialize_fact_check_report,
     _actionable_repair_findings,
+    _actionable_repair_targets,
+    _compact_fact_check_report,
     _apply_repair_patches,
     _normalise_quote,
     _source_records,
@@ -206,7 +208,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     retry_settings = []
 
     class FakeResponse:
-        text = '{"patches":[{"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
+        text = '{"patches":[{"finding_number":1,"original_text":"A short draft.","replacement_text":"A short draft with the verified correction.","reason":"Finding 1 verified by supplied official evidence."}]}'
 
     class FakeModels:
         def generate_content(self, model, contents, config=None):
@@ -266,7 +268,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
     assert schema["properties"]["patches"]["items"]["required"] == [
-        "original_text", "replacement_text", "reason"
+        "finding_number", "original_text", "replacement_text", "reason"
     ]
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
     assert retry_settings[0]["max_attempts"] == 2
@@ -366,11 +368,15 @@ def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
             "reason": "The model preferred this wording.",
         }]
     }
-    with pytest.raises(ValueError, match="not contained in an explicitly actionable"):
+    with pytest.raises(ValueError, match="not contained in its identified actionable"):
         _apply_repair_patches(
             article,
             payload,
-            actionable_sentences=["Unsupported claim."],
+            actionable_findings=[{
+                "finding_number": 2,
+                "verdict": "unsupported",
+                "sentence": "Unsupported claim.",
+            }],
         )
 
 
@@ -386,7 +392,11 @@ def test_repair_patch_can_only_change_a_reported_fix_sentence():
     revised, count = _apply_repair_patches(
         article,
         payload,
-        actionable_sentences=["Unsupported claim."],
+        actionable_findings=[{
+            "finding_number": 2,
+            "verdict": "unsupported",
+            "sentence": "Unsupported claim.",
+        }],
     )
     assert revised == "# Draft\n\nSupported sentence. The supplied evidence does not establish this claim."
     assert count == 1
@@ -429,7 +439,11 @@ def test_repair_agent_applies_only_unique_exact_patches():
         "original_text": "The plan costs $10.",
         "replacement_text": "The plan costs $12.",
         "reason": "The supplied official source verifies $12."
-    }]}, actionable_sentences=["The plan costs $10."])
+    }]}, actionable_findings=[{
+        "finding_number": 1,
+        "verdict": "unsupported",
+        "sentence": "The plan costs $10.",
+    }])
     assert revised == original.replace("The plan costs $10.", "The plan costs $12.")
     assert count == 1
 
@@ -443,7 +457,11 @@ def test_repair_agent_rejects_ambiguous_patch_text():
             "original_text": "Repeated sentence.",
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
-        }]}, actionable_sentences=["Repeated sentence."])
+        }]}, actionable_findings=[{
+        "finding_number": 1,
+        "verdict": "unsupported",
+        "sentence": "Repeated sentence.",
+    }])
 
 
 
@@ -497,6 +515,7 @@ Evidence status: DIRECT
             "fact_check_report": {
                 "passed": False,
                 "findings": [{
+                    "sentence_number": 1,
                     "verdict": "unsupported",
                     "sentence": "The Basic plan costs $10 monthly.",
                 }],
@@ -541,3 +560,110 @@ def test_safeguard_guidance_rejects_changed_source_evidence():
     record["sources"][0]["content"] += " Materially changed evidence."
     with pytest.raises(ValueError, match="current source audit matching"):
         build_safeguard_writing_guidance(record)
+
+
+
+def test_repair_targets_preserve_fact_checker_sentence_numbers():
+    report = {
+        "passed": False,
+        "findings": [
+            {"sentence_number": 7, "verdict": "supported", "sentence": "Keep this."},
+            {"sentence_number": 8, "verdict": "unsupported", "sentence": "Fix this claim."},
+        ],
+    }
+    assert _actionable_repair_targets(report) == [{
+        "finding_number": 8,
+        "verdict": "unsupported",
+        "sentence": "Fix this claim.",
+    }]
+
+
+def test_repair_targets_reject_duplicate_or_invalid_sentence_numbers():
+    with pytest.raises(ValueError, match="invalid or duplicate"):
+        _actionable_repair_targets({
+            "passed": False,
+            "findings": [
+                {"sentence_number": 4, "verdict": "unsupported", "sentence": "First."},
+                {"sentence_number": 4, "verdict": "uncertain", "sentence": "Second."},
+            ],
+        })
+
+
+def test_compact_repair_brief_omits_immutable_findings_but_preserves_blocking_audit_issues():
+    report = {
+        "passed": False,
+        "summary": {"supported": 8, "unsupported": 1},
+        "findings": [
+            {"sentence_number": 1, "verdict": "supported", "sentence": "A supported statement."},
+            {"sentence_number": 2, "verdict": "unsupported", "sentence": "An unsupported statement."},
+        ],
+        "audit_issues": [{"type": "sentence_coverage_mismatch"}],
+        "audit_errors": ["Coverage mismatch."],
+    }
+    targets = _actionable_repair_targets(report)
+    compact = _compact_fact_check_report(report, targets)
+    assert compact["actionable_findings"] == targets
+    assert compact["audit_issues"] == report["audit_issues"]
+    assert compact["audit_errors"] == report["audit_errors"]
+    assert "findings" not in compact
+    assert "A supported statement." not in json.dumps(compact)
+
+
+def test_repair_patch_uses_finding_number_and_matches_url_placeholder_normalization():
+    article = "- Pricing details are listed at https://vendor.example/pricing."
+    payload = {
+        "patches": [{
+            "finding_number": 3,
+            "original_text": "Pricing details are listed at https://vendor.example/pricing.",
+            "replacement_text": "Pricing details should be confirmed on the vendor's pricing page.",
+            "reason": "The supplied evidence does not establish the original assertion.",
+        }]
+    }
+    revised, count = _apply_repair_patches(
+        article,
+        payload,
+        actionable_findings=[{
+            "finding_number": 3,
+            "verdict": "unsupported",
+            "sentence": "Pricing details are listed at [source link]",
+        }],
+    )
+    assert revised.startswith("- Pricing details should be confirmed")
+    assert count == 1
+
+
+def test_repair_patch_cannot_claim_another_finding_number():
+    article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
+    with pytest.raises(ValueError, match="does not identify an actionable"):
+        _apply_repair_patches(
+            article,
+            {"patches": [{
+                "finding_number": 99,
+                "original_text": "First unsupported claim.",
+                "replacement_text": "A safe correction.",
+                "reason": "Evidence does not support the claim.",
+            }]},
+            actionable_findings=[{
+                "finding_number": 1,
+                "verdict": "unsupported",
+                "sentence": "First unsupported claim.",
+            }],
+        )
+
+
+def test_repair_patch_must_match_its_own_numbered_finding():
+    article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
+    with pytest.raises(ValueError, match="not contained in its identified actionable"):
+        _apply_repair_patches(
+            article,
+            {"patches": [{
+                "finding_number": 2,
+                "original_text": "First unsupported claim.",
+                "replacement_text": "A safe correction.",
+                "reason": "Evidence does not support the claim.",
+            }]},
+            actionable_findings=[
+                {"finding_number": 1, "verdict": "unsupported", "sentence": "First unsupported claim."},
+                {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
+            ],
+        )
