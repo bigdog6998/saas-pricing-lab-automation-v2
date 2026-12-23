@@ -637,22 +637,22 @@ def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvi
     It never changes claim wording or invents a replacement quotation.
     """
     section = re.search(
-        r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)",
+        r"(?ims)^##\s+Claim-Level Evidence Map\s*$([\s\S]*?)(?=^##\s+|\Z)",
         research_text or "",
     )
     if not section:
         raise ValueError("The original claim evidence section is unavailable for safe downgrade.")
 
     body = section.group(1)
-    starts = list(re.finditer(r"(?im)^Claim\\s*:\\s*", body))
+    starts = list(re.finditer(r"(?im)^Claim\s*:\s*", body))
     matches = []
     expected_claim = " ".join(quote_error.claim.split())
     for index, start in enumerate(starts):
         end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
         entry = body[start.start():end]
-        claim = re.search(r"(?ims)^Claim\\s*:\\s*(.*?)(?=^Source URL\\s*:)", entry)
-        url = re.search(r"(?im)^Source URL\\s*:\\s*(\\S+)\\s*$", entry)
-        status = re.search(r"(?im)^Evidence status\\s*:\\s*(DIRECT)\\s*$", entry)
+        claim = re.search(r"(?ims)^Claim\s*:\s*(.*?)(?=^Source URL\s*:)", entry)
+        url = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
+        status = re.search(r"(?im)^Evidence status\s*:\s*(DIRECT)\s*$", entry)
         if (
             claim
             and url
@@ -667,19 +667,19 @@ def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvi
 
     start, end, entry = matches[0]
     entry, quote_count = re.subn(
-        r"(?ims)^Exact quotation\\s*:\\s*.*?(?=^Qualification\\s*:)",
-        "Exact quotation: \\n",
+        r"(?ims)^Exact quotation\s*:\s*.*?(?=^Qualification\s*:)",
+        "Exact quotation: \n",
         entry,
         count=1,
     )
     entry, qualification_count = re.subn(
-        r"(?ims)^Qualification\\s*:\\s*.*?(?=^Evidence status\\s*:)",
-        "Qualification: Exact quotation could not be verified against the fetched source; this claim is not verified.\\n",
+        r"(?ims)^Qualification\s*:\s*.*?(?=^Evidence status\s*:)",
+        "Qualification: Exact quotation could not be verified against the fetched source; this claim is not verified.\n",
         entry,
         count=1,
     )
     entry, status_count = re.subn(
-        r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+        r"(?im)^Evidence status\s*:\s*DIRECT\s*$",
         "Evidence status: ABSENT",
         entry,
         count=1,
