@@ -708,18 +708,10 @@ def _replace_repaired_claim_entry(
             )
             url_match = re.search(r"(?im)^Source URL\s*:\s*(\S+)\s*$", entry)
             quote_match = re.search(
-                r"(?ims)^Exact quotation\\s*:\\s*(.*?)(?=^Qualification\\s*:|^Evidence status\\s*:|\\Z)",
+                r"(?ims)^Exact quotation\s*:\s*(.*?)(?=^Qualification\s*:|^Evidence status\s*:|\Z)",
                 entry,
             )
-            qualification_match = re.search(
-                r"(?ims)^Qualification\\s*:\\s*(.*?)(?=^Evidence status\\s*:|\\Z)",
-                entry,
-            )
-            status_match = re.search(
-                r"(?im)^Evidence status\\s*:\\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$",
-                entry,
-            )
-            if claim_match and url_match and quote_match and qualification_match and status_match:
+            if claim_match and url_match and quote_match:
                 entries.append({
                     "section": section,
                     "body": body,
@@ -729,8 +721,6 @@ def _replace_repaired_claim_entry(
                     "claim": normalized_claim(claim_match.group(1)),
                     "url": url_match.group(1).strip(),
                     "quote": quote_match.group(1).strip().strip('"“”'),
-                    "qualification": qualification_match.group(1).strip(),
-                    "status": status_match.group(1),
                 })
         return section, entries
 
@@ -747,9 +737,8 @@ def _replace_repaired_claim_entry(
         )
     original = original_matches[0]
 
-    # Build the authoritative source lookup before selecting a repair. A
-    # matching claim string is not sufficient: every DIRECT replacement must
-    # independently match the fetched source text before it can be merged.
+    # Resolve the fetched source before selecting any replacement. A matching
+    # claim string alone is not sufficient to trust a repaired quotation.
     source_texts = {}
     for record in source_records or []:
         if not isinstance(record, dict) or not isinstance(record.get("content"), str):
@@ -762,30 +751,42 @@ def _replace_repaired_claim_entry(
     if not source_text:
         raise ValueError("The fetched source text for the rejected quotation is unavailable.")
 
-    def is_safe_repair(item):
+    def candidate_is_safe(item):
         if canonical_url(item["url"]) != expected_source:
             return False
-        if not item["qualification"].strip():
+        # Extract status and qualification without changing the legacy entry
+        # parser's accepted formatting or multiline behavior.
+        status = re.search(
+            r"(?im)^Evidence status\\s*:\\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\\s*$",
+            item["entry"],
+        )
+        qualification = re.search(
+            r"(?ims)^Qualification\\s*:\\s*(.*?)(?=^Evidence status\\s*:|\\Z)",
+            item["entry"],
+        )
+        if not status or not qualification or not qualification.group(1).strip():
             return False
-        if item["status"] == "DIRECT":
+        if status.group(1) == "DIRECT":
             return len(item["quote"]) >= 8 and quote_matches_source(
                 item["quote"], source_text
             )
-        return item["status"] in {"AMBIGUOUS", "CONFLICTING", "ABSENT"}
+        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"}
 
-    # Prefer the exact original claim only when its replacement is safe.
     repaired_matches = [
         item for item in repaired_entries
         if item["claim"] == normalized_claim(quote_error.claim)
-        and is_safe_repair(item)
+        and candidate_is_safe(item)
     ]
     if not repaired_matches:
-        # A restated claim is acceptable only with the same source and a
-        # source-verified DIRECT quotation; unsupported paraphrases cannot
-        # replace the original claim identity.
+        # Rephrased claims are allowed only when their DIRECT quotation is
+        # independently verified against the exact fetched source.
         repaired_matches = [
             item for item in repaired_entries
-            if item["status"] == "DIRECT" and is_safe_repair(item)
+            if candidate_is_safe(item)
+            and re.search(
+                r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+                item["entry"],
+            )
         ]
 
     if len(repaired_matches) != 1:
