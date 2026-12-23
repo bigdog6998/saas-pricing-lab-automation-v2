@@ -711,7 +711,11 @@ def _replace_repaired_claim_entry(
                 r"(?ims)^Exact quotation\s*:\s*(.*?)(?=^Qualification\s*:|^Evidence status\s*:|\Z)",
                 entry,
             )
-            if claim_match and url_match and quote_match:
+            status_match = re.search(
+                r"(?im)^Evidence status\s*:\s*(DIRECT|AMBIGUOUS|CONFLICTING|ABSENT)\s*$",
+                entry,
+            )
+            if claim_match and url_match and quote_match and status_match:
                 entries.append({
                     "section": section,
                     "body": body,
@@ -721,6 +725,7 @@ def _replace_repaired_claim_entry(
                     "claim": normalized_claim(claim_match.group(1)),
                     "url": url_match.group(1).strip(),
                     "quote": quote_match.group(1).strip().strip('"“”'),
+                    "status": status_match.group(1),
                 })
         return section, entries
 
@@ -737,37 +742,54 @@ def _replace_repaired_claim_entry(
         )
     original = original_matches[0]
 
-    # First prefer the exact original claim, as in the normal repair path.
+    # A replacement is eligible only when its evidence status is explicit.
+    # DIRECT requires deterministic exact-source verification here, before it
+    # can be merged. If the source cannot support the quote, the model may
+    # safely downgrade the claim to AMBIGUOUS or ABSENT with no quotation.
+    source_texts = {}
+    for record in source_records or []:
+        if not isinstance(record, dict) or not isinstance(record.get("content"), str):
+            continue
+        for key in (record.get("source_url"), record.get("requested_source_url")):
+            if isinstance(key, str) and key.strip():
+                source_texts[canonical_url(key)] = record["content"]
+    expected_source = canonical_url(quote_error.source_url)
+    source_text = source_texts.get(expected_source)
+
     repaired_matches = [
         item for item in repaired_entries
         if item["claim"] == normalized_claim(quote_error.claim)
     ]
-    if len(repaired_matches) != 1:
-        # Some model responses restate the claim while fixing the quote. In
-        # that case, source identity plus a verbatim quote is the only allowed
-        # fallback; multiple candidates remain ambiguous and fail closed.
-        source_texts = {}
-        for record in source_records or []:
-            if not isinstance(record, dict) or not isinstance(record.get("content"), str):
-                continue
-            for key in (record.get("source_url"), record.get("requested_source_url")):
-                if isinstance(key, str) and key.strip():
-                    source_texts[canonical_url(key)] = record["content"]
-        expected_source = canonical_url(quote_error.source_url)
-        verified_candidates = []
-        for item in repaired_entries:
-            if canonical_url(item["url"]) != expected_source:
-                continue
-            source_text = source_texts.get(expected_source)
-            if source_text and len(item["quote"]) >= 8 and quote_matches_source(
-                item["quote"], source_text
-            ):
-                verified_candidates.append(item)
-        repaired_matches = verified_candidates
+    eligible_matches = []
+    for item in repaired_matches:
+        if item["status"] in {"AMBIGUOUS", "ABSENT"}:
+            if not item["quote"]:
+                eligible_matches.append(item)
+        elif item["status"] == "DIRECT":
+            same_source = canonical_url(item["url"]) == expected_source
+            verified_quote = (
+                not source_text
+                or (len(item["quote"]) >= 8 and quote_matches_source(item["quote"], source_text))
+            )
+            if same_source and verified_quote:
+                eligible_matches.append(item)
+    repaired_matches = eligible_matches
+
+    if len(repaired_matches) != 1 and source_text:
+        # A changed claim wording is permitted only for a DIRECT entry whose
+        # quote is independently verified against the same fetched source.
+        repaired_matches = [
+            item for item in repaired_entries
+            if item["status"] == "DIRECT"
+            and canonical_url(item["url"]) == expected_source
+            and len(item["quote"]) >= 8
+            and quote_matches_source(item["quote"], source_text)
+        ]
 
     if len(repaired_matches) != 1:
         raise ValueError(
-            "The bounded quote repair did not return exactly one source-verified matching claim entry."
+            "The bounded quote repair did not return exactly one source-verified "
+            "DIRECT entry or an explicit unquoted AMBIGUOUS/ABSENT downgrade."
         )
 
     repaired_entry = repaired_matches[0]["entry"]
