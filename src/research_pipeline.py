@@ -630,6 +630,67 @@ def validate_claim_evidence_map(research_text: str, source_records: list) -> lis
         raise ValueError("Claim-Level Evidence Map contains no directly verified claims.")
     return result
 
+def _downgrade_unverified_direct_claim(research_text: str, quote_error: ClaimEvidenceQuoteMismatchError) -> str:
+    """Remove an unverifiable quotation and mark only its claim as unverified.
+
+    This is the final fail-closed recovery after bounded model repair attempts.
+    It never changes claim wording or invents a replacement quotation.
+    """
+    section = re.search(
+        r"(?ims)^##\\s+Claim-Level Evidence Map\\s*$([\\s\\S]*?)(?=^##\\s+|\\Z)",
+        research_text or "",
+    )
+    if not section:
+        raise ValueError("The original claim evidence section is unavailable for safe downgrade.")
+
+    body = section.group(1)
+    starts = list(re.finditer(r"(?im)^Claim\\s*:\\s*", body))
+    matches = []
+    expected_claim = " ".join(quote_error.claim.split())
+    for index, start in enumerate(starts):
+        end = starts[index + 1].start() if index + 1 < len(starts) else len(body)
+        entry = body[start.start():end]
+        claim = re.search(r"(?ims)^Claim\\s*:\\s*(.*?)(?=^Source URL\\s*:)", entry)
+        url = re.search(r"(?im)^Source URL\\s*:\\s*(\\S+)\\s*$", entry)
+        status = re.search(r"(?im)^Evidence status\\s*:\\s*(DIRECT)\\s*$", entry)
+        if (
+            claim
+            and url
+            and status
+            and " ".join(claim.group(1).split()) == expected_claim
+            and url.group(1).strip() == quote_error.source_url
+        ):
+            matches.append((start.start(), end, entry))
+
+    if len(matches) != 1:
+        raise ValueError("The original claim could not be uniquely identified for safe downgrade.")
+
+    start, end, entry = matches[0]
+    entry, quote_count = re.subn(
+        r"(?ims)^Exact quotation\\s*:\\s*.*?(?=^Qualification\\s*:)",
+        "Exact quotation: \\n",
+        entry,
+        count=1,
+    )
+    entry, qualification_count = re.subn(
+        r"(?ims)^Qualification\\s*:\\s*.*?(?=^Evidence status\\s*:)",
+        "Qualification: Exact quotation could not be verified against the fetched source; this claim is not verified.\\n",
+        entry,
+        count=1,
+    )
+    entry, status_count = re.subn(
+        r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+        "Evidence status: ABSENT",
+        entry,
+        count=1,
+    )
+    if quote_count != 1 or qualification_count != 1 or status_count != 1:
+        raise ValueError("The invalid claim entry could not be safely downgraded.")
+
+    merged_body = body[:start] + entry + body[end:]
+    return research_text[:section.start(1)] + merged_body + research_text[section.end(1):]
+
+
 def validate_research_claim_ledger_snapshot(research_record: dict) -> list:
     """Rebuild the structured claim ledger from its saved brief and fetched sources."""
     if not isinstance(research_record, dict):
@@ -1463,18 +1524,31 @@ def research_official_source(
                     "detail": "The merged replacement still failed deterministic source verification.",
                 }
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
-                quote_error.diagnostics = quote_repair_diagnostics
-                summary = "; ".join(
-                    f"repair {item['attempt']}: {item['status']} ({item['detail']})"
-                    for item in quote_repair_diagnostics
+                # Do not spend more model calls or abort the entire research
+                # brief because one quotation remains unverifiable. Remove the
+                # quotation, downgrade only this claim to ABSENT, and let the
+                # normal evidence/readiness gates decide whether enough other
+                # verified claims remain to support a useful article.
+                downgraded_research = _downgrade_unverified_direct_claim(
+                    result["research"], quote_error
+                )
+                result = dict(result)
+                result["research"] = downgraded_research
+                if quote_repair_diagnostics:
+                    quote_repair_diagnostics[-1] = {
+                        "attempt": quote_repair_diagnostics[-1]["attempt"],
+                        "status": "downgraded_to_absent",
+                        "detail": "Exact quotation could not be verified after bounded repair; claim retained as unverified with no quotation.",
+                    }
+                claim_evidence_map = validate_claim_evidence_map(
+                    result["research"], source_records
                 )
                 print(
-                    "Claim quotation verification failed closed. "
+                    "Unverified research quotation removed and claim downgraded to ABSENT. "
                     f"Source: {quote_error.source_url[:300]}. "
-                    f"Rejected quotation excerpt: {quote_error.quotation[:300]!r}. "
-                    f"Repair diagnostics: {summary or 'no repair response was accepted'}"
+                    "No replacement wording was invented."
                 )
-                raise
+                break
             quote_repair_attempts += 1
             quote_repair_diagnostics.append({
                 "attempt": quote_repair_attempts,
@@ -1558,6 +1632,7 @@ def research_official_source(
         "research_policy": research_policy,
         "research_readiness": research_readiness,
         "claim_evidence_map": claim_evidence_map,
+        "claim_quote_repair_diagnostics": quote_repair_diagnostics,
         "topic_id": topic_id,
         "prompt": prompt,
         "requested_source_url": source_url,
