@@ -2060,22 +2060,22 @@ def test_quote_repair_accepts_standalone_entry_without_section_heading():
 def test_quote_repair_can_downgrade_unverifiable_claim_without_weakening_source_gate():
     source_url = "https://example.com/pricing"
     original = (
-        "## Claim-Level Evidence Map\\n"
-        "Claim: The Starter plan costs $20 per month.\\n"
-        f"Source URL: {source_url}\\n"
-        "Exact quotation: The Starter plan costs $25 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
-        "Claim: The Pro plan costs $50 per month.\\n"
-        f"Source URL: {source_url}\\n"
-        "Exact quotation: The Pro plan costs $50 per month.\\n"
-        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
+        "Claim: The Pro plan costs $50 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Pro plan costs $50 per month.\n"
+        "Qualification: Monthly price.\nEvidence status: DIRECT\n"
     )
     repaired = (
-        "Claim: The Starter plan costs $20 per month.\\n"
-        f"Source URL: {source_url}\\n"
-        "Exact quotation: \\n"
-        "Qualification: The fetched source does not substantiate this claim.\\n"
-        "Evidence status: AMBIGUOUS\\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: \n"
+        "Qualification: The fetched source does not substantiate this claim.\n"
+        "Evidence status: AMBIGUOUS\n"
     )
     sources = [{
         "source_url": source_url,
