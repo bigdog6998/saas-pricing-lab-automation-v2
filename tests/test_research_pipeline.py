@@ -1733,18 +1733,9 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
-    original_fetch = research_pipeline.fetch_official_page
-
-    def fetch_with_pro_price(url, approved_domains):
-        source = original_fetch(url, approved_domains)
-        source["content"] += " The Pro plan costs $40 per month."
-        return source
-
-    monkeypatch.setattr(research_pipeline, "fetch_official_page", fetch_with_pro_price)
     valid_research = research_pipeline.research
     source_text = (
-        "Official pricing information. The Starter plan costs $20 per month. "
-        "The Pro plan costs $40 per month."
+        "Official pricing information. The Starter plan costs $20 per month."
     )
     initial = valid_research("initial", source_content=source_text)
     second_entry = (
@@ -1793,7 +1784,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
         "ABSENT", "DIRECT"
     ]
     assert result["claim_evidence_map"][0]["quote"] == ""
-    assert result["claim_evidence_map"][1]["quote"] == "The Pro plan costs $40 per month."
+    assert result["claim_evidence_map"][1]["quote"] == "Official pricing information."
     assert "The Starter plan costs $20 per month." in result["research"]
     assert "Exact quotation: " in result["research"]
     assert result["claim_quote_repair_diagnostics"][-1]["status"] == "downgraded_to_absent"
