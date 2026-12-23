@@ -1529,23 +1529,41 @@ def research_official_source(
                 # quotation, downgrade only this claim to ABSENT, and let the
                 # normal evidence/readiness gates decide whether enough other
                 # verified claims remain to support a useful article.
-                downgraded_research = _downgrade_unverified_direct_claim(
-                    result["research"], quote_error
-                )
                 result = dict(result)
-                result["research"] = downgraded_research
+                result["research"] = result["research"]
+                downgraded_claim_count = 0
+                maximum_downgrades = len(
+                    re.findall(r"(?im)^Claim\\s*:", result["research"])
+                )
+                for _ in range(maximum_downgrades):
+                    try:
+                        claim_evidence_map = validate_claim_evidence_map(
+                            result["research"], source_records
+                        )
+                        break
+                    except ClaimEvidenceQuoteMismatchError as remaining_quote_error:
+                        result["research"] = _downgrade_unverified_direct_claim(
+                            result["research"], remaining_quote_error
+                        )
+                        downgraded_claim_count += 1
+                else:
+                    # The final validation below gives the canonical no-DIRECT
+                    # evidence error if every claim had to be downgraded.
+                    claim_evidence_map = validate_claim_evidence_map(
+                        result["research"], source_records
+                    )
                 if quote_repair_diagnostics:
                     quote_repair_diagnostics[-1] = {
                         "attempt": quote_repair_diagnostics[-1]["attempt"],
                         "status": "downgraded_to_absent",
-                        "detail": "Exact quotation could not be verified after bounded repair; claim retained as unverified with no quotation.",
+                        "detail": (
+                            f"{downgraded_claim_count} quotation(s) could not be verified after bounded repair; "
+                            "affected claims retained as unverified with no quotation."
+                        ),
                     }
-                claim_evidence_map = validate_claim_evidence_map(
-                    result["research"], source_records
-                )
                 print(
-                    "Unverified research quotation removed and claim downgraded to ABSENT. "
-                    f"Source: {quote_error.source_url[:300]}. "
+                    f"Removed {downgraded_claim_count} unverifiable research quotation(s) "
+                    "and downgraded the affected claim(s) to ABSENT. "
                     "No replacement wording was invented."
                 )
                 break
