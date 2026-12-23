@@ -2057,6 +2057,48 @@ def test_quote_repair_accepts_standalone_entry_without_section_heading():
     assert verified[0]["quote"] == "The Starter plan costs $20 per month."
 
 
+def test_quote_repair_can_downgrade_unverifiable_claim_without_weakening_source_gate():
+    source_url = "https://example.com/pricing"
+    original = (
+        "## Claim-Level Evidence Map\\n"
+        "Claim: The Starter plan costs $20 per month.\\n"
+        f"Source URL: {source_url}\\n"
+        "Exact quotation: The Starter plan costs $25 per month.\\n"
+        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+        "Claim: The Pro plan costs $50 per month.\\n"
+        f"Source URL: {source_url}\\n"
+        "Exact quotation: The Pro plan costs $50 per month.\\n"
+        "Qualification: Monthly price.\\nEvidence status: DIRECT\\n"
+    )
+    repaired = (
+        "Claim: The Starter plan costs $20 per month.\\n"
+        f"Source URL: {source_url}\\n"
+        "Exact quotation: \\n"
+        "Qualification: The fetched source does not substantiate this claim.\\n"
+        "Evidence status: AMBIGUOUS\\n"
+    )
+    sources = [{
+        "source_url": source_url,
+        "content": "Official pricing. The Pro plan costs $50 per month.",
+    }]
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url=source_url,
+        quotation="The Starter plan costs $25 per month.",
+    )
+
+    merged = research_pipeline._replace_repaired_claim_entry(
+        original, repaired, error, source_records=sources
+    )
+    verified = research_pipeline.validate_claim_evidence_map(merged, sources)
+
+    assert len(verified) == 2
+    assert verified[0]["evidence_status"] == "AMBIGUOUS"
+    assert verified[0]["quote"] == ""
+    assert verified[1]["evidence_status"] == "DIRECT"
+
+
 def test_quote_repair_preserves_complete_multiline_source_excerpt():
     source_url = "https://example.com/pricing"
     source_quote = (
