@@ -661,9 +661,9 @@ LEDGER CONSTRAINTS:
         # The repair prompt includes the complete draft, fact-check report,
         # evidence ledger, safeguards, and source records. High thinking can
         # consume the entire 32K output budget before returning article text.
-        # Keep the frontier repair model, full evidence, and output allowance,
-        # but use medium thinking so the model has room to emit the repaired
-        # article. Independent deterministic and editorial gates remain intact.
+        # Keep the full evidence and bounded output allowance. Low thinking
+        # leaves room for compact JSON patches; Carbon is used only if Flash
+        # encounters a retryable API failure. Independent gates remain intact.
         repair_patch_schema = {
             "type": "OBJECT",
             "properties": {
