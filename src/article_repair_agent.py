@@ -101,6 +101,61 @@ def _compact_fact_check_report(report, actionable_findings):
     }
 
 
+def _compact_repair_diagnostics(diagnostics):
+    """Retain gate outcomes and concise errors without duplicating full audit payloads."""
+    def short_strings(value, limit=12, chars=240):
+        if not isinstance(value, list):
+            return []
+        return [
+            "".join(char for char in item if char.isprintable())[:chars]
+            for item in value[:limit]
+            if isinstance(item, str)
+        ]
+
+    compact = {}
+    quality = diagnostics.get("quality")
+    if isinstance(quality, dict):
+        compact["quality"] = {
+            "passed": quality.get("passed"),
+            "word_count": quality.get("word_count"),
+            "errors": short_strings(quality.get("errors")),
+            "warnings": short_strings(quality.get("warnings")),
+        }
+    audit = diagnostics.get("evidence_audit")
+    if isinstance(audit, dict):
+        compact["evidence_audit"] = {
+            key: audit.get(key)
+            for key in (
+                "passed", "reviewed_count", "sentence_count", "supported_count",
+                "advisory_count", "non_factual_count", "coverage_missing_count",
+                "coverage_unexpected_count", "coverage_duplicate_count",
+            )
+            if key in audit
+        }
+        issue_counts = audit.get("failure_issue_counts")
+        if isinstance(issue_counts, dict):
+            compact["evidence_audit"]["failure_issue_counts"] = issue_counts
+        compact["evidence_audit"]["errors"] = short_strings(audit.get("errors"))
+    assistants = diagnostics.get("assistant_suite")
+    if isinstance(assistants, dict):
+        compact["assistant_suite"] = {
+            key: assistants.get(key)
+            for key in (
+                "passed", "disposition", "blocking_assistants",
+                "review_assistants", "advisory_assistants",
+            )
+            if key in assistants
+        }
+    preflight = diagnostics.get("preflight")
+    if isinstance(preflight, dict):
+        compact["preflight"] = {
+            "status": preflight.get("status"),
+            "errors": short_strings(preflight.get("errors")),
+            "warnings": short_strings(preflight.get("warnings")),
+        }
+    return compact
+
+
 def _normalise_quote(value):
     """Normalize whitespace consistently when matching a quote to source text."""
     return re.sub(r"\s+", " ", value).strip()
@@ -364,10 +419,7 @@ def repair_article(article, research_record, diagnostics, title,
         fact_check_report, actionable_findings
     )
     fact_check_text = _serialize_fact_check_report(compact_fact_check_report)
-    other_diagnostics = {
-        key: value for key, value in diagnostics.items()
-        if key != "fact_check_report"
-    }
+    other_diagnostics = _compact_repair_diagnostics(diagnostics)
     diagnostic_text = json.dumps(other_diagnostics, ensure_ascii=False, default=str)
     diagnostic_text = diagnostic_text[:MAX_REPAIR_DIAGNOSTIC_CHARS]
     prompt = f"""
@@ -427,8 +479,9 @@ editing, polishing, or rewriting pass.
 
 - Read the safeguard audit and topic policy above as mandatory constraints.
 - Treat audit-integrity problems as hard stops. Do not change article wording to hide them.
-- Read every finding and map each actionable finding to the exact original
-  sentence and the supplied validated official source evidence.
+- Map every numbered actionable finding to its exact original sentence and the
+  supplied validated official source evidence. Non-actionable findings are
+  protected by the deterministic patch boundary and must remain unchanged.
 - Use only supplied validated source records and DIRECT entries in the
   claim-level evidence ledger for vendor-specific factual corrections.
 - Correct only the smallest exact contiguous span needed, normally one sentence.
@@ -474,15 +527,13 @@ diagnostics. You must process it before editing:
    only the supplied validated official source records. If those records do
    not establish the claim, remove that sentence or narrow it only to what the supplied source
    establishes. Never guess.
-3. For every KEEP finding, preserve the supported meaning and qualifications;
-   do not broaden, embellish, or silently drop it.
-4. For KEEP AS GENERAL ADVICE, retain it only if it does not imply a vendor or
-   product-specific fact.
-5. Do not skip, dismiss, override, or relabel a finding because it is awkward,
-   reduces word count, or conflicts with your preferred wording.
-6. Before returning patches, account for every finding and ensure each FIX has
-   either been addressed by a minimal patch or explicitly remains unresolved.
-   Do not claim approval.
+3. Supported and general-advice findings are not sent as editable targets; the
+   patch validator makes them immutable. Never change them.
+4. Do not skip, dismiss, override, or relabel an actionable finding because it
+   is awkward, reduces word count, or conflicts with your preferred wording.
+5. Before returning patches, account for every actionable finding and ensure
+   each FIX has either been addressed by a minimal patch or explicitly remains
+   unresolved. Do not claim approval.
 7. The patched original article will be independently fact-checked again. Any remaining
    unsupported or uncertain claim will keep the article blocked.
 8. Read every item in the report's audit_issues list. Treat audit-integrity

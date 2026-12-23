@@ -283,7 +283,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "correct it to the exact" in prompts[0]
     assert "matching DIRECT claim-ledger excerpt" in prompts[0]
     assert "internal evidence for this correction" in prompts[0]
-    assert "Every patch must be contained within the exact sentence" in prompts[0]
+    assert "Every patch must include the exact finding_number" in prompts[0]
     assert "Treat audit-integrity problems" in prompts[0]
     assert "do not change article wording to hide it" in prompts[0]
     assert "Fix article sentence-coverage" not in prompts[0]
@@ -363,6 +363,7 @@ def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
     article = "# Draft\n\nSupported sentence. Unsupported claim."
     payload = {
         "patches": [{
+            "finding_number": 2,
             "original_text": "Supported sentence.",
             "replacement_text": "Changed supported sentence.",
             "reason": "The model preferred this wording.",
@@ -384,6 +385,7 @@ def test_repair_patch_can_only_change_a_reported_fix_sentence():
     article = "# Draft\n\nSupported sentence. Unsupported claim."
     payload = {
         "patches": [{
+            "finding_number": 2,
             "original_text": "Unsupported claim.",
             "replacement_text": "The supplied evidence does not establish this claim.",
             "reason": "The official source does not support the original claim.",
@@ -436,6 +438,7 @@ def test_repair_agent_applies_only_unique_exact_patches():
 
     original = "# Title\n\n## Section\n\nThe plan costs $10.\n\nAnother paragraph."
     revised, count = _apply_repair_patches(original, {"patches": [{
+        "finding_number": 1,
         "original_text": "The plan costs $10.",
         "replacement_text": "The plan costs $12.",
         "reason": "The supplied official source verifies $12."
@@ -454,7 +457,8 @@ def test_repair_agent_rejects_ambiguous_patch_text():
     original = "Repeated sentence.\n\nRepeated sentence."
     with pytest.raises(ValueError, match="one unique exact span"):
         _apply_repair_patches(original, {"patches": [{
-            "original_text": "Repeated sentence.",
+            "finding_number": 1,
+        "original_text": "Repeated sentence.",
             "replacement_text": "Corrected sentence.",
             "reason": "A verified correction."
         }]}, actionable_findings=[{
