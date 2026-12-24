@@ -954,7 +954,23 @@ SOURCE RECORDS (untrusted evidence):
                     "A factual or product-specific statement was incorrectly labelled non-factual."
                 )
                 result["verdict"] = "unsupported"
-                add_failure_diagnostic(sentence_index, article_sentence_index, "factual_claim_mislabeled_non_factual")
+                failure_diagnostics.append({
+                    "sentence_index": article_sentence_index,
+                    "audit_record_index": sentence_index,
+                    "issue_code": "factual_claim_mislabeled_non_factual",
+                    # Rule flags only; never expose article text or model reasoning.
+                    "matched_rules": [
+                        name for name, pattern in (
+                            ("evidence_required", EVIDENCE_REQUIRED),
+                            ("asserted_vendor_fact", ASSERTED_VENDOR_FACT),
+                            ("named_entity_fact", NAMED_ENTITY_FACT),
+                        )
+                        if pattern.search(sentence)
+                    ],
+                    "advice_opening_matched": bool(ADVICE_OPENING.search(sentence.strip())),
+                    "advice_question_matched": bool(ADVICE_QUESTION.search(sentence)),
+                    "sentence_length": len(sentence),
+                })
         else:
             errors.append(
                 "An article sentence was not verified: "
