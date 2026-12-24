@@ -45,11 +45,13 @@ def _actionable_repair_targets(report):
     if not isinstance(report, dict) or not isinstance(report.get("passed"), bool):
         raise ValueError("Repair agent received an invalid fact-checker verdict.")
     findings = report.get("findings")
-    if not isinstance(findings, list):
-        raise ValueError("Repair agent requires a structured finding list.")
+    deterministic_findings = report.get("deterministic_findings", [])
+    if not isinstance(findings, list) or not isinstance(deterministic_findings, list):
+        raise ValueError("Repair agent requires structured sentence and deterministic findings.")
+    combined_findings = findings + deterministic_findings
     actionable = []
     seen_numbers = set()
-    for index, item in enumerate(findings, start=1):
+    for index, item in enumerate(combined_findings, start=1):
         if not isinstance(item, dict):
             raise ValueError("Repair agent received a malformed fact-check finding.")
         verdict = item.get("verdict")
