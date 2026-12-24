@@ -1282,3 +1282,65 @@ def test_evidence_auditor_rejects_ledger_snapshot_changed_after_original_brief(m
             "The Basic plan costs $10 per month.",
             record,
         )
+
+
+
+def test_incremental_audit_preserves_fresh_coverage_integrity_counts(monkeypatch):
+    original = "The old sentence was previously checked."
+    changed = "The changed sentence needs a fresh review."
+    previous = {
+        "sentences": [{
+            "text": original,
+            "verdict": "unsupported",
+            "source_url": "",
+            "quote": "",
+            "reason": "Earlier finding.",
+        }],
+        "errors": [],
+        "failure_diagnostics": [],
+        "coverage_missing_count": 0,
+        "coverage_unexpected_count": 0,
+        "coverage_duplicate_count": 0,
+        "audit_duplicate_sentence_count": 0,
+    }
+    fresh = {
+        "passed": False,
+        "errors": ["Evidence review sentence coverage does not match the article."],
+        "sentence_count": 1,
+        "reviewed_count": 1,
+        "coverage_missing_count": 1,
+        "coverage_unexpected_count": 1,
+        "coverage_duplicate_count": 0,
+        "article_duplicate_sentence_count": 0,
+        "audit_duplicate_sentence_count": 0,
+        "failure_diagnostics": [],
+        "failure_issue_counts": {},
+        "supported_count": 0,
+        "non_factual_count": 0,
+        "advisory_count": 0,
+        "model": "test-auditor",
+        "sentences": [{
+            "text": changed,
+            "verdict": "uncertain",
+            "source_url": "",
+            "quote": "",
+            "reason": "Coverage mismatch.",
+        }],
+    }
+    monkeypatch.setattr(
+        evidence_assistant,
+        "audit_article_claims",
+        lambda *args, **kwargs: fresh,
+    )
+
+    result = evidence_assistant.audit_article_claims_incremental(
+        changed,
+        research_record(),
+        previous,
+    )
+
+    assert result["passed"] is False
+    assert result["coverage_missing_count"] == 1
+    assert result["coverage_unexpected_count"] == 1
+    assert result["coverage_duplicate_count"] == 0
+    assert "sentence coverage" in result["errors"][0]
