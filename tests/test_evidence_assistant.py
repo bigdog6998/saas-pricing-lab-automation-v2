@@ -580,6 +580,10 @@ def test_mislabeled_non_factual_claim_has_specific_failure_code(monkeypatch):
         "sentence_index": 1,
         "audit_record_index": 1,
         "issue_code": "factual_claim_mislabeled_non_factual",
+        "matched_rules": ["evidence_required", "asserted_vendor_fact"],
+        "advice_opening_matched": False,
+        "advice_question_matched": False,
+        "sentence_length": len(sentence),
     }]
 
 
