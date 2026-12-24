@@ -420,8 +420,8 @@ Evidence status: DIRECT
 
 def test_deterministic_unsupported_numbers_become_exact_repair_targets():
     article = (
-        "# Pricing overview\\n\\n"
-        "The survey covered 22 pricing pages, and 11 included AI.\\n"
+        "# Pricing overview\n\n"
+        "The survey covered 22 pricing pages, and 11 included AI.\n"
         "Compare the contract terms before choosing."
     )
     report = {
