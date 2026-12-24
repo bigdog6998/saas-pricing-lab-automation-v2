@@ -70,7 +70,7 @@ def attach_deterministic_number_findings(report, article, quality_result):
             continue
         flagged = [
             number for number in numbers
-            if re.search(r"(?<![\\w.])" + re.escape(number) + r"(?!\\w)", sentence)
+            if re.search(r"(?<![\w.])" + re.escape(number) + r"(?!\w)", sentence)
         ]
         if not flagged:
             continue
