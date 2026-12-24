@@ -446,7 +446,7 @@ def test_deterministic_unsupported_numbers_become_exact_repair_targets():
     assert finding["sentence"] == "The survey covered 22 pricing pages, and 11 included AI."
     assert finding["verdict"] == "unsupported"
     assert finding["issue_type"] == "unverified_numeric_claim"
-    assert "22, 11" in finding["reason"]
+    assert "11, 22" in finding["reason"]
     assert result["summary"]["deterministic_numeric_findings"] == 1
 
 
