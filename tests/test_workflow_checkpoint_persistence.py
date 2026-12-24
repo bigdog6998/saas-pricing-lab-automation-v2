@@ -54,7 +54,7 @@ def test_research_cache_restore_uses_short_lived_validated_artifacts():
     assert "select(.expired == false)" in restore
     assert 'gh run download "$RUN_ID" --name research-cache' in restore
     assert "trying an older snapshot" in restore
-    assert r"[a-z0-9][a-z0-9-]{0,99}\\.json" in restore
+    assert r"[a-z0-9][a-z0-9-]{0,99}\.json" in restore
     assert "path.is_symlink()" in restore
     assert "path.stat().st_size > 1_000_000" in restore
     assert 'record.get("topic_id") != path.stem' in restore
