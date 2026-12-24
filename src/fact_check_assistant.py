@@ -211,9 +211,13 @@ def build_fact_check_report(article, evidence_audit, research_record):
             finding["instruction"] = "KEEP AS GENERAL ADVICE only if it does not imply a vendor or product fact."
         else:
             finding["instruction"] = (
-                "FIX THIS EXACT SENTENCE: use only supplied official evidence to make "
-                "the smallest supported correction. If the evidence does not establish "
-                "the claim, remove it. Do not guess or substitute another fact."
+                "FIX THIS EXACT SENTENCE: use supplied official evidence to correct the claim. "
+                "If the original claim cannot be fixed, check whether another relevant "
+                "fact is directly established by a DIRECT ledger entry and exact source "
+                "excerpt. A replacement candidate in the auditor reason is only a hint; "
+                "verify it independently. Use that relevant fact if fully supported; "
+                "otherwise use safe non-factual connective wording or remove the claim. "
+                "Never guess or substitute an unrelated fact."
             )
         findings.append(finding)
 
@@ -373,7 +377,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
             "Do not try to fix reviewer coverage, duplicate-record, or audit-integrity errors by rewriting article prose; unresolved audit failures remain blocking.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",
             "Do not treat general advice as proof of a vendor feature, price, policy, or guarantee.",
-            "If the approved sources cannot verify a claim, remove that claim rather than inventing or substituting a fact.",
+            "If the original claim cannot be verified, replace it only with a relevant alternative fact already established by a DIRECT ledger entry and exact source excerpt; otherwise use non-factual connective wording or remove it.",
             "Never invent a quotation, source URL, price, feature, plan limit, date, statistic, or entitlement.",
             "The patched article must be independently fact-checked again and independently audited; this report is not approval.",
         ],
