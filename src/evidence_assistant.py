@@ -768,7 +768,7 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Keep each reason to 8 words or fewer to limit response size.
+- Keep each reason concise (up to 24 words). For an unsupported or uncertain sentence, inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the failed wording. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise explain why no supported replacement is available. This is only a handoff hint, never proof. The repair agent must independently verify the candidate against the exact DIRECT entry and source excerpt before using it.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
 - POST-REPAIR CHECK:
   Apply the same evidence rules to every final sentence, including rewritten
@@ -781,9 +781,7 @@ Rules:
   non_factual when they do not assert that a vendor/product actually has a feature,
   price, policy, or outcome. Phrases such as "ask/check/confirm whether a vendor
   offers a feature" are questions for the reader to investigate, not claims that
-  the feature exists. Do not invent facts, sources, quotations, or qualifications,
-  and do not add padding. Remove a sentence when neither a supported factual
-  statement nor useful non-factual guidance is possible. Give each input sentence
+  the feature exists. Do not invent facts, sources, quotations, or qualifications, and do not add padding. A relevant factual replacement may use a different fact already established by a DIRECT ledger entry, provided its exact scope and qualifications are preserved. If no such fact exists, remove the sentence when neither a supported factual statement nor useful non-factual guidance is possible. Give each input sentence
   one verdict, exactly once, without adding, omitting, or rewriting audit records.
 - Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
