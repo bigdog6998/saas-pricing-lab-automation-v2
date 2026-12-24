@@ -46,7 +46,7 @@ def test_research_cache_restore_uses_short_lived_validated_artifacts():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest short-lived research cache"
     assert marker in workflow
-    restore = workflow.split(marker, 1)[1].split("\\n      - name:", 1)[0]
+    restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
     assert "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in restore
     assert 'actions/artifacts?name=research-cache&per_page=100' in restore
@@ -66,7 +66,7 @@ def test_research_cache_is_saved_only_after_complete_state_verification():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Save short-lived research cache"
     assert marker in workflow
-    save = workflow.split(marker, 1)[1].split("\\n      - name:", 1)[0]
+    save = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
     assert "always()" in save
     assert "github.event_name != 'pull_request'" in save
