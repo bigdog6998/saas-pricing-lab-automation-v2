@@ -47,7 +47,7 @@ def _reviewed_live_payload(article_result):
         and isinstance(article_result.get("article_sha256"), str)
         and re.fullmatch(r"[0-9a-f]{64}", article_result["article_sha256"]) is not None
         and hashlib.sha256(
-            title.encode("utf-8") + b"\\0" + markdown_text.encode("utf-8")
+            title.encode("utf-8") + b"\0" + markdown_text.encode("utf-8")
         ).hexdigest() == article_result["article_sha256"]
     )
 
