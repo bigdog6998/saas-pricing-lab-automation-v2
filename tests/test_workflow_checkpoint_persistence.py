@@ -32,7 +32,7 @@ def test_shared_gemini_ledger_restore_uses_newest_main_workflow_artifact():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest valid shared Gemini usage ledger"
     assert marker in workflow
-    ledger_restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
+    restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
     assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in ledger_restore
     assert "gh api --paginate" in ledger_restore
@@ -55,8 +55,8 @@ def test_research_cache_restore_uses_short_lived_validated_artifacts():
     assert 'gh run download "$RUN_ID" --name research-cache' in restore
     assert "trying an older snapshot" in restore
     assert 'python -m src.research_cache_artifact restore "$RESTORE_DIR" data/research' in restore
-    assert "Full application cache validation remains mandatory" in workflow or "Full cache validation remains mandatory" in restore
-
+    helper = Path("src/research_cache_artifact.py").read_text(encoding="utf-8")
+    assert "Full application cache validation remains mandatory before reuse." in helper
 def test_research_cache_is_saved_only_after_complete_state_verification():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Save short-lived research cache"
