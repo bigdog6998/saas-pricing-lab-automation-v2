@@ -171,6 +171,8 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "ask/check/confirm whether a vendor" in client.captured["prompt"]
     assert " ".join(client.captured["prompt"].split()).find("never disguise a factual claim as editorial prose") >= 0
     assert "Remove a sentence when neither" in client.captured["prompt"]
+    assert "Replacement candidate:" in client.captured["prompt"]
+    assert "This is only a handoff hint, never proof" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
