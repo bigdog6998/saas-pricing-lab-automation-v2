@@ -474,9 +474,11 @@ def audit_article_claims_incremental(
         "errors": sorted(set(fresh_errors)),
         "sentence_count": len(final_sentences),
         "reviewed_count": len(merged),
-        "coverage_missing_count": 0,
-        "coverage_unexpected_count": 0,
-        "coverage_duplicate_count": 0,
+        # Preserve fresh-audit integrity counters. The incremental result
+        # must not hide a coverage mismatch behind hard-coded zeroes.
+        "coverage_missing_count": fresh.get("coverage_missing_count", 0) if fresh else 0,
+        "coverage_unexpected_count": fresh.get("coverage_unexpected_count", 0) if fresh else 0,
+        "coverage_duplicate_count": fresh.get("coverage_duplicate_count", 0) if fresh else 0,
         "article_duplicate_sentence_count": sum(
             max(0, count - 1)
             for count in __import__("collections").Counter(
