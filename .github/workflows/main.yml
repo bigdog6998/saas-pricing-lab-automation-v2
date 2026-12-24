@@ -187,6 +187,85 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: python -m src.dropbox_backup_workflow
 
+      # Research cache is kept separately from the 90-day progress snapshot because
+      # it contains fetched source text. Keep only a short-lived artifact and
+      # accept only flat, size-bounded JSON cache files with safe topic IDs.
+      - name: Restore newest short-lived research cache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=research-cache&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
+            | awk '!seen[$0]++')
+          RESTORED_CACHE=false
+
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if ! gh run download "$RUN_ID" --name research-cache --dir "$RESTORE_DIR"; then
+                echo "::warning::Research cache artifact from run $RUN_ID could not be downloaded; trying an older snapshot."
+                continue
+              fi
+
+              if python - "$RESTORE_DIR" <<'PY'
+          import json
+          import re
+          import shutil
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          target = Path("data/research")
+          valid = []
+          for path in root.iterdir():
+              if path.is_symlink() or not path.is_file():
+                  continue
+              if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}\.json", path.name):
+                  continue
+              try:
+                  if path.stat().st_size > 1_000_000:
+                      continue
+                  record = json.loads(
+                      path.read_text(encoding="utf-8"),
+                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")),
+                  )
+                  if not isinstance(record, dict) or record.get("topic_id") != path.stem:
+                      continue
+              except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+                  continue
+              valid.append(path)
+
+          if valid:
+              target.mkdir(parents=True, exist_ok=True)
+              for path in valid:
+                  destination = target / path.name
+                  if destination.is_symlink():
+                      raise SystemExit("Refusing to overwrite a symlinked research cache file.")
+                  shutil.copyfile(path, destination)
+              print(f"Restored {len(valid)} structurally safe research cache file(s). Full cache validation remains mandatory before reuse.")
+          else:
+              raise SystemExit("No structurally safe research cache files were found in this artifact.")
+          PY
+              then
+                RESTORED_CACHE=true
+                break
+              fi
+              echo "::warning::Research cache artifact from run $RUN_ID contained no usable cache files; trying an older snapshot."
+            done <<< "$RUN_IDS"
+          fi
+
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED_CACHE" != "true" ]; then
+            echo "No usable short-lived research cache artifact was found; the pipeline will research normally."
+          fi
+
+
       # Restore the authoritative repository-wide Gemini ledger after
       # progress/Dropbox recovery so neither can overwrite newer shared usage.
       - name: Restore newest valid shared Gemini usage ledger
@@ -368,6 +447,17 @@ jobs:
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
         run: python -m src.dropbox_backup_workflow
+
+      # Fetched source text is sensitive working material, so retain this
+      # reusable cache for only two days and keep it out of the 90-day state artifact.
+      - name: Save short-lived research cache
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-cache
+          path: data/research/
+          retention-days: 2
+          if-no-files-found: ignore
 
       - name: Save progress even when article processing fails
         if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.verify_state.outputs.state_ready == 'true'
