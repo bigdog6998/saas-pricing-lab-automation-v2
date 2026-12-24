@@ -724,3 +724,30 @@ def test_repair_patch_must_match_its_own_numbered_finding():
                 {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
             ],
         )
+
+
+
+def test_repair_targets_include_deterministic_numeric_findings():
+    sentence = "The survey covered 22 pricing pages."
+    report = {
+        "passed": False,
+        "findings": [],
+        "deterministic_findings": [{
+            "sentence_number": 1,
+            "sentence": sentence,
+            "verdict": "unsupported",
+            "source_url": "",
+            "evidence_quote": "",
+            "reason": "The number 22 is absent from the original fetched sources.",
+            "issue_type": "unverified_numeric_claim",
+            "repair_action": "verify_against_supplied_original_source_or_remove",
+        }],
+    }
+
+    targets = _actionable_repair_targets(report)
+
+    assert len(targets) == 1
+    assert targets[0]["sentence"] == sentence
+    assert targets[0]["verdict"] == "unsupported"
+    assert targets[0]["issue_type"] == "unverified_numeric_claim"
+    assert _actionable_repair_findings(report) == [sentence]
