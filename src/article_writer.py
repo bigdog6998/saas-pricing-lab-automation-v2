@@ -592,13 +592,13 @@ def write_article(
         if pipeline_contract["editorial_policy"]["minimum_words"] != minimum_words:
             raise ValueError("Writer completeness floor does not match the pipeline contract.")
 
-    # Use Flash as the economical primary model. Carbon is reserved for
-    # transient API failures; the independent evidence and editorial gates
-    # remain authoritative and block any inadequate draft.
-    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-3.8-flash").strip()
+    # Article drafting is a high-value editorial task: use Google's current
+    # frontier analytical model with its strongest supported reasoning level.
+    # Keep the faster Flash model as a transient-error fallback only.
+    model = os.getenv("GEMINI_WRITER_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
         "GEMINI_WRITER_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-4-carbon"),
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     generation_config = genai_types.GenerateContentConfig(
         max_output_tokens=32768,
