@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 MAX_CACHE_FILE_BYTES = 1_000_000
-CACHE_FILENAME = re.compile(r"[a-z0-9][a-z0-9-]{0,99}\.json\\Z")
+CACHE_FILENAME = re.compile(r"[a-z0-9][a-z0-9-]{0,99}\.json\Z")
 
 
 def _reject_json_constant(value):
