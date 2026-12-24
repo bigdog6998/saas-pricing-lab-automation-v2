@@ -643,12 +643,12 @@ LEDGER CONSTRAINTS:
     if not isinstance(api_key, str) or not api_key.strip():
         raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
     # Repair emits compact exact-span patches, not a replacement article.
-    # Use Flash first; Carbon is reserved for transient API failures. Exact-span
-    # patch validation and the independent re-audit remain mandatory.
-    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-3.8-flash").strip()
+    # Keep the frontier repair model; Flash remains a transient-error fallback.
+    # Exact-span patch validation and the independent re-audit remain mandatory.
+    model = os.getenv("GEMINI_REPAIR_MODEL", "gemini-4-carbon").strip()
     fallback_model = os.getenv(
         "GEMINI_REPAIR_FALLBACK_MODEL",
-        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-4-carbon"),
+        os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
     ).strip()
     if not model or not fallback_model:
         raise RuntimeError("Gemini repair model configuration is invalid.")
@@ -659,11 +659,10 @@ LEDGER CONSTRAINTS:
     )
     try:
         # The repair prompt includes the complete draft, fact-check report,
-        # evidence ledger, safeguards, and source records. High thinking can
-        # consume the entire 32K output budget before returning article text.
-        # Keep the full evidence and bounded output allowance. Low thinking
-        # leaves room for compact JSON patches; Carbon is used only if Flash
-        # encounters a retryable API failure. Independent gates remain intact.
+        # evidence ledger, safeguards, and source records. Keep generation
+        # budgets bounded so large evidence prompts leave room for JSON patches.
+        # Use medium thinking to balance careful correction with compact output.
+        # Independent deterministic and editorial gates remain mandatory.
         repair_patch_schema = {
             "type": "OBJECT",
             "properties": {
@@ -692,14 +691,14 @@ LEDGER CONSTRAINTS:
             max_output_tokens=4096,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
-            thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
+            thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
         )
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
             config=generation_config,
             max_attempts=2,
             fallback_max_attempts=1,
-            allow_fallback=True,
+            allow_fallback=False,
         )
 
         def read_repair_text(candidate):
