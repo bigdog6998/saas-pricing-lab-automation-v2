@@ -164,6 +164,9 @@ class WordPressProductionClient:
 
     def create_published_post(self, topic_id, title, content):
         """Publish once, recover an identical published post, never blindly retry."""
+        # Verify the dedicated account and its live-publishing capability on
+        # every invocation, before even a recovery lookup.
+        self.verify_current_user()
         slug = self._validate_article(topic_id, title, content)
         existing = self._lookup(slug)
         if len(existing) > 1:
