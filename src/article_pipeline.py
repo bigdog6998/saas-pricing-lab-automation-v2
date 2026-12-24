@@ -58,7 +58,10 @@ from .evidence_assistant import (
     audit_article_claims,
     audit_article_claims_incremental,
 )
-from .fact_check_assistant import build_fact_check_report
+from .fact_check_assistant import (
+    build_fact_check_report,
+    attach_deterministic_number_findings,
+)
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
@@ -1539,6 +1542,9 @@ def create_article(
             research_record=research_record,
             existing_articles=existing_articles,
         )
+        fact_check_report = attach_deterministic_number_findings(
+            fact_check_report, article_record["article"], quality_result
+        )
         editorial_quality_passed = quality_result.get("passed") is True
 
         quality_result["article_preflight"] = preflight_report
@@ -1555,7 +1561,7 @@ def create_article(
             quality_result["passed"] = False
         if not fact_check_report.get("passed"):
             quality_result["errors"].append(
-                "Fact-check report detected incomplete sentence coverage or audit-integrity failures."
+                "Fact-check report detected unsupported claims or audit-integrity failures."
             )
             quality_result["passed"] = False
 
@@ -1740,6 +1746,9 @@ def create_article(
                 research_record=research_record,
                 existing_articles=existing_articles,
             )
+            fact_check_report = attach_deterministic_number_findings(
+                fact_check_report, repaired_text, quality_result
+            )
             editorial_quality_passed = quality_result.get("passed") is True
             quality_result["article_preflight"] = preflight_report
             quality_result["single_source_disclosure"] = single_source_disclosure_report
@@ -1755,7 +1764,7 @@ def create_article(
                 quality_result["passed"] = False
             if not fact_check_report.get("passed"):
                 quality_result["errors"].append(
-                    "Post-repair fact-check detected incomplete sentence coverage or audit-integrity failures."
+                    "Post-repair fact-check detected unsupported claims or audit-integrity failures."
                 )
                 quality_result["passed"] = False
             assistant_report = run_assistant_suite(
