@@ -28,24 +28,24 @@ def test_verified_checkpoint_is_backed_up_after_pipeline_failure():
     assert "steps.verify_state.outputs.state_ready == 'true'" in backup
 
 
-def test_shared_gemini_ledger_restore_uses_newest_main_workflow_artifact():
+def test_shared_gemini_restore_uses_newest_main_workflow_artifact():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest valid shared Gemini usage ledger"
     assert marker in workflow
     restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
-    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in ledger_restore
-    assert "gh api --paginate" in ledger_restore
-    assert "select(.expired == false)" in ledger_restore
-    assert 'gh run download "$RUN_ID" --name gemini-usage-state' in ledger_restore
-    assert "trying an older completed run" in ledger_restore
+    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in restore
+    assert "gh api --paginate" in restore
+    assert "select(.expired == false)" in restore
+    assert 'gh run download "$RUN_ID" --name gemini-usage-state' in restore
+    assert "trying an older completed run" in restore
 
 
 
 def test_research_cache_restore_uses_short_lived_validated_artifacts():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest short-lived research cache"
-    assert marker in workflow
+    restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
     restore = workflow.split(marker, 1)[1].split("\\n      - name:", 1)[0]
 
     assert "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in restore
