@@ -71,3 +71,17 @@ def test_research_cache_is_saved_only_after_complete_state_verification():
     assert "path: data/research/" in save
     assert "retention-days: 2" in save
     assert "if-no-files-found: ignore" in save
+
+
+def test_isolated_smoke_test_can_preserve_only_checkout_local_research_cache():
+    smoke_workflow = Path(".github/workflows/article-pipeline-smoke-test.yml").read_text(encoding="utf-8")
+    smoke_script = Path("src/article_pipeline_smoke_test.py").read_text(encoding="utf-8")
+
+    assert "SPL_SMOKE_RESEARCH_CACHE_DIR: ${{ github.workspace }}/data/research" in smoke_workflow
+    assert "name: research-cache" in smoke_workflow
+    assert "retention-days: 2" in smoke_workflow
+    assert "if: always() && github.ref == 'refs/heads/main'" in smoke_workflow
+    assert "path: data/research/" in smoke_workflow
+    assert "cache_dir.relative_to(Path.cwd().resolve())" in smoke_script
+    assert "Smoke research cache directory must remain inside the disposable checkout." in smoke_script
+    assert "cache_dir = root / \"research-cache\"" in smoke_script
