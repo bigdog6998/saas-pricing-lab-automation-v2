@@ -78,10 +78,10 @@ def restore_cache_artifact(artifact_dir, target_dir):
                 delete=False,
             ) as handle:
                 temp_path = Path(handle.name)
+                staged.append((temp_path, target / name))
                 handle.write(raw)
                 handle.flush()
                 os.fsync(handle.fileno())
-            staged.append((temp_path, target / name))
 
         for temporary, destination in staged:
             if destination.is_symlink():
