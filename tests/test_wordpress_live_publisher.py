@@ -15,7 +15,7 @@ def reviewed_article():
         "the main CRM pricing considerations and helps buyers compare plans "
         "using source-verified details.</p>"
     )
-    digest = hashlib.sha256(title.encode("utf-8") + b"\\0" + body.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(title.encode("utf-8") + b"\0" + body.encode("utf-8")).hexdigest()
     contract = build_pipeline_contract(title, "Research official CRM pricing and plan details.")
     gate_report = aggregate_gate_results([
         make_gate_result(name, "PASS") for name in REQUIRED_GATES
