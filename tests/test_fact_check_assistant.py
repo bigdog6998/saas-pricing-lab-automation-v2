@@ -80,6 +80,7 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert report["findings"][0]["instruction"].startswith("KEEP")
     assert report["findings"][1]["instruction"].startswith("FIX")
     assert report["findings"][1]["issue_type"] == "unsupported_fact"
+    assert "another relevant" in report["findings"][1]["instruction"]
     assert report["findings"][1]["repair_action"] == "remove_or_narrow_to_direct_evidence"
     assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["repair_instructions"][-1]

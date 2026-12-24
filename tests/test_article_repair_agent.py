@@ -279,6 +279,8 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "REPLACEMENT-AND-READABILITY RULE" in prompts[0]
     assert "genuinely non-factual connective/editorial prose" in prompts[0]
     assert "Never add generic padding" in prompts[0]
+    assert "different fact from the failed claim" in prompts[0]
+    assert "Replacement candidate:' hint" in prompts[0]
     assert "downstream independent evidence audit and fact-checker" in prompts[0]
     assert "Return an empty patches array" in prompts[0]
     assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
