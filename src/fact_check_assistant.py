@@ -21,6 +21,99 @@ def _normalise(sentence):
     return " ".join(sentence.split()).casefold()
 
 
+def attach_deterministic_number_findings(report, article, quality_result):
+    """Add deterministic numeric failures as exact, actionable repair targets.
+
+    The AI sentence audit and deterministic source-number check are independent.
+    A number can fail the latter even when the former labels its sentence supported.
+    Keep coverage accounting untouched while handing those exact sentences to repair.
+    """
+    if not isinstance(report, dict) or not isinstance(article, str):
+        raise ValueError("Numeric repair handoff requires a fact-check report and article.")
+    if not isinstance(quality_result, dict):
+        raise ValueError("Numeric repair handoff requires structured quality results.")
+    numbers = quality_result.get("unsupported_numbers", [])
+    if not isinstance(numbers, list):
+        raise ValueError("Unsupported-number diagnostics must be a list.")
+    numbers = sorted({
+        value for value in numbers
+        if isinstance(value, str) and value.strip()
+    })
+    if not numbers:
+        report["deterministic_findings"] = []
+        return report
+
+    existing = report.get("findings", [])
+    if not isinstance(existing, list):
+        raise ValueError("Fact-check report findings must be a list.")
+    already_actionable = {
+        " ".join(item.get("sentence", "").split()).casefold()
+        for item in existing
+        if isinstance(item, dict)
+        and item.get("verdict") in {"unsupported", "uncertain"}
+        and isinstance(item.get("sentence"), str)
+    }
+    next_number = max(
+        [
+            item.get("sentence_number", index)
+            for index, item in enumerate(existing, start=1)
+            if isinstance(item, dict)
+            and isinstance(item.get("sentence_number", index), int)
+            and not isinstance(item.get("sentence_number", index), bool)
+        ] or [0]
+    ) + 1
+    supplemental = []
+    seen = set()
+    for sentence in article_sentences(article):
+        normalized = " ".join(sentence.split()).casefold()
+        if not sentence.strip() or normalized in already_actionable or normalized in seen:
+            continue
+        flagged = [
+            number for number in numbers
+            if re.search(r"(?<![\\w.])" + re.escape(number) + r"(?!\\w)", sentence)
+        ]
+        if not flagged:
+            continue
+        seen.add(normalized)
+        supplemental.append({
+            "sentence_number": next_number + len(supplemental),
+            "sentence": sentence,
+            "verdict": "unsupported",
+            "source_url": "",
+            "evidence_quote": "",
+            "reason": (
+                "The deterministic source-evidence check could not find these "
+                "numeric values in the supplied original source text: "
+                + ", ".join(flagged[:12])
+            )[:200],
+            "issue_type": "unverified_numeric_claim",
+            "repair_action": "verify_against_supplied_original_source_or_remove",
+            "instruction": (
+                "FIX THIS EXACT SENTENCE: verify every flagged number against the "
+                "supplied original fetched sources. If the exact numeric claim is not "
+                "directly supported there, remove the number and unsupported claim. "
+                "Do not estimate, infer, or substitute another number."
+            ),
+        })
+
+    report["deterministic_findings"] = supplemental
+    if supplemental:
+        report["passed"] = False
+        report["status"] = "corrections_required"
+        summary = report.get("summary")
+        if isinstance(summary, dict):
+            summary["deterministic_numeric_findings"] = len(supplemental)
+        instructions = report.get("repair_instructions")
+        if isinstance(instructions, list):
+            instructions.insert(
+                0,
+                "Also repair every deterministic numeric finding: verify each exact number in the original fetched sources or remove the unsupported numerical claim.",
+            )
+    else:
+        report["deterministic_findings"] = []
+    return report
+
+
 def build_fact_check_report(article, evidence_audit, research_record):
     """Build sentence-level correction findings and audit-integrity diagnostics."""
     if not isinstance(article, str) or not article.strip():
