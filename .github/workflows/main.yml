@@ -214,7 +214,6 @@ jobs:
               fi
 
               if python -m src.research_cache_artifact restore "$RESTORE_DIR" data/research; then
-              then
                 RESTORED_CACHE=true
                 break
               fi
