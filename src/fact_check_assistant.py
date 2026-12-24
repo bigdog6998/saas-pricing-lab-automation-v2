@@ -5,6 +5,7 @@ bounded correction instructions. It never upgrades a verdict, creates evidence,
 rewrites the article, or grants approval.
 """
 from collections import Counter
+import re
 
 from .evidence_assistant import article_sentences
 from .quotation_matching import quote_matches_source
