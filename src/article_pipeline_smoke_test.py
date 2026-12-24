@@ -118,8 +118,18 @@ def main() -> int:
         root = Path(temp)
         progress_path = root / "progress.json"
         registry_path = root / "topics.json"
-        cache_dir = root / "research-cache"
-        cache_dir.mkdir()
+        configured_cache_dir = os.environ.get("SPL_SMOKE_RESEARCH_CACHE_DIR")
+        if configured_cache_dir:
+            cache_dir = Path(configured_cache_dir).resolve()
+            try:
+                cache_dir.relative_to(Path.cwd().resolve())
+            except ValueError as error:
+                raise RuntimeError(
+                    "Smoke research cache directory must remain inside the disposable checkout."
+                ) from error
+        else:
+            cache_dir = root / "research-cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
 
         # Redirect every persistent state operation used by the pipeline.
         original_find_duplicate = topic_manager.find_duplicate_topic
@@ -393,7 +403,8 @@ def main() -> int:
                                 f"{str(report.get('status', 'not reported'))[:30]}"
                             )
             print("Generated article and research content: not displayed")
-            print("Temporary test workspace: discarded when the run ends")
+            print("Temporary checkpoints and topic registry: discarded when the run ends")
+            print("Research cache: retained only when an explicit in-checkout test path is configured")
             return 1
 
         # Confirm the run wrote only inside this disposable directory.
@@ -407,6 +418,7 @@ def main() -> int:
         print("Article drafting and validation: completed")
         print("Editorial quality gate: passed")
         print("Checkpoint and topic registration: temporary workspace only")
+        print(f"Research cache files created: {sum(1 for item in cache_dir.iterdir() if item.is_file())}")
         print("WordPress requests or writes: 0")
         print("WordPress drafts created: 0")
         print("Public publishing: 0")
