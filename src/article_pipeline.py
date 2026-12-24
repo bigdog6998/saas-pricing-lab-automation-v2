@@ -58,7 +58,10 @@ from .evidence_assistant import (
     audit_article_claims,
     audit_article_claims_incremental,
 )
-from .fact_check_assistant import (\n    build_fact_check_report,\n    attach_deterministic_number_findings,\n)
+from .fact_check_assistant import (
+    build_fact_check_report,
+    attach_deterministic_number_findings,
+)
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
