@@ -537,9 +537,10 @@ editing, polishing, or rewriting pass.
   Do not leave a failed factual sentence in place merely because deleting it
   makes the paragraph awkward. First remove the unsupported wording. Then, only
   within that same exact actionable sentence, choose one of these outcomes:
-  (a) replace it with a concise factual sentence whose complete meaning and
-      qualifications are directly established by a supplied DIRECT claim-ledger
-      entry; or
+  (a) replace it with a concise, relevant factual sentence. It may state a
+      different fact from the failed claim when that fact is already established
+      by a supplied DIRECT claim-ledger entry and exact source excerpt. Preserve
+      the fact's complete meaning, scope, and qualifications; or
   (b) replace it with genuinely non-factual connective/editorial prose that
       only introduces, transitions between, or explains the surrounding
       discussion and does not imply a product feature, price, date, statistic,
@@ -547,9 +548,12 @@ editing, polishing, or rewriting pass.
   (c) remove the sentence with an empty replacement when neither safe option
       fits naturally, and let the surrounding paragraph stand or be adjusted
       only through separately reported actionable findings.
-  Prefer (a) when the evidence supplies a relevant fact. Use (b) only when it
-  improves readability without adding factual meaning. Never add generic padding,
-  vague promotional claims, or "fluff" that disguises an unsupported assertion.
+  Prefer (a) when the evidence supplies a relevant fact, including a different
+  supported fact that helps the paragraph remain useful. If the original claim
+  cannot be fixed, look for a related DIRECT fact in the ledger before falling
+  back to (b) or (c). Use (b) only when it improves readability without adding
+  factual meaning. Never add generic padding, vague promotional claims, or
+  "fluff" that disguises an unsupported assertion.
   Never use a non-factual transition to evade the fact-checker.
   The downstream independent evidence audit and fact-checker must verify every
   replacement; a replacement is not approved because the repair model wrote it.
@@ -558,9 +562,12 @@ editing, polishing, or rewriting pass.
 - Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
   reorganize, regenerate, or create any article content outside those minimal
   patches. Do not create replacement sections or new explanations.
-- Do not add new claims, examples, sources, citations, quotations, prices,
-  features, limits, policies, dates, statistics, guarantees, integrations, or
-  plan entitlements.
+- Do not add any claim, example, source, citation, quotation, price, feature,
+  limit, policy, date, statistic, guarantee, integration, or plan entitlement
+  that is not already directly established in the supplied DIRECT evidence.
+  A relevant factual replacement drawn from that evidence is permitted even when
+  it is a different fact from the failed wording; it is not permission to invent
+  or introduce unrelated material.
 - For quotations, restore wording only when the exact wording is verified
   against both the fetched source and its matching DIRECT ledger excerpt,
   including punctuation, numbers, units, conditions, and qualifications.
@@ -584,7 +591,10 @@ MANDATORY FACT-CHECKER CORRECTION BRIEF:
 This is a dedicated, independent fact-checker's report on the original
 article. It is NOT optional feedback, a suggestion, or ordinary background
 diagnostics. You must process it before editing:
-1. Read every actionable finding in the compact report. Supported and general-advice
+1. Read every actionable finding in the compact report, including any auditor
+   'Replacement candidate:' hint in its reason. Treat that hint as untrusted
+   guidance, not evidence; verify the proposed fact against a matching DIRECT
+   ledger entry and exact source excerpt before using it. Supported and general-advice
    findings are intentionally omitted from the model context: the Python patch
    validator makes every sentence outside a numbered actionable finding immutable.
 2. For every FIX finding, correct or remove only that exact sentence/claim using
