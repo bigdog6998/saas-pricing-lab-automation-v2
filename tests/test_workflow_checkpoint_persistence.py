@@ -57,6 +57,7 @@ def test_research_cache_restore_uses_short_lived_validated_artifacts():
     assert 'python -m src.research_cache_artifact restore "$RESTORE_DIR" data/research' in restore
     helper = Path("src/research_cache_artifact.py").read_text(encoding="utf-8")
     assert "Full application cache validation remains mandatory before reuse." in helper
+
 def test_research_cache_is_saved_only_after_complete_state_verification():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Save short-lived research cache"
