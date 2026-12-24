@@ -49,7 +49,7 @@ def test_automation_disabled_refuses_to_run(monkeypatch):
 def test_public_auto_publish_flag_fails_closed(monkeypatch):
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", True)
-    with pytest.raises(PermissionError, match="not implemented"):
+    with pytest.raises(PermissionError, match="separate production publishing gate"):
         job_runner.run_configured_job(json.dumps(valid_job()))
 
 
@@ -832,3 +832,11 @@ def test_approved_domains_do_not_become_vendor_identity_by_default():
     validated = job_runner.validate_article_job(job)
     assert validated["vendor_domains"] == []
     assert "independent.example" in validated["approved_domains"]
+
+
+def test_production_publishing_gate_cannot_be_enabled_alone(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_PRODUCTION_PUBLISHING", True)
+    with pytest.raises(PermissionError, match="cannot be enabled without ALLOW_AUTOPUBLISH"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
