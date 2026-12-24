@@ -178,6 +178,15 @@ jobs:
             fi
           fi
 
+      - name: Restore newest Dropbox snapshot when connected
+        if: github.ref == 'refs/heads/main' && vars.DROPBOX_BACKUP_ENABLED == 'true' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_restore == true))
+        env:
+          DROPBOX_BACKUP_ACTION: restore
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: python -m src.dropbox_backup_workflow
+
       # Research cache is kept separately from the 90-day progress snapshot because
       # it contains fetched source text. Keep only a short-lived artifact and
       # accept only flat, size-bounded JSON cache files with safe topic IDs.
@@ -188,9 +197,9 @@ jobs:
         run: |
           set -euo pipefail
           RESTORE_DIR=$(mktemp -d)
-          RUN_IDS=$(gh api --paginate \\
-            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=research-cache&per_page=100" \\
-            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \\
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=research-cache&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
             | awk '!seen[$0]++')
           RESTORED_CACHE=false
 
@@ -217,7 +226,7 @@ jobs:
           for path in root.iterdir():
               if path.is_symlink() or not path.is_file():
                   continue
-              if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}\\.json", path.name):
+              if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}\.json", path.name):
                   continue
               try:
                   if path.stat().st_size > 1_000_000:
@@ -256,14 +265,6 @@ jobs:
             echo "No usable short-lived research cache artifact was found; the pipeline will research normally."
           fi
 
-      - name: Restore newest Dropbox snapshot when connected
-        if: github.ref == 'refs/heads/main' && vars.DROPBOX_BACKUP_ENABLED == 'true' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_dropbox_restore == true))
-        env:
-          DROPBOX_BACKUP_ACTION: restore
-          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
-          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-        run: python -m src.dropbox_backup_workflow
 
       # Restore the authoritative repository-wide Gemini ledger after
       # progress/Dropbox recovery so neither can overwrite newer shared usage.
