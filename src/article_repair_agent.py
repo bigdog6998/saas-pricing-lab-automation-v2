@@ -661,7 +661,7 @@ LEDGER CONSTRAINTS:
         # The repair prompt includes the complete draft, fact-check report,
         # evidence ledger, safeguards, and source records. Keep generation
         # budgets bounded so large evidence prompts leave room for JSON patches.
-        # Use medium thinking to balance careful correction with compact output.
+        # Use low thinking for repair so reasoning cannot consume the entire output allowance.
         # Independent deterministic and editorial gates remain mandatory.
         repair_patch_schema = {
             "type": "OBJECT",
@@ -691,7 +691,7 @@ LEDGER CONSTRAINTS:
             max_output_tokens=8192,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
-            thinking_config=genai_types.ThinkingConfig(thinking_level="medium"),
+            thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
         )
         response, used_model = generate_content_with_fallback(
             client, prompt, model, fallback_model,
