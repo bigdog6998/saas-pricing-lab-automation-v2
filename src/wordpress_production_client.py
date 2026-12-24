@@ -162,6 +162,24 @@ class WordPressProductionClient:
             raise WordPressError("WordPress returned an invalid production post lookup.")
         return result
 
+    def find_verified_published_post(self, topic_id, title, content):
+        """Read-only recovery lookup; never creates or updates a post."""
+        self.verify_current_user()
+        slug = self._validate_article(topic_id, title, content)
+        existing = self._lookup(slug)
+        if not existing:
+            return None
+        if len(existing) != 1 or not self._matches(existing[0], slug, title, content):
+            raise WordPressConflictError(
+                "A production post exists for this topic marker but does not exactly match the reviewed article."
+            )
+        return {
+            "post_id": existing[0]["id"],
+            "slug": slug,
+            "status": "publish",
+            "recovered": True,
+        }
+
     def create_published_post(self, topic_id, title, content):
         """Publish once, recover an identical published post, never blindly retry."""
         # Verify the dedicated account and its live-publishing capability on
