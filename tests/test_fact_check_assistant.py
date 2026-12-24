@@ -1,6 +1,6 @@
 import pytest
 
-from src.fact_check_assistant import build_fact_check_report as _build_fact_check_report
+from src.fact_check_assistant import (\n    build_fact_check_report as _build_fact_check_report,\n    attach_deterministic_number_findings,\n)
 
 
 DEFAULT_URL = "https://vendor.example/pricing"
@@ -412,3 +412,69 @@ Evidence status: DIRECT
     )
     assert report["passed"] is True
     assert len(report["findings"][0]["evidence_quote"]) == 300
+
+
+
+def test_deterministic_unsupported_numbers_become_exact_repair_targets():
+    article = (
+        "# Pricing overview\\n\\n"
+        "The survey covered 22 pricing pages, and 11 included AI.\\n"
+        "Compare the contract terms before choosing."
+    )
+    report = {
+        "passed": True,
+        "status": "pass",
+        "findings": [{
+            "sentence_number": 1,
+            "sentence": "The survey covered 22 pricing pages, and 11 included AI.",
+            "verdict": "supported",
+        }],
+        "summary": {},
+        "repair_instructions": [],
+    }
+
+    result = attach_deterministic_number_findings(
+        report,
+        article,
+        {"unsupported_numbers": ["22", "11"]},
+    )
+
+    assert result["passed"] is False
+    assert result["status"] == "corrections_required"
+    assert len(result["deterministic_findings"]) == 1
+    finding = result["deterministic_findings"][0]
+    assert finding["sentence"] == "The survey covered 22 pricing pages, and 11 included AI."
+    assert finding["verdict"] == "unsupported"
+    assert finding["issue_type"] == "unverified_numeric_claim"
+    assert "22, 11" in finding["reason"]
+    assert result["summary"]["deterministic_numeric_findings"] == 1
+
+
+def test_deterministic_numeric_handoff_does_not_duplicate_existing_actionable_sentence():
+    sentence = "The plan costs $20 monthly."
+    report = {
+        "passed": False,
+        "findings": [{
+            "sentence_number": 1,
+            "sentence": sentence,
+            "verdict": "unsupported",
+        }],
+        "summary": {},
+        "repair_instructions": [],
+    }
+
+    result = attach_deterministic_number_findings(
+        report, sentence, {"unsupported_numbers": ["20"]}
+    )
+
+    assert result["deterministic_findings"] == []
+    assert result["passed"] is False
+
+
+def test_deterministic_numeric_handoff_is_empty_when_no_numbers_fail():
+    report = {"passed": True, "findings": [], "summary": {}, "repair_instructions": []}
+    result = attach_deterministic_number_findings(
+        report, "Compare the options carefully.", {"unsupported_numbers": []}
+    )
+    assert result["passed"] is True
+    assert result["deterministic_findings"] == []
