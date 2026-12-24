@@ -28,24 +28,23 @@ def test_verified_checkpoint_is_backed_up_after_pipeline_failure():
     assert "steps.verify_state.outputs.state_ready == 'true'" in backup
 
 
-def test_shared_gemini_ledger_restore_uses_newest_main_workflow_artifact():
+def test_shared_gemini_restore_uses_newest_main_workflow_artifact():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest valid shared Gemini usage ledger"
     assert marker in workflow
-    ledger_restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
+    restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
-    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in ledger_restore
-    assert "gh api --paginate" in ledger_restore
-    assert "select(.expired == false)" in ledger_restore
-    assert 'gh run download "$RUN_ID" --name gemini-usage-state' in ledger_restore
-    assert "trying an older completed run" in ledger_restore
+    assert 'actions/artifacts?name=gemini-usage-state&per_page=100' in restore
+    assert "gh api --paginate" in restore
+    assert "select(.expired == false)" in restore
+    assert 'gh run download "$RUN_ID" --name gemini-usage-state' in restore
+    assert "trying an older completed run" in restore
 
 
 
 def test_research_cache_restore_uses_short_lived_validated_artifacts():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     marker = "- name: Restore newest short-lived research cache"
-    assert marker in workflow
     restore = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
 
     assert "if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in restore
@@ -54,13 +53,9 @@ def test_research_cache_restore_uses_short_lived_validated_artifacts():
     assert "select(.expired == false)" in restore
     assert 'gh run download "$RUN_ID" --name research-cache' in restore
     assert "trying an older snapshot" in restore
-    assert r"[a-z0-9][a-z0-9-]{0,99}\.json" in restore
-    assert "path.is_symlink()" in restore
-    assert "path.stat().st_size > 1_000_000" in restore
-    assert 'record.get("topic_id") != path.stem' in restore
-    assert "Full cache validation remains mandatory before reuse" in restore
-    assert "No usable short-lived research cache artifact was found" in restore
-
+    assert 'python -m src.research_cache_artifact restore "$RESTORE_DIR" data/research' in restore
+    helper = Path("src/research_cache_artifact.py").read_text(encoding="utf-8")
+    assert "Full application cache validation remains mandatory before reuse." in helper
 
 def test_research_cache_is_saved_only_after_complete_state_verification():
     workflow = WORKFLOW.read_text(encoding="utf-8")

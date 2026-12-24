@@ -213,46 +213,7 @@ jobs:
                 continue
               fi
 
-              if python - "$RESTORE_DIR" <<'PY'
-          import json
-          import re
-          import shutil
-          import sys
-          from pathlib import Path
-
-          root = Path(sys.argv[1])
-          target = Path("data/research")
-          valid = []
-          for path in root.iterdir():
-              if path.is_symlink() or not path.is_file():
-                  continue
-              if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}\.json", path.name):
-                  continue
-              try:
-                  if path.stat().st_size > 1_000_000:
-                      continue
-                  record = json.loads(
-                      path.read_text(encoding="utf-8"),
-                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError("invalid JSON constant")),
-                  )
-                  if not isinstance(record, dict) or record.get("topic_id") != path.stem:
-                      continue
-              except (OSError, UnicodeDecodeError, ValueError, RecursionError):
-                  continue
-              valid.append(path)
-
-          if valid:
-              target.mkdir(parents=True, exist_ok=True)
-              for path in valid:
-                  destination = target / path.name
-                  if destination.is_symlink():
-                      raise SystemExit("Refusing to overwrite a symlinked research cache file.")
-                  shutil.copyfile(path, destination)
-              print(f"Restored {len(valid)} structurally safe research cache file(s). Full cache validation remains mandatory before reuse.")
-          else:
-              raise SystemExit("No structurally safe research cache files were found in this artifact.")
-          PY
-              then
+              if python -m src.research_cache_artifact restore "$RESTORE_DIR" data/research; then
                 RESTORED_CACHE=true
                 break
               fi
