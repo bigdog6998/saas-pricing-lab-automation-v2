@@ -1,6 +1,9 @@
 import pytest
 
-from src.fact_check_assistant import (\n    build_fact_check_report as _build_fact_check_report,\n    attach_deterministic_number_findings,\n)
+from src.fact_check_assistant import (
+    build_fact_check_report as _build_fact_check_report,
+    attach_deterministic_number_findings,
+)
 
 
 DEFAULT_URL = "https://vendor.example/pricing"
