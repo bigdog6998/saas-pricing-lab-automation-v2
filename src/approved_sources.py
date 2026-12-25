@@ -9,8 +9,6 @@ from urllib.parse import urlparse
 
 from .official_sources import normalize_hostname, normalize_approved_domains
 
-# Publisher-role overrides supplement the curated allowlist without making
-# it a discovery boundary. Roles describe the publisher, not page suitability.
 SOURCE_ROLE_OVERRIDES = {
     "wiley.com": "academic_research",
     "sciencedirect.com": "academic_research",
@@ -19,22 +17,12 @@ SOURCE_ROLE_OVERRIDES = {
     "paddle.com": "vendor_primary",
 }
 
-# Recognized roles help describe publisher independence. Unknown publishers can
-# still be fetched and assessed; lack of a registry entry is not a quality verdict.
 INDEPENDENT_SOURCE_ROLES = frozenset({
-    "government",
-    "standards",
-    "academic_research",
-    "analyst_research",
-    "industry_research",
-    "institutional",
-    "industry_reporting",
+    "government", "standards", "academic_research", "analyst_research",
+    "industry_research", "institutional", "industry_reporting",
     "independent_review",
 })
 
-# Known commercial publishers are vendor-primary by default. This registry is
-# a role heuristic, not a fetch allowlist; explicit job vendor_domains remain
-# authoritative and the version is bound into every research cache/checkpoint.
 KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
     "stripe.com", "hubspot.com", "salesforce.com", "zendesk.com",
     "intercom.com", "freshworks.com", "zoho.com", "monday.com",
@@ -49,7 +37,20 @@ KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
     "anthropic.com", "perplexity.ai", "cohere.com", "vercel.com",
     "cloudflare.com", "netlify.com", "shopify.com", "bigcommerce.com",
     "intuit.com", "xero.com", "gusto.com", "rippling.com",
+    "pipedrive.com", "mailchimp.com", "activecampaign.com", "zapier.com",
+    "semrush.com", "maxio.com", "klaviyo.com", "livechat.com",
+    "1password.com", "okta.com",
 })
+
+VENDOR_DOMAIN_BRAND_ALIASES = {
+    "intuit.com": frozenset({"intuit", "quickbooks"}),
+    "freshworks.com": frozenset({"freshworks", "freshdesk", "freshservice"}),
+    "atlassian.com": frozenset({"atlassian", "jira", "confluence", "bitbucket"}),
+    "microsoft.com": frozenset({"microsoft", "entra", "azure"}),
+    "amazon.com": frozenset({"amazon", "aws"}),
+    "google.com": frozenset({"google", "workspace"}),
+}
+
 
 APPROVED_INDEPENDENT_SOURCE_DOMAINS = {
     "g2.com": "independent_review",
@@ -158,7 +159,7 @@ if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
 
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
-SOURCE_ROLE_VERSION = 4
+SOURCE_ROLE_VERSION = 5
 
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
@@ -176,6 +177,14 @@ def registrable_domain(hostname: str) -> str:
     return ".".join(labels[-3:]) if suffix in _MULTI_LABEL_SUFFIXES else suffix
 
 
+def vendor_brand_terms(domain: str):
+    """Return known product-name aliases for a curated vendor root domain."""
+    root = registrable_domain(domain)
+    return VENDOR_DOMAIN_BRAND_ALIASES.get(
+        root, frozenset({root.split(".")[0]})
+    )
+
+
 def source_domain(url: str) -> str:
     parsed = urlparse(url)
     if not parsed.hostname:
@@ -184,7 +193,6 @@ def source_domain(url: str) -> str:
 
 
 def expand_approved_domains(vendor_domains) -> list[str]:
-    """Return known role-classification domains; this is not a fetch allowlist."""
     return sorted(normalize_approved_domains(vendor_domains) | set(APPROVED_INDEPENDENT_SOURCE_DOMAINS))
 
 
@@ -194,15 +202,11 @@ def source_role(url: str, vendor_domains) -> str:
         registrable_domain(item)
         for item in normalize_approved_domains(vendor_domains)
     } if vendor_domains else set()
-    # Explicit vendor identity wins even when the publisher is also in the
-    # general research catalogue.
     if domain in vendor_roots or domain in KNOWN_VENDOR_PUBLISHER_DOMAINS:
         return "vendor_primary"
     if domain in SOURCE_ROLE_OVERRIDES:
         return SOURCE_ROLE_OVERRIDES[domain]
     host = normalize_hostname(urlparse(url).hostname)
-    # Specific catalogue classifications (for example, NIST as a standards
-    # body) take precedence over broad public-sector/academic suffix heuristics.
     catalogue_role = APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(
         host, APPROVED_INDEPENDENT_SOURCE_DOMAINS.get(domain)
     )
@@ -216,7 +220,6 @@ def source_role(url: str, vendor_domains) -> str:
 
 
 def is_independent_source_role(role: str) -> bool:
-    """Return true only for recognized non-vendor publisher categories."""
     return isinstance(role, str) and role in INDEPENDENT_SOURCE_ROLES
 
 
@@ -228,14 +231,7 @@ def distinct_source_domain_count(source_records) -> int:
     })
 
 
-
 def distinct_independent_source_domain_count(source_records) -> int:
-    """Count only distinct publishers with a recognized independent role.
-
-    Unknown/unclassified publishers and vendor-primary sources can contribute
-    relevant page evidence, but neither satisfies the independent-publisher
-    minimum. Distinct registrable domains still do not prove separate ownership.
-    """
     return len({
         source_domain(item["source_url"])
         for item in source_records

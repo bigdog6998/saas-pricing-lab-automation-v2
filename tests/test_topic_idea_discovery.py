@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from src.topic_idea_discovery import (
@@ -110,3 +113,12 @@ def test_search_result_batch_is_bounded():
         ideas_from_search_results(
             [{}] * 31, "vendor-pricing", "vendor pricing", "2026-12-25"
         )
+
+def test_configured_discovery_cycle_has_120_vendor_focused_prompts():
+    seeds = json.loads(
+        Path("config/topic_idea_seeds.json").read_text(encoding="utf-8")
+    )
+    batch = build_query_batch(seeds, cursor=0, batch_size=8)
+    assert len(seeds["categories"]) == 15
+    assert batch["total_queries"] == 120
+    assert all(len(category["queries"]) == 8 for category in seeds["categories"])

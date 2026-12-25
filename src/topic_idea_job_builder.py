@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from src.approved_sources import (
     KNOWN_VENDOR_PUBLISHER_DOMAINS,
     registrable_domain,
+    vendor_brand_terms,
 )
 from src.job_runner import validate_article_job
 from src.official_sources import normalize_hostname
@@ -45,7 +46,7 @@ def _job_from_idea(idea):
 
     approved_domains = set()
     vendor_domains = set()
-    vendor_labels = set()
+    vendor_brand_sets = []
     for url in urls:
         parsed = urlparse(url)
         if parsed.scheme.lower() != "https" or not parsed.hostname:
@@ -60,13 +61,13 @@ def _job_from_idea(idea):
         approved_domains.add(host)
         approved_domains.add(root)
         vendor_domains.add(root)
-        vendor_labels.add(root.split(".")[0])
+        vendor_brand_sets.append(vendor_brand_terms(root))
 
     idea_terms = set(re.findall(
         r"[a-z0-9]+",
         (title + " " + idea["primary_keyword"]).casefold(),
     ))
-    if not vendor_labels.issubset(idea_terms):
+    if any(not aliases.intersection(idea_terms) for aliases in vendor_brand_sets):
         raise ValueError("The idea title or keyword does not identify its official vendor.")
 
     source_urls = list(dict.fromkeys(urls))

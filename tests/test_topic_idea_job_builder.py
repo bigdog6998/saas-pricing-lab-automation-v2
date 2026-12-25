@@ -126,3 +126,26 @@ def test_queue_proposal_is_artifact_only_and_does_not_change_queue(tmp_path):
     assert result["paid_model_calls"] == 0
     assert result["wordpress_actions"] == 0
     assert saved["proposed_topic_ids"] == [idea["idea_id"]]
+
+
+def test_quickbooks_idea_uses_intuit_vendor_root_and_product_alias(tmp_path):
+    url = "https://quickbooks.intuit.com/r/accounting/accounting-software-cost/"
+    idea = {
+        "idea_id": "quickbooks-accounting-pricing-123456789abc",
+        "title": "QuickBooks Accounting Software Pricing and Costs",
+        "primary_keyword": "quickbooks accounting software pricing",
+        "category": "finance-operations",
+        "discovered_at": "2026-12-25T00:00:00Z",
+        "status": "validated",
+        "candidate_source_urls": [url],
+        "official_source_urls": [url],
+        "status_reason": "verified",
+    }
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+    assert len(jobs) == 1
+    assert held == []
+    assert jobs[0]["approved_domains"] == ["intuit.com", "quickbooks.intuit.com"]
+    assert jobs[0]["vendor_domains"] == ["intuit.com"]
