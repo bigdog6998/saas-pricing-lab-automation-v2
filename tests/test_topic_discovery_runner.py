@@ -61,3 +61,51 @@ def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
     assert result["ideas_added"] == 0
     assert len(result["query_failures"]) == 8
     assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
+
+
+def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
+    calls = []
+
+    def searcher(query):
+        calls.append(query)
+        index = len(calls)
+        return [
+            {
+                "title": f"Vendor {index}-{item} Pricing Plans",
+                "href": f"https://vendor-{index}-{item}.example/pricing",
+            }
+            for item in range(5)
+        ]
+
+    result = run_discovery_batch(
+        searcher, seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:00:00Z",
+    )
+
+    assert len(calls) == 6
+    assert result["queries_attempted"] == 6
+    assert result["search_results_seen"] == 30
+    assert result["next_cursor"] == 6
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 6
+
+    next_calls = []
+    second = run_discovery_batch(
+        lambda query: next_calls.append(query) or [],
+        seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:05:00Z",
+    )
+    assert next_calls == [SEEDS["categories"][6]["queries"][0],
+                          SEEDS["categories"][7]["queries"][0],
+                          SEEDS["categories"][8]["queries"][0],
+                          SEEDS["categories"][0]["queries"][0],
+                          SEEDS["categories"][0]["queries"][1],
+                          SEEDS["categories"][1]["queries"][0],
+                          SEEDS["categories"][2]["queries"][0],
+                          SEEDS["categories"][3]["queries"][0]]
+    assert second["queries_attempted"] == 8
