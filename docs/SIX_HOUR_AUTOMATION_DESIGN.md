@@ -17,7 +17,15 @@ or create WordPress drafts.
   `SIX_HOUR_AUTOMATION_ENABLED=true`. An absent or false variable means no scheduled
   job steps run.
 - A manual article-processing run requires the `confirm_automation_run` checkbox on
-  the `main` branch. It cannot be combined with first-run state or Gemini-budget
+  the `main` branch. This approves article processing only; it does not approve public
+  publishing.
+- A manual live-publishing run additionally requires the separate
+  `confirm_public_publishing` checkbox in the same dispatch, plus both production
+  repository variables and protected production credentials. The public-publishing
+  checkbox alone cannot start article processing.
+- Scheduled live publishing remains separately gated by
+  `SIX_HOUR_AUTOMATION_ENABLED=true` and both production repository variables.
+- Article processing cannot be combined with first-run state or Gemini-budget
   initialization.
 - This corresponds to four scheduled opportunities per UTC day. It is a cadence, not a
   guarantee that every run will create an article.
@@ -126,6 +134,9 @@ Before the owner enables the configured schedule or staging draft handoff:
 - A scheduled run sets `AUTOMATION_ENABLED=true` only when that variable is exactly
   `true`. Otherwise the scheduled job is skipped.
 - A manual article run on `main` requires `confirm_automation_run=true`.
+  Public publishing in that manual run additionally requires
+  `confirm_public_publishing=true`; both production repository variables and the
+  protected production credentials are also required.
 - First-run state initialization and Gemini-budget initialization must be separate
   manual operations; they cannot be combined with an article-processing run.
 - `GEMINI_API_KEY` is injected only on non-PR main-branch runs and is checked before
