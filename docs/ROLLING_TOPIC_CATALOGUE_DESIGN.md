@@ -40,13 +40,14 @@ An ongoing idea catalogue helps prevent the finite initial topic list from runni
 
 - Run **Actions → Full rolling topic discovery and queue proposal → Run workflow** to execute the complete bounded cycle in one place.
 - The workflow runs keyless discovery, official vendor-page verification, then prepares the review-only queue proposal.
-- New ideas are prioritized before failed ideas. Failed or held source checks are deferred for seven days before retry, so they cannot starve newly discovered topics.
-- A run saves catalogue, audit, and cursor state and uploads a combined report. It does not write `config/article_jobs.json`, execute article jobs, call Gemini, contact WordPress, or publish.
+- Each manual run performs two bounded discovery passes (up to 16 rotating queries and 60 search-result records) followed by two bounded verification passes (up to 60 candidate checks). Actual counts depend on provider results, duplicate filtering, and available candidates.
+- Unverified candidates are prioritized ahead of already validated ideas. Failed/held checks retain a seven-day retry cooldown; successful validations are rechecked after 30 days. Saved community/forum URLs bypass the cooldown and are rechecked immediately.
+- A run saves catalogue, audit, and cursor state and uploads a combined per-pass report. It does not write `config/article_jobs.json`, execute article jobs, call Gemini, contact WordPress, or publish.
 - The workflow is manual-only. No six-hour schedule or automatic publishing is enabled.
 
 ## Current verification and queue-proposal result
 
-The live catalogue currently contains 60 ideas: 13 passed official vendor-source verification and 47 remain in source review. The latest review-only queue proposal found 10 distinct additions to the existing 19-job queue, for a proposed total of 29 against the 35-job planning target. Three other candidates were held for duplicate-title or active-topic-overlap reasons. The active queue remains unchanged until a separate approval authorizes a queue update.
+This is the recorded result from the preceding single-pass review, not a fresh result from the newly expanded two-pass workflow. At that point the catalogue contained 60 ideas: 13 passed official vendor-source verification and 47 remained in source review. The review-only queue proposal found 10 distinct additions to the existing 19-job queue, for a proposed total of 29 against the 35-job planning target. Three other candidates were held for duplicate-title or active-topic-overlap reasons. The active queue was unchanged. The two-pass workflow has passed offline CI but has not yet been run live.
 
 ## Safety boundaries
 
@@ -81,3 +82,8 @@ The live run confirms that the keyless search path can populate the catalogue. I
 ## Vendor-focused discovery cycle
 
 The seed catalogue now rotates through 120 vendor-focused prompts across the existing 15 categories. Queries prefer known vendors' own pricing and product documentation pages. Search results remain unverified proposals; the curated vendor registry and product-name aliases help validate branded subdomains such as QuickBooks pages hosted under Intuit. The discovery cursor resets when the seed order changes, while the append-only catalogue and stable idea IDs prevent duplicate ideas from being added again.
+
+
+## December 25, 2026 — verification throughput improvement
+
+PR #319 merged as `dc19a8dcc88361a8b9596fd159ebd49709d08021`. Verification now prioritizes new/unverified ideas, skips repeated successful checks for 30 days, preserves the seven-day failed-check retry period, and immediately rechecks saved community/forum source URLs. The full manual cycle now runs two discovery and two verification passes with a 35-minute bounded workflow timeout. Automated tests, adaptive research tests, and safety checks each passed with **1,640 passed and 3 skipped**. No live discovery run, Gemini request, article execution, WordPress action, schedule activation, or publishing action was performed by this change.
