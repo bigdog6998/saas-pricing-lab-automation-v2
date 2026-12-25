@@ -365,9 +365,6 @@ jobs:
           GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && secrets.GEMINI_API_KEY || '' }}
           WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
           WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_APP_PASSWORD || '' }}
-          WP_PRODUCTION_URL: ${{ env.WP_PRODUCTION_URL }}
-          WP_PRODUCTION_USERNAME: ${{ env.WP_PRODUCTION_USERNAME }}
-          WP_PRODUCTION_APP_PASSWORD: ${{ env.WP_PRODUCTION_APP_PASSWORD }}
         run: |
           set -euo pipefail
           if [ "$ALLOW_AUTOPUBLISH" != "$ALLOW_PRODUCTION_PUBLISHING" ]; then
