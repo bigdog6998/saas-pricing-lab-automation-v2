@@ -1,0 +1,133 @@
+name: Full rolling topic discovery and queue proposal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: full-rolling-topic-cycle
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare report storage
+        run: mkdir -p artifacts
+
+      - name: Refuse to run from a stale queued revision
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "This queued run is based on an older main revision. No discovery or writes were performed."
+            exit 1
+          fi
+
+      - name: Install keyless search and project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "ddgs==9.16.1"
+
+      - name: Discover new topic ideas
+        id: discovery
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m scripts.discover_topic_ideas | tee artifacts/discovery_summary.json
+
+      - name: Verify official vendor sources
+        id: verification
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m scripts.verify_topic_ideas | tee artifacts/verification_summary.json
+
+      - name: Prepare review-only article queue proposal
+        id: proposal
+        continue-on-error: true
+        run: python -m scripts.prepare_topic_queue_proposal
+
+      - name: Write combined cycle summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          def read_json(path):
+              try:
+                  return json.loads(Path(path).read_text(encoding="utf-8"))
+              except (OSError, ValueError):
+                  return {}
+
+          discovery = read_json("artifacts/discovery_summary.json")
+          verification = read_json("artifacts/verification_summary.json")
+          proposal = read_json("artifacts/topic_queue_proposal.json")
+          summary = [
+              "## Full rolling topic cycle",
+              f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
+              f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
+              f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
+              f"- Ideas verified in this pass: {verification.get('ideas_validated', 'not available')}",
+              f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
+              f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
+              f"- Current article queue: {proposal.get('current_queue_count', 'not available')}",
+              f"- Proposed additions: {proposal.get('proposed_additions', 'not available')}",
+              f"- Proposed queue size: {proposal.get('proposed_queue_count', 'not available')}",
+              "- Live article queue written: no",
+              "- Article jobs executed: 0",
+              "- Paid model calls: 0",
+              "- WordPress or publishing actions: 0",
+              "",
+              "The queue proposal is a review artifact. It does not change config/article_jobs.json.",
+          ]
+          Path("artifacts/summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
+          PY
+
+      - name: Persist catalogue, audit, and discovery cursor
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json
+          if git diff --cached --quiet; then
+            echo "No catalogue or audit changes to persist."
+          else
+            git commit -m "Run full rolling topic discovery and verification cycle"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload cycle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-rolling-topic-cycle-report
+          path: |
+            artifacts/discovery_summary.json
+            artifacts/verification_summary.json
+            artifacts/topic_queue_proposal.json
+            artifacts/summary.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail if a pipeline stage failed
+        if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'
+        run: |
+          echo "At least one stage failed. Completed audit and catalogue state has been preserved where possible."
+          exit 1
