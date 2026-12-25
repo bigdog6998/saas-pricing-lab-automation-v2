@@ -10,7 +10,10 @@ from src.official_sources import normalize_hostname
 from src.topic_idea_audit import append_audit_event, load_audit_log
 from src.topic_idea_catalog import load_catalog, save_catalog
 from src.topic_idea_lifecycle import transition_idea_status
-from src.topic_idea_verification import verify_idea_vendor_sources
+from src.topic_idea_verification import (
+    COMMUNITY_PATH_SEGMENTS,
+    verify_idea_vendor_sources,
+)
 
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
@@ -107,10 +110,26 @@ def _last_idea_check_times(audit_log):
     return latest
 
 
+def _has_community_official_source(idea):
+    """Force a recheck when a saved 'official' URL is actually community content."""
+    for url in idea.get("official_source_urls", []):
+        if not isinstance(url, str):
+            continue
+        segments = {
+            segment.casefold()
+            for segment in urlparse(url).path.split("/")
+            if segment
+        }
+        if segments & COMMUNITY_PATH_SEGMENTS:
+            return True
+    return False
+
+
 def _eligible_ideas(catalog, last_checked, now):
     # New and unverified ideas must not be starved by repeated checks of
     # already-validated candidates. Successful validations are rechecked
     # periodically; failed/held candidates retain the shorter retry cooldown.
+    # Known non-authoritative saved sources bypass the successful recheck cooldown.
     priority = {"proposed": 0, "needs_sources": 1, "held": 2, "validated": 3}
     eligible = []
     skipped_recent_failures = 0
@@ -125,7 +144,12 @@ def _eligible_ideas(catalog, last_checked, now):
         if status in {"held", "needs_sources"} and last_time and now - last_time < FAILED_RETRY_AFTER:
             skipped_recent_failures += 1
             continue
-        if status == "validated" and last_time and now - last_time < VALIDATED_RECHECK_AFTER:
+        if (
+            status == "validated"
+            and last_time
+            and now - last_time < VALIDATED_RECHECK_AFTER
+            and not _has_community_official_source(idea)
+        ):
             skipped_recent_reverifications += 1
             continue
         eligible.append(idea)
