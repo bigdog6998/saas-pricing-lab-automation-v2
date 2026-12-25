@@ -21,17 +21,17 @@ Integrated baseline: PR #24, PR #72, and coordinated reliability PR #73 are merg
 This is an engineering readiness record, not permission to activate automation.
 This document is a historical engineering record and must be refreshed when new code is integrated.
 
-**Current superseding note — 2026-12-25:** PR #295 integrated a separate, fail-closed
-production WordPress publisher, and PR #296 added its runner-gate regression test and
-corrected the runner documentation. Production publishing now exists in code but remains
-disabled unless both `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true` are
-set as repository variables on `main`, with an authorized article run and protected
-production credentials. The staging draft client remains staging-only. Automatic updates,
-outreach, and the six-hour schedule remain separately gated/disabled. No live post was
-created by these changes. Earlier statements below that public publishing was not
-implemented describe the historical state at their stated review dates.
+**Current superseding note — 2026-12-25:** PR #295 added the isolated production publisher,
+PR #296 added its runner-gate regression test, and PR #299 added a separate unchecked-by-default
+`confirm_production_publish` approval. Production publishing is available only on a manual
+`workflow_dispatch` run on `main` when both `confirm_automation_run=true` and
+`confirm_production_publish=true` are supplied in that same run, both repository variables
+`ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true` are enabled, and protected
+production credentials are present. Scheduled runs cannot publish publicly. The staging
+draft client remains staging-only. Automatic production updates and outreach remain
+disabled/not implemented. No live post was created by these changes.
 
-**Current superseding note — 2026-12-21:** The current shared Gemini ledger records attempted requests and input characters but imposes no local caps. The 160/day and 3,200/month references below describe the earlier PR #73 baseline only; they are not enforced by the current code. Resolve the owner cap policy before schedule activation. See `SHARED_GEMINI_BUDGET.md` and `OWNER_FINAL_ACTION_PACKET.md`.
+**Current superseding note — 2026-12-25:** The shared Gemini ledger records attempted requests and input characters for monitoring only; the current code enforces no local daily/monthly request-count or input-character caps. Older references to 160 requests/day and 3,200/month describe an earlier baseline and are not active safeguards. The owner must choose and implement a cap policy before enabling scheduled automation. See `SHARED_GEMINI_BUDGET.md` and `OWNER_FINAL_ACTION_PACKET.md`.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
 
@@ -52,8 +52,7 @@ This document's 18-safeguard table and 707-test baseline describe the previously
   code as unvalidated until the failure cause is identified and all required checks pass.
 - The current integration candidate does not authorize a six-hour schedule, Gemini API
   test, Dropbox operation, WordPress write, publishing, automatic update, or outreach.
-- Gemini request-count defaults remain 160 attempts per UTC day and 3,200 per UTC month;
-  do not reset or change them as part of readiness work.
+- Historical note for the December 13, 2026 revision: that revision documented 160 attempts per UTC day and 3,200 per UTC month. Those limits are not enforced by the current code; see the superseding note above.
 
 Use `docs/COORDINATED_PROJECT_STATUS.md` and `docs/OWNER_FINAL_ACTION_PACKET.md`
 for the current integrated work summary and owner-only gates.
@@ -90,7 +89,7 @@ PR #73 was merged into `main` on 2026-12-13 (merge commit `aabef2b4db84eefb8cfaa
 - Safety check: passed; it reported that no website actions were performed.
 - Combined offline quality/recovery validation: **246 quality-gate tests** and **27 retry/recovery tests** passed.
 - After merge, the `push` workflows on the merge commit both completed successfully: Automated tests (run 49112975715) and Safety check (run 49112975660).
-- Gemini request-count defaults remain **160 attempts per UTC day and 3,200 per UTC month**. Validated configuration maxima remain 500/day and 5,000/month.
+- Historical December 13 validation recorded request-count defaults of 160/day and 3,200/month. These are not enforced by the current code and must not be treated as current protections.
 - No live Gemini API request, Dropbox operation, WordPress request/write, public publishing, outreach, or schedule activation was performed by this merge or its checks.
 
 These results validate the automated tests and safety workflows only. They do not prove live Gemini availability, full WordPress integration, AdSense eligibility, legal compliance, or production readiness.
@@ -143,7 +142,7 @@ Validated corrected PR #73 head `1a370b3df6734e5fe1c5f39875b0b85f7a05ca99`:
 - Full automated test suite: **707 passed** (run 49111821913; 2.89 seconds).
 - Safety check: passed (run 49111821942).
 - Combined offline validation: quality-gate rejection passed (246 tests) and temporary-error recovery/fail-safe passed (27 tests) (run 49111821904).
-- Gemini request-budget defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. Validated configuration maxima remain 500/day and 5,000/month; no budget values were lowered or raised in this correction.
+- Historical December 13 validation recorded 160/day and 3,200/month request-budget defaults. Those limits are not enforced by the current code; no current local request-count or input-character cap is active.
 - These checks used automated/offline validation only. No live Gemini API request, Dropbox operation, WordPress request/write, draft creation, public publishing, outreach, or schedule activation occurred.
 
 PR #73 is merged into `main`. Both post-merge workflows passed. All website and publishing permissions remain disabled.
