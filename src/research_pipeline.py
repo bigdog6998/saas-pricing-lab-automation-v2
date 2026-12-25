@@ -833,7 +833,7 @@ def _replace_repaired_claim_entry(
             return len(item["quote"]) >= 8 and quote_matches_source(
                 item["quote"], source_text
             )
-        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"}
+        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"} and not item["quote"]
 
     repaired_matches = [
         item for item in repaired_entries
@@ -865,6 +865,11 @@ def _replace_repaired_claim_entry(
         verified_candidates = []
         for item in repaired_entries:
             if canonical_url(item["url"]) != expected_source:
+                continue
+            if not re.search(
+                r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+                item["entry"],
+            ):
                 continue
             source_text = source_texts.get(expected_source)
             if source_text and len(item["quote"]) >= 8 and quote_matches_source(

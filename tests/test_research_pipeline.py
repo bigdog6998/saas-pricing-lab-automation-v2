@@ -1791,6 +1791,40 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     assert len(fetch_calls) == 1
 
 
+def test_quote_repair_rejects_downgrade_that_retains_a_quotation():
+    source_url = "https://example.com/pricing"
+    original = (
+        "## Claim-Level Evidence Map\n"
+        "Claim: The Starter plan costs $20 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $25 per month.\n"
+        "Qualification: Monthly price.\n"
+        "Evidence status: DIRECT\n"
+    )
+    repaired = (
+        "Claim: The Starter plan costs $20 per month.\n"
+        f"Source URL: {source_url}\n"
+        "Exact quotation: The Starter plan costs $20 per month.\n"
+        "Qualification: The fetched source does not establish the claim.\n"
+        "Evidence status: AMBIGUOUS\n"
+    )
+    source_records = [{
+        "source_url": source_url,
+        "content": "Official pricing information. The Starter plan costs $20 per month.",
+    }]
+    error = research_pipeline.ClaimEvidenceQuoteMismatchError(
+        "quote mismatch",
+        claim="The Starter plan costs $20 per month.",
+        source_url=source_url,
+        quotation="The Starter plan costs $25 per month.",
+    )
+
+    with pytest.raises(ValueError, match="source-verified"):
+        research_pipeline._replace_repaired_claim_entry(
+            original, repaired, error, source_records=source_records
+        )
+
+
 def test_unverifiable_quote_downgrade_fails_when_no_direct_claims_remain():
     source_url = "https://example.com/pricing"
     research_text = (
