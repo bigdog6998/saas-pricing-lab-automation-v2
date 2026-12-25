@@ -60,9 +60,32 @@ def test_validated_idea_can_be_queued_only_after_official_source_attached():
         status="validated",
         official_source_urls=["https://vendor.example/pricing"],
     )
+    validated, _ = transition_idea_status(
+        sample_catalog(sample_idea()),
+        "crm-seat-pricing",
+        "needs_sources",
+        "Source review started.",
+        "2026-12-25",
+    )
+    # A separate source-verification stage must supply a matching passed report.
+    validated["ideas"][0]["official_source_urls"] = [
+        "https://vendor.example/pricing"
+    ]
+    validated, _ = transition_idea_status(
+        validated,
+        "crm-seat-pricing",
+        "validated",
+        "Official vendor page ownership and relevance verified.",
+        "2026-12-25",
+        source_validation={
+            "passed": True,
+            "official_source_urls": ["https://vendor.example/pricing"],
+            "checked_at": "2026-12-25T12:00:00Z",
+        },
+    )
     updated, event = transition_idea_status(
-        sample_catalog(idea), "crm-seat-pricing", "queued",
-        "Official pricing page reviewed and job prepared.", "2026-12-25"
+        validated, "crm-seat-pricing", "queued",
+        "Validated job prepared.", "2026-12-25"
     )
     assert updated["ideas"][0]["status"] == "queued"
     assert event["from_status"] == "validated"
