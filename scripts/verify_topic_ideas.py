@@ -5,13 +5,13 @@ article jobs, modify the article queue, call a model, or contact WordPress.
 """
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 from src.approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, vendor_brand_terms
 from src.official_sources import normalize_hostname
-from src.topic_idea_audit import append_audit_event
+from src.topic_idea_audit import append_audit_event, load_audit_log
 from src.topic_idea_catalog import load_catalog, save_catalog
 from src.topic_idea_lifecycle import transition_idea_status
 from src.topic_idea_verification import verify_idea_vendor_sources
@@ -78,6 +78,64 @@ def _relevance_checked_fetcher(idea, fetcher):
     return fetch
 
 
+
+def _parse_timestamp(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _last_idea_check_times(audit_log):
+    latest = {}
+    for record in audit_log["events"]:
+        event = record["event"]
+        if event.get("event_type") in {
+            "idea_source_verification_failed",
+            "idea_source_reverification_passed",
+        }:
+            timestamp = _parse_timestamp(event.get("checked_at"))
+        elif (
+            event.get("event_type") == "idea_status_transition"
+            and event.get("to_status") in {"needs_sources", "held", "validated"}
+        ):
+            timestamp = _parse_timestamp(event.get("changed_at"))
+        else:
+            continue
+        idea_id = event.get("idea_id")
+        if isinstance(idea_id, str) and timestamp is not None:
+            if idea_id not in latest or timestamp > latest[idea_id]:
+                latest[idea_id] = timestamp
+    return latest
+
+
+def _eligible_ideas(catalog, last_checked, now):
+    priority = {"proposed": 0, "validated": 1, "held": 2, "needs_sources": 3}
+    eligible = []
+    skipped_recent = 0
+    retry_after = timedelta(days=7)
+    for idea in catalog["ideas"]:
+        status = idea.get("status")
+        if status not in priority:
+            continue
+        last_time = last_checked.get(idea.get("idea_id"))
+        if status in {"held", "needs_sources"} and last_time and now - last_time < retry_after:
+            skipped_recent += 1
+            continue
+        eligible.append(idea)
+    eligible.sort(key=lambda idea: (
+        priority[idea["status"]],
+        idea.get("discovered_at", ""),
+        idea.get("idea_id", ""),
+    ))
+    return eligible, skipped_recent
+
+
 def run_verification_pass(
     catalog_path=CATALOG_PATH,
     audit_path=AUDIT_PATH,
@@ -86,10 +144,12 @@ def run_verification_pass(
 ):
     """Validate or revalidate up to 30 ideas; persist only catalogue and audit state."""
     catalog = load_catalog(catalog_path)
+    audit_log = load_audit_log(audit_path)
     trusted_domains = _trusted_vendor_domains()
     stamp = checked_at or datetime.now(timezone.utc).isoformat()
-    if not isinstance(stamp, str) or not stamp.strip():
-        raise ValueError("A verification timestamp is required.")
+    now = _parse_timestamp(stamp)
+    if now is None:
+        raise ValueError("A valid verification timestamp is required.")
 
     if fetcher is None:
         from src.official_sources import fetch_official_page
@@ -102,12 +162,11 @@ def run_verification_pass(
     awaiting_sources = 0
     rejected_candidates = 0
     events = []
+    eligible, skipped_recent = _eligible_ideas(
+        catalog, _last_idea_check_times(audit_log), now
+    )
 
-    for idea in catalog["ideas"]:
-        if checked >= MAX_IDEAS_PER_PASS:
-            break
-        if idea["status"] not in {"proposed", "needs_sources", "held", "validated"}:
-            continue
+    for idea in eligible[:MAX_IDEAS_PER_PASS]:
         checked += 1
         report = verify_idea_vendor_sources(
             idea,
@@ -184,6 +243,7 @@ def run_verification_pass(
         "ideas_checked": checked,
         "ideas_validated": validated,
         "ideas_awaiting_sources": awaiting_sources,
+        "ideas_skipped_recent_failures": skipped_recent,
         "candidate_failures": rejected_candidates,
         "catalogue_size": len(catalog["ideas"]),
         "audit_events_added": len(events),
