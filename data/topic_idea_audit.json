@@ -330,6 +330,672 @@
       },
       "previous_hash": "277f9aebae0dee77ca5c618dc6d6b440612d554fc8b02840adc2a01ca3814cae",
       "event_hash": "40ac1c27409fa05448b0f4f85c14c33394848adb2d68ba7ce9586e2953632890"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "live-chat-software-pricing-in-2026-compare-tiers-plan-e687e5bec07c",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "40ac1c27409fa05448b0f4f85c14c33394848adb2d68ba7ce9586e2953632890",
+      "event_hash": "8eee123a385dfdec8e6f2c55e2bcb762c0d86e4fc5c1d537fc05b624f3cbf5eb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.g2.com/categories/live-chat/pricing"
+          }
+        ],
+        "idea_id": "live-chat-software-pricing-in-2026-compare-tiers-plan-e687e5bec07c"
+      },
+      "previous_hash": "8eee123a385dfdec8e6f2c55e2bcb762c0d86e4fc5c1d537fc05b624f3cbf5eb",
+      "event_hash": "07ae2fa898956200013ba9a10ec84742c5f8be0deeb0cc1f5577a93ebd23bc86"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "live-chat-software-pricing-in-2026-what-10-tools-cost-043d3a76f791",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "07ae2fa898956200013ba9a10ec84742c5f8be0deeb0cc1f5577a93ebd23bc86",
+      "event_hash": "b3cd16b924d09e22d44b8e91cba0e616decb8a9b4eabe903d7c05fd7af6693f8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://hiverhq.com/blog/live-chat-software-pricing"
+          }
+        ],
+        "idea_id": "live-chat-software-pricing-in-2026-what-10-tools-cost-043d3a76f791"
+      },
+      "previous_hash": "b3cd16b924d09e22d44b8e91cba0e616decb8a9b4eabe903d7c05fd7af6693f8",
+      "event_hash": "078c4a938fa6f30f955bdd843cb059a8fa829f767699773390287bead7f8670a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "live-chat-software-pricing-2026-cost-models-explained-984a2e7df3ee",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "078c4a938fa6f30f955bdd843cb059a8fa829f767699773390287bead7f8670a",
+      "event_hash": "2be01558911f499542a55d764fbfeea1cd32572ba8b3885da0f629f0ef3f7cc3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.engagelab.com/blog/live-chat-software-pricing"
+          }
+        ],
+        "idea_id": "live-chat-software-pricing-2026-cost-models-explained-984a2e7df3ee"
+      },
+      "previous_hash": "2be01558911f499542a55d764fbfeea1cd32572ba8b3885da0f629f0ef3f7cc3",
+      "event_hash": "f09cfe0f6d38e9ad7ba42e7b7e62277306836529d53b800b7588f58aa7aa63b1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "10-best-live-chat-software-2027-pricing-limits-34e115284a49",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f09cfe0f6d38e9ad7ba42e7b7e62277306836529d53b800b7588f58aa7aa63b1",
+      "event_hash": "1584e3efeb6c8543e290f2eee6a8d4e8eb3b43287fcd46ff1195b6786e1a2d15"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://saascrmreview.com/best-live-chat-software/"
+          }
+        ],
+        "idea_id": "10-best-live-chat-software-2027-pricing-limits-34e115284a49"
+      },
+      "previous_hash": "1584e3efeb6c8543e290f2eee6a8d4e8eb3b43287fcd46ff1195b6786e1a2d15",
+      "event_hash": "ec8de23be070e5b14d3256e8d36cf5b88833f6a6ad80bddea4cafd987bbb0c40"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-complans-and-pricin-c1efc5aef334",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ec8de23be070e5b14d3256e8d36cf5b88833f6a6ad80bddea4cafd987bbb0c40",
+      "event_hash": "1357844b2a78ce8de38aa0edb81b277b83ccd323284afa7618edb56e403b6ec3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.livechat.com/pricing/"
+          }
+        ],
+        "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-complans-and-pricin-c1efc5aef334"
+      },
+      "previous_hash": "1357844b2a78ce8de38aa0edb81b277b83ccd323284afa7618edb56e403b6ec3",
+      "event_hash": "3a2e5dc913d0cf34a7a9847f2bdb1b190e1a37474b2727c467a1b9e369459902"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-success-software-pricing-2026-per-seat-vs-usage-based-0b4a728b669b",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3a2e5dc913d0cf34a7a9847f2bdb1b190e1a37474b2727c467a1b9e369459902",
+      "event_hash": "8f2e29245b89bb558035c49eeabde32056543f965cb63217704b72678db2f020"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://blog.buildbetter.ai/customer-success-software-pricing-per-seat-vs-usage/"
+          }
+        ],
+        "idea_id": "customer-success-software-pricing-2026-per-seat-vs-usage-based-0b4a728b669b"
+      },
+      "previous_hash": "8f2e29245b89bb558035c49eeabde32056543f965cb63217704b72678db2f020",
+      "event_hash": "184f84a7cf41079fa43d87cb759a0028306547af1bd02590400306bf2c798728"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-success-software-cost-12-platform-prices-2026-53834462edc5",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "184f84a7cf41079fa43d87cb759a0028306547af1bd02590400306bf2c798728",
+      "event_hash": "65d4904bc1e2281ba1b5adc8b50c330e1a681581ddc2bcabb73c5ea3fee5b384"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://christopholivierconsulting.com/customer-success-software/"
+          }
+        ],
+        "idea_id": "customer-success-software-cost-12-platform-prices-2026-53834462edc5"
+      },
+      "previous_hash": "65d4904bc1e2281ba1b5adc8b50c330e1a681581ddc2bcabb73c5ea3fee5b384",
+      "event_hash": "9a1fb41d682e53a692f177ab438c45a01482991f63d0355a8d1a5bbf14ed2c80"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-success-platforms-pricing-and-plan-comparison-0a87dfcc6117",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9a1fb41d682e53a692f177ab438c45a01482991f63d0355a8d1a5bbf14ed2c80",
+      "event_hash": "185bc7301538105fd06cac9993732fe7b2c1a60c122ccc0aa622507dd810d519"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.stackscored.com/pricing/customer-success/"
+          }
+        ],
+        "idea_id": "customer-success-platforms-pricing-and-plan-comparison-0a87dfcc6117"
+      },
+      "previous_hash": "185bc7301538105fd06cac9993732fe7b2c1a60c122ccc0aa622507dd810d519",
+      "event_hash": "2f5557a6ddffb39dbd91bf4413851fc3c99910b0c6e014a934ee12fa044641a5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesforce-success-plans-and-professional-services-pricing-3c6fa2be64e6",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2f5557a6ddffb39dbd91bf4413851fc3c99910b0c6e014a934ee12fa044641a5",
+      "event_hash": "6b0f612a35aa7fd8445ef929d3f65a6bbd30243469feebf15b87e64b1cf62abf"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "salesforce-success-plans-and-professional-services-pricing-3c6fa2be64e6",
+        "reason": "Fetched HTTPS page matched a curated vendor root and passed pricing and topic-relevance checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6b0f612a35aa7fd8445ef929d3f65a6bbd30243469feebf15b87e64b1cf62abf",
+      "event_hash": "f9031e335611ec2cad45a9b37255b6b62fc7a228422fee944c0878620222167b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-platform-pricing-hubspot-87543800454a",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f9031e335611ec2cad45a9b37255b6b62fc7a228422fee944c0878620222167b",
+      "event_hash": "8aaa6b972310f391cd18588154c16d363fb76e68a78d77455d174f0ccb57f23b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page has insufficient readable content.",
+            "url": "https://www.hubspot.com/pricing/suite"
+          }
+        ],
+        "idea_id": "customer-platform-pricing-hubspot-87543800454a"
+      },
+      "previous_hash": "8aaa6b972310f391cd18588154c16d363fb76e68a78d77455d174f0ccb57f23b",
+      "event_hash": "3f3ce9638b43cf896dafe21711fd9c0c3b4eafe88253b114c65acd8db3764c62"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "project-management-software-pricing-guide-for-2026-capterra-11677bf094c7",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3f3ce9638b43cf896dafe21711fd9c0c3b4eafe88253b114c65acd8db3764c62",
+      "event_hash": "8a8202e9926f9f9c8b8dfe331d52db14f847cc5e589e1fc4fe0b30af4509c86d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.capterra.com/resources/project-management-software-pricing-models/"
+          }
+        ],
+        "idea_id": "project-management-software-pricing-guide-for-2026-capterra-11677bf094c7"
+      },
+      "previous_hash": "8a8202e9926f9f9c8b8dfe331d52db14f847cc5e589e1fc4fe0b30af4509c86d",
+      "event_hash": "5a0c735c5493aea5e596d338dc91d9ce3ae48bb106ff1f3aca5820392716b9f7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-much-does-project-management-software-cost-in-2026-0b239cad43f1",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5a0c735c5493aea5e596d338dc91d9ce3ae48bb106ff1f3aca5820392716b9f7",
+      "event_hash": "557c882387cb211672796ccff5d91d94f6e5ecdec058db5003d37d7fa13de90a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.goodday.work/blog/how-much-does-project-management-software-cost/"
+          }
+        ],
+        "idea_id": "how-much-does-project-management-software-cost-in-2026-0b239cad43f1"
+      },
+      "previous_hash": "557c882387cb211672796ccff5d91d94f6e5ecdec058db5003d37d7fa13de90a",
+      "event_hash": "d13dc5065eb52833fe3896df05c3d8f5d02f147906f1e0286c8f32751af4fcc9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "project-management-software-pricing-tooling-studio-b5be54a54813",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d13dc5065eb52833fe3896df05c3d8f5d02f147906f1e0286c8f32751af4fcc9",
+      "event_hash": "aac1be77cf63917b1169ac763e09e641844153c76b30d54a6685e0a985eaa92b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://tooling.studio/blog/project-management-software-pricing"
+          }
+        ],
+        "idea_id": "project-management-software-pricing-tooling-studio-b5be54a54813"
+      },
+      "previous_hash": "aac1be77cf63917b1169ac763e09e641844153c76b30d54a6685e0a985eaa92b",
+      "event_hash": "1e2c1dbda1dccc2d232fd04f391c6c716c4f9e7cab2a0a4acc07217e8a4e41e5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "project-management-software-pricing-compared-2026-guide-046d09605f19",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1e2c1dbda1dccc2d232fd04f391c6c716c4f9e7cab2a0a4acc07217e8a4e41e5",
+      "event_hash": "bd898ea51ccc9e50a29e4f7e4eb6b661ab7c128a98ae035eb9903b68c190252f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.cloudwards.net/project-management-software-pricing/"
+          }
+        ],
+        "idea_id": "project-management-software-pricing-compared-2026-guide-046d09605f19"
+      },
+      "previous_hash": "bd898ea51ccc9e50a29e4f7e4eb6b661ab7c128a98ae035eb9903b68c190252f",
+      "event_hash": "9d6d76a2d30583a454a67aaabca1341ed8071088ec2f13fe1f2877355d995203"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "project-management-software-pricing-in-2026-compare-tiers-bfcc62d74f98",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9d6d76a2d30583a454a67aaabca1341ed8071088ec2f13fe1f2877355d995203",
+      "event_hash": "338b78381b3b1ba5a6bf4eb2e93c4bf12c704656a05a9510d0a9a82ffaead960"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.g2.com/categories/project-management/pricing"
+          }
+        ],
+        "idea_id": "project-management-software-pricing-in-2026-compare-tiers-bfcc62d74f98"
+      },
+      "previous_hash": "338b78381b3b1ba5a6bf4eb2e93c4bf12c704656a05a9510d0a9a82ffaead960",
+      "event_hash": "f9abe9179d179c9b3a0d7d88405b31c2ac5be1beae0406195de0420d1e2f7541"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mau-billing-for-b2b-collaboration-guest-users-in-workforce-fbc3f1ed76c9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f9abe9179d179c9b3a0d7d88405b31c2ac5be1beae0406195de0420d1e2f7541",
+      "event_hash": "f0cf086a04fc90ec713dd2c3cbd9d2b2e70273b52d0e03cf78bcbf74e6789dee"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "mau-billing-for-b2b-collaboration-guest-users-in-workforce-fbc3f1ed76c9",
+        "reason": "Fetched HTTPS page matched a curated vendor root and passed pricing and topic-relevance checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "f0cf086a04fc90ec713dd2c3cbd9d2b2e70273b52d0e03cf78bcbf74e6789dee",
+      "event_hash": "a903c00758384fa6310f6a498f345b5128125692c9245d52b27808184ce81521"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "microsoft-entra-id-governance-licensing-for-guest-users-00a56b869ed3",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a903c00758384fa6310f6a498f345b5128125692c9245d52b27808184ce81521",
+      "event_hash": "37ca7b61b118147d6f8f171a92c5f38551feea5a058c24558c6f2582b07488e9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "microsoft-entra-id-governance-licensing-for-guest-users-00a56b869ed3",
+        "reason": "Fetched HTTPS page matched a curated vendor root and passed pricing and topic-relevance checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "37ca7b61b118147d6f8f171a92c5f38551feea5a058c24558c6f2582b07488e9",
+      "event_hash": "d586ecba8cad77ee13da18f282fef47bb7df23f11faaf06ef2fcfee0a77b7b6e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ebilling-rules-and-guidelines-mitratech-success-center-3cd853ddabf4",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d586ecba8cad77ee13da18f282fef47bb7df23f11faaf06ef2fcfee0a77b7b6e",
+      "event_hash": "6ca9d41b3a13b02eb8a1c58fa9882cfa5e77f0cb9989e47838bfef083bc1e7b3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://success.mitratech.com/TeamConnect/TeamConnect_Module_Guides/Collaborati_Spend_Management_-_CSM/CSM_Features/eBilling_Rules_and_Guidelines"
+          }
+        ],
+        "idea_id": "ebilling-rules-and-guidelines-mitratech-success-center-3cd853ddabf4"
+      },
+      "previous_hash": "6ca9d41b3a13b02eb8a1c58fa9882cfa5e77f0cb9989e47838bfef083bc1e7b3",
+      "event_hash": "9fcba42679a8abc8b8d12b6320a8de8c5aff71b87d8627e287d7407f2b7a245e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "outside-counsel-billing-guidelines-rules-sample-fcab08697034",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9fcba42679a8abc8b8d12b6320a8de8c5aff71b87d8627e287d7407f2b7a245e",
+      "event_hash": "5fd7740ece90e77fe12a28010a09f5542c26a79fee0933455517269a0bec9a56"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.layer3labs.io/guides/outside-counsel-billing-guidelines"
+          }
+        ],
+        "idea_id": "outside-counsel-billing-guidelines-rules-sample-fcab08697034"
+      },
+      "previous_hash": "5fd7740ece90e77fe12a28010a09f5542c26a79fee0933455517269a0bec9a56",
+      "event_hash": "5dc07d217cd20614f651c5fba4a0ade268f1495d5b48673fe813f0a6d9b2ece2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "microsoft-entra-guest-governance-deep-dive-mau-billing-and-d6e185e80d75",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5dc07d217cd20614f651c5fba4a0ade268f1495d5b48673fe813f0a6d9b2ece2",
+      "event_hash": "a50aa6a3052ae9ea11971c993ed3ca5e76a03e6b593c5e797303d789080b312f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.thetechtrails.com/2026/01/microsoft-entra-guest-governance-mau-billing-lifecycle-workflows.html"
+          }
+        ],
+        "idea_id": "microsoft-entra-guest-governance-deep-dive-mau-billing-and-d6e185e80d75"
+      },
+      "previous_hash": "a50aa6a3052ae9ea11971c993ed3ca5e76a03e6b593c5e797303d789080b312f",
+      "event_hash": "5e4d57ce13ff333804257d093211c853fbc28cb962d98d6338b2582b7212fa60"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-resource-management-software-2026-capterra-49ef1336943d",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5e4d57ce13ff333804257d093211c853fbc28cb962d98d6338b2582b7212fa60",
+      "event_hash": "65e5dced680aea67a74e60c7f3dc4e4706728bb3e2487bf8042599c0dcc983e7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.capterra.com/resource-management-software/"
+          }
+        ],
+        "idea_id": "best-resource-management-software-2026-capterra-49ef1336943d"
+      },
+      "previous_hash": "65e5dced680aea67a74e60c7f3dc4e4706728bb3e2487bf8042599c0dcc983e7",
+      "event_hash": "2a3a7b52c37d170f976d052f34803a8b9da4352dc26d9277ea4bca42f1794d7e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "resource-management-software-pricing-guide-2026-capterra-fcb97f4795b0",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2a3a7b52c37d170f976d052f34803a8b9da4352dc26d9277ea4bca42f1794d7e",
+      "event_hash": "2f86ffdb8b12381636a178da54099510936eac9c9ee5308b78286c6adee423fd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.capterra.com/resources/resource-management-software-pricing-models/"
+          }
+        ],
+        "idea_id": "resource-management-software-pricing-guide-2026-capterra-fcb97f4795b0"
+      },
+      "previous_hash": "2f86ffdb8b12381636a178da54099510936eac9c9ee5308b78286c6adee423fd",
+      "event_hash": "bbbcd14dd8a816914a21c0cc8985cb090ab5fbee7c6bff827dca3575de329427"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "time-tracking-software-pricing-comparison-2026-spotsaas-43af58f08fc4",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bbbcd14dd8a816914a21c0cc8985cb090ab5fbee7c6bff827dca3575de329427",
+      "event_hash": "60928247a7e777e6643a981859860b00c8b00888cc9086a8c8a8391af0c560a1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.spotsaas.com/resources/time-tracking-software/pricing"
+          }
+        ],
+        "idea_id": "time-tracking-software-pricing-comparison-2026-spotsaas-43af58f08fc4"
+      },
+      "previous_hash": "60928247a7e777e6643a981859860b00c8b00888cc9086a8c8a8391af0c560a1",
+      "event_hash": "472b0b635233943a61788d4c03b35a7331bd007fc16a0711b9806b4c85099ef2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-portfolio-management-tools-for-2026-top-picks-features-ae16e2998879",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "472b0b635233943a61788d4c03b35a7331bd007fc16a0711b9806b4c85099ef2",
+      "event_hash": "181040cfba80cd70e856c682468de6f4b346d99ea44f46939d522190473b4567"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.investopedia.com/best-portfolio-management-software-tools-11693031"
+          }
+        ],
+        "idea_id": "best-portfolio-management-tools-for-2026-top-picks-features-ae16e2998879"
+      },
+      "previous_hash": "181040cfba80cd70e856c682468de6f4b346d99ea44f46939d522190473b4567",
+      "event_hash": "4bfe5251b7f07d43b288911b39f550b9ae7633b48200cc7a579fb1876bad89c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-best-portfolio-management-apps-of-2026-forbes-advisor-99ddc90a5f34",
+        "reason": "Search lead is not yet verified against a trusted official vendor pricing page.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4bfe5251b7f07d43b288911b39f550b9ae7633b48200cc7a579fb1876bad89c2",
+      "event_hash": "d91a8b2121d11a74001ab3fe7f42e9f59e4339d4300934c85ca07e87d3bf142d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:41:14.417942+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.forbes.com/advisor/investing/best-investment-managing-apps/"
+          }
+        ],
+        "idea_id": "the-best-portfolio-management-apps-of-2026-forbes-advisor-99ddc90a5f34"
+      },
+      "previous_hash": "d91a8b2121d11a74001ab3fe7f42e9f59e4339d4300934c85ca07e87d3bf142d",
+      "event_hash": "9967f843d3641ca0da4e0bbe228c640788a3116166651ea887715ae60e373256"
     }
   ]
 }
