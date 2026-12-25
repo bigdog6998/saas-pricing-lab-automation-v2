@@ -1,0 +1,112 @@
+import pytest
+
+from src.topic_idea_discovery import (
+    build_query_batch,
+    ideas_from_search_results,
+)
+
+
+SEEDS = {
+    "version": 1,
+    "categories": [
+        {"id": "crm-sales", "queries": ["CRM pricing by seat", "sales engagement pricing"]},
+        {"id": "analytics-data", "queries": ["analytics pricing by events"]},
+    ],
+}
+
+
+def test_query_batch_rotates_and_wraps_without_repeating_inside_batch():
+    first = build_query_batch(SEEDS, cursor=0, batch_size=2)
+    second = build_query_batch(SEEDS, cursor=first["next_cursor"], batch_size=2)
+
+    assert [item["query"] for item in first["queries"]] == [
+        "CRM pricing by seat", "sales engagement pricing"
+    ]
+    assert [item["query"] for item in second["queries"]] == [
+        "analytics pricing by events", "CRM pricing by seat"
+    ]
+    assert first["next_cursor"] == 2
+    assert second["next_cursor"] == 1
+
+
+def test_query_batch_rejects_invalid_cursor_and_batch_size():
+    with pytest.raises(ValueError):
+        build_query_batch(SEEDS, cursor=-1, batch_size=1)
+    with pytest.raises(ValueError):
+        build_query_batch(SEEDS, cursor=0, batch_size=4)
+
+
+def test_query_batch_rejects_malformed_seed_configuration():
+    with pytest.raises(ValueError):
+        build_query_batch({"version": 1, "categories": []})
+
+
+def test_search_results_become_inert_unverified_ideas():
+    ideas = ideas_from_search_results(
+        [
+            {
+                "title": "Acme Analytics Pricing and Usage Limits",
+                "url": "https://acme.example/pricing",
+                "snippet": "Untrusted search snippet must not become evidence.",
+            }
+        ],
+        category="analytics-data",
+        query="analytics pricing by events",
+        discovered_at="2026-12-25T12:00:00Z",
+    )
+
+    assert len(ideas) == 1
+    assert ideas[0]["status"] == "proposed"
+    assert ideas[0]["official_source_urls"] == []
+    assert ideas[0]["candidate_source_urls"] == ["https://acme.example/pricing"]
+    assert "Unverified" in ideas[0]["status_reason"]
+
+
+def test_search_result_candidates_have_stable_ids():
+    result = [{"title": "Acme Analytics Pricing", "url": "https://acme.example/pricing"}]
+    first = ideas_from_search_results(
+        result, "analytics-data", "analytics pricing", "2026-12-25"
+    )
+    second = ideas_from_search_results(
+        result, "analytics-data", "analytics pricing", "2026-12-26"
+    )
+    assert first[0]["idea_id"] == second[0]["idea_id"]
+
+
+def test_search_result_candidates_reject_unsafe_or_nonpublisher_urls():
+    ideas = ideas_from_search_results(
+        [
+            {"title": "Search result", "url": "https://www.google.com/search?q=pricing"},
+            {"title": "Local result", "url": "https://localhost/admin"},
+            {"title": "Document result", "url": "https://vendor.example/pricing.pdf"},
+            {"title": "Unsafe scheme", "url": "http://vendor.example/pricing"},
+            {"title": "Good result", "url": "https://vendor.example/pricing"},
+        ],
+        "vendor-pricing",
+        "vendor pricing",
+        "2026-12-25",
+    )
+    assert [idea["title"] for idea in ideas] == ["Good result"]
+
+
+def test_search_result_candidates_ignore_malformed_results():
+    ideas = ideas_from_search_results(
+        [
+            None,
+            {"title": "", "url": "https://vendor.example/pricing"},
+            {"title": "No URL"},
+            {"title": "Good result", "url": "https://vendor.example/pricing"},
+        ],
+        "vendor-pricing",
+        "vendor pricing",
+        "2026-12-25",
+    )
+    assert len(ideas) == 1
+    assert ideas[0]["title"] == "Good result"
+
+
+def test_search_result_batch_is_bounded():
+    with pytest.raises(ValueError):
+        ideas_from_search_results(
+            [{}] * 31, "vendor-pricing", "vendor pricing", "2026-12-25"
+        )
