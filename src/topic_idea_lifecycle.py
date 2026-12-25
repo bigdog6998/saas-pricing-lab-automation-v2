@@ -20,7 +20,7 @@ ALLOWED_TRANSITIONS = {
 }
 
 
-def transition_idea_status(catalog, idea_id, new_status, reason, changed_at):
+def transition_idea_status(\n    catalog, idea_id, new_status, reason, changed_at, source_validation=None\n):
     """Return an updated catalogue and an append-only transition event."""
     current = validate_catalog(catalog)
     if not isinstance(idea_id, str) or not idea_id.strip():
