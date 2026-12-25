@@ -2,10 +2,6 @@ name: Rolling topic idea discovery
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/rolling-topic-discovery-once.trigger"
 
 permissions:
   contents: write
