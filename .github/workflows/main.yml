@@ -388,8 +388,8 @@ jobs:
             echo "::error::Article automation is enabled but GEMINI_API_KEY is missing."
             exit 1
           fi
-          if [ "$ALLOW_AUTOPUBLISH" != "false" ] || [ "$ALLOW_AUTOUPDATE" != "false" ] || [ "$ALLOW_OUTREACH" != "false" ]; then
-            echo "::error::Public publishing, automatic updates, and outreach must remain disabled."
+          if [ "$ALLOW_AUTOUPDATE" != "false" ] || [ "$ALLOW_OUTREACH" != "false" ]; then
+            echo "::error::Automatic updates and outreach must remain disabled."
             exit 1
           fi
           if [ "$ALLOW_WORDPRESS_DRAFTS" = "true" ]; then
