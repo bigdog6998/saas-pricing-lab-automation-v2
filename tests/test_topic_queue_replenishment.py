@@ -62,12 +62,12 @@ def test_replenishment_rejects_keyword_duplicates_and_preserves_inputs():
 def test_replenishment_holds_likely_registry_intent_overlap():
     topics, progress = empty_state()
     topics["topics"]["old-topic"] = {
-        "title": "Alpha CRM Pricing Plans and Features",
+        "title": "Acme Analytics Enterprise Integrations Guide",
         "status": "completed",
     }
     result = replenish_queue(
         [],
-        [job("new-topic", "Alpha CRM Pricing and Plan Details", "alpha plan costs")],
+        [job("new-topic", "Acme Analytics Enterprise Integrations and Pricing Details", "acme analytics integrations")],
         topics,
         progress,
         target_size=5,
