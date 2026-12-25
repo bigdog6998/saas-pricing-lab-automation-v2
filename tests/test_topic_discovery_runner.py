@@ -100,12 +100,14 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         state_path=tmp_path / "state.json",
         discovered_at="2026-12-25T12:05:00Z",
     )
-    assert next_calls == [SEEDS["categories"][6]["queries"][0],
-                          SEEDS["categories"][7]["queries"][0],
-                          SEEDS["categories"][8]["queries"][0],
-                          SEEDS["categories"][0]["queries"][0],
-                          SEEDS["categories"][0]["queries"][1],
-                          SEEDS["categories"][1]["queries"][0],
-                          SEEDS["categories"][2]["queries"][0],
-                          SEEDS["categories"][3]["queries"][0]]
+    assert next_calls == [
+        "AI SaaS credit pricing",
+        "commerce platform transaction fees",
+        "security software pricing",
+        "official pricing and plan changes for established SaaS products",
+        "new SaaS products with publicly documented pricing",
+        "SaaS vendors changing free plans or removing tiers",
+        "regional differences in SaaS pricing and billing terms",
+        "CRM pricing by seat and tier with documented limits",
+    ]
     assert second["queries_attempted"] == 8
