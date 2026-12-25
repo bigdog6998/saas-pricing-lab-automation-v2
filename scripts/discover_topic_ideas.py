@@ -63,16 +63,19 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     all_ideas = []
     query_results = []
     failures = []
+    attempted_queries = []
 
     for item in batch["queries"]:
-        if len(query_results) >= MAX_RESULTS_PER_PASS:
+        remaining = MAX_RESULTS_PER_PASS - len(query_results)
+        if remaining <= 0:
             break
+        attempted_queries.append(item["query"])
         try:
             raw_results = searcher(item["query"])
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
             normalized = []
-            for result in raw_results[:RESULTS_PER_QUERY]:
+            for result in raw_results[:min(RESULTS_PER_QUERY, remaining)]:
                 if not isinstance(result, dict):
                     continue
                 normalized.append({
@@ -86,6 +89,10 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             ))
         except Exception as error:
             failures.append({"query": item["query"], "reason": str(error)[:240]})
+
+    # Advance only for queries actually attempted. If the result cap stopped
+    # the batch early, the unattempted queries remain first in the next pass.
+    next_cursor = (state["cursor"] + len(attempted_queries)) % batch["total_queries"]
 
     # Enforce one overall bounded candidate batch before merging.
     all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
@@ -108,15 +115,15 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             "checked_at": stamp,
         }, audit_path)
 
-    _atomic_json(state_path, {"version": 1, "cursor": batch["next_cursor"]})
+    _atomic_json(state_path, {"version": 1, "cursor": next_cursor})
     return {
-        "queries_attempted": len(batch["queries"]),
+        "queries_attempted": len(attempted_queries),
         "search_results_seen": len(query_results),
         "ideas_proposed": len(all_ideas),
         "ideas_added": len(added),
         "idea_ids_added": added,
         "query_failures": failures,
-        "next_cursor": batch["next_cursor"],
+        "next_cursor": next_cursor,
         "catalogue_size": len(updated["ideas"]),
         "paid_model_calls": 0,
         "article_jobs_created": 0,
