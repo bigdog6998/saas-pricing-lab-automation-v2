@@ -59,7 +59,7 @@ def test_six_hour_schedule_is_present_but_disabled_by_default():
     )
     assert 'cron: "0 */6 * * *"' in workflow
     assert "vars.SIX_HOUR_AUTOMATION_ENABLED == 'true'" in workflow
-    assert "if: github.event_name != 'schedule' ||" in workflow
+    assert "if: (github.event_name != 'schedule' ||" in workflow
 
 
 def test_article_processing_requires_explicit_manual_or_scheduled_activation():
@@ -118,15 +118,48 @@ def test_manual_initialization_cannot_be_combined_with_dropbox_recovery_or_backu
     assert '[ "$CONFIRM_DROPBOX_BACKUP" = "true" ]' in validation
 
 
-def test_public_publishing_updates_and_outreach_are_hard_disabled_in_runner_workflow():
+def test_public_publishing_requires_both_explicit_production_opt_in_variables():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
     )
-    assert 'ALLOW_AUTOPUBLISH: "false"' in workflow
+    for name in ("ALLOW_AUTOPUBLISH", "ALLOW_PRODUCTION_PUBLISHING"):
+        line = next(
+            line for line in workflow.splitlines()
+            if line.strip().startswith(f"{name}:")
+        )
+        assert "vars.ALLOW_AUTOPUBLISH == 'true'" in line
+        assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
+        assert "github.ref == 'refs/heads/main'" in line
+        assert "inputs.confirm_automation_run == true" in line
+        assert "github.event_name == 'schedule'" in line
     assert 'ALLOW_AUTOUPDATE: "false"' in workflow
     assert 'ALLOW_OUTREACH: "false"' in workflow
     assert 'WP_URL: "https://staging.saaspricinglab.com"' in workflow
     assert 'WP_INVENTORY_URL: "https://saaspricinglab.com"' in workflow
+
+    production_credentials = (
+        "WP_PRODUCTION_URL",
+        "WP_PRODUCTION_USERNAME",
+        "WP_PRODUCTION_APP_PASSWORD",
+    )
+    job_setup = workflow.split("  check:", 1)[1].split("    steps:", 1)[0]
+    for name in production_credentials:
+        line = next(
+            line for line in job_setup.splitlines()
+            if line.strip().startswith(f"{name}:")
+        )
+        assert "vars.ALLOW_AUTOPUBLISH == 'true'" in line
+        assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
+        assert "github.event_name == 'schedule'" in line
+        assert "inputs.confirm_automation_run == true" in line
+        assert "github.ref == 'refs/heads/main'" in line
+
+    validation = _step_block(
+        workflow, "Validate article-runner credentials and permissions"
+    )
+    assert "Public publishing requires both production opt-in variables to be true together." in validation
+    assert "https://saaspricinglab.com" in validation
+    assert "saas_publisher" in validation
 
 def test_manual_gemini_connection_check_isolated_from_article_processing():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
@@ -141,9 +174,10 @@ def test_manual_gemini_connection_check_isolated_from_article_processing():
     )
     assert "github.ref == 'refs/heads/main'" in block
     assert "steps.verify_state.outputs.state_ready == 'true'" in block
-    assert 'ALLOW_AUTOPUBLISH: "false"' in workflow
     assert 'ALLOW_AUTOUPDATE: "false"' in workflow
     assert 'ALLOW_OUTREACH: "false"' in workflow
+    assert "vars.ALLOW_AUTOPUBLISH == 'true'" in workflow
+    assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in workflow
 
 
 def test_smoke_workflow_runs_offline_tests_before_any_gemini_request():
@@ -436,3 +470,19 @@ def test_main_workflow_scopes_credentials_to_authorized_operations():
 
     assert "secrets.GEMINI_API_KEY" in connection
     assert "secrets.GEMINI_API_KEY" in evidence
+
+
+def test_production_connection_verification_isolated_read_only_and_main_only():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(encoding="utf-8")
+    assert "verify_production_connection:" in workflow
+    assert "inputs.verify_production_connection == true" in workflow
+    job = workflow.split("  verify-production-connection:", 1)[1].split("\n  check:", 1)[0]
+    assert "github.ref == 'refs/heads/main'" in job
+    assert "python -m src.wordpress_production_connection_check" in job
+    assert "secrets.WP_PRODUCTION_URL" in job
+    assert "secrets.WP_PRODUCTION_USERNAME" in job
+    assert "secrets.WP_PRODUCTION_APP_PASSWORD" in job
+    assert "GET only" in job
+    assert "ALLOW_AUTOPUBLISH" not in job
+    assert "ALLOW_PRODUCTION_PUBLISHING" not in job
+    assert "inputs.verify_production_connection == true" in workflow.split("  check:", 1)[1].split("    steps:", 1)[0]

@@ -10,6 +10,7 @@ from .progress_store import DEFAULT_PATH, load_progress
 from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
+from .wordpress_live_publisher import create_wordpress_published_post
 from .topic_discovery import discover_comparison_jobs
 from .topic_manager import find_topic_overlaps
 from .approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
@@ -321,9 +322,13 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
 
-    if config.ALLOW_AUTOPUBLISH:
+    if config.ALLOW_AUTOPUBLISH and not config.ALLOW_PRODUCTION_PUBLISHING:
         raise PermissionError(
-            "Public auto-publishing is not implemented and must remain disabled."
+            "Public auto-publishing requires the separate production publishing gate."
+        )
+    if config.ALLOW_PRODUCTION_PUBLISHING and not config.ALLOW_AUTOPUBLISH:
+        raise PermissionError(
+            "The production publishing gate cannot be enabled without ALLOW_AUTOPUBLISH."
         )
     if config.ALLOW_AUTOUPDATE or config.ALLOW_OUTREACH:
         raise PermissionError(
@@ -434,6 +439,20 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
             "status": "review_failed",
             "draft_created": False,
             "published": False,
+        }
+
+    if config.ALLOW_AUTOPUBLISH:
+        published = create_wordpress_published_post(
+            selected_job["topic_id"],
+            article_result,
+            progress_path=progress_path,
+        )
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "published",
+            "draft_created": False,
+            "published": True,
+            "wordpress_post_id": published["post_id"],
         }
 
     if not config.ALLOW_WORDPRESS_DRAFTS:
