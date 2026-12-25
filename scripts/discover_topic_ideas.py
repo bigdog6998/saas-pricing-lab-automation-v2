@@ -7,7 +7,11 @@ from pathlib import Path
 
 from src.topic_idea_audit import append_audit_event
 from src.topic_idea_catalog import load_catalog, merge_ideas, save_catalog
-from src.topic_idea_discovery import build_query_batch, ideas_from_search_results
+from src.topic_idea_discovery import (
+    _safe_candidate_url,
+    build_query_batch,
+    ideas_from_search_results,
+)
 
 
 SEEDS_PATH = Path("config/topic_idea_seeds.json")
@@ -50,10 +54,20 @@ def _atomic_json(path, value):
             os.unlink(temporary)
 
 
+def _usable_result_url(result):
+    """Prefer an absolute safe publisher URL; never accept search redirect tokens."""
+    for candidate in (result.get("href"), result.get("url")):
+        try:
+            return _safe_candidate_url(candidate)
+        except (TypeError, ValueError):
+            continue
+    return result.get("href") or result.get("url")
+
+
 def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                         audit_path=AUDIT_PATH, state_path=STATE_PATH,
                         discovered_at=None):
-    """Search one rotating batch, add inert ideas, and persist the cursor."""
+    """Search one rotating batch, add inert ideas, and preserve failed query positions."""
     seeds = seeds if seeds is not None else _read_json(SEEDS_PATH, {})
     state = _read_json(state_path, {"version": 1, "cursor": 0})
     if not isinstance(state, dict) or set(state) != {"version", "cursor"} or state["version"] != 1:
@@ -65,7 +79,10 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     failures = []
     attempted_queries = []
     successful_queries = 0
+    successful_prefix = 0
+    prefix_is_open = True
     candidate_conversion_rejections = 0
+    usable_result_count = 0
     search_result_samples = []
 
     for item in batch["queries"]:
@@ -77,17 +94,36 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             raw_results = searcher(item["query"])
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
-            successful_queries += 1
             normalized = []
             for result in raw_results[:min(RESULTS_PER_QUERY, remaining)]:
                 if not isinstance(result, dict):
                     continue
                 normalized.append({
                     "title": result.get("title"),
-                    "url": result.get("href") or result.get("url"),
+                    "url": _usable_result_url(result),
                     "snippet": result.get("body") or result.get("snippet", ""),
                 })
             query_results.extend(normalized)
+            usable = []
+            for result in normalized:
+                try:
+                    _safe_candidate_url(result.get("url"))
+                    usable.append(result)
+                except (TypeError, ValueError):
+                    continue
+
+            if not usable:
+                prefix_is_open = False
+                failures.append({
+                    "query": item["query"],
+                    "reason": "Search provider returned no usable absolute HTTPS publisher URLs.",
+                })
+            else:
+                successful_queries += 1
+                usable_result_count += len(usable)
+                if prefix_is_open:
+                    successful_prefix += 1
+
             converted = ideas_from_search_results(
                 normalized, item["category"], item["query"], stamp
             )
@@ -101,17 +137,17 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "url": result.get("url"),
                 })
         except Exception as error:
+            prefix_is_open = False
             failures.append({"query": item["query"], "reason": str(error)[:240]})
 
-    # Advance only for queries actually attempted. If the result cap stopped
-    # the batch early, the unattempted queries remain first in the next pass.
+    # Resume at the first failed query. Successful later queries may contribute
+    # ideas, but the failed position is retried rather than silently skipped.
     all_queries_failed = bool(attempted_queries) and successful_queries == 0
     next_cursor = (
-        state["cursor"] if all_queries_failed
-        else (state["cursor"] + len(attempted_queries)) % batch["total_queries"]
+        state["cursor"] if successful_prefix == 0
+        else (state["cursor"] + successful_prefix) % batch["total_queries"]
     )
 
-    # Enforce one overall bounded candidate batch before merging.
     all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
     current = load_catalog(catalog_path)
     updated, added = merge_ideas(current, all_ideas)
@@ -138,6 +174,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "queries_succeeded": successful_queries,
         "all_queries_failed": all_queries_failed,
         "search_results_seen": len(query_results),
+        "search_results_usable": usable_result_count,
         "ideas_proposed": len(all_ideas),
         "candidate_conversion_rejections": candidate_conversion_rejections,
         "search_result_samples": search_result_samples,
@@ -161,13 +198,13 @@ def main():
         return client.text(
             query, region="us-en", safesearch="moderate",
             max_results=RESULTS_PER_QUERY,
-            backend="google,bing,brave,duckduckgo,mojeek,startpage,yahoo",
+            backend="bing,duckduckgo,mojeek,startpage,yahoo",
         )
 
     result = run_discovery_batch(searcher)
     print(json.dumps(result, indent=2))
     if result["all_queries_failed"]:
-        raise SystemExit("All search queries failed; cursor was preserved for a safe retry.")
+        raise SystemExit("No queries returned usable publisher URLs; the cursor was preserved for a safe retry.")
 
 
 if __name__ == "__main__":
