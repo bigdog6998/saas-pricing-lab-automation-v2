@@ -114,3 +114,10 @@ The validated-job replenishment planner remains a separate pure proposal helper.
 ## Operational status
 
 This PR adds a working manual discovery pass, not a scheduled service. Repeated manual runs grow the catalogue and rotate the cursor. The six-hour article schedule remains disabled, and no automatic discovery schedule is introduced. A keyless search provider can change availability or impose rate limits; a failed pass is logged rather than treated as evidence.
+
+
+## Controlled idea-to-job promotion
+
+`src/topic_idea_promotion.py` now provides the deterministic promotion boundary. It accepts only a complete passed verification report from the vendor-page verifier and a separately supplied trusted vendor-domain mapping. It validates the fetched-source metadata, builds a job using the existing article-job schema, and submits it to the bounded duplicate/progress-aware queue planner. If accepted, the idea moves through validated to queued and returns both lifecycle events. If duplicate screening holds it, the idea remains validated for later review.
+
+The promotion helper is intentionally pure: it returns a queue proposal and audit events but does not write the live queue, progress, catalogue, or audit log. A caller must persist the returned state as one reviewed operation. The existing article runner is not invoked.
