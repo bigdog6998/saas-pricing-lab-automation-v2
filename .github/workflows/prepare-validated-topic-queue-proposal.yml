@@ -2,6 +2,10 @@ name: Prepare validated topic queue proposal
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/prepare-topic-queue-proposal-current.trigger"
 
 permissions:
   contents: read
