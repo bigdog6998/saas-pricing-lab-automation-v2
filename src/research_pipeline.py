@@ -768,8 +768,9 @@ def _replace_repaired_claim_entry(
         elif item["status"] == "DIRECT":
             same_source = canonical_url(item["url"]) == expected_source
             verified_quote = (
-                not source_text
-                or (len(item["quote"]) >= 8 and quote_matches_source(item["quote"], source_text))
+                bool(source_text)
+                and len(item["quote"]) >= 8
+                and quote_matches_source(item["quote"], source_text)
             )
             if same_source and verified_quote:
                 eligible_matches.append(item)
