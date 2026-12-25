@@ -49,3 +49,17 @@ An ongoing idea catalogue helps prevent the finite initial topic list from runni
 ## Verification
 
 Automated tests cover query rotation and cursor persistence, candidate URL screening, catalogue validation and duplicate handling, hash-chained audit persistence, source-verification requirements, lifecycle gates, queue limits, duplicate/progress screening, and the discovery runner's no-paid-call/no-article-job behavior. A regression test also proves that reaching the 30-result cap does not skip unattempted queries in the next pass.
+
+## First live discovery validation
+
+The first successful live discovery pass was completed on 2026-12-25:
+
+- 6 queries returned successfully in the bounded pass.
+- 30 search-result records were received.
+- 25 records passed the inert-candidate schema and URL checks and were added to the catalogue; 5 were rejected by candidate conversion.
+- The catalogue contains 25 ideas, all still in `proposed` status with unverified candidate URLs.
+- The persistent cursor is 20 of the 60 configured query prompts.
+- The audit log contains 33 hash-chained events: 8 recorded query failures from the earlier provider-outage pass and 25 idea-discovered events.
+- No article jobs, paid model calls, WordPress actions, or publishing actions occurred.
+
+The live run confirms that the keyless search path can populate the catalogue. It does **not** mean that 25 articles are approved or ready to write. Search-result titles and URLs are leads only. Official source ownership, pricing relevance, and overlap with existing content must still be validated before promotion.
