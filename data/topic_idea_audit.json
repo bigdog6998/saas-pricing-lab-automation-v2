@@ -2033,6 +2033,236 @@
       },
       "previous_hash": "ecbc93bff9024089d9ea95e8818cfeab33b21ffdf16886738d670f6744506a7d",
       "event_hash": "3582ed33c1dc27e49e3a582809367c5e9c1c395da84abf3e429a49ef6ba5f808"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-hubspot-690bde96e8f8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3582ed33c1dc27e49e3a582809367c5e9c1c395da84abf3e429a49ef6ba5f808",
+      "event_hash": "75b3c7a9e91240632879cfc8a3881c52f3c9dfed034495d54e949cccee3145dd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "marketing-software-pricing-hubspot-6ccf19e0eb23",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "75b3c7a9e91240632879cfc8a3881c52f3c9dfed034495d54e949cccee3145dd",
+      "event_hash": "a5578f4b5e29991fca1dd0fcc6bac9f13a1eb7d685c0cae7349474734b3f3628"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-software-pricing-hubspot-b9ee2a7954db",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a5578f4b5e29991fca1dd0fcc6bac9f13a1eb7d685c0cae7349474734b3f3628",
+      "event_hash": "e22e50e112ac7bc48769270a125825f4daed7425a49516f9efe2937409244409"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salesforce-pricing-see-pricing-plans-for-all-salesforce-c5f993deaf63",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e22e50e112ac7bc48769270a125825f4daed7425a49516f9efe2937409244409",
+      "event_hash": "786ff9bb848523395c24bb094be282f6fd26fb46977714bb53a599fd3a3c2e78"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "crm-pricing-plans-salesforce-65897082dc2d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "786ff9bb848523395c24bb094be282f6fd26fb46977714bb53a599fd3a3c2e78",
+      "event_hash": "49a1188c9f57f834fac81a6916c2c320cb87cdda0f260e3afb546d8fd30b57c2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salesforce-pricing-revenue-management-developer-guide-fa343dfae70f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "49a1188c9f57f834fac81a6916c2c320cb87cdda0f260e3afb546d8fd30b57c2",
+      "event_hash": "e8ca8293227002f3d6a17946fca20adba221f85df21c0657168064fb8e7ac6b5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "create-a-custom-pricing-plan-step-for-the-billing-zip-code-31f6259c8996",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e8ca8293227002f3d6a17946fca20adba221f85df21c0657168064fb8e7ac6b5",
+      "event_hash": "122ac2b8e0c0527646f3c090c0b832cdc66648838944853cd52851f1a4fdbaf7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "service-cloud-customer-service-software-pricing-salesforce-62fcb96a47f5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "122ac2b8e0c0527646f3c090c0b832cdc66648838944853cd52851f1a4fdbaf7",
+      "event_hash": "105187ada1505665ebdcd68396e6fa9a07c02da9f05b4904111ad832da799702"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-comparison-zoho-subscriptions-b342eb395c2d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "105187ada1505665ebdcd68396e6fa9a07c02da9f05b4904111ad832da799702",
+      "event_hash": "3f0df45cca395069beae64d51d20745c4fdc003cffb12b67037f0406ec9b2897"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3f0df45cca395069beae64d51d20745c4fdc003cffb12b67037f0406ec9b2897",
+      "event_hash": "c0aa0dce077af1b9ce3b8630e11e05cdc50dddf2a1baa5adf295c7c853af2d33"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-zoho-corporation-ce782bb79805",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c0aa0dce077af1b9ce3b8630e11e05cdc50dddf2a1baa5adf295c7c853af2d33",
+      "event_hash": "9e3f2e0da426c6d1d74e6ab637c016eaa72e9fff29761d8d27ad0f2c58a99756"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "plans-and-pricing-zoho-flow-5a32ee44664f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9e3f2e0da426c6d1d74e6ab637c016eaa72e9fff29761d8d27ad0f2c58a99756",
+      "event_hash": "bd0a959ca98006cf2e04fb7fd6fb4fee4702285da71b19ee84cc3003e1e38fe0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-plans-zoho-analytics-dff327c6260c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bd0a959ca98006cf2e04fb7fd6fb4fee4702285da71b19ee84cc3003e1e38fe0",
+      "event_hash": "6ad6c3f9501e1264903e92d04f0f4e72544ed519db929c36152ed6c476868cb4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6ad6c3f9501e1264903e92d04f0f4e72544ed519db929c36152ed6c476868cb4",
+      "event_hash": "d02cf62d0167a4f4f2c118e7e81aa721da5dfd3b95d28fb2945297269ce5fdfa"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d02cf62d0167a4f4f2c118e7e81aa721da5dfd3b95d28fb2945297269ce5fdfa",
+      "event_hash": "72e530b3967f81c9062d69f782bc3f90f3361bed8ee8dacb743c6e09da75998a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "mailchimp-marketing-plan-comparisons-mailchimp-0e1f8c1593e2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "72e530b3967f81c9062d69f782bc3f90f3361bed8ee8dacb743c6e09da75998a",
+      "event_hash": "56d0aac533ad45657da678fbeca7edde7d7ade62ee4a3ee678a9dd4a630b5012"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sms-pricing-email-and-sms-are-better-together-mailchimp-70b876985a65",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "56d0aac533ad45657da678fbeca7edde7d7ade62ee4a3ee678a9dd4a630b5012",
+      "event_hash": "3267fa49a82b3389f359086b53de875e3882cc3d16250e52b96080caf7116d42"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-mailchimp-transactional-email-mandrill-mailchimp-4ed042a5f2d3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3267fa49a82b3389f359086b53de875e3882cc3d16250e52b96080caf7116d42",
+      "event_hash": "c1ed85cda6d0f648d2a78690f8738e2790da4f9ca0a56c2f04012300e5679d96"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "whatsapp-pricing-activecampaign-7e4134755a67",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c1ed85cda6d0f648d2a78690f8738e2790da4f9ca0a56c2f04012300e5679d96",
+      "event_hash": "5cf0fcd3da4275e00e98bbd2c10c4b2578442e6dac29885b58e07d0814a8b403"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "request-pricing-activecampaign-5f8976ea64e2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5cf0fcd3da4275e00e98bbd2c10c4b2578442e6dac29885b58e07d0814a8b403",
+      "event_hash": "9d8065e9d9576b8214a5ba6b8eec1075386f97f88640dbe58f924dc795b9d897"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9d8065e9d9576b8214a5ba6b8eec1075386f97f88640dbe58f924dc795b9d897",
+      "event_hash": "60271d4d3fb70254f710c1fae981afc27919eaa7cc4e0127a85875e6651ef724"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "plans-and-pricing-chargebee-8eb8cd03cccb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "60271d4d3fb70254f710c1fae981afc27919eaa7cc4e0127a85875e6651ef724",
+      "event_hash": "f6e764d38241d18bddd9e585f988c38426748db5dd025e8d51f6eb9c78859251"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:59:47.374714+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "reason": "No results found."
+      },
+      "previous_hash": "f6e764d38241d18bddd9e585f988c38426748db5dd025e8d51f6eb9c78859251",
+      "event_hash": "08557b44fd91cc93b32fdbd84db0e3f7fd14fc721090654eb4cd49b71b537aef"
     }
   ]
 }
