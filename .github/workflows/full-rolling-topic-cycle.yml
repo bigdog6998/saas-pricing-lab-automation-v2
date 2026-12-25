@@ -2,6 +2,10 @@ name: Full rolling topic discovery and queue proposal
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/full-topic-cycle-once.trigger"
 
 permissions:
   contents: write
