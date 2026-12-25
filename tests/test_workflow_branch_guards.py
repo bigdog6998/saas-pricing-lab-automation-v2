@@ -469,3 +469,19 @@ def test_main_workflow_scopes_credentials_to_authorized_operations():
 
     assert "secrets.GEMINI_API_KEY" in connection
     assert "secrets.GEMINI_API_KEY" in evidence
+
+
+def test_production_connection_verification_isolated_read_only_and_main_only():
+    workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(encoding="utf-8")
+    assert "verify_production_connection:" in workflow
+    assert "inputs.verify_production_connection == true" in workflow
+    job = workflow.split("  verify-production-connection:", 1)[1].split("\n  check:", 1)[0]
+    assert "github.ref == 'refs/heads/main'" in job
+    assert "python -m src.wordpress_production_connection_check" in job
+    assert "secrets.WP_PRODUCTION_URL" in job
+    assert "secrets.WP_PRODUCTION_USERNAME" in job
+    assert "secrets.WP_PRODUCTION_APP_PASSWORD" in job
+    assert "GET only" in job
+    assert "ALLOW_AUTOPUBLISH" not in job
+    assert "ALLOW_PRODUCTION_PUBLISHING" not in job
+    assert "inputs.verify_production_connection == true" in workflow.split("  check:", 1)[1].split("    steps:", 1)[0]
