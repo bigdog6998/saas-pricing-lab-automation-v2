@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rolling-topic-discovery
+  group: topic-catalogue-state
   cancel-in-progress: false
 
 jobs:
@@ -19,6 +19,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+
+      - name: Refuse to run from a stale queued revision
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "This queued run is based on an older main revision. No discovery or verification writes were performed."
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
