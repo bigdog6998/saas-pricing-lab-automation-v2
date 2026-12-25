@@ -123,3 +123,35 @@ def test_runner_demotes_previously_validated_community_page(tmp_path):
     assert saved["ideas"][0]["official_source_urls"] == [community_url]
     assert result["article_queue_written"] is False
     assert len(verify_audit_log(audit_path)["events"]) == 3
+
+
+def test_runner_accepts_quickbooks_product_alias_on_intuit_vendor_domain(tmp_path):
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    url = "https://quickbooks.intuit.com/r/accounting/accounting-software-cost/"
+    idea = _idea(url)
+    idea["idea_id"] = "quickbooks-accounting-pricing-123456789abc"
+    idea["title"] = "QuickBooks Accounting Software Pricing and Costs"
+    idea["primary_keyword"] = "quickbooks accounting software pricing"
+    idea["category"] = "finance-operations"
+    save_catalog({"version": 1, "ideas": [idea]}, catalog_path)
+
+    def quickbooks_fetch(source_url, approved_domains):
+        return {
+            "source_url": source_url,
+            "checked_at": "2026-12-25T12:00:00Z",
+            "content": (
+                "QuickBooks accounting software pricing includes monthly and "
+                "annual plans for small business accounting. Review billing "
+                "options, costs, and included accounting features."
+            ),
+        }
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=quickbooks_fetch,
+        checked_at="2026-12-25T12:00:00Z",
+    )
+    saved = load_catalog(catalog_path)
+    assert result["ideas_validated"] == 1
+    assert saved["ideas"][0]["status"] == "validated"
+    assert saved["ideas"][0]["official_source_urls"] == [url]
