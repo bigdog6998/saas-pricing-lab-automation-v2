@@ -833,7 +833,7 @@ def _replace_repaired_claim_entry(
             return len(item["quote"]) >= 8 and quote_matches_source(
                 item["quote"], source_text
             )
-        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"}
+        return status.group(1) in {"AMBIGUOUS", "CONFLICTING", "ABSENT"} and not item["quote"]
 
     repaired_matches = [
         item for item in repaired_entries
