@@ -385,3 +385,8 @@ This addendum supersedes earlier status statements in this document where they c
 - The Dropbox OAuth setup workflow was hardened to disable automatic HTTP redirects for authenticated requests and to attempt cleanup of one-time setup credentials even after cancellation. Regression checks were added.
 - The repository's full test suite was inspected for test discovery, skipped tests, assertions, mocks, and unintended live network calls. This audit did not execute the suite; all newly added regression tests still require an actual test run.
 - No WordPress staging or production write, Dropbox backup/restore, live Gemini request, or publishing action was performed during this audit.
+
+
+## December 25, 2026 — 120-article monthly capacity work in progress
+
+A coordinated branch `feature/monthly-120-article-capacity` raises the bounded article queue capacity and planning target from 100/35 to 120 entries, and raises the queue JSON byte ceiling from 100 KB to 300 KB. The larger byte ceiling is necessary: the current 19-job queue averages approximately 1.45 KB per job, which projects to about 174 KB for 120 entries before formatting overhead. The changes preserve the one-job-per-six-hour-invocation behavior and the review-only queue proposal. They do not activate the schedule, call Gemini, write the active queue, create WordPress drafts, or publish. Full 120-job supply remains dependent on enough distinct ideas passing official-source verification and overlap screening. Tests and backtests are pending on this branch.
