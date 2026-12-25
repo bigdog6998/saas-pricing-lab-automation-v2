@@ -29,10 +29,10 @@ TITLE_STOPWORDS = {
     "pricing", "price", "prices", "plan", "plans", "cost", "costs",
     "limit", "limits", "comparison", "comparisons", "compare", "see",
     "get", "started", "today", "all", "the", "for", "and", "with",
-    "from", "more", "explained", "details", "rates", "better", "together",
+    "from", "more", "explained", "details", "rates", "better", "together", "us",
     "mcp", "zaps",
 }
-TITLE_ACRONYMS = {"crm": "CRM", "sms": "SMS", "api": "API", "ai": "AI", "id": "ID"}
+TITLE_ACRONYMS = {"crm": "CRM", "sms": "SMS", "api": "API", "ai": "AI", "id": "ID", "whatsapp": "WhatsApp"}
 
 
 def _canonical_job_title(idea, vendor_root, vendor_aliases, source_url):
@@ -61,6 +61,8 @@ def _canonical_job_title(idea, vendor_root, vendor_aliases, source_url):
         if token not in TITLE_STOPWORDS and token not in alias_tokens
         and not token.isdigit()
     ]
+    if "sms" in path_topics:
+        path_topics = ["sms"]
     keyword_tokens = re.findall(r"[a-z0-9]+", idea["primary_keyword"].casefold())
     keyword_topics = [
         token for token in keyword_tokens
