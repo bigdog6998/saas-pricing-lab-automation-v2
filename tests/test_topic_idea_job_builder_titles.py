@@ -55,3 +55,36 @@ def test_clean_verified_title_is_preserved():
         "official_source_urls": ["https://www.salesforce.com/services/pricing/"],
     })
     assert job["title"] == title
+
+
+def test_zoho_billing_title_omits_region_path_segment():
+    job = _job_from_idea({
+        "idea_id": "zoho-billing-pricing-123456789abc",
+        "title": "Pricing Plans Comparison | Zoho Billing",
+        "primary_keyword": "pricing plans comparison zoho billing",
+        "category": "finance-operations",
+        "official_source_urls": ["https://www.zoho.com/us/billing/pricing-comparison/"],
+    })
+    assert job["title"] == "Zoho Billing Pricing: Plans, Costs, and Limits"
+
+
+def test_activecampaign_whatsapp_brand_casing_is_preserved():
+    job = _job_from_idea({
+        "idea_id": "activecampaign-whatsapp-pricing-123456789abc",
+        "title": "WhatsApp Pricing | ActiveCampaign",
+        "primary_keyword": "whatsapp pricing activecampaign",
+        "category": "marketing",
+        "official_source_urls": ["https://www.activecampaign.com/pricing/whatsapp"],
+    })
+    assert job["title"] == "ActiveCampaign WhatsApp Pricing: Plans, Costs, and Limits"
+
+
+def test_mailchimp_sms_title_does_not_duplicate_marketing_descriptor():
+    job = _job_from_idea({
+        "idea_id": "mailchimp-sms-pricing-123456789abc",
+        "title": "SMS pricing: Email and SMS are better together | Mailchimp",
+        "primary_keyword": "sms pricing email and sms are better together mailchimp",
+        "category": "marketing",
+        "official_source_urls": ["https://mailchimp.com/pricing/sms-marketing/"],
+    })
+    assert job["title"] == "Mailchimp SMS Pricing: Plans, Costs, and Limits"
