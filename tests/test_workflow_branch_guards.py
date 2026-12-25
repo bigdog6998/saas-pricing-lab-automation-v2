@@ -156,7 +156,7 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
     validation = _step_block(
         workflow, "Validate article-runner credentials and permissions"
     )
-    assert "Production publishing requires both production opt-in variables" in validation
+    assert "Public publishing requires both production opt-in variables to be true together." in validation
     assert "https://saaspricinglab.com" in validation
     assert "saas_publisher" in validation
 
