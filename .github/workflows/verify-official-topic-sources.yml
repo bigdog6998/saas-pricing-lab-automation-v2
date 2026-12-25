@@ -1,0 +1,50 @@
+name: Verify official topic sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-official-topic-sources
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify bounded topic catalogue
+        id: verification
+        continue-on-error: true
+        run: python -m scripts.verify_topic_ideas
+
+      - name: Persist catalogue and audit trail
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topic_ideas.json data/topic_idea_audit.json
+          if git diff --cached --quiet; then
+            echo "No source-verification changes to persist."
+          else
+            git commit -m "Verify official sources for rolling topic ideas"
+            git push origin HEAD:main
+          fi
+
+      - name: Fail workflow if verification runner failed
+        if: steps.verification.outcome == 'failure'
+        run: |
+          echo "Source verification failed. Any completed audit changes were persisted."
+          exit 1
