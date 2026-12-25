@@ -189,19 +189,59 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     }
 
 
+SEARCH_BACKENDS = ("bing", "duckduckgo", "yahoo", "startpage", "mojeek")
+
+
+def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
+    """Try DDGS engines independently so one blocked engine cannot hide others."""
+    if not backends or any(
+        not isinstance(backend, str) or not backend.strip() or "," in backend
+        for backend in backends
+    ):
+        raise ValueError("Search backends must be non-empty individual engine names.")
+
+    def searcher(query):
+        diagnostics = []
+        for backend in backends:
+            try:
+                results = client.text(
+                    query, region="us-en", safesearch="moderate",
+                    max_results=RESULTS_PER_QUERY, backend=backend,
+                )
+                usable = []
+                for item in results if isinstance(results, list) else []:
+                    if not isinstance(item, dict):
+                        continue
+                    try:
+                        _safe_candidate_url(_usable_result_url(item))
+                        usable.append(item)
+                    except (TypeError, ValueError):
+                        continue
+                if usable:
+                    return usable
+                diagnostics.append(
+                    f"{backend}: returned no usable absolute HTTPS publisher URLs"
+                )
+            except Exception as error:  # Search engines fail independently.
+                detail = str(error).replace("\n", " ")[:120]
+                diagnostics.append(
+                    f"{backend}: {type(error).__name__}: {detail}"
+                )
+        raise RuntimeError(
+            "All individual DDGS backends failed or returned no results: "
+            + "; ".join(diagnostics)
+        )
+
+    return searcher
+
+
 def main():
     from ddgs import DDGS
 
-    client = DDGS(timeout=15)
-
-    def searcher(query):
-        return client.text(
-            query, region="us-en", safesearch="moderate",
-            max_results=RESULTS_PER_QUERY,
-            backend="bing,duckduckgo,mojeek,startpage,yahoo",
-        )
-
-    result = run_discovery_batch(searcher)
+    # Five individual backends × eight queries × an eight-second timeout is
+    # bounded below the workflow's ten-minute job limit, even in the worst case.
+    client = DDGS(timeout=8)
+    result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
     if result["all_queries_failed"]:
         raise SystemExit("No queries returned usable publisher URLs; the cursor was preserved for a safe retry.")
