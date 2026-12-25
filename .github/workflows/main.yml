@@ -67,12 +67,20 @@ jobs:
       # confirm_automation_run on main. Push/PR safety checks never process jobs.
       AUTOMATION_ENABLED: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) }}
       ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
-      ALLOW_AUTOPUBLISH: "false"
+      # Production publishing is opt-in through BOTH repository variables.
+      # Missing variables remain false; no live publishing is enabled by this change.
+      ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
+      ALLOW_PRODUCTION_PUBLISHING: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
       ALLOW_AUTOUPDATE: "false"
       ALLOW_OUTREACH: "false"
-      # The publisher enforces this staging-only destination in code as well.
+      # The draft publisher remains restricted to staging.
       WP_URL: "https://staging.saaspricinglab.com"
       WP_INVENTORY_URL: "https://saaspricinglab.com"
+      # Production credentials are not exposed to a run unless both opt-in
+      # variables are explicitly true on main.
+      WP_PRODUCTION_URL: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_URL || '' }}
+      WP_PRODUCTION_USERNAME: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_USERNAME || '' }}
+      WP_PRODUCTION_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
 
     steps:
       - name: Check out repository
@@ -357,8 +365,25 @@ jobs:
           GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && secrets.GEMINI_API_KEY || '' }}
           WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
           WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_APP_PASSWORD || '' }}
+          WP_PRODUCTION_URL: ${{ env.WP_PRODUCTION_URL }}
+          WP_PRODUCTION_USERNAME: ${{ env.WP_PRODUCTION_USERNAME }}
+          WP_PRODUCTION_APP_PASSWORD: ${{ env.WP_PRODUCTION_APP_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ "$ALLOW_AUTOPUBLISH" != "$ALLOW_PRODUCTION_PUBLISHING" ]; then
+            echo "::error::Public publishing requires both production opt-in variables to be true together."
+            exit 1
+          fi
+          if [ "$ALLOW_AUTOPUBLISH" = "true" ]; then
+            if [ -z "$WP_PRODUCTION_URL" ] || [ -z "$WP_PRODUCTION_USERNAME" ] || [ -z "$WP_PRODUCTION_APP_PASSWORD" ]; then
+              echo "::error::Production publishing is enabled but one or more protected production secrets are missing."
+              exit 1
+            fi
+            if [ "$WP_PRODUCTION_URL" != "https://saaspricinglab.com" ] || [ "$WP_PRODUCTION_USERNAME" != "saas_publisher" ]; then
+              echo "::error::Production publishing credentials must target the exact main site and dedicated saas_publisher account."
+              exit 1
+            fi
+          fi
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::error::Article automation is enabled but GEMINI_API_KEY is missing."
             exit 1
@@ -452,7 +477,7 @@ jobs:
             echo "- Result: ${JOB_RESULT}"
             echo "- Commit: ${GITHUB_SHA}"
             echo "- Trigger: ${GITHUB_EVENT_NAME}"
-            echo "- Website publishing: not performed by this workflow"
+            echo "- Website publishing: disabled unless both production opt-in variables are explicitly enabled"
             echo "- Website updating: not performed by this workflow"
             echo "- Dropbox backup: attempted only when all three protected Dropbox secrets are configured and restored state passed diagnostics"
             echo "- Progress artifact: saved after a verified restore even when article processing fails"
