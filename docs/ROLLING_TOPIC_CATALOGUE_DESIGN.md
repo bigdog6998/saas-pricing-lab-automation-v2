@@ -63,3 +63,8 @@ The first successful live discovery pass was completed on 2026-12-25:
 - No article jobs, paid model calls, WordPress actions, or publishing actions occurred.
 
 The live run confirms that the keyless search path can populate the catalogue. It does **not** mean that 25 articles are approved or ready to write. Search-result titles and URLs are leads only. Official source ownership, pricing relevance, and overlap with existing content must still be validated before promotion.
+
+
+## Vendor-focused discovery cycle
+
+The seed catalogue now rotates through 120 vendor-focused prompts across the existing 15 categories. Queries prefer known vendors' own pricing and product documentation pages. Search results remain unverified proposals; the curated vendor registry and product-name aliases help validate branded subdomains such as QuickBooks pages hosted under Intuit. The discovery cursor resets when the seed order changes, while the append-only catalogue and stable idea IDs prevent duplicate ideas from being added again.
