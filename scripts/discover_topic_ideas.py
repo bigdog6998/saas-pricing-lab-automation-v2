@@ -64,6 +64,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     query_results = []
     failures = []
     attempted_queries = []
+    successful_queries = 0
 
     for item in batch["queries"]:
         remaining = MAX_RESULTS_PER_PASS - len(query_results)
@@ -74,6 +75,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             raw_results = searcher(item["query"])
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
+            successful_queries += 1
             normalized = []
             for result in raw_results[:min(RESULTS_PER_QUERY, remaining)]:
                 if not isinstance(result, dict):
@@ -92,7 +94,11 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
 
     # Advance only for queries actually attempted. If the result cap stopped
     # the batch early, the unattempted queries remain first in the next pass.
-    next_cursor = (state["cursor"] + len(attempted_queries)) % batch["total_queries"]
+    all_queries_failed = bool(attempted_queries) and successful_queries == 0
+    next_cursor = (
+        state["cursor"] if all_queries_failed
+        else (state["cursor"] + len(attempted_queries)) % batch["total_queries"]
+    )
 
     # Enforce one overall bounded candidate batch before merging.
     all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
@@ -118,6 +124,8 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     _atomic_json(state_path, {"version": 1, "cursor": next_cursor})
     return {
         "queries_attempted": len(attempted_queries),
+        "queries_succeeded": successful_queries,
+        "all_queries_failed": all_queries_failed,
         "search_results_seen": len(query_results),
         "ideas_proposed": len(all_ideas),
         "ideas_added": len(added),
@@ -134,14 +142,19 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
 def main():
     from ddgs import DDGS
 
+    client = DDGS(timeout=15)
+
     def searcher(query):
-        return DDGS(timeout=10).text(
+        return client.text(
             query, region="us-en", safesearch="moderate",
-            max_results=RESULTS_PER_QUERY, backend="auto"
+            max_results=RESULTS_PER_QUERY,
+            backend="google,bing,brave,duckduckgo,mojeek,startpage,yahoo",
         )
 
     result = run_discovery_batch(searcher)
     print(json.dumps(result, indent=2))
+    if result["all_queries_failed"]:
+        raise SystemExit("All search queries failed; cursor was preserved for a safe retry.")
 
 
 if __name__ == "__main__":
