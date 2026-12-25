@@ -1377,6 +1377,146 @@
       },
       "previous_hash": "713184a0fa66e92e896b4556ee6550d96079b8b4fd6b4fd13efa0160d2cbe502",
       "event_hash": "af7c6d330b56057309a31edd3ec6718b4a7c04f82aaca485801569f013637153"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "accounting-software-cost-pricing-guide-quickbooks-blog-6e9c3651ea01",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "af7c6d330b56057309a31edd3ec6718b4a7c04f82aaca485801569f013637153",
+      "event_hash": "9ee5bfa77f8ed8de08a6f4b89aab78fe04509dd508227d32d3a8ede146e3a014"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "accounting-software-cost-in-2026-real-buyer-budget-data-8eddd0dc0b4a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9ee5bfa77f8ed8de08a6f4b89aab78fe04509dd508227d32d3a8ede146e3a014",
+      "event_hash": "c3a634b7b4ca11e861b4dd914e7b94db9d7c8b1f6d18f15c9becd459f65c51ab"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-best-business-accounting-software-of-2026-fc032750c306",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c3a634b7b4ca11e861b4dd914e7b94db9d7c8b1f6d18f15c9becd459f65c51ab",
+      "event_hash": "1d1cac559de2b43c26b594d7e9a05d47a49c3e6560f1d541c66802dc13d5f7c5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "accounting-software-pricing-comparison-2026-guide-cf5761a7565c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1d1cac559de2b43c26b594d7e9a05d47a49c3e6560f1d541c66802dc13d5f7c5",
+      "event_hash": "48147d3274ee06cf622a0a50cd07290df2207db5b665176a6a4fde99ea217cad"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "payroll-software-pricing-2026-real-costs-per-employee-e627d038d947",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "48147d3274ee06cf622a0a50cd07290df2207db5b665176a6a4fde99ea217cad",
+      "event_hash": "82af894a24492a5af8d6abbeeec28dcd6cedbcb758b928397c62121083f1bed7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "payroll-services-cost-pricing-comparison-wisemonk-a223a5a3e0a3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "82af894a24492a5af8d6abbeeec28dcd6cedbcb758b928397c62121083f1bed7",
+      "event_hash": "5f0e5174b8d33ef8607317df011ed907b290cc40c114293ecf77ea6b4b74bcdb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "payroll-fees-for-small-business-what-payroll-costs-in-2026-f88450ccd3d5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5f0e5174b8d33ef8607317df011ed907b290cc40c114293ecf77ea6b4b74bcdb",
+      "event_hash": "c603912bac4578d7f6f346c06fd92901531435ce1da845fb254b9abe2266a483"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-much-does-payroll-software-cost-surepayroll-acc256c2ea31",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c603912bac4578d7f6f346c06fd92901531435ce1da845fb254b9abe2266a483",
+      "event_hash": "7110f33276be100a56371beb2a5d5d8af9def912113e56dd08d49aaa07089c97"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-subscription-management-software-user-reviews-from-g2-a8965ef2798e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7110f33276be100a56371beb2a5d5d8af9def912113e56dd08d49aaa07089c97",
+      "event_hash": "a3c0a214433e86e1ddae96c1a6aa71db14aedabe761a9fb48e6d68d0d0cbabf6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-maxio-4e3d82c5e42a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a3c0a214433e86e1ddae96c1a6aa71db14aedabe761a9fb48e6d68d0d0cbabf6",
+      "event_hash": "54c8e0cd722e692c9745daab8ae6936f15c8cbc62218dd4bf507ce2191856f7d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-subscription-billing-software-user-reviews-from-g2-fd44d4168a49",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "54c8e0cd722e692c9745daab8ae6936f15c8cbc62218dd4bf507ce2191856f7d",
+      "event_hash": "0a41eeeef18c3695402a7bdabacefa5eef1c40c7b4bcd7c96283083f6a8da5ba"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "expense management SaaS pricing and reimbursement limits",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs."
+      },
+      "previous_hash": "0a41eeeef18c3695402a7bdabacefa5eef1c40c7b4bcd7c96283083f6a8da5ba",
+      "event_hash": "1d3bc0deeb901efc77b6e22b82df9268f54d81dc69f9d0d4d0f331e65ce162d1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "product analytics pricing by event volume and retention",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs."
+      },
+      "previous_hash": "1d3bc0deeb901efc77b6e22b82df9268f54d81dc69f9d0d4d0f331e65ce162d1",
+      "event_hash": "2bf42b5243128d031ecc25da2717093ee51696d01f62f3e15037c7cfe39356cc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:54:20.999875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "business intelligence SaaS pricing by viewer and creator seats",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs."
+      },
+      "previous_hash": "2bf42b5243128d031ecc25da2717093ee51696d01f62f3e15037c7cfe39356cc",
+      "event_hash": "9c1041168fc4a496758c11c6505cfe3a4dabc1085f43740367436c887dcaa0db"
     }
   ]
 }
