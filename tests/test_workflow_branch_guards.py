@@ -142,7 +142,7 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
         "WP_PRODUCTION_USERNAME",
         "WP_PRODUCTION_APP_PASSWORD",
     )
-    job_setup = workflow.split("    steps:\\n", 1)[0]
+    job_setup = workflow.split("  check:", 1)[1].split("    steps:", 1)[0]
     for name in production_credentials:
         line = next(
             line for line in job_setup.splitlines()
