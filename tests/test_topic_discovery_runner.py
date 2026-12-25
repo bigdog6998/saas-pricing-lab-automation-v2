@@ -175,3 +175,65 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         "email marketing pricing",
     ]
     assert second["queries_attempted"] == 8
+
+
+def test_ddgs_searcher_falls_back_one_backend_at_a_time():
+    from scripts.discover_topic_ideas import make_ddgs_searcher
+
+    class FakeClient:
+        def __init__(self):
+            self.backends = []
+
+        def text(self, query, **kwargs):
+            backend = kwargs["backend"]
+            self.backends.append(backend)
+            if backend == "bing":
+                raise RuntimeError("HTTP 403")
+            if backend == "duckduckgo":
+                return []
+            if backend == "yahoo":
+                return [{"title": "Vendor pricing", "href": "https://vendor.example/pricing"}]
+            raise AssertionError("Fallback should stop after the first usable backend.")
+
+    client = FakeClient()
+    results = make_ddgs_searcher(client)("vendor pricing")
+
+    assert [item["href"] for item in results] == ["https://vendor.example/pricing"]
+    assert client.backends == ["bing", "duckduckgo", "yahoo"]
+    assert all("," not in backend for backend in client.backends)
+
+
+def test_ddgs_searcher_reports_each_backend_failure():
+    from scripts.discover_topic_ideas import make_ddgs_searcher
+
+    class FakeClient:
+        def text(self, query, **kwargs):
+            if kwargs["backend"] == "bing":
+                raise RuntimeError("HTTP 403")
+            return []
+
+    searcher = make_ddgs_searcher(FakeClient(), backends=("bing", "duckduckgo"))
+    try:
+        searcher("vendor pricing")
+    except RuntimeError as error:
+        message = str(error)
+    else:
+        raise AssertionError("Expected a diagnostic failure when all backends fail.")
+
+    assert "bing: RuntimeError: HTTP 403" in message
+    assert "duckduckgo: returned no results" in message
+
+
+def test_ddgs_searcher_rejects_comma_delimited_backend_list():
+    from scripts.discover_topic_ideas import make_ddgs_searcher
+
+    class FakeClient:
+        def text(self, query, **kwargs):
+            raise AssertionError("Invalid backend configuration must fail before search.")
+
+    try:
+        make_ddgs_searcher(FakeClient(), backends=("bing,duckduckgo",))
+    except ValueError as error:
+        assert "individual engine names" in str(error)
+    else:
+        raise AssertionError("Expected comma-delimited backend names to be rejected.")
