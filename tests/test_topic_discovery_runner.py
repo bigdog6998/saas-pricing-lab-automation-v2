@@ -39,6 +39,8 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     assert len(calls) == 8
     assert result["queries_attempted"] == 8
     assert result["ideas_added"] == 1
+    assert result["candidate_conversion_rejections"] == 0
+    assert result["search_result_samples"][0]["url"] == "https://acme.example/pricing"
     assert result["article_jobs_created"] == 0
     assert result["paid_model_calls"] == 0
     assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8

@@ -65,6 +65,8 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     failures = []
     attempted_queries = []
     successful_queries = 0
+    candidate_conversion_rejections = 0
+    search_result_samples = []
 
     for item in batch["queries"]:
         remaining = MAX_RESULTS_PER_PASS - len(query_results)
@@ -86,9 +88,18 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "snippet": result.get("body") or result.get("snippet", ""),
                 })
             query_results.extend(normalized)
-            all_ideas.extend(ideas_from_search_results(
+            converted = ideas_from_search_results(
                 normalized, item["category"], item["query"], stamp
-            ))
+            )
+            candidate_conversion_rejections += len(normalized) - len(converted)
+            all_ideas.extend(converted)
+            for result in normalized:
+                if len(search_result_samples) >= 5:
+                    break
+                search_result_samples.append({
+                    "title": result.get("title"),
+                    "url": result.get("url"),
+                })
         except Exception as error:
             failures.append({"query": item["query"], "reason": str(error)[:240]})
 
@@ -128,6 +139,8 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "all_queries_failed": all_queries_failed,
         "search_results_seen": len(query_results),
         "ideas_proposed": len(all_ideas),
+        "candidate_conversion_rejections": candidate_conversion_rejections,
+        "search_result_samples": search_result_samples,
         "ideas_added": len(added),
         "idea_ids_added": added,
         "query_failures": failures,
