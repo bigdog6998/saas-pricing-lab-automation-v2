@@ -5,9 +5,10 @@ Last reviewed: 2026-12-25
 ## Current superseding integration status — December 25, 2026
 
 - PR #295 integrated the separate fail-closed production WordPress publisher; PR #296 added a runner regression test proving the live publisher is called only when both production gates are enabled and drafts are disabled.
-- Production publishing is implemented but remains disabled by default. The main workflow supplies production publishing permission and protected credentials only when both `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true` are set as repository variables and the run is an authorized main-branch article run.
-- The staging draft client remains staging-only. Automatic production updates and outreach remain disabled/not implemented. The six-hour schedule remains inactive unless `SIX_HOUR_AUTOMATION_ENABLED=true` is set.
-- PR #296 post-merge checks on commit `8aea9f82c351fe6cc4f41a13c7a902beb8b50d63`: package, automated tests, and safety check passed; the read-only production connection check was skipped as intended. No live article was published.
+- PR #299 added a separate unchecked-by-default `confirm_production_publish` approval. Live publishing is now limited to a manual `workflow_dispatch` on `main` with both `confirm_automation_run=true` and `confirm_production_publish=true` in the same run, both repository variables `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true`, and protected production credentials. Scheduled runs cannot publish publicly.
+- The production publisher remains disabled by default. The staging draft client remains staging-only. Automatic production updates and outreach remain disabled/not implemented. The six-hour schedule remains inactive unless `SIX_HOUR_AUTOMATION_ENABLED=true` is set.
+- PR #299 was merged as `c2cca11784ff9fb17783428dba217b94bb6ddfed`. Post-merge automated tests, package check, and quality check passed; the read-only production connection check was skipped as intended. No live article was published.
+- The current Gemini ledger records attempted requests and input characters for monitoring only; it enforces no local request-count or input-character caps. The older 160/day and 3,200/month figures below are historical and are not current safeguards. Resolve a cap policy before enabling scheduled automation.
 
 ## Historical integration status — December 16, 2026
 
@@ -231,7 +232,7 @@ This addendum records the latest review of PR #106 and the read-only production 
 - Dropbox archive creation, manifest validation, SHA-256 verification, bounded download, and isolated restore protections are present in the reviewed code. Remote retention remains dry-run only; no Dropbox snapshot deletion is implemented.
 - The manual Dropbox backup-verification workflow previously checked out a fixed historical commit (`d1748afc66e3043a6f8558f0c2e3dd7b4d2c3c66`, dated 2026-12-08). The current branch now changes this to `${{ github.sha }}` so a future manual verification tests the exact workflow-dispatch revision. This workflow edit has not yet been run against Dropbox; no Dropbox upload/download/restore was performed by this review.
 - The main safety workflow includes a six-hour cron trigger, but scheduled article processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. No activation variable has been set; the cron is configured but not active.
-- Gemini request defaults remain exactly **160 attempts per UTC day and 3,200 attempts per UTC month**. The existing validated configuration maxima are unchanged. Do not alter any Gemini limit or run a live Gemini test without explicit owner approval.
+- Historical note for the December 13, 2026 revision: it recorded 160 attempts/day and 3,200/month. Those limits are not enforced by the current code. The current ledger has no local request-count or input-character ceilings; do not treat historical figures as active protections.
 
 ### Remaining gates confirmed
 
@@ -332,10 +333,10 @@ This update records work performed after the earlier PR #106 review. It does not
 
 ### Current safety and owner gates
 
-- Gemini request-attempt defaults remain exactly 160 per UTC day and 3,200 per UTC month. No Gemini request was made and no limit changed.
+- Historical December 13 note: the then-documented request-attempt defaults were 160/day and 3,200/month. Those limits are not enforced by the current code. No Gemini request was made as part of this historical review.
 - Public publishing, auto-updates, outreach, six-hour scheduling, and production WordPress writes remain disabled.
 - Legal-page drafts remain non-publishable. Owner facts and review are still required before any legal page is published.
-- No merge has been performed. Owner approval to merge is conditional on genuine green validation; the unresolved runnerless CI failures are a hard stop.
+- Historical December 13 status: no merge had been performed at that point; this note does not describe the current `main` branch.
 
 
 ### Runner-allocation follow-up
