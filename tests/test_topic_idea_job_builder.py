@@ -1,0 +1,128 @@
+import json
+
+from src.topic_idea_job_builder import build_validated_article_jobs
+from scripts.prepare_topic_queue_proposal import prepare_queue_proposal
+from src.topic_idea_catalog import save_catalog
+from src.topic_idea_audit import append_audit_event
+
+
+def _idea(status="validated", source="https://www.salesforce.com/services/pricing/"):
+    return {
+        "idea_id": "salesforce-success-plans-123456789abc",
+        "title": "Salesforce Success Plans and Professional Services Pricing",
+        "primary_keyword": "salesforce success plans professional services pricing",
+        "category": "customer-support",
+        "discovered_at": "2026-12-25T00:00:00Z",
+        "status": status,
+        "candidate_source_urls": [source],
+        "official_source_urls": [source] if status == "validated" else [],
+        "status_reason": "verified",
+    }
+
+
+def _audit(tmp_path, idea_id="salesforce-success-plans-123456789abc"):
+    path = tmp_path / "audit.json"
+    append_audit_event({
+        "event_type": "idea_status_transition",
+        "idea_id": idea_id,
+        "from_status": "needs_sources",
+        "to_status": "validated",
+        "reason": "verified",
+        "changed_at": "2026-12-25T12:00:00Z",
+    }, path)
+    from src.topic_idea_audit import load_audit_log
+    return load_audit_log(path), path
+
+
+def test_only_audited_validated_ideas_become_article_job_candidates(tmp_path):
+    idea = _idea()
+    audit, _ = _audit(tmp_path)
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+    assert len(jobs) == 1
+    assert held == []
+    assert jobs[0]["topic_id"] == idea["idea_id"]
+    assert jobs[0]["source_url"] == idea["official_source_urls"][0]
+    assert jobs[0]["vendor_domains"] == ["salesforce.com"]
+    assert jobs[0]["word_target"] == 2200
+
+
+def test_unverified_idea_cannot_become_article_job(tmp_path):
+    idea = _idea(status="needs_sources")
+    audit, _ = _audit(tmp_path)
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+    assert jobs == []
+    assert held == []
+
+
+def test_validated_status_without_audit_transition_is_held(tmp_path):
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [_idea()]},
+        {"version": 1, "events": []},
+    )
+    assert jobs == []
+    assert held[0]["reason"] == "missing_current_validated_audit_transition"
+
+
+def test_community_q_and_a_cannot_become_article_job(tmp_path):
+    idea = _idea(source="https://learn.microsoft.com/en-us/answers/questions/123/mau-billing")
+    idea["idea_id"] = "microsoft-mau-billing-123456789abc"
+    idea["title"] = "Microsoft MAU Billing for Guest Users"
+    idea["primary_keyword"] = "microsoft mau billing guest users"
+    idea["official_source_urls"] = ["https://learn.microsoft.com/en-us/answers/questions/123/mau-billing"]
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+    assert jobs == []
+    assert "Community Q&A" in held[0]["reason"]
+
+
+def test_queue_proposal_is_artifact_only_and_does_not_change_queue(tmp_path):
+    catalog_path = tmp_path / "topic_ideas.json"
+    audit_path = tmp_path / "topic_idea_audit.json"
+    queue_path = tmp_path / "article_jobs.json"
+    topics_path = tmp_path / "topics.json"
+    progress_path = tmp_path / "progress.json"
+    output_path = tmp_path / "artifacts" / "proposal.json"
+
+    idea = _idea()
+    save_catalog({"version": 1, "ideas": [idea]}, catalog_path)
+    append_audit_event({
+        "event_type": "idea_status_transition",
+        "idea_id": idea["idea_id"],
+        "from_status": "needs_sources",
+        "to_status": "validated",
+        "reason": "verified",
+        "changed_at": "2026-12-25T12:00:00Z",
+    }, audit_path)
+
+    existing = [{
+        "topic_id": "hubspot-pricing",
+        "title": "HubSpot Customer Platform Pricing",
+        "research_prompt": "Research HubSpot official pricing plans and billing terms.",
+        "source_url": "https://www.hubspot.com/pricing/suite",
+        "approved_domains": ["hubspot.com"],
+        "vendor_domains": ["hubspot.com"],
+        "primary_keyword": "HubSpot pricing",
+        "word_target": 2200,
+    }]
+    queue_path.write_text(json.dumps(existing), encoding="utf-8")
+    before = queue_path.read_bytes()
+
+    result = prepare_queue_proposal(
+        catalog_path, audit_path, queue_path, topics_path,
+        progress_path, output_path, target_size=5,
+    )
+    after = queue_path.read_bytes()
+    saved = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert before == after
+    assert result["article_queue_written"] is False
+    assert result["article_jobs_executed"] == 0
+    assert result["paid_model_calls"] == 0
+    assert result["wordpress_actions"] == 0
+    assert saved["proposed_topic_ids"] == [idea["idea_id"]]

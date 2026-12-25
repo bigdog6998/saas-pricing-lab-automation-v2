@@ -14,10 +14,25 @@ PRICING_SIGNALS = (
     "pricing", "plans", "billing", "per user", "per seat", "monthly",
     "annual", "free plan", "subscription", "credits", "usage",
 )
+COMMUNITY_PATH_SEGMENTS = {
+    "answers", "community", "forum", "forums", "questions", "discussions",
+    "q-and-a", "q&a",
+}
 
 
 def _matches_vendor_domain(hostname, vendor_domain):
     return hostname == vendor_domain or hostname.endswith("." + vendor_domain)
+
+
+def _reject_community_page(url):
+    """Community Q&A and forum pages are not authoritative pricing evidence."""
+    path_segments = {
+        segment.casefold()
+        for segment in urlparse(url).path.split("/")
+        if segment
+    }
+    if path_segments & COMMUNITY_PATH_SEGMENTS:
+        raise ValueError("Community, forum, and Q&A pages are not authoritative vendor pricing sources.")
 
 
 def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
@@ -33,6 +48,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
     parsed = urlparse(candidate_url)
     if parsed.scheme.lower() != "https" or not parsed.hostname:
         raise ValueError("The candidate must be an HTTPS publisher page.")
+    _reject_community_page(candidate_url)
     candidate_host = normalize_hostname(parsed.hostname)
     if not _matches_vendor_domain(candidate_host, trusted_root):
         raise ValueError("Candidate page does not match the trusted vendor domain.")
@@ -43,6 +59,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
         normalize_hostname(final.hostname), trusted_root
     ):
         raise ValueError("Fetched page redirected outside the trusted vendor domain.")
+    _reject_community_page(page["source_url"])
     content = page.get("content")
     if not isinstance(content, str) or len(content.strip()) < 80:
         raise ValueError("Fetched vendor page has insufficient readable content.")

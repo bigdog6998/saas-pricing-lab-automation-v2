@@ -6,8 +6,8 @@ from scripts.verify_topic_ideas import run_verification_pass
 def _idea(url="https://www.hubspot.com/pricing", status="proposed"):
     return {
         "idea_id": "hubspot-crm-pricing-123456789abc",
-        "title": "HubSpot CRM Pricing and Plans",
-        "primary_keyword": "hubspot crm pricing",
+        "title": "HubSpot CRM Customer Relationship Management Pricing and Plans",
+        "primary_keyword": "hubspot crm customer relationship management pricing",
         "category": "crm-sales",
         "discovered_at": "2026-12-25T00:00:00Z",
         "status": status,
@@ -91,3 +91,35 @@ def test_runner_rejects_official_domain_page_without_topic_relevance(tmp_path):
     assert result["ideas_validated"] == 0
     assert saved["ideas"][0]["status"] == "needs_sources"
     assert saved["ideas"][0]["official_source_urls"] == []
+
+
+def test_runner_demotes_previously_validated_community_page(tmp_path):
+    from src.topic_idea_audit import append_audit_event
+
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    community_url = "https://learn.microsoft.com/en-us/answers/questions/123/mau-billing"
+    idea = _idea(community_url, status="validated")
+    idea["idea_id"] = "hubspot-crm-pricing-123456789abc"
+    idea["official_source_urls"] = [community_url]
+    save_catalog({"version": 1, "ideas": [idea]}, catalog_path)
+    append_audit_event({
+        "event_type": "idea_status_transition",
+        "idea_id": idea["idea_id"],
+        "from_status": "needs_sources",
+        "to_status": "validated",
+        "reason": "previous check",
+        "changed_at": "2026-12-25T11:00:00Z",
+    }, audit_path)
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=_fetch,
+        checked_at="2026-12-25T12:00:00Z",
+    )
+    saved = load_catalog(catalog_path)
+    assert result["ideas_checked"] == 1
+    assert result["ideas_validated"] == 0
+    assert saved["ideas"][0]["status"] == "held"
+    assert saved["ideas"][0]["official_source_urls"] == [community_url]
+    assert result["article_queue_written"] is False
+    assert len(verify_audit_log(audit_path)["events"]) == 3
