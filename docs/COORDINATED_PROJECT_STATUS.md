@@ -9,6 +9,7 @@ Last reviewed: 2026-12-25
 - The production publisher remains disabled by default. The staging draft client remains staging-only. Automatic production updates and outreach remain disabled/not implemented. The six-hour schedule remains inactive unless `SIX_HOUR_AUTOMATION_ENABLED=true` is set.
 - PR #299 was merged as `c2cca11784ff9fb17783428dba217b94bb6ddfed`. Post-merge automated tests, package check, and quality check passed; the read-only production connection check was skipped as intended. No live article was published.
 - The current Gemini ledger records attempted requests and input characters for monitoring only; it enforces no local request-count or input-character caps. The older 160/day and 3,200/month figures below are historical and are not current safeguards. Resolve a cap policy before enabling scheduled automation.
+- PR #319 merged as `dc19a8dcc88361a8b9596fd159ebd49709d08021`: rolling topic verification now prioritizes unverified ideas, defers successful rechecks for 30 days, preserves the seven-day failed-check retry cooldown, and immediately rechecks saved community/forum URLs. The manual full-cycle workflow now runs two bounded discovery passes and two bounded verification passes. Automated tests, adaptive research tests, and safety checks each passed with 1,640 passed and 3 skipped. No live discovery, Gemini request, article execution, WordPress action, schedule activation, or publishing occurred.
 
 ## Historical integration status — December 16, 2026
 
