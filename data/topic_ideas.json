@@ -780,6 +780,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sales-pricing-salesforce-91293535687b",
+      "title": "Sales Pricing - Salesforce",
+      "primary_keyword": "sales pricing salesforce",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-25T23:14:58.290008+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "sales-add-on-features-and-pricing-salesforce-40498fd55d33",
+      "title": "Sales Add-On Features and Pricing | Salesforce",
+      "primary_keyword": "sales add on features and pricing salesforce",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-25T23:14:58.290008+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/pricing/add-ons/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }

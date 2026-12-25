@@ -3457,6 +3457,36 @@
       },
       "previous_hash": "d949893d0cd0bbe436f78cde1200079c7d28230f7dbf54ad5e6afa03ef84f73b",
       "event_hash": "20f61f94326b8972058878bddb38fe2a7803a4a6c2c4e3e370d66e17a5666c50"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T23:14:58.290008+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-pricing-salesforce-91293535687b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "20f61f94326b8972058878bddb38fe2a7803a4a6c2c4e3e370d66e17a5666c50",
+      "event_hash": "4ac2a0fb0c380890abf2f93e52820ec53f381a3064092c6ae84b471acb2c9ca8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-25T23:14:58.290008+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-add-on-features-and-pricing-salesforce-40498fd55d33",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4ac2a0fb0c380890abf2f93e52820ec53f381a3064092c6ae84b471acb2c9ca8",
+      "event_hash": "7c88ca54f48eab8440d5c830154549acd66a5ad07f273adbd4d28bb8de5332b3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:14:58.290008+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs."
+      },
+      "previous_hash": "7c88ca54f48eab8440d5c830154549acd66a5ad07f273adbd4d28bb8de5332b3",
+      "event_hash": "fb4639cfe5db628b202eb54ccab08d4a1b6805b99018c47de1d1b474b9876aae"
     }
   ]
 }
