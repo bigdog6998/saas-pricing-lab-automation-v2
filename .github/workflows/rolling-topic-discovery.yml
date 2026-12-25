@@ -46,8 +46,8 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Fail workflow if every search query failed
+      - name: Fail workflow if no usable search query succeeded
         if: steps.discovery.outcome == 'failure'
         run: |
-          echo "Discovery provider failed for every query. Failure events were persisted and the cursor was preserved."
+          echo "No search query returned usable absolute publisher URLs. Failure events were persisted and the cursor was preserved at the first failed query."
           exit 1

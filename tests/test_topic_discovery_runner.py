@@ -38,6 +38,8 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     )
     assert len(calls) == 8
     assert result["queries_attempted"] == 8
+    assert result["queries_succeeded"] == 8
+    assert result["search_results_usable"] == 8
     assert result["ideas_added"] == 1
     assert result["candidate_conversion_rejections"] == 0
     assert result["search_result_samples"][0]["url"] == "https://acme.example/pricing"
@@ -47,6 +49,61 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     assert len(json.loads((tmp_path / "ideas.json").read_text())["ideas"]) == 1
     audit = json.loads((tmp_path / "audit.json").read_text())
     assert len(audit["events"]) == 1
+
+
+def test_discovery_pass_preserves_cursor_when_provider_returns_only_relative_redirects(tmp_path):
+    calls = []
+
+    def searcher(query):
+        calls.append(query)
+        return [{
+            "title": "Accounting Software Pricing",
+            "href": "/go/v1/opaque-search-redirect-token",
+            "body": "Search snippet is not evidence.",
+        }]
+
+    result = run_discovery_batch(
+        searcher, seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:00:00Z",
+    )
+
+    assert len(calls) == 8
+    assert result["queries_succeeded"] == 0
+    assert result["all_queries_failed"] is True
+    assert result["search_results_seen"] == 8
+    assert result["search_results_usable"] == 0
+    assert result["ideas_added"] == 0
+    assert result["next_cursor"] == 0
+    assert len(result["query_failures"]) == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
+
+
+def test_discovery_retries_first_failed_query_instead_of_skipping_it(tmp_path):
+    calls = []
+
+    def searcher(query):
+        calls.append(query)
+        if len(calls) == 3:
+            return [{"title": "Bad link", "href": "/go/v1/token"}]
+        return [{
+            "title": f"Vendor {len(calls)} CRM Pricing",
+            "href": f"https://vendor-{len(calls)}.example/pricing",
+        }]
+
+    result = run_discovery_batch(
+        searcher, seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:00:00Z",
+    )
+    assert result["queries_succeeded"] == 7
+    assert result["next_cursor"] == 2
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 2
+    assert result["query_failures"][0]["query"] == "analytics event pricing"
 
 
 def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
@@ -92,7 +149,9 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
 
     assert len(calls) == 6
     assert result["queries_attempted"] == 6
+    assert result["queries_succeeded"] == 6
     assert result["search_results_seen"] == 30
+    assert result["search_results_usable"] == 30
     assert result["next_cursor"] == 6
     assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 6
 
