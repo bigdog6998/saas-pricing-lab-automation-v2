@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from src.approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS
+from src.approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, vendor_brand_terms
 from src.official_sources import normalize_hostname
 from src.topic_idea_audit import append_audit_event
 from src.topic_idea_catalog import load_catalog, save_catalog
@@ -23,7 +23,7 @@ MAX_IDEAS_PER_PASS = 30
 GENERIC_TERMS = {
     "saas", "software", "pricing", "price", "prices", "plan", "plans",
     "cost", "costs", "compare", "comparison", "best", "guide", "2026", "2027",
-    "and", "the", "for", "with", "from", "what", "how", "in", "of",
+    "and", "the", "for", "with", "from", "what", "how", "in", "of", "blog",
 }
 
 
@@ -59,19 +59,19 @@ def _relevance_checked_fetcher(idea, fetcher):
 
     def fetch(url, approved_domains):
         vendor_root = _vendor_root_for_url(url)
-        vendor_label = vendor_root.split(".")[0]
-        if vendor_label not in terms:
+        vendor_terms = vendor_brand_terms(vendor_root)
+        matched_vendor_terms = vendor_terms.intersection(terms)
+        if not matched_vendor_terms:
             raise ValueError("Idea title or keyword does not identify the candidate vendor.")
         page = fetcher(url, approved_domains)
         content = page.get("content", "")
         lowered = content.casefold() if isinstance(content, str) else ""
-        if vendor_label not in lowered:
+        if not any(term in lowered for term in matched_vendor_terms):
             raise ValueError("Fetched page does not identify the candidate vendor.")
-        subject_terms = terms - {vendor_label}
-        matched_subject_terms = {
-            term for term in subject_terms if term in lowered
-        }
-        if len(matched_subject_terms) < 2:
+        subject_terms = terms - vendor_terms
+        matched_subject_terms = {term for term in subject_terms if term in lowered}
+        path_terms = set(re.findall(r"[a-z0-9]+", urlparse(url).path.casefold()))
+        if len(matched_subject_terms) < 2 and not (matched_subject_terms & path_terms):
             raise ValueError("Fetched vendor page does not contain enough topic-specific terms.")
         return page
 
