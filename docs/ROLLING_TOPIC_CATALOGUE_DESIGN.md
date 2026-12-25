@@ -18,7 +18,7 @@ The repository also contains deterministic helpers for the next stages:
 - `src/topic_idea_verification.py` fetches candidate pages through the existing safe HTML fetcher, checks that redirects stay under a separately trusted vendor root, and requires pricing-related page content. A search result cannot nominate its own trusted vendor root.
 - `src/topic_idea_lifecycle.py` enforces allowed status transitions and requires a matching passed source-validation report before an idea can become validated.
 - `src/topic_idea_promotion.py` combines a verification report with a separately supplied trusted vendor-domain mapping, builds a job using the existing article-job schema, and submits it to the bounded duplicate/progress-aware queue planner.
-- `src/topic_queue_replenishment.py` proposes a queue of no more than 100 validated jobs and rejects duplicates, topic overlaps, existing progress, and existing registry entries.
+- `src/topic_queue_replenishment.py` proposes a queue of no more than 120 validated jobs and rejects duplicates, topic overlaps, existing progress, and existing registry entries.
 
 These verification and promotion helpers are deterministic building blocks. The separate discovery workflow still stops at inert proposed ideas. The new manual full-cycle workflow runs discovery, trusted-vendor verification, and a duplicate-aware queue proposal in sequence. It persists only the catalogue, audit log, and discovery cursor; the queue proposal is uploaded as a review artifact and never writes the active article queue.
 
@@ -47,7 +47,9 @@ An ongoing idea catalogue helps prevent the finite initial topic list from runni
 
 ## Current verification and queue-proposal result
 
-This is the recorded result from the preceding single-pass review, not a fresh result from the newly expanded two-pass workflow. At that point the catalogue contained 60 ideas: 13 passed official vendor-source verification and 47 remained in source review. The review-only queue proposal found 10 distinct additions to the existing 19-job queue, for a proposed total of 29 against the 35-job planning target. Three other candidates were held for duplicate-title or active-topic-overlap reasons. The active queue was unchanged. The two-pass workflow has passed offline CI but has not yet been run live.
+This is the recorded result from the preceding single-pass review, not a fresh result from the newly expanded two-pass workflow. At that point the catalogue contained 60 ideas: 13 passed official vendor-source verification and 47 remained in source review. The review-only queue proposal found 10 distinct additions to the existing 19-job queue, for a proposed total of 29 against the historical 35-job planning target. Three other candidates were held for duplicate-title or active-topic-overlap reasons. The active queue was unchanged. The two-pass workflow has passed offline CI but has not yet been run live.
+
+The planning target is now 120 queue entries (30 days × four six-hour opportunities). The hard queue cap is 120 and the bounded queue-file limit is 300 KB, sized from the current job schema so a full 120-entry proposal can fit. This is a planning capacity only: entries still require verified official evidence, duplicate screening, and successful article quality checks. The proposal remains review-only; it does not modify the active queue.
 
 ## Safety boundaries
 
