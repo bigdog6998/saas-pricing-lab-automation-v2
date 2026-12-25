@@ -42,15 +42,15 @@ def test_transition_returns_updated_catalogue_and_audit_event():
     }
 
 
-def test_validation_requires_official_sources():
+def test_source_pending_ideas_can_enter_needs_sources_but_not_validate():
+    pending, _ = transition_idea_status(
+        sample_catalog(), "crm-seat-pricing", "needs_sources",
+        "Need official sources.", "2026-12-25"
+    )
+    assert pending["ideas"][0]["status"] == "needs_sources"
     with pytest.raises(ValueError, match="official source URLs"):
         transition_idea_status(
-            sample_catalog(), "crm-seat-pricing", "needs_sources",
-            "Need official sources.", "2026-12-25"
-        )
-    with pytest.raises(ValueError, match="cannot be validated"):
-        transition_idea_status(
-            sample_catalog(), "crm-seat-pricing", "validated",
+            pending, "crm-seat-pricing", "validated",
             "No official sources.", "2026-12-25"
         )
 
