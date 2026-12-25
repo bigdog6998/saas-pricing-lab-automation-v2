@@ -3,6 +3,7 @@
 Ideas remain inert until a separate source-validation step converts them into
 the existing article-job schema. This module performs no network or model calls.
 """
+import ipaddress
 import json
 import os
 import re
@@ -61,8 +62,21 @@ def _validate_source_urls(value, field):
             or parsed.password is not None
             or parsed.port not in (None, 443)
             or any(ord(ch) < 32 or ch.isspace() for ch in url)
+            or chr(92) in url
         ):
             raise ValueError(f"Idea {field} contains an unsafe URL.")
+        hostname = parsed.hostname.lower().rstrip(".")
+        try:
+            address = ipaddress.ip_address(hostname)
+        except ValueError:
+            if (
+                hostname == "localhost"
+                or hostname.endswith((".localhost", ".local", ".internal"))
+            ):
+                raise ValueError(f"Idea {field} contains an unsafe URL.")
+        else:
+            if not address.is_global:
+                raise ValueError(f"Idea {field} contains an unsafe URL.")
         normalized.append(url.strip())
     if len({_canonical_url(url) for url in normalized}) != len(normalized):
         raise ValueError(f"Idea {field} contains duplicate URLs.")
