@@ -1,140 +1,200 @@
 {
   "version": 1,
-  "purpose": "Discovery prompts only. These are not approved article jobs and must never enter the runner until converted into fully validated jobs with official sources and duplicate checks.",
+  "purpose": "120 vendor-focused search prompts across 15 SaaS categories. Search results are unverified leads only; official ownership, page relevance, pricing content, and duplicate checks are required before queue proposals.",
   "categories": [
     {
       "id": "vendor-pricing",
       "queries": [
-        "official pricing and plan changes for established SaaS products",
-        "new SaaS products with publicly documented pricing",
-        "SaaS vendors changing free plans or removing tiers",
-        "regional differences in SaaS pricing and billing terms"
+        "site:hubspot.com/pricing official SaaS pricing plans and billing terms",
+        "site:salesforce.com pricing official software plans and seat billing",
+        "site:zoho.com official SaaS pricing plans and feature limits",
+        "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "site:mailchimp.com/pricing official email marketing pricing",
+        "site:activecampaign.com/pricing official marketing automation pricing",
+        "site:zapier.com/pricing official automation pricing tasks and limits",
+        "site:chargebee.com/pricing official subscription billing pricing"
       ]
     },
     {
       "id": "crm-sales",
       "queries": [
-        "CRM pricing by seat and tier with documented limits",
-        "sales engagement software pricing and usage allowances",
-        "sales pipeline and revenue operations software plan comparisons",
-        "CRM add-on and onboarding costs documented by vendors"
+        "site:hubspot.com/pricing CRM and Sales Hub pricing plans",
+        "site:salesforce.com/sales/pricing Sales Cloud official pricing",
+        "site:zoho.com/crm official Zoho CRM pricing plans",
+        "site:pipedrive.com/en/pricing Pipedrive CRM pricing plans",
+        "site:hubspot.com/products/sales official Sales Hub pricing",
+        "site:salesforce.com/service/pricing Salesforce Service Cloud pricing",
+        "site:zoho.com/crm/zohocrm-pricing.html CRM seat pricing",
+        "site:pipedrive.com CRM add-on pricing and billing terms"
       ]
     },
     {
       "id": "marketing",
       "queries": [
-        "email marketing pricing by contact count and send volume",
-        "marketing automation pricing and workflow limits",
-        "SMS marketing software pricing and message allowances",
-        "landing page and form builder pricing limits"
+        "site:mailchimp.com/pricing email marketing pricing contact limits",
+        "site:activecampaign.com/pricing marketing automation pricing",
+        "site:twilio.com/en-us/sendgrid/pricing SendGrid email pricing",
+        "site:hubspot.com/products/marketing/pricing Marketing Hub pricing",
+        "site:adobe.com pricing marketing software plans",
+        "site:semrush.com/pricing marketing platform pricing tiers",
+        "site:klaviyo.com/pricing email and SMS pricing",
+        "site:mailchimp.com official marketing plan overage pricing"
       ]
     },
     {
       "id": "customer-support",
       "queries": [
-        "help desk pricing by agent seat and ticket volume",
-        "AI customer support agent pricing and resolution charges",
-        "live chat software plan limits and add-on costs",
-        "customer success platform pricing and seat definitions"
+        "site:zendesk.com/pricing Zendesk Support pricing plans",
+        "site:intercom.com/pricing Intercom customer service pricing",
+        "site:freshworks.com/freshdesk/pricing Freshdesk pricing tiers",
+        "site:salesforce.com/service/pricing Service Cloud pricing plans",
+        "site:hubspot.com/products/service/pricing Service Hub pricing",
+        "site:livechat.com/pricing LiveChat official pricing",
+        "site:servicenow.com/products customer service management pricing",
+        "site:freshworks.com official support agent seat pricing"
       ]
     },
     {
       "id": "work-management",
       "queries": [
-        "project management software pricing by user and workspace",
-        "work management guest and collaborator billing rules",
-        "resource planning and time tracking SaaS pricing",
-        "portfolio management software tier and feature limits"
+        "site:asana.com/pricing Asana project management pricing",
+        "site:clickup.com/pricing ClickUp pricing plans and limits",
+        "site:notion.com/pricing Notion team pricing plans",
+        "site:atlassian.com/software/jira/pricing Jira cloud pricing",
+        "site:atlassian.com/software/confluence/pricing Confluence pricing",
+        "site:monday.com/pricing monday.com work management pricing",
+        "site:linear.app/pricing Linear team pricing",
+        "site:mural.co/pricing Mural collaboration pricing"
       ]
     },
     {
       "id": "finance-operations",
       "queries": [
-        "small business accounting software pricing and transaction limits",
-        "payroll SaaS pricing per employee and filing fees",
-        "billing and subscription management platform pricing",
-        "expense management SaaS pricing and reimbursement limits"
+        "site:quickbooks.intuit.com QuickBooks Online official pricing plans",
+        "site:xero.com/us/pricing-plans Xero US pricing plans",
+        "site:gusto.com/product/pricing Gusto payroll pricing",
+        "site:rippling.com/pricing Rippling payroll pricing plans",
+        "site:stripe.com/billing/pricing Stripe Billing subscription pricing",
+        "site:chargebee.com/pricing subscription billing platform pricing",
+        "site:recurly.com/pricing Recurly subscription management pricing",
+        "site:zoho.com/expense/pricing expense management pricing"
       ]
     },
     {
       "id": "analytics-data",
       "queries": [
-        "product analytics pricing by event volume and retention",
-        "business intelligence SaaS pricing by viewer and creator seats",
-        "data warehouse and ETL SaaS usage pricing",
-        "website analytics pricing and traffic thresholds"
+        "site:mixpanel.com/pricing Mixpanel product analytics pricing",
+        "site:amplitude.com/pricing Amplitude analytics pricing",
+        "site:datadog.com/pricing Datadog observability pricing",
+        "site:newrelic.com/pricing New Relic observability pricing",
+        "site:snowflake.com/pricing Snowflake data warehouse pricing",
+        "site:databricks.com/product/pricing Databricks platform pricing",
+        "site:segment.com/pricing Segment customer data platform pricing",
+        "site:metronome.com/pricing usage-based billing platform pricing"
       ]
     },
     {
       "id": "security-compliance",
       "queries": [
-        "endpoint security SaaS pricing per device and user",
-        "identity access management SaaS plan limits",
-        "backup and disaster recovery SaaS pricing by storage",
-        "compliance management software pricing and audit features"
+        "site:cloudflare.com/plans Cloudflare security plans pricing",
+        "site:learn.microsoft.com/en-us/entra Microsoft Entra licensing and pricing",
+        "site:workspace.google.com/pricing Google Workspace business pricing",
+        "site:aws.amazon.com/pricing AWS cloud service pricing",
+        "site:1password.com/business/pricing 1Password business pricing",
+        "site:okta.com/pricing Okta identity pricing plans",
+        "site:servicenow.com security compliance software pricing",
+        "site:cloudflare.com official plan limits and overage pricing"
       ]
     },
     {
       "id": "developer-tools",
       "queries": [
-        "developer platform pricing by build minutes and seats",
-        "API monitoring and observability pricing by usage",
-        "code security SaaS pricing by developer seat",
-        "database hosting SaaS pricing by compute and storage"
+        "site:vercel.com/pricing Vercel developer platform pricing",
+        "site:netlify.com/pricing Netlify build and bandwidth pricing",
+        "site:datadog.com/pricing API monitoring and observability pricing",
+        "site:newrelic.com/pricing developer observability pricing",
+        "site:snowflake.com/pricing developer data warehouse pricing",
+        "site:databricks.com/pricing developer data platform pricing",
+        "site:cloudflare.com/plans developer platform pricing",
+        "site:linear.app/pricing developer team pricing"
       ]
     },
     {
       "id": "ai-software",
       "queries": [
-        "AI SaaS pricing by tokens credits and included usage",
-        "AI assistant business plans data retention and seat costs",
-        "AI image and video generation pricing and credit expiry",
-        "AI agent platform pricing and metered actions"
+        "site:openai.com/api/pricing OpenAI API token pricing",
+        "site:anthropic.com/pricing Anthropic API pricing",
+        "site:perplexity.ai/pro Perplexity Pro subscription pricing",
+        "site:cohere.com/pricing Cohere API pricing",
+        "site:openai.com ChatGPT business pricing plans",
+        "site:anthropic.com Claude business pricing plans",
+        "site:perplexity.ai/pricing Perplexity business pricing",
+        "site:cohere.com/command pricing for Cohere business plans"
       ]
     },
     {
       "id": "automation-integration",
       "queries": [
-        "workflow automation pricing by tasks operations and runs",
-        "integration platform pricing and connector limits",
-        "no-code automation plan limits and overage costs",
-        "business process automation software pricing"
+        "site:zapier.com/pricing Zapier automation task pricing",
+        "site:paddle.com/pricing Paddle billing pricing",
+        "site:chargebee.com/pricing Chargebee subscription billing pricing",
+        "site:recurly.com/pricing Recurly recurring billing pricing",
+        "site:zuora.com pricing subscription management plans",
+        "site:orb.dev/pricing Orb usage-based billing pricing",
+        "site:togai.com/pricing Togai metered billing pricing",
+        "site:metronome.com/pricing Metronome billing platform pricing"
       ]
     },
     {
       "id": "documents-collaboration",
       "queries": [
-        "e-signature SaaS pricing by envelope and signer",
-        "document management pricing by storage and user",
-        "team collaboration software guest access and seat pricing",
-        "knowledge base software pricing and publishing limits"
+        "site:slack.com/pricing Slack business pricing plans",
+        "site:figma.com/pricing Figma team pricing",
+        "site:canva.com/pricing Canva Teams pricing",
+        "site:atlassian.com/software/confluence/pricing Confluence knowledge base pricing",
+        "site:notion.com/pricing Notion collaboration pricing",
+        "site:adobe.com/acrobat/pricing Adobe Acrobat business pricing",
+        "site:mural.co/pricing Mural team collaboration pricing",
+        "site:linear.app/pricing Linear knowledge and project collaboration pricing"
       ]
     },
     {
       "id": "commerce",
       "queries": [
-        "ecommerce SaaS pricing transaction fees and plan limits",
-        "payment processing platform pricing and additional fees",
-        "subscription billing SaaS pricing by revenue and transaction",
-        "inventory management software pricing by location and SKU"
+        "site:shopify.com/pricing Shopify ecommerce pricing plans",
+        "site:bigcommerce.com/essentials/pricing BigCommerce pricing",
+        "site:stripe.com/pricing Stripe payment processing fees",
+        "site:twilio.com/pricing Twilio communications pricing",
+        "site:zuora.com pricing commerce subscription billing",
+        "site:recurly.com/pricing commerce subscription pricing",
+        "site:chargebee.com/pricing commerce billing plans",
+        "site:paddle.com/pricing merchant of record pricing"
       ]
     },
     {
       "id": "industry-specific",
       "queries": [
-        "vertical SaaS pricing for construction and field service",
-        "healthcare practice management software public pricing",
-        "legal practice management SaaS pricing and user limits",
-        "education administration SaaS pricing models"
+        "site:servicenow.com/products pricing industry service management",
+        "site:workday.com pricing enterprise software plans",
+        "site:adobe.com pricing business software plans",
+        "site:intuit.com pricing small business software plans",
+        "site:aws.amazon.com/pricing industry cloud services pricing",
+        "site:microsoft.com pricing enterprise software licensing",
+        "site:cloudflare.com/plans enterprise security pricing",
+        "site:snowflake.com/pricing enterprise data platform pricing"
       ]
     },
     {
       "id": "buyer-guides",
       "queries": [
-        "SaaS monthly versus annual billing cancellation and renewal terms",
-        "how SaaS vendors define active users seats and billable contacts",
-        "SaaS free plan restrictions and upgrade triggers",
-        "SaaS implementation onboarding migration and support fees"
+        "site:stripe.com/docs/billing/pricing usage-based billing and per-seat pricing",
+        "site:chargebee.com/docs billing metrics and subscription pricing",
+        "site:quickbooks.intuit.com accounting software pricing and billing terms",
+        "site:learn.microsoft.com/en-us/entra licensing guest users and monthly active users",
+        "site:atlassian.com/software/jira/pricing cloud billing and user tiers",
+        "site:cloudflare.com/plans usage limits and plan comparison",
+        "site:openai.com/api/pricing token pricing and rate limits",
+        "site:vercel.com/pricing bandwidth and build usage limits"
       ]
     }
   ]
