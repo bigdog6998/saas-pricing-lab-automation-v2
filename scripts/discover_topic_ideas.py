@@ -223,7 +223,7 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                     f"{backend}: returned no usable absolute HTTPS publisher URLs"
                 )
             except Exception as error:  # Search engines fail independently.
-                detail = str(error).replace("\\n", " ")[:120]
+                detail = str(error).replace("\n", " ")[:120]
                 diagnostics.append(
                     f"{backend}: {type(error).__name__}: {detail}"
                 )
