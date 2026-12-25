@@ -7,6 +7,7 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from src.approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS
 from src.official_sources import normalize_hostname
@@ -22,11 +23,11 @@ MAX_IDEAS_PER_PASS = 30
 GENERIC_TERMS = {
     "saas", "software", "pricing", "price", "prices", "plan", "plans",
     "cost", "costs", "compare", "comparison", "best", "guide", "2026", "2027",
+    "and", "the", "for", "with", "from", "what", "how", "in", "of",
 }
 
 
 def _trusted_vendor_domains():
-    """Build roots only from the repository's curated vendor-publisher registry."""
     roots = sorted({
         normalize_hostname(domain)
         for domain in KNOWN_VENDOR_PUBLISHER_DOMAINS
@@ -42,15 +43,36 @@ def _topic_terms(idea):
     return {word for word in words if len(word) >= 3 and word not in GENERIC_TERMS}
 
 
+def _vendor_root_for_url(url):
+    hostname = normalize_hostname(urlparse(url).hostname or "")
+    matches = [
+        root for root in KNOWN_VENDOR_PUBLISHER_DOMAINS
+        if hostname == root or hostname.endswith("." + root)
+    ]
+    if len(matches) != 1:
+        raise ValueError("Candidate does not map to one curated vendor root.")
+    return normalize_hostname(matches[0])
+
+
 def _relevance_checked_fetcher(idea, fetcher):
     terms = _topic_terms(idea)
 
     def fetch(url, approved_domains):
+        vendor_root = _vendor_root_for_url(url)
+        vendor_label = vendor_root.split(".")[0]
+        if vendor_label not in terms:
+            raise ValueError("Idea title or keyword does not identify the candidate vendor.")
         page = fetcher(url, approved_domains)
         content = page.get("content", "")
         lowered = content.casefold() if isinstance(content, str) else ""
-        if not terms or not any(term in lowered for term in terms):
-            raise ValueError("Fetched vendor page does not contain a meaningful topic term.")
+        if vendor_label not in lowered:
+            raise ValueError("Fetched page does not identify the candidate vendor.")
+        subject_terms = terms - {vendor_label}
+        matched_subject_terms = {
+            term for term in subject_terms if term in lowered
+        }
+        if len(matched_subject_terms) < 2:
+            raise ValueError("Fetched vendor page does not contain enough topic-specific terms.")
         return page
 
     return fetch
@@ -62,12 +84,18 @@ def run_verification_pass(
     fetcher=None,
     checked_at=None,
 ):
-    """Validate up to 30 eligible ideas; persist only catalogue and audit state."""
+    """Validate or revalidate up to 30 ideas; persist only catalogue and audit state."""
     catalog = load_catalog(catalog_path)
     trusted_domains = _trusted_vendor_domains()
     stamp = checked_at or datetime.now(timezone.utc).isoformat()
     if not isinstance(stamp, str) or not stamp.strip():
         raise ValueError("A verification timestamp is required.")
+
+    if fetcher is None:
+        from src.official_sources import fetch_official_page
+        page_fetcher = fetch_official_page
+    else:
+        page_fetcher = fetcher
 
     checked = 0
     validated = 0
@@ -78,20 +106,26 @@ def run_verification_pass(
     for idea in catalog["ideas"]:
         if checked >= MAX_IDEAS_PER_PASS:
             break
-        if idea["status"] not in {"proposed", "needs_sources", "held"}:
+        if idea["status"] not in {"proposed", "needs_sources", "held", "validated"}:
             continue
         checked += 1
         report = verify_idea_vendor_sources(
             idea,
             trusted_domains,
-            fetcher=_relevance_checked_fetcher(idea, fetcher)
-            if fetcher is not None else _relevance_checked_fetcher(
-                idea,
-                __import__("src.official_sources", fromlist=["fetch_official_page"]).fetch_official_page,
-            ),
+            fetcher=_relevance_checked_fetcher(idea, page_fetcher),
         )
 
         if report["passed"]:
+            if idea["status"] == "validated":
+                events.append({
+                    "event_type": "idea_source_reverification_passed",
+                    "idea_id": idea["idea_id"],
+                    "checked_at": report["checked_at"],
+                    "official_source_urls": list(report["official_source_urls"]),
+                })
+                validated += 1
+                continue
+
             updated = catalog
             if idea["status"] == "proposed":
                 updated, needs_event = transition_idea_status(
@@ -111,7 +145,7 @@ def run_verification_pass(
                 updated,
                 idea["idea_id"],
                 "validated",
-                "Fetched HTTPS page matched a curated vendor root and passed pricing and topic-relevance checks.",
+                "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
                 stamp,
                 source_validation={
                     "passed": True,
@@ -124,24 +158,16 @@ def run_verification_pass(
             validated += 1
         else:
             rejected_candidates += len(report["failures"])
-            if idea["status"] == "proposed":
-                catalog, needs_event = transition_idea_status(
+            if idea["status"] in {"proposed", "held", "validated"}:
+                next_status = "held" if idea["status"] == "validated" else "needs_sources"
+                catalog, transition_event = transition_idea_status(
                     catalog,
                     idea["idea_id"],
-                    "needs_sources",
-                    "Search lead is not yet verified against a trusted official vendor pricing page.",
+                    next_status,
+                    "Previous source check did not meet the current authoritative vendor-source policy.",
                     stamp,
                 )
-                events.append(needs_event)
-            elif idea["status"] == "held":
-                catalog, needs_event = transition_idea_status(
-                    catalog,
-                    idea["idea_id"],
-                    "needs_sources",
-                    "Held idea returned to source review; official vendor evidence is still required.",
-                    stamp,
-                )
-                events.append(needs_event)
+                events.append(transition_event)
             awaiting_sources += 1
             events.append({
                 "event_type": "idea_source_verification_failed",
