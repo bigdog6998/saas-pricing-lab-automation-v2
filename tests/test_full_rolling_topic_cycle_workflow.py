@@ -16,11 +16,11 @@ def test_full_topic_cycle_is_manual_bounded_and_review_only():
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
     assert "python -m scripts.prepare_topic_queue_proposal" in workflow
-    assert "article_queue_written: no" in workflow
-    assert "article_jobs_executed: 0" in workflow
-    assert "paid_model_calls: 0" in workflow
-    assert "wordpress_actions: 0" in workflow
-    assert "publishing_actions: 0" in workflow
+    assert "- Live article queue written: no" in workflow
+    assert "- Article jobs executed: 0" in workflow
+    assert 'summary["paid_model_calls"] = 0' in workflow
+    assert 'summary["wordpress_actions"] = 0' in workflow
+    assert "- WordPress or publishing actions: 0" in workflow
     assert "git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json" in workflow
     assert "config/article_jobs.json" in workflow
     assert "SIX_HOUR_AUTOMATION_ENABLED" not in workflow
