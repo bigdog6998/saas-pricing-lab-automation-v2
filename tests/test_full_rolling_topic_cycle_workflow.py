@@ -1,0 +1,39 @@
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_full_topic_cycle_is_manual_bounded_and_review_only():
+    workflow = (
+        ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "workflow_dispatch:" in workflow
+    assert "schedule:" not in workflow
+    assert "timeout-minutes: 35" in workflow
+    assert workflow.count("for pass in 1 2; do") == 2
+    assert "python -m scripts.discover_topic_ideas" in workflow
+    assert "python -m scripts.verify_topic_ideas" in workflow
+    assert "python -m scripts.prepare_topic_queue_proposal" in workflow
+    assert "article_queue_written: no" in workflow
+    assert "article_jobs_executed: 0" in workflow
+    assert "paid_model_calls: 0" in workflow
+    assert "wordpress_actions: 0" in workflow
+    assert "publishing_actions: 0" in workflow
+    assert "git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json" in workflow
+    assert "config/article_jobs.json" in workflow
+    assert "SIX_HOUR_AUTOMATION_ENABLED" not in workflow
+    assert "GEMINI_API_KEY" not in workflow
+    assert "WP_APP_PASSWORD" not in workflow
+
+
+def test_verification_scheduler_has_separate_failed_and_successful_cooldowns():
+    source = (ROOT / "scripts" / "verify_topic_ideas.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "FAILED_RETRY_AFTER = timedelta(days=7)" in source
+    assert "VALIDATED_RECHECK_AFTER = timedelta(days=30)" in source
+    assert '"proposed": 0, "needs_sources": 1, "held": 2, "validated": 3' in source
+    assert '"ideas_skipped_recent_reverifications"' in source
