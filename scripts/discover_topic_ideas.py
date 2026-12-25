@@ -1,0 +1,141 @@
+"""Run one bounded, keyless web-discovery pass and persist inert ideas only."""
+import json
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.topic_idea_audit import append_audit_event
+from src.topic_idea_catalog import load_catalog, merge_ideas, save_catalog
+from src.topic_idea_discovery import build_query_batch, ideas_from_search_results
+
+
+SEEDS_PATH = Path("config/topic_idea_seeds.json")
+CATALOG_PATH = Path("data/topic_ideas.json")
+AUDIT_PATH = Path("data/topic_idea_audit.json")
+STATE_PATH = Path("data/topic_idea_discovery_state.json")
+QUERY_BATCH_SIZE = 8
+RESULTS_PER_QUERY = 5
+MAX_RESULTS_PER_PASS = 30
+
+
+def _read_json(path, default):
+    target = Path(path)
+    if not target.exists():
+        return default
+    if target.is_symlink():
+        raise ValueError(f"{target} must not be a symbolic link.")
+    if target.stat().st_size > 100_000:
+        raise ValueError(f"{target} exceeds the allowed size.")
+    return json.loads(target.read_text(encoding="utf-8"))
+
+
+def _atomic_json(path, value):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise ValueError(f"{target} must not be a symbolic link.")
+    encoded = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    descriptor, temporary = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent)
+    )
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, target)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
+                        audit_path=AUDIT_PATH, state_path=STATE_PATH,
+                        discovered_at=None):
+    """Search one rotating batch, add inert ideas, and persist the cursor."""
+    seeds = seeds if seeds is not None else _read_json(SEEDS_PATH, {})
+    state = _read_json(state_path, {"version": 1, "cursor": 0})
+    if not isinstance(state, dict) or set(state) != {"version", "cursor"} or state["version"] != 1:
+        raise ValueError("Discovery state file is invalid.")
+    stamp = discovered_at or datetime.now(timezone.utc).isoformat()
+    batch = build_query_batch(seeds, cursor=state["cursor"], batch_size=QUERY_BATCH_SIZE)
+    all_ideas = []
+    query_results = []
+    failures = []
+
+    for item in batch["queries"]:
+        if len(query_results) >= MAX_RESULTS_PER_PASS:
+            break
+        try:
+            raw_results = searcher(item["query"])
+            if not isinstance(raw_results, list):
+                raise ValueError("Search provider returned a non-list result.")
+            normalized = []
+            for result in raw_results[:RESULTS_PER_QUERY]:
+                if not isinstance(result, dict):
+                    continue
+                normalized.append({
+                    "title": result.get("title"),
+                    "url": result.get("href") or result.get("url"),
+                    "snippet": result.get("body") or result.get("snippet", ""),
+                })
+            query_results.extend(normalized)
+            all_ideas.extend(ideas_from_search_results(
+                normalized, item["category"], item["query"], stamp
+            ))
+        except Exception as error:
+            failures.append({"query": item["query"], "reason": str(error)[:240]})
+
+    # Enforce one overall bounded candidate batch before merging.
+    all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
+    current = load_catalog(catalog_path)
+    updated, added = merge_ideas(current, all_ideas)
+    save_catalog(updated, catalog_path)
+
+    for idea_id in added:
+        append_audit_event({
+            "event_type": "idea_discovered",
+            "idea_id": idea_id,
+            "discovered_at": stamp,
+            "source_status": "unverified_candidate",
+        }, audit_path)
+    for failure in failures:
+        append_audit_event({
+            "event_type": "discovery_query_failed",
+            "query": failure["query"],
+            "reason": failure["reason"],
+            "checked_at": stamp,
+        }, audit_path)
+
+    _atomic_json(state_path, {"version": 1, "cursor": batch["next_cursor"]})
+    return {
+        "queries_attempted": len(batch["queries"]),
+        "search_results_seen": len(query_results),
+        "ideas_proposed": len(all_ideas),
+        "ideas_added": len(added),
+        "idea_ids_added": added,
+        "query_failures": failures,
+        "next_cursor": batch["next_cursor"],
+        "catalogue_size": len(updated["ideas"]),
+        "paid_model_calls": 0,
+        "article_jobs_created": 0,
+        "wordpress_actions": 0,
+    }
+
+
+def main():
+    from ddgs import DDGS
+
+    def searcher(query):
+        return DDGS(timeout=10).text(
+            query, region="us-en", safesearch="moderate",
+            max_results=RESULTS_PER_QUERY, backend="auto"
+        )
+
+    result = run_discovery_batch(searcher)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
