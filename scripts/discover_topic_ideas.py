@@ -189,7 +189,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     }
 
 
-SEARCH_BACKENDS = ("bing", "duckduckgo", "yahoo", "startpage", "mojeek")
+SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
 
 
 def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):

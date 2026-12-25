@@ -189,7 +189,7 @@ def test_ddgs_searcher_falls_back_one_backend_at_a_time():
             self.backends.append(backend)
             if backend == "bing":
                 raise RuntimeError("HTTP 403")
-            if backend == "duckduckgo":
+            if backend in ("duckduckgo", "startpage"):
                 return []
             if backend == "yahoo":
                 return [{"title": "Vendor pricing", "href": "https://vendor.example/pricing"}]
@@ -199,7 +199,7 @@ def test_ddgs_searcher_falls_back_one_backend_at_a_time():
     results = make_ddgs_searcher(client)("vendor pricing")
 
     assert [item["href"] for item in results] == ["https://vendor.example/pricing"]
-    assert client.backends == ["bing", "duckduckgo", "yahoo"]
+    assert client.backends == ["brave", "duckduckgo", "startpage", "yahoo"]
     assert all("," not in backend for backend in client.backends)
 
 
@@ -258,5 +258,15 @@ def test_ddgs_searcher_falls_through_backend_with_only_unsafe_redirects():
     client = FakeClient()
     results = make_ddgs_searcher(client)("vendor pricing")
 
-    assert client.backends == ["bing", "duckduckgo"]
+    assert client.backends == ["brave", "duckduckgo"]
     assert results[0]["href"] == "https://vendor.example/pricing"
+
+
+def test_default_ddgs_backends_are_supported_by_pinned_version():
+    from scripts.discover_topic_ideas import SEARCH_BACKENDS
+
+    # DDGS 9.16.1 exposes these engines in its active text-engine registry.
+    assert SEARCH_BACKENDS == ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
+    assert "bing" not in SEARCH_BACKENDS
+    assert "google" not in SEARCH_BACKENDS
+    assert "yandex" not in SEARCH_BACKENDS
