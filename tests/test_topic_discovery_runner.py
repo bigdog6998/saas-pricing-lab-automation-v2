@@ -221,7 +221,7 @@ def test_ddgs_searcher_reports_each_backend_failure():
         raise AssertionError("Expected a diagnostic failure when all backends fail.")
 
     assert "bing: RuntimeError: HTTP 403" in message
-    assert "duckduckgo: returned no results" in message
+    assert "duckduckgo: returned no usable absolute HTTPS publisher URLs" in message
 
 
 def test_ddgs_searcher_rejects_comma_delimited_backend_list():
