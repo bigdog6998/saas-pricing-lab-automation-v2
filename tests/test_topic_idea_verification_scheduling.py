@@ -37,6 +37,15 @@ def _failure(audit_path, idea_id, checked_at):
     }, audit_path)
 
 
+def _recent_success(audit_path, idea_id, checked_at):
+    append_audit_event({
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": idea_id,
+        "checked_at": checked_at,
+        "official_source_urls": ["https://www.hubspot.com/pricing"],
+    }, audit_path)
+
+
 def test_new_proposals_are_checked_before_recently_failed_ideas(tmp_path, monkeypatch):
     import scripts.verify_topic_ideas as runner
 
@@ -94,3 +103,45 @@ def test_failed_idea_is_eligible_after_cooldown(tmp_path):
     assert result["ideas_checked"] == 1
     assert result["ideas_validated"] == 1
     assert saved["ideas"][0]["status"] == "validated"
+
+
+def test_recently_validated_ideas_do_not_starve_unverified_candidates(tmp_path, monkeypatch):
+    import scripts.verify_topic_ideas as runner
+
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    validated = _idea("hubspot-validated-123456", "validated")
+    pending = _idea("hubspot-pending-123456", "needs_sources")
+    save_catalog({"version": 1, "ideas": [validated, pending]}, catalog_path)
+    _recent_success(audit_path, validated["idea_id"], "2026-12-25T11:00:00Z")
+    monkeypatch.setattr(runner, "MAX_IDEAS_PER_PASS", 1)
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=_fetch,
+        checked_at="2026-12-25T12:00:00Z",
+    )
+    saved = load_catalog(catalog_path)
+    statuses = {idea["idea_id"]: idea["status"] for idea in saved["ideas"]}
+
+    assert result["ideas_checked"] == 1
+    assert result["ideas_validated"] == 1
+    assert result["ideas_skipped_recent_reverifications"] == 1
+    assert statuses[pending["idea_id"]] == "validated"
+    assert statuses[validated["idea_id"]] == "validated"
+
+
+def test_validated_idea_becomes_eligible_for_recheck_after_thirty_days(tmp_path):
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    validated = _idea("hubspot-validated-123456", "validated")
+    save_catalog({"version": 1, "ideas": [validated]}, catalog_path)
+    _recent_success(audit_path, validated["idea_id"], "2026-11-20T12:00:00Z")
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=_fetch,
+        checked_at="2026-12-25T12:00:00Z",
+    )
+
+    assert result["ideas_checked"] == 1
+    assert result["ideas_validated"] == 1
+    assert result["ideas_skipped_recent_reverifications"] == 0

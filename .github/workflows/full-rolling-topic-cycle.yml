@@ -13,7 +13,7 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -46,15 +46,99 @@ jobs:
         id: discovery
         continue-on-error: true
         run: |
-          set -o pipefail
-          python -m scripts.discover_topic_ideas | tee artifacts/discovery_summary.json
+          set +e
+          failed=0
+          for pass in 1 2; do
+            if python -m scripts.discover_topic_ideas > "artifacts/discovery_pass_$pass.json"; then
+              echo "Discovery pass $pass completed."
+            else
+              echo "::warning::Discovery pass $pass failed; preserving successful prior passes."
+              failed=1
+            fi
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          paths = sorted(Path("artifacts").glob("discovery_pass_*.json"))
+          reports = []
+          for path in paths:
+              try:
+                  reports.append(json.loads(path.read_text(encoding="utf-8")))
+              except (OSError, ValueError):
+                  continue
+
+          total_keys = (
+              "queries_attempted", "queries_succeeded", "search_results_seen",
+              "search_results_usable", "ideas_proposed",
+              "candidate_conversion_rejections", "ideas_added",
+          )
+          summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
+          summary["catalogue_size"] = max(
+              (int(report.get("catalogue_size", 0)) for report in reports),
+              default=0,
+          )
+          summary["passes_completed"] = len(reports)
+          summary["pass_limit"] = 2
+          summary["all_queries_failed"] = bool(reports) and all(
+              report.get("all_queries_failed") is True for report in reports
+          )
+          summary["paid_model_calls"] = 0
+          summary["article_jobs_created"] = 0
+          summary["wordpress_actions"] = 0
+          Path("artifacts/discovery_summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          exit "$failed"
 
       - name: Verify official vendor sources
         id: verification
         continue-on-error: true
         run: |
-          set -o pipefail
-          python -m scripts.verify_topic_ideas | tee artifacts/verification_summary.json
+          set +e
+          failed=0
+          for pass in 1 2; do
+            if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
+              echo "Verification pass $pass completed."
+            else
+              echo "::warning::Verification pass $pass failed; preserving successful prior passes."
+              failed=1
+            fi
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          paths = sorted(Path("artifacts").glob("verification_pass_*.json"))
+          reports = []
+          for path in paths:
+              try:
+                  reports.append(json.loads(path.read_text(encoding="utf-8")))
+              except (OSError, ValueError):
+                  continue
+
+          total_keys = (
+              "ideas_checked", "ideas_validated", "ideas_awaiting_sources",
+              "ideas_skipped_recent_failures", "ideas_skipped_recent_reverifications",
+              "candidate_failures", "audit_events_added",
+          )
+          summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
+          summary["catalogue_size"] = max(
+              (int(report.get("catalogue_size", 0)) for report in reports),
+              default=0,
+          )
+          summary["passes_completed"] = len(reports)
+          summary["pass_limit"] = 2
+          summary["article_jobs_created"] = 0
+          summary["article_queue_written"] = False
+          summary["paid_model_calls"] = 0
+          summary["wordpress_actions"] = 0
+          Path("artifacts/verification_summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          exit "$failed"
 
       - name: Prepare review-only article queue proposal
         id: proposal
@@ -80,12 +164,17 @@ jobs:
           proposal = read_json("artifacts/topic_queue_proposal.json")
           summary = [
               "## Full rolling topic cycle",
+              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 2",
+              f"- Search queries attempted: {discovery.get('queries_attempted', 'not available')}",
               f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
               f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
               f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
-              f"- Ideas verified in this pass: {verification.get('ideas_validated', 'not available')}",
+              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 2",
+              f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
+              f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
               f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
+              f"- Recently validated ideas deferred from recheck: {verification.get('ideas_skipped_recent_reverifications', 'not available')}",
               f"- Current article queue: {proposal.get('current_queue_count', 'not available')}",
               f"- Proposed additions: {proposal.get('proposed_additions', 'not available')}",
               f"- Proposed queue size: {proposal.get('proposed_queue_count', 'not available')}",
@@ -120,7 +209,9 @@ jobs:
           name: full-rolling-topic-cycle-report
           path: |
             artifacts/discovery_summary.json
+            artifacts/discovery_pass_*.json
             artifacts/verification_summary.json
+            artifacts/verification_pass_*.json
             artifacts/topic_queue_proposal.json
             artifacts/summary.md
           if-no-files-found: warn

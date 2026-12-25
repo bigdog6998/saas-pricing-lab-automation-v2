@@ -1,8 +1,4 @@
-"""Run a bounded, keyless pass that validates only trusted vendor pricing pages.
-
-This workflow updates the idea catalogue and audit log only. It does not build
-article jobs, modify the article queue, call a model, or contact WordPress.
-"""
+"""Run a bounded, keyless pass that validates only trusted vendor pricing pages."""
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -14,12 +10,16 @@ from src.official_sources import normalize_hostname
 from src.topic_idea_audit import append_audit_event, load_audit_log
 from src.topic_idea_catalog import load_catalog, save_catalog
 from src.topic_idea_lifecycle import transition_idea_status
-from src.topic_idea_verification import verify_idea_vendor_sources
-
+from src.topic_idea_verification import (
+    COMMUNITY_PATH_SEGMENTS,
+    verify_idea_vendor_sources,
+)
 
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
 MAX_IDEAS_PER_PASS = 30
+FAILED_RETRY_AFTER = timedelta(days=7)
+VALIDATED_RECHECK_AFTER = timedelta(days=30)
 GENERIC_TERMS = {
     "saas", "software", "pricing", "price", "prices", "plan", "plans",
     "cost", "costs", "compare", "comparison", "best", "guide", "2026", "2027",
@@ -28,10 +28,7 @@ GENERIC_TERMS = {
 
 
 def _trusted_vendor_domains():
-    roots = sorted({
-        normalize_hostname(domain)
-        for domain in KNOWN_VENDOR_PUBLISHER_DOMAINS
-    })
+    roots = sorted({normalize_hostname(domain) for domain in KNOWN_VENDOR_PUBLISHER_DOMAINS})
     return {domain: domain for domain in roots}
 
 
@@ -78,7 +75,6 @@ def _relevance_checked_fetcher(idea, fetcher):
     return fetch
 
 
-
 def _parse_timestamp(value):
     if not isinstance(value, str) or not value.strip():
         return None
@@ -114,26 +110,56 @@ def _last_idea_check_times(audit_log):
     return latest
 
 
+def _has_community_official_source(idea):
+    """Force a recheck when a saved 'official' URL is actually community content."""
+    for url in idea.get("official_source_urls", []):
+        if not isinstance(url, str):
+            continue
+        segments = {
+            segment.casefold()
+            for segment in urlparse(url).path.split("/")
+            if segment
+        }
+        if segments & COMMUNITY_PATH_SEGMENTS:
+            return True
+    return False
+
+
 def _eligible_ideas(catalog, last_checked, now):
-    priority = {"proposed": 0, "validated": 1, "held": 2, "needs_sources": 3}
+    # New and unverified ideas must not be starved by repeated checks of
+    # already-validated candidates. Successful validations are rechecked
+    # periodically; failed/held candidates retain the shorter retry cooldown.
+    # Known non-authoritative saved sources bypass the successful recheck cooldown.
+    priority = {"proposed": 0, "needs_sources": 1, "held": 2, "validated": 3}
     eligible = []
-    skipped_recent = 0
-    retry_after = timedelta(days=7)
+    skipped_recent_failures = 0
+    skipped_recent_reverifications = 0
+
     for idea in catalog["ideas"]:
         status = idea.get("status")
         if status not in priority:
             continue
         last_time = last_checked.get(idea.get("idea_id"))
-        if status in {"held", "needs_sources"} and last_time and now - last_time < retry_after:
-            skipped_recent += 1
+
+        if status in {"held", "needs_sources"} and last_time and now - last_time < FAILED_RETRY_AFTER:
+            skipped_recent_failures += 1
+            continue
+        if (
+            status == "validated"
+            and last_time
+            and now - last_time < VALIDATED_RECHECK_AFTER
+            and not _has_community_official_source(idea)
+        ):
+            skipped_recent_reverifications += 1
             continue
         eligible.append(idea)
+
     eligible.sort(key=lambda idea: (
         priority[idea["status"]],
         idea.get("discovered_at", ""),
         idea.get("idea_id", ""),
     ))
-    return eligible, skipped_recent
+    return eligible, skipped_recent_failures, skipped_recent_reverifications
 
 
 def run_verification_pass(
@@ -157,12 +183,9 @@ def run_verification_pass(
     else:
         page_fetcher = fetcher
 
-    checked = 0
-    validated = 0
-    awaiting_sources = 0
-    rejected_candidates = 0
+    checked = validated = awaiting_sources = rejected_candidates = 0
     events = []
-    eligible, skipped_recent = _eligible_ideas(
+    eligible, skipped_recent_failures, skipped_recent_reverifications = _eligible_ideas(
         catalog, _last_idea_check_times(audit_log), now
     )
 
@@ -188,22 +211,15 @@ def run_verification_pass(
             updated = catalog
             if idea["status"] == "proposed":
                 updated, needs_event = transition_idea_status(
-                    updated,
-                    idea["idea_id"],
-                    "needs_sources",
+                    updated, idea["idea_id"], "needs_sources",
                     "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
                     stamp,
                 )
                 events.append(needs_event)
-            current_idea = next(
-                item for item in updated["ideas"]
-                if item["idea_id"] == idea["idea_id"]
-            )
+            current_idea = next(item for item in updated["ideas"] if item["idea_id"] == idea["idea_id"])
             current_idea["official_source_urls"] = list(report["official_source_urls"])
             updated, validated_event = transition_idea_status(
-                updated,
-                idea["idea_id"],
-                "validated",
+                updated, idea["idea_id"], "validated",
                 "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
                 stamp,
                 source_validation={
@@ -220,9 +236,7 @@ def run_verification_pass(
             if idea["status"] in {"proposed", "held", "validated"}:
                 next_status = "held" if idea["status"] == "validated" else "needs_sources"
                 catalog, transition_event = transition_idea_status(
-                    catalog,
-                    idea["idea_id"],
-                    next_status,
+                    catalog, idea["idea_id"], next_status,
                     "Previous source check did not meet the current authoritative vendor-source policy.",
                     stamp,
                 )
@@ -243,7 +257,8 @@ def run_verification_pass(
         "ideas_checked": checked,
         "ideas_validated": validated,
         "ideas_awaiting_sources": awaiting_sources,
-        "ideas_skipped_recent_failures": skipped_recent,
+        "ideas_skipped_recent_failures": skipped_recent_failures,
+        "ideas_skipped_recent_reverifications": skipped_recent_reverifications,
         "candidate_failures": rejected_candidates,
         "catalogue_size": len(catalog["ideas"]),
         "audit_events_added": len(events),
