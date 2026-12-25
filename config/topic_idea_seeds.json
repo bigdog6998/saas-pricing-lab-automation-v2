@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "purpose": "Discovery prompts only. These are not approved article jobs and must never enter the runner until converted into fully validated jobs with official sources and duplicate checks.",
+  "categories": [
+    {
+      "id": "vendor-pricing",
+      "queries": [
+        "official pricing and plan changes for established SaaS products",
+        "new SaaS products with publicly documented pricing",
+        "SaaS vendors changing free plans or removing tiers",
+        "regional differences in SaaS pricing and billing terms"
+      ]
+    },
+    {
+      "id": "crm-sales",
+      "queries": [
+        "CRM pricing by seat and tier with documented limits",
+        "sales engagement software pricing and usage allowances",
+        "sales pipeline and revenue operations software plan comparisons",
+        "CRM add-on and onboarding costs documented by vendors"
+      ]
+    },
+    {
+      "id": "marketing",
+      "queries": [
+        "email marketing pricing by contact count and send volume",
+        "marketing automation pricing and workflow limits",
+        "SMS marketing software pricing and message allowances",
+        "landing page and form builder pricing limits"
+      ]
+    },
+    {
+      "id": "customer-support",
+      "queries": [
+        "help desk pricing by agent seat and ticket volume",
+        "AI customer support agent pricing and resolution charges",
+        "live chat software plan limits and add-on costs",
+        "customer success platform pricing and seat definitions"
+      ]
+    },
+    {
+      "id": "work-management",
+      "queries": [
+        "project management software pricing by user and workspace",
+        "work management guest and collaborator billing rules",
+        "resource planning and time tracking SaaS pricing",
+        "portfolio management software tier and feature limits"
+      ]
+    },
+    {
+      "id": "finance-operations",
+      "queries": [
+        "small business accounting software pricing and transaction limits",
+        "payroll SaaS pricing per employee and filing fees",
+        "billing and subscription management platform pricing",
+        "expense management SaaS pricing and reimbursement limits"
+      ]
+    },
+    {
+      "id": "analytics-data",
+      "queries": [
+        "product analytics pricing by event volume and retention",
+        "business intelligence SaaS pricing by viewer and creator seats",
+        "data warehouse and ETL SaaS usage pricing",
+        "website analytics pricing and traffic thresholds"
+      ]
+    },
+    {
+      "id": "security-compliance",
+      "queries": [
+        "endpoint security SaaS pricing per device and user",
+        "identity access management SaaS plan limits",
+        "backup and disaster recovery SaaS pricing by storage",
+        "compliance management software pricing and audit features"
+      ]
+    },
+    {
+      "id": "developer-tools",
+      "queries": [
+        "developer platform pricing by build minutes and seats",
+        "API monitoring and observability pricing by usage",
+        "code security SaaS pricing by developer seat",
+        "database hosting SaaS pricing by compute and storage"
+      ]
+    },
+    {
+      "id": "ai-software",
+      "queries": [
+        "AI SaaS pricing by tokens credits and included usage",
+        "AI assistant business plans data retention and seat costs",
+        "AI image and video generation pricing and credit expiry",
+        "AI agent platform pricing and metered actions"
+      ]
+    },
+    {
+      "id": "automation-integration",
+      "queries": [
+        "workflow automation pricing by tasks operations and runs",
+        "integration platform pricing and connector limits",
+        "no-code automation plan limits and overage costs",
+        "business process automation software pricing"
+      ]
+    },
+    {
+      "id": "documents-collaboration",
+      "queries": [
+        "e-signature SaaS pricing by envelope and signer",
+        "document management pricing by storage and user",
+        "team collaboration software guest access and seat pricing",
+        "knowledge base software pricing and publishing limits"
+      ]
+    },
+    {
+      "id": "commerce",
+      "queries": [
+        "ecommerce SaaS pricing transaction fees and plan limits",
+        "payment processing platform pricing and additional fees",
+        "subscription billing SaaS pricing by revenue and transaction",
+        "inventory management software pricing by location and SKU"
+      ]
+    },
+    {
+      "id": "industry-specific",
+      "queries": [
+        "vertical SaaS pricing for construction and field service",
+        "healthcare practice management software public pricing",
+        "legal practice management SaaS pricing and user limits",
+        "education administration SaaS pricing models"
+      ]
+    },
+    {
+      "id": "buyer-guides",
+      "queries": [
+        "SaaS monthly versus annual billing cancellation and renewal terms",
+        "how SaaS vendors define active users seats and billable contacts",
+        "SaaS free plan restrictions and upgrade triggers",
+        "SaaS implementation onboarding migration and support fees"
+      ]
+    }
+  ]
+}
