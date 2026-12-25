@@ -59,7 +59,7 @@ def test_six_hour_schedule_is_present_but_disabled_by_default():
     )
     assert 'cron: "0 */6 * * *"' in workflow
     assert "vars.SIX_HOUR_AUTOMATION_ENABLED == 'true'" in workflow
-    assert "if: github.event_name != 'schedule' ||" in workflow
+    assert "if: (github.event_name != 'schedule' ||" in workflow
 
 
 def test_article_processing_requires_explicit_manual_or_scheduled_activation():
@@ -142,9 +142,10 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
         "WP_PRODUCTION_USERNAME",
         "WP_PRODUCTION_APP_PASSWORD",
     )
+    job_setup = workflow.split("    steps:\\n", 1)[0]
     for name in production_credentials:
         line = next(
-            line for line in workflow.splitlines()
+            line for line in job_setup.splitlines()
             if line.strip().startswith(f"{name}:")
         )
         assert "vars.ALLOW_AUTOPUBLISH == 'true'" in line
