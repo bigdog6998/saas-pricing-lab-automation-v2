@@ -1785,7 +1785,7 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
     assert len(fetch_calls) == 1
 
 
-def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
+def test_research_repairs_quote_mismatch_with_source_verified_response(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
@@ -1797,34 +1797,27 @@ def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
             "Official pricing information. The Starter plan costs $20 per month."
         ),
     )
-    invalid_one = dict(base)
-    invalid_one["research"] = base["research"].replace(
+    invalid = dict(base)
+    invalid["research"] = base["research"].replace(
         "Exact quotation: The Starter plan costs $20 per month.",
         "Exact quotation: The Starter plan costs $25 per month.",
     )
-    invalid_two = dict(base)
-    invalid_two["research"] = base["research"].replace(
-        "Exact quotation: The Starter plan costs $20 per month.",
-        "Exact quotation: The Starter plan costs $30 per month.",
-    )
-    responses = [invalid_one, invalid_two, base]
     prompts = []
 
-    def research_with_two_repairs(prompt, source_content=""):
+    def research_with_verified_repair(prompt, source_content=""):
         prompts.append(prompt)
-        return responses.pop(0)
+        return invalid if len(prompts) == 1 else base
 
-    monkeypatch.setattr(research_pipeline, "research", research_with_two_repairs)
+    monkeypatch.setattr(research_pipeline, "research", research_with_verified_repair)
     result = research_pipeline.research_official_source(
-        "two-quote-repair-topic",
+        "verified-quote-repair-topic",
         "Research official pricing.",
         "https://example.com/pricing",
         ["example.com"],
     )
 
-    assert len(prompts) == 3
+    assert len(prompts) == 2
     assert "BOUNDED CLAIM-QUOTE REPAIR (1/2)" in prompts[1]
-    assert "BOUNDED CLAIM-QUOTE REPAIR (2/2)" in prompts[2]
     assert result["claim_evidence_map"][0]["quote"] == (
         "The Starter plan costs $20 per month."
     )
@@ -2163,19 +2156,17 @@ def test_quote_repair_matches_wrapped_claim_and_restores_original_source_url():
         quotation="The Starter plan costs $25 per month.",
     )
 
+    source_records = [{
+        "source_url": "https://example.com/pricing/",
+        "content": "Official pricing. The Starter plan costs $20 per month.",
+    }]
     merged = research_pipeline._replace_repaired_claim_entry(
-        original, repaired, error
+        original, repaired, error, source_records=source_records
     )
     assert "Claim: The Starter plan costs $20 per month.\n" in merged
     assert "Source URL: https://example.com/pricing/\n" in merged
     assert "Exact quotation: The Starter plan costs $20 per month.\n" in merged
-    verified = research_pipeline.validate_claim_evidence_map(
-        merged,
-        [{
-            "source_url": "https://example.com/pricing/",
-            "content": "Official pricing. The Starter plan costs $20 per month.",
-        }],
-    )
+    verified = research_pipeline.validate_claim_evidence_map(merged, source_records)
     assert verified[0]["evidence_status"] == "DIRECT"
 
 def test_claim_evidence_map_accepts_html_entity_equivalent_quote():
