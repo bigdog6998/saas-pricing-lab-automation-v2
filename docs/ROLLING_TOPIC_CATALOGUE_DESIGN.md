@@ -20,7 +20,7 @@ The repository also contains deterministic helpers for the next stages:
 - `src/topic_idea_promotion.py` combines a verification report with a separately supplied trusted vendor-domain mapping, builds a job using the existing article-job schema, and submits it to the bounded duplicate/progress-aware queue planner.
 - `src/topic_queue_replenishment.py` proposes a queue of no more than 100 validated jobs and rejects duplicates, topic overlaps, existing progress, and existing registry entries.
 
-These verification and promotion helpers are pure/tested building blocks. The live discovery workflow intentionally stops at inert proposed ideas. It does not yet automatically choose trusted vendor identities, verify every candidate, persist lifecycle promotion events, or write the active article queue. This avoids treating search results as proof or silently adding jobs to the writer.
+These verification and promotion helpers are deterministic building blocks. The separate discovery workflow still stops at inert proposed ideas. The new manual full-cycle workflow runs discovery, trusted-vendor verification, and a duplicate-aware queue proposal in sequence. It persists only the catalogue, audit log, and discovery cursor; the queue proposal is uploaded as a review artifact and never writes the active article queue.
 
 ## Operating the discovery catalogue
 
@@ -34,6 +34,19 @@ These verification and promotion helpers are pure/tested building blocks. The li
 ## Throughput and publishing reality
 
 An ongoing idea catalogue helps prevent the finite initial topic list from running dry, but it does not guarantee a fixed number of finished articles per day. Every candidate still needs relevant official evidence, duplicate screening, and the existing article pipeline's research, writing, repair, and quality gates. The current article runner still processes at most one job per invocation. Four six-hour opportunities are not a promise of four completed articles.
+
+
+## Full manual discovery-to-proposal cycle
+
+- Run **Actions → Full rolling topic discovery and queue proposal → Run workflow** to execute the complete bounded cycle in one place.
+- The workflow runs keyless discovery, official vendor-page verification, then prepares the review-only queue proposal.
+- New ideas are prioritized before failed ideas. Failed or held source checks are deferred for seven days before retry, so they cannot starve newly discovered topics.
+- A run saves catalogue, audit, and cursor state and uploads a combined report. It does not write `config/article_jobs.json`, execute article jobs, call Gemini, contact WordPress, or publish.
+- The workflow is manual-only. No six-hour schedule or automatic publishing is enabled.
+
+## Current verification and queue-proposal result
+
+The live catalogue currently contains 60 ideas: 13 passed official vendor-source verification and 47 remain in source review. The latest review-only queue proposal found 10 distinct additions to the existing 19-job queue, for a proposed total of 29 against the 35-job planning target. Three other candidates were held for duplicate-title or active-topic-overlap reasons. The active queue remains unchanged until a separate approval authorizes a queue update.
 
 ## Safety boundaries
 
