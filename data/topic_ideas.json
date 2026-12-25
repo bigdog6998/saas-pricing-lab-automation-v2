@@ -204,7 +204,7 @@
       "primary_keyword": "mau billing for b2b collaboration guest users in workforce",
       "category": "work-management",
       "discovered_at": "2026-12-25T22:20:41.875325+00:00",
-      "status": "held",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/answers/questions/5751752/mau-billing-for-b2b-collaboration-guest-users-in-w"
       ],
@@ -338,12 +338,12 @@
       "primary_keyword": "accounting software cost pricing guide quickbooks blog",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://quickbooks.intuit.com/r/accounting/accounting-software-cost/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "accounting-software-cost-in-2026-real-buyer-budget-data-8eddd0dc0b4a",
@@ -351,12 +351,12 @@
       "primary_keyword": "accounting software cost in 2026 real buyer budget data",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.capterra.com/resources/accounting-software-cost/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "the-best-business-accounting-software-of-2026-fc032750c306",
@@ -364,12 +364,12 @@
       "primary_keyword": "the best business accounting software of 2026",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.businessnewsdaily.com/7543-best-accounting-software.html"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "accounting-software-pricing-comparison-2026-guide-cf5761a7565c",
@@ -377,12 +377,12 @@
       "primary_keyword": "accounting software pricing comparison 2026 guide",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://theaccountingplaybook.com/accounting-software/accounting-software-pricing-comparison-2026-guide/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "payroll-software-pricing-2026-real-costs-per-employee-e627d038d947",
@@ -390,12 +390,12 @@
       "primary_keyword": "payroll software pricing 2026 real costs per employee",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://leadchangegroup.com/payroll-software/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "payroll-services-cost-pricing-comparison-wisemonk-a223a5a3e0a3",
