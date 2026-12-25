@@ -21,6 +21,16 @@ Integrated baseline: PR #24, PR #72, and coordinated reliability PR #73 are merg
 This is an engineering readiness record, not permission to activate automation.
 This document is a historical engineering record and must be refreshed when new code is integrated.
 
+**Current superseding note — 2026-12-25:** PR #295 integrated a separate, fail-closed
+production WordPress publisher, and PR #296 added its runner-gate regression test and
+corrected the runner documentation. Production publishing now exists in code but remains
+disabled unless both `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true` are
+set as repository variables on `main`, with an authorized article run and protected
+production credentials. The staging draft client remains staging-only. Automatic updates,
+outreach, and the six-hour schedule remain separately gated/disabled. No live post was
+created by these changes. Earlier statements below that public publishing was not
+implemented describe the historical state at their stated review dates.
+
 **Current superseding note — 2026-12-21:** The current shared Gemini ledger records attempted requests and input characters but imposes no local caps. The 160/day and 3,200/month references below describe the earlier PR #73 baseline only; they are not enforced by the current code. Resolve the owner cap policy before schedule activation. See `SHARED_GEMINI_BUDGET.md` and `OWNER_FINAL_ACTION_PACKET.md`.
 No scheduled article generation, Gemini request, WordPress write, public publishing,
 site update, or outreach is authorized by this document.
