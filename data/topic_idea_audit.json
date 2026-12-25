@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "official pricing and plan changes for established SaaS products",
+        "reason": "No results found."
+      },
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event_hash": "6bf5daa65087ddd605e61246115cd6db9dc86f3ff29c8eb29f7b9cb7ebbecd7d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "new SaaS products with publicly documented pricing",
+        "reason": "No results found."
+      },
+      "previous_hash": "6bf5daa65087ddd605e61246115cd6db9dc86f3ff29c8eb29f7b9cb7ebbecd7d",
+      "event_hash": "7f85f0ee792aeaf595c2cff915f7ccdaf50cab76530b70ea073e1bc358ed99e9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "SaaS vendors changing free plans or removing tiers",
+        "reason": "No results found."
+      },
+      "previous_hash": "7f85f0ee792aeaf595c2cff915f7ccdaf50cab76530b70ea073e1bc358ed99e9",
+      "event_hash": "8e0c750379177c247e947f60c69d796edbd6776adfee2a42e76caf7bc98f84a7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "regional differences in SaaS pricing and billing terms",
+        "reason": "No results found."
+      },
+      "previous_hash": "8e0c750379177c247e947f60c69d796edbd6776adfee2a42e76caf7bc98f84a7",
+      "event_hash": "910f716b84db25d4a94a1f70ac23a9dfc3c21f65fb0907f062cb10f57add97fe"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "CRM pricing by seat and tier with documented limits",
+        "reason": "No results found."
+      },
+      "previous_hash": "910f716b84db25d4a94a1f70ac23a9dfc3c21f65fb0907f062cb10f57add97fe",
+      "event_hash": "db5a84412fd5c2033506b1d9c545fc3f175d52b8e2d9909910e741dc836c9670"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "sales engagement software pricing and usage allowances",
+        "reason": "No results found."
+      },
+      "previous_hash": "db5a84412fd5c2033506b1d9c545fc3f175d52b8e2d9909910e741dc836c9670",
+      "event_hash": "c5d66d51852970ecf72f2e924dac6d05e2d94724737b0d8843d56a4d6a168d72"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "sales pipeline and revenue operations software plan comparisons",
+        "reason": "No results found."
+      },
+      "previous_hash": "c5d66d51852970ecf72f2e924dac6d05e2d94724737b0d8843d56a4d6a168d72",
+      "event_hash": "ef2891974081addf2793046834f30ab5a6ffb0a2416917e8435c3cbbf0a18a08"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T22:16:10.110448+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "CRM add-on and onboarding costs documented by vendors",
+        "reason": "No results found."
+      },
+      "previous_hash": "ef2891974081addf2793046834f30ab5a6ffb0a2416917e8435c3cbbf0a18a08",
+      "event_hash": "f3c402347709ec6fe255288346a4d3f912901cb81df52dcb65b3595e7f731763"
+    }
+  ]
+}
