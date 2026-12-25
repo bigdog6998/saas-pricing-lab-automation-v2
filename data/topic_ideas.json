@@ -204,14 +204,14 @@
       "primary_keyword": "mau billing for b2b collaboration guest users in workforce",
       "category": "work-management",
       "discovered_at": "2026-12-25T22:20:41.875325+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/answers/questions/5751752/mau-billing-for-b2b-collaboration-guest-users-in-w"
       ],
       "official_source_urls": [
         "https://learn.microsoft.com/en-us/answers/questions/5751752/mau-billing-for-b2b-collaboration-guest-users-in-w"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root and passed pricing and topic-relevance checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "microsoft-entra-id-governance-licensing-for-guest-users-00a56b869ed3",
