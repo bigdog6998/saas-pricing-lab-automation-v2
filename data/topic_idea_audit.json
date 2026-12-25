@@ -3682,6 +3682,242 @@
       },
       "previous_hash": "97591196450d8ae3d12039624ae9dfcd7e2773540c755fb8a1ed93af5d11ef33",
       "event_hash": "d09a96b50479b5659efce45a6f8fe93a08f7ec43494ef47de8d6932aa2b6714e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "reason": "No results found."
+      },
+      "previous_hash": "d09a96b50479b5659efce45a6f8fe93a08f7ec43494ef47de8d6932aa2b6714e",
+      "event_hash": "853671ecbfcca68a9b01617e9abdadfd6f0c333bd693d29560d1cca0dacf2874"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:mailchimp.com/pricing official email marketing pricing",
+        "reason": "No results found."
+      },
+      "previous_hash": "853671ecbfcca68a9b01617e9abdadfd6f0c333bd693d29560d1cca0dacf2874",
+      "event_hash": "95492f0f8d81b530bb75a6425e6091be1c5614309a0fe7060817f66d7c7f6305"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing official marketing automation pricing",
+        "reason": "No results found."
+      },
+      "previous_hash": "95492f0f8d81b530bb75a6425e6091be1c5614309a0fe7060817f66d7c7f6305",
+      "event_hash": "fc55ffc800580e80b65903d6f546f739ebf0edfeddb7d12ebf6844969bf49908"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing official automation pricing tasks and limits",
+        "reason": "No results found."
+      },
+      "previous_hash": "fc55ffc800580e80b65903d6f546f739ebf0edfeddb7d12ebf6844969bf49908",
+      "event_hash": "5103102f1ebd06855ff33100494fe15cd0a1257dcf53e32842345ddf73ca7e49"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:chargebee.com/pricing official subscription billing pricing",
+        "reason": "No results found."
+      },
+      "previous_hash": "5103102f1ebd06855ff33100494fe15cd0a1257dcf53e32842345ddf73ca7e49",
+      "event_hash": "17185c09b681a777ac8b04ae2b28d346fb07761008c1cb91c42848ea0aa0563d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/pricing CRM and Sales Hub pricing plans",
+        "reason": "No results found."
+      },
+      "previous_hash": "17185c09b681a777ac8b04ae2b28d346fb07761008c1cb91c42848ea0aa0563d",
+      "event_hash": "127f1b3a5c531d7ab8a5aa2112d140f6832464c143bc4e0081e3b06c62f33833"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing Sales Cloud official pricing",
+        "reason": "No results found."
+      },
+      "previous_hash": "127f1b3a5c531d7ab8a5aa2112d140f6832464c143bc4e0081e3b06c62f33833",
+      "event_hash": "73c0ab8650601a3e1d467525e13746ca8e97e2dd5b859d312005ec3c1844a41b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:13.055329+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm official Zoho CRM pricing plans",
+        "reason": "No results found."
+      },
+      "previous_hash": "73c0ab8650601a3e1d467525e13746ca8e97e2dd5b859d312005ec3c1844a41b",
+      "event_hash": "aad147b01d3b2a6b1942c0166485175a659e72ed9183555159aa53160a80da78"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:16.903038+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "microsoft-entra-id-governance-licensing-for-guest-users-00a56b869ed3",
+        "official_source_urls": [
+          "https://learn.microsoft.com/en-us/entra/id-governance/microsoft-entra-id-governance-licensing-for-guest-users"
+        ]
+      },
+      "previous_hash": "aad147b01d3b2a6b1942c0166485175a659e72ed9183555159aa53160a80da78",
+      "event_hash": "4c330533311d954ebd3a1ec8016b5752f497158591ff8d0c561f1cf7adabb9e6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:17.488863+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "salesforce-success-plans-and-professional-services-pricing-3c6fa2be64e6",
+        "official_source_urls": [
+          "https://www.salesforce.com/services/pricing/?bc=OTH"
+        ]
+      },
+      "previous_hash": "4c330533311d954ebd3a1ec8016b5752f497158591ff8d0c561f1cf7adabb9e6",
+      "event_hash": "19ff82d434f4f282c08fc950b3ae1a31a7fbaa0e1dcf29e0fae48aa87fe2c4f0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:18.655986+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "crm-pricing-plans-salesforce-65897082dc2d",
+        "official_source_urls": [
+          "https://www.salesforce.com/crm/pricing/?bc=OTH"
+        ]
+      },
+      "previous_hash": "19ff82d434f4f282c08fc950b3ae1a31a7fbaa0e1dcf29e0fae48aa87fe2c4f0",
+      "event_hash": "b78ebfea0fb7e5c74018a96df9fb1985dd017c8614b1a67e63959980f6df8878"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:18.860188+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "mailchimp-marketing-plan-comparisons-mailchimp-0e1f8c1593e2",
+        "official_source_urls": [
+          "https://mailchimp.com/pricing/marketing/compare-plans/"
+        ]
+      },
+      "previous_hash": "b78ebfea0fb7e5c74018a96df9fb1985dd017c8614b1a67e63959980f6df8878",
+      "event_hash": "d5c649a706ab0fcc92271c4c0dcaabcf4a818e384c0ec09a380ebf8d3d4a3005"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:19.114608+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
+        "official_source_urls": [
+          "https://mailchimp.com/pricing/marketing/"
+        ]
+      },
+      "previous_hash": "d5c649a706ab0fcc92271c4c0dcaabcf4a818e384c0ec09a380ebf8d3d4a3005",
+      "event_hash": "4fda752ba9a9d51dbf6a58989a08fcb4c7ba317de4289442a393f4c4aafa124d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:19.496935+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
+        "official_source_urls": [
+          "https://mailchimp.com/pricing/premium-details/"
+        ]
+      },
+      "previous_hash": "4fda752ba9a9d51dbf6a58989a08fcb4c7ba317de4289442a393f4c4aafa124d",
+      "event_hash": "7cb879c57275ddbf999b85af2eaf7f1201646750497f4e17be361d638c236b25"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:20.022502+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "pricing-mailchimp-transactional-email-mandrill-mailchimp-4ed042a5f2d3",
+        "official_source_urls": [
+          "https://mailchimp.com/pricing/transactional-email/"
+        ]
+      },
+      "previous_hash": "7cb879c57275ddbf999b85af2eaf7f1201646750497f4e17be361d638c236b25",
+      "event_hash": "2fcd49df2112607bbf77f6e7a72ea3fe69783420b7d548b58fbc6f85aa6d79fd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:20.207001+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
+        "official_source_urls": [
+          "https://www.zoho.com/us/billing/pricing-comparison/"
+        ]
+      },
+      "previous_hash": "2fcd49df2112607bbf77f6e7a72ea3fe69783420b7d548b58fbc6f85aa6d79fd",
+      "event_hash": "1bd23f7c85420033e70fc9ba7ce02caeb8f6f572a2b4582df3306f4363c86ede"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:21.059444+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "salesforce-pricing-see-pricing-plans-for-all-salesforce-c5f993deaf63",
+        "official_source_urls": [
+          "https://www.salesforce.com/pricing/?bc=OTH"
+        ]
+      },
+      "previous_hash": "1bd23f7c85420033e70fc9ba7ce02caeb8f6f572a2b4582df3306f4363c86ede",
+      "event_hash": "d00d912d19b80d9d2cf2d55a0dd9732261f05f425f84db51df2fe97aeaf7a640"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:21.197926+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "sms-pricing-email-and-sms-are-better-together-mailchimp-70b876985a65",
+        "official_source_urls": [
+          "https://mailchimp.com/pricing/sms-marketing/"
+        ]
+      },
+      "previous_hash": "d00d912d19b80d9d2cf2d55a0dd9732261f05f425f84db51df2fe97aeaf7a640",
+      "event_hash": "19fa9b9f22e9373dfb86995574cebcf4942c799ce4238a20b0b148c131c5d440"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:21.644300+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "whatsapp-pricing-activecampaign-7e4134755a67",
+        "official_source_urls": [
+          "https://www.activecampaign.com/pricing/whatsapp"
+        ]
+      },
+      "previous_hash": "19fa9b9f22e9373dfb86995574cebcf4942c799ce4238a20b0b148c131c5d440",
+      "event_hash": "c7475129635791f9c7b927858f61e924067e1cea959b2bf415b8e92aa251eedb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:22.047483+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
+        "official_source_urls": [
+          "https://zapier.com/pricing/rates"
+        ]
+      },
+      "previous_hash": "c7475129635791f9c7b927858f61e924067e1cea959b2bf415b8e92aa251eedb",
+      "event_hash": "6a3818f1584ba70dc2eed4fe4f0e13de0c94e39f90c3753218d402de868f3674"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:20:22.544798+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "sales-add-on-features-and-pricing-salesforce-40498fd55d33",
+        "official_source_urls": [
+          "https://www.salesforce.com/sales/pricing/add-ons/?bc=OTH"
+        ]
+      },
+      "previous_hash": "6a3818f1584ba70dc2eed4fe4f0e13de0c94e39f90c3753218d402de868f3674",
+      "event_hash": "a87f631bbb864f7564a895e61e80477b44544ac3c655eb8f65b271beb71e6d54"
     }
   ]
 }
