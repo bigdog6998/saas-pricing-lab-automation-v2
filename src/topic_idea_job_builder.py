@@ -17,6 +17,61 @@ COMMUNITY_PATH_SEGMENTS = {
 }
 GENERIC_TITLE_MARKS = ("...", "…", " | ")
 
+VENDOR_DISPLAY_NAMES = {
+    "salesforce.com": "Salesforce",
+    "zoho.com": "Zoho",
+    "mailchimp.com": "Mailchimp",
+    "activecampaign.com": "ActiveCampaign",
+    "zapier.com": "Zapier",
+    "microsoft.com": "Microsoft",
+}
+TITLE_STOPWORDS = {
+    "pricing", "price", "prices", "plan", "plans", "cost", "costs",
+    "limit", "limits", "comparison", "comparisons", "compare", "see",
+    "get", "started", "today", "all", "the", "for", "and", "with",
+    "from", "more", "explained", "details", "rates", "better", "together",
+    "mcp", "zaps",
+}
+TITLE_ACRONYMS = {"crm": "CRM", "sms": "SMS", "api": "API", "ai": "AI", "id": "ID"}
+
+
+def _canonical_job_title(idea, vendor_root, vendor_aliases, source_url):
+    """Replace noisy search-result titles with a restrained vendor/topic title."""
+    original = idea["title"].strip()
+    if not any(mark in original for mark in GENERIC_TITLE_MARKS):
+        return original
+
+    brand = VENDOR_DISPLAY_NAMES.get(vendor_root)
+    if not brand:
+        matched = sorted(
+            (alias for alias in vendor_aliases if alias in idea["primary_keyword"].casefold().split()),
+            key=len,
+            reverse=True,
+        )
+        brand = matched[0].title() if matched else vendor_root.split(".")[0].title()
+
+    alias_tokens = {
+        token
+        for alias in vendor_aliases
+        for token in re.findall(r"[a-z0-9]+", alias.casefold())
+    }
+    path_tokens = re.findall(r"[a-z0-9]+", urlparse(source_url).path.casefold())
+    path_topics = [
+        token for token in path_tokens
+        if token not in TITLE_STOPWORDS and token not in alias_tokens
+        and not token.isdigit()
+    ]
+    keyword_tokens = re.findall(r"[a-z0-9]+", idea["primary_keyword"].casefold())
+    keyword_topics = [
+        token for token in keyword_tokens
+        if token not in TITLE_STOPWORDS and token not in alias_tokens
+        and not token.isdigit()
+    ]
+    descriptors = path_topics[:2] or keyword_topics[:2]
+    descriptor = " ".join(TITLE_ACRONYMS.get(token, token.title()) for token in descriptors)
+    subject = f"{brand} {descriptor}".strip()
+    return f"{subject} Pricing: Plans, Costs, and Limits"
+
 
 def _latest_audited_status(audit_log):
     latest = {}
@@ -36,8 +91,6 @@ def _latest_audited_status(audit_log):
 
 def _job_from_idea(idea):
     title = idea["title"].strip()
-    if any(mark in title for mark in GENERIC_TITLE_MARKS):
-        raise ValueError("Search-result title is truncated or concatenated.")
     urls = idea.get("official_source_urls", [])
     if not isinstance(urls, list) or not urls:
         raise ValueError("Validated idea has no official source URLs.")
@@ -71,6 +124,10 @@ def _job_from_idea(idea):
         raise ValueError("The idea title or keyword does not identify its official vendor.")
 
     source_urls = list(dict.fromkeys(urls))
+    if any(mark in title for mark in GENERIC_TITLE_MARKS):
+        title = _canonical_job_title(
+            idea, next(iter(vendor_domains)), vendor_brand_sets[0], source_urls[0]
+        )
     prompt = (
         f"Prepare an evidence-led US buyer's pricing and licensing guide for {title}. "
         f"Category: {idea['category']}. Use the supplied official vendor page(s) "
