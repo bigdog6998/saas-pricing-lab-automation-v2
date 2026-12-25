@@ -1,8 +1,15 @@
 # SaaS Pricing Lab — coordinated project status
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-25
 
-## Current integration status — December 16, 2026
+## Current superseding integration status — December 25, 2026
+
+- PR #295 integrated the separate fail-closed production WordPress publisher; PR #296 added a runner regression test proving the live publisher is called only when both production gates are enabled and drafts are disabled.
+- Production publishing is implemented but remains disabled by default. The main workflow supplies production publishing permission and protected credentials only when both `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true` are set as repository variables and the run is an authorized main-branch article run.
+- The staging draft client remains staging-only. Automatic production updates and outreach remain disabled/not implemented. The six-hour schedule remains inactive unless `SIX_HOUR_AUTOMATION_ENABLED=true` is set.
+- PR #296 post-merge checks on commit `8aea9f82c351fe6cc4f41a13c7a902beb8b50d63`: package, automated tests, and safety check passed; the read-only production connection check was skipped as intended. No live article was published.
+
+## Historical integration status — December 16, 2026
 
 Current `main` baseline: `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
 
@@ -12,7 +19,7 @@ Current `main` baseline: `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
 - PR #136 configured the six-hour cron behind explicit owner activation; PR #137 refreshed the project/owner documentation.
 - PR #138 hardened publisher identity: unknown domains are unclassified rather than automatically independent; approved fetch domains are separate from vendor identity; cached/checkpoint role labels are recomputed and rejected if forged. The 19 queued jobs now declare vendor domains explicitly.
 - PR #138 passed 959 automated tests, Adaptive research tests, Combined article pipeline validation, and Safety check. Post-merge main Automated tests and Safety check both passed on commit `1d135c916aeac8b04a5bddbbd5a28c765df5634a`.
-- The workflow passes Gemini and optional staging WordPress secrets only to non-PR main-branch jobs. Public auto-publishing, automatic updates, and outreach remain hard-disabled. WordPress draft handoff remains staging-only and separately gated.
+- At the December 16, 2026 review, the workflow kept public publishing, updates, and outreach disabled; this status was superseded by the December 25 production-publisher integration recorded above. The staging draft handoff remains staging-only and separately gated.
 - No repository activation variable was set by these code changes. No live Gemini request, WordPress write, public publishing, update, or outreach was performed.
 
 This document is the single coordination index for the site's automation, backup, publishing, SEO, policy, and launch-readiness work. It records verified implementation separately from owner/site actions that remain outstanding.
@@ -69,7 +76,7 @@ The following remain disabled until the relevant readiness gates are passed and 
 - Six-hour scheduled publishing.
 - IndexNow network notifications.
 
-The existing WordPress integration remains staging-only and draft-only. The one previously approved staging end-to-end write test is complete; do not repeat staging writes without fresh, specific approval. Do not write to production, publish content, or perform a restore as part of routine preparation.
+The staging draft client remains staging-only. A separate production publisher is implemented but remains disabled pending distinct owner launch approval and both production gates. The one previously approved staging end-to-end write test is complete; do not repeat staging writes without fresh, specific approval. Do not write to production, publish content, or perform a restore as part of routine preparation.
 
 The current Gemini ledger records attempted requests and input characters by UTC day/month and site, but it enforces no local request-count or input-character ceilings. This differs from older documentation that listed 160/day and 3,200/month (with higher configuration maxima); those figures are not enforced by the current code. The owner must explicitly resolve the cap policy before enabling the six-hour schedule. Provider quotas and billing controls remain separate. No live Gemini research request is implied by passing offline tests.
 
@@ -369,7 +376,7 @@ PR #134 (`Harden adaptive research discovery and evidence roles`) is open for CI
 This addendum supersedes earlier status statements in this document where they conflict with the current `main` branch.
 
 - The main workflow now contains the six-hour cron (`0 */6 * * *`). Scheduled article processing remains gated by the owner-controlled `SIX_HOUR_AUTOMATION_ENABLED` repository variable; the presence of a cron does not mean the schedule is active.
-- Public auto-publishing, automatic content updates, and outreach remain hard-disabled in the main workflow. The site registry also keeps this site disabled for automation and publishing.
+- As of the December 21, 2026 audit, public auto-publishing, automatic content updates, and outreach were described as hard-disabled in the main workflow. The production-publisher integration on December 25 supersedes that publishing statement; updates and outreach remain disabled.
 - The active editorial policy has a 300-word minimum and tiered heading requirements. There is no editorial maximum word count; 1,200+ words is preferred when the topic and evidence justify it.
 - The former 4,000-word processing ceiling described in the December 16 rebuild addendum is no longer an accurate description of the current pipeline. The writer, repair agent, and pipeline use a 100,000-character technical processing limit. This is a safety limit on input size, not an editorial word-count target.
 - The 19 configured article jobs and six comparison pairs were rechecked: topic IDs are unique, required job fields are present, and every comparison pair references two configured topics.
