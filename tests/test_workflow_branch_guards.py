@@ -118,24 +118,34 @@ def test_manual_initialization_cannot_be_combined_with_dropbox_recovery_or_backu
     assert '[ "$CONFIRM_DROPBOX_BACKUP" = "true" ]' in validation
 
 
-def test_public_publishing_requires_both_explicit_production_opt_in_variables():
+def test_public_publishing_requires_a_separate_manual_confirmation_and_both_opt_in_variables():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(
         encoding="utf-8"
     )
-    for name in ("ALLOW_AUTOPUBLISH", "ALLOW_PRODUCTION_PUBLISHING"):
-        line = next(
-            line for line in workflow.splitlines()
-            if line.strip().startswith(f"{name}:")
-        )
+    assert "confirm_production_publish:" in workflow
+    production_input = workflow.split("      confirm_production_publish:", 1)[1].split(
+        "      confirm_dropbox_restore:", 1
+    )[0]
+    assert "required: false" in production_input
+    assert "default: false" in production_input
+
+    gate_lines = [
+        line for line in workflow.splitlines()
+        if line.strip().startswith(("ALLOW_AUTOPUBLISH:", "ALLOW_PRODUCTION_PUBLISHING:"))
+    ]
+    assert len(gate_lines) == 2
+    for line in gate_lines:
+        assert "github.event_name == 'workflow_dispatch'" in line
+        assert "inputs.confirm_automation_run == true" in line
+        assert "inputs.confirm_production_publish == true" in line
         assert "vars.ALLOW_AUTOPUBLISH == 'true'" in line
         assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
         assert "github.ref == 'refs/heads/main'" in line
-        assert "inputs.confirm_automation_run == true" in line
-        assert "github.event_name == 'schedule'" in line
-    assert 'ALLOW_AUTOUPDATE: "false"' in workflow
-    assert 'ALLOW_OUTREACH: "false"' in workflow
-    assert 'WP_URL: "https://staging.saaspricinglab.com"' in workflow
-    assert 'WP_INVENTORY_URL: "https://saaspricinglab.com"' in workflow
+        assert "github.event_name == 'schedule'" not in line
+
+    validation = _step_block(workflow, "Validate manual activation inputs")
+    assert "CONFIRM_PRODUCTION_PUBLISH:" in validation
+    assert "Production publishing approval requires a separately approved article-processing run" in validation
 
     production_credentials = (
         "WP_PRODUCTION_URL",
@@ -148,11 +158,17 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
             line for line in job_setup.splitlines()
             if line.strip().startswith(f"{name}:")
         )
+        assert "inputs.confirm_production_publish == true" in line
+        assert "inputs.confirm_automation_run == true" in line
+        assert "github.event_name == 'workflow_dispatch'" in line
+        assert "github.event_name == 'schedule'" not in line
         assert "vars.ALLOW_AUTOPUBLISH == 'true'" in line
         assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
-        assert "github.event_name == 'schedule'" in line
-        assert "inputs.confirm_automation_run == true" in line
-        assert "github.ref == 'refs/heads/main'" in line
+
+    assert 'ALLOW_AUTOUPDATE: "false"' in workflow
+    assert 'ALLOW_OUTREACH: "false"' in workflow
+    assert 'WP_URL: "https://staging.saaspricinglab.com"' in workflow
+    assert 'WP_INVENTORY_URL: "https://saaspricinglab.com"' in workflow
 
     validation = _step_block(
         workflow, "Validate article-runner credentials and permissions"
@@ -160,6 +176,7 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
     assert "Public publishing requires both production opt-in variables to be true together." in validation
     assert "https://saaspricinglab.com" in validation
     assert "saas_publisher" in validation
+
 
 def test_manual_gemini_connection_check_isolated_from_article_processing():
     workflow = (ROOT / ".github" / "workflows" / "main.yml").read_text(

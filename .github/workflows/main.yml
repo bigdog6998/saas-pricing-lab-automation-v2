@@ -33,6 +33,11 @@ on:
         required: false
         type: boolean
         default: false
+      confirm_production_publish:
+        description: "Separately approve public production publishing for this one manual article run"
+        required: false
+        type: boolean
+        default: false
       confirm_dropbox_restore:
         description: "I approve restoring a verified Dropbox snapshot into the project data directory for this manual run."
         required: false
@@ -100,8 +105,8 @@ jobs:
       ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
       # Production publishing is opt-in through BOTH repository variables.
       # Missing variables remain false; no live publishing is enabled by this change.
-      ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
-      ALLOW_PRODUCTION_PUBLISHING: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
+      ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
+      ALLOW_PRODUCTION_PUBLISHING: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
       ALLOW_AUTOUPDATE: "false"
       ALLOW_OUTREACH: "false"
       # The draft publisher remains restricted to staging.
@@ -109,9 +114,9 @@ jobs:
       WP_INVENTORY_URL: "https://saaspricinglab.com"
       # Production credentials are not exposed to a run unless both opt-in
       # variables are explicitly true on main.
-      WP_PRODUCTION_URL: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_URL || '' }}
-      WP_PRODUCTION_USERNAME: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_USERNAME || '' }}
-      WP_PRODUCTION_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
+      WP_PRODUCTION_URL: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_URL || '' }}
+      WP_PRODUCTION_USERNAME: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_USERNAME || '' }}
+      WP_PRODUCTION_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
 
     steps:
       - name: Check out repository
@@ -131,6 +136,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           CONFIRM_AUTOMATION_RUN: ${{ inputs.confirm_automation_run }}
+          CONFIRM_PRODUCTION_PUBLISH: ${{ inputs.confirm_production_publish }}
           INITIALIZE_STATE: ${{ inputs.initialize_state }}
           INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
           TEST_GEMINI_CONNECTION: ${{ inputs.test_gemini_connection }}
@@ -139,6 +145,10 @@ jobs:
           CONFIRM_DROPBOX_BACKUP: ${{ inputs.confirm_dropbox_backup }}
         run: |
           set -euo pipefail
+          if [ "$CONFIRM_PRODUCTION_PUBLISH" = "true" ] && [ "$CONFIRM_AUTOMATION_RUN" != "true" ]; then
+            echo "::error::Production publishing approval requires a separately approved article-processing run in the same manual dispatch."
+            exit 1
+          fi
           if [ "$CONFIRM_AUTOMATION_RUN" = "true" ] && { [ "$INITIALIZE_STATE" = "true" ] || [ "$INITIALIZE_GEMINI_BUDGET" = "true" ]; }; then
             echo "::error::State/budget initialization must be a separate manual run. Do not combine first-run initialization with article processing."
             exit 1
