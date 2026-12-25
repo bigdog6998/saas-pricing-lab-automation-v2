@@ -21,7 +21,7 @@ or create WordPress drafts.
   initialization.
 - This corresponds to four scheduled opportunities per UTC day. It is a cadence, not a
   guarantee that every run will create an article.
-- The current runner handles at most one unfinished article job per invocation. An empty
+- The current runner handles at most one unfinished article job per invocation. The validated queue can now hold up to 120 jobs, representing a 30-day planning buffer at four opportunities per day; this is not a guarantee of four completed articles daily. The queue proposal remains review-only until separately approved and applied. An empty
   queue, an exhausted topic, a quality failure, or a provider outage must not be bypassed
   just to meet the cadence.
 - GitHub scheduled workflows can be delayed during busy periods; the schedule is not an
