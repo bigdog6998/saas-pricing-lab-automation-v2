@@ -237,3 +237,26 @@ def test_ddgs_searcher_rejects_comma_delimited_backend_list():
         assert "individual engine names" in str(error)
     else:
         raise AssertionError("Expected comma-delimited backend names to be rejected.")
+
+
+def test_ddgs_searcher_falls_through_backend_with_only_unsafe_redirects():
+    from scripts.discover_topic_ideas import make_ddgs_searcher
+
+    class FakeClient:
+        def __init__(self):
+            self.backends = []
+
+        def text(self, query, **kwargs):
+            backend = kwargs["backend"]
+            self.backends.append(backend)
+            if backend == "bing":
+                return [{"title": "Redirect", "href": "/go/v1/opaque-token"}]
+            if backend == "duckduckgo":
+                return [{"title": "Vendor pricing", "href": "https://vendor.example/pricing"}]
+            raise AssertionError("Fallback should stop after a usable publisher URL.")
+
+    client = FakeClient()
+    results = make_ddgs_searcher(client)("vendor pricing")
+
+    assert client.backends == ["bing", "duckduckgo"]
+    assert results[0]["href"] == "https://vendor.example/pricing"
