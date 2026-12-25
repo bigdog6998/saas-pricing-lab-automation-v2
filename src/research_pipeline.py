@@ -866,6 +866,11 @@ def _replace_repaired_claim_entry(
         for item in repaired_entries:
             if canonical_url(item["url"]) != expected_source:
                 continue
+            if not re.search(
+                r"(?im)^Evidence status\\s*:\\s*DIRECT\\s*$",
+                item["entry"],
+            ):
+                continue
             source_text = source_texts.get(expected_source)
             if source_text and len(item["quote"]) >= 8 and quote_matches_source(
                 item["quote"], source_text
