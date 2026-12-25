@@ -48,7 +48,8 @@ def replenish_queue(
     ids = [job["topic_id"] for job in queue]
     if len(ids) != len(set(ids)):
         raise ValueError("Current article queue contains duplicate topic IDs.")
-    validate_queue_topic_distinctness(queue)
+    if queue:
+        validate_queue_topic_distinctness(queue)
 
     if len(queue) >= target_size:
         return {"jobs": queue, "added": [], "held": [], "target_reached": True}
