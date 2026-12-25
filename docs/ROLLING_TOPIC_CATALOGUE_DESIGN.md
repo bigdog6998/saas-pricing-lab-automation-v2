@@ -92,3 +92,25 @@ Not yet implemented:
 - reserve monitoring and scheduled replenishment.
 
 No live discovery or article automation should be enabled until those missing pieces are implemented, tested, and separately approved.
+
+
+## Implemented rolling discovery pass
+
+The PR now includes a manual-only live discovery runner:
+
+- `scripts/discover_topic_ideas.py` rotates through the prompt taxonomy in bounded batches of eight queries and requests at most five results per query.
+- The runner uses the keyless `ddgs` metasearch library; it does not use Gemini, WordPress, or the article writer.
+- Search titles and URLs become inert `proposed` ideas only. Search snippets are discarded as evidence.
+- The catalogue, hash-chained audit log, and query cursor are persisted under `data/`.
+- `.github/workflows/rolling-topic-discovery.yml` is manual-only (`workflow_dispatch`). It commits catalogue state to the repository's main branch when a user deliberately runs it. It has no schedule trigger.
+- Search failures are recorded and do not create article jobs. A failed query batch advances the cursor; the full query cycle will revisit those categories later.
+
+## Source verification boundary
+
+`src/topic_idea_verification.py` fetches a candidate page through the existing SSRF-safe HTML fetcher, checks redirects remain within a trusted vendor root, and checks for pricing-related content. The trusted vendor root must come from a separately vetted vendor record; it must not be inferred from the search result itself. This helper does not independently prove corporate ownership and is not yet an automatic promotion step.
+
+The validated-job replenishment planner remains a separate pure proposal helper. Discovery never writes to the article queue, never changes article progress, and never starts article generation. A future reviewed promotion adapter must combine trusted vendor identity, fetched source evidence, the existing article-job schema, site/topic duplicate checks, and an append-only lifecycle event before any idea can be queued.
+
+## Operational status
+
+This PR adds a working manual discovery pass, not a scheduled service. Repeated manual runs grow the catalogue and rotate the cursor. The six-hour article schedule remains disabled, and no automatic discovery schedule is introduced. A keyless search provider can change availability or impose rate limits; a failed pass is logged rather than treated as evidence.
