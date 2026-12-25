@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: full-rolling-topic-cycle
+  group: topic-catalogue-state
   cancel-in-progress: false
 
 jobs:
