@@ -260,3 +260,13 @@ def test_ddgs_searcher_falls_through_backend_with_only_unsafe_redirects():
 
     assert client.backends == ["bing", "duckduckgo"]
     assert results[0]["href"] == "https://vendor.example/pricing"
+
+
+def test_default_ddgs_backends_are_supported_by_pinned_version():
+    from scripts.discover_topic_ideas import SEARCH_BACKENDS
+
+    # DDGS 9.16.1 exposes these engines in its active text-engine registry.
+    assert SEARCH_BACKENDS == ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
+    assert "bing" not in SEARCH_BACKENDS
+    assert "google" not in SEARCH_BACKENDS
+    assert "yandex" not in SEARCH_BACKENDS
