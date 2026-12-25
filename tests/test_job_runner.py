@@ -840,3 +840,40 @@ def test_production_publishing_gate_cannot_be_enabled_alone(monkeypatch):
     monkeypatch.setattr(job_runner.config, "ALLOW_PRODUCTION_PUBLISHING", True)
     with pytest.raises(PermissionError, match="cannot be enabled without ALLOW_AUTOPUBLISH"):
         job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+def test_runner_hands_reviewed_article_to_live_publisher_only_with_both_gates(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_PRODUCTION_PUBLISHING", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+
+    article = passing_article()
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: article)
+    calls = []
+
+    def fake_live_publisher(topic_id, article_result, progress_path=None):
+        calls.append((topic_id, article_result, progress_path))
+        return {"post_id": 789, "slug": "spl-crm-pricing", "status": "publish"}
+
+    monkeypatch.setattr(
+        job_runner, "create_wordpress_published_post", fake_live_publisher
+    )
+    progress_path = tmp_path / "progress.json"
+
+    result = job_runner.run_configured_job(
+        json.dumps(valid_job()), progress_path=progress_path
+    )
+
+    assert calls == [("crm-pricing", article, progress_path)]
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "published",
+        "draft_created": False,
+        "published": True,
+        "wordpress_post_id": 789,
+    }

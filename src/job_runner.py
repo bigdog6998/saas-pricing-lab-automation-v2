@@ -318,7 +318,7 @@ def _job_inputs_match(job, checkpoint):
     )
 
 def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
-    """Run at most one queued article; never publicly publish a post."""
+    """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
 
