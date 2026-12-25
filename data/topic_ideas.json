@@ -787,12 +787,12 @@
       "primary_keyword": "sales pricing salesforce",
       "category": "crm-sales",
       "discovered_at": "2026-12-25T23:14:58.290008+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.salesforce.com/sales/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "sales-add-on-features-and-pricing-salesforce-40498fd55d33",
@@ -800,12 +800,14 @@
       "primary_keyword": "sales add on features and pricing salesforce",
       "category": "crm-sales",
       "discovered_at": "2026-12-25T23:14:58.290008+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/sales/pricing/add-ons/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.salesforce.com/sales/pricing/add-ons/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
