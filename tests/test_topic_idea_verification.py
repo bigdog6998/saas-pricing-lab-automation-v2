@@ -39,6 +39,6 @@ def test_idea_verification_returns_report_and_requires_unique_vendor_mapping():
     assert result["passed"] is True
     assert result["official_source_urls"] == ["https://acme.example/pricing"]
     ambiguous = verify_idea_vendor_sources(
-        idea, {"Acme": "acme.example", "Acme mirror": "example"}, fake_fetch
+        idea, {"Acme": "acme.example", "Acme duplicate": "acme.example"}, fake_fetch
     )
     assert ambiguous["passed"] is False
