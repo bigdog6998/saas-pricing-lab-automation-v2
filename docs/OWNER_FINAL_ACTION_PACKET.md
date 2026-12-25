@@ -76,14 +76,14 @@ Only after the preceding gates are complete:
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
 - [ ] Resolve the Gemini local-cap policy before launch. The current code and `SHARED_GEMINI_BUDGET.md` record requests/input characters but enforce **no local request-count or input-character caps**. This conflicts with the older 160/day and 3,200/month statement; those limits are not currently enforced. Do not enable the schedule until the owner explicitly chooses the policy. Provider quotas and billing controls remain separate.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
-- [ ] Give a distinct final approval before setting the schedule activation variable, enabling staging drafts, or enabling production publishing. The production publisher is implemented but remains disabled unless both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` are explicitly set to `true` on `main`; the authorized run and protected production credentials are also required. Production content updates remain unimplemented and disabled.
+- [ ] Give a distinct final approval before setting the schedule activation variable, enabling staging drafts, or enabling production publishing. Production publishing additionally requires a manual `workflow_dispatch` on `main` with both `confirm_automation_run=true` and `confirm_production_publish=true` in the same run, both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` repository variables set to `true`, and protected production credentials. Scheduled runs cannot publish publicly. Production content updates remain unimplemented and disabled.
 
 ## Current non-negotiable defaults
 
-- Production publishing: implemented but disabled by default; both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` must be explicitly enabled, with a separately authorized run.
+- Production publishing: implemented but disabled by default; it requires a manual `workflow_dispatch` on `main`, both per-run confirmations (`confirm_automation_run` and `confirm_production_publish`), both repository variables (`ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING`) explicitly set to `true`, and protected production credentials. Scheduled runs cannot publish publicly.
 - Automatic production content updates: not implemented and disabled.
 - WordPress draft handoff: staging-only, explicitly gated, and disabled by default.
 - Auto-updates and outreach: disabled/not implemented.
-- Six-hour cron: configured; scheduled job is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. The code change did not set this variable.
+- Six-hour cron: configured; scheduled processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. No activation was performed by PR #299 or this documentation update.
 - IndexNow: disabled by default.
 - Gemini usage ledger: records attempted requests and input characters, but currently imposes no local caps. The 160/day and 3,200/month figures are not enforced by the current code. Resolve the policy before activation and monitor actual Google provider quotas and billing separately.
