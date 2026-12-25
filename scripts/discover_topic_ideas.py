@@ -208,9 +208,20 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                     query, region="us-en", safesearch="moderate",
                     max_results=RESULTS_PER_QUERY, backend=backend,
                 )
-                if results:
-                    return results
-                diagnostics.append(f"{backend}: returned no results")
+                usable = []
+                for item in results if isinstance(results, list) else []:
+                    if not isinstance(item, dict):
+                        continue
+                    try:
+                        _safe_candidate_url(_usable_result_url(item))
+                        usable.append(item)
+                    except (TypeError, ValueError):
+                        continue
+                if usable:
+                    return usable
+                diagnostics.append(
+                    f"{backend}: returned no usable absolute HTTPS publisher URLs"
+                )
             except Exception as error:  # Search engines fail independently.
                 detail = str(error).replace("\\n", " ")[:120]
                 diagnostics.append(
