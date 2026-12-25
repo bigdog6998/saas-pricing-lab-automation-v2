@@ -189,7 +189,7 @@ def test_ddgs_searcher_falls_back_one_backend_at_a_time():
             self.backends.append(backend)
             if backend == "bing":
                 raise RuntimeError("HTTP 403")
-            if backend == "duckduckgo":
+            if backend in ("duckduckgo", "startpage"):
                 return []
             if backend == "yahoo":
                 return [{"title": "Vendor pricing", "href": "https://vendor.example/pricing"}]
@@ -199,7 +199,7 @@ def test_ddgs_searcher_falls_back_one_backend_at_a_time():
     results = make_ddgs_searcher(client)("vendor pricing")
 
     assert [item["href"] for item in results] == ["https://vendor.example/pricing"]
-    assert client.backends == ["brave", "duckduckgo", "yahoo"]
+    assert client.backends == ["brave", "duckduckgo", "startpage", "yahoo"]
     assert all("," not in backend for backend in client.backends)
 
 
