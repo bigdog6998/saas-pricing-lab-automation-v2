@@ -2,10 +2,6 @@ name: Verify official topic sources
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/verify-topic-ideas-persist.trigger"
 
 permissions:
   contents: write
