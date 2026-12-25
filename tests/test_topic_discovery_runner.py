@@ -60,7 +60,10 @@ def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
     )
     assert result["ideas_added"] == 0
     assert len(result["query_failures"]) == 8
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
+    assert result["queries_succeeded"] == 0
+    assert result["all_queries_failed"] is True
+    assert result["next_cursor"] == 0
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
 
 
 def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
