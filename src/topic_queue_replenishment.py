@@ -14,7 +14,7 @@ from .job_runner import (
 from .topic_manager import find_topic_overlaps
 
 
-DEFAULT_QUEUE_TARGET = 35
+DEFAULT_QUEUE_TARGET = 120
 
 
 def _keyword_key(value):
