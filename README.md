@@ -10,8 +10,12 @@ WordPress draft handoff. A six-hour GitHub Actions cron is configured, but sched
 article processing is skipped unless the owner explicitly sets
 `SIX_HOUR_AUTOMATION_ENABLED=true`. A manual article run on `main` separately requires
 the `confirm_automation_run` checkbox. WordPress drafts remain disabled unless the owner
-sets `ALLOW_WORDPRESS_DRAFTS=true`. Public auto-publishing is not implemented; public
-publishing, automatic updates, and outreach remain hard-disabled. Research discovery is open-web: any public HTTPS publisher can contribute after URL, network, TLS, redirect, and page-quality checks; configured publisher domains are not an allowlist. One high-quality page is the minimum evidence floor, while broader multi-publisher discovery remains preferred and claims are narrowed to what the evidence supports.
+sets `ALLOW_WORDPRESS_DRAFTS=true`. A separate production publisher is implemented, but
+remains disabled unless both `ALLOW_AUTOPUBLISH=true` and
+`ALLOW_PRODUCTION_PUBLISHING=true` are explicitly set as repository variables on `main`.
+It also requires an authorized manual article run or an enabled scheduled run, and the
+protected production WordPress credentials. Automatic updates and outreach remain
+hard-disabled. Research discovery is open-web: any public HTTPS publisher can contribute after URL, network, TLS, redirect, and page-quality checks; configured publisher domains are not an allowlist. One high-quality page is the minimum evidence floor, while broader multi-publisher discovery remains preferred and claims are narrowed to what the evidence supports.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
@@ -139,8 +143,11 @@ separate guarded handoff in `src/wordpress_publisher.py`.
   from saved checkpoints. A repeatedly failing topic is retried up to three times before
   being held for manual review, so one bad topic cannot block the rest of the queue.
   When all jobs are complete, the runner exits without new work.
-- Public auto-publishing is deliberately not implemented. If
-  `ALLOW_AUTOPUBLISH=true`, the runner stops safely.
+- Production publishing is implemented as a separate, fail-closed WordPress handoff.
+  The runner and publisher both require `ALLOW_AUTOPUBLISH=true` and
+  `ALLOW_PRODUCTION_PUBLISHING=true`; the GitHub workflow supplies production credentials
+  only when both variables and the authorized main-branch run conditions are satisfied.
+  Keep both variables unset/false until the separate launch decision.
 - The normal workflow has a six-hour cron, but scheduled article processing is skipped
   unless `SIX_HOUR_AUTOMATION_ENABLED=true`. Manual article processing requires the
   separate `confirm_automation_run=true` dispatch input on `main`. The site remains

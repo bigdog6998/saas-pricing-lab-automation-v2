@@ -76,11 +76,11 @@ Only after the preceding gates are complete:
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
 - [ ] Resolve the Gemini local-cap policy before launch. The current code and `SHARED_GEMINI_BUDGET.md` record requests/input characters but enforce **no local request-count or input-character caps**. This conflicts with the older 160/day and 3,200/month statement; those limits are not currently enforced. Do not enable the schedule until the owner explicitly chooses the policy. Provider quotas and billing controls remain separate.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
-- [ ] Give a distinct final approval before setting the schedule activation variable or enabling staging drafts. Production publishing/update capability is not implemented and requires a separate design and approval.
+- [ ] Give a distinct final approval before setting the schedule activation variable, enabling staging drafts, or enabling production publishing. The production publisher is implemented but remains disabled unless both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` are explicitly set to `true` on `main`; the authorized run and protected production credentials are also required. Production content updates remain unimplemented and disabled.
 
 ## Current non-negotiable defaults
 
-- Public auto-publishing: disabled and not implemented.
+- Production publishing: implemented but disabled by default; both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` must be explicitly enabled, with a separately authorized run.
 - Automatic production content updates: not implemented and disabled.
 - WordPress draft handoff: staging-only, explicitly gated, and disabled by default.
 - Auto-updates and outreach: disabled/not implemented.

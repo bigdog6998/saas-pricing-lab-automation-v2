@@ -107,11 +107,14 @@ Before the owner enables the configured schedule or staging draft handoff:
 
 ## Explicitly out of scope
 
-- Public auto-publishing: not implemented.
-- Automatic article updates: disabled and not authorized.
+- Production publishing: implemented behind two independent repository-variable gates;
+  it remains disabled unless both `ALLOW_AUTOPUBLISH=true` and
+  `ALLOW_PRODUCTION_PUBLISHING=true` are explicitly enabled on `main` and the run is
+  separately authorized. Protected production WordPress credentials are injected only
+  under those same conditions. No activation is implied by this implementation.
+- Automatic article updates: not implemented/disabled and not authorized.
 - Backlink outreach: disabled and not authorized.
 - Scheduled trigger: configured but inactive until `SIX_HOUR_AUTOMATION_ENABLED=true`.
-- Public auto-publishing: not implemented and hard-disabled.
 - Additional paid Gemini tests: require fresh, explicit owner approval.
 - PR merge and production activation: require separate explicit owner approval.
 
@@ -132,6 +135,9 @@ Before the owner enables the configured schedule or staging draft handoff:
 - `ALLOW_WORDPRESS_DRAFTS` is false unless the owner separately sets the
   `ALLOW_WORDPRESS_DRAFTS` repository variable. If enabled, both protected WordPress
   credentials are required before Gemini processing begins.
-- `ALLOW_AUTOPUBLISH`, `ALLOW_AUTOUPDATE`, and `ALLOW_OUTREACH` are hard-coded
-  false in the workflow. Public auto-publishing is not implemented.
+- `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` are both derived from
+  owner-controlled repository variables and remain false unless both are exactly `true`
+  on an authorized main-branch article run. Production credentials are withheld unless
+  the same conditions are met. `ALLOW_AUTOUPDATE` and `ALLOW_OUTREACH` remain hard-coded
+  false; those capabilities are not part of this publisher.
 - Pull-request jobs receive no Gemini or WordPress credentials.
