@@ -60,3 +60,35 @@ The six-hour cron represents four opportunities per day, not four guaranteed art
 - Empty or malformed catalogue state stops safely.
 - Tests prove no Gemini or WordPress calls occur during dry-run discovery.
 - Existing article pipeline tests remain green without changes to its safety defaults.
+
+## Queue replenishment planner (implemented as an inert helper)
+
+`src/topic_queue_replenishment.py` provides a pure proposal function. It accepts:
+- the current validated job queue,
+- candidate jobs that have already been converted to the existing job schema and passed official-source policy checks,
+- the saved topic registry,
+- the current progress record, and
+- a target queue size (default 35, hard maximum 100).
+
+It validates every job using the existing runner schema, rejects IDs already queued or present in progress/topic history, checks exact primary-keyword/title duplicates and likely intent overlaps, and returns the proposed queue plus reasons for held candidates. It never changes the queue file, topic registry, progress file, catalogue, or runner behavior.
+
+This helper does **not** discover URLs, fetch official pages, or decide that a source is genuinely official. Those checks belong to the still-unimplemented discovery and source-validation adapter. The helper must only receive jobs after that upstream validation has succeeded.
+
+## Current implementation boundary
+
+Implemented in this foundation PR:
+- discovery prompt taxonomy,
+- persistent inert idea catalogue,
+- safe catalogue storage and append-only merge,
+- pure validated-job queue replenishment proposal,
+- unit tests for those pieces.
+
+Not yet implemented:
+- live web discovery / query cursor management,
+- fetching and verifying vendor-owned official pricing pages,
+- a controlled conversion step from a validated idea to a complete article job,
+- automatic catalogue status transitions after promotion,
+- a manual workflow dispatch for discovery,
+- reserve monitoring and scheduled replenishment.
+
+No live discovery or article automation should be enabled until those missing pieces are implemented, tested, and separately approved.
