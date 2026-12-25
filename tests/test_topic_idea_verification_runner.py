@@ -6,8 +6,8 @@ from scripts.verify_topic_ideas import run_verification_pass
 def _idea(url="https://www.hubspot.com/pricing", status="proposed"):
     return {
         "idea_id": "hubspot-crm-pricing-123456789abc",
-        "title": "HubSpot CRM Pricing and Plans",
-        "primary_keyword": "hubspot crm pricing",
+        "title": "HubSpot CRM Customer Relationship Management Pricing and Plans",
+        "primary_keyword": "hubspot crm customer relationship management pricing",
         "category": "crm-sales",
         "discovered_at": "2026-12-25T00:00:00Z",
         "status": status,
