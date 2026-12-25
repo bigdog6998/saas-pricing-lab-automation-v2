@@ -67,6 +67,9 @@ def test_article_processing_requires_explicit_manual_or_scheduled_activation():
         encoding="utf-8"
     )
     assert "inputs.confirm_automation_run == true" in workflow
+    assert "confirm_public_publishing:" in workflow
+    assert "inputs.confirm_public_publishing == true" in workflow
+    assert "CONFIRM_PUBLIC_PUBLISHING" in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
     assert "INITIALIZE_STATE" in workflow
     assert "INITIALIZE_GEMINI_BUDGET" in workflow
@@ -131,6 +134,7 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
         assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
         assert "github.ref == 'refs/heads/main'" in line
         assert "inputs.confirm_automation_run == true" in line
+        assert "inputs.confirm_public_publishing == true" in line
         assert "github.event_name == 'schedule'" in line
     assert 'ALLOW_AUTOUPDATE: "false"' in workflow
     assert 'ALLOW_OUTREACH: "false"' in workflow
@@ -152,12 +156,14 @@ def test_public_publishing_requires_both_explicit_production_opt_in_variables():
         assert "vars.ALLOW_PRODUCTION_PUBLISHING == 'true'" in line
         assert "github.event_name == 'schedule'" in line
         assert "inputs.confirm_automation_run == true" in line
+        assert "inputs.confirm_public_publishing == true" in line
         assert "github.ref == 'refs/heads/main'" in line
 
     validation = _step_block(
         workflow, "Validate article-runner credentials and permissions"
     )
     assert "Public publishing requires both production opt-in variables to be true together." in validation
+    assert "Public-publishing approval requires confirm_automation_run" in validation
     assert "https://saaspricinglab.com" in validation
     assert "saas_publisher" in validation
 
