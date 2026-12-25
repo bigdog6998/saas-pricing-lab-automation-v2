@@ -69,8 +69,8 @@ jobs:
       ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
       # Production publishing is opt-in through BOTH repository variables.
       # Missing variables remain false; no live publishing is enabled by this change.
-      ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
-      ALLOW_PRODUCTION_PUBLISHING: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
+      ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
+      ALLOW_PRODUCTION_PUBLISHING: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
       ALLOW_AUTOUPDATE: "false"
       ALLOW_OUTREACH: "false"
       # The draft publisher remains restricted to staging.
@@ -78,9 +78,9 @@ jobs:
       WP_INVENTORY_URL: "https://saaspricinglab.com"
       # Production credentials are not exposed to a run unless both opt-in
       # variables are explicitly true on main.
-      WP_PRODUCTION_URL: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_URL || '' }}
-      WP_PRODUCTION_USERNAME: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_USERNAME || '' }}
-      WP_PRODUCTION_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
+      WP_PRODUCTION_URL: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_URL || '' }}
+      WP_PRODUCTION_USERNAME: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_USERNAME || '' }}
+      WP_PRODUCTION_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
 
     steps:
       - name: Check out repository
