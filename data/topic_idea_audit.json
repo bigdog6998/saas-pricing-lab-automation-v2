@@ -2707,6 +2707,756 @@
       },
       "previous_hash": "ca7d834660f3fcc46c29c7089cd07b05ed76adf6f39ec9d62b8fcc47e7f24601",
       "event_hash": "990c6ea849cb68de9e5f3612bc5815ec5361143c145ad2a1c532337177a34781"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-subscription-billing-software-user-reviews-from-g2-fd44d4168a49",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "990c6ea849cb68de9e5f3612bc5815ec5361143c145ad2a1c532337177a34781",
+      "event_hash": "5e12a2e9298c4f05f9a3c2a92e79f4c03a5ffc4391ebad0a75bf36807bf92858"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.g2.com/categories/subscription-billing"
+          }
+        ],
+        "idea_id": "best-subscription-billing-software-user-reviews-from-g2-fd44d4168a49"
+      },
+      "previous_hash": "5e12a2e9298c4f05f9a3c2a92e79f4c03a5ffc4391ebad0a75bf36807bf92858",
+      "event_hash": "75395743ee1092ea46c4b3b7bf45b08de9b6d6b39b99a0aa5bfafdd8f71ea2ef"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-subscription-management-software-user-reviews-from-g2-a8965ef2798e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "75395743ee1092ea46c4b3b7bf45b08de9b6d6b39b99a0aa5bfafdd8f71ea2ef",
+      "event_hash": "45a7a364d096df4ae47aa5c1c7b396114d31fc892819a78d3abdfe3fdbf06c4c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.g2.com/categories/subscription-management"
+          }
+        ],
+        "idea_id": "best-subscription-management-software-user-reviews-from-g2-a8965ef2798e"
+      },
+      "previous_hash": "45a7a364d096df4ae47aa5c1c7b396114d31fc892819a78d3abdfe3fdbf06c4c",
+      "event_hash": "011b0496de2395de42ab1f5669e69844378150a48d790159d4d9e68527a1d5be"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-much-does-payroll-software-cost-surepayroll-acc256c2ea31",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "011b0496de2395de42ab1f5669e69844378150a48d790159d4d9e68527a1d5be",
+      "event_hash": "78181af9d216bc4c3d4fb5d5c7b8a4d741134314992f95936183ad9268809de9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.surepayroll.com/resources/article/how-much-does-payroll-software-cost"
+          }
+        ],
+        "idea_id": "how-much-does-payroll-software-cost-surepayroll-acc256c2ea31"
+      },
+      "previous_hash": "78181af9d216bc4c3d4fb5d5c7b8a4d741134314992f95936183ad9268809de9",
+      "event_hash": "d39f8770f653b340cd6f4ca34abe4651a312af45574dc37eef893d7ae674f4be"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "payroll-fees-for-small-business-what-payroll-costs-in-2026-f88450ccd3d5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d39f8770f653b340cd6f4ca34abe4651a312af45574dc37eef893d7ae674f4be",
+      "event_hash": "9bf43d4dcdb311db65e02d07fbd520dd9da8c39455d563d9897c7aa06f1f94fc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://bluecloudcpa.com/guides/how-much-does-payroll-cost-small-business"
+          }
+        ],
+        "idea_id": "payroll-fees-for-small-business-what-payroll-costs-in-2026-f88450ccd3d5"
+      },
+      "previous_hash": "9bf43d4dcdb311db65e02d07fbd520dd9da8c39455d563d9897c7aa06f1f94fc",
+      "event_hash": "355a92026f280affebf91c72fc66663b7e13fc03ec7b26c9565fab8b857f3815"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "payroll-services-cost-pricing-comparison-wisemonk-a223a5a3e0a3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "355a92026f280affebf91c72fc66663b7e13fc03ec7b26c9565fab8b857f3815",
+      "event_hash": "5eb82b7126eae970760310605e9a4b66a00e4107441e4b1204eca525c52eeca9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.wisemonk.io/blogs/affordable-payroll-services-pricing-comparison"
+          }
+        ],
+        "idea_id": "payroll-services-cost-pricing-comparison-wisemonk-a223a5a3e0a3"
+      },
+      "previous_hash": "5eb82b7126eae970760310605e9a4b66a00e4107441e4b1204eca525c52eeca9",
+      "event_hash": "fe34ca407e24ed0b5571880d46d78e30887bfaa2e60afd4bbc1ae33cc023c43c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-maxio-4e3d82c5e42a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fe34ca407e24ed0b5571880d46d78e30887bfaa2e60afd4bbc1ae33cc023c43c",
+      "event_hash": "5dfaf0b430462988319f52713ac2435536f79b1a5956b54dbd2c3dc3421ad9d8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.maxio.com/pricing"
+          }
+        ],
+        "idea_id": "pricing-maxio-4e3d82c5e42a"
+      },
+      "previous_hash": "5dfaf0b430462988319f52713ac2435536f79b1a5956b54dbd2c3dc3421ad9d8",
+      "event_hash": "cb2bbe7f817c265b50e2419797f3217e7bb6ad77b6cb992f302d91224ef6083f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "create-a-custom-pricing-plan-step-for-the-billing-zip-code-31f6259c8996",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cb2bbe7f817c265b50e2419797f3217e7bb6ad77b6cb992f302d91224ef6083f",
+      "event_hash": "4c213e0d7b8852e9139c2623860a25aeaad4be54dce8722d1c13bdb3a4414df7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://developer.salesforce.com/docs/industries/cme/guide/comms-create-a-custom-pricing-plan-step-for-the-billing-zip-code.html"
+          }
+        ],
+        "idea_id": "create-a-custom-pricing-plan-step-for-the-billing-zip-code-31f6259c8996"
+      },
+      "previous_hash": "4c213e0d7b8852e9139c2623860a25aeaad4be54dce8722d1c13bdb3a4414df7",
+      "event_hash": "868be279c5c1a59476a86f1f211e16d5dc69f98a870f13e2de12abda968d80de"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "crm-pricing-plans-salesforce-65897082dc2d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "868be279c5c1a59476a86f1f211e16d5dc69f98a870f13e2de12abda968d80de",
+      "event_hash": "9f2920393b2704c042af56eaeee2630ed425084115bceecd24c3b18be00c4b0c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "crm-pricing-plans-salesforce-65897082dc2d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9f2920393b2704c042af56eaeee2630ed425084115bceecd24c3b18be00c4b0c",
+      "event_hash": "b8800b83bdf0db51b77e189d1be25c3a76ff823d2238ab4c3ca128c792243fba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mailchimp-marketing-plan-comparisons-mailchimp-0e1f8c1593e2",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b8800b83bdf0db51b77e189d1be25c3a76ff823d2238ab4c3ca128c792243fba",
+      "event_hash": "07dfbf6d17f013184e7b49eea758969a0ff13410590d53528cd561b5a1b3749c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "mailchimp-marketing-plan-comparisons-mailchimp-0e1f8c1593e2",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "07dfbf6d17f013184e7b49eea758969a0ff13410590d53528cd561b5a1b3749c",
+      "event_hash": "952413108a94df45bbaade7d8bfb07e974053953384e1c30282d5399a551fe03"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "952413108a94df45bbaade7d8bfb07e974053953384e1c30282d5399a551fe03",
+      "event_hash": "bd122f7b455a229421ef6abcc4009a6de923f0e71d42c5886e669cdbfa921965"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bd122f7b455a229421ef6abcc4009a6de923f0e71d42c5886e669cdbfa921965",
+      "event_hash": "fbfa6f584cd33d9a11681f402bbde5d0bec7ee9b70209f1bb43a0e2b34f80722"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "marketing-software-pricing-hubspot-6ccf19e0eb23",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fbfa6f584cd33d9a11681f402bbde5d0bec7ee9b70209f1bb43a0e2b34f80722",
+      "event_hash": "501148ecb7bb0a1d157a9d1dfcd23b0cb5f288701182b7b7ead5c5c920d5f32f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.hubspot.com/pricing/"
+          }
+        ],
+        "idea_id": "marketing-software-pricing-hubspot-6ccf19e0eb23"
+      },
+      "previous_hash": "501148ecb7bb0a1d157a9d1dfcd23b0cb5f288701182b7b7ead5c5c920d5f32f",
+      "event_hash": "71e8664b906f8b2fc663c437e98d358fe75c54f3ba2379e454b2776524fd9a22"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "plans-and-pricing-chargebee-8eb8cd03cccb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "71e8664b906f8b2fc663c437e98d358fe75c54f3ba2379e454b2776524fd9a22",
+      "event_hash": "3ca8f4cc6e8022dfeb56e9841ef1024450e94b32cff3d977ac9453163e8a08ac"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.chargebee.com/pricing/"
+          }
+        ],
+        "idea_id": "plans-and-pricing-chargebee-8eb8cd03cccb"
+      },
+      "previous_hash": "3ca8f4cc6e8022dfeb56e9841ef1024450e94b32cff3d977ac9453163e8a08ac",
+      "event_hash": "ccf2baedebc60c26fb6f5d8946f8a5a9fecfbd7135de55a720b4e3e534199923"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "plans-and-pricing-zoho-flow-5a32ee44664f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ccf2baedebc60c26fb6f5d8946f8a5a9fecfbd7135de55a720b4e3e534199923",
+      "event_hash": "7ab2f7edcab6a9503a16f46d8e5f3986a21c031222a47c3646783f558d485984"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "No readable page text was found.",
+            "url": "https://help.zoho.com/portal/en/kb/flow/user-guide/subscription-and-add-ons/articles/subscription-and-usages"
+          }
+        ],
+        "idea_id": "plans-and-pricing-zoho-flow-5a32ee44664f"
+      },
+      "previous_hash": "7ab2f7edcab6a9503a16f46d8e5f3986a21c031222a47c3646783f558d485984",
+      "event_hash": "7e1a1bb3cc415f4b398ec3f2d52c3966e39947de1b98cd20d8f84827d9347111"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7e1a1bb3cc415f4b398ec3f2d52c3966e39947de1b98cd20d8f84827d9347111",
+      "event_hash": "a6d65331a6b29edb5b215ddc4800a897f49543e05cba56f14ac0a72b12bdad8f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a6d65331a6b29edb5b215ddc4800a897f49543e05cba56f14ac0a72b12bdad8f",
+      "event_hash": "4b33e3bb7f793eda362d2d5ef0fe5d9af31ae224d6905b58abb1030c2eb9b9c3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-comparison-zoho-subscriptions-b342eb395c2d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4b33e3bb7f793eda362d2d5ef0fe5d9af31ae224d6905b58abb1030c2eb9b9c3",
+      "event_hash": "8226b1d6cab8ad4db1a0b21fe6988111b571938104ec78efddb963269bc22407"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 404: Not Found",
+            "url": "https://www.zoho.com/us/subscriptions/pricing-comparison.html"
+          }
+        ],
+        "idea_id": "pricing-comparison-zoho-subscriptions-b342eb395c2d"
+      },
+      "previous_hash": "8226b1d6cab8ad4db1a0b21fe6988111b571938104ec78efddb963269bc22407",
+      "event_hash": "dc8f6090c9a9d5745e5bcdad48c66983d3cf1227c16875fadc933c34b61118d0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-hubspot-690bde96e8f8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dc8f6090c9a9d5745e5bcdad48c66983d3cf1227c16875fadc933c34b61118d0",
+      "event_hash": "9c222acd431cf9aba8d9f46e11c087d3f1e566ca8af9194be40d8fa0348a13ee"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.hubspot.com/pricing/content?selectedPackage=basic"
+          }
+        ],
+        "idea_id": "pricing-hubspot-690bde96e8f8"
+      },
+      "previous_hash": "9c222acd431cf9aba8d9f46e11c087d3f1e566ca8af9194be40d8fa0348a13ee",
+      "event_hash": "6f008d1cc4bedaec5fa7d21eb09e3d4c3a3d1f8548ac246b78383f9d91ba78b5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-mailchimp-transactional-email-mandrill-mailchimp-4ed042a5f2d3",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6f008d1cc4bedaec5fa7d21eb09e3d4c3a3d1f8548ac246b78383f9d91ba78b5",
+      "event_hash": "be1af5e5fbe89efcfef54ea5f22ed98c13e7caae640937a3e9121dc372956a41"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-mailchimp-transactional-email-mandrill-mailchimp-4ed042a5f2d3",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "be1af5e5fbe89efcfef54ea5f22ed98c13e7caae640937a3e9121dc372956a41",
+      "event_hash": "cfc3e7fb57f47ef78a34cf114cacf422113ab498d282b4b08dd11c2f5488b63d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cfc3e7fb57f47ef78a34cf114cacf422113ab498d282b4b08dd11c2f5488b63d",
+      "event_hash": "8b7a601efe1fc01b0d49d900eeed8ad7d1b498c54f54dc6a00391d72844002b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8b7a601efe1fc01b0d49d900eeed8ad7d1b498c54f54dc6a00391d72844002b6",
+      "event_hash": "fa0f9d4c5e32b73b61ada3445a2bf6050bdf010f9060e170efdd1865027c8937"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-plans-zoho-analytics-dff327c6260c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fa0f9d4c5e32b73b61ada3445a2bf6050bdf010f9060e170efdd1865027c8937",
+      "event_hash": "96b2c7ff1685cc09965e8e95da2e0d7c178f083335ab7f2ae243008f18691271"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://www.zoho.com/analytics/pricing.html"
+          }
+        ],
+        "idea_id": "pricing-plans-zoho-analytics-dff327c6260c"
+      },
+      "previous_hash": "96b2c7ff1685cc09965e8e95da2e0d7c178f083335ab7f2ae243008f18691271",
+      "event_hash": "fa38dc402df8e0e79c22cccf7c6f412e82b452dd86174e6c059b75e81aeee19c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-zoho-corporation-ce782bb79805",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fa38dc402df8e0e79c22cccf7c6f412e82b452dd86174e6c059b75e81aeee19c",
+      "event_hash": "dc8b71f193a2ed69f530e855ae9c8681c5474b159a4aa58623ed3a2ad0fce1f2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "No readable page text was found.",
+            "url": "https://help.zoho.com/portal/en/kb/projects/faqs/pricing/articles/pricing-9-2-2024"
+          }
+        ],
+        "idea_id": "pricing-zoho-corporation-ce782bb79805"
+      },
+      "previous_hash": "dc8b71f193a2ed69f530e855ae9c8681c5474b159a4aa58623ed3a2ad0fce1f2",
+      "event_hash": "1e8ac30e24431c45e44d60ba69bf0df43e8958073001e4c0e9b933fb7a5e95b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "request-pricing-activecampaign-5f8976ea64e2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1e8ac30e24431c45e44d60ba69bf0df43e8958073001e4c0e9b933fb7a5e95b6",
+      "event_hash": "5502ab829790be4abfdb24111164b68e7372abb757b5a0ca5e1915fecbf3f6e0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.activecampaign.com/pricing/contact/"
+          }
+        ],
+        "idea_id": "request-pricing-activecampaign-5f8976ea64e2"
+      },
+      "previous_hash": "5502ab829790be4abfdb24111164b68e7372abb757b5a0ca5e1915fecbf3f6e0",
+      "event_hash": "247a4df75081c47db24a3c365e893f31b4540a70496d5d918bac4510ff7961ea"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sales-software-pricing-hubspot-b9ee2a7954db",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "247a4df75081c47db24a3c365e893f31b4540a70496d5d918bac4510ff7961ea",
+      "event_hash": "99015f5725bb037967037c23fd7dcbb6ba2287b30c58d7b864316828512924f9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.hubspot.com/pricing/sales"
+          }
+        ],
+        "idea_id": "sales-software-pricing-hubspot-b9ee2a7954db"
+      },
+      "previous_hash": "99015f5725bb037967037c23fd7dcbb6ba2287b30c58d7b864316828512924f9",
+      "event_hash": "e59d4be34a61962e3da2b289db35acfa838b8efa316e96e6f0374255c60be4eb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesforce-pricing-revenue-management-developer-guide-fa343dfae70f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e59d4be34a61962e3da2b289db35acfa838b8efa316e96e6f0374255c60be4eb",
+      "event_hash": "93b6d29a9d6e69224cb31942965fe620326c48da129cf5c67417ad1abaa4ccfd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://developer.salesforce.com/docs/revenue/revenue-management/guide/pricing-overview.html"
+          }
+        ],
+        "idea_id": "salesforce-pricing-revenue-management-developer-guide-fa343dfae70f"
+      },
+      "previous_hash": "93b6d29a9d6e69224cb31942965fe620326c48da129cf5c67417ad1abaa4ccfd",
+      "event_hash": "0600e689675a393369727d9b6c39f4a1e5795a1d94e799052bf8545b85d1b20e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesforce-pricing-see-pricing-plans-for-all-salesforce-c5f993deaf63",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0600e689675a393369727d9b6c39f4a1e5795a1d94e799052bf8545b85d1b20e",
+      "event_hash": "e1f909299177505d8175586bf132a6f2921fc7086acdbe5821981f2a6460bc84"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "salesforce-pricing-see-pricing-plans-for-all-salesforce-c5f993deaf63",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e1f909299177505d8175586bf132a6f2921fc7086acdbe5821981f2a6460bc84",
+      "event_hash": "5b8c5922fa855f4cd47eee3847c88ae388e46f3b74cb805eeaa632ff97c86e02"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "service-cloud-customer-service-software-pricing-salesforce-62fcb96a47f5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5b8c5922fa855f4cd47eee3847c88ae388e46f3b74cb805eeaa632ff97c86e02",
+      "event_hash": "07c3fe3a54f1abc19a5a23a1080f3c60843fd726e9fa7ff59d62fa460152385b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.salesforce.com/service/pricing/"
+          }
+        ],
+        "idea_id": "service-cloud-customer-service-software-pricing-salesforce-62fcb96a47f5"
+      },
+      "previous_hash": "07c3fe3a54f1abc19a5a23a1080f3c60843fd726e9fa7ff59d62fa460152385b",
+      "event_hash": "65e4a50fc7568d2efd44e283d43e017693048b8c1490470f36c381c4551c6da0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sms-pricing-email-and-sms-are-better-together-mailchimp-70b876985a65",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "65e4a50fc7568d2efd44e283d43e017693048b8c1490470f36c381c4551c6da0",
+      "event_hash": "0fa7fb45ba3674ccf6b8da4877461d52941d551c1e526286ce5c086e35e03c83"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "sms-pricing-email-and-sms-are-better-together-mailchimp-70b876985a65",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "0fa7fb45ba3674ccf6b8da4877461d52941d551c1e526286ce5c086e35e03c83",
+      "event_hash": "caa2e478748b6c462c39d742bd09eb095ed36f4d29f2f3bdab4911844a7ab08e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "whatsapp-pricing-activecampaign-7e4134755a67",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "caa2e478748b6c462c39d742bd09eb095ed36f4d29f2f3bdab4911844a7ab08e",
+      "event_hash": "2e0f7becaaeb2c6459493041906d3ee035e41fe064233c3e7f1bd535cfe5598e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "whatsapp-pricing-activecampaign-7e4134755a67",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2e0f7becaaeb2c6459493041906d3ee035e41fe064233c3e7f1bd535cfe5598e",
+      "event_hash": "91a0b4ea11455d2edf4e1ae27d259dbe516360ad1625c86998c2ba16a47d428a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "91a0b4ea11455d2edf4e1ae27d259dbe516360ad1625c86998c2ba16a47d428a",
+      "event_hash": "38296259176613463e3654ef8c57a08ffe2342418221e6a84f5a4723b82135b7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-25T23:08:11.452617+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "38296259176613463e3654ef8c57a08ffe2342418221e6a84f5a4723b82135b7",
+      "event_hash": "ecb9da0c046ffbf0086e36d1390ae08230878302e4a20fa3415d76f7927335c6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:22.023970+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "microsoft-entra-id-governance-licensing-for-guest-users-00a56b869ed3",
+        "official_source_urls": [
+          "https://learn.microsoft.com/en-us/entra/id-governance/microsoft-entra-id-governance-licensing-for-guest-users"
+        ]
+      },
+      "previous_hash": "ecb9da0c046ffbf0086e36d1390ae08230878302e4a20fa3415d76f7927335c6",
+      "event_hash": "d949893d0cd0bbe436f78cde1200079c7d28230f7dbf54ad5e6afa03ef84f73b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-25T23:08:22.476792+00:00",
+        "event_type": "idea_source_reverification_passed",
+        "idea_id": "salesforce-success-plans-and-professional-services-pricing-3c6fa2be64e6",
+        "official_source_urls": [
+          "https://www.salesforce.com/services/pricing/?bc=OTH"
+        ]
+      },
+      "previous_hash": "d949893d0cd0bbe436f78cde1200079c7d28230f7dbf54ad5e6afa03ef84f73b",
+      "event_hash": "20f61f94326b8972058878bddb38fe2a7803a4a6c2c4e3e370d66e17a5666c50"
     }
   ]
 }

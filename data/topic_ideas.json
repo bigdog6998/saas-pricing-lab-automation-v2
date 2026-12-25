@@ -403,12 +403,12 @@
       "primary_keyword": "payroll services cost pricing comparison wisemonk",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.wisemonk.io/blogs/affordable-payroll-services-pricing-comparison"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "payroll-fees-for-small-business-what-payroll-costs-in-2026-f88450ccd3d5",
@@ -416,12 +416,12 @@
       "primary_keyword": "payroll fees for small business what payroll costs in 2026",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://bluecloudcpa.com/guides/how-much-does-payroll-cost-small-business"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "how-much-does-payroll-software-cost-surepayroll-acc256c2ea31",
@@ -429,12 +429,12 @@
       "primary_keyword": "how much does payroll software cost surepayroll",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.surepayroll.com/resources/article/how-much-does-payroll-software-cost"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "best-subscription-management-software-user-reviews-from-g2-a8965ef2798e",
@@ -442,12 +442,12 @@
       "primary_keyword": "best subscription management software user reviews from g2",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.g2.com/categories/subscription-management"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-maxio-4e3d82c5e42a",
@@ -455,12 +455,12 @@
       "primary_keyword": "pricing maxio",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.maxio.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "best-subscription-billing-software-user-reviews-from-g2-fd44d4168a49",
@@ -468,12 +468,12 @@
       "primary_keyword": "best subscription billing software user reviews from g2",
       "category": "finance-operations",
       "discovered_at": "2026-12-25T22:54:20.999875+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.g2.com/categories/subscription-billing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-hubspot-690bde96e8f8",
@@ -481,12 +481,12 @@
       "primary_keyword": "pricing hubspot",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.hubspot.com/pricing/content?selectedPackage=basic"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "marketing-software-pricing-hubspot-6ccf19e0eb23",
@@ -494,12 +494,12 @@
       "primary_keyword": "marketing software pricing hubspot",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.hubspot.com/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "sales-software-pricing-hubspot-b9ee2a7954db",
@@ -507,12 +507,12 @@
       "primary_keyword": "sales software pricing hubspot",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.hubspot.com/pricing/sales"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "salesforce-pricing-see-pricing-plans-for-all-salesforce-c5f993deaf63",
@@ -520,12 +520,14 @@
       "primary_keyword": "salesforce pricing see pricing plans for all salesforce",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.salesforce.com/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "crm-pricing-plans-salesforce-65897082dc2d",
@@ -533,12 +535,14 @@
       "primary_keyword": "crm pricing plans salesforce",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.salesforce.com/crm/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.salesforce.com/crm/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "salesforce-pricing-revenue-management-developer-guide-fa343dfae70f",
@@ -546,12 +550,12 @@
       "primary_keyword": "salesforce pricing revenue management developer guide",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://developer.salesforce.com/docs/revenue/revenue-management/guide/pricing-overview.html"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "create-a-custom-pricing-plan-step-for-the-billing-zip-code-31f6259c8996",
@@ -559,12 +563,12 @@
       "primary_keyword": "create a custom pricing plan step for the billing zip code",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://developer.salesforce.com/docs/industries/cme/guide/comms-create-a-custom-pricing-plan-step-for-the-billing-zip-code.html"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "service-cloud-customer-service-software-pricing-salesforce-62fcb96a47f5",
@@ -572,12 +576,12 @@
       "primary_keyword": "service cloud customer service software pricing salesforce",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.salesforce.com/service/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-comparison-zoho-subscriptions-b342eb395c2d",
@@ -585,12 +589,12 @@
       "primary_keyword": "pricing comparison zoho subscriptions",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.zoho.com/us/subscriptions/pricing-comparison.html"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
@@ -598,12 +602,14 @@
       "primary_keyword": "pricing plans comparison zoho billing",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zoho.com/us/billing/pricing-comparison/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/pricing-comparison/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-zoho-corporation-ce782bb79805",
@@ -611,12 +617,12 @@
       "primary_keyword": "pricing zoho corporation",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://help.zoho.com/portal/en/kb/projects/faqs/pricing/articles/pricing-9-2-2024"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "plans-and-pricing-zoho-flow-5a32ee44664f",
@@ -624,12 +630,12 @@
       "primary_keyword": "plans and pricing zoho flow",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://help.zoho.com/portal/en/kb/flow/user-guide/subscription-and-add-ons/articles/subscription-and-usages"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-plans-zoho-analytics-dff327c6260c",
@@ -637,12 +643,12 @@
       "primary_keyword": "pricing plans zoho analytics",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.zoho.com/analytics/pricing.html"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
@@ -650,12 +656,14 @@
       "primary_keyword": "mailchimp pricing plans get started today mailchimp",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mailchimp.com/pricing/marketing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/marketing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
@@ -663,12 +671,14 @@
       "primary_keyword": "premium pricing plan mailchimp",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mailchimp.com/pricing/premium-details/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/premium-details/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "mailchimp-marketing-plan-comparisons-mailchimp-0e1f8c1593e2",
@@ -676,12 +686,14 @@
       "primary_keyword": "mailchimp marketing plan comparisons mailchimp",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mailchimp.com/pricing/marketing/compare-plans/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/marketing/compare-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "sms-pricing-email-and-sms-are-better-together-mailchimp-70b876985a65",
@@ -689,12 +701,14 @@
       "primary_keyword": "sms pricing email and sms are better together mailchimp",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mailchimp.com/pricing/sms-marketing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/sms-marketing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-mailchimp-transactional-email-mandrill-mailchimp-4ed042a5f2d3",
@@ -702,12 +716,14 @@
       "primary_keyword": "pricing mailchimp transactional email mandrill mailchimp",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mailchimp.com/pricing/transactional-email/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/transactional-email/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "whatsapp-pricing-activecampaign-7e4134755a67",
@@ -715,12 +731,14 @@
       "primary_keyword": "whatsapp pricing activecampaign",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.activecampaign.com/pricing/whatsapp"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.activecampaign.com/pricing/whatsapp"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "request-pricing-activecampaign-5f8976ea64e2",
@@ -728,12 +746,12 @@
       "primary_keyword": "request pricing activecampaign",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.activecampaign.com/pricing/contact/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
@@ -741,12 +759,14 @@
       "primary_keyword": "zapier tasks explained plans limits zaps mcp more zapier",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://zapier.com/pricing/rates"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://zapier.com/pricing/rates"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "plans-and-pricing-chargebee-8eb8cd03cccb",
@@ -754,12 +774,12 @@
       "primary_keyword": "plans and pricing chargebee",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.chargebee.com/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
