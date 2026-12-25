@@ -91,7 +91,11 @@ A later editorial-depth review may propose topic-specific ranges, but that is a 
 - Checkpoints remain bounded, atomic, content-addressed, and resumable without duplicate research or duplicate WordPress creation.
 - Dropbox and GitHub artifacts are recovery mechanisms for automation state, not a full WordPress/database/media backup.
 - Production inventory remains read-only and separate from the staging draft destination.
-- The WordPress handoff remains draft-only and staging-only. Public auto-publishing is not implemented.
+- The staging draft client remains restricted to staging. A separate production publisher
+  is now implemented for reviewed articles; it requires both `ALLOW_AUTOPUBLISH` and
+  `ALLOW_PRODUCTION_PUBLISHING`, an authorized main-branch article run, and protected
+  production credentials. This capability remains disabled by default and is not activated
+  by the code integration.
 - Automatic updates, outreach, and six-hour scheduling remain disabled and require separate launch approval.
 
 ## Initial audit findings
