@@ -20,7 +20,9 @@ ALLOWED_TRANSITIONS = {
 }
 
 
-def transition_idea_status(\n    catalog, idea_id, new_status, reason, changed_at, source_validation=None\n):
+def transition_idea_status(
+    catalog, idea_id, new_status, reason, changed_at, source_validation=None
+):
     """Return an updated catalogue and an append-only transition event."""
     current = validate_catalog(catalog)
     if not isinstance(idea_id, str) or not idea_id.strip():
@@ -56,10 +58,22 @@ def transition_idea_status(\n    catalog, idea_id, new_status, reason, changed_a
         raise ValueError(
             f"Transition from {previous_status} to {new_status} is not allowed."
         )
-    if new_status == "validated" and not idea["official_source_urls"]:
-        raise ValueError(
-            "An idea cannot be validated without official source URLs."
-        )
+    if new_status == "validated":
+        if not idea["official_source_urls"]:
+            raise ValueError(
+                "An idea cannot be validated without official source URLs."
+            )
+        if not isinstance(source_validation, dict) or set(source_validation) != {
+            "passed", "official_source_urls", "checked_at"
+        }:
+            raise ValueError("A complete official source-validation report is required.")
+        if source_validation.get("passed") is not True:
+            raise ValueError("Official source validation did not pass.")
+        if source_validation.get("official_source_urls") != idea["official_source_urls"]:
+            raise ValueError("Validated official source URLs do not match the catalogue.")
+        checked_at = source_validation.get("checked_at")
+        if not isinstance(checked_at, str) or not checked_at.strip():
+            raise ValueError("A source-validation timestamp is required.")
     if new_status == "queued" and previous_status != "validated":
         raise ValueError("Only validated ideas may be queued.")
     if new_status == "completed" and previous_status != "queued":
