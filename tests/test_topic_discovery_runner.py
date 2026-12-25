@@ -199,7 +199,7 @@ def test_ddgs_searcher_falls_back_one_backend_at_a_time():
     results = make_ddgs_searcher(client)("vendor pricing")
 
     assert [item["href"] for item in results] == ["https://vendor.example/pricing"]
-    assert client.backends == ["bing", "duckduckgo", "yahoo"]
+    assert client.backends == ["brave", "duckduckgo", "yahoo"]
     assert all("," not in backend for backend in client.backends)
 
 
@@ -258,7 +258,7 @@ def test_ddgs_searcher_falls_through_backend_with_only_unsafe_redirects():
     client = FakeClient()
     results = make_ddgs_searcher(client)("vendor pricing")
 
-    assert client.backends == ["bing", "duckduckgo"]
+    assert client.backends == ["brave", "duckduckgo"]
     assert results[0]["href"] == "https://vendor.example/pricing"
 
 
