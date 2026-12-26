@@ -62,9 +62,20 @@ the auditor with deterministic mocked responses.
 
 ## Release status
 
-The feature is under test in a pull request. It is not enabled on the production
-schedule, does not publish to WordPress, and must pass repository CI and human
-review before any release decision.
+The independent evidence audit and deterministic source checks are integrated in
+`main`; pull-request CI exercises the model-facing stages with deterministic mocks.
+This validates local control flow and response handling, not live Gemini availability
+or semantic accuracy. A controlled live Gemini rehearsal remains a separate release
+gate and requires explicit owner approval. No production schedule, WordPress draft
+write, or public publishing is enabled by these checks.
+
+## Source-size boundary
+
+The deterministic source-review boundary rejects empty evidence and source text
+larger than 30,000 characters per page, matching the fetch and claim-audit limits.
+This keeps oversized or malformed source records from consuming unbounded memory
+in duplicate detection and evidence triage. The exact boundary is covered by tests:
+30,000 characters is accepted; 30,001 is rejected before analysis.
 
 
 ## Coordinated specialist review
