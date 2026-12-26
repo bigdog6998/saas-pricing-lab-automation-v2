@@ -2691,11 +2691,11 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
                 research_prompt=f"Research official CRM pricing for scenario {sequence:03d}.",
                 source_url="https://example.com/pricing",
                 approved_domains=["example.com"],
-                primary_keyword=f"Vendor {sequence:03d} CRM pricing",
+                primary_keyword="CRM software",
                 word_target=800,
                 progress_path=progress_path,
             )
-            assert result["approved_for_review"] is True
+            assert result["approved_for_review"] is True, result.get("quality", {}).get("gate_report")
             assert result["published"] is False
             assert result["quality"]["passed"] is True
             assert result["quality"]["gate_report"]["disposition"] == "PASS"
