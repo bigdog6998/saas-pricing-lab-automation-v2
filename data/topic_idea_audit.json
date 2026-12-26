@@ -15696,6 +15696,1554 @@
       },
       "previous_hash": "d62f1ebb51005c11bcd0c5a39e8170fa00cecb7952720b0dda02d75af9bf8048",
       "event_hash": "661f80ae8dd230e799fdbaa41e3ea8bef16da38b55841f1680fe6fc4bc749179"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "661f80ae8dd230e799fdbaa41e3ea8bef16da38b55841f1680fe6fc4bc749179",
+      "event_hash": "39ce85f17a70ddd1481411a93d09cf53db056994e34595e2470c7393664603fc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "39ce85f17a70ddd1481411a93d09cf53db056994e34595e2470c7393664603fc",
+      "event_hash": "47e0622249357bbb59e3f4610c55eae73d0106aab49c142307c48052794b2c29"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "47e0622249357bbb59e3f4610c55eae73d0106aab49c142307c48052794b2c29",
+      "event_hash": "9afda958aab328e95de5048bb83ec6939d5c5d56ff68fd4f1ace9ffe49b1d07c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9afda958aab328e95de5048bb83ec6939d5c5d56ff68fd4f1ace9ffe49b1d07c",
+      "event_hash": "b1e7b8234c88ba15a11ec64ba46b928a81e2a4f7f3317ee11ecf94e526a36ec1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b1e7b8234c88ba15a11ec64ba46b928a81e2a4f7f3317ee11ecf94e526a36ec1",
+      "event_hash": "c4274438ef31ec20edb824501bfd4058d4d3306941f84ec48c4d12a9f357b0a4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com/pricing Lattice performance management pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c4274438ef31ec20edb824501bfd4058d4d3306941f84ec48c4d12a9f357b0a4",
+      "event_hash": "1c83880506c1f936f79fc0be623d119ea291c79864ad0c5708c243dbd5be05de"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1c83880506c1f936f79fc0be623d119ea291c79864ad0c5708c243dbd5be05de",
+      "event_hash": "c9814041eaf131320ed886717e998b71391c0691a0076276dc305b379c4fc101"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:43.354504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c9814041eaf131320ed886717e998b71391c0691a0076276dc305b379c4fc101",
+      "event_hash": "54cf85c4d1de172f16ede4848d50326d503a15f6836332a9d5c3090bc7949bb8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-lattice-f88c76190a3e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "54cf85c4d1de172f16ede4848d50326d503a15f6836332a9d5c3090bc7949bb8",
+      "event_hash": "2234c8ebdacd23c1c2f54d144faacdbc10c440eb8b2ddb5977611f01d7a1c233"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hr-software-pricing-guide-for-businesses-article-lattice-213e3fab144e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2234c8ebdacd23c1c2f54d144faacdbc10c440eb8b2ddb5977611f01d7a1c233",
+      "event_hash": "9399c2463b7cc6b492014d9d43114bb9f5ac0c2cac0e2f0302a47c156e55ea80"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "9-best-hris-platforms-for-midsize-companies-article-lattice-ee124a7fd724",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9399c2463b7cc6b492014d9d43114bb9f5ac0c2cac0e2f0302a47c156e55ea80",
+      "event_hash": "22563c25635a4f81c76b07956368c50f61f141a004e2f4968e7a2e817e8b4ff8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "introducing-lattice-mcp-lattice-5c770632ba4c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "22563c25635a4f81c76b07956368c50f61f141a004e2f4968e7a2e817e8b4ff8",
+      "event_hash": "e5de68b5268c8f1ed458f127f4435a167cd6ec8530b45e6c585448b42eb0957f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "employee-agreement-policy-template-lattice-7e86e2c9ef36",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e5de68b5268c8f1ed458f127f4435a167cd6ec8530b45e6c585448b42eb0957f",
+      "event_hash": "81bce1298b5dd21296bad2c00c67253bc0244f312c0fbc3e5097eba572b9762c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "employee-engagement-definition-and-how-to-measure-dbe92e36634a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "81bce1298b5dd21296bad2c00c67253bc0244f312c0fbc3e5097eba572b9762c",
+      "event_hash": "88e00092537901ceb29230f60ab6fc6cb4ca889aefe3518a160b73f26c3b3735"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "templates-lattice-bd6e6dae3568",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "88e00092537901ceb29230f60ab6fc6cb4ca889aefe3518a160b73f26c3b3735",
+      "event_hash": "a32764b7b5917128558bfdd9963fd536bc5bcfbc84f89edf771effaaacfb7b56"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lattice-fall-2024-product-release-ai-recommended-growth-7b0a0c1d437d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a32764b7b5917128558bfdd9963fd536bc5bcfbc84f89edf771effaaacfb7b56",
+      "event_hash": "0072a682ceffe539116896c248605bef56c12d980b9f29fb6f86f2a2418b0825"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lattice-summer-2024-product-release-reimagined-compensation-3869364299b5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0072a682ceffe539116896c248605bef56c12d980b9f29fb6f86f2a2418b0825",
+      "event_hash": "400bf44e25c1b9ec578a38f41ec9a05d3577e492d8a932d59e138aa24706dbbb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fall-winter-2025-product-release-lattice-ca5e3134441d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "400bf44e25c1b9ec578a38f41ec9a05d3577e492d8a932d59e138aa24706dbbb",
+      "event_hash": "a09ae3e0abec13dc8aaf0e7d6da5542e9ff39fdd8e3d1fd71efa13694d003e41"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hr-software-for-agencies-lattice-86ed41c7d0d8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a09ae3e0abec13dc8aaf0e7d6da5542e9ff39fdd8e3d1fd71efa13694d003e41",
+      "event_hash": "378c1174aa88d2f8c2079eca3aa0f04a09de1a99e8cf325699a1104667da09d3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "succession-planning-lattice-d99dd854b167",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "378c1174aa88d2f8c2079eca3aa0f04a09de1a99e8cf325699a1104667da09d3",
+      "event_hash": "56a10c7ad642764f37b05a11402d5392841fb687cd42b79a8d90a1f0f65394da"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "outreach-e5c7fbbc664a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "56a10c7ad642764f37b05a11402d5392841fb687cd42b79a8d90a1f0f65394da",
+      "event_hash": "e38cbf16fda1760894b0bf0872daac3c78568fccdb5e04222c2013ca5d5649d0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "using-kaia-coaching-metrics-customer-support-portal-5220211aeb17",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e38cbf16fda1760894b0bf0872daac3c78568fccdb5e04222c2013ca5d5649d0",
+      "event_hash": "50455591a0bd348f387df2f9669034388a292406a87af2e05f8b35943144edbe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understanding-outreach-voice-billing-customer-support-portal-fca5d483ade5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "50455591a0bd348f387df2f9669034388a292406a87af2e05f8b35943144edbe",
+      "event_hash": "539997d3ce1eef980b2788adc59ba512cfe64ae75ec8efdd8916994c9c8e325b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-import-a-crm-plugin-configuration-customer-support-c0a7b9a04e84",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "539997d3ce1eef980b2788adc59ba512cfe64ae75ec8efdd8916994c9c8e325b",
+      "event_hash": "eb229c71b7dabf0049eeb1c6470c7ad72bed986c3e27203fe198c70e286a2f85"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "eb229c71b7dabf0049eeb1c6470c7ad72bed986c3e27203fe198c70e286a2f85",
+      "event_hash": "9ee35cd9ca8916a110ee3b657da77ee523135b736fbcc40fe79287157d53e637"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9ee35cd9ca8916a110ee3b657da77ee523135b736fbcc40fe79287157d53e637",
+      "event_hash": "639bdd57940e44c134176f6b5197d561c6c2d403fad199a12c8a62e268c43d91"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:outreach.io/pricing Outreach sales engagement pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "639bdd57940e44c134176f6b5197d561c6c2d403fad199a12c8a62e268c43d91",
+      "event_hash": "2e551eac351312e52f0f02832a07d82df9517d720502f2762ff9f3aff3d3a4aa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:16:53.976180+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:outreach.io add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2e551eac351312e52f0f02832a07d82df9517d720502f2762ff9f3aff3d3a4aa",
+      "event_hash": "7dc5e6569fdfeb31b21ab3782498a2aaee7d1a98b2814e6458b608acdc0cce0e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "my-templates-aren-t-loading-or-the-formatting-is-weird-when-b6e43ff50cb0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7dc5e6569fdfeb31b21ab3782498a2aaee7d1a98b2814e6458b608acdc0cce0e",
+      "event_hash": "fd6f01062294b9c22a85ded89632f7a118e42cab649af34e4091a429026961c7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salesloft-packages-and-availability-aaab21455ce5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fd6f01062294b9c22a85ded89632f7a118e42cab649af34e4091a429026961c7",
+      "event_hash": "e234bc6755b64e1ad7dd2977c9503df1098c00d47cd51ad9a95ca8955e898357"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "drift-packages-and-availability-salesloft-b22cbb504466",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e234bc6755b64e1ad7dd2977c9503df1098c00d47cd51ad9a95ca8955e898357",
+      "event_hash": "7c7aea0087c978287c3f0d990eb338e253620d3bc000c9d6868ebe2712342846"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "drift-what-new-features-come-with-an-upgrade-c39de189cc24",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7c7aea0087c978287c3f0d990eb338e253620d3bc000c9d6868ebe2712342846",
+      "event_hash": "57dee7282f82918d6d052ed9fd60b7d7a29de70193f671df1605fea124dcb979"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "drift-essential-fy24-plan-salesloft-7ca4a3541232",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "57dee7282f82918d6d052ed9fd60b7d7a29de70193f671df1605fea124dcb979",
+      "event_hash": "d6fe5f301dee05f5f323371b29cf148d3dd7f2c7338f2e2cb516cc4898982e49"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salesloft-marketplace-salesloft-57ac950dace9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d6fe5f301dee05f5f323371b29cf148d3dd7f2c7338f2e2cb516cc4898982e49",
+      "event_hash": "f1b847e499877e0680a54a2e1d10ca00b6c22fb4a5e3885cb2141a56a5ab561e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "account-types-salesloft-api-aed089e81157",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f1b847e499877e0680a54a2e1d10ca00b6c22fb4a5e3885cb2141a56a5ab561e",
+      "event_hash": "73c2b983abbd2647304a06d9059f0b3071abc8e9fcf5d99e17fe9f88263b7e6c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "revenue-intelligence-software-receive-data-driven-insights-c0f0eea526e0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "73c2b983abbd2647304a06d9059f0b3071abc8e9fcf5d99e17fe9f88263b7e6c",
+      "event_hash": "0f30eea55cc3b0005b390fc940f3f99997ec2173a158bcc1c88e682e3a3a177e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "which-sales-quota-period-is-right-for-you-salesloft-clari-81c844cce49d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0f30eea55cc3b0005b390fc940f3f99997ec2173a158bcc1c88e682e3a3a177e",
+      "event_hash": "3fd1e9948195dcfc3b96aeac6d276cede79de5c1197c6aa6a970ae1ffc7e3b3a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "revenue-and-sales-guides-salesloft-22b3b0bb0ad0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3fd1e9948195dcfc3b96aeac6d276cede79de5c1197c6aa6a970ae1ffc7e3b3a",
+      "event_hash": "50cbce3fcc921ac9f87e58d4f0407101923200a068004d1d7e6dacc77c0a40f8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "2026-revenue-benchmark-us-edition-salesloft-499b15386296",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "50cbce3fcc921ac9f87e58d4f0407101923200a068004d1d7e6dacc77c0a40f8",
+      "event_hash": "19317f1c71dd1f1fc01c930917b2194a45bb25fa95e038dac7cf54fa270feb7e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clari-dashboards-new-business-vs-renewals-community-5c4f3b13f1ce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "19317f1c71dd1f1fc01c930917b2194a45bb25fa95e038dac7cf54fa270feb7e",
+      "event_hash": "7c567e892a695084f057da1722eb50708c3cb1e51d7c4cd7c07aa7cdb4d01759"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "drift-essential-fy24-plan-e13fb8a5a686",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7c567e892a695084f057da1722eb50708c3cb1e51d7c4cd7c07aa7cdb4d01759",
+      "event_hash": "2e2671f3fd25e4fd9672293e7d11dfc853ff66e4296eda9b37848ea316fc42b4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-engagement-platform-vs-crm-why-you-need-both-4eadae8958de",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2e2671f3fd25e4fd9672293e7d11dfc853ff66e4296eda9b37848ea316fc42b4",
+      "event_hash": "b44c6c4c0e57728cf085c03562facaaf1da7ca4a5b39119f85b54138406828aa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:outreach.io per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b44c6c4c0e57728cf085c03562facaaf1da7ca4a5b39119f85b54138406828aa",
+      "event_hash": "eec03376e46a425a547484cf07b1b68745e87cab487e9941a31c45c353e491fb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesloft.com/pricing Salesloft sales engagement pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "eec03376e46a425a547484cf07b1b68745e87cab487e9941a31c45c353e491fb",
+      "event_hash": "2321492679f3aff3e2a24b5a594a142600bcb2365bcb215ffb323bd7f4625c1d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesloft.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2321492679f3aff3e2a24b5a594a142600bcb2365bcb215ffb323bd7f4625c1d",
+      "event_hash": "fcaa7287e8d1675027a9652aa653fb5554b193bc7b1ef9108fc1e03b2dd39791"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:02.595703+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesloft.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fcaa7287e8d1675027a9652aa653fb5554b193bc7b1ef9108fc1e03b2dd39791",
+      "event_hash": "971a6ad638dc3540fbd9a1bd5adbe54dc37480cd7b142a9ea0b24a8658e88b72"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesloft.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "971a6ad638dc3540fbd9a1bd5adbe54dc37480cd7b142a9ea0b24a8658e88b72",
+      "event_hash": "4d270c7cfa4e012de1a958612c1c02f2e96d8b50f7af818da678ade08ab83904"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesloft.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4d270c7cfa4e012de1a958612c1c02f2e96d8b50f7af818da678ade08ab83904",
+      "event_hash": "fe8b878e3921e79373f5f667d8c2899d1aa1e2300b6d102a67daae9fe33b14f8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io/pricing Apollo sales intelligence pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fe8b878e3921e79373f5f667d8c2899d1aa1e2300b6d102a67daae9fe33b14f8",
+      "event_hash": "89f26e9e80bb20bcc48b638d06231156d3f05237c4a1f392df5cdd2ed7c9e584"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "89f26e9e80bb20bcc48b638d06231156d3f05237c4a1f392df5cdd2ed7c9e584",
+      "event_hash": "9443238ecfefb15a06e3f059edd6e2a5228697ff151701fefd188d6a3320f15a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9443238ecfefb15a06e3f059edd6e2a5228697ff151701fefd188d6a3320f15a",
+      "event_hash": "dcf73c05b19558559e42d74c3b9297b2e6dea55c7256f930a616cb2b16291502"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dcf73c05b19558559e42d74c3b9297b2e6dea55c7256f930a616cb2b16291502",
+      "event_hash": "241a01c9e47fb046532465bc16a92e70cd37a3f3fa8fe6fb1606ec5b4a94c60c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "241a01c9e47fb046532465bc16a92e70cd37a3f3fa8fe6fb1606ec5b4a94c60c",
+      "event_hash": "a468d5928ec29b9aaf83e8596b5020a79aa0d9e0acfadcf905c2c70dab43fdab"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:14.695701+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:apollo.io enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a468d5928ec29b9aaf83e8596b5020a79aa0d9e0acfadcf905c2c70dab43fdab",
+      "event_hash": "b72d032f0b94912e450d11e4ef3b4f214b76502e747c59d71f33a49c9876de35"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "online-esl-teacher-young-learners-the-really-great-2ef6ca4e0e1c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b72d032f0b94912e450d11e4ef3b4f214b76502e747c59d71f33a49c9876de35",
+      "event_hash": "1d48b9d0b028c04034441a6f8d2c63d139d42bf166c46d4ae3325565169a2462"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://apply.workable.com/reallygreatteachers/j/7066392185/apply"
+          }
+        ],
+        "idea_id": "online-esl-teacher-young-learners-the-really-great-2ef6ca4e0e1c"
+      },
+      "previous_hash": "1d48b9d0b028c04034441a6f8d2c63d139d42bf166c46d4ae3325565169a2462",
+      "event_hash": "49baca5f54022a965f8a1ac0c3fc4bd0e0e846a0647c956f904e95424ebf2ca8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "palantir-technologies-software-engineer-developer-f4b6b5f5256a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "49baca5f54022a965f8a1ac0c3fc4bd0e0e846a0647c956f904e95424ebf2ca8",
+      "event_hash": "2bb33f247663bb6f8684f82a836a1f9c3a2756dccd388d732aba37098a490cef"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://jobs.lever.co/palantir/3c84af24-b7aa-483e-b2c3-e1d83494fe15"
+          }
+        ],
+        "idea_id": "palantir-technologies-software-engineer-developer-f4b6b5f5256a"
+      },
+      "previous_hash": "2bb33f247663bb6f8684f82a836a1f9c3a2756dccd388d732aba37098a490cef",
+      "event_hash": "9623186568c2ac21196f05adbc4ea1c78051a56d0bc6d4570ec786fa8ac3e748"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "senior-technical-consultant-technical-consultant-datadrivetrain-qualit-7812ed265463",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9623186568c2ac21196f05adbc4ea1c78051a56d0bc6d4570ec786fa8ac3e748",
+      "event_hash": "74abed24f877c1109ea18f968f7d72f13e5d454bd49b48a6d474d8a96d9b35f4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://jobs.lever.co/thinkahead/1271f9bf-7ce9-43a6-9dbc-71be28e96fe8"
+          }
+        ],
+        "idea_id": "senior-technical-consultant-technical-consultant-datadrivetrain-qualit-7812ed265463"
+      },
+      "previous_hash": "74abed24f877c1109ea18f968f7d72f13e5d454bd49b48a6d474d8a96d9b35f4",
+      "event_hash": "be523b68d0eab32fcf983f833db834fb7dc23665ea46517c9e4c4643970d78c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "shyftlabs-data-engineer-1d29c01b7da0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "be523b68d0eab32fcf983f833db834fb7dc23665ea46517c9e4c4643970d78c2",
+      "event_hash": "000f4a21ce92adea01e787a75fac3e71158e1c2eb87933cdfb6d0b7c512ee584"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://jobs.lever.co/shyftlabs/9f947999-ea46-4627-bf08-fe3f3ebac513"
+          }
+        ],
+        "idea_id": "shyftlabs-data-engineer-1d29c01b7da0"
+      },
+      "previous_hash": "000f4a21ce92adea01e787a75fac3e71158e1c2eb87933cdfb6d0b7c512ee584",
+      "event_hash": "53b8e7da3011c4773c4e56aef1e3b4b4de583a1a9e311e62228bcca81b31974c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "skio-jobs-lever-co-dc9464577b23",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "53b8e7da3011c4773c4e56aef1e3b4b4de583a1a9e311e62228bcca81b31974c",
+      "event_hash": "74280394833992ee02fb2965349f2189d1568ddb309f852574dc210710a7c643"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://jobs.lever.co/skio/?team=Engineering"
+          }
+        ],
+        "idea_id": "skio-jobs-lever-co-dc9464577b23"
+      },
+      "previous_hash": "74280394833992ee02fb2965349f2189d1568ddb309f852574dc210710a7c643",
+      "event_hash": "6c026ba5c8d0b0c6e7a989db7686f577d24fbe99f58c60b517bf79aa92c2abc0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "wing-assistant-general-virtual-assistant-6b4f03db9bc1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6c026ba5c8d0b0c6e7a989db7686f577d24fbe99f58c60b517bf79aa92c2abc0",
+      "event_hash": "66b44e451ba72370e9237d6e9cf2df1ad3e0a47cde435a0a279ac2766896ab77"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://jobs.lever.co/getwingapp/c3b3101a-a22d-494e-89a1-19b9fa5e8c08"
+          }
+        ],
+        "idea_id": "wing-assistant-general-virtual-assistant-6b4f03db9bc1"
+      },
+      "previous_hash": "66b44e451ba72370e9237d6e9cf2df1ad3e0a47cde435a0a279ac2766896ab77",
+      "event_hash": "a8c01c9851b934cba6a117da485470fbdeeb763f21b64c001ad0596c55d53301"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "workable-plans-packages-and-pricing-workable-help-c903311106b6",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a8c01c9851b934cba6a117da485470fbdeeb763f21b64c001ad0596c55d53301",
+      "event_hash": "c7db1c8ca0e1ec6ea54b02bbd1e555ec5209d931bf273cb1461d9259b22fd22b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "workable-plans-packages-and-pricing-workable-help-c903311106b6",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c7db1c8ca0e1ec6ea54b02bbd1e555ec5209d931bf273cb1461d9259b22fd22b",
+      "event_hash": "4c85b824731dad1d6afc76f6bc65e05c81ccc8d388dd7b258ad32e5e43f58f62"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "workable-pricing-recruiting-hr-ai-agent-plans-dd2ffbe0cc0c",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4c85b824731dad1d6afc76f6bc65e05c81ccc8d388dd7b258ad32e5e43f58f62",
+      "event_hash": "c0b1babd0933440d3549efc44c3226201a765ee0f24407effd8a35a47a566278"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "workable-pricing-recruiting-hr-ai-agent-plans-dd2ffbe0cc0c",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c0b1babd0933440d3549efc44c3226201a765ee0f24407effd8a35a47a566278",
+      "event_hash": "972d60ae1c0d0a6ae8be5d82dfda3922886aac5197484d7d74598dde4a698c33"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "9-best-hris-platforms-for-midsize-companies-article-lattice-ee124a7fd724",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "972d60ae1c0d0a6ae8be5d82dfda3922886aac5197484d7d74598dde4a698c33",
+      "event_hash": "a296f8616ed27412ca520a8c66a2295309533fef6afe830bccc60245ab48a09f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "9-best-hris-platforms-for-midsize-companies-article-lattice-ee124a7fd724",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a296f8616ed27412ca520a8c66a2295309533fef6afe830bccc60245ab48a09f",
+      "event_hash": "84b40baa94ab7f771336ee342423f11349ca59261be3da3c93fae21272dd48ac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "employee-agreement-policy-template-lattice-7e86e2c9ef36",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "84b40baa94ab7f771336ee342423f11349ca59261be3da3c93fae21272dd48ac",
+      "event_hash": "d5aa4a8965fdf4549c78eb5159c635a820ba8704801727283f3b396f668117ef"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/templates/employee-agreement-policy-template"
+          }
+        ],
+        "idea_id": "employee-agreement-policy-template-lattice-7e86e2c9ef36"
+      },
+      "previous_hash": "d5aa4a8965fdf4549c78eb5159c635a820ba8704801727283f3b396f668117ef",
+      "event_hash": "7f0208447a5f40ab62946f668cb76cb7435385b7e5e77173d9cfc3240b92f5f8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "employee-engagement-definition-and-how-to-measure-dbe92e36634a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7f0208447a5f40ab62946f668cb76cb7435385b7e5e77173d9cfc3240b92f5f8",
+      "event_hash": "ed3d3a9b78fc4c6c6c6719d7f69aefe7f30c9ac67f08bf00e9631087b48b32b8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://lattice.com/articles/what-is-employee-engagement-and-how-do-you-measure-it"
+          }
+        ],
+        "idea_id": "employee-engagement-definition-and-how-to-measure-dbe92e36634a"
+      },
+      "previous_hash": "ed3d3a9b78fc4c6c6c6719d7f69aefe7f30c9ac67f08bf00e9631087b48b32b8",
+      "event_hash": "0916d1e9278e9ca09efa0f102220942ae5dae7cf453d2d46605ee11c9a565356"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fall-winter-2025-product-release-lattice-ca5e3134441d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0916d1e9278e9ca09efa0f102220942ae5dae7cf453d2d46605ee11c9a565356",
+      "event_hash": "bb19d56c12f1835098d48181439751c6acd24600380fda5a84f860037cd832f0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/product-updates/fall-winter-2025"
+          }
+        ],
+        "idea_id": "fall-winter-2025-product-release-lattice-ca5e3134441d"
+      },
+      "previous_hash": "bb19d56c12f1835098d48181439751c6acd24600380fda5a84f860037cd832f0",
+      "event_hash": "c2a93b233f2c2bad1478d61a7be51b010ac6567e9485edcd92fff8db87a37c75"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-import-a-crm-plugin-configuration-customer-support-c0a7b9a04e84",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c2a93b233f2c2bad1478d61a7be51b010ac6567e9485edcd92fff8db87a37c75",
+      "event_hash": "2a5163dd3bd6aca35d004f9008691c1b99f65aeacd1e6e774beb7f1a9858957e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.outreach.io/support/solutions/articles/159000426127-how-to-import-a-crm-plugin-configuration"
+          }
+        ],
+        "idea_id": "how-to-import-a-crm-plugin-configuration-customer-support-c0a7b9a04e84"
+      },
+      "previous_hash": "2a5163dd3bd6aca35d004f9008691c1b99f65aeacd1e6e774beb7f1a9858957e",
+      "event_hash": "8d9fc445986af81eeed43883d809a3cfa6f4b8d774cee1fc4207928b6ae51daa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hr-software-for-agencies-lattice-86ed41c7d0d8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8d9fc445986af81eeed43883d809a3cfa6f4b8d774cee1fc4207928b6ae51daa",
+      "event_hash": "67f59ad6589fd08568b9f48d0a6edf9af149be3b774260afc40fc6e03c7dc549"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/solutions/agencies?imcn=partner-survey-2023"
+          }
+        ],
+        "idea_id": "hr-software-for-agencies-lattice-86ed41c7d0d8"
+      },
+      "previous_hash": "67f59ad6589fd08568b9f48d0a6edf9af149be3b774260afc40fc6e03c7dc549",
+      "event_hash": "2cd9d094301dfce5b50a71288b523dcffdc97e4e1e5abefbe8b328105d29c6f0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hr-software-pricing-guide-for-businesses-article-lattice-213e3fab144e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2cd9d094301dfce5b50a71288b523dcffdc97e4e1e5abefbe8b328105d29c6f0",
+      "event_hash": "b379baa0ad0df805f64e8351662d38e80c29e440ce3b76c7ce6161a1fdabb589"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "hr-software-pricing-guide-for-businesses-article-lattice-213e3fab144e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b379baa0ad0df805f64e8351662d38e80c29e440ce3b76c7ce6161a1fdabb589",
+      "event_hash": "7e4821c4d2959c83a56ce94a1f322a5153207b7779cfa75763501395abdc0315"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "introducing-lattice-mcp-lattice-5c770632ba4c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7e4821c4d2959c83a56ce94a1f322a5153207b7779cfa75763501395abdc0315",
+      "event_hash": "9880fc60a3cbf36a0e037fd34a12ec83600c6bea523538ba645ab6b86254ee79"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/blog/introducing-lattice-mcp"
+          }
+        ],
+        "idea_id": "introducing-lattice-mcp-lattice-5c770632ba4c"
+      },
+      "previous_hash": "9880fc60a3cbf36a0e037fd34a12ec83600c6bea523538ba645ab6b86254ee79",
+      "event_hash": "139edcecb7c61980ae0acdae934dcb8926651459af6b5e4549e016aa56f21ba1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lattice-fall-2024-product-release-ai-recommended-growth-7b0a0c1d437d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "139edcecb7c61980ae0acdae934dcb8926651459af6b5e4549e016aa56f21ba1",
+      "event_hash": "24d6b3a842049c798cc1be6f1930d347004cff8067ead3fc9d200f7f00fd5bee"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/blog/fall-2024-product-release-blogpost"
+          }
+        ],
+        "idea_id": "lattice-fall-2024-product-release-ai-recommended-growth-7b0a0c1d437d"
+      },
+      "previous_hash": "24d6b3a842049c798cc1be6f1930d347004cff8067ead3fc9d200f7f00fd5bee",
+      "event_hash": "ea0ebbf8032c73063857d2d14131372a2c156fb235dd7b8400f5e3cabb61b798"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lattice-summer-2024-product-release-reimagined-compensation-3869364299b5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ea0ebbf8032c73063857d2d14131372a2c156fb235dd7b8400f5e3cabb61b798",
+      "event_hash": "2b99193b5069501e125bcef824aad86826457d9f1178f782295cd5729d09a1e4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/blog/lattice-summer-2024-product-release-reimagined-compensation-new-analytics-and-reports-lattice-ai-writing-assistance-and-more"
+          }
+        ],
+        "idea_id": "lattice-summer-2024-product-release-reimagined-compensation-3869364299b5"
+      },
+      "previous_hash": "2b99193b5069501e125bcef824aad86826457d9f1178f782295cd5729d09a1e4",
+      "event_hash": "59d117ad177ba044f31f89ca8ea06466ccc2081eb5ad76760ae33f4b215b1e6f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "outreach-e5c7fbbc664a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "59d117ad177ba044f31f89ca8ea06466ccc2081eb5ad76760ae33f4b215b1e6f",
+      "event_hash": "dd1db6df753906816c950040ff3e43ee6319a2f891f41fda67ab20014c03eda2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://web.outreach.io/prospects/512700"
+          }
+        ],
+        "idea_id": "outreach-e5c7fbbc664a"
+      },
+      "previous_hash": "dd1db6df753906816c950040ff3e43ee6319a2f891f41fda67ab20014c03eda2",
+      "event_hash": "71049767ae1557442a83cb42bac4c3e88e89c686fd1822e88916ddbf2595826a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-lattice-f88c76190a3e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "71049767ae1557442a83cb42bac4c3e88e89c686fd1822e88916ddbf2595826a",
+      "event_hash": "4a091e494f83e9a548d7cd35930c16ebbc9138b33916b775f299a32c290894e4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://lattice.com/pricing"
+          }
+        ],
+        "idea_id": "pricing-lattice-f88c76190a3e"
+      },
+      "previous_hash": "4a091e494f83e9a548d7cd35930c16ebbc9138b33916b775f299a32c290894e4",
+      "event_hash": "ce514a2c41eb3f16f25e062f101ae2e760239415b2c637aed12b30a3db25a769"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "succession-planning-lattice-d99dd854b167",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ce514a2c41eb3f16f25e062f101ae2e760239415b2c637aed12b30a3db25a769",
+      "event_hash": "94a35ff01f641ab2f3e2b6361968e6cb25b02f86f722024c99c1fc5d9f71acad"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/platform/performance/succession-planning"
+          }
+        ],
+        "idea_id": "succession-planning-lattice-d99dd854b167"
+      },
+      "previous_hash": "94a35ff01f641ab2f3e2b6361968e6cb25b02f86f722024c99c1fc5d9f71acad",
+      "event_hash": "fbc88e1987f3eff25643ad3d0d9dcf4c98e6882af3c0178226547ce7bd7fa52c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "templates-lattice-bd6e6dae3568",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fbc88e1987f3eff25643ad3d0d9dcf4c98e6882af3c0178226547ce7bd7fa52c",
+      "event_hash": "2a160d4fb382543b1644c062cfa3a3f4cf5161751993c62c88ce69ef95fb9c29"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://lattice.com/templates"
+          }
+        ],
+        "idea_id": "templates-lattice-bd6e6dae3568"
+      },
+      "previous_hash": "2a160d4fb382543b1644c062cfa3a3f4cf5161751993c62c88ce69ef95fb9c29",
+      "event_hash": "73b0250177ba3637b56a0c435a6a27b4e7dcf3d38440430bce2f71a108b2684b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understanding-outreach-voice-billing-customer-support-portal-fca5d483ade5",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "73b0250177ba3637b56a0c435a6a27b4e7dcf3d38440430bce2f71a108b2684b",
+      "event_hash": "6c2a71787a0c46d8e7c57856737af79e5dc7d19dfefa230854fd66ab2e5112ad"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "understanding-outreach-voice-billing-customer-support-portal-fca5d483ade5",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6c2a71787a0c46d8e7c57856737af79e5dc7d19dfefa230854fd66ab2e5112ad",
+      "event_hash": "aa550c98d0d2e1b46219141df180f7bed93582cd87fb26ee18dbbbaf746a4c9e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "using-kaia-coaching-metrics-customer-support-portal-5220211aeb17",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "aa550c98d0d2e1b46219141df180f7bed93582cd87fb26ee18dbbbaf746a4c9e",
+      "event_hash": "aae5c947a5a38853c51eee15913f37716e1b88e6a1169b7415308dc8c1c98947"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.outreach.io/support/solutions/articles/159000425605-using-kaia-coaching-metrics"
+          }
+        ],
+        "idea_id": "using-kaia-coaching-metrics-customer-support-portal-5220211aeb17"
+      },
+      "previous_hash": "aae5c947a5a38853c51eee15913f37716e1b88e6a1169b7415308dc8c1c98947",
+      "event_hash": "371ad1258f273a1215ebdbbb6b116f6bf58f91aa9cc87ff01b361f0ad722be21"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "2026-revenue-benchmark-us-edition-salesloft-499b15386296",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "371ad1258f273a1215ebdbbb6b116f6bf58f91aa9cc87ff01b361f0ad722be21",
+      "event_hash": "a24383a7e8634d534fa09b1b8c202949f88c232469fe5e632d6773fb3ac9b18f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.salesloft.com/resources/guides/revenue-benchmark-report-us"
+          }
+        ],
+        "idea_id": "2026-revenue-benchmark-us-edition-salesloft-499b15386296"
+      },
+      "previous_hash": "a24383a7e8634d534fa09b1b8c202949f88c232469fe5e632d6773fb3ac9b18f",
+      "event_hash": "1112951e5f010e0e3ca50284a11144de3ba22c2cbd91eec66871328f20873366"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "account-types-salesloft-api-aed089e81157",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1112951e5f010e0e3ca50284a11144de3ba22c2cbd91eec66871328f20873366",
+      "event_hash": "9b49726ce850e8fcb0e3e29ce4e9f1bedb65ac57d314c592c89115b093ddfb06"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://developers.salesloft.com/docs/api/account-types/"
+          }
+        ],
+        "idea_id": "account-types-salesloft-api-aed089e81157"
+      },
+      "previous_hash": "9b49726ce850e8fcb0e3e29ce4e9f1bedb65ac57d314c592c89115b093ddfb06",
+      "event_hash": "528e61d1af89952c0f53efa490d919cef440cea3b90a01216b3c1c085dd73e31"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clari-dashboards-new-business-vs-renewals-community-5c4f3b13f1ce",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "528e61d1af89952c0f53efa490d919cef440cea3b90a01216b3c1c085dd73e31",
+      "event_hash": "bfa5cb318effd82e51eaa364e0631baf3f894dbe5d69b7ed2321eea0c1743faa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://community.salesloft.com/product-q-a-11/clari-dashboards-new-business-vs-renewals-1372"
+          }
+        ],
+        "idea_id": "clari-dashboards-new-business-vs-renewals-community-5c4f3b13f1ce"
+      },
+      "previous_hash": "bfa5cb318effd82e51eaa364e0631baf3f894dbe5d69b7ed2321eea0c1743faa",
+      "event_hash": "8eae4bd0151d6721348a411e25275b19b24fb966b326fd9cda93e8c958b7e2de"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "drift-essential-fy24-plan-e13fb8a5a686",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8eae4bd0151d6721348a411e25275b19b24fb966b326fd9cda93e8c958b7e2de",
+      "event_hash": "31b539a510317f1ba9356a3aa9f4d7d99fea1e842622d7e85146319a62630a9d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://help.salesloft.com/s/article/Essential-FY24-Plan"
+          }
+        ],
+        "idea_id": "drift-essential-fy24-plan-e13fb8a5a686"
+      },
+      "previous_hash": "31b539a510317f1ba9356a3aa9f4d7d99fea1e842622d7e85146319a62630a9d",
+      "event_hash": "dc49a7cf3e01d4739dd125bebc20372519ffad7461249511edc15c7e9c4e7467"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "drift-essential-fy24-plan-salesloft-7ca4a3541232",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dc49a7cf3e01d4739dd125bebc20372519ffad7461249511edc15c7e9c4e7467",
+      "event_hash": "d3191798dbea601dc52b07ede78b19a2493b6e8a1b573b64fead76b0c8af4b60"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://help.salesloft.com/s/article/Essential-FY24-Plan?language=en_US"
+          }
+        ],
+        "idea_id": "drift-essential-fy24-plan-salesloft-7ca4a3541232"
+      },
+      "previous_hash": "d3191798dbea601dc52b07ede78b19a2493b6e8a1b573b64fead76b0c8af4b60",
+      "event_hash": "97618f37d8117436239cff5dca1a4f4c08f525e0e1d9c5b45a9e2c35a40acc14"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "drift-packages-and-availability-salesloft-b22cbb504466",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "97618f37d8117436239cff5dca1a4f4c08f525e0e1d9c5b45a9e2c35a40acc14",
+      "event_hash": "5df61ea93ad65c6dd1d31fcb67c831248f5f3da690daef1b2ff98f4d96d89308"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:24.290824+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://help.salesloft.com/s/article/Drift-Packages-and-Availability?language=en_US"
+          }
+        ],
+        "idea_id": "drift-packages-and-availability-salesloft-b22cbb504466"
+      },
+      "previous_hash": "5df61ea93ad65c6dd1d31fcb67c831248f5f3da690daef1b2ff98f4d96d89308",
+      "event_hash": "753a9f114d2beb00d6d41b54ab9c7bd4fd8883a10cc5c863be76a8ba25205a75"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "drift-what-new-features-come-with-an-upgrade-c39de189cc24",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "753a9f114d2beb00d6d41b54ab9c7bd4fd8883a10cc5c863be76a8ba25205a75",
+      "event_hash": "4a8054a917e9ce78b02a5b443ae8c1e3d1ce9d4546eef69041be05712bbb7264"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://help.salesloft.com/s/article/What-New-Features-Come-with-an-Upgrade"
+          }
+        ],
+        "idea_id": "drift-what-new-features-come-with-an-upgrade-c39de189cc24"
+      },
+      "previous_hash": "4a8054a917e9ce78b02a5b443ae8c1e3d1ce9d4546eef69041be05712bbb7264",
+      "event_hash": "d0bc9184caa80aac27b244fb6e683cbb7d54f25e0a11b5e1b4dc7ea6c50c847c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "my-templates-aren-t-loading-or-the-formatting-is-weird-when-b6e43ff50cb0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d0bc9184caa80aac27b244fb6e683cbb7d54f25e0a11b5e1b4dc7ea6c50c847c",
+      "event_hash": "aa0a085f8fe4871b08c32bfa430da034bedcd616861133504bc5b30f3de1c587"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.outreach.io/support/solutions/articles/159000425486-my-templates-aren-t-loading-or-the-formatting-is-weird-when-i-send-it-"
+          }
+        ],
+        "idea_id": "my-templates-aren-t-loading-or-the-formatting-is-weird-when-b6e43ff50cb0"
+      },
+      "previous_hash": "aa0a085f8fe4871b08c32bfa430da034bedcd616861133504bc5b30f3de1c587",
+      "event_hash": "52f4799ae5b520ec6f1bcb6eb35b281e346131e619eab987ffc2226506c914de"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "revenue-and-sales-guides-salesloft-22b3b0bb0ad0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "52f4799ae5b520ec6f1bcb6eb35b281e346131e619eab987ffc2226506c914de",
+      "event_hash": "d6a245e032bd960ff1f462bdcab2c471244d800c6b1951ab1a200e5e98d644b6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://tours.salesloft.com/answers/revenue-and-sales-guides-8"
+          }
+        ],
+        "idea_id": "revenue-and-sales-guides-salesloft-22b3b0bb0ad0"
+      },
+      "previous_hash": "d6a245e032bd960ff1f462bdcab2c471244d800c6b1951ab1a200e5e98d644b6",
+      "event_hash": "c3781d6ca2f7a424cdb28c42ca9756a4d0406f9da90afb7c05e4f8e206701cb2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "revenue-intelligence-software-receive-data-driven-insights-c0f0eea526e0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c3781d6ca2f7a424cdb28c42ca9756a4d0406f9da90afb7c05e4f8e206701cb2",
+      "event_hash": "6b87e98c1d4a84df91b6bdb7c00e64d7c1778defb02e32ce187eb3d803df2e9a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.salesloft.com/platform/revenue-intelligence-software"
+          }
+        ],
+        "idea_id": "revenue-intelligence-software-receive-data-driven-insights-c0f0eea526e0"
+      },
+      "previous_hash": "6b87e98c1d4a84df91b6bdb7c00e64d7c1778defb02e32ce187eb3d803df2e9a",
+      "event_hash": "cecb20a4edcc7eb64760a409b8e8fd4c0d6e7230b21287f145ea17cb70c0379f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sales-engagement-platform-vs-crm-why-you-need-both-4eadae8958de",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cecb20a4edcc7eb64760a409b8e8fd4c0d6e7230b21287f145ea17cb70c0379f",
+      "event_hash": "3c1afdb8693e2759fe64869d0c601b2e48306a96dfbcda9bf6a27b1a48fad27c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://tours.salesloft.com/answers/sales-engagement-platform-vs-crm-why-you-need-both"
+          }
+        ],
+        "idea_id": "sales-engagement-platform-vs-crm-why-you-need-both-4eadae8958de"
+      },
+      "previous_hash": "3c1afdb8693e2759fe64869d0c601b2e48306a96dfbcda9bf6a27b1a48fad27c",
+      "event_hash": "987a539cdecb3031dca114b5f9c140716699f1b9a381431758e375b616dc806b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesloft-marketplace-salesloft-57ac950dace9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "987a539cdecb3031dca114b5f9c140716699f1b9a381431758e375b616dc806b",
+      "event_hash": "c11f489fe162ac3c495d40b405869b0f5b40c402ef3997c18f51240bfdf4cf8e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://marketplace.salesloft.com/?page=12"
+          }
+        ],
+        "idea_id": "salesloft-marketplace-salesloft-57ac950dace9"
+      },
+      "previous_hash": "c11f489fe162ac3c495d40b405869b0f5b40c402ef3997c18f51240bfdf4cf8e",
+      "event_hash": "6d1c66ccf5b763e1094a7383262b6be6478c62ad83dcdd5f19c62d48e4528017"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesloft-packages-and-availability-aaab21455ce5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6d1c66ccf5b763e1094a7383262b6be6478c62ad83dcdd5f19c62d48e4528017",
+      "event_hash": "8386472543edd7c435625264b05df415661c11bbb1ef560499962a79f5061255"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://help.salesloft.com/s/article/Salesloft-Packages-and-Availability?view=Schedule"
+          }
+        ],
+        "idea_id": "salesloft-packages-and-availability-aaab21455ce5"
+      },
+      "previous_hash": "8386472543edd7c435625264b05df415661c11bbb1ef560499962a79f5061255",
+      "event_hash": "fd3c6ceda1de7525f6ffee859465194b6b7793ecce7a5218995e0a7f6001a3d1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "which-sales-quota-period-is-right-for-you-salesloft-clari-81c844cce49d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fd3c6ceda1de7525f6ffee859465194b6b7793ecce7a5218995e0a7f6001a3d1",
+      "event_hash": "8210eb9e37f02d224d74335b30ff50d11f2ea52eb8022f9177d0dcc33e8d7421"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:17:32.682854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "which-sales-quota-period-is-right-for-you-salesloft-clari-81c844cce49d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8210eb9e37f02d224d74335b30ff50d11f2ea52eb8022f9177d0dcc33e8d7421",
+      "event_hash": "a2782c7d38d95440364dcf03703b6961b6914e8c7f22f9490a238bdb40887757"
     }
   ]
 }

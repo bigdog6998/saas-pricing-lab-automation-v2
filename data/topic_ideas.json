@@ -4425,12 +4425,12 @@
       "primary_keyword": "wing assistant general virtual assistant",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://jobs.lever.co/getwingapp/c3b3101a-a22d-494e-89a1-19b9fa5e8c08"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "hayes-locums-jobs-7258823a4d40",
@@ -4464,12 +4464,12 @@
       "primary_keyword": "skio jobs lever co",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://jobs.lever.co/skio/?team=Engineering"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "candidate-experience-blog-lever-a10032e9b133",
@@ -4490,12 +4490,12 @@
       "primary_keyword": "palantir technologies software engineer developer",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://jobs.lever.co/palantir/3c84af24-b7aa-483e-b2c3-e1d83494fe15"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "shyftlabs-data-engineer-1d29c01b7da0",
@@ -4503,12 +4503,12 @@
       "primary_keyword": "shyftlabs data engineer",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://jobs.lever.co/shyftlabs/9f947999-ea46-4627-bf08-fe3f3ebac513"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "15-best-enterprise-applicant-tracking-systems-in-2026-90d15a4dfb4e",
@@ -4594,12 +4594,12 @@
       "primary_keyword": "senior technical consultant technical consultant datadrivetrain quality assurance engineering qae intern leverseven",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://jobs.lever.co/thinkahead/1271f9bf-7ce9-43a6-9dbc-71be28e96fe8"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "drivetrain-quality-assurance-engineering-qae-intern-lever-8cacd4dfab29",
@@ -4633,12 +4633,14 @@
       "primary_keyword": "workable pricing recruiting hr ai agent plans",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.workable.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.workable.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "workable-plans-packages-and-pricing-workable-help-c903311106b6",
@@ -4646,12 +4648,14 @@
       "primary_keyword": "workable plans packages and pricing workable help",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.workable.com/hc/en-us/articles/115011955988-Workable-plans-packages-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://help.workable.com/hc/en-us/articles/115011955988-Workable-plans-packages-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "best-hiring-software-for-small-business-in-2026-pricing-9481c28d7b93",
@@ -4698,12 +4702,410 @@
       "primary_keyword": "online esl teacher young learners the really great",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:08:02.076358+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://apply.workable.com/reallygreatteachers/j/7066392185/apply"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-lattice-f88c76190a3e",
+      "title": "Pricing | Lattice",
+      "primary_keyword": "pricing lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hr-software-pricing-guide-for-businesses-article-lattice-213e3fab144e",
+      "title": "HR Software Pricing Guide for Businesses | Article | Lattice",
+      "primary_keyword": "hr software pricing guide for businesses article lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://lattice.com/articles/hr-software-pricing"
+      ],
+      "official_source_urls": [
+        "https://lattice.com/articles/hr-software-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "9-best-hris-platforms-for-midsize-companies-article-lattice-ee124a7fd724",
+      "title": "9 Best HRIS Platforms for Midsize Companies | Article | Lattice",
+      "primary_keyword": "9 best hris platforms for midsize companies article lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://lattice.com/articles/best-hris-systems-midsize-companies"
+      ],
+      "official_source_urls": [
+        "https://lattice.com/articles/best-hris-systems-midsize-companies"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "introducing-lattice-mcp-lattice-5c770632ba4c",
+      "title": "Introducing Lattice MCP | Lattice",
+      "primary_keyword": "introducing lattice mcp lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/blog/introducing-lattice-mcp"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "employee-agreement-policy-template-lattice-7e86e2c9ef36",
+      "title": "Employee Agreement Policy Template - Lattice",
+      "primary_keyword": "employee agreement policy template lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/templates/employee-agreement-policy-template"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "employee-engagement-definition-and-how-to-measure-dbe92e36634a",
+      "title": "Employee Engagement: Definition and How to Measure",
+      "primary_keyword": "employee engagement definition and how to measure",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/articles/what-is-employee-engagement-and-how-do-you-measure-it"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "templates-lattice-bd6e6dae3568",
+      "title": "Templates | Lattice",
+      "primary_keyword": "templates lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/templates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lattice-fall-2024-product-release-ai-recommended-growth-7b0a0c1d437d",
+      "title": "Lattice Fall 2024 Product Release: AI Recommended Growth ...",
+      "primary_keyword": "lattice fall 2024 product release ai recommended growth",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/blog/fall-2024-product-release-blogpost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lattice-summer-2024-product-release-reimagined-compensation-3869364299b5",
+      "title": "Lattice Summer 2024 Product Release: Reimagined Compensation ...",
+      "primary_keyword": "lattice summer 2024 product release reimagined compensation",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/blog/lattice-summer-2024-product-release-reimagined-compensation-new-analytics-and-reports-lattice-ai-writing-assistance-and-more"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fall-winter-2025-product-release-lattice-ca5e3134441d",
+      "title": "Fall/Winter 2025 Product Release | Lattice",
+      "primary_keyword": "fall winter 2025 product release lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/product-updates/fall-winter-2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hr-software-for-agencies-lattice-86ed41c7d0d8",
+      "title": "HR Software for Agencies | Lattice",
+      "primary_keyword": "hr software for agencies lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/solutions/agencies?imcn=partner-survey-2023"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "succession-planning-lattice-d99dd854b167",
+      "title": "Succession Planning - Lattice",
+      "primary_keyword": "succession planning lattice",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lattice.com/platform/performance/succession-planning"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "outreach-e5c7fbbc664a",
+      "title": "Outreach",
+      "primary_keyword": "outreach",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://web.outreach.io/prospects/512700"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "using-kaia-coaching-metrics-customer-support-portal-5220211aeb17",
+      "title": "Using Kaia Coaching Metrics : Customer Support Portal",
+      "primary_keyword": "using kaia coaching metrics customer support portal",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.outreach.io/support/solutions/articles/159000425605-using-kaia-coaching-metrics"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-outreach-voice-billing-customer-support-portal-fca5d483ade5",
+      "title": "Understanding Outreach Voice Billing : Customer Support Portal",
+      "primary_keyword": "understanding outreach voice billing customer support portal",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.outreach.io/support/solutions/articles/159000426400-understanding-outreach-voice-billing"
+      ],
+      "official_source_urls": [
+        "https://support.outreach.io/support/solutions/articles/159000426400-understanding-outreach-voice-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-import-a-crm-plugin-configuration-customer-support-c0a7b9a04e84",
+      "title": "How To Import a CRM Plugin Configuration : Customer Support ...",
+      "primary_keyword": "how to import a crm plugin configuration customer support",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:16:53.976180+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.outreach.io/support/solutions/articles/159000426127-how-to-import-a-crm-plugin-configuration"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "my-templates-aren-t-loading-or-the-formatting-is-weird-when-b6e43ff50cb0",
+      "title": "My templates aren't loading, or the formatting is weird when ...",
+      "primary_keyword": "my templates aren t loading or the formatting is weird when",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.outreach.io/support/solutions/articles/159000425486-my-templates-aren-t-loading-or-the-formatting-is-weird-when-i-send-it-"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesloft-packages-and-availability-aaab21455ce5",
+      "title": "Salesloft Packages and Availability",
+      "primary_keyword": "salesloft packages and availability",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesloft.com/s/article/Salesloft-Packages-and-Availability?view=Schedule"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "drift-packages-and-availability-salesloft-b22cbb504466",
+      "title": "Drift Packages and Availability - Salesloft",
+      "primary_keyword": "drift packages and availability salesloft",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesloft.com/s/article/Drift-Packages-and-Availability?language=en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "drift-what-new-features-come-with-an-upgrade-c39de189cc24",
+      "title": "Drift - What New Features Come with an Upgrade",
+      "primary_keyword": "drift what new features come with an upgrade",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesloft.com/s/article/What-New-Features-Come-with-an-Upgrade"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "drift-essential-fy24-plan-salesloft-7ca4a3541232",
+      "title": "Drift - Essential (FY24) Plan - Salesloft",
+      "primary_keyword": "drift essential fy24 plan salesloft",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesloft.com/s/article/Essential-FY24-Plan?language=en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesloft-marketplace-salesloft-57ac950dace9",
+      "title": "Salesloft Marketplace - Salesloft",
+      "primary_keyword": "salesloft marketplace salesloft",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://marketplace.salesloft.com/?page=12"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "account-types-salesloft-api-aed089e81157",
+      "title": "Account Types | Salesloft API",
+      "primary_keyword": "account types salesloft api",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.salesloft.com/docs/api/account-types/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "revenue-intelligence-software-receive-data-driven-insights-c0f0eea526e0",
+      "title": "Revenue Intelligence Software: Receive data-driven insights ...",
+      "primary_keyword": "revenue intelligence software receive data driven insights",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesloft.com/platform/revenue-intelligence-software"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "which-sales-quota-period-is-right-for-you-salesloft-clari-81c844cce49d",
+      "title": "Which Sales Quota Period Is Right for You? | Salesloft - Clari",
+      "primary_keyword": "which sales quota period is right for you salesloft clari",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.salesloft.com/resources/blog/monthly-quarterly-annual-sales-quotas"
+      ],
+      "official_source_urls": [
+        "https://www.salesloft.com/resources/blog/monthly-quarterly-annual-sales-quotas"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "revenue-and-sales-guides-salesloft-22b3b0bb0ad0",
+      "title": "Revenue and Sales Guides | Salesloft",
+      "primary_keyword": "revenue and sales guides salesloft",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://tours.salesloft.com/answers/revenue-and-sales-guides-8"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "2026-revenue-benchmark-us-edition-salesloft-499b15386296",
+      "title": "2026 Revenue Benchmark: US Edition | Salesloft",
+      "primary_keyword": "2026 revenue benchmark us edition salesloft",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesloft.com/resources/guides/revenue-benchmark-report-us"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clari-dashboards-new-business-vs-renewals-community-5c4f3b13f1ce",
+      "title": "Clari Dashboards- New Business vs. Renewals | Community",
+      "primary_keyword": "clari dashboards new business vs renewals community",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.salesloft.com/product-q-a-11/clari-dashboards-new-business-vs-renewals-1372"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "drift-essential-fy24-plan-e13fb8a5a686",
+      "title": "Drift - Essential (FY24) Plan",
+      "primary_keyword": "drift essential fy24 plan",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesloft.com/s/article/Essential-FY24-Plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sales-engagement-platform-vs-crm-why-you-need-both-4eadae8958de",
+      "title": "Sales Engagement Platform vs. CRM: Why You Need Both",
+      "primary_keyword": "sales engagement platform vs crm why you need both",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-26T01:17:02.595703+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://tours.salesloft.com/answers/sales-engagement-platform-vs-crm-why-you-need-both"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
