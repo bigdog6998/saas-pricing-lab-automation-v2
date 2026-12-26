@@ -179,8 +179,6 @@ def _records(record):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
-        if len(item["content"]) > MAX_SOURCE_CONTENT_CHARS:
-            raise ValueError("Source review source text exceeds the 30000-character evidence limit.")
         canonical_url = parsed._replace(
             netloc=normalized_host,
             fragment="",
