@@ -2,6 +2,10 @@ name: Full rolling topic discovery and queue proposal
 
 on:
   workflow_dispatch:
+  # Weekly keyless discovery keeps the idea catalogue replenished without
+  # running the six-hour article pipeline or making paid-model/WP calls.
+  schedule:
+    - cron: "23 4 * * 1"
 
 permissions:
   contents: write
