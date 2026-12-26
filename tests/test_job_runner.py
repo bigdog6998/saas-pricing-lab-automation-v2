@@ -732,8 +732,8 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
 
     jobs = job_runner.load_article_jobs()
 
-    assert len(jobs) == 19
-    assert len({job["topic_id"] for job in jobs}) == 19
+    assert 19 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
+    assert len({job["topic_id"] for job in jobs}) == len(jobs)
     for job in jobs:
         for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
             host = urlsplit(source_url).hostname
@@ -919,9 +919,9 @@ def test_queue_topic_distinctness_ignores_generic_vendor_pricing_templates():
     assert job_runner.validate_queue_topic_distinctness(jobs) is True
 
 
-def test_curated_19_topic_queue_passes_subject_overlap_gate():
+def test_active_curated_topic_queue_passes_subject_overlap_gate():
     jobs = job_runner.load_article_jobs()
-    assert len(jobs) == 19
+    assert 1 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
     assert job_runner.validate_queue_topic_distinctness(jobs) is True
 
 

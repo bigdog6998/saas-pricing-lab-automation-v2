@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: core discovery, catalogue, verification, and review-only proposal workflows are implemented. The full cycle now runs weekly (Monday 04:23 UTC) as a bounded, keyless catalogue-maintenance task, and remains manually triggerable. This is separate from the six-hour article workflow: it makes no Gemini calls, creates no article jobs, writes no active queue, and performs no WordPress action. Partial search-provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The queue proposal remains review-only.
+Status: the full keyless cycle runs weekly (Monday 04:23 UTC) and remains manually triggerable. The 120 curated vendor/product seeds expand into 636 unique site-scoped buyer-intent searches. Four weekly discovery passes cover up to 32 queries and 256 raw result slots (eight per query); four verification passes can check up to 120 ideas. These are capacity ceilings, not guaranteed yields. Search results remain unverified until the independent official-source verifier passes. Partial provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The separate queue-apply gate is now enabled, so the weekly cycle can add only audited, currently validated, non-overlapping ideas to the active queue. It still makes no Gemini calls, executes no article jobs, and performs no WordPress action.
 
 ### 2. Thirty-day supply and queue capacity
 
