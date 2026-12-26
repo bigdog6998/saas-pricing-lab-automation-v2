@@ -13,6 +13,7 @@ def test_intuit_root_recognizes_quickbooks_product_brand():
 
 def test_added_saas_vendors_are_classified_as_vendor_primary():
     for domain in (
+        "notion.com",
         "pipedrive.com", "mailchimp.com", "activecampaign.com",
         "zapier.com", "semrush.com", "maxio.com", "klaviyo.com",
         "livechat.com", "1password.com", "okta.com",
@@ -21,7 +22,7 @@ def test_added_saas_vendors_are_classified_as_vendor_primary():
 
 
 def test_source_role_version_bumps_when_vendor_catalogue_changes():
-    assert SOURCE_ROLE_VERSION == 7
+    assert SOURCE_ROLE_VERSION == 8
 
 
 def test_new_discovery_category_domains_are_curated_vendor_publishers():
@@ -111,6 +112,7 @@ def test_new_discovery_category_domains_are_curated_vendor_publishers():
 
 
 def test_multi_product_vendor_aliases_cover_added_search_terms():
+    assert vendor_brand_terms("notion.com") == frozenset({"notion"})
     assert vendor_brand_terms("github.com") == frozenset({"github", "copilot", "codespaces"})
     assert vendor_brand_terms("adobe.com") == frozenset({"adobe", "creative cloud", "acrobat"})
     assert vendor_brand_terms("google.com") == frozenset({"google", "workspace", "cloud"})
