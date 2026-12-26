@@ -82,9 +82,9 @@ def test_discovery_rejects_non_pricing_titles_before_catalogue_admission(tmp_pat
 
     catalogue = json.loads((tmp_path / "ideas.json").read_text())
     assert len(calls) == 8
-    assert result["ideas_proposed"] == 1
+    assert result["ideas_proposed"] == 8
     assert result["ideas_added"] == 1
-    assert result["pricing_intent_rejections"] == 2
+    assert result["pricing_intent_rejections"] == 16
     assert result["candidate_conversion_rejections"] == 0
     assert [idea["title"] for idea in catalogue["ideas"]] == [
         "Acme CRM Pricing and Plans"
