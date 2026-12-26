@@ -307,7 +307,7 @@ def test_90_day_backtest_uses_observed_seven_additions_per_run_and_stresses_lowe
     # five jobs and left 87 in the queue; at that rate, four weekly runs do not
     # cover the 28 articles consumed each week.
     observed_yield = _simulate_90_day_queue_supply(
-        {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=83
+        {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=82
     )
     lower_yield = _simulate_90_day_queue_supply(
         {0, 2, 4, 5}, additions_per_run=5, initial_queue_size=87
