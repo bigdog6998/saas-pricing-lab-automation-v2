@@ -20,7 +20,7 @@ PRICING_SIGNALS = (
 PRICING_INTENT_PATTERN = re.compile(
     r"\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
     r"per[- ]seat|per[- ]user|overages?|free[- ]plan|free[- ]trial|"
-    r"usage[- ]based(?: pricing)?|(?:site|product|subscription|service) plans?)\b",
+    r"usage[- ]based pricing|(?:site|product|subscription|service) plans?)\b",
     re.IGNORECASE,
 )
 HARD_PRICING_EVIDENCE = re.compile(
