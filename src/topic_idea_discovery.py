@@ -72,7 +72,7 @@ def _flatten_queries(seed_config):
             # Expand each curated site-scoped seed into additional buyer-intent
             # searches. These are still discovery leads only; verification is
             # unchanged and must independently validate an official vendor page.
-            match = re.search(r"(?:^|\\s)site:([^\\s]+)", normalized_query, flags=re.IGNORECASE)
+            match = re.search(r"(?:^|\s)site:([^\s]+)", normalized_query, flags=re.IGNORECASE)
             if match:
                 site_query = "site:" + match.group(1)
                 for template in templates:
