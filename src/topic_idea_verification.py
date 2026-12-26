@@ -29,9 +29,15 @@ PRICING_SIGNAL_GROUPS = (
     ("discount_terms", ("volume discount",)),
 )
 PRICING_INTENT_PATTERN = re.compile(
-    r"\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
-    r"per[- ]seat|per[- ]user|overages?|free[- ]plan|free[- ]trial|"
-    r"usage[- ]based pricing|(?:site|product|subscription|service) plans?)\b",
+    r"\b(?:pricing|prices?|price\s+(?:per|of|for|comparison|comparisons)|"
+    r"how much(?: does| do| is| are)?|"
+    r"costs?(?!\s+(?:management|optimization|optimisation|strategy|strategies))|"
+    r"licensing|licenses?|"
+    r"per[- ](?:seat|user|month|year|site|license|api call|row|record|event|gb)|"
+    r"free[- ](?:plan|trial)|usage[- ]based pricing|"
+    r"(?:subscription|site|product|service)\s+plans?|"
+    r"billing(?!\s+(?:settings|updates|support|help))(?!\s+and\s+subscriptions)|"
+    r"(?:ai|usage) credits)\b",
     re.IGNORECASE,
 )
 HARD_PRICING_EVIDENCE = re.compile(
@@ -62,14 +68,15 @@ def has_pricing_intent(value):
 
 
 def idea_has_pricing_intent(idea):
-    """Require pricing language in the idea title or primary keyword."""
+    """Require an explicit pricing signal in the primary keyword itself.
+
+    The title is deliberately not used as a fallback: search providers can
+    concatenate unrelated result titles, allowing a trailing word such as
+    "pricing" to misclassify an otherwise unrelated topic.
+    """
     if not isinstance(idea, dict):
         return False
-    topic_text = " ".join((
-        str(idea.get("title", "")),
-        str(idea.get("primary_keyword", "")),
-    ))
-    return has_pricing_intent(topic_text)
+    return has_pricing_intent(idea.get("primary_keyword", ""))
 
 
 def is_non_pricing_source_url(url):

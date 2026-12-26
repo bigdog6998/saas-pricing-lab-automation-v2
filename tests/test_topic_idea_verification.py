@@ -141,3 +141,64 @@ def test_reports_independent_pricing_signal_groups():
     assert len(result["pricing_signal_groups"]) >= 3
     assert "price_terms" in result["pricing_signal_groups"]
     assert "billing_terms" in result["pricing_signal_groups"]
+
+
+
+def test_pricing_intent_requires_signal_in_primary_keyword_not_concatenated_title():
+    idea = {
+        "title": (
+            "Enterprise Dev/Test | Microsoft AzureAzure Support Plans Comparison | "
+            "Microsoft AzureVisual Studio Enterprise Credit | Azure Local Pricing"
+        ),
+        "primary_keyword": (
+            "enterprise dev test microsoft azureazure support plans comparison "
+            "microsoft azurevisual studio enterprise"
+        ),
+        "candidate_source_urls": ["https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/"],
+    }
+    result = verify_idea_vendor_sources(idea, {"Microsoft": "microsoft.com"}, fake_fetch)
+    assert result["passed"] is False
+    assert result["official_source_urls"] == []
+    assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
+
+
+def test_rejects_cost_management_and_cost_optimization_as_pricing_intent():
+    for keyword in (
+        "azure cost management and billing updates august 2021",
+        "4 cloud cost optimization strategies with microsoft azure",
+    ):
+        idea = {
+            "title": keyword.title() + " | Microsoft Azure Local Pricing",
+            "primary_keyword": keyword,
+            "candidate_source_urls": ["https://azure.microsoft.com/en-us/pricing/"],
+        }
+        result = verify_idea_vendor_sources(idea, {"Microsoft": "microsoft.com"}, fake_fetch)
+        assert result["passed"] is False
+        assert result["official_source_urls"] == []
+
+
+def test_accepts_specific_buyer_pricing_and_license_intent_phrases():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
+    for keyword in (
+        "salesforce pricing plans",
+        "clickup ai credits",
+        "microsoft entra id governance licensing for guest users",
+        "freshworks buy more licenses",
+        "framer site plans overview",
+        "framer change your billing cycle",
+        "software costs per user",
+        "how much does crm software cost",
+    ):
+        assert idea_has_pricing_intent({"title": "Generic title", "primary_keyword": keyword})
+
+
+def test_rejects_account_billing_administration_and_old_billing_updates():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
+    for keyword in (
+        "change your account billing settings mailchimp",
+        "manage billing and subscriptions help gong io",
+        "azure cost management and billing updates august 2021",
+    ):
+        assert not idea_has_pricing_intent({"title": "Pricing", "primary_keyword": keyword})
