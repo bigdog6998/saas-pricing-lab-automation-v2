@@ -114,15 +114,17 @@ def test_search_result_batch_is_bounded():
             [{}] * 31, "vendor-pricing", "vendor pricing", "2026-12-25"
         )
 
-def test_configured_discovery_cycle_has_120_vendor_focused_prompts():
+def test_configured_discovery_cycle_has_208_vendor_focused_prompts_and_bounded_expansion():
     seeds = json.loads(
         Path("config/topic_idea_seeds.json").read_text(encoding="utf-8")
     )
     batch = build_query_batch(seeds, cursor=0, batch_size=8)
-    assert len(seeds["categories"]) == 15
-    assert batch["total_queries"] > 120
-    assert batch["total_queries"] <= 1500
+    assert len(seeds["categories"]) == 26
+    assert sum(len(category["queries"]) for category in seeds["categories"]) == 208
+    assert 1200 <= batch["total_queries"] <= 1500
     assert len(seeds["query_templates"]) == 6
+    category_ids = {category["id"] for category in seeds["categories"]}
+    assert {"hr-payroll-recruiting", "sales-enablement", "legal-contracts", "design-content", "data-integration", "cloud-infrastructure", "finance-operations", "customer-success", "learning-management", "api-developer-platforms", "support-tools", "security-devops"} <= category_ids
     assert all(len(category["queries"]) == 8 for category in seeds["categories"])
     expanded = build_query_batch(seeds, cursor=0, batch_size=30)
     assert len({item["query"] for item in expanded["queries"]}) == 30
