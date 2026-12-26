@@ -2,9 +2,31 @@ import json
 
 import pytest
 
+from src import job_runner
 from scripts.apply_topic_queue_replenishment import replenish_article_queue
 from src.topic_idea_audit import append_audit_event
 from src.topic_idea_catalog import save_catalog
+
+
+def _pipeline_inputs(job):
+    contract = job_runner.build_pipeline_contract(
+        job["title"], job["research_prompt"], job["word_target"]
+    )
+    return {
+        "title": job["title"],
+        "research_prompt": job["research_prompt"],
+        "source_url": job["source_url"],
+        "additional_source_urls": job.get("additional_source_urls", []),
+        "approved_domains": sorted(job_runner.expand_approved_domains(job["approved_domains"])),
+        "vendor_domains": sorted(job_runner.normalize_approved_domains(job.get("vendor_domains", []))),
+        "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+        "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+        "primary_keyword": job["primary_keyword"],
+        "word_target": job["word_target"],
+        "pipeline_contract_id": contract["contract_id"],
+        "research_policy_id": contract["research_policy_id"],
+        "editorial_policy_id": contract["editorial_policy_id"],
+    }
 
 
 def _fixture(tmp_path):
@@ -99,9 +121,13 @@ def test_queue_replenishment_applies_only_audited_validated_jobs_when_enabled(tm
 def test_replenishment_preserves_nonempty_queue_when_all_jobs_are_terminal_and_no_new_ideas_exist(tmp_path):
     paths = _fixture(tmp_path)
     save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
+    job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
     paths["progress_path"].write_text(json.dumps({
         "version": 1,
-        "topics": {"hubspot-pricing": {"status": "completed", "completed_steps": []}},
+        "topics": {"hubspot-pricing": {
+            "status": "completed", "completed_steps": [],
+            "checkpoint_data": {"pipeline_inputs": _pipeline_inputs(job)},
+        }},
     }), encoding="utf-8")
     before = paths["queue_path"].read_bytes()
 
@@ -111,6 +137,84 @@ def test_replenishment_preserves_nonempty_queue_when_all_jobs_are_terminal_and_n
     )
 
     assert paths["queue_path"].read_bytes() == before
-    assert result["retired_completed_topic_ids"] == ["hubspot-pricing"]
+    assert result["proposed_retired_topic_ids"] == ["hubspot-pricing"]
     assert result["empty_queue_write_blocked"] is True
     assert result["active_queue_written"] is False
+
+
+def test_completed_job_with_changed_pipeline_inputs_is_not_retired(tmp_path):
+    paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
+    job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
+    inputs = _pipeline_inputs(job)
+    inputs["title"] = "A different title"
+    paths["progress_path"].write_text(json.dumps({
+        "version": 1,
+        "topics": {"hubspot-pricing": {
+            "status": "completed", "completed_steps": [],
+            "checkpoint_data": {"pipeline_inputs": inputs},
+        }},
+    }), encoding="utf-8")
+    before = paths["queue_path"].read_bytes()
+
+    result = replenish_article_queue(
+        **paths, target_size=5, apply=True, enabled_value="true",
+        allow_wordpress_drafts=False,
+    )
+
+    assert paths["queue_path"].read_bytes() == before
+    assert result["proposed_retired_topic_ids"] == []
+    assert result["unfinished_queue_count"] == 1
+
+
+def test_completed_job_waiting_for_wordpress_draft_is_retained_when_drafts_enabled(tmp_path):
+    paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
+    job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
+    paths["progress_path"].write_text(json.dumps({
+        "version": 1,
+        "topics": {"hubspot-pricing": {
+            "status": "completed", "completed_steps": [],
+            "checkpoint_data": {"pipeline_inputs": _pipeline_inputs(job)},
+        }},
+    }), encoding="utf-8")
+    before = paths["queue_path"].read_bytes()
+
+    result = replenish_article_queue(
+        **paths, target_size=5, apply=True, enabled_value="true",
+        allow_wordpress_drafts=True,
+    )
+
+    assert paths["queue_path"].read_bytes() == before
+    assert result["proposed_retired_topic_ids"] == []
+    assert result["unfinished_queue_count"] == 1
+
+
+def test_completed_job_with_verified_wordpress_draft_can_be_retired(tmp_path):
+    paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
+    job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
+    paths["progress_path"].write_text(json.dumps({
+        "version": 1,
+        "topics": {"hubspot-pricing": {
+            "status": "completed", "completed_steps": [],
+            "checkpoint_data": {
+                "pipeline_inputs": _pipeline_inputs(job),
+                "wordpress_draft": {
+                    "post_id": 123,
+                    "slug": "spl-hubspot-pricing",
+                    "status": "draft",
+                },
+            },
+        }},
+    }), encoding="utf-8")
+    before = paths["queue_path"].read_bytes()
+
+    result = replenish_article_queue(
+        **paths, target_size=5, apply=True, enabled_value="true",
+        allow_wordpress_drafts=True,
+    )
+
+    assert paths["queue_path"].read_bytes() == before
+    assert result["proposed_retired_topic_ids"] == ["hubspot-pricing"]
+    assert result["unfinished_queue_count"] == 0

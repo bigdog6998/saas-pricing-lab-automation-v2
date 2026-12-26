@@ -171,12 +171,14 @@ jobs:
         if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
         run: python -m scripts.apply_topic_queue_replenishment --apply
 
       - name: Prepare queue replenishment dry-run report
         if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED != 'true'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
         run: python -m scripts.apply_topic_queue_replenishment
 
       - name: Write combined cycle summary
@@ -213,7 +215,7 @@ jobs:
               f"- Current article queue: {queue_replenishment.get('current_queue_count', proposal.get('current_queue_count', 'not available'))}",
               f"- Proposed additions: {queue_replenishment.get('proposed_additions', proposal.get('proposed_additions', 'not available'))}",
               f"- Proposed queue size: {queue_replenishment.get('proposed_queue_count', proposal.get('proposed_queue_count', 'not available'))}",
-              f"- Completed jobs retired from active queue: {len(queue_replenishment.get('retired_completed_topic_ids', []))}",
+              f"- Completed jobs proposed for retirement: {len(queue_replenishment.get('proposed_retired_topic_ids', []))}",
               f"- Active queue written: {str(queue_replenishment.get('active_queue_written', False)).lower()}",
               "- Active queue write: controlled by TOPIC_QUEUE_AUTO_REPLENISH_ENABLED",
               "- Article jobs executed: 0",

@@ -10,7 +10,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from src.job_runner import load_article_jobs
+from src.job_runner import _job_inputs_match, load_article_jobs
 from src.progress_store import load_progress
 from src.topic_idea_audit import load_audit_log
 from src.topic_idea_catalog import load_catalog
@@ -73,9 +73,20 @@ def _retain_unfinished_jobs(current_jobs, progress, allow_wordpress_drafts):
         status = saved.get("status") if isinstance(saved, dict) else None
         terminal = status == "published"
         if status == "completed":
-            terminal = (
+            checkpoint = saved.get("checkpoint_data", {})
+            inputs_match = (
+                isinstance(checkpoint, dict)
+                and _job_inputs_match(job, checkpoint)
+            )
+            terminal = inputs_match and (
                 not allow_wordpress_drafts
                 or _is_verified_wordpress_draft(job["topic_id"], saved)
+            )
+        elif status == "needs_review":
+            checkpoint = saved.get("checkpoint_data", {})
+            terminal = (
+                isinstance(checkpoint, dict)
+                and _job_inputs_match(job, checkpoint)
             )
         if terminal:
             removed.append(job["topic_id"])
@@ -140,7 +151,7 @@ def replenish_article_queue(
     result = {
         "current_queue_count": len(current_jobs),
         "unfinished_queue_count": len(unfinished_jobs),
-        "retired_completed_topic_ids": retired_topic_ids,
+        "proposed_retired_topic_ids": retired_topic_ids,
         "target_size": target_size,
         "validated_ideas_considered": len(candidates) + len(source_holds),
         "candidate_jobs_built": len(candidates),
