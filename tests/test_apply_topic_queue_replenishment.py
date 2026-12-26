@@ -137,13 +137,14 @@ def test_replenishment_preserves_nonempty_queue_when_all_jobs_are_terminal_and_n
     )
 
     assert paths["queue_path"].read_bytes() == before
-    assert result["retired_completed_topic_ids"] == ["hubspot-pricing"]
+    assert result["proposed_retired_topic_ids"] == ["hubspot-pricing"]
     assert result["empty_queue_write_blocked"] is True
     assert result["active_queue_written"] is False
 
 
 def test_completed_job_with_changed_pipeline_inputs_is_not_retired(tmp_path):
     paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
     job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
     inputs = _pipeline_inputs(job)
     inputs["title"] = "A different title"
@@ -168,6 +169,7 @@ def test_completed_job_with_changed_pipeline_inputs_is_not_retired(tmp_path):
 
 def test_completed_job_waiting_for_wordpress_draft_is_retained_when_drafts_enabled(tmp_path):
     paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
     job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
     paths["progress_path"].write_text(json.dumps({
         "version": 1,
@@ -190,6 +192,7 @@ def test_completed_job_waiting_for_wordpress_draft_is_retained_when_drafts_enabl
 
 def test_completed_job_with_verified_wordpress_draft_can_be_retired(tmp_path):
     paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
     job = json.loads(paths["queue_path"].read_text(encoding="utf-8"))[0]
     paths["progress_path"].write_text(json.dumps({
         "version": 1,
