@@ -29997,6 +29997,3066 @@
       },
       "previous_hash": "620da86edf356466d57e221b1f9a26e088dc02f9ca9c92559de9f789b694280c",
       "event_hash": "25a6b0634ffc9b36629631f71e8fea931fe582671d9aeaf067769e79afa49ed1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "25a6b0634ffc9b36629631f71e8fea931fe582671d9aeaf067769e79afa49ed1",
+      "event_hash": "60d7a735f8f1e18c7bc0a65be6e966a52e00686371e21d4a5050223c0cdd7720"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "60d7a735f8f1e18c7bc0a65be6e966a52e00686371e21d4a5050223c0cdd7720",
+      "event_hash": "633109d17e6fe208815f155345f557093e2aa356f8e48c0fa92c990d39c8fe14"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "633109d17e6fe208815f155345f557093e2aa356f8e48c0fa92c990d39c8fe14",
+      "event_hash": "beb0faddb64f95f766390c874b53f82e1eb36367d0e12d38aeaa88d383aaa1e1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "beb0faddb64f95f766390c874b53f82e1eb36367d0e12d38aeaa88d383aaa1e1",
+      "event_hash": "0ad62669cc0a76ebef8306a5caeb07ea6b762988378990f77635be6640235769"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0ad62669cc0a76ebef8306a5caeb07ea6b762988378990f77635be6640235769",
+      "event_hash": "c949867a0e64e5307c53790f4f1cb989709bd1f63c219d3393f7ae9efa31edd5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c949867a0e64e5307c53790f4f1cb989709bd1f63c219d3393f7ae9efa31edd5",
+      "event_hash": "04909a18c5c6e8efc48cf502316b85c3eeb787a5aa19edc06914037738c9765c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:contractbook.com/pricing Contractbook contract management pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "04909a18c5c6e8efc48cf502316b85c3eeb787a5aa19edc06914037738c9765c",
+      "event_hash": "7ad3a5e8e9a9ecfa7e8ec66356ef46a6d4fa80087d03d5eb310da46db503af94"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:33.380929+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:contractbook.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7ad3a5e8e9a9ecfa7e8ec66356ef46a6d4fa80087d03d5eb310da46db503af94",
+      "event_hash": "4f8f1071b5c1a3fab8ebc38567aa03b8ae35855593eafee6450697fd9cf41242"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understanding-your-plan-usage-flexibility-and-how-it-scales-b0c4cba72854",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4f8f1071b5c1a3fab8ebc38567aa03b8ae35855593eafee6450697fd9cf41242",
+      "event_hash": "d3b0dd0dbc38281496208719a055f4b3eb2085e9c056c94583df5dc5ceec0528"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contractbook-54dc34b49f0f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d3b0dd0dbc38281496208719a055f4b3eb2085e9c056c94583df5dc5ceec0528",
+      "event_hash": "e600b6c3bf8590cd5b10295f948be4c8e809665b8aaaff767708e8c0942d04c5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "7-benefits-of-contract-management-contractbookthe-new-era-of-contracts-93b2511b3cf7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e600b6c3bf8590cd5b10295f948be4c8e809665b8aaaff767708e8c0942d04c5",
+      "event_hash": "1e06b71bf3f82b6356ed44e1e577af1a0ba35db5fe75c52e678623a867ec603b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-new-era-of-contracts-a-roadmap-for-2025-contractbook-comstay-on-to-9eb3237b1960",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1e06b71bf3f82b6356ed44e1e577af1a0ba35db5fe75c52e678623a867ec603b",
+      "event_hash": "273c4e0ee90b00b5908dac2cea7f91e308a1d2eb0844acc53d6de6708e0dbccb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "stay-on-top-of-key-dates-with-tasks-contractbook-com-67f3eb7c1525",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "273c4e0ee90b00b5908dac2cea7f91e308a1d2eb0844acc53d6de6708e0dbccb",
+      "event_hash": "d796071b1f2c6122e10ec75c7ea8a74b3030f2dc6dbfdb7f6daf0d25010c524a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-a-residential-lease-agreement-contractbook-b9f2b7a41753",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d796071b1f2c6122e10ec75c7ea8a74b3030f2dc6dbfdb7f6daf0d25010c524a",
+      "event_hash": "c1b0510cac531604f61243b65daca0a68674597b31b2394d1513eaba068448f4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-does-seniority-mean-contractbook-0de71da2d38d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c1b0510cac531604f61243b65daca0a68674597b31b2394d1513eaba068448f4",
+      "event_hash": "36ff4e1c472678ab265d51acf46397b3a13c057380121501ac7825fe5b9d3d38"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "create-collaborate-sign-contractbook-83600025e634",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "36ff4e1c472678ab265d51acf46397b3a13c057380121501ac7825fe5b9d3d38",
+      "event_hash": "a78899a5b7a8b00d27ee0708cfef2511aa1287334472442039ed6e45d6e4ae05"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "save-time-with-ready-to-go-contract-templates-contractbookfree-contrac-426739e37f8c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a78899a5b7a8b00d27ee0708cfef2511aa1287334472442039ed6e45d6e4ae05",
+      "event_hash": "2eef8a825dcb67fe5551628a3e351227090d0c963097e61e7af08b8388c81ebb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "free-contract-templates-for-hr-teams-1b225274b444",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2eef8a825dcb67fe5551628a3e351227090d0c963097e61e7af08b8388c81ebb",
+      "event_hash": "b194a45063d34f64e9001c0b11201c6ef51b0f8d245d1a62662566a112106000"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "12-things-you-must-include-in-your-employment-contractssso-and-user-pr-f6656d0c54c0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b194a45063d34f64e9001c0b11201c6ef51b0f8d245d1a62662566a112106000",
+      "event_hash": "21b39fe854bb6cedb377f512040017a3756d731375775e63502b55f467430f95"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sso-and-user-provisioning-help-center-86c2a7bb1678",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "21b39fe854bb6cedb377f512040017a3756d731375775e63502b55f467430f95",
+      "event_hash": "6287165036b6f18cff92397be17a72d892c3fbdce18e56674382568af276fe04"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-independent-contractor-agreement-contractbook-67e5e2967923",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6287165036b6f18cff92397be17a72d892c3fbdce18e56674382568af276fe04",
+      "event_hash": "f05d22a36a57b01aba812dcccc7682ca20895044aa6847abae1deb19218a0c65"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "free-business-proposal-template-contractbook-com-1833dec7f594",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f05d22a36a57b01aba812dcccc7682ca20895044aa6847abae1deb19218a0c65",
+      "event_hash": "6582e1e44aaaa8efaba97e09c38e65c6fdffe465f8a13b90e58023f435a34095"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-creation-how-to-create-a-contract-contractbooklinked-contract-40f685c5081e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6582e1e44aaaa8efaba97e09c38e65c6fdffe465f8a13b90e58023f435a34095",
+      "event_hash": "e960c0d11b7de197a073d28c638ce1f89196b3c7ec08dd40db872b02f0912e93"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-write-a-contract-proposal-contractbook-71592031c162",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e960c0d11b7de197a073d28c638ce1f89196b3c7ec08dd40db872b02f0912e93",
+      "event_hash": "9df2382392bdd2d246ff7ee3936f592b35e281db73b0a7bfa28a24f08a99661f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-a-plaintiff-contractbook-d39d2ab114b9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9df2382392bdd2d246ff7ee3936f592b35e281db73b0a7bfa28a24f08a99661f",
+      "event_hash": "138ceb2c76fbdb244c1086c1d89f6d21ef485b35185e77ac5dfb8bc99299a139"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hvad-er-et-forlig-contractbook-e417201f2235",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "138ceb2c76fbdb244c1086c1d89f6d21ef485b35185e77ac5dfb8bc99299a139",
+      "event_hash": "fb080bccbecf973b29ef21b5fa8f9dcedaae05f7c51164c6b155b35c33063e1f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linked-contracts-help-center-5eed870717c4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fb080bccbecf973b29ef21b5fa8f9dcedaae05f7c51164c6b155b35c33063e1f",
+      "event_hash": "9df9cc814d09fa3b38a9542c09808b58d9092d8f4478055bd8003142ad19f63e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "learn-how-mutebox-reduced-time-spent-on-contracts-by-80-af298a3069e5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9df9cc814d09fa3b38a9542c09808b58d9092d8f4478055bd8003142ad19f63e",
+      "event_hash": "d978fa4213bb5e02bf878c449db81503b2fb71efa87df11d80eae9efebb82bfc"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-competition-contractbook-e621aae5dd8d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d978fa4213bb5e02bf878c449db81503b2fb71efa87df11d80eae9efebb82bfc",
+      "event_hash": "287b123443ff4a28f7cbcc9941f71a2f5c88b469693427212aa5824f8bc5fa53"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hvad-er-en-swot-analyse-contractbook-989578a13e22",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "287b123443ff4a28f7cbcc9941f71a2f5c88b469693427212aa5824f8bc5fa53",
+      "event_hash": "5f46e313aafcb2420398c2682eae34f9abbbea59833578b10d53be425d79a142"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linksquares-pricing-3e80e11de25d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5f46e313aafcb2420398c2682eae34f9abbbea59833578b10d53be425d79a142",
+      "event_hash": "e0e506815ec160378c2a8e5a7ec138b74db0be7c47ec487d7075e5c73da601fa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:contractbook.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e0e506815ec160378c2a8e5a7ec138b74db0be7c47ec487d7075e5c73da601fa",
+      "event_hash": "567474c854c2ce528eadbc8755765cc1af6c83c177c5d6a0e2c528c65f83f1c8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:41.636369+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:contractbook.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "567474c854c2ce528eadbc8755765cc1af6c83c177c5d6a0e2c528c65f83f1c8",
+      "event_hash": "c4b6a45949fae228a5c86a530b4cbe56241a8846e973748a688ceb6e17599277"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "editing-agreement-names-linksquares-help-center-c3c05dc5f7d0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c4b6a45949fae228a5c86a530b4cbe56241a8846e973748a688ceb6e17599277",
+      "event_hash": "9f9091e3e2045b601f5877e5688568236c85a31e4d6f6fca21caff0aa8cace50"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "2025-year-in-review-linksquares-cf3381efff4a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9f9091e3e2045b601f5877e5688568236c85a31e4d6f6fca21caff0aa8cace50",
+      "event_hash": "bcd66e7d39fbfb37567331f6de97bb272d0535caffeec646d6b06f8641efa044"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linksquares-83532bf2c6d1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bcd66e7d39fbfb37567331f6de97bb272d0535caffeec646d6b06f8641efa044",
+      "event_hash": "2430945db0fe7cd6d78e3ba7e7cef00a6c49a4fc08e72645202f21695d44b57a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "4-security-stipulations-to-demand-linksquares-b8e253162987",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2430945db0fe7cd6d78e3ba7e7cef00a6c49a4fc08e72645202f21695d44b57a",
+      "event_hash": "bb454b0fd412a434c942b06d08cb7148177ac4ec9ed53449fd8f0fdfa09bf28b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linksquares-announces-general-availability-of-all-agentic-clm-f92ba7bfcf69",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb454b0fd412a434c942b06d08cb7148177ac4ec9ed53449fd8f0fdfa09bf28b",
+      "event_hash": "460f54ce240bcc1f21269d914dc8a5e6e790ff13812c2dc3324401143cbf306f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-prevent-revenue-leakage-due-to-auto-renewals-a87d0f10decd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "460f54ce240bcc1f21269d914dc8a5e6e790ff13812c2dc3324401143cbf306f",
+      "event_hash": "a1470b2a98cfa9307540d7bddd75d198e26c2a334544d51c43c37d9694d52f20"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "analyze-events-linksquares-help-center-46ac32e2f101",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a1470b2a98cfa9307540d7bddd75d198e26c2a334544d51c43c37d9694d52f20",
+      "event_hash": "1610eb70ecb0a15cd6d188d28cfc1d7350ee4276428aeb150767a6ba582721b4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "smart-values-linksquares-help-center-b4c627a565e8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1610eb70ecb0a15cd6d188d28cfc1d7350ee4276428aeb150767a6ba582721b4",
+      "event_hash": "7c7947e0c4db1d00fd68e7b0d0cd69892ff76ee9127490b94c9b774e09022112"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "q2-2026-release-roundup-57b407559976",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7c7947e0c4db1d00fd68e7b0d0cd69892ff76ee9127490b94c9b774e09022112",
+      "event_hash": "794029a532f36594153faf79dc2ccf39d44b3af7106015c534b1b468c4737fbf"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-enterprise-clm-software-2026-linksquares-com-fd851a4d0001",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "794029a532f36594153faf79dc2ccf39d44b3af7106015c534b1b468c4737fbf",
+      "event_hash": "5e8d42e8dc7ad3dd6ab224bc3f98e2510b99285daa2535bdd3240c75a53b66ff"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-vendor-contract-management-best-practices-tools-a09a33cb60d0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5e8d42e8dc7ad3dd6ab224bc3f98e2510b99285daa2535bdd3240c75a53b66ff",
+      "event_hash": "d2538e6eb2f5970d970a4aa609ca68711b6a5f071776713a6bd3f5f45f7e36c4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clm-software-comparison-how-to-evaluate-vendors-side-by-side-e61c42994256",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d2538e6eb2f5970d970a4aa609ca68711b6a5f071776713a6bd3f5f45f7e36c4",
+      "event_hash": "5b20625d98ac504dc576e534ec7c53cccbe3ba169049fc7e8408f5768cbf0ad7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "6-common-types-of-vendor-contracts-linksquares-com-b4a4be5f94a7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5b20625d98ac504dc576e534ec7c53cccbe3ba169049fc7e8408f5768cbf0ad7",
+      "event_hash": "4445e3a7e535c40ef365af16010ca293bd259cea222847994d3e2d100125aaf8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "6-common-types-of-vendor-contracts-blog-linksquares-com-c50b78d0cb4e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4445e3a7e535c40ef365af16010ca293bd259cea222847994d3e2d100125aaf8",
+      "event_hash": "93c67518d09aade0ee9b446a717ada4dfedb40d0f24c56a87f474933e8f1779e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "peregrine-hospitality-finds-cross-team-visibility-with-3fc0faf547bc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "93c67518d09aade0ee9b446a717ada4dfedb40d0f24c56a87f474933e8f1779e",
+      "event_hash": "13c0b49a4f0492644750e571a3dd507674ee394761e4c0c5a3728418ae119a08"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "watch-our-webinar-linksquares-com-de4868e6d9bf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "13c0b49a4f0492644750e571a3dd507674ee394761e4c0c5a3728418ae119a08",
+      "event_hash": "57a68317b39758100faa997b82c658ef97abf23025de748c000a06118801427f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "6-tips-for-smoother-contract-workflows-in-2023-linksquares-7b4fba714f7b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "57a68317b39758100faa997b82c658ef97abf23025de748c000a06118801427f",
+      "event_hash": "fa75db2289ce73a6546772b64a926cbcddaa92ab8d9183fd49677cce658370db"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "user-generated-values-linksquares-help-center-a502d30ad636",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fa75db2289ce73a6546772b64a926cbcddaa92ab8d9183fd49677cce658370db",
+      "event_hash": "0482571937eb9b7fc108d31896080deec06bbde98da148a9db463db7102d8cc5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "november-2025-release-roundup-7541487d01ca",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0482571937eb9b7fc108d31896080deec06bbde98da148a9db463db7102d8cc5",
+      "event_hash": "2278c1d1ee1246285e5a360d4062e52222d2dd61068165caff6c164371f6ebe3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "libor-transition-2023-updates-d5d52a2361d2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2278c1d1ee1246285e5a360d4062e52222d2dd61068165caff6c164371f6ebe3",
+      "event_hash": "dac75189673fc848b65e86e67fe7b742daa91321eb6d65058bbbf454c23ed6fd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "navigating-unlimited-liability-linksquares-7b12897fe999",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "dac75189673fc848b65e86e67fe7b742daa91321eb6d65058bbbf454c23ed6fd",
+      "event_hash": "b5db6e96d16a8fa2f9e3ac006facaf3a4a7cd510f94e9df208ad44c85b303ff0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "speed-up-contract-drafting-with-the-microsoft-word-add-in-a5640babc9aa",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b5db6e96d16a8fa2f9e3ac006facaf3a4a7cd510f94e9df208ad44c85b303ff0",
+      "event_hash": "4dede22bd751dd716089c728d6c5644fb7d228ff4411afc840e0dd09b30b2430"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-lifecycle-management-clm-product-comparison-ce1dce19e404",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4dede22bd751dd716089c728d6c5644fb7d228ff4411afc840e0dd09b30b2430",
+      "event_hash": "d83c5efeff845cd22911d4495f4b940256a5f0f469566d0f3ebc0148019f170d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-management-roi-in-3-steps-linksquaresuser-generated-values-li-2b83cdcdc742",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d83c5efeff845cd22911d4495f4b940256a5f0f469566d0f3ebc0148019f170d",
+      "event_hash": "8431473db00e7f329edb4442956f7fbdf51cb93057e1e85aa96c641e71fe3167"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:linksquares.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8431473db00e7f329edb4442956f7fbdf51cb93057e1e85aa96c641e71fe3167",
+      "event_hash": "fcde9795602d7f62800459693455b28d4c740d1807b75d1fc9763c8df09ce2d8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:50.160520+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:linksquares.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fcde9795602d7f62800459693455b28d4c740d1807b75d1fc9763c8df09ce2d8",
+      "event_hash": "860a9399ed534bc1a3b8d7a05aebad5c7237de0f07f2ed5c72f5e0b84cd26f8d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:figma.com/pricing Figma design pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "860a9399ed534bc1a3b8d7a05aebad5c7237de0f07f2ed5c72f5e0b84cd26f8d",
+      "event_hash": "68f8a0bad830b62971e71c827fff5ba6f15e323d2e8838a7f4259476a64597d0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:adobe.com/creativecloud/plans.html Adobe Creative Cloud subscription pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "68f8a0bad830b62971e71c827fff5ba6f15e323d2e8838a7f4259476a64597d0",
+      "event_hash": "e7fe08070cc090e00a308849fb35743f427d4f18180ae7cf476523a789259c72"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com/pricing Webflow website builder pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e7fe08070cc090e00a308849fb35743f427d4f18180ae7cf476523a789259c72",
+      "event_hash": "86a43b22bd45a537d92f56c5a420000206a87e93d3a6c3835293ac0c20138c93"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "86a43b22bd45a537d92f56c5a420000206a87e93d3a6c3835293ac0c20138c93",
+      "event_hash": "712c3114fe33dfea8fa226a28ebe747d3a98439b7570314e1c2373afa93db9dd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "712c3114fe33dfea8fa226a28ebe747d3a98439b7570314e1c2373afa93db9dd",
+      "event_hash": "c9017a555956e38083a06827ef5e60359fb550fc89808d6942a15b0ee45d3944"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c9017a555956e38083a06827ef5e60359fb550fc89808d6942a15b0ee45d3944",
+      "event_hash": "6bac68d8043a988ce0b1c10c1b933a217d30611c89eff05d93248e6740395133"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6bac68d8043a988ce0b1c10c1b933a217d30611c89eff05d93248e6740395133",
+      "event_hash": "d117e0dbc3c067eab4e20b9e9d59749d3cfea24fb98ab0037a6a4666b24f2ab2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:44:58.375875+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:webflow.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d117e0dbc3c067eab4e20b9e9d59749d3cfea24fb98ab0037a6a4666b24f2ab2",
+      "event_hash": "4edb52b4c5115fa60b981fd5103778fa8ef89644d1384ced73e57e21e50ff6a4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "updated-pricing-and-simplified-plans-webflow-updates-9ab5d448f993",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4edb52b4c5115fa60b981fd5103778fa8ef89644d1384ced73e57e21e50ff6a4",
+      "event_hash": "4e77eb99a4ec0b88a22d67ee70df2a3598bc45b2cbe194224dcb4558a5e9ccac"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "we-re-updating-our-pricing-and-simplifying-our-plans-at-the-81cbb8b67a55",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4e77eb99a4ec0b88a22d67ee70df2a3598bc45b2cbe194224dcb4558a5e9ccac",
+      "event_hash": "9fe61b95fa363845c36d7c0f1c8ca2998873078e6de9e0926bf4c8d3d40d7337"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "updated-pricing-and-simplified-plans-for-may-2026-webflow-fe1e62eb6564",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9fe61b95fa363845c36d7c0f1c8ca2998873078e6de9e0926bf4c8d3d40d7337",
+      "event_hash": "40e87d345107dd44fae6bf1b3f41db46e98b4024f83a98f640f917a80baae08a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "will-webflow-s-2025-pricing-changes-push-freelancers-out-f06aa8bcdee2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "40e87d345107dd44fae6bf1b3f41db46e98b4024f83a98f640f917a80baae08a",
+      "event_hash": "38b5eda3859ef0199f34900c740b5c112205c4fca18a24b5e72df7eb2e5e495f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "38b5eda3859ef0199f34900c740b5c112205c4fca18a24b5e72df7eb2e5e495f",
+      "event_hash": "dd6417540b85a17f23b22849c67930a2aa9c626bb1891042e6c27722bf5ffffb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "webflow-for-educators-discount-deprecation-4164fa21e9ce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "dd6417540b85a17f23b22849c67930a2aa9c626bb1891042e6c27722bf5ffffb",
+      "event_hash": "9a7bd14ffffa42a2010c1157312465e59172b1e9968386974d19739a6b4d5121"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "webflow-workspace-and-site-plans-overview-webflow-help-center-778ee4702f6c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9a7bd14ffffa42a2010c1157312465e59172b1e9968386974d19739a6b4d5121",
+      "event_hash": "3be6be57ce54b37b3f1399992220e4a666e042a8dcbb2cb3b3d2fd041dbc554a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "choose-a-workspace-plan-webflow-help-center-d553b75b3542",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3be6be57ce54b37b3f1399992220e4a666e042a8dcbb2cb3b3d2fd041dbc554a",
+      "event_hash": "fd3d60a3e219c159616b1b0dd444a34650e440f120f115d38605ce30917a9bce"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-plan-selector-webflow-0eaaf76e1bd0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fd3d60a3e219c159616b1b0dd444a34650e440f120f115d38605ce30917a9bce",
+      "event_hash": "4718fb0871c673d8e6cadef9d5b4066545e7d85419ed35c7fe63f1e9a2a52f93"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "introducing-webflow-foundations-webflow-updates-2b3b7222ead2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4718fb0871c673d8e6cadef9d5b4066545e7d85419ed35c7fe63f1e9a2a52f93",
+      "event_hash": "1af95e9b2e381aa8757ff5c540c28e2f2ec5743548bd510fcafac6fe307d11d1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "analyze-optimize-new-pricing-tiers-and-usage-updates-f9f2578c85e1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1af95e9b2e381aa8757ff5c540c28e2f2ec5743548bd510fcafac6fe307d11d1",
+      "event_hash": "96a3835c7554aca26802d528c730ca498ecfdfbe509aa82bee54b8e920ba7708"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "interactive-webflow-pricing-calculator-cash-your-flow-ff5ed2d47fce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "96a3835c7554aca26802d528c730ca498ecfdfbe509aa82bee54b8e920ba7708",
+      "event_hash": "a521b454fceb95533b6738c40c1a29fea6ab51bb774d55849c508a3d945f92ac"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "prepare-to-publish-your-site-webflow-university-courses-ede2df553082",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a521b454fceb95533b6738c40c1a29fea6ab51bb774d55849c508a3d945f92ac",
+      "event_hash": "bb3a7b8faca398186420b8c95a1c07c38ffd1a071316ff14dc8748ff8d112baf"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "intro-to-the-webflow-cms-webflow-help-center-4276ce830ea6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb3a7b8faca398186420b8c95a1c07c38ffd1a071316ff14dc8748ff8d112baf",
+      "event_hash": "48bd40d187241192056f19daf0e6cb3926472482fa9b565a032daf7f386d087a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "www-framer-com-a667b9067b4d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "48bd40d187241192056f19daf0e6cb3926472482fa9b565a032daf7f386d087a",
+      "event_hash": "f94850ca047d96ef95031daaee9bb77f2551b1616e944c1078c24f27a606af80"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "framer-pricing-09a61dcf2114",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f94850ca047d96ef95031daaee9bb77f2551b1616e944c1078c24f27a606af80",
+      "event_hash": "257bef08c7f1795e96717d874b6ef0d17fdf1c76320beb820462e9fc6796e0f3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "framer-help-framer-site-plans-overview-1e57d257d53f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "257bef08c7f1795e96717d874b6ef0d17fdf1c76320beb820462e9fc6796e0f3",
+      "event_hash": "aecf8bcca6a7d0f1eff6ed2bbd014a7f26f9a114513e9061dfd26e553ff8c606"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "simplified-pricing-framer-com-23d74c64587a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "aecf8bcca6a7d0f1eff6ed2bbd014a7f26f9a114513e9061dfd26e553ff8c606",
+      "event_hash": "d5cec19a9033598f4496427f9234fcdd70ae6e3aaaa0af4f5a2f3b07f01ef5b0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-compare-free-component-for-framer-194c06864281",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d5cec19a9033598f4496427f9234fcdd70ae6e3aaaa0af4f5a2f3b07f01ef5b0",
+      "event_hash": "ce57b899cae053f26b75d2b3e1ba2ec3abf8216c7f6b39e38f8b4673a58c8f66"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-components-for-framer-8cecd0874c8a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ce57b899cae053f26b75d2b3e1ba2ec3abf8216c7f6b39e38f8b4673a58c8f66",
+      "event_hash": "5e483c5279943a1e8a7f3ad89e83e7a39783a28164f68230a8c12234c44a29c3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-section-1-component-for-framer-659d78199612",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5e483c5279943a1e8a7f3ad89e83e7a39783a28164f68230a8c12234c44a29c3",
+      "event_hash": "3ad00fb6f6637d70b6bd35d1fbf7968db2f6559c7f1e6a04a6df231bff1392d4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-plan-card-free-component-for-framer-77ebf0997559",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3ad00fb6f6637d70b6bd35d1fbf7968db2f6559c7f1e6a04a6df231bff1392d4",
+      "event_hash": "0c13402096c41e26f302c961741072bd438f5ed693d9915d029b5ce1d0a50c41"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "framer-help-framer-subscription-pricing-and-charges-a340dc300d1f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0c13402096c41e26f302c961741072bd438f5ed693d9915d029b5ce1d0a50c41",
+      "event_hash": "b872d0ad2ae5fdbfbafac2c727ff0c8d3aadfef55bb9c8de39f19a8156d1e1e1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "framer-help-change-your-billing-cycle-c74d6580f5ce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b872d0ad2ae5fdbfbafac2c727ff0c8d3aadfef55bb9c8de39f19a8156d1e1e1",
+      "event_hash": "161b983e6e772750f07ea9c3b6f85c3b8251a8fa6342c2ba66c4d82197fe873e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "timeline-components-for-framer-a4acfdfbbaa1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "161b983e6e772750f07ea9c3b6f85c3b8251a8fa6342c2ba66c4d82197fe873e",
+      "event_hash": "e1bcc4ef3d5df168714c5f26b05103fe37dfd75ba8baa712685a1eeafb7f1828"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sandracreates-com-framer-gallery-b77582e0a536",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e1bcc4ef3d5df168714c5f26b05103fe37dfd75ba8baa712685a1eeafb7f1828",
+      "event_hash": "5bec40897396ab317b76a02f1c9236c7282661b6813613c1f2a1dff2dd8cb89d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "text-glow-hover-free-component-for-framer-c3a08759d0e4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5bec40897396ab317b76a02f1c9236c7282661b6813613c1f2a1dff2dd8cb89d",
+      "event_hash": "015b9e0bf89a7740e09204cb2ee9c2a7acc923666eee16ec5e527c5e45bf961d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "talve-free-website-template-for-framer-f66b33e733b7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "015b9e0bf89a7740e09204cb2ee9c2a7acc923666eee16ec5e527c5e45bf961d",
+      "event_hash": "04660e0a419aaa7347aa0c2556c616b07164d6bbb9bdd301d6a3a448d526b4c4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "framer-help-understanding-bandwidth-usage-e403719a9b8e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "04660e0a419aaa7347aa0c2556c616b07164d6bbb9bdd301d6a3a448d526b4c4",
+      "event_hash": "ecc4517f541d5091e54c2248d8c16a4612cf6b3eacccfb15162df788b072ef87"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:07.644837+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:framer.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "ecc4517f541d5091e54c2248d8c16a4612cf6b3eacccfb15162df788b072ef87",
+      "event_hash": "afab0a859e1bcc2ea7edf714a997f53ef5e9bc7a866b8f062e43de215de5031c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:framer.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "afab0a859e1bcc2ea7edf714a997f53ef5e9bc7a866b8f062e43de215de5031c",
+      "event_hash": "59a135aa0101db1ae63e4aa585a67cfc124dc7e90df730f297e591b0ffea0735"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:framer.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "59a135aa0101db1ae63e4aa585a67cfc124dc7e90df730f297e591b0ffea0735",
+      "event_hash": "e38951140f91232b08d199c0ba435e24c30be200f6083eae3973f987ae7769a9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:framer.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e38951140f91232b08d199c0ba435e24c30be200f6083eae3973f987ae7769a9",
+      "event_hash": "122796b40f95a350ee37fb7bbdde305647c0af7c3697a1ffe2378939d28aaa83"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:framer.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "122796b40f95a350ee37fb7bbdde305647c0af7c3697a1ffe2378939d28aaa83",
+      "event_hash": "0ca4b06acc330b41bfd7f50663fbee2fcfd5cb183bdd1707b3262ffea241502e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:descript.com/pricing Descript video editing pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0ca4b06acc330b41bfd7f50663fbee2fcfd5cb183bdd1707b3262ffea241502e",
+      "event_hash": "367a1a4f18cab59b2d33cb2ae17f99a0a4199b8b6ca6f92949af21969336866b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:descript.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "367a1a4f18cab59b2d33cb2ae17f99a0a4199b8b6ca6f92949af21969336866b",
+      "event_hash": "1abcff5c052a10a77bf1ac795a1b0ee7ce705db582ac2d9b4be462f691161f25"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:descript.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1abcff5c052a10a77bf1ac795a1b0ee7ce705db582ac2d9b4be462f691161f25",
+      "event_hash": "33146ab0234406701589f0553f293ca1cd8c7773e7777b9eb82d4db5a5b33ad2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:15.514414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:descript.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "33146ab0234406701589f0553f293ca1cd8c7773e7777b9eb82d4db5a5b33ad2",
+      "event_hash": "5b897744fb92f4e2a26204e68a2b4fcb3ffe532041b2070fa46784cc117dc73d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "12-things-you-must-include-in-your-employment-contractssso-and-user-pr-f6656d0c54c0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5b897744fb92f4e2a26204e68a2b4fcb3ffe532041b2070fa46784cc117dc73d",
+      "event_hash": "46e3273fe4b9ee966cb9a312d50d65e7d15ef990e4aeeb6835c1ce1d24cdb89e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/blog/must-include-things-in-contracts"
+          }
+        ],
+        "idea_id": "12-things-you-must-include-in-your-employment-contractssso-and-user-pr-f6656d0c54c0"
+      },
+      "previous_hash": "46e3273fe4b9ee966cb9a312d50d65e7d15ef990e4aeeb6835c1ce1d24cdb89e",
+      "event_hash": "722cc7fe71e05227fa3afea235eac114026ff7bef0ac332d2960d9efe2d2b4ee"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "7-benefits-of-contract-management-contractbookthe-new-era-of-contracts-93b2511b3cf7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "722cc7fe71e05227fa3afea235eac114026ff7bef0ac332d2960d9efe2d2b4ee",
+      "event_hash": "47f2f5e94267fe91136c72ced2cf8a183223db50c84be59bcbb29d5ebf8d93e3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/blog/contract-management-benefits"
+          }
+        ],
+        "idea_id": "7-benefits-of-contract-management-contractbookthe-new-era-of-contracts-93b2511b3cf7"
+      },
+      "previous_hash": "47f2f5e94267fe91136c72ced2cf8a183223db50c84be59bcbb29d5ebf8d93e3",
+      "event_hash": "2280334d6244c690d2384891ef6c72416d304a29582ca79f995060fa75dc4c65"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-creation-how-to-create-a-contract-contractbooklinked-contract-40f685c5081e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2280334d6244c690d2384891ef6c72416d304a29582ca79f995060fa75dc4c65",
+      "event_hash": "dbe040f0e1561d5a060269de9e49759bba6402a47c326888e4c6a4635e141513"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/blog/contract-creation"
+          }
+        ],
+        "idea_id": "contract-creation-how-to-create-a-contract-contractbooklinked-contract-40f685c5081e"
+      },
+      "previous_hash": "dbe040f0e1561d5a060269de9e49759bba6402a47c326888e4c6a4635e141513",
+      "event_hash": "4449daacbfd72a2f57d062c74f0fa8aebb96962970374621e6c6f314a6e31999"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contractbook-54dc34b49f0f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4449daacbfd72a2f57d062c74f0fa8aebb96962970374621e6c6f314a6e31999",
+      "event_hash": "aca162be01bb9db14d9449905db74754dc4c1c5727acd0f0168e38fab22a2169"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://contractbook.com/changelog/company-page-with-aggregate-usage-counts-and-settings"
+          }
+        ],
+        "idea_id": "contractbook-54dc34b49f0f"
+      },
+      "previous_hash": "aca162be01bb9db14d9449905db74754dc4c1c5727acd0f0168e38fab22a2169",
+      "event_hash": "2d9b6ff488f9987b928908b831872142264be8966e2f51ae76f73c40168f0bca"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "create-collaborate-sign-contractbook-83600025e634",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2d9b6ff488f9987b928908b831872142264be8966e2f51ae76f73c40168f0bca",
+      "event_hash": "794612b968ff0d69272e05b11b19a748d914647ef95e79731949cbe05a2cce62"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/product/create-contracts"
+          }
+        ],
+        "idea_id": "create-collaborate-sign-contractbook-83600025e634"
+      },
+      "previous_hash": "794612b968ff0d69272e05b11b19a748d914647ef95e79731949cbe05a2cce62",
+      "event_hash": "6201eb5b9babf516cb787aafd905a605b0bb6e1cf958e10e37c94f83ae7e57c6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "free-business-proposal-template-contractbook-com-1833dec7f594",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6201eb5b9babf516cb787aafd905a605b0bb6e1cf958e10e37c94f83ae7e57c6",
+      "event_hash": "c1b0db53c0faa73a5b19c3848f0cb78eb15cdddad174ce0cc8451f176558a36f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/sv/templates/business-proposal-template"
+          }
+        ],
+        "idea_id": "free-business-proposal-template-contractbook-com-1833dec7f594"
+      },
+      "previous_hash": "c1b0db53c0faa73a5b19c3848f0cb78eb15cdddad174ce0cc8451f176558a36f",
+      "event_hash": "74e593db4c20e0d6b2844e7e2a198beb34e85d47c3fe80e41b314d6ce5d0c163"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "free-contract-templates-for-hr-teams-1b225274b444",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "74e593db4c20e0d6b2844e7e2a198beb34e85d47c3fe80e41b314d6ce5d0c163",
+      "event_hash": "1500a32afdc92c26962f2c299d0ef6e1fd138090c5141b96ee07b3d6441166eb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://contractbook.com/template-category/hr"
+          }
+        ],
+        "idea_id": "free-contract-templates-for-hr-teams-1b225274b444"
+      },
+      "previous_hash": "1500a32afdc92c26962f2c299d0ef6e1fd138090c5141b96ee07b3d6441166eb",
+      "event_hash": "22070ba7e850f14cb1bf7fc30f78171a299bfa46852a01734553c64ee15dc1ff"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-write-a-contract-proposal-contractbook-71592031c162",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "22070ba7e850f14cb1bf7fc30f78171a299bfa46852a01734553c64ee15dc1ff",
+      "event_hash": "6fd2d83e0ab66bafee67c9206876d85493eadc9c5ce53536d84d2f0d3425d838"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/no/blog/contract-proposal"
+          }
+        ],
+        "idea_id": "how-to-write-a-contract-proposal-contractbook-71592031c162"
+      },
+      "previous_hash": "6fd2d83e0ab66bafee67c9206876d85493eadc9c5ce53536d84d2f0d3425d838",
+      "event_hash": "126b593c6158c0577279e0f422d9c99d8190ffc4ea43100bf17d790d19513ebb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hvad-er-en-swot-analyse-contractbook-989578a13e22",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "126b593c6158c0577279e0f422d9c99d8190ffc4ea43100bf17d790d19513ebb",
+      "event_hash": "b1314a763b03787356354e1dc02c0c43c5961d2a5150926b483e57e1f71d5b8d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/da/ordbog/swot-analyse"
+          }
+        ],
+        "idea_id": "hvad-er-en-swot-analyse-contractbook-989578a13e22"
+      },
+      "previous_hash": "b1314a763b03787356354e1dc02c0c43c5961d2a5150926b483e57e1f71d5b8d",
+      "event_hash": "b452593ce6c002903218f4e8bd088085befdde396c616277e2e3f60d87bab870"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hvad-er-et-forlig-contractbook-e417201f2235",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b452593ce6c002903218f4e8bd088085befdde396c616277e2e3f60d87bab870",
+      "event_hash": "c196a1b928465bc7ce068ac0e62a91b01e9a89d1c44e3d4041ba6ebc761774b7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/da/ordbog/forlig"
+          }
+        ],
+        "idea_id": "hvad-er-et-forlig-contractbook-e417201f2235"
+      },
+      "previous_hash": "c196a1b928465bc7ce068ac0e62a91b01e9a89d1c44e3d4041ba6ebc761774b7",
+      "event_hash": "8248a81bbd4ff25681daefd2f45770cca6074c31cd95b5f536ec1b7680679ae2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "learn-how-mutebox-reduced-time-spent-on-contracts-by-80-af298a3069e5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8248a81bbd4ff25681daefd2f45770cca6074c31cd95b5f536ec1b7680679ae2",
+      "event_hash": "464150772789aab028880357bdf825e5da177dcf84e4ccd4deafcd882e15f0b4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://contractbook.com/no/customers/mutebox"
+          }
+        ],
+        "idea_id": "learn-how-mutebox-reduced-time-spent-on-contracts-by-80-af298a3069e5"
+      },
+      "previous_hash": "464150772789aab028880357bdf825e5da177dcf84e4ccd4deafcd882e15f0b4",
+      "event_hash": "2605b705d26543f62102a33f5c2630d1c2a258fd10a4b16b955c9d0b17f12072"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linked-contracts-help-center-5eed870717c4",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2605b705d26543f62102a33f5c2630d1c2a258fd10a4b16b955c9d0b17f12072",
+      "event_hash": "7cd16fb369c3fda4e7b3ddbaa4d2ee2c6adb1132b9996a02da2df2477a256360"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://helpcenter.contractbook.com/kb/guide/en/linked-contracts-9h0gzAh6VF/Steps/6087362"
+          }
+        ],
+        "idea_id": "linked-contracts-help-center-5eed870717c4"
+      },
+      "previous_hash": "7cd16fb369c3fda4e7b3ddbaa4d2ee2c6adb1132b9996a02da2df2477a256360",
+      "event_hash": "ed509952aa2e236d67a0f1775bab20b2f98338f6a3d5766c07b451fd8fa7fd40"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linksquares-pricing-3e80e11de25d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ed509952aa2e236d67a0f1775bab20b2f98338f6a3d5766c07b451fd8fa7fd40",
+      "event_hash": "ce66729eb5c656942cd9e1854b3b0043b8811c88a3082ea9b2123f1d1b25c98b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://linksquares.com/pricing/"
+          }
+        ],
+        "idea_id": "linksquares-pricing-3e80e11de25d"
+      },
+      "previous_hash": "ce66729eb5c656942cd9e1854b3b0043b8811c88a3082ea9b2123f1d1b25c98b",
+      "event_hash": "c5a176ba92c63353cab90ec79ff6b81bb06411dc22db7dacee328cd4ef67c7b3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "save-time-with-ready-to-go-contract-templates-contractbookfree-contrac-426739e37f8c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c5a176ba92c63353cab90ec79ff6b81bb06411dc22db7dacee328cd4ef67c7b3",
+      "event_hash": "22d44d4726eabb57af3285d14e0e32beda32817648a28d4606b24194f085cbd0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/templates"
+          }
+        ],
+        "idea_id": "save-time-with-ready-to-go-contract-templates-contractbookfree-contrac-426739e37f8c"
+      },
+      "previous_hash": "22d44d4726eabb57af3285d14e0e32beda32817648a28d4606b24194f085cbd0",
+      "event_hash": "2da364d9aa9f2cedc20c450f87862a7651cb446f817101fdf29cb7edf4f94127"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sso-and-user-provisioning-help-center-86c2a7bb1678",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2da364d9aa9f2cedc20c450f87862a7651cb446f817101fdf29cb7edf4f94127",
+      "event_hash": "00621b93676b649846044dd5659eee14ce48edd30f84d8b19e3965b210efaa95"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://helpcenter.contractbook.com/kb/guide/en/sso-and-user-provisioning-PKlCQDiTaD/Steps/5910172"
+          }
+        ],
+        "idea_id": "sso-and-user-provisioning-help-center-86c2a7bb1678"
+      },
+      "previous_hash": "00621b93676b649846044dd5659eee14ce48edd30f84d8b19e3965b210efaa95",
+      "event_hash": "9decbf571e35402dcfe3fe26aa8de98ed49d0ea46c61c92f4df1059b916a07f7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "stay-on-top-of-key-dates-with-tasks-contractbook-com-67f3eb7c1525",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9decbf571e35402dcfe3fe26aa8de98ed49d0ea46c61c92f4df1059b916a07f7",
+      "event_hash": "0700787714c510b032a59effd24bb851037ee22c1e15c8cb0cae5e1a3dc47ce5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://contractbook.com/no/learn/tasks"
+          }
+        ],
+        "idea_id": "stay-on-top-of-key-dates-with-tasks-contractbook-com-67f3eb7c1525"
+      },
+      "previous_hash": "0700787714c510b032a59effd24bb851037ee22c1e15c8cb0cae5e1a3dc47ce5",
+      "event_hash": "5b9f8acb30ee9a9622bc30697dda5aa24697a0e2bc3d4441a608e7d153f42041"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-new-era-of-contracts-a-roadmap-for-2025-contractbook-comstay-on-to-9eb3237b1960",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5b9f8acb30ee9a9622bc30697dda5aa24697a0e2bc3d4441a608e7d153f42041",
+      "event_hash": "72cc0298ac2eb5729577f940f84a8c56389647473e269b138f6e2b185931f3cc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/da/blog/the-new-era-of-contracts-a-roadmap-for-2025"
+          }
+        ],
+        "idea_id": "the-new-era-of-contracts-a-roadmap-for-2025-contractbook-comstay-on-to-9eb3237b1960"
+      },
+      "previous_hash": "72cc0298ac2eb5729577f940f84a8c56389647473e269b138f6e2b185931f3cc",
+      "event_hash": "3ea5af3d824056342e4c5b5034fbb51bbd7ba3bafeb79d03589a98801d8af01c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understanding-your-plan-usage-flexibility-and-how-it-scales-b0c4cba72854",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3ea5af3d824056342e4c5b5034fbb51bbd7ba3bafeb79d03589a98801d8af01c",
+      "event_hash": "39fdda7d1a17dcd0ca611585247cb89c66d19be47bec88b36bc10acadf9cfffa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://helpcenter.contractbook.com/kb/guide/en/understanding-your-plan-usage-flexibility-and-how-it-scales-X5sDI7FBtu/Steps/5910162"
+          }
+        ],
+        "idea_id": "understanding-your-plan-usage-flexibility-and-how-it-scales-b0c4cba72854"
+      },
+      "previous_hash": "39fdda7d1a17dcd0ca611585247cb89c66d19be47bec88b36bc10acadf9cfffa",
+      "event_hash": "bb283ba07422c0ac7abde0b8b2100fb8960ed707433675018813d5ee3f893463"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-does-seniority-mean-contractbook-0de71da2d38d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bb283ba07422c0ac7abde0b8b2100fb8960ed707433675018813d5ee3f893463",
+      "event_hash": "4a8730a85687a735ac2a75cab22fb0d66c3edd7e7ceec7d77d7d0a22278fecb9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/sv/dictionary/seniority"
+          }
+        ],
+        "idea_id": "what-does-seniority-mean-contractbook-0de71da2d38d"
+      },
+      "previous_hash": "4a8730a85687a735ac2a75cab22fb0d66c3edd7e7ceec7d77d7d0a22278fecb9",
+      "event_hash": "39738748cef1cbb170302c91bb3c9778fda93fe252e7313563c08842ab4cedf7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-a-plaintiff-contractbook-d39d2ab114b9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "39738748cef1cbb170302c91bb3c9778fda93fe252e7313563c08842ab4cedf7",
+      "event_hash": "3643fc6279acce27e64bbea07b5fff754842943105693d97e4946ab7fa8ef5bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/dictionary/plaintiff"
+          }
+        ],
+        "idea_id": "what-is-a-plaintiff-contractbook-d39d2ab114b9"
+      },
+      "previous_hash": "3643fc6279acce27e64bbea07b5fff754842943105693d97e4946ab7fa8ef5bb",
+      "event_hash": "dfbbd4a48dac2bdd8bd8eb00af5793e7e9ba323c63e87b71d42cffc443ac24e1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-a-residential-lease-agreement-contractbook-b9f2b7a41753",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dfbbd4a48dac2bdd8bd8eb00af5793e7e9ba323c63e87b71d42cffc443ac24e1",
+      "event_hash": "3dbe3ad1dc6f64ff1743eb055682d1dccd0381055be34b415f9ab229206b783d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/no/dictionary/residential-lease-agreement"
+          }
+        ],
+        "idea_id": "what-is-a-residential-lease-agreement-contractbook-b9f2b7a41753"
+      },
+      "previous_hash": "3dbe3ad1dc6f64ff1743eb055682d1dccd0381055be34b415f9ab229206b783d",
+      "event_hash": "c477204566dbff29c58521585c10d2a19c720f683fb5ca7bb0420a38875fe14a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-competition-contractbook-e621aae5dd8d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c477204566dbff29c58521585c10d2a19c720f683fb5ca7bb0420a38875fe14a",
+      "event_hash": "96f5f2729b325e1a7a43d9814c05bffebfdfcf5096faecffa4a0a3a3ff06057c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/dictionary/competition"
+          }
+        ],
+        "idea_id": "what-is-competition-contractbook-e621aae5dd8d"
+      },
+      "previous_hash": "96f5f2729b325e1a7a43d9814c05bffebfdfcf5096faecffa4a0a3a3ff06057c",
+      "event_hash": "d808cba321d24c851ee7d6a15413fd56a9c5f22b70927c7aa3fefe24c7faa459"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-independent-contractor-agreement-contractbook-67e5e2967923",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d808cba321d24c851ee7d6a15413fd56a9c5f22b70927c7aa3fefe24c7faa459",
+      "event_hash": "5b21be1a8a96d4110967f324db41dae2bd4f6b22c61a42e7eb9d0de1ee814bfd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://contractbook.com/dictionary/independent-contractor-agreement"
+          }
+        ],
+        "idea_id": "what-is-independent-contractor-agreement-contractbook-67e5e2967923"
+      },
+      "previous_hash": "5b21be1a8a96d4110967f324db41dae2bd4f6b22c61a42e7eb9d0de1ee814bfd",
+      "event_hash": "98d8625b1cfa988c256b9babc1544e93730f9e87dc2ba53dfc855767634afb1d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "2025-year-in-review-linksquares-cf3381efff4a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "98d8625b1cfa988c256b9babc1544e93730f9e87dc2ba53dfc855767634afb1d",
+      "event_hash": "c83d2d65131474f9ee9b541cb8e887f38095ee79686ff815251839245dc05653"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://linksquares.com/inhouse-insights/linksquares-2025-year-in-review/"
+          }
+        ],
+        "idea_id": "2025-year-in-review-linksquares-cf3381efff4a"
+      },
+      "previous_hash": "c83d2d65131474f9ee9b541cb8e887f38095ee79686ff815251839245dc05653",
+      "event_hash": "fa45811f4e7c419b01707bec1abb82e316c2be62da104b08981ce56255c3e38e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "4-security-stipulations-to-demand-linksquares-b8e253162987",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fa45811f4e7c419b01707bec1abb82e316c2be62da104b08981ce56255c3e38e",
+      "event_hash": "2683d70911b18ee6808d70b759831da5e98442469c2d92842840fc8d9cebfe65"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "4-security-stipulations-to-demand-linksquares-b8e253162987",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2683d70911b18ee6808d70b759831da5e98442469c2d92842840fc8d9cebfe65",
+      "event_hash": "0a6be7ec5c24a7abd814451e0765e8685b30208741c51930864ef684cadaeaf8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "6-common-types-of-vendor-contracts-blog-linksquares-com-c50b78d0cb4e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0a6be7ec5c24a7abd814451e0765e8685b30208741c51930864ef684cadaeaf8",
+      "event_hash": "ecc21fbef6932c5b08a56014f2d9aa1720c7a305d0f575d3276b86c71d2e635e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://blog.linksquares.com/6-most-common-types-of-vendor-contracts"
+          }
+        ],
+        "idea_id": "6-common-types-of-vendor-contracts-blog-linksquares-com-c50b78d0cb4e"
+      },
+      "previous_hash": "ecc21fbef6932c5b08a56014f2d9aa1720c7a305d0f575d3276b86c71d2e635e",
+      "event_hash": "0fc8c8fb34d233b4866d6c63a5770affb5cb8d914e0944296e38d0c14e17b67f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "6-common-types-of-vendor-contracts-linksquares-com-b4a4be5f94a7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0fc8c8fb34d233b4866d6c63a5770affb5cb8d914e0944296e38d0c14e17b67f",
+      "event_hash": "6fb50bd2442d9f9dc95c8a34c165e57da5c095d26fdbbf75733126f335d128b7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "6-common-types-of-vendor-contracts-linksquares-com-b4a4be5f94a7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6fb50bd2442d9f9dc95c8a34c165e57da5c095d26fdbbf75733126f335d128b7",
+      "event_hash": "a91f3678a83b53f6237cabac8613bffe15c3884e9da1ac4f675b91b1576a4421"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "6-tips-for-smoother-contract-workflows-in-2023-linksquares-7b4fba714f7b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a91f3678a83b53f6237cabac8613bffe15c3884e9da1ac4f675b91b1576a4421",
+      "event_hash": "88668276cb44b03a17b7781a4e0d7c7ec327f58820a54b325772a927a962ff39"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://linksquares.com/inhouse-insights/6-tips-for-smoother-contract-workflows-in-2023/"
+          }
+        ],
+        "idea_id": "6-tips-for-smoother-contract-workflows-in-2023-linksquares-7b4fba714f7b"
+      },
+      "previous_hash": "88668276cb44b03a17b7781a4e0d7c7ec327f58820a54b325772a927a962ff39",
+      "event_hash": "d26e2c03ec499613efd2c3e26b01ce8c25fbbf296d58c667ba257bf10d02780b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "analyze-events-linksquares-help-center-46ac32e2f101",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d26e2c03ec499613efd2c3e26b01ce8c25fbbf296d58c667ba257bf10d02780b",
+      "event_hash": "dcbd7c5fdd10da7e2aa679349d1a3aab0ebb21b5db1bd3c4724b0739e1e7d7a2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.linksquares.com/hc/en-us/articles/1500000370422-Analyze-Events"
+          }
+        ],
+        "idea_id": "analyze-events-linksquares-help-center-46ac32e2f101"
+      },
+      "previous_hash": "dcbd7c5fdd10da7e2aa679349d1a3aab0ebb21b5db1bd3c4724b0739e1e7d7a2",
+      "event_hash": "6ca79d3250eda81e9c6affb55c90f9182b093ad2f86a4e773cbd619314342fe2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-enterprise-clm-software-2026-linksquares-com-fd851a4d0001",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6ca79d3250eda81e9c6affb55c90f9182b093ad2f86a4e773cbd619314342fe2",
+      "event_hash": "4a3cceeea49eec52f3d6e022183c8ae4db03e20f109a901c55818de44e6f0fcd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:23.968446+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "best-enterprise-clm-software-2026-linksquares-com-fd851a4d0001",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4a3cceeea49eec52f3d6e022183c8ae4db03e20f109a901c55818de44e6f0fcd",
+      "event_hash": "37482d9ffc1b256e7158e38e13ce536ad9b9a4135937c30b2654e7fd24fabaa2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clm-software-comparison-how-to-evaluate-vendors-side-by-side-e61c42994256",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "37482d9ffc1b256e7158e38e13ce536ad9b9a4135937c30b2654e7fd24fabaa2",
+      "event_hash": "5a07404bd634c3af6ccfaeb766faa076bfbb42a89e3285eff425bab3829a4b08"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://linksquares.com/inhouse-insights/clm-software-comparison-evaluating-vendors/"
+          }
+        ],
+        "idea_id": "clm-software-comparison-how-to-evaluate-vendors-side-by-side-e61c42994256"
+      },
+      "previous_hash": "5a07404bd634c3af6ccfaeb766faa076bfbb42a89e3285eff425bab3829a4b08",
+      "event_hash": "806deb2229dad3d7702c8491f172bd7d5bca1054158f7bc50128ef63c1eb2c7a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-lifecycle-management-clm-product-comparison-ce1dce19e404",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "806deb2229dad3d7702c8491f172bd7d5bca1054158f7bc50128ef63c1eb2c7a",
+      "event_hash": "632cb0bb03c0b4b432528dc950679d98b3a106627fd45143a639f8e8ab24d51d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://linksquares.com/library/g2-product-comparison-linksquares-ironclad/"
+          }
+        ],
+        "idea_id": "contract-lifecycle-management-clm-product-comparison-ce1dce19e404"
+      },
+      "previous_hash": "632cb0bb03c0b4b432528dc950679d98b3a106627fd45143a639f8e8ab24d51d",
+      "event_hash": "e400536831e531011dd03d8112fc905024ff80a2c124ca10687743ed41840488"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-management-roi-in-3-steps-linksquaresuser-generated-values-li-2b83cdcdc742",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e400536831e531011dd03d8112fc905024ff80a2c124ca10687743ed41840488",
+      "event_hash": "21b361063ff47e5eb720bdf23fe7b7eee3683d4d882ab37c06d75684f5d0de3d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://blog.linksquares.com/calculate-contract-management-softwares-roi"
+          }
+        ],
+        "idea_id": "contract-management-roi-in-3-steps-linksquaresuser-generated-values-li-2b83cdcdc742"
+      },
+      "previous_hash": "21b361063ff47e5eb720bdf23fe7b7eee3683d4d882ab37c06d75684f5d0de3d",
+      "event_hash": "531c1c32b730d4e677172b6a822b7abb7f4fe9554af835b92223cf8ac6e04152"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "editing-agreement-names-linksquares-help-center-c3c05dc5f7d0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "531c1c32b730d4e677172b6a822b7abb7f4fe9554af835b92223cf8ac6e04152",
+      "event_hash": "63db445c795fa612d33fa91ad3cb29e5ea43f1581841d1280cfd40834b8038c0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.linksquares.com/hc/en-us/articles/360050791173-Editing-Agreement-Names"
+          }
+        ],
+        "idea_id": "editing-agreement-names-linksquares-help-center-c3c05dc5f7d0"
+      },
+      "previous_hash": "63db445c795fa612d33fa91ad3cb29e5ea43f1581841d1280cfd40834b8038c0",
+      "event_hash": "0378b7c28c04ec6a8c50078e0291a8275368e2354d79ea01f855666cb9fe22ed"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-prevent-revenue-leakage-due-to-auto-renewals-a87d0f10decd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0378b7c28c04ec6a8c50078e0291a8275368e2354d79ea01f855666cb9fe22ed",
+      "event_hash": "51b4347971b81cdd6a9bcd7d6dfc85eaf2f92557ede2ae99305e563656dec393"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://linksquares.com/inhouse-insights/how-to-prevent-revenue-leakage-due-to-auto-renewals/"
+          }
+        ],
+        "idea_id": "how-to-prevent-revenue-leakage-due-to-auto-renewals-a87d0f10decd"
+      },
+      "previous_hash": "51b4347971b81cdd6a9bcd7d6dfc85eaf2f92557ede2ae99305e563656dec393",
+      "event_hash": "9f3936f00906e42aab8ca8e3dccecfba72cd556d4127d1ab13e89d6806f9de54"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "libor-transition-2023-updates-d5d52a2361d2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9f3936f00906e42aab8ca8e3dccecfba72cd556d4127d1ab13e89d6806f9de54",
+      "event_hash": "b0f495531a3c2d6698ec84c7d457405fd9688df04cf3100640edf3dfb876b8ab"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://blog.linksquares.com/libor-transition-2023-updates"
+          }
+        ],
+        "idea_id": "libor-transition-2023-updates-d5d52a2361d2"
+      },
+      "previous_hash": "b0f495531a3c2d6698ec84c7d457405fd9688df04cf3100640edf3dfb876b8ab",
+      "event_hash": "983cc3a156046871a71b334e8d9abb979ae0ab519ad65217a75ce0dd21245f1b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linksquares-83532bf2c6d1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "983cc3a156046871a71b334e8d9abb979ae0ab519ad65217a75ce0dd21245f1b",
+      "event_hash": "ec3c0edafc8be102b14affbe0b6177ca91201fe39ceb66594bbc8e13d982e25a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://mvm.linksquares.com/agreements"
+          }
+        ],
+        "idea_id": "linksquares-83532bf2c6d1"
+      },
+      "previous_hash": "ec3c0edafc8be102b14affbe0b6177ca91201fe39ceb66594bbc8e13d982e25a",
+      "event_hash": "1fd6f4dd95b3316f6804174fab7bbed7c01e73b916b9153c4ec0fd75b7ba39b3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linksquares-announces-general-availability-of-all-agentic-clm-f92ba7bfcf69",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1fd6f4dd95b3316f6804174fab7bbed7c01e73b916b9153c4ec0fd75b7ba39b3",
+      "event_hash": "664624bf3b8774893fc61758ec184e8ff3123f7ad9357c195c26ad6f5488a340"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://linksquares.com/inhouse-insights/all-agentic-clm-platform-generally-available/"
+          }
+        ],
+        "idea_id": "linksquares-announces-general-availability-of-all-agentic-clm-f92ba7bfcf69"
+      },
+      "previous_hash": "664624bf3b8774893fc61758ec184e8ff3123f7ad9357c195c26ad6f5488a340",
+      "event_hash": "d94c1a5ce4dc0d59c5b46534300f2dec0b8360e2170f029ecefbe12d0ac07d9e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "navigating-unlimited-liability-linksquares-7b12897fe999",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d94c1a5ce4dc0d59c5b46534300f2dec0b8360e2170f029ecefbe12d0ac07d9e",
+      "event_hash": "9bcc3fa18628fe103bce5dfff261b3a68d30d7a91f28c6316628780d767f8015"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://linksquares.com/inhouse-insights/unlimited-liability-examples/"
+          }
+        ],
+        "idea_id": "navigating-unlimited-liability-linksquares-7b12897fe999"
+      },
+      "previous_hash": "9bcc3fa18628fe103bce5dfff261b3a68d30d7a91f28c6316628780d767f8015",
+      "event_hash": "3dac2794c09bcaef8ff260c223ac6779368b1dd26d1ddc7697dabe5e07c6cec9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "november-2025-release-roundup-7541487d01ca",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3dac2794c09bcaef8ff260c223ac6779368b1dd26d1ddc7697dabe5e07c6cec9",
+      "event_hash": "2ef4572b878f48c8c26c5dee23b8f2b37fb0134b99fdc1c91b178874478958c7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://release.linksquares.com/november-2025-release-roundup"
+          }
+        ],
+        "idea_id": "november-2025-release-roundup-7541487d01ca"
+      },
+      "previous_hash": "2ef4572b878f48c8c26c5dee23b8f2b37fb0134b99fdc1c91b178874478958c7",
+      "event_hash": "bbd351d6aa91ea404cc7c9a11f0ef04f6454d36652f4501e7411e93519e66f10"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "peregrine-hospitality-finds-cross-team-visibility-with-3fc0faf547bc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bbd351d6aa91ea404cc7c9a11f0ef04f6454d36652f4501e7411e93519e66f10",
+      "event_hash": "67ed794c67902a512d0947bbabd96c1fbd3d5fb7eea44224d8f5460ef213fab9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://linksquares.com/inhouse-insights/peregrine-hospitality-finds-cross-team-visibility-with-linksquares/"
+          }
+        ],
+        "idea_id": "peregrine-hospitality-finds-cross-team-visibility-with-3fc0faf547bc"
+      },
+      "previous_hash": "67ed794c67902a512d0947bbabd96c1fbd3d5fb7eea44224d8f5460ef213fab9",
+      "event_hash": "ca15d1934bf61b523ae821075796c786d0d61b52bdc0dcb65aa5553c5df68b1f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "q2-2026-release-roundup-57b407559976",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ca15d1934bf61b523ae821075796c786d0d61b52bdc0dcb65aa5553c5df68b1f",
+      "event_hash": "95e9d92ea2e6ccff40d68dd7dab1c792e9a5663c1fbc55e2c21861f1fd9ced4b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://release.linksquares.com/q2-2026-release-roundup"
+          }
+        ],
+        "idea_id": "q2-2026-release-roundup-57b407559976"
+      },
+      "previous_hash": "95e9d92ea2e6ccff40d68dd7dab1c792e9a5663c1fbc55e2c21861f1fd9ced4b",
+      "event_hash": "3d0e0552463142c6478be1c80c9de45655ba703f9b3611555f5a4b19c24cef73"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "smart-values-linksquares-help-center-b4c627a565e8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3d0e0552463142c6478be1c80c9de45655ba703f9b3611555f5a4b19c24cef73",
+      "event_hash": "b54e377d4adcb7df7cac18e049dcd70fd26d4925902c774ac95f8a4aed9bce2c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.linksquares.com/hc/en-us/articles/360001102754-Smart-Values"
+          }
+        ],
+        "idea_id": "smart-values-linksquares-help-center-b4c627a565e8"
+      },
+      "previous_hash": "b54e377d4adcb7df7cac18e049dcd70fd26d4925902c774ac95f8a4aed9bce2c",
+      "event_hash": "5d0b4292782ac0321865fcff79769583d9465c78ddb5987b9a2ed754cee115c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "speed-up-contract-drafting-with-the-microsoft-word-add-in-a5640babc9aa",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5d0b4292782ac0321865fcff79769583d9465c78ddb5987b9a2ed754cee115c2",
+      "event_hash": "16b6e3ac897c5657a13c102c9bb126472265116ec48341721a38867ecd264a36"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://linksquares.com/events/speed-up-contracting-with-finalize-word-add-in/"
+          }
+        ],
+        "idea_id": "speed-up-contract-drafting-with-the-microsoft-word-add-in-a5640babc9aa"
+      },
+      "previous_hash": "16b6e3ac897c5657a13c102c9bb126472265116ec48341721a38867ecd264a36",
+      "event_hash": "f8ba01c6320a128ae46efbd958f3ebd3f54fdb8a03e472ffdce20e891cd69fcd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "user-generated-values-linksquares-help-center-a502d30ad636",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f8ba01c6320a128ae46efbd958f3ebd3f54fdb8a03e472ffdce20e891cd69fcd",
+      "event_hash": "dc5521ad1fbd17cc286ef2a8c543d0187f647a8bd8ead0ac74f4f9a00eb1728a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.linksquares.com/hc/en-us/articles/360025964093-User-Generated-Values"
+          }
+        ],
+        "idea_id": "user-generated-values-linksquares-help-center-a502d30ad636"
+      },
+      "previous_hash": "dc5521ad1fbd17cc286ef2a8c543d0187f647a8bd8ead0ac74f4f9a00eb1728a",
+      "event_hash": "6093a61fceaefe5338df8512111e9dbaeaa516248a406026558820dd8e2817b1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "watch-our-webinar-linksquares-com-de4868e6d9bf",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6093a61fceaefe5338df8512111e9dbaeaa516248a406026558820dd8e2817b1",
+      "event_hash": "3e0cd40383c48c888fa51d1c849a93c45d1245420657df0ff001758e7c65139b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://linksquares.com/events/Whats-New-in-LinkSquares/"
+          }
+        ],
+        "idea_id": "watch-our-webinar-linksquares-com-de4868e6d9bf"
+      },
+      "previous_hash": "3e0cd40383c48c888fa51d1c849a93c45d1245420657df0ff001758e7c65139b",
+      "event_hash": "414f8a746f67434fbb8fcc855e858ffc496db701b97b1d11c2d4fd91f0a3c477"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-vendor-contract-management-best-practices-tools-a09a33cb60d0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "414f8a746f67434fbb8fcc855e858ffc496db701b97b1d11c2d4fd91f0a3c477",
+      "event_hash": "90c8abfe309eccf9455bfd5f8562ffba22d4a03e9e165d44e016a383c0991c22"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://blog.linksquares.com/how-to-manage-vendor-contracts"
+          }
+        ],
+        "idea_id": "what-is-vendor-contract-management-best-practices-tools-a09a33cb60d0"
+      },
+      "previous_hash": "90c8abfe309eccf9455bfd5f8562ffba22d4a03e9e165d44e016a383c0991c22",
+      "event_hash": "6f452884cad08c2ac84cd579ce5bba646d06f4f91c6947e9f3f4551d1e2d7edf"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "analyze-optimize-new-pricing-tiers-and-usage-updates-f9f2578c85e1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6f452884cad08c2ac84cd579ce5bba646d06f4f91c6947e9f3f4551d1e2d7edf",
+      "event_hash": "8aeccbd3f408ea87804ca64799aff44f0a03ce9e748a74d76be1da1ebb48fa06"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://webflow.com/updates/analyze-optimize-new-pricing-tiers-and-usage-updates"
+          }
+        ],
+        "idea_id": "analyze-optimize-new-pricing-tiers-and-usage-updates-f9f2578c85e1"
+      },
+      "previous_hash": "8aeccbd3f408ea87804ca64799aff44f0a03ce9e748a74d76be1da1ebb48fa06",
+      "event_hash": "bcca304ee2d253bc2b0bc7bc49e2da1c28b7113925531510fde59b23bacf3bd7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "choose-a-workspace-plan-webflow-help-center-d553b75b3542",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bcca304ee2d253bc2b0bc7bc49e2da1c28b7113925531510fde59b23bacf3bd7",
+      "event_hash": "a45b2589313409aa9e75e0907a2d8622a26a1b56dc9d4950ab15d48839d8a453"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.webflow.com/hc/en-us/articles/33961218263059-Choose-a-Workspace-plan"
+          }
+        ],
+        "idea_id": "choose-a-workspace-plan-webflow-help-center-d553b75b3542"
+      },
+      "previous_hash": "a45b2589313409aa9e75e0907a2d8622a26a1b56dc9d4950ab15d48839d8a453",
+      "event_hash": "5136c4d4f45210f7d708b21bf80e479d7cc3b03be39e2b86b7d79fb02028ced6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "framer-help-change-your-billing-cycle-c74d6580f5ce",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5136c4d4f45210f7d708b21bf80e479d7cc3b03be39e2b86b7d79fb02028ced6",
+      "event_hash": "13db12cee76946c2ca46ad0da2b2696e6438568b0109df533f7d0779a45f84c3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "framer-help-change-your-billing-cycle-c74d6580f5ce",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "13db12cee76946c2ca46ad0da2b2696e6438568b0109df533f7d0779a45f84c3",
+      "event_hash": "5e59f2ab5c84a82068e25348ab55354cd37386b00806b2ea3e37d56c10d15520"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "framer-help-framer-site-plans-overview-1e57d257d53f",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5e59f2ab5c84a82068e25348ab55354cd37386b00806b2ea3e37d56c10d15520",
+      "event_hash": "7b39b7d650cd8f06db6ae1898be6a360c4b5aaf96abf06786c5c723309642dc0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "framer-help-framer-site-plans-overview-1e57d257d53f",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7b39b7d650cd8f06db6ae1898be6a360c4b5aaf96abf06786c5c723309642dc0",
+      "event_hash": "fa086e6ed6ad4e23dfb21d25288ff8a70b8460807887bc07f351d92ef82c2845"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "framer-help-framer-subscription-pricing-and-charges-a340dc300d1f",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fa086e6ed6ad4e23dfb21d25288ff8a70b8460807887bc07f351d92ef82c2845",
+      "event_hash": "70a5c4184466595e7604cf7398df257bcbab9769c11b62e942017afd8bc14d29"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "framer-help-framer-subscription-pricing-and-charges-a340dc300d1f",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "70a5c4184466595e7604cf7398df257bcbab9769c11b62e942017afd8bc14d29",
+      "event_hash": "39fa5251a5bc38345200a8850fe5020080f52cea27e7bc211523230ff295ab27"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "framer-help-understanding-bandwidth-usage-e403719a9b8e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "39fa5251a5bc38345200a8850fe5020080f52cea27e7bc211523230ff295ab27",
+      "event_hash": "7bf9219cbcdd62c333e5f16b5121ec48e1fc74074c5904578da17ee32f21e0dd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "framer-help-understanding-bandwidth-usage-e403719a9b8e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7bf9219cbcdd62c333e5f16b5121ec48e1fc74074c5904578da17ee32f21e0dd",
+      "event_hash": "bb7fc680c743d2a9e6c0a22740771ae101bbcd6e340e8a57e4169f36badf0b52"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "framer-pricing-09a61dcf2114",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bb7fc680c743d2a9e6c0a22740771ae101bbcd6e340e8a57e4169f36badf0b52",
+      "event_hash": "f392d5ccf10b8ecb1c7598612298d03ff16b6d5baf91bc888c7ba1bf6c7bec59"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.framer.com/pricing"
+          }
+        ],
+        "idea_id": "framer-pricing-09a61dcf2114"
+      },
+      "previous_hash": "f392d5ccf10b8ecb1c7598612298d03ff16b6d5baf91bc888c7ba1bf6c7bec59",
+      "event_hash": "7c580a2da35f6bb62e0e6a117359019599a446368d9b2940408df1c7ea708e23"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "interactive-webflow-pricing-calculator-cash-your-flow-ff5ed2d47fce",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7c580a2da35f6bb62e0e6a117359019599a446368d9b2940408df1c7ea708e23",
+      "event_hash": "a5bbe3b49063eaf00fb25e4c5b49cb4a76918ec9e1a7bc9252a89634085a914d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://webflow.com/made-in-webflow/website/what-should-you-charge-for-webflow"
+          }
+        ],
+        "idea_id": "interactive-webflow-pricing-calculator-cash-your-flow-ff5ed2d47fce"
+      },
+      "previous_hash": "a5bbe3b49063eaf00fb25e4c5b49cb4a76918ec9e1a7bc9252a89634085a914d",
+      "event_hash": "360611423e734ee37eb92c5db91c40a879da3fad38a96bf1eeb605a7ef6bb752"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "intro-to-the-webflow-cms-webflow-help-center-4276ce830ea6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "360611423e734ee37eb92c5db91c40a879da3fad38a96bf1eeb605a7ef6bb752",
+      "event_hash": "14be6864a99dbd1f57566536d591dadc6704362bb976f87aad0e873d6c14e5b5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.webflow.com/hc/en-us/articles/33961307099027-Intro-to-the-Webflow-CMS"
+          }
+        ],
+        "idea_id": "intro-to-the-webflow-cms-webflow-help-center-4276ce830ea6"
+      },
+      "previous_hash": "14be6864a99dbd1f57566536d591dadc6704362bb976f87aad0e873d6c14e5b5",
+      "event_hash": "cbddf7d9a5047f07b83316a502339390da7562a07d796a4161187303e87d0c01"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "introducing-webflow-foundations-webflow-updates-2b3b7222ead2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cbddf7d9a5047f07b83316a502339390da7562a07d796a4161187303e87d0c01",
+      "event_hash": "78e344d6f7b363ff388e8b51e31cf5e523fedbaacb966ece756083330f7e9b4e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://webflow.com/updates/webflow-foundations"
+          }
+        ],
+        "idea_id": "introducing-webflow-foundations-webflow-updates-2b3b7222ead2"
+      },
+      "previous_hash": "78e344d6f7b363ff388e8b51e31cf5e523fedbaacb966ece756083330f7e9b4e",
+      "event_hash": "339c491b2529967d82053e865616fe595ef9f016222405f5d895cd4ffa3c3d46"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "prepare-to-publish-your-site-webflow-university-courses-ede2df553082",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "339c491b2529967d82053e865616fe595ef9f016222405f5d895cd4ffa3c3d46",
+      "event_hash": "eacc7e5ee58a0d11f51ecdea172e37d9bb47ad0963a5503630994b6b02d0f0e6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://university.webflow.com/courses/prepare-to-publish-your-webflow-site"
+          }
+        ],
+        "idea_id": "prepare-to-publish-your-site-webflow-university-courses-ede2df553082"
+      },
+      "previous_hash": "eacc7e5ee58a0d11f51ecdea172e37d9bb47ad0963a5503630994b6b02d0f0e6",
+      "event_hash": "70a459245abbbb13059dc7b666e7b402a1b1c4e18e46c8b00d29cd0f940bc3b9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-compare-free-component-for-framer-194c06864281",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "70a459245abbbb13059dc7b666e7b402a1b1c4e18e46c8b00d29cd0f940bc3b9",
+      "event_hash": "a9c7aac25dc8dda530f7bda421f52b37da4536f110469d628aded3abdeaaa916"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-compare-free-component-for-framer-194c06864281",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a9c7aac25dc8dda530f7bda421f52b37da4536f110469d628aded3abdeaaa916",
+      "event_hash": "7b4f4b13fdd12c4cc04c97536864eb3d056be1767d485a27f8f655456b18cf5b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-components-for-framer-8cecd0874c8a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7b4f4b13fdd12c4cc04c97536864eb3d056be1767d485a27f8f655456b18cf5b",
+      "event_hash": "287e758ea6ec7666e836807d89ed046b1e6af35f17a0ee079313ed3c68f5e3df"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:38.131786+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-components-for-framer-8cecd0874c8a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "287e758ea6ec7666e836807d89ed046b1e6af35f17a0ee079313ed3c68f5e3df",
+      "event_hash": "1a7f13d8f4ee8d9fcefe06885ab12ea37557efaf26ce203de4ed90b74554f751"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-plan-card-free-component-for-framer-77ebf0997559",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1a7f13d8f4ee8d9fcefe06885ab12ea37557efaf26ce203de4ed90b74554f751",
+      "event_hash": "3759628f71c803e4f838949d546762d307865f7b38e513c71b7184491762ea56"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.framer.com/marketplace/components/plancard/"
+          }
+        ],
+        "idea_id": "pricing-plan-card-free-component-for-framer-77ebf0997559"
+      },
+      "previous_hash": "3759628f71c803e4f838949d546762d307865f7b38e513c71b7184491762ea56",
+      "event_hash": "e23e46621089c486b7248b9ad586b4968b7cbed75d105c889365e3ff42ce92eb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-plan-selector-webflow-0eaaf76e1bd0",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e23e46621089c486b7248b9ad586b4968b7cbed75d105c889365e3ff42ce92eb",
+      "event_hash": "91edd7bf4f2748c1208d39c18a6a1229bcce9de7e376dc0307a9d4af5e11caba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-plan-selector-webflow-0eaaf76e1bd0",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "91edd7bf4f2748c1208d39c18a6a1229bcce9de7e376dc0307a9d4af5e11caba",
+      "event_hash": "3b0596df430c0d77d5648d3149b9bdb07420aec0d16d1c5e69e412e0e0075b2b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-section-1-component-for-framer-659d78199612",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3b0596df430c0d77d5648d3149b9bdb07420aec0d16d1c5e69e412e0e0075b2b",
+      "event_hash": "3eadfb29df15f67ef72d41db8a71f44eaad1b51da10568caf8b802cceeab199a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-section-1-component-for-framer-659d78199612",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3eadfb29df15f67ef72d41db8a71f44eaad1b51da10568caf8b802cceeab199a",
+      "event_hash": "b46f596a237144b1bf777bc6a19b851749eb20e8f12af2359f75a7d3cd49e795"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b46f596a237144b1bf777bc6a19b851749eb20e8f12af2359f75a7d3cd49e795",
+      "event_hash": "7b2e79e4888f969753e040e8a59e8a1f4f5f8ea9659668b6f0b7252314ada6d0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7b2e79e4888f969753e040e8a59e8a1f4f5f8ea9659668b6f0b7252314ada6d0",
+      "event_hash": "8e7bd50e679747db15ff49d7f078e160aee839396108ef8ddfa3133d08a3f5c1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sandracreates-com-framer-gallery-b77582e0a536",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8e7bd50e679747db15ff49d7f078e160aee839396108ef8ddfa3133d08a3f5c1",
+      "event_hash": "6377ce655c1fba1944fe80f4dc4e0a5c27e355b373484c254527e8a9d03a9110"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.framer.com/community/gallery/sandracreates-com/"
+          }
+        ],
+        "idea_id": "sandracreates-com-framer-gallery-b77582e0a536"
+      },
+      "previous_hash": "6377ce655c1fba1944fe80f4dc4e0a5c27e355b373484c254527e8a9d03a9110",
+      "event_hash": "854e4fcbdd1d86eba61cadfc1be3167400769f441db2a35cdce0f3560a829438"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "simplified-pricing-framer-com-23d74c64587a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "854e4fcbdd1d86eba61cadfc1be3167400769f441db2a35cdce0f3560a829438",
+      "event_hash": "ef0c8398b9d101bf1cde20b16b32a3a0a519abf905bdee8187d3042241c349d0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.framer.com/blog/pricing-update/"
+          }
+        ],
+        "idea_id": "simplified-pricing-framer-com-23d74c64587a"
+      },
+      "previous_hash": "ef0c8398b9d101bf1cde20b16b32a3a0a519abf905bdee8187d3042241c349d0",
+      "event_hash": "4a8a8d6fdbdc65ea1249bf848c570fb637ef1298f4c25d3531b4ab5eb3da46b3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "talve-free-website-template-for-framer-f66b33e733b7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4a8a8d6fdbdc65ea1249bf848c570fb637ef1298f4c25d3531b4ab5eb3da46b3",
+      "event_hash": "00bdeea51524e2707445364a306ea82b030320b1a41c79696a6e80d3c20896ce"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.framer.com/marketplace/templates/talve/"
+          }
+        ],
+        "idea_id": "talve-free-website-template-for-framer-f66b33e733b7"
+      },
+      "previous_hash": "00bdeea51524e2707445364a306ea82b030320b1a41c79696a6e80d3c20896ce",
+      "event_hash": "2e9c2068e9dc32e22e85406e18e73fef98b7cc72588b16ffeb5448c41b4e3f8b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "text-glow-hover-free-component-for-framer-c3a08759d0e4",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2e9c2068e9dc32e22e85406e18e73fef98b7cc72588b16ffeb5448c41b4e3f8b",
+      "event_hash": "b422055fb7f7467aafa5e1272e4802fe5efddfeb2efb7764138157fb925d9b32"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.framer.com/marketplace/components/text-glow-hover/"
+          }
+        ],
+        "idea_id": "text-glow-hover-free-component-for-framer-c3a08759d0e4"
+      },
+      "previous_hash": "b422055fb7f7467aafa5e1272e4802fe5efddfeb2efb7764138157fb925d9b32",
+      "event_hash": "49e249916e6313619176461a2dc5fd92e27eebcd42a0fd064d46d2eaae9ea1f9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "timeline-components-for-framer-a4acfdfbbaa1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "49e249916e6313619176461a2dc5fd92e27eebcd42a0fd064d46d2eaae9ea1f9",
+      "event_hash": "48ea014ab74a4616d0dcaec7785852fefe1f9ae3016722e6664ae32fabc10b41"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.framer.com/marketplace/components/tags/timeline/"
+          }
+        ],
+        "idea_id": "timeline-components-for-framer-a4acfdfbbaa1"
+      },
+      "previous_hash": "48ea014ab74a4616d0dcaec7785852fefe1f9ae3016722e6664ae32fabc10b41",
+      "event_hash": "5a22e38f196a29e659732880f75b6759a5d6d27e4e3bc67144314cd1b9e2348d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "updated-pricing-and-simplified-plans-for-may-2026-webflow-fe1e62eb6564",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5a22e38f196a29e659732880f75b6759a5d6d27e4e3bc67144314cd1b9e2348d",
+      "event_hash": "a540e40c0b0a1e3aab3aed6bc961e234041632e75eff083121108950a024575d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.webflow.com/hc/en-us/articles/51059955082387-Updated-pricing-and-simplified-plans-for-May-2026"
+          }
+        ],
+        "idea_id": "updated-pricing-and-simplified-plans-for-may-2026-webflow-fe1e62eb6564"
+      },
+      "previous_hash": "a540e40c0b0a1e3aab3aed6bc961e234041632e75eff083121108950a024575d",
+      "event_hash": "ed277003a44f87dbb4b3e064ee4da136fb6b14ed50831d8075a31cfcef245a07"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "updated-pricing-and-simplified-plans-webflow-updates-9ab5d448f993",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ed277003a44f87dbb4b3e064ee4da136fb6b14ed50831d8075a31cfcef245a07",
+      "event_hash": "9e551597b6bf93ff05942b1cdbdc4c312f22c10e20ce964f9c6c931124733c03"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "updated-pricing-and-simplified-plans-webflow-updates-9ab5d448f993",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9e551597b6bf93ff05942b1cdbdc4c312f22c10e20ce964f9c6c931124733c03",
+      "event_hash": "5ac21e565df4ceb873da36292de2d509c0bedf040bd92907b216ea56731aecce"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "we-re-updating-our-pricing-and-simplifying-our-plans-at-the-81cbb8b67a55",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5ac21e565df4ceb873da36292de2d509c0bedf040bd92907b216ea56731aecce",
+      "event_hash": "a273b224ab30dbfda14740bc31f9b684ba0d0556daded3ce3fb4091410bf8b2f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://webflow.com/blog/simplified-plans-and-updated-pricing-2026"
+          }
+        ],
+        "idea_id": "we-re-updating-our-pricing-and-simplifying-our-plans-at-the-81cbb8b67a55"
+      },
+      "previous_hash": "a273b224ab30dbfda14740bc31f9b684ba0d0556daded3ce3fb4091410bf8b2f",
+      "event_hash": "197d41ec359b915afa1eda493f288f4cf0a39d6660d8473de8c5988ca572322b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "webflow-for-educators-discount-deprecation-4164fa21e9ce",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "197d41ec359b915afa1eda493f288f4cf0a39d6660d8473de8c5988ca572322b",
+      "event_hash": "ca6f402dead86508414fc40ed82da6fbe5b266a201242df777e8982947082f31"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.webflow.com/hc/en-us/articles/33961218009875-Webflow-for-educators-discount-deprecation"
+          }
+        ],
+        "idea_id": "webflow-for-educators-discount-deprecation-4164fa21e9ce"
+      },
+      "previous_hash": "ca6f402dead86508414fc40ed82da6fbe5b266a201242df777e8982947082f31",
+      "event_hash": "01a9010cf662fab38ccd47689e9d652d298d7a9a70cf2790b52deb61bbf58c7d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "webflow-workspace-and-site-plans-overview-webflow-help-center-778ee4702f6c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "01a9010cf662fab38ccd47689e9d652d298d7a9a70cf2790b52deb61bbf58c7d",
+      "event_hash": "fc351ea7639635f5e7f83f7ce21082d37539f5d2b9c6b68164d6aac7880dab3e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.webflow.com/hc/en-us/articles/33961379128723-Webflow-Workspace-and-Site-plans-overview"
+          }
+        ],
+        "idea_id": "webflow-workspace-and-site-plans-overview-webflow-help-center-778ee4702f6c"
+      },
+      "previous_hash": "fc351ea7639635f5e7f83f7ce21082d37539f5d2b9c6b68164d6aac7880dab3e",
+      "event_hash": "c47841686b850dd8770b6343fa91bd77dd69ec209196bee3e179b9d1d136a498"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "will-webflow-s-2025-pricing-changes-push-freelancers-out-f06aa8bcdee2",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c47841686b850dd8770b6343fa91bd77dd69ec209196bee3e179b9d1d136a498",
+      "event_hash": "032efe29f8218e156bf413cf48f34b5912762ac16e2580ced7b19ac51c7ca6a0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "will-webflow-s-2025-pricing-changes-push-freelancers-out-f06aa8bcdee2",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "032efe29f8218e156bf413cf48f34b5912762ac16e2580ced7b19ac51c7ca6a0",
+      "event_hash": "dd7fd6dbbaa0166377e09b9e5efc5bdea37b2016db0de754cf2773d3f98cfd3c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "www-framer-com-a667b9067b4d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dd7fd6dbbaa0166377e09b9e5efc5bdea37b2016db0de754cf2773d3f98cfd3c",
+      "event_hash": "f5b49cabd7f6ed4c9a8b2826c9370261d07333b456030a306d72b97b2e18dd63"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:45:48.073316+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.framer.com/pricing/personal?region=canada"
+          }
+        ],
+        "idea_id": "www-framer-com-a667b9067b4d"
+      },
+      "previous_hash": "f5b49cabd7f6ed4c9a8b2826c9370261d07333b456030a306d72b97b2e18dd63",
+      "event_hash": "dd0d2a1da0f797a3a1408954fd82efa64d2bf4722db0527d0f06831aa3a916a9"
     }
   ]
 }
