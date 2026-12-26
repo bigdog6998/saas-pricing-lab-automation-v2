@@ -175,7 +175,8 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     # Advance past every query actually attempted. Failed prompts remain in the
     # audit trail and are retried after the rotation wraps; one persistently
     # empty query must not starve the rest of the catalogue.
-    all_queries_failed = bool(attempted_queries) and successful_queries == 0 and curated_seed_url_fallbacks == 0
+    all_queries_failed = bool(attempted_queries) and successful_queries == 0
+    no_usable_discovery_leads = all_queries_failed and curated_seed_url_fallbacks == 0
     next_cursor = (
         state["cursor"] + len(attempted_queries)
     ) % batch["total_queries"]
@@ -215,6 +216,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "queries_succeeded": successful_queries,
         "curated_seed_url_fallbacks": curated_seed_url_fallbacks,
         "all_queries_failed": all_queries_failed,
+        "no_usable_discovery_leads": no_usable_discovery_leads,
         "search_results_seen": len(query_results),
         "search_results_usable": usable_result_count,
         "ideas_proposed": len(all_ideas),
@@ -372,8 +374,8 @@ def main():
     client = DDGS(timeout=8)
     result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
-    if result["all_queries_failed"]:
-        raise SystemExit("No queries returned usable publisher URLs; failures were recorded and the cursor advanced so other topics can be explored.")
+    if result["no_usable_discovery_leads"]:
+        raise SystemExit("No queries returned usable publisher URLs and no explicit curated pricing URLs were available; failures were recorded and the cursor advanced so other topics can be explored.")
 
 
 if __name__ == "__main__":
