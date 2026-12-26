@@ -1737,6 +1737,343 @@
         "https://www.pipedrive.com/en/blog/enterprise-software-sales"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "best-sales-pricing-strategy-examples-pipedrive-7a1f8c1ae74e",
+      "title": "Best Sales Pricing Strategy Examples | Pipedrive",
+      "primary_keyword": "best sales pricing strategy examples pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:50:33.884164+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/blog/sales-price-strategy"
+      ],
+      "official_source_urls": [
+        "https://www.pipedrive.com/en/blog/sales-price-strategy"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "planes-de-precios-de-crm-costes-de-software-crm-asequibles-adcab7987ada",
+      "title": "Planes de precios de CRM | Costes de software CRM asequibles",
+      "primary_keyword": "planes de precios de crm costes de software crm asequibles",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:50:33.884164+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/es/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-creative-cloud-plans-pricing-compare-plans-799983812e2a",
+      "title": "Adobe Creative Cloud Plans & Pricing | Compare Plans",
+      "primary_keyword": "adobe creative cloud plans pricing compare plans",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/creativecloud/pro/plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-packages-creative-cloud-for-business-60739b3e3e8f",
+      "title": "Pricing Plans & Packages | Creative Cloud for Business",
+      "primary_keyword": "pricing plans packages creative cloud for business",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://business.adobe.com/products/creativecloud-business/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "changes-to-creative-cloud-for-individuals-plans-including-51eba4f383bf",
+      "title": "Changes to Creative Cloud for individuals plans including ...",
+      "primary_keyword": "changes to creative cloud for individuals plans including",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-commerce-product-pricing-681359e64aa5",
+      "title": "Adobe Commerce Product Pricing",
+      "primary_keyword": "adobe commerce product pricing",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://business.adobe.com/products/commerce/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "difference-between-annual-plan-paid-monthly-and-monthly-7ec924be2f12",
+      "title": "Difference between Annual Plan, paid monthly, and Monthly ...",
+      "primary_keyword": "difference between annual plan paid monthly and monthly",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.adobe.com/questions-6/difference-between-annual-plan-paid-monthly-and-monthly-plan-432302"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-billing-charges-from-adobe-adobe-account-a5506450ec7c",
+      "title": "Understand billing charges from Adobe | Adobe Account",
+      "primary_keyword": "understand billing charges from adobe adobe account",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/account/individual/billing-and-payments/view-billing-and-invoices/understand-billing-charges.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "auto-renew-adobe-subscriptions-adobe-account-7627e095dcff",
+      "title": "Auto-renew Adobe subscriptions | Adobe Account",
+      "primary_keyword": "auto renew adobe subscriptions adobe account",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/account/individual/subscriptions-and-plans/renewals-and-cancellations/manage-auto-renewal-settings.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monitor-and-address-growth-credit-overage-experience-league-f7ec4f774039",
+      "title": "Monitor and address growth credit overage - Experience League",
+      "primary_keyword": "monitor and address growth credit overage experience league",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://experienceleague.adobe.com/en/docs/platform-learn/tutorials/license-usage/growth-credits/monitor-and-address-growth-credit-overage"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-acrobat-sign-transaction-consumption-adobe-859e86d086da",
+      "title": "Understand Acrobat Sign transaction consumption | Adobe ...",
+      "primary_keyword": "understand acrobat sign transaction consumption adobe",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/sign/web/system-level-resources/adobesign-transaction-consumption.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "license-usage-and-capacity-adobe-experience-platform-af2d93d146fb",
+      "title": "License Usage and Capacity | Adobe Experience Platform",
+      "primary_keyword": "license usage and capacity adobe experience platform",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://experienceleague.adobe.com/en/docs/experience-platform/landing/license/capacity"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
+      "title": "Billing for Data Feed Buyers | Adobe Audience Manager",
+      "primary_keyword": "billing for data feed buyers adobe audience manager",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://experienceleague.adobe.com/en/docs/audience-manager/user-guide/features/audience-marketplace/audience-marketplace-for-data-buyers/marketplace-buyer-billing"
+      ],
+      "official_source_urls": [
+        "https://experienceleague.adobe.com/en/docs/audience-manager/user-guide/features/audience-marketplace/audience-marketplace-for-data-buyers/marketplace-buyer-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "vip-marketplace-discount-levels-enterprise-helpx-adobe-com-a6ae440f6a69",
+      "title": "VIP Marketplace discount levels | Enterprise - helpx.adobe.com",
+      "primary_keyword": "vip marketplace discount levels enterprise helpx adobe com",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/business/vip-marketplace/get-started/vip-marketplace-discount-levels.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vip-marketplace-3-year-commitment-enterprise-d9d534e23e55",
+      "title": "VIP Marketplace 3-year commitment | Enterprise",
+      "primary_keyword": "vip marketplace 3 year commitment enterprise",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/business/vip-marketplace/get-started/qualify-for-discount-levels.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vip-marketplace-adobe-buying-programs-e44610934da8",
+      "title": "VIP Marketplace | Adobe Buying Programs",
+      "primary_keyword": "vip marketplace adobe buying programs",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/howtobuy/buying-programs/vip.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "compare-plans-adobe-creative-cloud-for-business-9d9c275c56fb",
+      "title": "Compare plans | Adobe Creative Cloud for business",
+      "primary_keyword": "compare plans adobe creative cloud for business",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/creativecloud/business/teams/plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-pricing-semrush-d2d62b427a60",
+      "title": "Plans & Pricing - Semrush",
+      "primary_keyword": "plans pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/?refer_source=blogpost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "seo-y-b-squedas-de-ia-planes-y-precios-de-semrush-5c4e6d93b173",
+      "title": "SEO y búsquedas de IA | Planes y precios de Semrush",
+      "primary_keyword": "seo y b squedas de ia planes y precios de semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://es.semrush.com/pricing/seo-ai-search/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "abonnementen-en-prijzen-voor-de-ai-pr-toolkit-semrush-2006ea0fc3f0",
+      "title": "Abonnementen en prijzen voor de AI PR Toolkit | Semrush",
+      "primary_keyword": "abonnementen en prijzen voor de ai pr toolkit semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://nl.semrush.com/pricing/pr/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "planes-y-precios-del-kit-de-publicidad-semrush-45fecb007bdc",
+      "title": "Planes y precios del kit de Publicidad | Semrush",
+      "primary_keyword": "planes y precios del kit de publicidad semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://es.semrush.com/pricing/advertising/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "advertising-toolkit-plans-and-pricing-semrush-02fdadc2fadf",
+      "title": "Advertising Toolkit Plans and Pricing | Semrush",
+      "primary_keyword": "advertising toolkit plans and pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/advertising/"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/advertising/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "seo-toolkit-plans-and-pricing-semrush-dbb8eff216c6",
+      "title": "SEO Toolkit Plans and Pricing | Semrush",
+      "primary_keyword": "seo toolkit plans and pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/seo-ai-search/?refer_source=Newplan"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/seo-ai-search/?refer_source=Newplan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-aio-pricing-semrush-for-enterprise-e44fe8c9b5e7",
+      "title": "Enterprise AIO Pricing | Semrush for Enterprise",
+      "primary_keyword": "enterprise aio pricing semrush for enterprise",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/enterprise/"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/enterprise/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "local-toolkit-plans-and-pricing-semrush-5f93e7096bc4",
+      "title": "Local Toolkit Plans and Pricing - Semrush",
+      "primary_keyword": "local toolkit plans and pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/local/"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/local/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }

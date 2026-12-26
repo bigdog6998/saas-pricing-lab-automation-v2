@@ -6860,6 +6860,1073 @@
       },
       "previous_hash": "8abaab9e1bac3a3daf1723bd8ff9d29e095a0cac7a27ebc57656210bf7e84fbe",
       "event_hash": "570bd0defac1d9102409937c1d25f05967cc990b961883ce56ab8b7f4b18e68e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-sales-pricing-strategy-examples-pipedrive-7a1f8c1ae74e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "570bd0defac1d9102409937c1d25f05967cc990b961883ce56ab8b7f4b18e68e",
+      "event_hash": "0403590002e0b8ffbb0308165a419e6efaf5572dce00a563dcc643506f28c5d3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "planes-de-precios-de-crm-costes-de-software-crm-asequibles-adcab7987ada",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0403590002e0b8ffbb0308165a419e6efaf5572dce00a563dcc643506f28c5d3",
+      "event_hash": "ce54f303fc1721180f5e1af170e0a33e3ea125fc9e741b9a32927806c6c12258"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing SendGrid email pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ce54f303fc1721180f5e1af170e0a33e3ea125fc9e741b9a32927806c6c12258",
+      "event_hash": "636d87d77f7be030c7eccc5c5e17cbbeb2d0b512f68699b700f9d149f299b0d7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "636d87d77f7be030c7eccc5c5e17cbbeb2d0b512f68699b700f9d149f299b0d7",
+      "event_hash": "a117d5bb97ddf76d8fb6ec4cbf61cce627ce55f1a7315255a41e793d0ccfd7ad"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a117d5bb97ddf76d8fb6ec4cbf61cce627ce55f1a7315255a41e793d0ccfd7ad",
+      "event_hash": "9025d0f27888bd80c365c83bb0689dd2fb63078dc5b1a4ea1b873f915c17d80a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9025d0f27888bd80c365c83bb0689dd2fb63078dc5b1a4ea1b873f915c17d80a",
+      "event_hash": "dcfdb69e4e4e3083e79a745673cbbcc7569ebeaae6c84d1359c199e50fae741d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:33.884164+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dcfdb69e4e4e3083e79a745673cbbcc7569ebeaae6c84d1359c199e50fae741d",
+      "event_hash": "7e21626b7a754f61587856bde13e2bbb26640267795a6c09015abdbb91fa76e5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7e21626b7a754f61587856bde13e2bbb26640267795a6c09015abdbb91fa76e5",
+      "event_hash": "f06a58c50b0400fd58216a7a07b012bfcd667658c538d9e54565e984de4af6f2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:twilio.com/en-us/sendgrid/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "f06a58c50b0400fd58216a7a07b012bfcd667658c538d9e54565e984de4af6f2",
+      "event_hash": "2d742962bcf2b861d6851fe8d2c3dadd182c247b115b19784d8c171e71f47f54"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing Marketing Hub pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2d742962bcf2b861d6851fe8d2c3dadd182c247b115b19784d8c171e71f47f54",
+      "event_hash": "d3ac62db560032db638ca1931daf2d6b2cddc4ab02d3166856f363bde8a26ba5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d3ac62db560032db638ca1931daf2d6b2cddc4ab02d3166856f363bde8a26ba5",
+      "event_hash": "7301d81f9b17d4205fce3dd1a0e2d964712c9052d20526867fdf3a9191e38e08"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7301d81f9b17d4205fce3dd1a0e2d964712c9052d20526867fdf3a9191e38e08",
+      "event_hash": "4a424f4f13efa7e45efc0cc569f5404b6f5a77d94b2444ec0b53d50d025978e7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4a424f4f13efa7e45efc0cc569f5404b6f5a77d94b2444ec0b53d50d025978e7",
+      "event_hash": "ed201598536c3af371da5702afb879ed389a609f498e35f89377ae050a3f449a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ed201598536c3af371da5702afb879ed389a609f498e35f89377ae050a3f449a",
+      "event_hash": "0606c8e8ae86bdd40c47edcd51de79701dbd1901fb953f1192bcc1d5f0d09ffd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:44.853300+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0606c8e8ae86bdd40c47edcd51de79701dbd1901fb953f1192bcc1d5f0d09ffd",
+      "event_hash": "ebbf9943c3e45e243baeac0883e71d795497129b661d7ace2fcf076918a0f379"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "adobe-creative-cloud-plans-pricing-compare-plans-799983812e2a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ebbf9943c3e45e243baeac0883e71d795497129b661d7ace2fcf076918a0f379",
+      "event_hash": "835fe01d6809e3c28e6a8e69248887076d49bfda99dc1fc4dd32a28f7b5995be"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-plans-packages-creative-cloud-for-business-60739b3e3e8f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "835fe01d6809e3c28e6a8e69248887076d49bfda99dc1fc4dd32a28f7b5995be",
+      "event_hash": "96c9515ef9497e0116ab2290ce9e4afe5a4f0d10e7e0599a87a377b7deb0de01"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "changes-to-creative-cloud-for-individuals-plans-including-51eba4f383bf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "96c9515ef9497e0116ab2290ce9e4afe5a4f0d10e7e0599a87a377b7deb0de01",
+      "event_hash": "84f240e4eaf9f40c4d34650da04b6bb851c1d4fbc1044b2a95f1a9159f874547"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "adobe-commerce-product-pricing-681359e64aa5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "84f240e4eaf9f40c4d34650da04b6bb851c1d4fbc1044b2a95f1a9159f874547",
+      "event_hash": "cd74abf2097de433f7351e3d48f438d20c094609f9f91e431c53626756f8e02f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "difference-between-annual-plan-paid-monthly-and-monthly-7ec924be2f12",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cd74abf2097de433f7351e3d48f438d20c094609f9f91e431c53626756f8e02f",
+      "event_hash": "fb688f4c81d3f545f4589db310608412b825780358de820944ec0366574fa288"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understand-billing-charges-from-adobe-adobe-account-a5506450ec7c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fb688f4c81d3f545f4589db310608412b825780358de820944ec0366574fa288",
+      "event_hash": "8b52184e4e083fddb42555e6c76f95012edc7bf75e18c88d6283b8c0e5e31b57"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "auto-renew-adobe-subscriptions-adobe-account-7627e095dcff",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8b52184e4e083fddb42555e6c76f95012edc7bf75e18c88d6283b8c0e5e31b57",
+      "event_hash": "6dc30313dc5952571d845e84e10a8925fa8aad62f9153be43fb87bd3080a61e3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "monitor-and-address-growth-credit-overage-experience-league-f7ec4f774039",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6dc30313dc5952571d845e84e10a8925fa8aad62f9153be43fb87bd3080a61e3",
+      "event_hash": "d12563d5dc6ab44536fcdf5a01f656fd77fd301a45a68eb6d8275f6ebe433148"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understand-acrobat-sign-transaction-consumption-adobe-859e86d086da",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d12563d5dc6ab44536fcdf5a01f656fd77fd301a45a68eb6d8275f6ebe433148",
+      "event_hash": "8edbfcf2dba1518f32c0e9e48d9038ad271a718ef3a7fd8fdb6740acfeaf723a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "license-usage-and-capacity-adobe-experience-platform-af2d93d146fb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8edbfcf2dba1518f32c0e9e48d9038ad271a718ef3a7fd8fdb6740acfeaf723a",
+      "event_hash": "60a1b911db791e13a8102fd30936b9d67c1c264c2dbd58b1f1a82cbc27cba01e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "60a1b911db791e13a8102fd30936b9d67c1c264c2dbd58b1f1a82cbc27cba01e",
+      "event_hash": "f4ee32e267b0b538a2799cb44a3f28a2f56514d166af3161eeaaddf3a649e43c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "vip-marketplace-discount-levels-enterprise-helpx-adobe-com-a6ae440f6a69",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f4ee32e267b0b538a2799cb44a3f28a2f56514d166af3161eeaaddf3a649e43c",
+      "event_hash": "735a238b5d838f52f35f47f54194480ba2363ebb0d7b99d81b863ed821e70f97"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "vip-marketplace-3-year-commitment-enterprise-d9d534e23e55",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "735a238b5d838f52f35f47f54194480ba2363ebb0d7b99d81b863ed821e70f97",
+      "event_hash": "03242b6f857af7752d6d84ab61ba7aa1aba982af582ab28ffca80b06fd4dc31c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "vip-marketplace-adobe-buying-programs-e44610934da8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "03242b6f857af7752d6d84ab61ba7aa1aba982af582ab28ffca80b06fd4dc31c",
+      "event_hash": "b25ea42e909dc2c2580d0743bc2eaa7a220181372d6e33e0638fa0fe9e7cdd9d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "compare-plans-adobe-creative-cloud-for-business-9d9c275c56fb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b25ea42e909dc2c2580d0743bc2eaa7a220181372d6e33e0638fa0fe9e7cdd9d",
+      "event_hash": "7c41795feff0cde4c6ee76a4dda4a067c87b24abba3c00762ed7f02c80faac27"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:50:53.536126+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/marketing/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7c41795feff0cde4c6ee76a4dda4a067c87b24abba3c00762ed7f02c80faac27",
+      "event_hash": "76aefc92a0724937db826558da81426d6967e344c5fc1ae29b1ee4dd9f491a05"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "plans-pricing-semrush-d2d62b427a60",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "76aefc92a0724937db826558da81426d6967e344c5fc1ae29b1ee4dd9f491a05",
+      "event_hash": "45046c2304a56d71c32a42cbd1d51605423d689e8d8803ef92a15c72bd1e88a8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "seo-y-b-squedas-de-ia-planes-y-precios-de-semrush-5c4e6d93b173",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "45046c2304a56d71c32a42cbd1d51605423d689e8d8803ef92a15c72bd1e88a8",
+      "event_hash": "26615aa0d4b43482a88a4fb670f68363fe5f3c00e13142c4eaf065be5a653d18"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "abonnementen-en-prijzen-voor-de-ai-pr-toolkit-semrush-2006ea0fc3f0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "26615aa0d4b43482a88a4fb670f68363fe5f3c00e13142c4eaf065be5a653d18",
+      "event_hash": "cb2f77c202e27463c9142c777210d0396193b99716cb4d1cf9f97cccece91aad"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "planes-y-precios-del-kit-de-publicidad-semrush-45fecb007bdc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cb2f77c202e27463c9142c777210d0396193b99716cb4d1cf9f97cccece91aad",
+      "event_hash": "7e7e4bfeefad95935d1e778de81be958db2259161711fe170755174e0ab6df3e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "advertising-toolkit-plans-and-pricing-semrush-02fdadc2fadf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7e7e4bfeefad95935d1e778de81be958db2259161711fe170755174e0ab6df3e",
+      "event_hash": "c550050e323c4d301ac93a2036b8215ef4ab5977150792ed30ddb9ce817ced1b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "seo-toolkit-plans-and-pricing-semrush-dbb8eff216c6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c550050e323c4d301ac93a2036b8215ef4ab5977150792ed30ddb9ce817ced1b",
+      "event_hash": "ec88a76616bfbbf6e50182a25d1c544f69cb662aa4bc7467ff5ecba228756130"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-aio-pricing-semrush-for-enterprise-e44fe8c9b5e7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ec88a76616bfbbf6e50182a25d1c544f69cb662aa4bc7467ff5ecba228756130",
+      "event_hash": "f6adc60f06dda22835df72be85253184e4f9592d519f80bb53e43a53e128882a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "local-toolkit-plans-and-pricing-semrush-5f93e7096bc4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f6adc60f06dda22835df72be85253184e4f9592d519f80bb53e43a53e128882a",
+      "event_hash": "b5d236ce989e417a01a3206fcf8f4a36a639331486a6882f85143130770ef503"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:semrush.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b5d236ce989e417a01a3206fcf8f4a36a639331486a6882f85143130770ef503",
+      "event_hash": "89b312b0a6ab7545894f41d2593de6e72731c98e8516c5a65041939e8ac48682"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:02.956371+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing email and SMS pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "89b312b0a6ab7545894f41d2593de6e72731c98e8516c5a65041939e8ac48682",
+      "event_hash": "7c66eddc5cc5142ff772d456e590f29ac25ae8777c99a70a6cee44128fafc116"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-sales-pricing-strategy-examples-pipedrive-7a1f8c1ae74e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7c66eddc5cc5142ff772d456e590f29ac25ae8777c99a70a6cee44128fafc116",
+      "event_hash": "c471f6107fd234c6286feda87431a46acff6b760d0930384c728ed9130c56f18"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "best-sales-pricing-strategy-examples-pipedrive-7a1f8c1ae74e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c471f6107fd234c6286feda87431a46acff6b760d0930384c728ed9130c56f18",
+      "event_hash": "80937eb593f96086bc42b127986b7086e968a12a255c581f59690fddf0c89280"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "planes-de-precios-de-crm-costes-de-software-crm-asequibles-adcab7987ada",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "80937eb593f96086bc42b127986b7086e968a12a255c581f59690fddf0c89280",
+      "event_hash": "1e71b2712ea5f771a00e7021bc25a7b0a57919fdf13a75bb86b52508d4ed27d2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.pipedrive.com/es/pricing"
+          }
+        ],
+        "idea_id": "planes-de-precios-de-crm-costes-de-software-crm-asequibles-adcab7987ada"
+      },
+      "previous_hash": "1e71b2712ea5f771a00e7021bc25a7b0a57919fdf13a75bb86b52508d4ed27d2",
+      "event_hash": "66c75187c066ad1865827b7be7c33e7ac6bd308e344e2e56f500190ade4bb380"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "adobe-commerce-product-pricing-681359e64aa5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "66c75187c066ad1865827b7be7c33e7ac6bd308e344e2e56f500190ade4bb380",
+      "event_hash": "11069bb54797ca1e7385ac28eee31236e28cf38059720a666519cae471e9b7b5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The read operation timed out",
+            "url": "https://business.adobe.com/products/commerce/pricing.html"
+          }
+        ],
+        "idea_id": "adobe-commerce-product-pricing-681359e64aa5"
+      },
+      "previous_hash": "11069bb54797ca1e7385ac28eee31236e28cf38059720a666519cae471e9b7b5",
+      "event_hash": "a0215dc4704330773fec6ae1e09732ab4d23c91189c59afa6acbcd95e0329791"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "adobe-creative-cloud-plans-pricing-compare-plans-799983812e2a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a0215dc4704330773fec6ae1e09732ab4d23c91189c59afa6acbcd95e0329791",
+      "event_hash": "2860009eb9f3d9a6bf3ce8cd24951e6809cd137bd7f088eac62348cd197c51e1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.adobe.com/creativecloud/pro/plans.html"
+          }
+        ],
+        "idea_id": "adobe-creative-cloud-plans-pricing-compare-plans-799983812e2a"
+      },
+      "previous_hash": "2860009eb9f3d9a6bf3ce8cd24951e6809cd137bd7f088eac62348cd197c51e1",
+      "event_hash": "ec34ddd8083eb3b400f5f52116a9f6ef201fb70ddc865ee7ead2b626c2276a4c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "auto-renew-adobe-subscriptions-adobe-account-7627e095dcff",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ec34ddd8083eb3b400f5f52116a9f6ef201fb70ddc865ee7ead2b626c2276a4c",
+      "event_hash": "3086449e26cbd3ab753bfbb8ee337ee8867b072a6acf6d3ffdf364c99257c057"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://helpx.adobe.com/account/individual/subscriptions-and-plans/renewals-and-cancellations/manage-auto-renewal-settings.html"
+          }
+        ],
+        "idea_id": "auto-renew-adobe-subscriptions-adobe-account-7627e095dcff"
+      },
+      "previous_hash": "3086449e26cbd3ab753bfbb8ee337ee8867b072a6acf6d3ffdf364c99257c057",
+      "event_hash": "011f77d5a2c128a65bc0a08be35f5cd2962351639256d20de1cbb02ae7b20f80"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "011f77d5a2c128a65bc0a08be35f5cd2962351639256d20de1cbb02ae7b20f80",
+      "event_hash": "4d4a4a4f91ad8cc71feca335ff4132ccaa2696bd1ad36cc3aadeaae9ec4723a8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4d4a4a4f91ad8cc71feca335ff4132ccaa2696bd1ad36cc3aadeaae9ec4723a8",
+      "event_hash": "46066937355722013801e2193d0e06b822a939a5027da3f0e90fbd568e528575"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "changes-to-creative-cloud-for-individuals-plans-including-51eba4f383bf",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "46066937355722013801e2193d0e06b822a939a5027da3f0e90fbd568e528575",
+      "event_hash": "87e7c065ba1e69cb52033c17b5cccc7d9a82bc9b0f6493feb8365f7fe7182044"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://helpx.adobe.com/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html"
+          }
+        ],
+        "idea_id": "changes-to-creative-cloud-for-individuals-plans-including-51eba4f383bf"
+      },
+      "previous_hash": "87e7c065ba1e69cb52033c17b5cccc7d9a82bc9b0f6493feb8365f7fe7182044",
+      "event_hash": "997c1cb8e010a44f99cd8d38128413018fe19093cc8522178a81ffab01720c31"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "compare-plans-adobe-creative-cloud-for-business-9d9c275c56fb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "997c1cb8e010a44f99cd8d38128413018fe19093cc8522178a81ffab01720c31",
+      "event_hash": "1805e3571effc48b57ca56a489cceb4ecc396d29ff2913f982b28d03bcb0b02c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.adobe.com/creativecloud/business/teams/plans.html"
+          }
+        ],
+        "idea_id": "compare-plans-adobe-creative-cloud-for-business-9d9c275c56fb"
+      },
+      "previous_hash": "1805e3571effc48b57ca56a489cceb4ecc396d29ff2913f982b28d03bcb0b02c",
+      "event_hash": "b26dedf339df3b60897331a52e76aa2bd8fffe8a85215676398555781d668ca9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "difference-between-annual-plan-paid-monthly-and-monthly-7ec924be2f12",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b26dedf339df3b60897331a52e76aa2bd8fffe8a85215676398555781d668ca9",
+      "event_hash": "b99137d1f22858155265a0588d54a0949c1333c4fea44bdeeb384111b31f2bc7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://community.adobe.com/questions-6/difference-between-annual-plan-paid-monthly-and-monthly-plan-432302"
+          }
+        ],
+        "idea_id": "difference-between-annual-plan-paid-monthly-and-monthly-7ec924be2f12"
+      },
+      "previous_hash": "b99137d1f22858155265a0588d54a0949c1333c4fea44bdeeb384111b31f2bc7",
+      "event_hash": "2e8d35578d543366b6d2a2e9fabb94692d1b2825814cf81d3b0f15828c976fd3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "license-usage-and-capacity-adobe-experience-platform-af2d93d146fb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2e8d35578d543366b6d2a2e9fabb94692d1b2825814cf81d3b0f15828c976fd3",
+      "event_hash": "120ef641e424e9233e4bcacbea471b36a0c77ddfdf1cdf3ad0fd72e7c757f82a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://experienceleague.adobe.com/en/docs/experience-platform/landing/license/capacity"
+          }
+        ],
+        "idea_id": "license-usage-and-capacity-adobe-experience-platform-af2d93d146fb"
+      },
+      "previous_hash": "120ef641e424e9233e4bcacbea471b36a0c77ddfdf1cdf3ad0fd72e7c757f82a",
+      "event_hash": "2b9c8a742cc88fe436a7c18f68c48b892dc87ddc1a6a7c7e10c94b582beb299c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "monitor-and-address-growth-credit-overage-experience-league-f7ec4f774039",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2b9c8a742cc88fe436a7c18f68c48b892dc87ddc1a6a7c7e10c94b582beb299c",
+      "event_hash": "37142c466c713aa26f85f744da899443c5f0326f79ee4a0013cf600cafd1e127"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://experienceleague.adobe.com/en/docs/platform-learn/tutorials/license-usage/growth-credits/monitor-and-address-growth-credit-overage"
+          }
+        ],
+        "idea_id": "monitor-and-address-growth-credit-overage-experience-league-f7ec4f774039"
+      },
+      "previous_hash": "37142c466c713aa26f85f744da899443c5f0326f79ee4a0013cf600cafd1e127",
+      "event_hash": "c816f2157b9147b5e5e52c2fa5523ebc2b679762a3571615133b9e9cf0263d6a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-plans-packages-creative-cloud-for-business-60739b3e3e8f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c816f2157b9147b5e5e52c2fa5523ebc2b679762a3571615133b9e9cf0263d6a",
+      "event_hash": "c7b5d6a8651b2885f3d572dc387ea1dfe862bc541819e4dcc1527c358e0ab1e0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://business.adobe.com/products/creativecloud-business/pricing"
+          }
+        ],
+        "idea_id": "pricing-plans-packages-creative-cloud-for-business-60739b3e3e8f"
+      },
+      "previous_hash": "c7b5d6a8651b2885f3d572dc387ea1dfe862bc541819e4dcc1527c358e0ab1e0",
+      "event_hash": "cfa3b95e6aecb8ee7afe1f49d0f50fbd80e825e5c9493b7d6559aec19441ef84"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understand-acrobat-sign-transaction-consumption-adobe-859e86d086da",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cfa3b95e6aecb8ee7afe1f49d0f50fbd80e825e5c9493b7d6559aec19441ef84",
+      "event_hash": "125169388e091622ae75191a16be3464946aa5b0c753095615283a52e4571a26"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://helpx.adobe.com/sign/web/system-level-resources/adobesign-transaction-consumption.html"
+          }
+        ],
+        "idea_id": "understand-acrobat-sign-transaction-consumption-adobe-859e86d086da"
+      },
+      "previous_hash": "125169388e091622ae75191a16be3464946aa5b0c753095615283a52e4571a26",
+      "event_hash": "0e12dfb2b7f6d7e36f87ac6c78de51d551046093a16e5b3a9618aa6f1efd5e11"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understand-billing-charges-from-adobe-adobe-account-a5506450ec7c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0e12dfb2b7f6d7e36f87ac6c78de51d551046093a16e5b3a9618aa6f1efd5e11",
+      "event_hash": "036505b390486935ffe3a8ca34ebe02026a3e62101862ac6bbe4d4c270fa628b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://helpx.adobe.com/account/individual/billing-and-payments/view-billing-and-invoices/understand-billing-charges.html"
+          }
+        ],
+        "idea_id": "understand-billing-charges-from-adobe-adobe-account-a5506450ec7c"
+      },
+      "previous_hash": "036505b390486935ffe3a8ca34ebe02026a3e62101862ac6bbe4d4c270fa628b",
+      "event_hash": "b37738f588c181c51e32b1bc798be6c580a88988ca9cbf4424a53bb3210aa0a1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "vip-marketplace-3-year-commitment-enterprise-d9d534e23e55",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b37738f588c181c51e32b1bc798be6c580a88988ca9cbf4424a53bb3210aa0a1",
+      "event_hash": "34d60ce47463a1fbe0dd07302989d8c459dadcb716316f47d460b36635fa2b9e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://helpx.adobe.com/business/vip-marketplace/get-started/qualify-for-discount-levels.html"
+          }
+        ],
+        "idea_id": "vip-marketplace-3-year-commitment-enterprise-d9d534e23e55"
+      },
+      "previous_hash": "34d60ce47463a1fbe0dd07302989d8c459dadcb716316f47d460b36635fa2b9e",
+      "event_hash": "e86dfdbc02c5557f56a0497a3e669ed979117645d3be5a4b067e13ee41b2a372"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "vip-marketplace-adobe-buying-programs-e44610934da8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e86dfdbc02c5557f56a0497a3e669ed979117645d3be5a4b067e13ee41b2a372",
+      "event_hash": "fc46e48e739acbc9eb114148e9ceee2e6d2b15488ae244314fe28b5975a47c91"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.adobe.com/howtobuy/buying-programs/vip.html"
+          }
+        ],
+        "idea_id": "vip-marketplace-adobe-buying-programs-e44610934da8"
+      },
+      "previous_hash": "fc46e48e739acbc9eb114148e9ceee2e6d2b15488ae244314fe28b5975a47c91",
+      "event_hash": "be2e059633374d177abeca22d135175f406dba10fde88873e9644b6ce6564b27"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "vip-marketplace-discount-levels-enterprise-helpx-adobe-com-a6ae440f6a69",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "be2e059633374d177abeca22d135175f406dba10fde88873e9644b6ce6564b27",
+      "event_hash": "7e3fa973acfed7a9c027abae474e1a2aaeebdc3ae655b587e97d1db214ec0f23"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://helpx.adobe.com/business/vip-marketplace/get-started/vip-marketplace-discount-levels.html"
+          }
+        ],
+        "idea_id": "vip-marketplace-discount-levels-enterprise-helpx-adobe-com-a6ae440f6a69"
+      },
+      "previous_hash": "7e3fa973acfed7a9c027abae474e1a2aaeebdc3ae655b587e97d1db214ec0f23",
+      "event_hash": "8803284aec65d046787725e227d331f056b3eb9efdaf5acb0b92cc65753da374"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "abonnementen-en-prijzen-voor-de-ai-pr-toolkit-semrush-2006ea0fc3f0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8803284aec65d046787725e227d331f056b3eb9efdaf5acb0b92cc65753da374",
+      "event_hash": "12040b05353c7b6d6250d7f2ab3ef991bd89204e23f274bf3280f3529acfcc53"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://nl.semrush.com/pricing/pr/"
+          }
+        ],
+        "idea_id": "abonnementen-en-prijzen-voor-de-ai-pr-toolkit-semrush-2006ea0fc3f0"
+      },
+      "previous_hash": "12040b05353c7b6d6250d7f2ab3ef991bd89204e23f274bf3280f3529acfcc53",
+      "event_hash": "95bcd2d19f4255b6fc313aded2bc53f62445b58c187ad449d8633909aedd1f45"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "advertising-toolkit-plans-and-pricing-semrush-02fdadc2fadf",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "95bcd2d19f4255b6fc313aded2bc53f62445b58c187ad449d8633909aedd1f45",
+      "event_hash": "f0724a9c2ae070e3cdf6216e042bc69974e9eb384778f3e0ece905d413c9c052"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "advertising-toolkit-plans-and-pricing-semrush-02fdadc2fadf",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "f0724a9c2ae070e3cdf6216e042bc69974e9eb384778f3e0ece905d413c9c052",
+      "event_hash": "696a7c0fa169a2d0c37f5c36422812912e305f823c318c2c306baeff287091d4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-aio-pricing-semrush-for-enterprise-e44fe8c9b5e7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "696a7c0fa169a2d0c37f5c36422812912e305f823c318c2c306baeff287091d4",
+      "event_hash": "27c9a46b2b7ce534747cd1e3730b0c66c84959d7e4fbd818ddb700e07580be9b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "enterprise-aio-pricing-semrush-for-enterprise-e44fe8c9b5e7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "27c9a46b2b7ce534747cd1e3730b0c66c84959d7e4fbd818ddb700e07580be9b",
+      "event_hash": "028b19e566f05d1957b5838891317e477f7a5112ff97bd76c2ddc5149adc70c9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "local-toolkit-plans-and-pricing-semrush-5f93e7096bc4",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "028b19e566f05d1957b5838891317e477f7a5112ff97bd76c2ddc5149adc70c9",
+      "event_hash": "00b19ba9221db6ffe6285aaab1bbf092388514a102b0223fa333e66f6909172d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "local-toolkit-plans-and-pricing-semrush-5f93e7096bc4",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "00b19ba9221db6ffe6285aaab1bbf092388514a102b0223fa333e66f6909172d",
+      "event_hash": "b2bd55b595a858179d3a12c6826374d36f2e38234d23f4e1378c32ddb10b2e0f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "planes-y-precios-del-kit-de-publicidad-semrush-45fecb007bdc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b2bd55b595a858179d3a12c6826374d36f2e38234d23f4e1378c32ddb10b2e0f",
+      "event_hash": "a2e577c65a060ddb91850d77df3e145decb40ec1da45b799735e03abfcb37b01"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://es.semrush.com/pricing/advertising/"
+          }
+        ],
+        "idea_id": "planes-y-precios-del-kit-de-publicidad-semrush-45fecb007bdc"
+      },
+      "previous_hash": "a2e577c65a060ddb91850d77df3e145decb40ec1da45b799735e03abfcb37b01",
+      "event_hash": "2649fe5eade502a7a31d2082ac171188b8b9f7db8762cf19e671e0bcf4f0bde6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "plans-pricing-semrush-d2d62b427a60",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2649fe5eade502a7a31d2082ac171188b8b9f7db8762cf19e671e0bcf4f0bde6",
+      "event_hash": "03e321daeacb0abf2e96e20205d2a3dbd43ffba60e6a63c94469cdacee018d58"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.semrush.com/pricing/?refer_source=blogpost"
+          }
+        ],
+        "idea_id": "plans-pricing-semrush-d2d62b427a60"
+      },
+      "previous_hash": "03e321daeacb0abf2e96e20205d2a3dbd43ffba60e6a63c94469cdacee018d58",
+      "event_hash": "adc5b8adba5e03a42d06ecebff6df3bb4ec090542e78b8204758a5bd10f2f296"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "seo-toolkit-plans-and-pricing-semrush-dbb8eff216c6",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "adc5b8adba5e03a42d06ecebff6df3bb4ec090542e78b8204758a5bd10f2f296",
+      "event_hash": "288d42830855b50347b3e1b59575e0d5526432bd215a3657ab1d820154ddbffb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "seo-toolkit-plans-and-pricing-semrush-dbb8eff216c6",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "288d42830855b50347b3e1b59575e0d5526432bd215a3657ab1d820154ddbffb",
+      "event_hash": "abf6c22d610de79414c99ffca865987725dc5f90ce5139cb0fdf64062d3d388b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "seo-y-b-squedas-de-ia-planes-y-precios-de-semrush-5c4e6d93b173",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "abf6c22d610de79414c99ffca865987725dc5f90ce5139cb0fdf64062d3d388b",
+      "event_hash": "fb00dccb095ac40b5eb646cd03a8a3ed4a2f93d5a7fe5763064f5fd81ca41277"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:51:10.491437+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://es.semrush.com/pricing/seo-ai-search/"
+          }
+        ],
+        "idea_id": "seo-y-b-squedas-de-ia-planes-y-precios-de-semrush-5c4e6d93b173"
+      },
+      "previous_hash": "fb00dccb095ac40b5eb646cd03a8a3ed4a2f93d5a7fe5763064f5fd81ca41277",
+      "event_hash": "63ee5d6799edcff5f41c8ee67d602736096f66b6162907bab8a477f6ad7cf138"
     }
   ]
 }
