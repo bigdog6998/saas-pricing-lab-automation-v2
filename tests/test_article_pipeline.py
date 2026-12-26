@@ -2663,7 +2663,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
         )
         article_text = article_text.replace(
             "A pricing review begins",
-            f"A pricing review for {kwargs['primary_keyword']} begins",
+            "A CRM pricing review begins",
             1,
         )
         research_record = kwargs["research_record"]
@@ -2696,7 +2696,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
                 research_prompt=f"Research official CRM pricing for scenario {sequence:03d}.",
                 source_url="https://example.com/pricing",
                 approved_domains=["example.com"],
-                primary_keyword=f"Vendor {sequence:03d} CRM pricing",
+                primary_keyword="CRM pricing",
                 word_target=800,
                 progress_path=progress_path,
             )
