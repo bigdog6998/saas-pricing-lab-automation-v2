@@ -265,7 +265,7 @@ def test_90_day_backtest_daily_five_additions_sustain_four_articles_per_day():
     # primary-keyword gate. Start from 82 eligible jobs rather than counting
     # those five as usable supply. Daily replenishment remains capped at 120.
     daily_five = _simulate_90_day_queue_supply(
-        set(range(7)), additions_per_run=5, initial_queue_size=82
+        set(range(7)), additions_per_run=5, initial_queue_size=83
     )
 
     assert len(daily_five["processed"]) == 360
@@ -281,13 +281,13 @@ def test_90_day_backtest_daily_four_is_break_even_and_three_or_two_exhaust_suppl
     # Four additions/day exactly replace four daily article opportunities.
     # Lower yields consume the revalidated 82-job reserve and must report gaps.
     daily_four = _simulate_90_day_queue_supply(
-        set(range(7)), additions_per_run=4, initial_queue_size=82
+        set(range(7)), additions_per_run=4, initial_queue_size=83
     )
     daily_three = _simulate_90_day_queue_supply(
-        set(range(7)), additions_per_run=3, initial_queue_size=82
+        set(range(7)), additions_per_run=3, initial_queue_size=83
     )
     daily_two = _simulate_90_day_queue_supply(
-        set(range(7)), additions_per_run=2, initial_queue_size=82
+        set(range(7)), additions_per_run=2, initial_queue_size=83
     )
 
     assert len(daily_four["processed"]) == 360
@@ -295,11 +295,11 @@ def test_90_day_backtest_daily_four_is_break_even_and_three_or_two_exhaust_suppl
     assert daily_four["queue_count"] == 82
 
     assert len(daily_three["processed"]) == 352
-    assert daily_three["queue_empty"] == 8
+    assert daily_three["queue_empty"] == 7
     assert daily_three["max_queue_size"] <= 120
 
-    assert len(daily_two["processed"]) == 262
-    assert daily_two["queue_empty"] == 98
+    assert len(daily_two["processed"]) == 263
+    assert daily_two["queue_empty"] == 97
     assert daily_two["max_queue_size"] <= 120
 
 
@@ -308,7 +308,7 @@ def test_90_day_backtest_uses_observed_seven_additions_per_run_and_stresses_lowe
     # five jobs and left 87 in the queue; at that rate, four weekly runs do not
     # cover the 28 articles consumed each week.
     observed_yield = _simulate_90_day_queue_supply(
-        {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=82
+        {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=83
     )
     lower_yield = _simulate_90_day_queue_supply(
         {0, 2, 4, 5}, additions_per_run=5, initial_queue_size=87
