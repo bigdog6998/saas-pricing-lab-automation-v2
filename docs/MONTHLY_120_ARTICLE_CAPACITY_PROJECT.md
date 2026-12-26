@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: the full keyless cycle runs weekly (Monday 04:23 UTC) and remains manually triggerable. The 208 curated vendor/product seeds across 26 categories expand into 1,350 unique domain-scoped buyer-intent searches. Six weekly discovery passes cover up to 48 queries and 384 raw result slots (eight per query); six verification passes can check up to 180 ideas. These are capacity ceilings, not guaranteed yields. Search results remain unverified until the independent official-source verifier passes. Partial provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The separate queue-apply gate is now enabled, so the weekly cycle can add only audited, currently validated, non-overlapping ideas to the active queue. It still makes no Gemini calls, executes no article jobs, and performs no WordPress action.
+Status: the keyless cycle runs four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC) and remains manually triggerable. The 208 curated vendor/product seeds across 26 categories expand into 1,350 unique domain-scoped buyer-intent searches. Each run has six discovery passes (48 queries, up to 384 raw result slots) and six verification passes (up to 180 ideas). At four runs per week, the theoretical ceilings are 192 queries, 1,536 raw result slots, and 720 verification checks. These are capacity ceilings, not guaranteed yields. Partial provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The queue-apply gate is enabled, but PR #340 adds a stricter pricing-intent and page-level evidence gate before any catalogue-backed idea can become or remain a job. No Gemini calls, article execution, or WordPress actions occur in this discovery cycle.
 
 ### 2. Thirty-day supply and queue capacity
 
@@ -27,7 +27,7 @@ Status: the full keyless cycle runs weekly (Monday 04:23 UTC) and remains manual
 - Do not manufacture jobs to fill the target. If fewer than 120 ideas pass source and overlap checks, report the shortfall and continue discovery.
 - Acceptance: a 120-entry valid queue can be parsed; 121 entries are rejected; proposal generation does not write the active queue.
 
-Status: the 120-entry capacity and regression tests have merged. The most recent previously recorded review-only proposal contained 36 jobs; the catalogue contained 62 ideas, 15 validated, and 47 needing sources. These are historical run figures, not a current supply guarantee. A fresh scheduled/manual cycle is required to establish the current verified pool.
+Status: the active queue reached 120 jobs after manual replenishment cycle #17. The catalogue currently contains 852 ideas, with 179 marked validated before the stricter PR #340 recheck. A quality audit found that some catalogue-backed jobs had general vendor topics rather than explicit pricing topics. Therefore 120 is the pre-audit queue count, not yet a quality-certified 120-job reserve. PR #340 revalidates title/keyword intent and page-level pricing evidence, then prunes invalid catalogue-backed jobs while preserving original curated jobs and progress history. The queue must be remeasured after that audit.
 
 ### 3. Six-hour workload scheduling
 
@@ -37,7 +37,7 @@ Status: the 120-entry capacity and regression tests have merged. The most recent
 - Preserve concurrency protection and checkpoint/backup behavior.
 - Acceptance: simulated four-run daily cycles process distinct eligible jobs without duplicates, overlap, lost checkpoints, or bypassing quality gates.
 
-Status: cadence and activation gate already exist. A synthetic 30-day low-supply backtest now proves only available jobs run and empty opportunities are reported rather than filled with invented topics; transient checkpoint recovery and no-WordPress-write safeguards are covered. Live six-hour execution remains disabled; replenishment-to-active-queue automation and operational activation review remain pending.
+Status: the four-times-weekly topic replenishment schedule is active, but the separate six-hour article schedule remains disabled. No article jobs have been executed during discovery/replenishment work. The article workflow still requires its own owner-controlled gate and all separate Gemini/WordPress safety approvals.
 
 ### 4. End-to-end tests and backtests
 
@@ -61,7 +61,7 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: article production is not activated. PRs #320–#332 merged capacity, rolling discovery, query expansion, vendor-domain verification, job-board filtering, and gated queue replenishment. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled. Queue preparation does not generate articles or contact WordPress.
+Status: article production is not activated. PRs #320–#339 merged capacity, rolling discovery, query expansion, vendor-domain verification, job-board filtering, six-pass discovery, four-times-weekly replenishment, and a 90-day supply backtest. The dedicated queue-replenishment variable is enabled. `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled. Queue preparation does not generate articles or contact WordPress.
 
 ## Current branch change
 
