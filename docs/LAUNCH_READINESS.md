@@ -1,5 +1,23 @@
 # SaaS Pricing Lab — launch-readiness review
 
+Last reviewed: 2026-12-26
+
+## Current superseding status — December 26, 2026
+
+The older dated integration records below are historical snapshots. The current repository state is summarized here and in `docs/COORDINATED_PROJECT_STATUS.md`.
+
+- The independent sentence-level evidence audit and deterministic source checks are integrated in `main`. PR #368 clarified that mocked CI verifies local control flow and response handling; it does not establish live Gemini availability or semantic research accuracy.
+- Targeted article-repair behavior now has offline regression coverage for unsupported-sentence removal, evidence-backed replacement, spacing preservation, and multiple independent removals. This does not substitute for live end-to-end research and writing validation.
+- PR #368 merged as `c92c38beb71297539236618de91395cd38de39bb`. Post-merge automated tests, safety checks, and manual source-review package passed; production-connection verification was skipped intentionally.
+- The separate keyless topic discovery/replenishment schedule is active daily at 04:23 UTC. It does not call Gemini, execute article jobs, or contact WordPress. The six-hour article workflow remains disabled unless `SIX_HOUR_AUTOMATION_ENABLED=true`.
+- Current documented queue snapshot: 87 visible jobs, with 83 eligible after strict primary-keyword revalidation; this is below the 120-job reserve target and requires fresh measurement before activation.
+- Gemini article generation, staging draft writes, public publishing, automatic updates, and outreach remain disabled. No live Gemini rehearsal is implied by CI results.
+- The current Gemini usage ledger records attempted requests and input characters but enforces no local daily/monthly request-count or input-character ceilings. Resolve that policy before enabling scheduled article execution.
+- Remaining release gates include a separately approved controlled live Gemini research/writing rehearsal, integrated 30-day article-run backtest, staging-draft validation, current backup/recovery verification, and explicit owner authorization for each activation permission.
+
+No production website access or WordPress action was performed for this review. Keep all publishing and article-execution permissions disabled until the outstanding gates are completed and separately approved.
+
+
 Last reviewed: 2026-12-16
 
 ## Current integration status — December 16, 2026
@@ -121,19 +139,13 @@ The intended safe defaults remain:
 Do not change these defaults or add a live schedule as part of routine code review.
 
 
-## Evidence-first research gate (under test)
+## Evidence-first research gate — integrated, live validation pending
 
-A new independent sentence-level evidence audit is being added before topic
-registration. It requires exact quotations that appear in the fetched source
-text, verifies source identity and complete sentence coverage, and blocks
-unsupported or uncertain claims. This adds a Gemini verification request and
-therefore increases API usage per article. The auditor is mocked in CI; a live
-Gemini verification run requires separate approval.
+The independent sentence-level evidence audit and deterministic source checks are integrated in the current `main` codebase. Every article prose sentence must be accounted for; supported verdicts must identify fetched source material and exact quotation text; unsupported, uncertain, malformed, uncited, or incomplete results fail closed. The audit adds a Gemini verification request and therefore increases API usage per article.
 
-This safeguard is not a truth guarantee: source pages can be inaccurate or
-outdated, and semantic interpretation still involves model judgment. No article
-is approved merely because the model says it is supported; local checks verify
-the quotation and URL. The evidence audit is part of the current codebase; CI validates it with mocked Gemini behavior. A live Gemini verification run still requires separate approval. It does not change publishing, updating, outreach, or scheduling permissions.
+Pull-request CI exercises model-facing stages with deterministic mocked responses. These tests validate local control flow and response handling; they do not establish live Gemini availability or semantic accuracy. A controlled live Gemini research-and-writing rehearsal remains a separate release gate requiring explicit owner approval and budget use.
+
+This safeguard is not a truth guarantee: source pages can be inaccurate, ambiguous, incomplete, or outdated, and semantic interpretation still involves model judgment. Exact quotation presence proves that words occur in fetched source text, not that they support the complete claim. Publishing, updating, outreach, and scheduled execution remain separately permissioned.
 
 
 ## Coordinated reliability project — December 13, 2026
