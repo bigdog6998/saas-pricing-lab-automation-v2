@@ -1,6 +1,6 @@
 # SaaS topic discovery coverage
 
-The discovery catalogue uses **208 curated vendor/product search seeds across 26 categories**. Six domain-scoped buyer-intent templates expand those seeds into **1,064 unique rotating searches** at the current configuration.
+The discovery catalogue uses **208 curated vendor/product search seeds across 26 categories**. Eight domain-scoped buyer-intent templates expand those seeds into **1,350 unique rotating searches** at the current configuration.
 
 ## Coverage added
 
