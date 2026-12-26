@@ -269,3 +269,60 @@ def test_apply_prunes_catalogue_job_that_fails_current_pricing_validation(tmp_pa
     assert result["proposed_unvalidated_topic_ids_pruned"] == [idea_id]
     assert result["unvalidated_topic_prune_count"] == 1
     assert result["active_queue_written"] is True
+
+
+def test_strict_pruning_preserves_catalogue_jobs_with_existing_progress(tmp_path):
+    paths = _fixture(tmp_path)
+    idea_id = "linksquares-security-stipulations-123456789abc"
+    source = "https://linksquares.com/inhouse-insights/4-security-stipulations-to-demand/"
+    invalid_idea = {
+        "idea_id": idea_id,
+        "title": "4 Security Stipulations to Demand - LinkSquares",
+        "primary_keyword": "4 security stipulations linksquares",
+        "category": "legal-contracts",
+        "discovered_at": "2026-12-25T00:00:00Z",
+        "status": "validated",
+        "candidate_source_urls": [source],
+        "official_source_urls": [source],
+        "status_reason": "legacy validation",
+    }
+    save_catalog({"version": 1, "ideas": [invalid_idea]}, paths["catalog_path"])
+    append_audit_event({
+        "event_type": "idea_status_transition",
+        "idea_id": idea_id,
+        "from_status": "needs_sources",
+        "to_status": "validated",
+        "reason": "legacy validation",
+        "changed_at": "2026-12-25T12:00:00Z",
+    }, paths["audit_path"])
+    queue = json.loads(paths["queue_path"].read_text(encoding="utf-8"))
+    job = {
+        "topic_id": idea_id,
+        "title": invalid_idea["title"],
+        "research_prompt": "Prepare a pricing guide from official LinkSquares evidence.",
+        "source_url": source,
+        "approved_domains": ["linksquares.com"],
+        "vendor_domains": ["linksquares.com"],
+        "primary_keyword": invalid_idea["primary_keyword"],
+        "word_target": 2200,
+    }
+    queue.append(job)
+    paths["queue_path"].write_text(json.dumps(queue), encoding="utf-8")
+    paths["progress_path"].write_text(json.dumps({
+        "version": 1,
+        "topics": {idea_id: {
+            "status": "in_progress",
+            "completed_steps": ["research"],
+            "checkpoint_data": {"pipeline_inputs": _pipeline_inputs(job)},
+        }},
+    }), encoding="utf-8")
+
+    result = replenish_article_queue(
+        **paths, target_size=5, apply=True, enabled_value="true",
+        allow_wordpress_drafts=False,
+    )
+    saved = json.loads(paths["queue_path"].read_text(encoding="utf-8"))
+
+    assert idea_id in [item["topic_id"] for item in saved]
+    assert idea_id not in result["proposed_unvalidated_topic_ids_pruned"]
+    assert result["active_queue_written"] is True
