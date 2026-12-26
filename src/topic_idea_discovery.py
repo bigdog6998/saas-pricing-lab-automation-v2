@@ -78,7 +78,7 @@ def _flatten_queries(seed_config):
             # unchanged and must independently validate an official vendor page.
             match = re.search(r"(?:^|\s)site:([^\s]+)", normalized_query, flags=re.IGNORECASE)
             if match:
-                site_query = "site:" + match.group(1)
+                site_query = "site:" + match.group(1).split("/", 1)[0]
                 for template in templates:
                     generated = template.replace("{site_query}", site_query).strip()
                     key = generated.casefold()
