@@ -17,6 +17,7 @@ MAX_CONTENT_RECORD_BYTES = 500_000
 MAX_PROGRESS_FILE_BYTES = 5_000_000
 ORPHAN_CONTENT_GRACE_SECONDS = 24 * 60 * 60
 CONTENT_KEYS = {"research", "article"}
+EXTERNALIZED_KEYS = CONTENT_KEYS | {"quality", "evidence_audit", "source_quality_audit"}
 
 
 def _reject_symlinked_path_components(path, description):
@@ -273,17 +274,20 @@ def _read_topic_content(topic_id, content_ref, progress_path):
         not isinstance(payload, dict)
         or payload.get("version") != 1
         or payload.get("topic_id") != topic_id
-        or set(payload) - {"version", "topic_id"} - CONTENT_KEYS
+        or set(payload) - {"version", "topic_id"} - EXTERNALIZED_KEYS
     ):
         raise ValueError("Saved article content has an invalid format.")
 
-    result = {key: payload[key] for key in CONTENT_KEYS if key in payload}
+    result = {key: payload[key] for key in EXTERNALIZED_KEYS if key in payload}
     if not result:
         raise ValueError("Saved article content is empty.")
     if "research" in result and not isinstance(result["research"], dict):
         raise ValueError("Saved research content has an invalid format.")
     if "article" in result and not isinstance(result["article"], dict):
         raise ValueError("Saved article content has an invalid format.")
+    for key in ("quality", "evidence_audit", "source_quality_audit"):
+        if key in result and not isinstance(result[key], dict):
+            raise ValueError("Saved quality content has an invalid format.")
     return result
 
 
@@ -340,7 +344,7 @@ def _externalize_progress_content(data, progress_path):
             continue
         bulky_content = {
             key: checkpoint.pop(key)
-            for key in CONTENT_KEYS
+            for key in EXTERNALIZED_KEYS
             if key in checkpoint
         }
         if bulky_content:
