@@ -51,6 +51,48 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     assert len(audit["events"]) == 1
 
 
+
+def test_discovery_rejects_non_pricing_titles_before_catalogue_admission(tmp_path):
+    calls = []
+
+    def searcher(query):
+        calls.append(query)
+        return [
+            {
+                "title": "Acme CRM Pricing and Plans",
+                "href": "https://acme.example/pricing",
+            },
+            {
+                "title": "Acme CRM Product Overview",
+                "href": "https://acme.example/product",
+            },
+            {
+                "title": "Acme CRM Customer Stories",
+                "href": "https://acme.example/customers",
+            },
+        ]
+
+    result = run_discovery_batch(
+        searcher, seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:00:00Z",
+    )
+
+    catalogue = json.loads((tmp_path / "ideas.json").read_text())
+    assert len(calls) == 8
+    assert result["ideas_proposed"] == 8
+    assert result["ideas_added"] == 1
+    assert result["pricing_intent_rejections"] == 16
+    assert result["candidate_conversion_rejections"] == 0
+    assert [idea["title"] for idea in catalogue["ideas"]] == [
+        "Acme CRM Pricing and Plans"
+    ]
+    assert result["article_jobs_created"] == 0
+    assert result["paid_model_calls"] == 0
+
+
 def test_discovery_advances_cursor_after_only_relative_redirects(tmp_path):
     calls = []
 

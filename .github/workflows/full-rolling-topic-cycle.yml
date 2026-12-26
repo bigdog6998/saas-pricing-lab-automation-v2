@@ -77,7 +77,7 @@ jobs:
           total_keys = (
               "queries_attempted", "queries_succeeded", "search_results_seen",
               "search_results_usable", "ideas_proposed",
-              "candidate_conversion_rejections", "ideas_added",
+              "candidate_conversion_rejections", "pricing_intent_rejections", "ideas_added",
           )
           summary = {key: sum(int(report.get(key, 0)) for report in reports) for key in total_keys}
           summary["catalogue_size"] = max(
@@ -205,6 +205,7 @@ jobs:
               f"- Search queries attempted: {discovery.get('queries_attempted', 'not available')}",
               f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
               f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
+              f"- Non-pricing candidates filtered before catalogue admission: {discovery.get('pricing_intent_rejections', 'not available')}",
               f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
               f"- Verification passes completed: {verification.get('passes_completed', 0)} of 4",
               f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
