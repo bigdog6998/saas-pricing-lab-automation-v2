@@ -68,7 +68,7 @@ def _usable_result_url(result):
 def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                         audit_path=AUDIT_PATH, state_path=STATE_PATH,
                         discovered_at=None):
-    """Search one rotating batch, add inert ideas, and preserve failed query positions."""
+    """Search one rotating batch, add inert ideas, and audit failures for retry after rotation."""
     seeds = seeds if seeds is not None else _read_json(SEEDS_PATH, {})
     state = _read_json(state_path, {"version": 1, "cursor": 0})
     if not isinstance(state, dict) or set(state) != {"version", "cursor"} or state["version"] != 1:
