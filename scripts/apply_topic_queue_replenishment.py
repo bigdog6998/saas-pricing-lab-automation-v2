@@ -144,6 +144,7 @@ def replenish_article_queue(
         for job in unfinished_jobs
         if job.get("topic_id") in catalog_idea_ids
         and job.get("topic_id") not in candidate_topic_ids
+        and job.get("topic_id") not in progress.get("topics", {})
     })
     eligible_unfinished_jobs = [
         job for job in unfinished_jobs
