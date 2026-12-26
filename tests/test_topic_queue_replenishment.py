@@ -81,7 +81,7 @@ def test_replenishment_never_exceeds_hard_queue_limit():
     result = replenish_queue(
         [],
         [job(f"vendor-{i}", f"Vendor {i} Pricing Guide", f"Vendor {i} pricing")
-         for i in range(105)],
+         for i in range(MAX_QUEUE)],
         topics,
         progress,
         target_size=MAX_QUEUE,
