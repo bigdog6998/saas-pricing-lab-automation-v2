@@ -37,3 +37,17 @@ def test_verification_scheduler_has_separate_failed_and_successful_cooldowns():
     assert "VALIDATED_RECHECK_AFTER = timedelta(days=30)" in source
     assert '"proposed": 0, "needs_sources": 1, "held": 2, "validated": 3' in source
     assert '"ideas_skipped_recent_reverifications"' in source
+
+
+def test_topic_cycle_tolerates_partial_pass_failures_but_not_total_outage():
+    workflow = (
+        ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
+    ).read_text(encoding="utf-8")
+
+    # Each phase counts successful passes. A partial provider/search outage is
+    # reported as a warning, while zero successful passes remains a hard fail.
+    assert workflow.count("successful=0") == 2
+    assert workflow.count('if [ "$successful" -eq 0 ]; then') == 2
+    assert workflow.count('echo "::warning::One or more passes failed') == 2
+    assert workflow.count('echo "::error::All four passes failed') == 2
+    assert workflow.count('exit 0') >= 2
