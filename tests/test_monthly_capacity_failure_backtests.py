@@ -260,14 +260,14 @@ def test_90_day_backtest_four_times_weekly_replenishment_sustains_four_per_day()
 
 
 def test_90_day_backtest_uses_observed_seven_additions_per_run_and_stresses_lower_yield():
-    # The latest live strict-evidence cycle added seven queue jobs. Test that
-    # observed yield against four articles/day and four replenishments/week,
-    # then show that a sustained fall to five additions/run drains the reserve.
+    # The earlier best measured cycle added seven jobs. The latest cycle added
+    # five jobs and left 87 in the queue; at that rate, four weekly runs do not
+    # cover the 28 articles consumed each week.
     observed_yield = _simulate_90_day_queue_supply(
         {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=82
     )
     lower_yield = _simulate_90_day_queue_supply(
-        {0, 2, 4, 5}, additions_per_run=5, initial_queue_size=82
+        {0, 2, 4, 5}, additions_per_run=5, initial_queue_size=87
     )
 
     assert len(observed_yield["processed"]) == 360

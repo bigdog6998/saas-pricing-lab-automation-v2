@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: the keyless cycle is scheduled four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC) and remains manually triggerable. Each run has four discovery passes (32 queries and up to 256 raw result slots) and four verification passes (up to 120 ideas). At four runs per week, theoretical ceilings are 128 queries, 1,024 raw result slots, and 480 verification checks. These are capacity ceilings, not guaranteed yields. Search results remain unverified until the independent official-source verifier passes. The latest live cycle succeeded on all four passes, with 14 of 32 queries succeeding; 54 new ideas were added to the catalogue and 8 of 54 checked ideas passed the strict evidence rule. The cycle is keyless and makes no paid model calls, executes no article jobs, and performs no WordPress action.
+Status: the keyless cycle is scheduled four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC). Each run has four discovery passes (32 queries and up to 256 raw result slots) and four verification passes (up to 120 ideas). At four runs per week, theoretical ceilings are 128 queries, 1,024 raw result slots, and 480 verification checks. These are capacity ceilings, not guaranteed yields. Live cycle #21 completed all four passes: 20 of 32 queries succeeded, yielding 96 usable results; 28 ideas passed discovery conversion, 72 were rejected by the early pricing-intent filter, and 20 new ideas entered the catalogue. Verification checked 20 ideas: 14 passed and six remained awaiting sources. The cycle is keyless and made no paid model calls, executed no article jobs, and performed no WordPress action.
 
 ### 2. Thirty-day supply and queue capacity
 
@@ -27,7 +27,7 @@ Status: the keyless cycle is scheduled four times per week (Monday, Wednesday, F
 - Do not manufacture jobs to fill the target. If fewer than 120 ideas pass source and overlap checks, report the shortfall and continue discovery.
 - Acceptance: a 120-entry valid queue can be parsed; 121 entries are rejected; proposal generation does not write the active queue.
 
-Status: the active queue currently contains 82 unique jobs, with 38 still needed to reach the 120-job reserve. This represents about 20.5 days of supply at four article opportunities per day. The latest strict-evidence cycle added seven jobs from eight newly validated ideas. One measured run is not a stable yield guarantee; seven additions per run across four weekly cycles would exactly match the 28 jobs consumed per week, leaving no replenishment margin. The queue must grow beyond 120 or demonstrate sustained higher yield before activation.
+Status: the latest measured queue contains 87 unique jobs, 33 short of the 120-job reserve, or about 21.75 days at four article opportunities per day. Cycle #21 added five jobs from its verified candidates. The builder produced 96 candidate jobs, but 91 were held by existing queue/progress, duplicate, registry, or overlap checks. Five additions per run across four weekly cycles would supply only 20 jobs against 28 consumed, so the reserve drains. PR #355 subsequently tightened eligibility to require pricing intent in the primary keyword; the current 87-job queue has not yet been re-evaluated under that stricter rule. The next replenishment cycle must prune newly ineligible jobs and admit only verified replacements. A direct audit found five current queue entries that fail the stricter primary-keyword rule; the exact post-replenishment queue count depends on which distinct verified replacements remain eligible. The queue must grow beyond 120 and demonstrate sustained yield above 28 additions per week before activation.
 
 ### 3. Six-hour workload scheduling
 
@@ -61,15 +61,15 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: article production is not activated. PRs #341–#347 now include the four-pass keyless cycle, strict pricing-intent and page-level evidence checks, independent pricing-signal groups, a 90-day supply backtest using the measured seven-addition yield plus a five-addition stress case, and discovery-stage filtering that prevents non-pricing search leads from entering the catalogue. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled.
+Status: article production is not activated. PRs #341–#357 now include the four-pass keyless cycle, strict primary-keyword pricing intent, independent page-level pricing evidence, cross-vendor interleaving of search templates, rejection of concatenated search-result titles, and a 90-day supply backtest. The latest five-addition cycle does not sustain four articles per day. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled.
 
 ## Latest merged implementation
 
 - Four discovery and four verification passes per cycle; four cycles per week.
-- Strict pricing intent must appear in the idea title or primary keyword; non-pricing leads are filtered before catalogue admission and counted separately in cycle diagnostics.
+- Strict pricing intent must appear in the primary keyword itself; generic cost-management, cost-optimization, account-billing administration, and noisy concatenated titles are rejected before queue promotion.
 - The official vendor page must contain at least three independent pricing-signal groups and hard pricing evidence.
 - Queue replenishment adds only audited, validated, non-overlapping ideas and preserves jobs with progress.
-- The 90-day offline supply simulation now includes the latest observed seven additions per run and a lower five-addition stress case.
+- The 90-day offline supply simulation includes the earlier seven-addition case and the latest five-addition yield from a starting queue of 87; the latest yield does not sustain 360 opportunities.
 - No article execution, paid model calls, WordPress writes, or publication is performed by these discovery and offline backtest steps.
 
 ## Release rule

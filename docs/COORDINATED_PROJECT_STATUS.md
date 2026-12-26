@@ -12,13 +12,13 @@ Last reviewed: 2026-12-26
 - PR #345 adds a 90-day supply backtest using the latest measured strict-evidence yield, alongside a lower-yield stress scenario. Its pre-merge automated, adaptive-research, and safety checks passed.
 - The full keyless cycle remains separate from article generation. It can discover, verify, and replenish the queue, but it does not execute article jobs, call Gemini, or contact WordPress.
 
-### Latest measured live supply — cycle #19
+### Latest measured live supply — cycle #21
 
-- Discovery completed four of four passes: 32 queries attempted, 14 succeeded, 67 usable search results, and 54 new ideas added. The catalogue now contains 936 ideas: 178 validated, 748 awaiting sources, and 10 held.
-- Verification checked 54 ideas: 8 passed the strict pricing evidence rule and 46 remained awaiting sources.
-- Seven new article jobs were added. The active queue is now 82 unique jobs against the 120-job target, a shortfall of 38. This is about 20.5 days of supply at four article opportunities per day.
-- One measured cycle yielding seven jobs is not yet proof of a stable weekly rate. If repeated four times per week, seven additions per cycle would equal 28 additions per week, exactly matching four articles per day. That leaves no replenishment margin; lower yields would drain the reserve.
-- The preceding cycle rechecked legacy entries and removed 55 catalogue-backed jobs that failed the stricter pricing-topic validation. It left 75 jobs before cycle #19 added seven valid replacements.
+- Discovery completed four of four passes: 32 queries attempted, 20 succeeded, 96 usable results, 28 ideas proposed, 72 non-pricing leads rejected, and 20 ideas added. The catalogue contains 956 ideas after this cycle.
+- Verification checked 20 ideas: 14 passed and six remained awaiting sources. Four verification passes were completed; later passes had no additional candidates eligible for recheck because the recent-failure and successful-recheck cooldowns were respected.
+- Five new article jobs were added. The candidate builder produced 96 job candidates, but 91 were held by existing queue/progress, duplicate, registry, or overlap checks. The active queue is now 87 unique jobs against the 120-job target, a shortfall of 33, or about 21.75 days at four opportunities per day.
+- Five additions per run across four weekly cycles yields 20 jobs/week against 28 consumed. The 90-day supply backtest therefore shows queue exhaustion before all 360 opportunities are met. Seven additions/run would only match weekly consumption and leaves no safety margin.
+- Cycle #21 ran before PR #355's stricter primary-keyword gate. A direct audit found five current queue entries that fail the new rule; the next replenishment must re-evaluate them and add only distinct verified replacements. The displayed 87 is the pre-revalidation count.
 
 ### Safety and release state
 
@@ -418,8 +418,8 @@ A coordinated branch `feature/monthly-120-article-capacity` raises the bounded a
 
 ## December 26, 2026 — rolling topic discovery and queue-capacity hardening
 
-PRs #341–#347 are merged. The four-pass keyless discovery and verification cycle remains separate from the six-hour article workflow. Strict pricing intent must be present in the idea title or primary keyword; the official vendor page must independently pass trusted-domain, page-relevance, hard-pricing-evidence, and distinct-signal-group checks. PR #347 applies that same pricing-intent gate before catalogue admission and reports rejected non-pricing leads separately, reducing wasted verification capacity without weakening source verification.
+PRs #341–#357 are merged. The four-pass keyless discovery and verification cycle remains separate from the six-hour article workflow. Pricing intent is now required in the primary keyword itself; generic cost-management/optimization, account-billing administration, and concatenated multi-result titles are rejected. The official vendor page must independently pass trusted-domain, page-relevance, hard-pricing-evidence, and three independent pricing-signal-group checks. Discovery query templates are interleaved across 143 vendor roots so a batch is not concentrated on one vendor.
 
 The latest measured queue contains 82 unique jobs, approximately 20.5 days at four opportunities per day, with 38 additional jobs needed to reach the 120-job reserve. The observed seven additions in one replenishment run are not a stable-yield guarantee; at four runs per week they would only equal weekly consumption. Continue building a reserve and measuring repeat-cycle yield.
 
-The 90-day offline supply simulation includes the observed seven-addition case and a five-addition stress case. It is a queue-supply backtest, not a full article-generation integration test. A complete 30-day integrated article-pipeline backtest and separately approved staging-draft validation remain outstanding. `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, public publishing, automatic updates, and outreach remain disabled. PR #347's automated, adaptive-research, and safety checks passed before merge; its post-merge automated tests, safety checks, and source-review package also passed.
+The 90-day offline supply simulation includes the earlier seven-addition case and the latest five-addition yield from a starting queue of 87. It is a queue-supply backtest, not a full article-generation integration test. A complete 30-day integrated article-pipeline backtest and separately approved staging-draft validation remain outstanding. `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, public publishing, automatic updates, and outreach remain disabled. PR #347's automated, adaptive-research, and safety checks passed before merge; its post-merge automated tests, safety checks, and source-review package also passed.
