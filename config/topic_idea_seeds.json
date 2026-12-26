@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "120 vendor-focused search prompts across 15 SaaS categories. Search results are unverified leads only; official ownership, page relevance, pricing content, and duplicate checks are required before queue proposals.",
+  "purpose": "120 curated vendor/product search seeds expanded into rotating buyer-intent queries. Search results remain unverified leads; official ownership, page relevance, pricing content, and duplicate checks are required before queue proposals.",
   "categories": [
     {
       "id": "vendor-pricing",
@@ -197,5 +197,13 @@
         "site:vercel.com/pricing bandwidth and build usage limits"
       ]
     }
+  ],
+  "query_templates": [
+    "{site_query} pricing tiers, plan names, and feature limits",
+    "{site_query} annual vs monthly billing, renewals, and commitments",
+    "{site_query} add-on fees, overage charges, and usage limits",
+    "{site_query} per-seat, active-user, API, and consumption billing",
+    "{site_query} enterprise pricing, minimum seats, and contract terms",
+    "{site_query} pricing changes, discounts, and plan comparisons"
   ]
 }
