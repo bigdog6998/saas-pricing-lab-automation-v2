@@ -28,7 +28,8 @@ def _flatten_queries(seed_config):
     if not isinstance(categories, list) or not categories:
         raise ValueError("Discovery categories must be a non-empty list.")
 
-    flattened = []
+    base_queries = []
+    site_seeds = []
     seen_categories = set()
     seen_queries = set()
     templates = seed_config.get("query_templates", [])
@@ -44,6 +45,7 @@ def _flatten_queries(seed_config):
             or any(ord(char) < 32 for char in template)
         ):
             raise ValueError("Discovery query template is invalid.")
+
     for category in categories:
         if not isinstance(category, dict):
             raise ValueError("Discovery category must be an object.")
@@ -68,31 +70,38 @@ def _flatten_queries(seed_config):
                 raise ValueError("Discovery query is invalid.")
             normalized_query = query.strip()
             if normalized_query.casefold() not in seen_queries:
-                flattened.append({"category": category_id, "query": normalized_query})
+                base_queries.append({"category": category_id, "query": normalized_query})
                 seen_queries.add(normalized_query.casefold())
-                if len(flattened) > MAX_EXPANDED_QUERY_COUNT:
+                if len(base_queries) > MAX_EXPANDED_QUERY_COUNT:
                     raise ValueError("Expanded discovery query pool exceeds its hard limit.")
 
-            # Expand each curated site-scoped seed into additional buyer-intent
-            # searches. These are still discovery leads only; verification is
-            # unchanged and must independently validate an official vendor page.
-            match = re.search(r"(?:^|\s)site:([^\s]+)", normalized_query, flags=re.IGNORECASE)
+            match = re.search(
+                r"(?:^|\s)site:([^\s]+)", normalized_query, flags=re.IGNORECASE
+            )
             if match:
                 site_query = "site:" + match.group(1).split("/", 1)[0]
-                for template in templates:
-                    generated = template.replace("{site_query}", site_query).strip()
-                    key = generated.casefold()
-                    if len(generated) > 300:
-                        raise ValueError("Generated discovery query exceeds the allowed size.")
-                    if key not in seen_queries:
-                        flattened.append({"category": category_id, "query": generated})
-                        seen_queries.add(key)
-                    if len(flattened) > MAX_EXPANDED_QUERY_COUNT:
-                        raise ValueError("Expanded discovery query pool exceeds its hard limit.")
+                site_seeds.append((category_id, site_query))
+
+    # Keep one pass of the original curated prompts, then interleave each
+    # buyer-intent template across vendors. This prevents an eight-query batch
+    # from spending its entire search budget on one vendor's eight variants.
+    expanded_queries = []
+    for template in templates:
+        for category_id, site_query in site_seeds:
+            generated = template.replace("{site_query}", site_query).strip()
+            key = generated.casefold()
+            if len(generated) > 300:
+                raise ValueError("Generated discovery query exceeds the allowed size.")
+            if key not in seen_queries:
+                expanded_queries.append({"category": category_id, "query": generated})
+                seen_queries.add(key)
+            if len(base_queries) + len(expanded_queries) > MAX_EXPANDED_QUERY_COUNT:
+                raise ValueError("Expanded discovery query pool exceeds its hard limit.")
+
+    flattened = base_queries + expanded_queries
     if not flattened:
         raise ValueError("Discovery query pool is empty.")
     return flattened
-
 
 def build_query_batch(seed_config, cursor=0, batch_size=8):
     """Return a bounded rotating batch from the expanded, site-scoped query pool.

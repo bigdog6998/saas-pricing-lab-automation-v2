@@ -186,3 +186,51 @@ def test_discovery_excludes_job_board_noise_but_keeps_official_pricing_pages():
         "Workable Pricing | Recruiting Software Plans",
         "BambooHR Pricing Plans",
     ]
+
+
+
+def test_template_queries_are_interleaved_across_vendors():
+    seeds = {
+        "version": 1,
+        "categories": [
+            {
+                "id": "cloud",
+                "queries": [
+                    "site:alpha.example/pricing Alpha cloud pricing",
+                    "site:bravo.example/pricing Bravo cloud pricing",
+                    "site:charlie.example/pricing Charlie cloud pricing",
+                ],
+            },
+        ],
+        "query_templates": [
+            "{site_query} annual vs monthly billing commitments",
+            "{site_query} add-on fees and usage limits",
+        ],
+    }
+
+    batch = build_query_batch(seeds, cursor=3, batch_size=3)
+    queries = [item["query"] for item in batch["queries"]]
+
+    assert queries == [
+        "site:alpha.example annual vs monthly billing commitments",
+        "site:bravo.example annual vs monthly billing commitments",
+        "site:charlie.example annual vs monthly billing commitments",
+    ]
+    domains = [query.split("site:", 1)[1].split()[0] for query in queries]
+    assert len(set(domains)) == 3
+    assert batch["total_queries"] == 9
+
+
+def test_real_seed_template_round_spreads_searches_across_distinct_vendor_roots():
+    seeds = json.loads(
+        Path("config/topic_idea_seeds.json").read_text(encoding="utf-8")
+    )
+    base_count = sum(len(category["queries"]) for category in seeds["categories"])
+    batch = build_query_batch(seeds, cursor=base_count, batch_size=8)
+    roots = {
+        item["query"].split("site:", 1)[1].split()[0].split("/", 1)[0]
+        for item in batch["queries"]
+    }
+
+    assert len(roots) == 8
+    assert batch["total_queries"] >= base_count
