@@ -20,7 +20,7 @@ CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
 STATE_PATH = Path("data/topic_idea_discovery_state.json")
 QUERY_BATCH_SIZE = 8
-RESULTS_PER_QUERY = 5
+RESULTS_PER_QUERY = 8
 MAX_RESULTS_PER_PASS = 64
 
 
