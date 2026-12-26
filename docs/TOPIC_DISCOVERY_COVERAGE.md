@@ -48,3 +48,8 @@ PR #347 adds an early catalogue-admission filter using the same `idea_has_pricin
 ## Search-outage fallback for explicitly curated pricing paths
 
 When external search backends return no usable publisher URLs, discovery may retain one URL from the curated seed configuration for the matching vendor, but only when that seed explicitly names a pricing, plans, rates, or billing path. The fallback is logged as `curated_seed_url_fallback` and remains an unverified candidate. It does not count as a successful search query, does not use search snippets as evidence, and does not bypass official-domain ownership, page relevance, independent pricing-signal, hard-evidence, duplicate, or overlap checks. At most one fallback candidate per vendor domain is admitted in a discovery pass. If no explicit curated pricing path exists, the query remains a recorded failure. This recovery path is intended to preserve vetted leads during search-provider outages, not to manufacture article jobs.
+
+
+## Notion official pricing-domain correction
+
+Notion's current official pricing page is published on `notion.com`, so that root is included in the vendor-primary registry alongside the legacy `notion.so` root. The brand alias remains Notion. This is a publisher-role classification only; the page must still pass the normal official-source, relevance, and pricing-evidence checks. The source-role policy version is incremented to invalidate stale cached source classifications.
