@@ -2627,6 +2627,8 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     research_calls = []
     writer_calls = []
     monkeypatch.setattr(article_pipeline, "find_duplicate_topic", lambda title, remote_topics=None: False)
+    from src.wordpress_inventory import WordPressPublicInventory
+    monkeypatch.setattr(WordPressPublicInventory, "fetch", lambda self: [])
 
     def register(title):
         registrations.append(title)
