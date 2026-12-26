@@ -291,7 +291,9 @@ def test_90_day_backtest_daily_four_is_break_even_and_three_or_two_exhaust_suppl
 
     assert len(daily_four["processed"]) == 360
     assert daily_four["queue_empty"] == 0
-    assert daily_four["queue_count"] == 83
+    # The simulator retains the four jobs consumed after the final daily
+    # replenishment until the next run prunes completed jobs.
+    assert daily_four["queue_count"] == 87
 
     assert len(daily_three["processed"]) == 353
     assert daily_three["queue_empty"] == 7
