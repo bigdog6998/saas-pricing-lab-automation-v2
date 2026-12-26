@@ -39595,6 +39595,326 @@
       },
       "previous_hash": "2672bce65f345d0c6177a331d913876c91323dd9cf96b70fd50716aba02fa9a9",
       "event_hash": "9561c5629b87c6ab6066d143dd66d7125266fdd5a6c6749e1c04b6a5b4877caf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9561c5629b87c6ab6066d143dd66d7125266fdd5a6c6749e1c04b6a5b4877caf",
+      "event_hash": "a0ff844ac080dc2c15bdb0c3e109c8fe0480059699428c70cc55a085da0992cb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app/pricing Railway app hosting pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a0ff844ac080dc2c15bdb0c3e109c8fe0480059699428c70cc55a085da0992cb",
+      "event_hash": "82b20b903d5eff44a6a3fe5aa5122b63edf9667f9b5c46a6cd7d59d4f13d70be"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "82b20b903d5eff44a6a3fe5aa5122b63edf9667f9b5c46a6cd7d59d4f13d70be",
+      "event_hash": "ce48e37377107b4ce3a142c8590e6c0e787dff2967a4b8782488ec52339c5e82"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ce48e37377107b4ce3a142c8590e6c0e787dff2967a4b8782488ec52339c5e82",
+      "event_hash": "30cd3f8c92e8ecad06bc5e4e0c657c70590d7090a7fc7454090c17d59b8fb395"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "30cd3f8c92e8ecad06bc5e4e0c657c70590d7090a7fc7454090c17d59b8fb395",
+      "event_hash": "6a182a6d75241a785036d0a1e9861512033aef648633b509f38e2d5b8819423e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6a182a6d75241a785036d0a1e9861512033aef648633b509f38e2d5b8819423e",
+      "event_hash": "975027e3c025ab995eb600d380f4c17418349021781ee1503fb0839fc9a6767c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "975027e3c025ab995eb600d380f4c17418349021781ee1503fb0839fc9a6767c",
+      "event_hash": "8c5f77061fae9ed65adcc5da5f38fa514f67d24f9d7b9fb0c021c87e80d450fb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:08.910072+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8c5f77061fae9ed65adcc5da5f38fa514f67d24f9d7b9fb0c021c87e80d450fb",
+      "event_hash": "97c90d4897c6f7dd819db3de864e0cf0b411dd59eda9d7f349ff84a648a8ad1a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "97c90d4897c6f7dd819db3de864e0cf0b411dd59eda9d7f349ff84a648a8ad1a",
+      "event_hash": "c1a4fdec20d39b25e2e8d3acb0088c0d7df39982abb2c9e230aea8285fab21cd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:railway.app pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c1a4fdec20d39b25e2e8d3acb0088c0d7df39982abb2c9e230aea8285fab21cd",
+      "event_hash": "43650648f0082fe3c28bff9248c8e448be18ef6f9026479ebbe03660f1ff6a97"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io/docs/about/pricing Fly.io cloud pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "43650648f0082fe3c28bff9248c8e448be18ef6f9026479ebbe03660f1ff6a97",
+      "event_hash": "c22e1735301d2e07591e517c825c5525e66c0bbc98a33f5db0fb633aeca41bee"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c22e1735301d2e07591e517c825c5525e66c0bbc98a33f5db0fb633aeca41bee",
+      "event_hash": "b90efd4e8e129b2587b2f0b559c022f42a109aedb2ce71e7d67b8687b49e646d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b90efd4e8e129b2587b2f0b559c022f42a109aedb2ce71e7d67b8687b49e646d",
+      "event_hash": "63c869b179800d1bcfaab5e492d9b52e25403d663f1d3776f748d4228ab5a348"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "63c869b179800d1bcfaab5e492d9b52e25403d663f1d3776f748d4228ab5a348",
+      "event_hash": "3025ea76cb7e6ba702331dce0b4fbac91ea333e7d0ea92f0f70262d07a713713"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3025ea76cb7e6ba702331dce0b4fbac91ea333e7d0ea92f0f70262d07a713713",
+      "event_hash": "833a6ad51eb4c2678509f1b7cb6fdbae2041ca221b7efedd867bfec8a39e2fee"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:14.906224+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "833a6ad51eb4c2678509f1b7cb6fdbae2041ca221b7efedd867bfec8a39e2fee",
+      "event_hash": "1cfca67642daf80874c39d144cc3850902b2db97bf58e36ba9e3dc2d942ca470"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1cfca67642daf80874c39d144cc3850902b2db97bf58e36ba9e3dc2d942ca470",
+      "event_hash": "416f67d2e3d427ec5021cdab35445b4b7c5e8f68ab97bcbeae8076f452891aca"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "416f67d2e3d427ec5021cdab35445b4b7c5e8f68ab97bcbeae8076f452891aca",
+      "event_hash": "4922385bd6c6a1d277d43ed043a888141ba97dd54cfe5885966745438bbfcbae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fly.io pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4922385bd6c6a1d277d43ed043a888141ba97dd54cfe5885966745438bbfcbae",
+      "event_hash": "3f7ade4bbfeb94a8554983a800d839d2bdb7cccc7ead29e3514c773760f4ee01"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com/pricing Heroku platform pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3f7ade4bbfeb94a8554983a800d839d2bdb7cccc7ead29e3514c773760f4ee01",
+      "event_hash": "74772f09b91c9f230ced60b70a9d2f8169eab5465e8385829520a160c72fb1d3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "74772f09b91c9f230ced60b70a9d2f8169eab5465e8385829520a160c72fb1d3",
+      "event_hash": "8cb87cb8506f73fcc77e5e6b980d10a31413aea41bfe6e626e9bc26a0d64c129"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8cb87cb8506f73fcc77e5e6b980d10a31413aea41bfe6e626e9bc26a0d64c129",
+      "event_hash": "c1998c817725f9589531fcdfa88d7328fc0f1da1f22a52e9e8b1007fa9a93817"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c1998c817725f9589531fcdfa88d7328fc0f1da1f22a52e9e8b1007fa9a93817",
+      "event_hash": "ba4bfd2c64fc5e9c46a614a475b086bf52dd1ff1729301aa533de49853a6bcaf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:20.534980+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ba4bfd2c64fc5e9c46a614a475b086bf52dd1ff1729301aa533de49853a6bcaf",
+      "event_hash": "cf6b4c55b3d1b897dbbcdf6e7261fa48011f6f3a747fbc31c5cf77580ed14ee5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "cf6b4c55b3d1b897dbbcdf6e7261fa48011f6f3a747fbc31c5cf77580ed14ee5",
+      "event_hash": "f1f034a7b507d18ea2faca5a8c8b4b33fa36e9fd01a1502bf9fd5f3e0ea6b70b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "f1f034a7b507d18ea2faca5a8c8b4b33fa36e9fd01a1502bf9fd5f3e0ea6b70b",
+      "event_hash": "268b637546a01383366a2709eb8d7d563ce4bb93045f878eb88831e27c2f6198"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "268b637546a01383366a2709eb8d7d563ce4bb93045f878eb88831e27c2f6198",
+      "event_hash": "2fbe405e5425e3943db223fcca0c3e6a2846a6744f295e1449759ad26adcd5f1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:heroku.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2fbe405e5425e3943db223fcca0c3e6a2846a6744f295e1449759ad26adcd5f1",
+      "event_hash": "73eb3c2b822b9672bfcaca9113b360ff3b83ea97782e6c2a972a0328ecb1b081"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com/pricing Google Cloud pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "73eb3c2b822b9672bfcaca9113b360ff3b83ea97782e6c2a972a0328ecb1b081",
+      "event_hash": "0f0cbbdb3cc6383c5980ceba57ba697a02350688b15c3a02524b597dba0f2917"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0f0cbbdb3cc6383c5980ceba57ba697a02350688b15c3a02524b597dba0f2917",
+      "event_hash": "0e77f760d1b8b57a8fe2382117775bf74d52d131a0f96974d56bfee5c61f7aa9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0e77f760d1b8b57a8fe2382117775bf74d52d131a0f96974d56bfee5c61f7aa9",
+      "event_hash": "b6dab6e455ff8e117021610409fdf2b32c51cd5628808b56ff42a62de860a89a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:05:26.464908+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b6dab6e455ff8e117021610409fdf2b32c51cd5628808b56ff42a62de860a89a",
+      "event_hash": "0c45df29cc5d6eb60023d091cafbadd7628ad0455841aa591fb7dfc08a1b7ef5"
     }
   ]
 }
