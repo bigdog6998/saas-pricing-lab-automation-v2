@@ -7927,6 +7927,505 @@
       },
       "previous_hash": "fb00dccb095ac40b5eb646cd03a8a3ed4a2f93d5a7fe5763064f5fd81ca41277",
       "event_hash": "63ee5d6799edcff5f41c8ee67d602736096f66b6162907bab8a477f6ad7cf138"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "implement-a-tiered-pricing-model-and-cater-to-all-needs-49ae09560557",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "63ee5d6799edcff5f41c8ee67d602736096f66b6162907bab8a477f6ad7cf138",
+      "event_hash": "44e5273376b1be81b87918d51489325b46231bbdd3bf09c7633c1dffc121cf1e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "44e5273376b1be81b87918d51489325b46231bbdd3bf09c7633c1dffc121cf1e",
+      "event_hash": "5b7b42390deaa6336024d2f5077eec309a94ddcea9fd5ff4ccd28a8f1317f3c9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "5b7b42390deaa6336024d2f5077eec309a94ddcea9fd5ff4ccd28a8f1317f3c9",
+      "event_hash": "65ffd03e66f4d4052276a0bce79c158c43dfd9576f7bea727696f15321882e5e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "65ffd03e66f4d4052276a0bce79c158c43dfd9576f7bea727696f15321882e5e",
+      "event_hash": "0e9047f992ddfe2cd3ebf17cecfb9ab43df7f2dc08e725c198b5c0b0aeb9ffd9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "0e9047f992ddfe2cd3ebf17cecfb9ab43df7f2dc08e725c198b5c0b0aeb9ffd9",
+      "event_hash": "dd266ade50100c2a0a97392c160347405a020bf5377fcea7e5d564abae05bc82"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dd266ade50100c2a0a97392c160347405a020bf5377fcea7e5d564abae05bc82",
+      "event_hash": "119431a2fe65611c6ce18f10d74be52dca92f02c44d54206a40b4cb2ccf025c0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:52:38.716813+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:klaviyo.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "119431a2fe65611c6ce18f10d74be52dca92f02c44d54206a40b4cb2ccf025c0",
+      "event_hash": "1883f8aa77b8c8b86968db8e7850ffa92bf5eda8c9c9c00e46bcb479a0632ca3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "monthly-recurring-revenue-vs-one-time-sales-mailchimp-245c3ae7ddd3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1883f8aa77b8c8b86968db8e7850ffa92bf5eda8c9c9c00e46bcb479a0632ca3",
+      "event_hash": "fafdec24ca2817682476970ab4e3ac50322742a0aea97d5a653ad9b96b5331d2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-practices-for-renewal-email-campaigns-mailchimp-12e88c5b46b3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fafdec24ca2817682476970ab4e3ac50322742a0aea97d5a653ad9b96b5331d2",
+      "event_hash": "54c2545e0a10f76ccb1962dc8e086d51555205fbd816c561be00ff619df3aea8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "54c2545e0a10f76ccb1962dc8e086d51555205fbd816c561be00ff619df3aea8",
+      "event_hash": "b8b69d981e1ad7b31ae0a497e4281be88ba2614376f7cc5204c18e21ea6570b7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "about-additional-charges-mailchimp-c75fb72105fa",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b8b69d981e1ad7b31ae0a497e4281be88ba2614376f7cc5204c18e21ea6570b7",
+      "event_hash": "7df2a719b5b4965e165da0fbcc9f2a7d9d1f9377dd8817aeb88ade710b7d7acb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ten-content-consumption-trends-and-how-to-harness-them-0132f4b400e9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7df2a719b5b4965e165da0fbcc9f2a7d9d1f9377dd8817aeb88ade710b7d7acb",
+      "event_hash": "fd37424a600c3f1ffadbd21be5fe4293853414d814d0a0106044938830ccf780"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "us18-admin-mailchimp-com-275230205ff8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fd37424a600c3f1ffadbd21be5fe4293853414d814d0a0106044938830ccf780",
+      "event_hash": "2b4fb9397bcc08facfd7d08a4b4612e9009681ef4368223aa3ee930b5208f65f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "map-pricing-explained-what-brands-need-to-know-mailchimp-8bb1fdb916aa",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2b4fb9397bcc08facfd7d08a4b4612e9009681ef4368223aa3ee930b5208f65f",
+      "event_hash": "d52f9f6205f6dc36345bea4c67492623394158582c4e304df2b1bc9ee1632f59"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "email-sms-marketing-platform-mailchimp-4ffcf5ba6d97",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d52f9f6205f6dc36345bea4c67492623394158582c4e304df2b1bc9ee1632f59",
+      "event_hash": "889978d7a8788caf7a3ae465750d072d0377a4e53ea585796168169c4b023a9a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "about-your-legacy-pricing-plan-mailchimp-229c232026e8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "889978d7a8788caf7a3ae465750d072d0377a4e53ea585796168169c4b023a9a",
+      "event_hash": "58026bc9fb5ffaa16a14e595234bfdaaf3998ebcd2e5dacee2b2a50f220d8ea6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "change-or-pause-your-marketing-plan-mailchimp-175ea4479e3b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "58026bc9fb5ffaa16a14e595234bfdaaf3998ebcd2e5dacee2b2a50f220d8ea6",
+      "event_hash": "5ade0e5bce898fc4b3f7c1399ed6a2b42adb723cee8cbf95ebe30d3ea66650fc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:00.552170+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:intercom.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "5ade0e5bce898fc4b3f7c1399ed6a2b42adb723cee8cbf95ebe30d3ea66650fc",
+      "event_hash": "57e2d7dc5867c080af55d34c1ae8245dc7916a61f3fbb4bfd884511ba8ac88ff"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:00.552170+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:intercom.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "57e2d7dc5867c080af55d34c1ae8245dc7916a61f3fbb4bfd884511ba8ac88ff",
+      "event_hash": "14c1b75b64b60c307b70bf81af01f187859f6cb9b8efe28902df090696d05693"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:00.552170+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:intercom.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "14c1b75b64b60c307b70bf81af01f187859f6cb9b8efe28902df090696d05693",
+      "event_hash": "7940fdd6da196e15394b9ccfafc749f4947cdca06ed866f32a3a4e144f9e6705"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:08.866315+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:intercom.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "7940fdd6da196e15394b9ccfafc749f4947cdca06ed866f32a3a4e144f9e6705",
+      "event_hash": "13dc94e3d2175c49305ea7bde73d97782fcae1b02566e642f9ce2a9ceb19567b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:08.866315+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:freshworks.com/freshdesk/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "13dc94e3d2175c49305ea7bde73d97782fcae1b02566e642f9ce2a9ceb19567b",
+      "event_hash": "c3d88164393884837dec4151219206525d0dbe5ad0089a1d06377d1fa9ff7c09"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "implement-a-tiered-pricing-model-and-cater-to-all-needs-49ae09560557",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c3d88164393884837dec4151219206525d0dbe5ad0089a1d06377d1fa9ff7c09",
+      "event_hash": "64da6a55fd6e903bfb391d985df38ada5020758d782e116a4d6455fdb315054f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://mailchimp.com/resources/tiered-pricing/"
+          }
+        ],
+        "idea_id": "implement-a-tiered-pricing-model-and-cater-to-all-needs-49ae09560557"
+      },
+      "previous_hash": "64da6a55fd6e903bfb391d985df38ada5020758d782e116a4d6455fdb315054f",
+      "event_hash": "8ad61a32f563c9cd02551228b9bdcf12bafad8665e7ff7d3c7a885902ddc6e06"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "about-additional-charges-mailchimp-c75fb72105fa",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8ad61a32f563c9cd02551228b9bdcf12bafad8665e7ff7d3c7a885902ddc6e06",
+      "event_hash": "8434d3034bde0a4c6971e25606febc5b88168c9947b02600829c63df85c093b3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "about-additional-charges-mailchimp-c75fb72105fa",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8434d3034bde0a4c6971e25606febc5b88168c9947b02600829c63df85c093b3",
+      "event_hash": "decc214e79cbacac08e9fdb679960a0fb13d02691dff8a2a0f2527c20b5a016b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "about-your-legacy-pricing-plan-mailchimp-229c232026e8",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "decc214e79cbacac08e9fdb679960a0fb13d02691dff8a2a0f2527c20b5a016b",
+      "event_hash": "330430b6105dc4c217f4557aa1b6877276abe80b0fa0d5de520fc7d7fcd99d25"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "about-your-legacy-pricing-plan-mailchimp-229c232026e8",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "330430b6105dc4c217f4557aa1b6877276abe80b0fa0d5de520fc7d7fcd99d25",
+      "event_hash": "05408a496f0f4beb5681cdf9c4f83e6235710d834cf96fd56c2ead129aaace75"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-practices-for-renewal-email-campaigns-mailchimp-12e88c5b46b3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "05408a496f0f4beb5681cdf9c4f83e6235710d834cf96fd56c2ead129aaace75",
+      "event_hash": "1b3114aa33ac4999715e7979d4386db41d289109e40f32055a3c506e471047e4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://mailchimp.com/resources/membership-renewal-email/"
+          }
+        ],
+        "idea_id": "best-practices-for-renewal-email-campaigns-mailchimp-12e88c5b46b3"
+      },
+      "previous_hash": "1b3114aa33ac4999715e7979d4386db41d289109e40f32055a3c506e471047e4",
+      "event_hash": "852acab7eda97b122a868e8b09298713529412a85928166a5efefa72eb7dadf5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "change-or-pause-your-marketing-plan-mailchimp-175ea4479e3b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "852acab7eda97b122a868e8b09298713529412a85928166a5efefa72eb7dadf5",
+      "event_hash": "bb706f6a5fa9ddf5276f241f8b0c581eca408c65f053a0972c93feb6eada24b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "change-or-pause-your-marketing-plan-mailchimp-175ea4479e3b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bb706f6a5fa9ddf5276f241f8b0c581eca408c65f053a0972c93feb6eada24b6",
+      "event_hash": "22e652836625a68d58ab6885bb78aa357c440787940dd6f0938a51a131072858"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "22e652836625a68d58ab6885bb78aa357c440787940dd6f0938a51a131072858",
+      "event_hash": "fb5819fa1ceeafad16dbcb1e4518ca22e70b4be771a1553b8669ebdeca4fda50"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "fb5819fa1ceeafad16dbcb1e4518ca22e70b4be771a1553b8669ebdeca4fda50",
+      "event_hash": "eecb572a7103a8da2139443a014cb1501d09a06dd23270c0fa68395cfd8f69f4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "email-sms-marketing-platform-mailchimp-4ffcf5ba6d97",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "eecb572a7103a8da2139443a014cb1501d09a06dd23270c0fa68395cfd8f69f4",
+      "event_hash": "da2cde786692e59b3cc113148704117599c7f3a7ad9cff373cf64feda39dd5c0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "email-sms-marketing-platform-mailchimp-4ffcf5ba6d97",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "da2cde786692e59b3cc113148704117599c7f3a7ad9cff373cf64feda39dd5c0",
+      "event_hash": "22c6ebcaea82aa2c2d77bca431ccfdbc21c69dbd640f981dc708e7df2b03d1ec"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "map-pricing-explained-what-brands-need-to-know-mailchimp-8bb1fdb916aa",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "22c6ebcaea82aa2c2d77bca431ccfdbc21c69dbd640f981dc708e7df2b03d1ec",
+      "event_hash": "bd75f319e4d0baab2c2b53a9fb620df87f627e9b0dde798ee2a3c2632cbab2e8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://mailchimp.com/resources/map-pricing/"
+          }
+        ],
+        "idea_id": "map-pricing-explained-what-brands-need-to-know-mailchimp-8bb1fdb916aa"
+      },
+      "previous_hash": "bd75f319e4d0baab2c2b53a9fb620df87f627e9b0dde798ee2a3c2632cbab2e8",
+      "event_hash": "e84d01bef9734d1f56657d76cd758d8045a89a56bd583ecde25f476ff73d9897"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "monthly-recurring-revenue-vs-one-time-sales-mailchimp-245c3ae7ddd3",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e84d01bef9734d1f56657d76cd758d8045a89a56bd583ecde25f476ff73d9897",
+      "event_hash": "669559d52c019b7d665447d95ae4d3f5405e13f9bf1274e5397bda36f09b1002"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "monthly-recurring-revenue-vs-one-time-sales-mailchimp-245c3ae7ddd3",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "669559d52c019b7d665447d95ae4d3f5405e13f9bf1274e5397bda36f09b1002",
+      "event_hash": "28cebcbad7799051c7eeefbcd6384e361ce7461da88d3acfba00b8ed31facabc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ten-content-consumption-trends-and-how-to-harness-them-0132f4b400e9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "28cebcbad7799051c7eeefbcd6384e361ce7461da88d3acfba00b8ed31facabc",
+      "event_hash": "da0d1e7d624574d81dab2215396683410cda67370971f0d40e44785588659589"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://mailchimp.com/resources/content-consumption-trends/"
+          }
+        ],
+        "idea_id": "ten-content-consumption-trends-and-how-to-harness-them-0132f4b400e9"
+      },
+      "previous_hash": "da0d1e7d624574d81dab2215396683410cda67370971f0d40e44785588659589",
+      "event_hash": "60583bdcb50f9f9a74528d90eb3f2937a8976d34bc40b2ace585adbb2e388f1c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "us18-admin-mailchimp-com-275230205ff8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "60583bdcb50f9f9a74528d90eb3f2937a8976d34bc40b2ace585adbb2e388f1c",
+      "event_hash": "ca902466feee092614c2cdb483f840a87c669f0a541cbfb2e04df11997d5c3d7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:53:17.388145+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://us18.admin.mailchimp.com/email/editor?id=12899013&neaNuniMigrated=false"
+          }
+        ],
+        "idea_id": "us18-admin-mailchimp-com-275230205ff8"
+      },
+      "previous_hash": "ca902466feee092614c2cdb483f840a87c669f0a541cbfb2e04df11997d5c3d7",
+      "event_hash": "fd3f908a150622328e5f161154acb5b8d423cc176aaee90a1d7fb67c845bbd16"
     }
   ]
 }

@@ -2074,6 +2074,161 @@
         "https://www.semrush.com/pricing/local/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "implement-a-tiered-pricing-model-and-cater-to-all-needs-49ae09560557",
+      "title": "Implement a Tiered Pricing Model and Cater to All Needs",
+      "primary_keyword": "implement a tiered pricing model and cater to all needs",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:38.716813+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/tiered-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monthly-recurring-revenue-vs-one-time-sales-mailchimp-245c3ae7ddd3",
+      "title": "Monthly Recurring Revenue vs. One-Time Sales | Mailchimp",
+      "primary_keyword": "monthly recurring revenue vs one time sales mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/monthly-recurring-revenue/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/resources/monthly-recurring-revenue/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "best-practices-for-renewal-email-campaigns-mailchimp-12e88c5b46b3",
+      "title": "Best Practices for Renewal Email Campaigns - Mailchimp",
+      "primary_keyword": "best practices for renewal email campaigns mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/membership-renewal-email/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
+      "title": "Change Your Account Billing Settings - Mailchimp",
+      "primary_keyword": "change your account billing settings mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/change-your-account-billing-settings/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/change-your-account-billing-settings/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "about-additional-charges-mailchimp-c75fb72105fa",
+      "title": "About Additional Charges - Mailchimp",
+      "primary_keyword": "about additional charges mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/about-additional-charges/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/about-additional-charges/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ten-content-consumption-trends-and-how-to-harness-them-0132f4b400e9",
+      "title": "Ten Content Consumption Trends and How to Harness Them",
+      "primary_keyword": "ten content consumption trends and how to harness them",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/content-consumption-trends/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "us18-admin-mailchimp-com-275230205ff8",
+      "title": "us18.admin.mailchimp.com",
+      "primary_keyword": "us18 admin mailchimp com",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://us18.admin.mailchimp.com/email/editor?id=12899013&neaNuniMigrated=false"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "map-pricing-explained-what-brands-need-to-know-mailchimp-8bb1fdb916aa",
+      "title": "MAP Pricing Explained: What Brands Need to Know | Mailchimp",
+      "primary_keyword": "map pricing explained what brands need to know mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/map-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "email-sms-marketing-platform-mailchimp-4ffcf5ba6d97",
+      "title": "Email & SMS Marketing Platform | Mailchimp",
+      "primary_keyword": "email sms marketing platform mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "about-your-legacy-pricing-plan-mailchimp-229c232026e8",
+      "title": "About Your Legacy Pricing Plan - Mailchimp",
+      "primary_keyword": "about your legacy pricing plan mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/about-legacy-pricing-plan/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/about-legacy-pricing-plan/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "change-or-pause-your-marketing-plan-mailchimp-175ea4479e3b",
+      "title": "Change or Pause Your Marketing Plan - Mailchimp",
+      "primary_keyword": "change or pause your marketing plan mailchimp",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:52:50.705034+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/change-or-pause-your-pricing-plan/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/change-or-pause-your-pricing-plan/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
