@@ -15,7 +15,7 @@ remains disabled unless both `ALLOW_AUTOPUBLISH=true` and
 `ALLOW_PRODUCTION_PUBLISHING=true` are explicitly set as repository variables on `main`.
 It also requires an authorized manual article run or an enabled scheduled run, and the
 protected production WordPress credentials. Automatic updates and outreach remain
-hard-disabled. Research discovery is open-web: any public HTTPS publisher can contribute after URL, network, TLS, redirect, and page-quality checks; configured publisher domains are not an allowlist. One high-quality page is the minimum evidence floor, while broader multi-publisher discovery remains preferred and claims are narrowed to what the evidence supports.
+hard-disabled. Research discovery can consider publishers beyond the curated source-role catalogue, but every candidate must pass URL, public-network, TLS, redirect, content-quality, provenance, and publisher-role checks. Evidence minimums are topic-adaptive: a narrow first-party product fact may use one authoritative current vendor source, while broad market research, comparisons, and other topics require the source and independent-publisher floors in the versioned research policy. Unknown publishers do not count toward independent-source minimums. Search snippets alone never count as evidence.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
