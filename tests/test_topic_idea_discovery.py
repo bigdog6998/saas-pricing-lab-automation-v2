@@ -169,6 +169,8 @@ def test_discovery_excludes_job_board_noise_but_keeps_official_pricing_pages():
         {"title": "Senior Consultant", "url": "https://jobs.lever.co/acme/123"},
         {"title": "Apply Now", "url": "https://apply.workable.com/acme/j/123"},
         {"title": "Job Application for Analyst", "url": "https://www.example.com/careers/analyst"},
+        {"title": "Job Application for Account Manager", "url": "https://www.example.com/about/team"},
+        {"title": "Join Our Team - Open Positions", "url": "https://www.example.com/company"},
         {"title": "Workable Pricing | Recruiting Software Plans", "url": "https://www.workable.com/pricing"},
         {"title": "BambooHR Pricing Plans", "url": "https://www.bamboohr.com/pricing"},
     ]

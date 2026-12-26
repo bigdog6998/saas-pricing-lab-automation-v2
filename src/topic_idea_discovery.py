@@ -159,9 +159,9 @@ def _is_job_board_result(title, candidate_url):
         return True
     title_text = " ".join(re.findall(r"[a-z0-9]+", title.casefold()))
     return bool(re.search(
-        r"\\b(job application|job posting|job opening|job description|"
+        r"\b(job application|job posting|job opening|job description|"
         r"apply now|careers at|career opportunities|open positions|"
-        r"now hiring|join our team|job board)\\b",
+        r"now hiring|join our team|job board)\b",
         title_text,
     ))
 
