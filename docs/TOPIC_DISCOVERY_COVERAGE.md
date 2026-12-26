@@ -21,7 +21,7 @@ The discovery catalogue uses **208 curated vendor/product search seeds across 26
 
 - The weekly cycle remains bounded at six discovery passes and six verification passes.
 - Generated buyer-intent searches use the vendor's full domain rather than a possibly stale or incorrect pricing URL path. Each discovery pass uses eight queries and can collect up to eight results per query, with a hard cap of 64 results per pass.
-- The weekly discovery ceiling is 256 raw result slots; the verification ceiling is 120 ideas.
+- The weekly discovery ceiling is 384 raw result slots; the verification ceiling is 180 ideas.
 - Generated searches exclude common job-board terms, and the discovery adapter filters job-posting hosts, application routes, and job-application titles before catalogue insertion. Search results are still unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
 - The discovery cursor rotates through the query pool. Adding new curated seeds or templates expands the pool without rewriting old cursor history.
 - TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
