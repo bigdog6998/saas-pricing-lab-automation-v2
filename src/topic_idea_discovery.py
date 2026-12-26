@@ -204,6 +204,10 @@ def ideas_from_search_results(results, category, query, discovered_at):
             or any(ord(char) < 32 for char in title)
         ):
             continue
+        # More than two title/brand separators commonly indicates that a
+        # search backend concatenated several unrelated result titles.
+        if title.count(" | ") > 2:
+            continue
         try:
             candidate_url = _safe_candidate_url(url)
         except (TypeError, ValueError):
