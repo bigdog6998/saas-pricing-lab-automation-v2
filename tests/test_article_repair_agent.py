@@ -833,7 +833,7 @@ def test_repair_targets_include_deterministic_numeric_findings():
 
 def test_repair_patch_applies_multiple_sentence_removals_from_original_offsets():
     article = (
-        "# Draft\\n\\n"
+        "# Draft\n\n"
         "First unsupported claim. Keep this supported sentence. "
         "Second unsupported claim. Final supported sentence."
     )
@@ -870,5 +870,5 @@ def test_repair_patch_applies_multiple_sentence_removals_from_original_offsets()
         ],
     )
 
-    assert revised == "# Draft\\n\\nKeep this supported sentence. Final supported sentence."
+    assert revised == "# Draft\n\nKeep this supported sentence. Final supported sentence."
     assert count == 2
