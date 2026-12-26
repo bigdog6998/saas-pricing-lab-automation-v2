@@ -19,9 +19,9 @@ The discovery catalogue uses **208 curated vendor/product search seeds across 26
 
 ## How the system uses these searches
 
-- The weekly cycle remains bounded at four discovery passes and four verification passes.
+- The keyless cycle runs four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC), with four discovery passes and four verification passes per run.
 - Generated buyer-intent searches use the vendor's full domain rather than a possibly stale or incorrect pricing URL path. Each discovery pass uses eight queries and can collect up to eight results per query, with a hard cap of 64 results per pass.
-- The weekly discovery ceiling is 256 raw result slots; the verification ceiling is 120 ideas.
+- Each run is bounded at 32 queries, 256 raw result slots, and 120 verification checks. At four runs per week, the theoretical ceilings are 128 queries, 1,024 raw result slots, and 480 verification checks. These are limits, not guaranteed yields.
 - Generated searches exclude common job-board terms, and the discovery adapter filters job-posting hosts, application routes, and job-application titles before catalogue insertion. Search results are still unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
 - The discovery cursor rotates through the query pool. Adding new curated seeds or templates expands the pool without rewriting old cursor history.
 - TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
@@ -31,3 +31,10 @@ These are capacity ceilings, not guaranteed yields. The actual verified-job coun
 ## Official vendor-domain registry
 
 The expanded seed catalogue adds 79 official vendor root domains to the curated vendor-publisher registry. These domains are classified as vendor-primary sources only; this does not bypass the verifier. A candidate still has to pass the existing page relevance, pricing-evidence, brand matching, source-role, and duplicate/overlap checks. The source-role policy version is bumped so prior audits can be rechecked under the updated registry.
+
+
+## Latest measured cycle — December 26, 2026
+
+The latest completed keyless cycle attempted 32 queries and succeeded on 14, yielding 67 usable results and 54 new catalogue ideas. The verifier checked 54 ideas: 8 passed and 46 remained awaiting sources. The active queue grew from 75 to 82 jobs after seven validated additions. The catalogue contains 936 ideas, of which 178 are validated, 748 need sources, and 10 are held.
+
+The 82-job queue represents about 20.5 days at four article opportunities per day. Seven additions per cycle, if sustained across four weekly cycles, would exactly match 28 jobs consumed per week; this leaves no margin. More measured cycles and a growing reserve are required before article automation is activated. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.

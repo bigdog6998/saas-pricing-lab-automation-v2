@@ -4,14 +4,27 @@ Last reviewed: 2026-12-26
 
 ## Current superseding integration status — December 26, 2026
 
-- PRs #320–#324 merged the 120-job capacity, discovery fallback and partial-failure handling, low-supply backtests, four-times-weekly keyless discovery, and gated queue replenishment.
-- PR #326 expanded the seed pool; PR #328 raised search depth to eight results per query; PR #329 added 12 categories. PR #330 changed generated variants to domain-wide searches. PR #331 added 79 official vendor domains to the curated vendor registry and bumped source-role policy version to 6. PR #332 filters job-board and application noise before catalogue insertion.
-- Current discovery coverage: 208 curated seeds across 26 categories, expanded into 1,350 unique domain-scoped searches. PR #333 increases the weekly cycle to six discovery passes and six verification passes, with bounded ceilings of 48 queries, 384 raw result slots, and 180 verification checks per week.
-- The repository variable `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true` is enabled. The workflow applies only independently audited, currently validated, non-overlapping ideas to the active queue. It preserves progress, checks saved pipeline inputs before retiring completed jobs, respects the WordPress-draft gate, and refuses empty-queue writes.
-- After manual cycle #11, the active article queue contains 57 jobs; the topic catalogue contains 382 ideas, with 69 officially verified. The current gap to the 120-job monthly reserve is 63. These are measured live values, not estimates.
-- PR #322’s deterministic 30-day low-supply and transient-checkpoint-recovery backtests passed. PR #336 adds a 90-day offline queue-supply backtest: four-times-weekly replenishment at nine verified additions per run sustains 360 article opportunities without queue-empty events, while once-weekly replenishment depletes the queue. The low-supply test proves eight supplied jobs run once across 120 six-hour opportunities; the other 112 are reported as queue-empty, with no invented jobs. Offline tests assert no WordPress draft or publish function is called.
-- PRs #320–#332 passed their required pre-merge automated, adaptive-research, combined-validation (where configured), and safety checks. Post-merge checks for merged code changes were also checked and passed.
-- Article production remains inactive: `SIX_HOUR_AUTOMATION_ENABLED` is still off. No article jobs were executed, no Gemini calls were made, and no WordPress draft, publication, update, or outreach action occurred during these discovery/replenishment cycles.
+### Verified implementation
+
+- PR #341 restored the four-pass discovery and four-pass verification limit on the current workflow. PR #342 corrected the capacity documentation. The keyless full cycle is scheduled four times per week: Monday, Wednesday, Friday, and Saturday at 04:23 UTC.
+- PR #343 requires explicit pricing intent in the idea title or primary keyword, page-level hard pricing evidence, and rejects community, marketplace, job, application, and user-generated pages. Queue pruning preserves topics with existing progress.
+- PR #344 strengthens the evidence rule to require three independent pricing-signal groups; overlapping words such as “pricing” and “price” no longer count as separate evidence categories.
+- PR #345 adds a 90-day supply backtest using the latest measured strict-evidence yield, alongside a lower-yield stress scenario. Its pre-merge automated, adaptive-research, and safety checks passed.
+- The full keyless cycle remains separate from article generation. It can discover, verify, and replenish the queue, but it does not execute article jobs, call Gemini, or contact WordPress.
+
+### Latest measured live supply — cycle #19
+
+- Discovery completed four of four passes: 32 queries attempted, 14 succeeded, 67 usable search results, and 54 new ideas added. The catalogue now contains 936 ideas: 178 validated, 748 awaiting sources, and 10 held.
+- Verification checked 54 ideas: 8 passed the strict pricing evidence rule and 46 remained awaiting sources.
+- Seven new article jobs were added. The active queue is now 82 unique jobs against the 120-job target, a shortfall of 38. This is about 20.5 days of supply at four article opportunities per day.
+- One measured cycle yielding seven jobs is not yet proof of a stable weekly rate. If repeated four times per week, seven additions per cycle would equal 28 additions per week, exactly matching four articles per day. That leaves no replenishment margin; lower yields would drain the reserve.
+- The preceding cycle rechecked legacy entries and removed 55 catalogue-backed jobs that failed the stricter pricing-topic validation. It left 75 jobs before cycle #19 added seven valid replacements.
+
+### Safety and release state
+
+- The six-hour article workflow remains disabled: `SIX_HOUR_AUTOMATION_ENABLED` is off. Article jobs have not been executed by these discovery/replenishment runs.
+- Gemini article generation, WordPress drafts, public autopublishing, automatic updates, and outreach remain disabled. The discovery/replenishment workflow reports zero paid model calls, article executions, and WordPress/publishing actions.
+- The 120-job target is not yet met. Do not activate article execution or public publishing based on green tests or queue size alone. Require sustained source supply, the integrated backtest, staging draft validation, and separate owner approval for each activation gate.
 
 ## Historical integration status — December 25, 2026
 
