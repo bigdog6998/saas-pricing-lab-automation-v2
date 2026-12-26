@@ -158,13 +158,13 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         discovered_at="2026-12-25T12:00:00Z",
     )
 
-    assert len(calls) == 6
-    assert result["queries_attempted"] == 6
-    assert result["queries_succeeded"] == 6
-    assert result["search_results_seen"] == 30
-    assert result["search_results_usable"] == 30
-    assert result["next_cursor"] == 6
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 6
+    assert len(calls) == 8
+    assert result["queries_attempted"] == 8
+    assert result["queries_succeeded"] == 8
+    assert result["search_results_seen"] == 40
+    assert result["search_results_usable"] == 40
+    assert result["next_cursor"] == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
     next_calls = []
     second = run_discovery_batch(
@@ -176,14 +176,14 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         discovered_at="2026-12-25T12:05:00Z",
     )
     assert next_calls == [
-        "vendor pricing changes",
-        "AI SaaS credit pricing",
-        "commerce platform transaction fees",
         "security software pricing",
         "CRM seat pricing",
         "CRM usage pricing",
         "analytics event pricing",
         "email marketing pricing",
+        "SaaS annual billing terms",
+        "project management pricing",
+        "vendor pricing changes",
     ]
     assert second["queries_attempted"] == 8
 
