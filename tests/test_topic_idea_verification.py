@@ -107,3 +107,37 @@ def test_source_url_path_alone_cannot_establish_pricing_intent():
     assert result["passed"] is False
     assert result["official_source_urls"] == []
     assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
+
+
+def test_overlapping_pricing_synonyms_do_not_count_as_three_distinct_signals():
+    def overlapping_fetch(url, approved_domains):
+        return {
+            "source_url": url,
+            "checked_at": "2026-12-26T00:00:00Z",
+            "content": (
+                "Vendor pricing and price plans are explained here. "
+                "The entry option costs $20. This page describes the product "
+                "and customer support in detail for more than eighty characters."
+            ),
+        }
+
+    try:
+        verify_official_vendor_page(
+            "https://acme.example/pricing", "acme.example", overlapping_fetch
+        )
+    except ValueError as error:
+        assert "three" not in str(error)  # Failure remains the explicit evidence gate.
+        assert "explicit pricing evidence" in str(error)
+    else:
+        raise AssertionError(
+            "Pricing/price synonyms plus a price amount must not satisfy three independent signal groups"
+        )
+
+
+def test_reports_independent_pricing_signal_groups():
+    result = verify_official_vendor_page(
+        "https://acme.example/pricing", "acme.example", fake_fetch
+    )
+    assert len(result["pricing_signal_groups"]) >= 3
+    assert "price_terms" in result["pricing_signal_groups"]
+    assert "billing_terms" in result["pricing_signal_groups"]

@@ -17,6 +17,17 @@ PRICING_SIGNALS = (
     "overage", "starting at", "contact sales", "request a quote",
     "volume discount",
 )
+# Count independent evidence families rather than overlapping synonyms.
+# For example, "pricing, price, and plans" is only two families, not three.
+PRICING_SIGNAL_GROUPS = (
+    ("price_terms", ("pricing", "price", "starting at")),
+    ("plan_terms", ("plans", "free plan", "free trial")),
+    ("billing_terms", ("billing", "subscription", "monthly billing", "annual billing")),
+    ("unit_terms", ("per user", "per seat", "per site", "per month", "per year")),
+    ("usage_terms", ("usage-based pricing", "overage")),
+    ("sales_terms", ("contact sales", "request a quote")),
+    ("discount_terms", ("volume discount",)),
+)
 PRICING_INTENT_PATTERN = re.compile(
     r"\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
     r"per[- ]seat|per[- ]user|overages?|free[- ]plan|free[- ]trial|"
@@ -118,7 +129,11 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
         raise ValueError("Fetched vendor page has insufficient readable content.")
     lowered = content.casefold()
     matched = [signal for signal in PRICING_SIGNALS if signal in lowered]
-    if len(matched) < 3 or not HARD_PRICING_EVIDENCE.search(content):
+    matched_groups = [
+        group for group, signals in PRICING_SIGNAL_GROUPS
+        if any(signal in lowered for signal in signals)
+    ]
+    if len(matched_groups) < 3 or not HARD_PRICING_EVIDENCE.search(content):
         raise ValueError(
             "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote."
         )
@@ -130,7 +145,8 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
             content.encode("utf-8")
         ).hexdigest(),
         "pricing_signals": matched,
-        "verification_method": "trusted_vendor_domain_pricing_intent_and_fetched_page_evidence",
+        "pricing_signal_groups": matched_groups,
+        "verification_method": "trusted_vendor_domain_distinct_pricing_signal_groups_and_fetched_page_evidence",
     }
 
 
