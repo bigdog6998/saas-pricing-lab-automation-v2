@@ -21,7 +21,7 @@ AUDIT_PATH = Path("data/topic_idea_audit.json")
 STATE_PATH = Path("data/topic_idea_discovery_state.json")
 QUERY_BATCH_SIZE = 8
 RESULTS_PER_QUERY = 5
-MAX_RESULTS_PER_PASS = 30
+MAX_RESULTS_PER_PASS = 40
 
 
 def _read_json(path, default):
