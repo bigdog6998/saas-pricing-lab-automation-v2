@@ -307,6 +307,14 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
                     "Repair patch does not identify one unique exact span in the original article."
                 )
             end = first + len(original)
+            # When a sentence is removed, consume one adjacent horizontal
+            # space so the surviving sentences do not acquire a doubled gap.
+            # Preserve paragraph and line boundaries exactly.
+            if replacement == "":
+                if end < len(article) and article[end] == " ":
+                    end += 1
+                elif first > 0 and article[first - 1] == " ":
+                    first -= 1
             if any(
                 first < prior_end and prior_start < end
                 for prior_start, prior_end in occupied
