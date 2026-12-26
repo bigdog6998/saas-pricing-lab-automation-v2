@@ -9,12 +9,9 @@ from src.approved_sources import (
 )
 from src.job_runner import validate_article_job
 from src.official_sources import normalize_hostname
+from src.topic_idea_verification import has_pricing_intent, is_non_pricing_source_url
 
 
-COMMUNITY_PATH_SEGMENTS = {
-    "answers", "community", "forum", "forums", "questions", "discussions",
-    "q-and-a", "q&a",
-}
 GENERIC_TITLE_MARKS = ("...", "…", " | ")
 
 VENDOR_DISPLAY_NAMES = {
@@ -93,6 +90,11 @@ def _latest_audited_status(audit_log):
 
 def _job_from_idea(idea):
     title = idea["title"].strip()
+    topic_text = " ".join((title, str(idea.get("primary_keyword", ""))))
+    if not has_pricing_intent(topic_text):
+        raise ValueError(
+            "Topic title or primary keyword does not explicitly identify pricing intent."
+        )
     urls = idea.get("official_source_urls", [])
     if not isinstance(urls, list) or not urls:
         raise ValueError("Validated idea has no official source URLs.")
@@ -106,9 +108,10 @@ def _job_from_idea(idea):
         parsed = urlparse(url)
         if parsed.scheme.lower() != "https" or not parsed.hostname:
             raise ValueError("Official source URL must use HTTPS.")
-        path_segments = {part.casefold() for part in parsed.path.split("/") if part}
-        if path_segments & COMMUNITY_PATH_SEGMENTS:
-            raise ValueError("Community Q&A and forum pages cannot support article jobs.")
+        if is_non_pricing_source_url(url):
+            raise ValueError(
+                "Community, marketplace, tool, job, and user-generated pages cannot support pricing article jobs."
+            )
         host = normalize_hostname(parsed.hostname)
         root = registrable_domain(host)
         if root not in KNOWN_VENDOR_PUBLISHER_DOMAINS:
