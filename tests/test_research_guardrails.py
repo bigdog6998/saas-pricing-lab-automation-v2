@@ -331,6 +331,19 @@ def test_research_source_gate_rejects_zero_sources():
         evaluate_research_sources(record())
 
 
+def test_research_source_gate_rejects_source_text_over_evidence_limit():
+    oversized = source(content="A" * (research_guardrails.MAX_SOURCE_CONTENT_CHARS + 1))
+    with pytest.raises(ValueError, match="30000-character evidence limit"):
+        evaluate_research_sources(record(oversized))
+
+
+def test_research_source_gate_accepts_source_text_at_evidence_limit():
+    bounded = source(content="A" * research_guardrails.MAX_SOURCE_CONTENT_CHARS)
+    result = evaluate_research_sources(record(bounded))
+    assert result["status"] == "pass"
+    assert result["source_count"] == 1
+
+
 def test_research_source_gate_rejects_duplicate_pages_and_repeated_content(monkeypatch):
     monkeypatch.setattr(research_guardrails, "MIN_RESEARCH_SOURCES", 5)
     rows = [
