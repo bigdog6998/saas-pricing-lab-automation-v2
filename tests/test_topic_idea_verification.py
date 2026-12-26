@@ -144,7 +144,9 @@ def test_reports_independent_pricing_signal_groups():
 
 
 
-def test_pricing_intent_requires_signal_in_primary_keyword_not_concatenated_title():
+def test_explicit_plan_comparison_keyword_is_pricing_intent_even_with_noisy_title():
+    from src.topic_idea_verification import idea_has_pricing_intent
+
     idea = {
         "title": (
             "Enterprise Dev/Test | Microsoft AzureAzure Support Plans Comparison | "
@@ -154,12 +156,8 @@ def test_pricing_intent_requires_signal_in_primary_keyword_not_concatenated_titl
             "enterprise dev test microsoft azureazure support plans comparison "
             "microsoft azurevisual studio enterprise"
         ),
-        "candidate_source_urls": ["https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/"],
     }
-    result = verify_idea_vendor_sources(idea, {"Microsoft": "microsoft.com"}, fake_fetch)
-    assert result["passed"] is False
-    assert result["official_source_urls"] == []
-    assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
+    assert idea_has_pricing_intent(idea) is True
 
 
 def test_rejects_cost_management_and_cost_optimization_as_pricing_intent():
