@@ -53,7 +53,7 @@ jobs:
           set +e
           failed=0
           successful=0
-          for pass in 1 2 3 4 5 6; do
+          for pass in 1 2 3 4; do
             if python -m scripts.discover_topic_ideas > "artifacts/discovery_pass_$pass.json"; then
               echo "Discovery pass $pass completed."
               successful=$((successful + 1))
@@ -97,7 +97,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All six passes failed; no usable results were produced."
+            echo "::error::All four passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
@@ -112,7 +112,7 @@ jobs:
           set +e
           failed=0
           successful=0
-          for pass in 1 2 3 4 5 6; do
+          for pass in 1 2 3 4; do
             if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
               echo "Verification pass $pass completed."
               successful=$((successful + 1))
@@ -154,7 +154,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All six passes failed; no usable results were produced."
+            echo "::error::All four passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
