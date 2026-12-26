@@ -90,6 +90,10 @@ def _latest_audited_status(audit_log):
 
 def _job_from_idea(idea):
     title = idea["title"].strip()
+    if title.count(" | ") > 2:
+        raise ValueError(
+            "Search-result title appears to concatenate multiple unrelated page titles."
+        )
     if not idea_has_pricing_intent(idea):
         raise ValueError(
             "Topic title or primary keyword does not explicitly identify pricing intent."
