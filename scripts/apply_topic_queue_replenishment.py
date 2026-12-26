@@ -128,10 +128,14 @@ def replenish_article_queue(
         target_size=target_size,
     )
 
-    changed = proposal["jobs"] != current_jobs
+    # Never replace a valid non-empty queue with []: load_article_jobs rejects
+    # empty queues. If no verified replacement exists yet, retain the existing
+    # completed entries until a later replenishment pass can swap them out.
+    final_jobs = proposal["jobs"] if proposal["jobs"] else current_jobs
+    changed = final_jobs != current_jobs
     applied = bool(apply and enabled == "true" and changed)
     if applied:
-        _atomic_write_json(queue_file, proposal["jobs"])
+        _atomic_write_json(queue_file, final_jobs)
 
     result = {
         "current_queue_count": len(current_jobs),
@@ -144,7 +148,8 @@ def replenish_article_queue(
         "proposed_topic_ids": list(proposal["added"]),
         "held": proposal["held"],
         "source_or_schema_holds": source_holds,
-        "proposed_queue_count": len(proposal["jobs"]),
+        "proposed_queue_count": len(final_jobs),
+        "empty_queue_write_blocked": not bool(proposal["jobs"]),
         "target_reached": proposal["target_reached"],
         "apply_requested": bool(apply),
         "apply_gate_enabled": enabled == "true",
