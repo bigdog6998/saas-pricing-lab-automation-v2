@@ -195,13 +195,13 @@ SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
 
 def _fallback_search_query(query):
     """Broaden a restrictive site:path query without treating results as trusted."""
-    match = re.search(r"(?:^|\\s)site:([^\\s]+)", query, flags=re.IGNORECASE)
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
     if not match:
         return None
     site_target = match.group(1)
     hostname = site_target.split("/", 1)[0].strip()
     remainder = (query[:match.start()] + " " + query[match.end():]).strip()
-    remainder = re.sub(r"\\s+", " ", remainder)
+    remainder = re.sub(r"\s+", " ", remainder)
     fallback = f"{hostname} {remainder}".strip()
     return fallback if fallback and fallback != query else None
 
@@ -237,7 +237,7 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                     f"{backend}: returned no usable absolute HTTPS publisher URLs"
                 )
             except Exception as error:  # Search engines fail independently.
-                detail = str(error).replace("\\n", " ")[:120]
+                detail = str(error).replace("\n", " ")[:120]
                 diagnostics.append(
                     f"{backend}: {type(error).__name__}: {detail}"
                 )
