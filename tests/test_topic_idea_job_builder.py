@@ -189,3 +189,23 @@ def test_marketplace_pricing_component_cannot_become_vendor_pricing_job(tmp_path
 
     assert jobs == []
     assert "marketplace" in held[0]["reason"]
+
+
+
+def test_concatenated_search_title_cannot_become_a_pricing_job(tmp_path):
+    idea = _idea()
+    idea["title"] = (
+        "Azure Plan Offer | Microsoft AzureAzure in Open Licensing | "
+        "Microsoft AzureAzure Cost Management and Billing updates | Microsoft Azure"
+    )
+    idea["primary_keyword"] = "azure in open licensing microsoft azure"
+    idea["candidate_source_urls"] = ["https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0017g/"]
+    idea["official_source_urls"] = list(idea["candidate_source_urls"])
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+
+    assert jobs == []
+    assert "concatenate multiple unrelated page titles" in held[0]["reason"]
