@@ -13,7 +13,7 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
         run: |
           set +e
           failed=0
-          for pass in 1 2; do
+          for pass in 1 2 3 4; do
             if python -m scripts.discover_topic_ideas > "artifacts/discovery_pass_$pass.json"; then
               echo "Discovery pass $pass completed."
             else
@@ -79,7 +79,7 @@ jobs:
               default=0,
           )
           summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 2
+          summary["pass_limit"] = 4
           summary["all_queries_failed"] = bool(reports) and all(
               report.get("all_queries_failed") is True for report in reports
           )
@@ -98,7 +98,7 @@ jobs:
         run: |
           set +e
           failed=0
-          for pass in 1 2; do
+          for pass in 1 2 3 4; do
             if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
               echo "Verification pass $pass completed."
             else
@@ -129,7 +129,7 @@ jobs:
               default=0,
           )
           summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 2
+          summary["pass_limit"] = 4
           summary["article_jobs_created"] = 0
           summary["article_queue_written"] = False
           summary["paid_model_calls"] = 0
@@ -164,12 +164,12 @@ jobs:
           proposal = read_json("artifacts/topic_queue_proposal.json")
           summary = [
               "## Full rolling topic cycle",
-              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 2",
+              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 4",
               f"- Search queries attempted: {discovery.get('queries_attempted', 'not available')}",
               f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
               f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
               f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
-              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 2",
+              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 4",
               f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
               f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
