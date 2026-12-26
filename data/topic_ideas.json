@@ -11828,6 +11828,724 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-metering-for-value-based-pricing-vbp-b9f84c71d4c1",
+      "title": "Usage metering for value-based pricing (VBP)",
+      "primary_keyword": "usage metering for value based pricing vbp",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/guides/settings/usage/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "why-is-google-play-warning-me-about-a-non-compliant-sdk-9ab8008d3a82",
+      "title": "Why is Google Play warning me about a non-compliant SDK ...",
+      "primary_keyword": "why is google play warning me about a non compliant sdk",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mparticle.com/hc/en-us/articles/6040893457549-Why-is-Google-Play-warning-me-about-a-non-compliant-SDK-version"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-docs-mparticle-com-a94fe51e81c3",
+      "title": "Plans - docs.mparticle.com",
+      "primary_keyword": "plans docs mparticle com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/guides/data-platform/data-planning/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "event-docs-mparticle-com-3736b202a581",
+      "title": "Event - docs.mparticle.com",
+      "primary_keyword": "event docs mparticle com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/integrations/amplitude/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "analytics-setup-mparticle-support-bef5ecc48be5",
+      "title": "Analytics Setup – mParticle Support",
+      "primary_keyword": "analytics setup mparticle support",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mparticle.com/hc/en-us/sections/11332885182989-Analytics-Setup"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "segment-to-mparticle-migration-reference-93214dd69265",
+      "title": "Segment-to-mParticle Migration Reference",
+      "primary_keyword": "segment to mparticle migration reference",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/developers/guides/migration-segment/reference/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "event-match-quality-docs-mparticle-com-f85ea5c82aa8",
+      "title": "Event Match Quality - docs.mparticle.com",
+      "primary_keyword": "event match quality docs mparticle com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/guides/data-platform/event-match-quality/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "export-results-docs-mparticle-com-9eb88fb79c9a",
+      "title": "Export Results - docs.mparticle.com",
+      "primary_keyword": "export results docs mparticle com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/guides/analytics/analyses/users/export-results/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rokt-and-mparticle-merge-to-redefine-real-time-relevance-be4057e67b20",
+      "title": "Rokt and mParticle Merge to Redefine Real-Time Relevance",
+      "primary_keyword": "rokt and mparticle merge to redefine real time relevance",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mparticle.com/news/rokt-and-mparticle-merge/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "matillion-pricing-data-integration-and-etl-48a2d5b7a5e0",
+      "title": "Matillion Pricing | Data Integration and ETL",
+      "primary_keyword": "matillion pricing data integration and etl",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.matillion.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.matillion.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "maia-data-productivity-cloud-support-matillion-com-9bafbcc60331",
+      "title": "Maia (Data Productivity Cloud) - support.matillion.com",
+      "primary_keyword": "maia data productivity cloud support matillion com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.matillion.com/s/topic/0TOTm0000001ii9OAA/maia-data-productivity-cloud"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-choose-your-genai-prompting-strategy-zero-shot-vs-62e86b229840",
+      "title": "How to Choose Your GenAI Prompting Strategy: Zero Shot vs ...",
+      "primary_keyword": "how to choose your genai prompting strategy zero shot vs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.matillion.com/blog/gen-ai-prompt-strategy-zero-shot-few-shot-prompt"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "why-am-i-seeing-a-14-day-free-trial-after-upgrading-to-2a8478e4c604",
+      "title": "Why am I seeing a 14-day free trial after upgrading to ...",
+      "primary_keyword": "why am i seeing a 14 day free trial after upgrading to",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.matillion.com/s/article/WhyamIseeinga14dayfreetrialafterupgradingtoMatillionv170whenImalreadyonapaidplan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "credit-consumption-terms-matillion-legalnetsuite-query-authentication--33be8adccb5b",
+      "title": "Credit Consumption Terms - Matillion LegalNetSuite Query Authentication Guide - Matillion ETL DocsError: \"Unable to create tomcat_users indexes\" after ...Matillion and IDG Survey: Data Growth is Real, and 3 Other ...",
+      "primary_keyword": "credit consumption terms matillion legalnetsuite query authentication guide matillion etl docserror unable",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.matillion.com/legal/credit-consumption-terms"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "netsuite-query-authentication-guide-matillion-etl-docs-17acf1f8e9be",
+      "title": "NetSuite Query Authentication Guide - Matillion ETL Docs",
+      "primary_keyword": "netsuite query authentication guide matillion etl docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.matillion.com/metl/docs/1559659/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "matillion-and-idg-survey-data-growth-is-real-and-3-other-14caf363e961",
+      "title": "Matillion and IDG Survey: Data Growth is Real, and 3 Other ...",
+      "primary_keyword": "matillion and idg survey data growth is real and 3 other",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.matillion.com/blog/matillion-and-idg-survey-data-growth-is-real-and-3-other-key-findings"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "error-unable-to-create-tomcat-users-indexes-after-7613b7b3efca",
+      "title": "Error: \"Unable to create tomcat_users indexes\" after ...",
+      "primary_keyword": "error unable to create tomcat users indexes after",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.matillion.com/s/article/Error-Unable-to-create-tomcat-users-indexes-after-upgrading-METL-to-1-71"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "delivering-business-ready-data-at-speed-and-scale-matillion-19488056d8c5",
+      "title": "Delivering Business-Ready Data at Speed and Scale - Matillion",
+      "primary_keyword": "delivering business ready data at speed and scale matillion",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.matillion.com/ebook/delivering-business-ready-data-at-speed-and-scale"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "webinar-dive-into-data-productivity-pages-matillion-com-5346f65884ee",
+      "title": "Webinar | Dive into Data Productivity - pages.matillion.com",
+      "primary_keyword": "webinar dive into data productivity pages matillion com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pages.matillion.com/webinar_dive-into-data-productivity.html?src=webinar"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ebook-guide-to-the-lakehouse-9cb9325e4699",
+      "title": "Ebook | Guide to the Lakehouse",
+      "primary_keyword": "ebook guide to the lakehouse",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pages.matillion.com/ebook_guide-to-the-lakehouse?utm_location=9044994"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shared-pipelines-improve-experience-when-configuring-e9581c772055",
+      "title": "Shared Pipelines | Improve experience when configuring ...",
+      "primary_keyword": "shared pipelines improve experience when configuring",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://roadmap.matillion.com/p/shared-pipelines-improve-experience-when-configuring-parameters"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hi-i-am-looking-for-transfering-data-from-twilio-to-a-1a73638d78e2",
+      "title": "Hi. I am looking for transfering data from Twilio to a ...",
+      "primary_keyword": "hi i am looking for transfering data from twilio to a",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.matillion.com/s/question/0D54G00008z1CfiSAE/hi-i-am-looking-for-transfering-data-from-twilio-to-a-destination-which-product-of-twilio-does-matillion-connector-is-built-on"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "content-deleted-academies-workramp-4e81d64c2cab",
+      "title": "Content Deleted | Academies | WorkRamp",
+      "primary_keyword": "content deleted academies workramp",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://academy.matillion.com/pages/data-productivity-cloud-2-0/training/f7255170-c5b1-11ee-8a6a-029b1a3f2045/overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-digitalocean-8117659f44d1",
+      "title": "Pricing Calculator | DigitalOcean",
+      "primary_keyword": "pricing calculator digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/calculator"
+      ],
+      "official_source_urls": [
+        "https://www.digitalocean.com/pricing/calculator"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "droplet-pricing-digitalocean-7d2d48bbc425",
+      "title": "Droplet Pricing | DigitalOcean",
+      "primary_keyword": "droplet pricing digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/droplets"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "kubernetes-pricing-digitalocean-6ff2b930ad7d",
+      "title": "Kubernetes Pricing | DigitalOcean",
+      "primary_keyword": "kubernetes pricing digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/kubernetes"
+      ],
+      "official_source_urls": [
+        "https://www.digitalocean.com/pricing/kubernetes"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "backups-pricing-digitalocean-98450c75e96e",
+      "title": "Backups Pricing | DigitalOcean",
+      "primary_keyword": "backups pricing digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/backups"
+      ],
+      "official_source_urls": [
+        "https://www.digitalocean.com/pricing/backups"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "digitalocean-virtual-private-cloud-651f34034ed7",
+      "title": "DigitalOcean Virtual Private Cloud",
+      "primary_keyword": "digitalocean virtual private cloud",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/virtual-private-cloud"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "upcoming-gpu-pricing-updates-digitalocean-a5402721df90",
+      "title": "Upcoming GPU Pricing Updates - DigitalOcean",
+      "primary_keyword": "upcoming gpu pricing updates digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/blog/price-changes-gpus"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-droplet-plans-frequently-asked-questions-digitalocean-066d312b6b1f",
+      "title": "New Droplet Plans - Frequently Asked Questions | DigitalOcean",
+      "primary_keyword": "new droplet plans frequently asked questions digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/tutorials/new-droplet-plans-frequently-asked-questions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-llc-digitalocean-announces-fourth-quarter-and-30b26cb7579a",
+      "title": "DigitalOcean, LLC - DigitalOcean Announces Fourth Quarter and ...",
+      "primary_keyword": "digitalocean llc digitalocean announces fourth quarter and",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://investors.digitalocean.com/news/news-details/2026/DigitalOcean-Announces-Fourth-Quarter-and-Fiscal-Year-2025-Financial-Results/default.aspx"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-announces-third-quarter-2025-financial-results-bf84819c6638",
+      "title": "DigitalOcean Announces Third Quarter 2025 Financial Results",
+      "primary_keyword": "digitalocean announces third quarter 2025 financial results",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://investors.digitalocean.com/news/news-details/2025/DigitalOcean-Announces-Third-Quarter-2025-Financial-Results/default.aspx"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-announces-first-quarter-2026-financial-results-76ad6e407ce6",
+      "title": "DigitalOcean Announces First Quarter 2026 Financial Results",
+      "primary_keyword": "digitalocean announces first quarter 2026 financial results",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://investors.digitalocean.com/news/news-details/2026/DigitalOcean-Announces-First-Quarter-2026-Financial-Results/default.aspx"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "comparing-aws-azure-and-gcp-for-startups-in-2026-e906b6c322d7",
+      "title": "Comparing AWS, Azure, and GCP for Startups in 2026",
+      "primary_keyword": "comparing aws azure and gcp for startups in 2026",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/resources/articles/comparing-aws-azure-gcp"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-change-my-subscriptions-digitalocean-dec0c3a5a486",
+      "title": "How to change my subscriptions - DigitalOcean",
+      "primary_keyword": "how to change my subscriptions digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/questions/how-to-change-my-subscriptions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-1b486cbf5afb",
+      "title": "DigitalOcean",
+      "primary_keyword": "digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://cloud.digitalocean.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "is-there-free-trial-available-digitalocean-c73c80d879fe",
+      "title": "Is there free trial available? - DigitalOcean",
+      "primary_keyword": "is there free trial available digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/questions/is-there-free-trial-available"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fully-managed-vps-hosting-start-for-free-cloudways-d8e9a129c0d2",
+      "title": "Fully Managed VPS Hosting - Start for Free | Cloudways ...",
+      "primary_keyword": "fully managed vps hosting start for free cloudways",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/products/cloudways"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-platform-overview-digitalocean-documentation-6185e8882c92",
+      "title": "DigitalOcean Platform Overview | DigitalOcean Documentation",
+      "primary_keyword": "digitalocean platform overview digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/platform/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "welcome-to-the-developer-cloud-044ff1373bd7",
+      "title": "Welcome to the developer cloud",
+      "primary_keyword": "welcome to the developer cloud",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://try.digitalocean.com/tony-teaches-tech/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
+      "title": "Container Registry Pricing | DigitalOcean Documentation",
+      "primary_keyword": "container registry pricing digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/products/container-registry/details/pricing/"
+      ],
+      "official_source_urls": [
+        "https://docs.digitalocean.com/products/container-registry/details/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "vps-hosting-plans-starting-at-4-mo-digitalocean-5b845912d5a6",
+      "title": "VPS Hosting Plans - Starting at $4/mo | DigitalOcean",
+      "primary_keyword": "vps hosting plans starting at 4 mo digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/solutions/vps-hosting"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "volume-pricing-digitalocean-documentation-fa32901e2851",
+      "title": "Volume Pricing | DigitalOcean Documentation",
+      "primary_keyword": "volume pricing digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/products/volumes/details/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bandwidth-calculator-digitaloceanbackups-pricing-digitalocean-document-1de183db10e2",
+      "title": "Bandwidth Calculator - DigitalOceanBackups Pricing | DigitalOcean DocumentationBackups Pricing | DigitalOceanDroplet Pricing | DigitalOcean DocumentationVolumes Block Storage | DigitalOcean Documentation",
+      "primary_keyword": "bandwidth calculator digitaloceanbackups pricing digitalocean documentationbackups pricing digitaloceandroplet pricing d",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/tools/bandwidth"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "backups-pricing-digitalocean-documentation-cac545b0f1d8",
+      "title": "Backups Pricing | DigitalOcean Documentation",
+      "primary_keyword": "backups pricing digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/products/backups/details/pricing/"
+      ],
+      "official_source_urls": [
+        "https://docs.digitalocean.com/products/backups/details/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "render-com-3b0d935a4e31",
+      "title": "render.com",
+      "primary_keyword": "render com",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/blog/better-pricing-for-fast-growing-teams.md"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "updated-plans-for-render-workspaces-render-changelog-6415422f6e27",
+      "title": "Updated plans for Render workspaces | Render Changelog",
+      "primary_keyword": "updated plans for render workspaces render changelog",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/changelog/updated-plans-for-render-workspaces"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "better-pricing-for-fast-growing-teams-render-blog-6ca98ebda6a0",
+      "title": "Better pricing for fast-growing teams | Render Blog",
+      "primary_keyword": "better pricing for fast growing teams render blog",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://render.com/blog/better-pricing-for-fast-growing-teams"
+      ],
+      "official_source_urls": [
+        "https://render.com/blog/better-pricing-for-fast-growing-teams"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "updates-to-render-compute-plans-render-docs-439be291970d",
+      "title": "Updates to Render Compute Plans – Render Docs",
+      "primary_keyword": "updates to render compute plans render docs",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/docs/compute-plans-update"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "platform-features-by-plan-render-docs-0a7a7f16629b",
+      "title": "Platform Features by Plan – Render Docs",
+      "primary_keyword": "platform features by plan render docs",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/docs/platform-features-by-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-compute-plans-for-memory-intensive-applications-a714329c83b8",
+      "title": "New compute plans for memory-intensive applications",
+      "primary_keyword": "new compute plans for memory intensive applications",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/blog/new-compute-plans-for-memory-intensive-applications"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "limits-and-pricing-for-render-workflows-render-docs-89a7d65043a0",
+      "title": "Limits and Pricing for Render Workflows – Render Docs",
+      "primary_keyword": "limits and pricing for render workflows render docs",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://render.com/docs/workflows-limits"
+      ],
+      "official_source_urls": [
+        "https://render.com/docs/workflows-limits"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "render-faq-render-docs-68d1807ed531",
+      "title": "Render FAQ – Render Docs",
+      "primary_keyword": "render faq render docs",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/docs/faq"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "high-availability-ha-for-web-services-feature-requests-2dcdfe54d131",
+      "title": "High Availability (HA) for Web Services | Feature Requests ...",
+      "primary_keyword": "high availability ha for web services feature requests",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://feedback.render.com/features/p/high-availability-ha-for-web-services"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }

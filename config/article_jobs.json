@@ -1137,5 +1137,111 @@
     "additional_source_urls": [],
     "primary_keyword": "rudderstack pricing get more from your customer data",
     "word_target": 2200
+  },
+  {
+    "topic_id": "matillion-pricing-data-integration-and-etl-48a2d5b7a5e0",
+    "title": "Matillion Data Integration Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Matillion Data Integration Pricing: Plans, Costs, and Limits. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.matillion.com/pricing",
+    "approved_domains": [
+      "matillion.com"
+    ],
+    "vendor_domains": [
+      "matillion.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "matillion pricing data integration and etl",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "pricing-calculator-digitalocean-8117659f44d1",
+    "title": "Digitalocean Calculator Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Digitalocean Calculator Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.digitalocean.com/pricing/calculator",
+    "approved_domains": [
+      "digitalocean.com"
+    ],
+    "vendor_domains": [
+      "digitalocean.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "pricing calculator digitalocean",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "kubernetes-pricing-digitalocean-6ff2b930ad7d",
+    "title": "Digitalocean Kubernetes Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Digitalocean Kubernetes Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.digitalocean.com/pricing/kubernetes",
+    "approved_domains": [
+      "digitalocean.com"
+    ],
+    "vendor_domains": [
+      "digitalocean.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "kubernetes pricing digitalocean",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "backups-pricing-digitalocean-98450c75e96e",
+    "title": "Digitalocean Backups Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Digitalocean Backups Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.digitalocean.com/pricing/backups",
+    "approved_domains": [
+      "digitalocean.com"
+    ],
+    "vendor_domains": [
+      "digitalocean.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "backups pricing digitalocean",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
+    "title": "Digitalocean Products Container Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Digitalocean Products Container Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://docs.digitalocean.com/products/container-registry/details/pricing/",
+    "approved_domains": [
+      "digitalocean.com",
+      "docs.digitalocean.com"
+    ],
+    "vendor_domains": [
+      "digitalocean.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "container registry pricing digitalocean documentation",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "better-pricing-for-fast-growing-teams-render-blog-6ca98ebda6a0",
+    "title": "Render Blog Fast Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Render Blog Fast Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://render.com/blog/better-pricing-for-fast-growing-teams",
+    "approved_domains": [
+      "render.com"
+    ],
+    "vendor_domains": [
+      "render.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "better pricing for fast growing teams render blog",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "limits-and-pricing-for-render-workflows-render-docs-89a7d65043a0",
+    "title": "Limits and Pricing for Render Workflows – Render Docs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Limits and Pricing for Render Workflows – Render Docs. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://render.com/docs/workflows-limits",
+    "approved_domains": [
+      "render.com"
+    ],
+    "vendor_domains": [
+      "render.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "limits and pricing for render workflows render docs",
+    "word_target": 2200
   }
 ]

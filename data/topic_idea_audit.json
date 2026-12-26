@@ -37441,6 +37441,2160 @@
       },
       "previous_hash": "f77bf0e848f987ec02dca4f666e6d0cd72f6c6d5fd3a6e5d99b392a5be07eb8f",
       "event_hash": "4f18ff183149998419645102bc4c9f0e6993dd4cb8ec09f6a4f73a66991ae0ec"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "usage-metering-for-value-based-pricing-vbp-b9f84c71d4c1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4f18ff183149998419645102bc4c9f0e6993dd4cb8ec09f6a4f73a66991ae0ec",
+      "event_hash": "8473a089bcb1003d58b289ea6f72421d2570bcc14c4eb1c157f3dcacd82ad218"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "why-is-google-play-warning-me-about-a-non-compliant-sdk-9ab8008d3a82",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8473a089bcb1003d58b289ea6f72421d2570bcc14c4eb1c157f3dcacd82ad218",
+      "event_hash": "c976c695b7da11bd1c10a73a75e506dccf3a02c1632954752319cd8772de5cdb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "plans-docs-mparticle-com-a94fe51e81c3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c976c695b7da11bd1c10a73a75e506dccf3a02c1632954752319cd8772de5cdb",
+      "event_hash": "ff235c29a90196ab3375cdbff93450eda3966e09d9b2a18272fbffb190ab28b0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "event-docs-mparticle-com-3736b202a581",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ff235c29a90196ab3375cdbff93450eda3966e09d9b2a18272fbffb190ab28b0",
+      "event_hash": "57942e45de7af120310b95955b869758b901b33cee68b9ded015007177e7f68b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "analytics-setup-mparticle-support-bef5ecc48be5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "57942e45de7af120310b95955b869758b901b33cee68b9ded015007177e7f68b",
+      "event_hash": "2203f6bb997d4d3a875527adf259b9507adcc9be7acf8850ae979063e904dce3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "segment-to-mparticle-migration-reference-93214dd69265",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2203f6bb997d4d3a875527adf259b9507adcc9be7acf8850ae979063e904dce3",
+      "event_hash": "f7e9cd9ed9647c37c56d0852dc82995ad6a2c94ccbac9f9c6e8de5d7ea407f38"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "event-match-quality-docs-mparticle-com-f85ea5c82aa8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f7e9cd9ed9647c37c56d0852dc82995ad6a2c94ccbac9f9c6e8de5d7ea407f38",
+      "event_hash": "0000326741b227e6590bbd15559535727130bbb16b1e2109f1a9f01fa0ca9767"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "export-results-docs-mparticle-com-9eb88fb79c9a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0000326741b227e6590bbd15559535727130bbb16b1e2109f1a9f01fa0ca9767",
+      "event_hash": "0161028571f84120036164b5d52d589dfcb133bc3d60f5e83b8afcf881b7e9df"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rokt-and-mparticle-merge-to-redefine-real-time-relevance-be4057e67b20",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0161028571f84120036164b5d52d589dfcb133bc3d60f5e83b8afcf881b7e9df",
+      "event_hash": "d8217bab0852393a76a4717e804a9869857149bc50023502d6c14160be86e13c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "matillion-pricing-data-integration-and-etl-48a2d5b7a5e0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d8217bab0852393a76a4717e804a9869857149bc50023502d6c14160be86e13c",
+      "event_hash": "079761e0b0ad807e1c27189fb2d24cf6590f7ad02ea52da9023c101fdde6d064"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "maia-data-productivity-cloud-support-matillion-com-9bafbcc60331",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "079761e0b0ad807e1c27189fb2d24cf6590f7ad02ea52da9023c101fdde6d064",
+      "event_hash": "da800407b30d91c5085c4eaf2a08dcd5189fd2f02ea53d8f015c3f52bd1e302e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-choose-your-genai-prompting-strategy-zero-shot-vs-62e86b229840",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "da800407b30d91c5085c4eaf2a08dcd5189fd2f02ea53d8f015c3f52bd1e302e",
+      "event_hash": "73d2b47b5bd740454828efb277becb6be85a0879678f4a86da7f96640ca71b5e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:mparticle.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "73d2b47b5bd740454828efb277becb6be85a0879678f4a86da7f96640ca71b5e",
+      "event_hash": "6813b1fd2203f44a40a94dce1e75e861d3fb18fed679c001fc6966a717dc3625"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:mparticle.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "6813b1fd2203f44a40a94dce1e75e861d3fb18fed679c001fc6966a717dc3625",
+      "event_hash": "e234df0a3f8a231fa02513541a1243bbb08a48d33b8cce45c7cdf8fc3336df1b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:14.875603+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com/pricing Matillion data integration pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "e234df0a3f8a231fa02513541a1243bbb08a48d33b8cce45c7cdf8fc3336df1b",
+      "event_hash": "575773e5ad95921356787c3bc13f3c7798fb20e484a4932ea960c16c4859ba19"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "why-am-i-seeing-a-14-day-free-trial-after-upgrading-to-2a8478e4c604",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "575773e5ad95921356787c3bc13f3c7798fb20e484a4932ea960c16c4859ba19",
+      "event_hash": "9285394df73fddef2a62b24ccdee26cd309e22f786617465248e876e52ab769b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "credit-consumption-terms-matillion-legalnetsuite-query-authentication--33be8adccb5b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9285394df73fddef2a62b24ccdee26cd309e22f786617465248e876e52ab769b",
+      "event_hash": "1fea3c410f6a736c468c7594258972c98e08678db871b3dd4c2d077fdaa06ac6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "netsuite-query-authentication-guide-matillion-etl-docs-17acf1f8e9be",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1fea3c410f6a736c468c7594258972c98e08678db871b3dd4c2d077fdaa06ac6",
+      "event_hash": "d411ba953f7f463b6a004de3db5028c0af9b9a8ccb0800c905951169f0af2efe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "matillion-and-idg-survey-data-growth-is-real-and-3-other-14caf363e961",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d411ba953f7f463b6a004de3db5028c0af9b9a8ccb0800c905951169f0af2efe",
+      "event_hash": "e04437d005a55841a29b4eb3185157447b5bf85a5e73df666df55d5b1b6877aa"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "error-unable-to-create-tomcat-users-indexes-after-7613b7b3efca",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e04437d005a55841a29b4eb3185157447b5bf85a5e73df666df55d5b1b6877aa",
+      "event_hash": "b45292882e33b4860e1e497e0e317bbc3754153a64f13464661d2dce93875042"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "delivering-business-ready-data-at-speed-and-scale-matillion-19488056d8c5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b45292882e33b4860e1e497e0e317bbc3754153a64f13464661d2dce93875042",
+      "event_hash": "f0beb1f9b88ca790f964407a74cae7cee12492f4e7545a595c6f53f6447b5360"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "webinar-dive-into-data-productivity-pages-matillion-com-5346f65884ee",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f0beb1f9b88ca790f964407a74cae7cee12492f4e7545a595c6f53f6447b5360",
+      "event_hash": "705e6208d3ad10af43f6d461e986d933e9667cc7cd550980a74123bf65124221"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ebook-guide-to-the-lakehouse-9cb9325e4699",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "705e6208d3ad10af43f6d461e986d933e9667cc7cd550980a74123bf65124221",
+      "event_hash": "0403278108d74993452b62e37566f13469c006665212b20d8dc0b314a33b8e0c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "shared-pipelines-improve-experience-when-configuring-e9581c772055",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0403278108d74993452b62e37566f13469c006665212b20d8dc0b314a33b8e0c",
+      "event_hash": "40023587823a95d0c43a5116ba95d71500eb5271bd41f02e659c4b7771aaca17"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hi-i-am-looking-for-transfering-data-from-twilio-to-a-1a73638d78e2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "40023587823a95d0c43a5116ba95d71500eb5271bd41f02e659c4b7771aaca17",
+      "event_hash": "5043585c53a5383a028b111bcedbf749ddd076e0d67d454458b08577822d8784"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "content-deleted-academies-workramp-4e81d64c2cab",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5043585c53a5383a028b111bcedbf749ddd076e0d67d454458b08577822d8784",
+      "event_hash": "1e06d7cc52bb57e8fc3ac076fa8bd43ae34d2b3af3d519e049b7aa96badc1449"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-calculator-digitalocean-8117659f44d1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1e06d7cc52bb57e8fc3ac076fa8bd43ae34d2b3af3d519e049b7aa96badc1449",
+      "event_hash": "bb055d9347b7c6a3266ac22aaa512c19f95b91fef617b78160d07a7047ed0a89"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "droplet-pricing-digitalocean-7d2d48bbc425",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb055d9347b7c6a3266ac22aaa512c19f95b91fef617b78160d07a7047ed0a89",
+      "event_hash": "ce81d9d4d1334af7858959cc2453c8777986d3f220ad0e393d19a813a9bd1e31"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "kubernetes-pricing-digitalocean-6ff2b930ad7d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ce81d9d4d1334af7858959cc2453c8777986d3f220ad0e393d19a813a9bd1e31",
+      "event_hash": "f2f73cd137f8e493ffb398e2b8439a1ff5e1f2f0a9ce3783d4e5ce4598837b20"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "backups-pricing-digitalocean-98450c75e96e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f2f73cd137f8e493ffb398e2b8439a1ff5e1f2f0a9ce3783d4e5ce4598837b20",
+      "event_hash": "3385d75a9bfe3f6d9181dfa5925326aee80d3669a5a9addb73b94346049109db"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-virtual-private-cloud-651f34034ed7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3385d75a9bfe3f6d9181dfa5925326aee80d3669a5a9addb73b94346049109db",
+      "event_hash": "91228d648ef9011d63c79e4a9fd1aad8ac1b9eeb363d07d5e8616c4a2fd4d000"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "91228d648ef9011d63c79e4a9fd1aad8ac1b9eeb363d07d5e8616c4a2fd4d000",
+      "event_hash": "1ceb91d89045c9797665ca95c58a00261831102a70a0f11e9581ff8f05dd4b8c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1ceb91d89045c9797665ca95c58a00261831102a70a0f11e9581ff8f05dd4b8c",
+      "event_hash": "21b8bc89ba0646c3dbb0f8cfe773cc2b928b679ce1a635fd40542f02eacb05c4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "21b8bc89ba0646c3dbb0f8cfe773cc2b928b679ce1a635fd40542f02eacb05c4",
+      "event_hash": "fae29bf152c7c810357bf0a6b24a05847c0a7bb3da701ef7ec6a713678dd0313"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fae29bf152c7c810357bf0a6b24a05847c0a7bb3da701ef7ec6a713678dd0313",
+      "event_hash": "9f1a8ce42ab278669dd8ac4d63604ad809ce9e6bef4f6185bee8134fcba6a1cf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:24.082046+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:matillion.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9f1a8ce42ab278669dd8ac4d63604ad809ce9e6bef4f6185bee8134fcba6a1cf",
+      "event_hash": "7d636a4eff5ac9f0525c4edcc80650d555652a2a2491ecb98a70c981e060ea37"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "upcoming-gpu-pricing-updates-digitalocean-a5402721df90",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7d636a4eff5ac9f0525c4edcc80650d555652a2a2491ecb98a70c981e060ea37",
+      "event_hash": "752cceaaef26caccd535a3e417793d129d1c2c5dc906c987569d4b4c2cb6d3e6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "new-droplet-plans-frequently-asked-questions-digitalocean-066d312b6b1f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "752cceaaef26caccd535a3e417793d129d1c2c5dc906c987569d4b4c2cb6d3e6",
+      "event_hash": "383ee6798f615c48b2bb657c9cf1dad58376cf92d61cff08d3be62862cec2f52"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-llc-digitalocean-announces-fourth-quarter-and-30b26cb7579a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "383ee6798f615c48b2bb657c9cf1dad58376cf92d61cff08d3be62862cec2f52",
+      "event_hash": "b65fe2bfae05dad2fcaaff2c0f1c70a4e30d7a544d7bd221ab10962b0a584899"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-announces-third-quarter-2025-financial-results-bf84819c6638",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b65fe2bfae05dad2fcaaff2c0f1c70a4e30d7a544d7bd221ab10962b0a584899",
+      "event_hash": "779e72ce7b049244fb1673700639c8b968a1d996be305809f6140006fdd3735c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-announces-first-quarter-2026-financial-results-76ad6e407ce6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "779e72ce7b049244fb1673700639c8b968a1d996be305809f6140006fdd3735c",
+      "event_hash": "556cb8d011dbf9901bce26b5cc4bc8744a791238a9879d8d62776d8d8111e65f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "comparing-aws-azure-and-gcp-for-startups-in-2026-e906b6c322d7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "556cb8d011dbf9901bce26b5cc4bc8744a791238a9879d8d62776d8d8111e65f",
+      "event_hash": "4db42975b7d220db48d5847554b4dc010a7784996520abeff054054bf553d0a3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-change-my-subscriptions-digitalocean-dec0c3a5a486",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4db42975b7d220db48d5847554b4dc010a7784996520abeff054054bf553d0a3",
+      "event_hash": "aa3507af84491ea8947008913b0413a8b6087463bee8d3743b54c24ae63132ed"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-1b486cbf5afb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "aa3507af84491ea8947008913b0413a8b6087463bee8d3743b54c24ae63132ed",
+      "event_hash": "ea01ed8ddf4661afa5cf88a7ae64f4879a523ce5a36e26182e363704e798daf4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "is-there-free-trial-available-digitalocean-c73c80d879fe",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ea01ed8ddf4661afa5cf88a7ae64f4879a523ce5a36e26182e363704e798daf4",
+      "event_hash": "fec796487bcfa2e1f5f0aa5666c80ff5c99878d8be443ff65d6ddf451e150123"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fully-managed-vps-hosting-start-for-free-cloudways-d8e9a129c0d2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fec796487bcfa2e1f5f0aa5666c80ff5c99878d8be443ff65d6ddf451e150123",
+      "event_hash": "9dfbe92f1cfebdd8f95b4602ef50b09e4765e2bb09238290922268176335f032"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "digitalocean-platform-overview-digitalocean-documentation-6185e8882c92",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9dfbe92f1cfebdd8f95b4602ef50b09e4765e2bb09238290922268176335f032",
+      "event_hash": "4a50333260a6ee814c17f166bdf0dc1125ce876e16ee11d4285de05d94084e4c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "welcome-to-the-developer-cloud-044ff1373bd7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4a50333260a6ee814c17f166bdf0dc1125ce876e16ee11d4285de05d94084e4c",
+      "event_hash": "efaf41916e6473c5c73185c528ca970fb9efe5731a259c5386e2c1d9c6c59ecb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "efaf41916e6473c5c73185c528ca970fb9efe5731a259c5386e2c1d9c6c59ecb",
+      "event_hash": "0bbe8354fc1dde276832a4add362e7f4a204577ebcac6182d2dcf88e4a65e1e0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "vps-hosting-plans-starting-at-4-mo-digitalocean-5b845912d5a6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0bbe8354fc1dde276832a4add362e7f4a204577ebcac6182d2dcf88e4a65e1e0",
+      "event_hash": "1bbde4e5abbde8695ff6e727bfa9fc58eed4dc187e1f39089db4c27135ec327f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "volume-pricing-digitalocean-documentation-fa32901e2851",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1bbde4e5abbde8695ff6e727bfa9fc58eed4dc187e1f39089db4c27135ec327f",
+      "event_hash": "a451c9b3f040781d57cf180ebb56d14dafb8a196bbaad3301423a3bc6a107aab"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "bandwidth-calculator-digitaloceanbackups-pricing-digitalocean-document-1de183db10e2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a451c9b3f040781d57cf180ebb56d14dafb8a196bbaad3301423a3bc6a107aab",
+      "event_hash": "bb68d6132b0459f955d989c41caefef25eac2afd17664c59750313dd0fe537de"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "backups-pricing-digitalocean-documentation-cac545b0f1d8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb68d6132b0459f955d989c41caefef25eac2afd17664c59750313dd0fe537de",
+      "event_hash": "776d1c36fa1f04bae2b69de57d6a7981cd1cb2315b92d90ec90510a4587c0a66"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:digitalocean.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "776d1c36fa1f04bae2b69de57d6a7981cd1cb2315b92d90ec90510a4587c0a66",
+      "event_hash": "94b4b93d178097d331e11afdb1d1db2b7f66cae9c083a88d1915edc338c94fae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:digitalocean.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "94b4b93d178097d331e11afdb1d1db2b7f66cae9c083a88d1915edc338c94fae",
+      "event_hash": "c9f8e8d673e64fac678ecb8a23ac775fe44d9d72b4187f0a6b9d64a807ba8c23"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:digitalocean.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c9f8e8d673e64fac678ecb8a23ac775fe44d9d72b4187f0a6b9d64a807ba8c23",
+      "event_hash": "8c5819e4e8c775a693d18731b37e2a5daf1b919523a5b0ba3a4e1e1612d8f63e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:digitalocean.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8c5819e4e8c775a693d18731b37e2a5daf1b919523a5b0ba3a4e1e1612d8f63e",
+      "event_hash": "cb1a026e84fb455d34fd41930bbceda82a1e5a79e37e011cc8aed6c5c05c3c10"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:31.083612+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:digitalocean.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cb1a026e84fb455d34fd41930bbceda82a1e5a79e37e011cc8aed6c5c05c3c10",
+      "event_hash": "b4f3e79a7db6dc4ad73cebd022f966c0e59f39dee47b95a7ea8b5cd1eecbc1cd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "render-com-3b0d935a4e31",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b4f3e79a7db6dc4ad73cebd022f966c0e59f39dee47b95a7ea8b5cd1eecbc1cd",
+      "event_hash": "e8658798c07e347adf77285d3cea2ae18d2778c820c1832ba4b194c3a5e0cfed"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "updated-plans-for-render-workspaces-render-changelog-6415422f6e27",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e8658798c07e347adf77285d3cea2ae18d2778c820c1832ba4b194c3a5e0cfed",
+      "event_hash": "597eb2de8444e6ae439acc0c5f5c81b7641db18bc27905fdec424b84e54b7b9f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "better-pricing-for-fast-growing-teams-render-blog-6ca98ebda6a0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "597eb2de8444e6ae439acc0c5f5c81b7641db18bc27905fdec424b84e54b7b9f",
+      "event_hash": "157bd6cd0a6b73b726193725f310fc000d4039c05c491a2d3c2f559a39bd24d2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "updates-to-render-compute-plans-render-docs-439be291970d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "157bd6cd0a6b73b726193725f310fc000d4039c05c491a2d3c2f559a39bd24d2",
+      "event_hash": "c63286a048b6b6d41e5afbfabfbe273cb4f0e18962954e0c6a7b25c843128cb5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "platform-features-by-plan-render-docs-0a7a7f16629b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c63286a048b6b6d41e5afbfabfbe273cb4f0e18962954e0c6a7b25c843128cb5",
+      "event_hash": "570074794c7254820196e7eb5d11819fa4b7700bbc1690285d1d84ecf27dfe69"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "new-compute-plans-for-memory-intensive-applications-a714329c83b8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "570074794c7254820196e7eb5d11819fa4b7700bbc1690285d1d84ecf27dfe69",
+      "event_hash": "59d96cf6422bb60d723bd995713a4f38b4e337512c88c34e2f1a3c86f4cdd1ba"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "limits-and-pricing-for-render-workflows-render-docs-89a7d65043a0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "59d96cf6422bb60d723bd995713a4f38b4e337512c88c34e2f1a3c86f4cdd1ba",
+      "event_hash": "426db36b4ed9c90de39caa15af239f240c5ae1200fd030841f7c2f39addb7fbb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "render-faq-render-docs-68d1807ed531",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "426db36b4ed9c90de39caa15af239f240c5ae1200fd030841f7c2f39addb7fbb",
+      "event_hash": "9ca900850a41a26d97681d700ad2245ba2656feb6ab52081c8ead7aeb3efdeec"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "high-availability-ha-for-web-services-feature-requests-2dcdfe54d131",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9ca900850a41a26d97681d700ad2245ba2656feb6ab52081c8ead7aeb3efdeec",
+      "event_hash": "919264153d21689b0525f902acb447ededc631c07ea5deb2030f36555bfe2afa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com/pricing Render cloud hosting pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "919264153d21689b0525f902acb447ededc631c07ea5deb2030f36555bfe2afa",
+      "event_hash": "77f7d62616ea3b89c785d6d10c6c07b295abd8e1bf0052db594a1b1dc3c84574"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "77f7d62616ea3b89c785d6d10c6c07b295abd8e1bf0052db594a1b1dc3c84574",
+      "event_hash": "f035a48d3985809359d86ff1a464dd46b1f395ee7499cc7b3f1f611c3cb728eb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "f035a48d3985809359d86ff1a464dd46b1f395ee7499cc7b3f1f611c3cb728eb",
+      "event_hash": "6fada5daf3ce4fc45bb0541cbc98dfc6112b34e92e0c57024e1e3581afaa8a5f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6fada5daf3ce4fc45bb0541cbc98dfc6112b34e92e0c57024e1e3581afaa8a5f",
+      "event_hash": "1eff92110d064a77abd7473eee4390615f44fa53911889765099f4157b4e37a7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:38.306544+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:render.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "1eff92110d064a77abd7473eee4390615f44fa53911889765099f4157b4e37a7",
+      "event_hash": "14cfd0b1d8b8348e51da4f9826581dfbfb49a8f88a8a2744e11585a2189fb6b1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "analytics-setup-mparticle-support-bef5ecc48be5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "14cfd0b1d8b8348e51da4f9826581dfbfb49a8f88a8a2744e11585a2189fb6b1",
+      "event_hash": "b212e8c01608e5dcf3632245a550ea4c15a5c07a91c725466f7a6bf877687156"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "analytics-setup-mparticle-support-bef5ecc48be5"
+      },
+      "previous_hash": "b212e8c01608e5dcf3632245a550ea4c15a5c07a91c725466f7a6bf877687156",
+      "event_hash": "1a9891ae3e9993b6d46052e6009d2e8ca5b22a305902b68c9e6949cdebfc9a11"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "event-docs-mparticle-com-3736b202a581",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1a9891ae3e9993b6d46052e6009d2e8ca5b22a305902b68c9e6949cdebfc9a11",
+      "event_hash": "f97d3f4120f66020c9872ccd020bd5b57e39ee1a4f827be855b30db945e832e0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "event-docs-mparticle-com-3736b202a581"
+      },
+      "previous_hash": "f97d3f4120f66020c9872ccd020bd5b57e39ee1a4f827be855b30db945e832e0",
+      "event_hash": "466e31c2fddcbbf5d25ec96ae596a8000ba906b4411a2ea0e50bf393f7980448"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "event-match-quality-docs-mparticle-com-f85ea5c82aa8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "466e31c2fddcbbf5d25ec96ae596a8000ba906b4411a2ea0e50bf393f7980448",
+      "event_hash": "f7a050c8ff9426dd6b3d4abae888898ab5ece368d93e00824d74d5f18a9c80fd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "event-match-quality-docs-mparticle-com-f85ea5c82aa8"
+      },
+      "previous_hash": "f7a050c8ff9426dd6b3d4abae888898ab5ece368d93e00824d74d5f18a9c80fd",
+      "event_hash": "af1a7865dfb10c98afc8c46358e62e5caa6c66367985dd91fa6cd9afd3da50cd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "export-results-docs-mparticle-com-9eb88fb79c9a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "af1a7865dfb10c98afc8c46358e62e5caa6c66367985dd91fa6cd9afd3da50cd",
+      "event_hash": "75b4b3153cb5c5530520dd79db908a2491c03392de9c6eaf4bbcbbff623dc3be"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "export-results-docs-mparticle-com-9eb88fb79c9a"
+      },
+      "previous_hash": "75b4b3153cb5c5530520dd79db908a2491c03392de9c6eaf4bbcbbff623dc3be",
+      "event_hash": "5e360805c58a80f7c000db3fe55030a3de1bb3ee28c7b344305de8a3cc4916a2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-choose-your-genai-prompting-strategy-zero-shot-vs-62e86b229840",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5e360805c58a80f7c000db3fe55030a3de1bb3ee28c7b344305de8a3cc4916a2",
+      "event_hash": "f0f54c6d16901eb55b92bd500a771d65c7a6b25b37c5e3a5483d4aa40aa717cc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "how-to-choose-your-genai-prompting-strategy-zero-shot-vs-62e86b229840"
+      },
+      "previous_hash": "f0f54c6d16901eb55b92bd500a771d65c7a6b25b37c5e3a5483d4aa40aa717cc",
+      "event_hash": "fed54dce3b7c26c30d0b19b1908a284a05fc8514d517086ffdc3c4a8f36d3352"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "maia-data-productivity-cloud-support-matillion-com-9bafbcc60331",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fed54dce3b7c26c30d0b19b1908a284a05fc8514d517086ffdc3c4a8f36d3352",
+      "event_hash": "cd247ef88a6d4bef18e0bd9c1f0b1226291a00829a6dfd38da998866d93eab61"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "maia-data-productivity-cloud-support-matillion-com-9bafbcc60331"
+      },
+      "previous_hash": "cd247ef88a6d4bef18e0bd9c1f0b1226291a00829a6dfd38da998866d93eab61",
+      "event_hash": "10dc0c9240c297d7d0395ed0c98d798bc1c31d79fcfe7520dad7d20c93e45712"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "matillion-pricing-data-integration-and-etl-48a2d5b7a5e0",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "10dc0c9240c297d7d0395ed0c98d798bc1c31d79fcfe7520dad7d20c93e45712",
+      "event_hash": "bdf7b87fddd02c2a524fc27ffef12d68382bb750941a05b5b163c70864dc422e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "matillion-pricing-data-integration-and-etl-48a2d5b7a5e0",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bdf7b87fddd02c2a524fc27ffef12d68382bb750941a05b5b163c70864dc422e",
+      "event_hash": "62e4e4b9c8f4ecbca59f4a68cb80cb44e8c48e003f0c443d547429eb8685e47f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "plans-docs-mparticle-com-a94fe51e81c3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "62e4e4b9c8f4ecbca59f4a68cb80cb44e8c48e003f0c443d547429eb8685e47f",
+      "event_hash": "f113fce6dc45daa6527911027d8ba07da16aaeec49b47fa74aeaa2d32b643dfe"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "plans-docs-mparticle-com-a94fe51e81c3"
+      },
+      "previous_hash": "f113fce6dc45daa6527911027d8ba07da16aaeec49b47fa74aeaa2d32b643dfe",
+      "event_hash": "df76cc2fe64a08f383c7d352f0da7b66863bccbee4722611d27cdcd714374687"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rokt-and-mparticle-merge-to-redefine-real-time-relevance-be4057e67b20",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "df76cc2fe64a08f383c7d352f0da7b66863bccbee4722611d27cdcd714374687",
+      "event_hash": "e991afe71c7772874c4251a7dc29b20e565a241858638b1863335ed156f5907e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "rokt-and-mparticle-merge-to-redefine-real-time-relevance-be4057e67b20"
+      },
+      "previous_hash": "e991afe71c7772874c4251a7dc29b20e565a241858638b1863335ed156f5907e",
+      "event_hash": "c21dd0d7a2ed52559e6efca53a69e4153ae71bd799c55e6f53602ce6d856b8da"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "segment-to-mparticle-migration-reference-93214dd69265",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c21dd0d7a2ed52559e6efca53a69e4153ae71bd799c55e6f53602ce6d856b8da",
+      "event_hash": "a5956568fbc55dcbcb2143637b1fc431ab33278dbdc97c2416f0bca313976b93"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "segment-to-mparticle-migration-reference-93214dd69265"
+      },
+      "previous_hash": "a5956568fbc55dcbcb2143637b1fc431ab33278dbdc97c2416f0bca313976b93",
+      "event_hash": "9a98558753e6caa4f6752f27665ad806d90b690ed30289c3660b76716ebc2e08"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "usage-metering-for-value-based-pricing-vbp-b9f84c71d4c1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9a98558753e6caa4f6752f27665ad806d90b690ed30289c3660b76716ebc2e08",
+      "event_hash": "153a4acb22032174efe0a40ed5af66b9b0c6b2afbf332f848c1fa7bce7deeab5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://docs.mparticle.com/guides/settings/usage/"
+          }
+        ],
+        "idea_id": "usage-metering-for-value-based-pricing-vbp-b9f84c71d4c1"
+      },
+      "previous_hash": "153a4acb22032174efe0a40ed5af66b9b0c6b2afbf332f848c1fa7bce7deeab5",
+      "event_hash": "aeb4273ace71bc243e3031ed63134e1988e5eaa5a40965d4fc9cfe0af6b4694b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "why-is-google-play-warning-me-about-a-non-compliant-sdk-9ab8008d3a82",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "aeb4273ace71bc243e3031ed63134e1988e5eaa5a40965d4fc9cfe0af6b4694b",
+      "event_hash": "ecd63fd0f9932fcad5f249c243607fb19d13485bef1df9152bc8b074a8b2c85e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "why-is-google-play-warning-me-about-a-non-compliant-sdk-9ab8008d3a82"
+      },
+      "previous_hash": "ecd63fd0f9932fcad5f249c243607fb19d13485bef1df9152bc8b074a8b2c85e",
+      "event_hash": "4081cd12b8c9880e095ce1f26ca06d1b2bfffbce539d6118d0de4ba6b652f8fe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "backups-pricing-digitalocean-98450c75e96e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4081cd12b8c9880e095ce1f26ca06d1b2bfffbce539d6118d0de4ba6b652f8fe",
+      "event_hash": "4e7ee080eb0f442bdbf5b298dc5e99d5ea7871c7eb0e7c64553cd5f2a50e21b1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "backups-pricing-digitalocean-98450c75e96e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4e7ee080eb0f442bdbf5b298dc5e99d5ea7871c7eb0e7c64553cd5f2a50e21b1",
+      "event_hash": "9fe02024503cc65112955c9bfcca27a79743135c82fb7d7361fb5af182d7e3d4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "content-deleted-academies-workramp-4e81d64c2cab",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9fe02024503cc65112955c9bfcca27a79743135c82fb7d7361fb5af182d7e3d4",
+      "event_hash": "305fa407839d46ba1ad261fbd1743cacef367e8aa710b8030cc13e35d2409b1a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "content-deleted-academies-workramp-4e81d64c2cab"
+      },
+      "previous_hash": "305fa407839d46ba1ad261fbd1743cacef367e8aa710b8030cc13e35d2409b1a",
+      "event_hash": "110defad37a1d06131c5c5da490782fae6b6e12d6e0dd1d1c334d51609bef47f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "credit-consumption-terms-matillion-legalnetsuite-query-authentication--33be8adccb5b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "110defad37a1d06131c5c5da490782fae6b6e12d6e0dd1d1c334d51609bef47f",
+      "event_hash": "a65a329ffb3376a3fcefdf65d36c7d8206d6939ce4cb14af4026a9e42127fa53"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "credit-consumption-terms-matillion-legalnetsuite-query-authentication--33be8adccb5b"
+      },
+      "previous_hash": "a65a329ffb3376a3fcefdf65d36c7d8206d6939ce4cb14af4026a9e42127fa53",
+      "event_hash": "5995f505989838df43c74021903b004ca0ff51081f80d4b96ce12328cb18239a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "delivering-business-ready-data-at-speed-and-scale-matillion-19488056d8c5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5995f505989838df43c74021903b004ca0ff51081f80d4b96ce12328cb18239a",
+      "event_hash": "52bccb8d7fe0be6e67ae2e2ed44f14455857bb021fcd2e81a0ef6e4039c3036d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "delivering-business-ready-data-at-speed-and-scale-matillion-19488056d8c5"
+      },
+      "previous_hash": "52bccb8d7fe0be6e67ae2e2ed44f14455857bb021fcd2e81a0ef6e4039c3036d",
+      "event_hash": "b546342ce50f029c6ec22bd34a744dde8926d400881db208340304a0c5bd7d86"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-virtual-private-cloud-651f34034ed7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b546342ce50f029c6ec22bd34a744dde8926d400881db208340304a0c5bd7d86",
+      "event_hash": "1397a21151be27c0150524436fb302ea9f476ce8aceaa4ee731102dca2b31020"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-virtual-private-cloud-651f34034ed7"
+      },
+      "previous_hash": "1397a21151be27c0150524436fb302ea9f476ce8aceaa4ee731102dca2b31020",
+      "event_hash": "ebf17bb0e286a70d347010905d9c721514f19cb3081017efd2e4cfe467bc44e5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "droplet-pricing-digitalocean-7d2d48bbc425",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ebf17bb0e286a70d347010905d9c721514f19cb3081017efd2e4cfe467bc44e5",
+      "event_hash": "b451d2a3153843f59d2298ac8ab47fb0b9b54f00849dc5db27878e41e620cee5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.digitalocean.com/pricing/droplets"
+          }
+        ],
+        "idea_id": "droplet-pricing-digitalocean-7d2d48bbc425"
+      },
+      "previous_hash": "b451d2a3153843f59d2298ac8ab47fb0b9b54f00849dc5db27878e41e620cee5",
+      "event_hash": "1a252ddb5b3a4b7a620c725659d166f7f216b00543366550f36ea9c53d6b9de5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ebook-guide-to-the-lakehouse-9cb9325e4699",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1a252ddb5b3a4b7a620c725659d166f7f216b00543366550f36ea9c53d6b9de5",
+      "event_hash": "d4fb79bfe89db49610ba3f91bfdfbdbbbaa7b07539a890b21cc208a7a040ad42"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "ebook-guide-to-the-lakehouse-9cb9325e4699"
+      },
+      "previous_hash": "d4fb79bfe89db49610ba3f91bfdfbdbbbaa7b07539a890b21cc208a7a040ad42",
+      "event_hash": "e7b3aade319ae8409adbd2d3ee46246fc9d90089f6f8fe99db1b8a239306de9d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "error-unable-to-create-tomcat-users-indexes-after-7613b7b3efca",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e7b3aade319ae8409adbd2d3ee46246fc9d90089f6f8fe99db1b8a239306de9d",
+      "event_hash": "f28c7d939300037c613d59b1ba7196f3ba68fc4c36d8cfa55d11b6bf1dff1712"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "error-unable-to-create-tomcat-users-indexes-after-7613b7b3efca"
+      },
+      "previous_hash": "f28c7d939300037c613d59b1ba7196f3ba68fc4c36d8cfa55d11b6bf1dff1712",
+      "event_hash": "28720522e9b277795c74959cbae96ca51a9e718c577daa2d094f8d26238db408"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hi-i-am-looking-for-transfering-data-from-twilio-to-a-1a73638d78e2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "28720522e9b277795c74959cbae96ca51a9e718c577daa2d094f8d26238db408",
+      "event_hash": "1253c95540672463d1248fe1468a167207562c223eaaf4ed05b8760b64ae06c4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "hi-i-am-looking-for-transfering-data-from-twilio-to-a-1a73638d78e2"
+      },
+      "previous_hash": "1253c95540672463d1248fe1468a167207562c223eaaf4ed05b8760b64ae06c4",
+      "event_hash": "a1472aa6c72cfb6d9cf402ab595a561d17072a5c0b94644c4abe9c773f3347ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "kubernetes-pricing-digitalocean-6ff2b930ad7d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a1472aa6c72cfb6d9cf402ab595a561d17072a5c0b94644c4abe9c773f3347ae",
+      "event_hash": "0f0157fb9224c889069004a11142fe6455b129ba4dfbee18ab697a01999b3f37"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "kubernetes-pricing-digitalocean-6ff2b930ad7d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "0f0157fb9224c889069004a11142fe6455b129ba4dfbee18ab697a01999b3f37",
+      "event_hash": "ca9d50988c82b6635fbc5fd375c0d1a096056a7649917d490737799285f282b8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "matillion-and-idg-survey-data-growth-is-real-and-3-other-14caf363e961",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ca9d50988c82b6635fbc5fd375c0d1a096056a7649917d490737799285f282b8",
+      "event_hash": "41b7fc5c3e23c5beeea5edb6bc0dd75e1a6cf1524d4b8d86b6a20d23dc69ad1b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "matillion-and-idg-survey-data-growth-is-real-and-3-other-14caf363e961"
+      },
+      "previous_hash": "41b7fc5c3e23c5beeea5edb6bc0dd75e1a6cf1524d4b8d86b6a20d23dc69ad1b",
+      "event_hash": "09847a31a7553b87d25bbd853f1adbdb5541dcdf58d1d4e0122128c4987d6b3b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "netsuite-query-authentication-guide-matillion-etl-docs-17acf1f8e9be",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "09847a31a7553b87d25bbd853f1adbdb5541dcdf58d1d4e0122128c4987d6b3b",
+      "event_hash": "afd04563a953c0695c5d2cac39035cc6e3d7cf1603f798827a97baf32c9f0b68"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "netsuite-query-authentication-guide-matillion-etl-docs-17acf1f8e9be"
+      },
+      "previous_hash": "afd04563a953c0695c5d2cac39035cc6e3d7cf1603f798827a97baf32c9f0b68",
+      "event_hash": "00e809ed9302e2af4e549408e7fac913ffcf8ab838ed1f43561ff8c71a80742f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-calculator-digitalocean-8117659f44d1",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "00e809ed9302e2af4e549408e7fac913ffcf8ab838ed1f43561ff8c71a80742f",
+      "event_hash": "75b3e87b5ce3716777c61f97e1a31761820afb1b1742855165d6901f581f4060"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-calculator-digitalocean-8117659f44d1",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "75b3e87b5ce3716777c61f97e1a31761820afb1b1742855165d6901f581f4060",
+      "event_hash": "3264e464aa0d1ec7c2b1b372ba7a0b5e52005ccfb30ce2290d45f5a06981cf35"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "shared-pipelines-improve-experience-when-configuring-e9581c772055",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3264e464aa0d1ec7c2b1b372ba7a0b5e52005ccfb30ce2290d45f5a06981cf35",
+      "event_hash": "22cde5b52a5a245272f9f62de923fe1632b73efd7058d87224175f4bb0d0bfc7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "shared-pipelines-improve-experience-when-configuring-e9581c772055"
+      },
+      "previous_hash": "22cde5b52a5a245272f9f62de923fe1632b73efd7058d87224175f4bb0d0bfc7",
+      "event_hash": "83a2b5450e5e84fcbb470b69171d3691c45736bb7cf8c341889b835d97bc385b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "webinar-dive-into-data-productivity-pages-matillion-com-5346f65884ee",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "83a2b5450e5e84fcbb470b69171d3691c45736bb7cf8c341889b835d97bc385b",
+      "event_hash": "900a157b0f0889a099cfceeef450616a1ea9b2a7f202ce4c6fa0e3b82075ed29"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "webinar-dive-into-data-productivity-pages-matillion-com-5346f65884ee"
+      },
+      "previous_hash": "900a157b0f0889a099cfceeef450616a1ea9b2a7f202ce4c6fa0e3b82075ed29",
+      "event_hash": "d046868dbc62fb75d66b1973b8ba0652b5a156f04168e940f7476afd50bac7b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "why-am-i-seeing-a-14-day-free-trial-after-upgrading-to-2a8478e4c604",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d046868dbc62fb75d66b1973b8ba0652b5a156f04168e940f7476afd50bac7b6",
+      "event_hash": "89064549c9609420cfb17d8b9abaee6420a32a14b6b7b6d4cdfcf9f276635aec"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.matillion.com/s/article/WhyamIseeinga14dayfreetrialafterupgradingtoMatillionv170whenImalreadyonapaidplan"
+          }
+        ],
+        "idea_id": "why-am-i-seeing-a-14-day-free-trial-after-upgrading-to-2a8478e4c604"
+      },
+      "previous_hash": "89064549c9609420cfb17d8b9abaee6420a32a14b6b7b6d4cdfcf9f276635aec",
+      "event_hash": "5121cd364b88a794b13f59fdd393e72209f6ab8392959ee8d992e711696e6d73"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "backups-pricing-digitalocean-documentation-cac545b0f1d8",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5121cd364b88a794b13f59fdd393e72209f6ab8392959ee8d992e711696e6d73",
+      "event_hash": "2da3bbe4207c3b6450f50603bd4bd588226af78b36cfe1ff40064861e4a03969"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "backups-pricing-digitalocean-documentation-cac545b0f1d8",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2da3bbe4207c3b6450f50603bd4bd588226af78b36cfe1ff40064861e4a03969",
+      "event_hash": "da659b29500f90c3277d355a981027e6255a7929f68251b878d51982d971ff3e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "bandwidth-calculator-digitaloceanbackups-pricing-digitalocean-document-1de183db10e2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "da659b29500f90c3277d355a981027e6255a7929f68251b878d51982d971ff3e",
+      "event_hash": "d4b39ea10f0060c7375d970b4a8043ac43695960df1a25da647daf1e18f65c9a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:46.909327+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.digitalocean.com/community/tools/bandwidth"
+          }
+        ],
+        "idea_id": "bandwidth-calculator-digitaloceanbackups-pricing-digitalocean-document-1de183db10e2"
+      },
+      "previous_hash": "d4b39ea10f0060c7375d970b4a8043ac43695960df1a25da647daf1e18f65c9a",
+      "event_hash": "dcb98d83102952c4bfe3149218fe21eeeb87701076503059284e217fb05347e5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "comparing-aws-azure-and-gcp-for-startups-in-2026-e906b6c322d7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dcb98d83102952c4bfe3149218fe21eeeb87701076503059284e217fb05347e5",
+      "event_hash": "8e4f54c3b40ba6b2ea61d90ee94fb78102382e47100d21aa0b0e163a910aa167"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "comparing-aws-azure-and-gcp-for-startups-in-2026-e906b6c322d7"
+      },
+      "previous_hash": "8e4f54c3b40ba6b2ea61d90ee94fb78102382e47100d21aa0b0e163a910aa167",
+      "event_hash": "1c8a2e96c106eb7f6c01694187f3deaf06472323a7bea1c408f7e59524e5b3ca"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1c8a2e96c106eb7f6c01694187f3deaf06472323a7bea1c408f7e59524e5b3ca",
+      "event_hash": "2c930c766c4b1bd28374f4499b93428ed14b42bb93e75fbdd4dfc50dab76dc6b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "container-registry-pricing-digitalocean-documentation-38436f51b91a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2c930c766c4b1bd28374f4499b93428ed14b42bb93e75fbdd4dfc50dab76dc6b",
+      "event_hash": "369defeb9dbf1775da96e637b2e271bd2beffeb2dc674b8d833d629978fc2668"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-1b486cbf5afb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "369defeb9dbf1775da96e637b2e271bd2beffeb2dc674b8d833d629978fc2668",
+      "event_hash": "bd46511d95ded045921e074277f05c7023cacdc987fbd2b15b57c164e3c6a733"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-1b486cbf5afb"
+      },
+      "previous_hash": "bd46511d95ded045921e074277f05c7023cacdc987fbd2b15b57c164e3c6a733",
+      "event_hash": "93974753de27d59840c69fbe17f26f45aede16cc00de025b1bf1abd0acbcb4b1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-announces-first-quarter-2026-financial-results-76ad6e407ce6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "93974753de27d59840c69fbe17f26f45aede16cc00de025b1bf1abd0acbcb4b1",
+      "event_hash": "7fccfa7500bacb3df6c1cc9ef51bf99005c7e660231b67eb9c31e7096bc44bf7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-announces-first-quarter-2026-financial-results-76ad6e407ce6"
+      },
+      "previous_hash": "7fccfa7500bacb3df6c1cc9ef51bf99005c7e660231b67eb9c31e7096bc44bf7",
+      "event_hash": "77c261fa510a36dda9da7e27e137d91dad525a15a99828398d4c5a6bd11a4567"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-announces-third-quarter-2025-financial-results-bf84819c6638",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "77c261fa510a36dda9da7e27e137d91dad525a15a99828398d4c5a6bd11a4567",
+      "event_hash": "c766be4c052bfb93e8776a906e0f6f63d07b754183b0806283e5a010cd3ddebd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-announces-third-quarter-2025-financial-results-bf84819c6638"
+      },
+      "previous_hash": "c766be4c052bfb93e8776a906e0f6f63d07b754183b0806283e5a010cd3ddebd",
+      "event_hash": "eb3fcf44abf01088c0b529fca46327775cf33fbe69f692cab47d296f61aa695e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-llc-digitalocean-announces-fourth-quarter-and-30b26cb7579a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "eb3fcf44abf01088c0b529fca46327775cf33fbe69f692cab47d296f61aa695e",
+      "event_hash": "bb7dcc34b7352de30a5198b092149c41c535630a9c19fb4c5599116795bc5013"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-llc-digitalocean-announces-fourth-quarter-and-30b26cb7579a"
+      },
+      "previous_hash": "bb7dcc34b7352de30a5198b092149c41c535630a9c19fb4c5599116795bc5013",
+      "event_hash": "4cc82ea593b0afcfcf557ed93e1fb8c7be911da5d23ab6e5c0c0334c01bd8c42"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "digitalocean-platform-overview-digitalocean-documentation-6185e8882c92",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4cc82ea593b0afcfcf557ed93e1fb8c7be911da5d23ab6e5c0c0334c01bd8c42",
+      "event_hash": "ab6fdf5f48f7fce0984326439782240ecabed7d2316cf914f0b0934512afeee1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "digitalocean-platform-overview-digitalocean-documentation-6185e8882c92"
+      },
+      "previous_hash": "ab6fdf5f48f7fce0984326439782240ecabed7d2316cf914f0b0934512afeee1",
+      "event_hash": "c1e07cbb77df832448165cd5df5a05f6416cdc54916107c22ebcfab49fabe6c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fully-managed-vps-hosting-start-for-free-cloudways-d8e9a129c0d2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c1e07cbb77df832448165cd5df5a05f6416cdc54916107c22ebcfab49fabe6c2",
+      "event_hash": "7a23ebd1c16845da717aca0ee0a646761b909cacc115e7706323710155b6f25e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "fully-managed-vps-hosting-start-for-free-cloudways-d8e9a129c0d2"
+      },
+      "previous_hash": "7a23ebd1c16845da717aca0ee0a646761b909cacc115e7706323710155b6f25e",
+      "event_hash": "ab307cd99425c37b3833a4684924b2e2e9f199383a96f3177f0c176e059acb46"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-change-my-subscriptions-digitalocean-dec0c3a5a486",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ab307cd99425c37b3833a4684924b2e2e9f199383a96f3177f0c176e059acb46",
+      "event_hash": "63875e538ba62032e71e417986afe2152c9d917d7424e2969688e12cf3f5eb9e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.digitalocean.com/community/questions/how-to-change-my-subscriptions"
+          }
+        ],
+        "idea_id": "how-to-change-my-subscriptions-digitalocean-dec0c3a5a486"
+      },
+      "previous_hash": "63875e538ba62032e71e417986afe2152c9d917d7424e2969688e12cf3f5eb9e",
+      "event_hash": "42dc014976c48c57a36e65f02826e4df115f9e69c8307d6752068d58b834584d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "is-there-free-trial-available-digitalocean-c73c80d879fe",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "42dc014976c48c57a36e65f02826e4df115f9e69c8307d6752068d58b834584d",
+      "event_hash": "e7b60261c29ceae58a96711aa15e09f42fee3e3a4bc78fb314a62417f4e31c82"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.digitalocean.com/community/questions/is-there-free-trial-available"
+          }
+        ],
+        "idea_id": "is-there-free-trial-available-digitalocean-c73c80d879fe"
+      },
+      "previous_hash": "e7b60261c29ceae58a96711aa15e09f42fee3e3a4bc78fb314a62417f4e31c82",
+      "event_hash": "60002c40800d49bea7ab418f0d2571f9e62e9aea8b0b68cb1c2a95c6f92e57f6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "new-droplet-plans-frequently-asked-questions-digitalocean-066d312b6b1f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "60002c40800d49bea7ab418f0d2571f9e62e9aea8b0b68cb1c2a95c6f92e57f6",
+      "event_hash": "f66fbdff3ec5a354f5084a941e18a5caabdd3de514391a8444c282f04cb3dbec"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "new-droplet-plans-frequently-asked-questions-digitalocean-066d312b6b1f"
+      },
+      "previous_hash": "f66fbdff3ec5a354f5084a941e18a5caabdd3de514391a8444c282f04cb3dbec",
+      "event_hash": "807f43d1d9b640584c39bf91588b029254e434dec3069f9f0d77fd1468226397"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "upcoming-gpu-pricing-updates-digitalocean-a5402721df90",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "807f43d1d9b640584c39bf91588b029254e434dec3069f9f0d77fd1468226397",
+      "event_hash": "d6caddca055a87f4221b86d2ef6a36b723eccb9ca4f266533a7a8e6ba10e6572"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://www.digitalocean.com/blog/price-changes-gpus"
+          }
+        ],
+        "idea_id": "upcoming-gpu-pricing-updates-digitalocean-a5402721df90"
+      },
+      "previous_hash": "d6caddca055a87f4221b86d2ef6a36b723eccb9ca4f266533a7a8e6ba10e6572",
+      "event_hash": "426d9be98fdd723c317916538e6b2d83e7a29c86bbd4dd599ea03b6310ccac4a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "volume-pricing-digitalocean-documentation-fa32901e2851",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "426d9be98fdd723c317916538e6b2d83e7a29c86bbd4dd599ea03b6310ccac4a",
+      "event_hash": "c7cb5860baaa8fb3f33afd1e4a1a66591052444d37865d0dae8b80e07fa2dc83"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://docs.digitalocean.com/products/volumes/details/pricing/"
+          }
+        ],
+        "idea_id": "volume-pricing-digitalocean-documentation-fa32901e2851"
+      },
+      "previous_hash": "c7cb5860baaa8fb3f33afd1e4a1a66591052444d37865d0dae8b80e07fa2dc83",
+      "event_hash": "dafd9287871f3843ffae2f63050850c672313c43ae5c7f607a7d89e41515bdb8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "vps-hosting-plans-starting-at-4-mo-digitalocean-5b845912d5a6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dafd9287871f3843ffae2f63050850c672313c43ae5c7f607a7d89e41515bdb8",
+      "event_hash": "8882ee165f7304b4e44d778fc794e24d6f954ad4b57d9bab5b45a56b80706a58"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "vps-hosting-plans-starting-at-4-mo-digitalocean-5b845912d5a6"
+      },
+      "previous_hash": "8882ee165f7304b4e44d778fc794e24d6f954ad4b57d9bab5b45a56b80706a58",
+      "event_hash": "3baa6f60ca2aae7d321951057904169b5d4e340dcde6660e63a178a4fa5a55b0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "welcome-to-the-developer-cloud-044ff1373bd7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3baa6f60ca2aae7d321951057904169b5d4e340dcde6660e63a178a4fa5a55b0",
+      "event_hash": "84c2c6712d9f841fe03ef73b87fcd7b0c833631386ce6d5cd5b5a153afc9b10c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "welcome-to-the-developer-cloud-044ff1373bd7"
+      },
+      "previous_hash": "84c2c6712d9f841fe03ef73b87fcd7b0c833631386ce6d5cd5b5a153afc9b10c",
+      "event_hash": "7783f3d53702dc407aa3a629337aa73c8f6425d0144874004beda500a295f40d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "better-pricing-for-fast-growing-teams-render-blog-6ca98ebda6a0",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7783f3d53702dc407aa3a629337aa73c8f6425d0144874004beda500a295f40d",
+      "event_hash": "2ab94433d9870fefbbda2f903c4de11b14e39c29ebb3928db3436b8c87cd0fe6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "better-pricing-for-fast-growing-teams-render-blog-6ca98ebda6a0",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2ab94433d9870fefbbda2f903c4de11b14e39c29ebb3928db3436b8c87cd0fe6",
+      "event_hash": "1801562a940637798a59aa9fe21b4f69eb6c8c3a11984e041176ec657306f365"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "high-availability-ha-for-web-services-feature-requests-2dcdfe54d131",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1801562a940637798a59aa9fe21b4f69eb6c8c3a11984e041176ec657306f365",
+      "event_hash": "b2e210b29be6e9e3e7a526c6eabe99b4e008c85c4ab135a510c7897c6915dc14"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "high-availability-ha-for-web-services-feature-requests-2dcdfe54d131"
+      },
+      "previous_hash": "b2e210b29be6e9e3e7a526c6eabe99b4e008c85c4ab135a510c7897c6915dc14",
+      "event_hash": "7b9af601403d2b0bc00222867ec1db39c095086bbf02754e408d663b0c487d90"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "limits-and-pricing-for-render-workflows-render-docs-89a7d65043a0",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7b9af601403d2b0bc00222867ec1db39c095086bbf02754e408d663b0c487d90",
+      "event_hash": "d5878b9d7daf9f0c1683dce8ff838a1e3d00f233932588d6b6e99ad67044595c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "limits-and-pricing-for-render-workflows-render-docs-89a7d65043a0",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "d5878b9d7daf9f0c1683dce8ff838a1e3d00f233932588d6b6e99ad67044595c",
+      "event_hash": "74793d687acf226b20cd0f9cc03f2d96ce6315fd424cbdf9cd1f6e65c28733bf"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "new-compute-plans-for-memory-intensive-applications-a714329c83b8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "74793d687acf226b20cd0f9cc03f2d96ce6315fd424cbdf9cd1f6e65c28733bf",
+      "event_hash": "952fe8efb4b22e7f09b8af630bd5a4f624246d9df8fa710a95e5da8b24ea5e3d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "new-compute-plans-for-memory-intensive-applications-a714329c83b8"
+      },
+      "previous_hash": "952fe8efb4b22e7f09b8af630bd5a4f624246d9df8fa710a95e5da8b24ea5e3d",
+      "event_hash": "399a02b060a603072bc1e7dd8879b301a3d22a5e11a7f85937acd068aef6aff9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "platform-features-by-plan-render-docs-0a7a7f16629b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "399a02b060a603072bc1e7dd8879b301a3d22a5e11a7f85937acd068aef6aff9",
+      "event_hash": "c92bc601b0722c1724c621a75642c70c7c5feab48c0157ca3f916d067fb6dc58"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "platform-features-by-plan-render-docs-0a7a7f16629b"
+      },
+      "previous_hash": "c92bc601b0722c1724c621a75642c70c7c5feab48c0157ca3f916d067fb6dc58",
+      "event_hash": "45956bc9e42e6a6564f4746209a8f602f9d03f6690c2318e18de9cc7c1d652d8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "render-com-3b0d935a4e31",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "45956bc9e42e6a6564f4746209a8f602f9d03f6690c2318e18de9cc7c1d652d8",
+      "event_hash": "6f5015038a08e87be7e7e19a965c74fd27b8060cc50881f205c90c0ce6b670b5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "render-com-3b0d935a4e31"
+      },
+      "previous_hash": "6f5015038a08e87be7e7e19a965c74fd27b8060cc50881f205c90c0ce6b670b5",
+      "event_hash": "c1bd6d20b3f777ccc9135ebbd822f371707b50c4a57d052e3e91c52c122a326a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "render-faq-render-docs-68d1807ed531",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c1bd6d20b3f777ccc9135ebbd822f371707b50c4a57d052e3e91c52c122a326a",
+      "event_hash": "1537f3dd264441cdfe1f89ebc37eced01dd38d0ab65ad13cf5ced591d879b713"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "render-faq-render-docs-68d1807ed531"
+      },
+      "previous_hash": "1537f3dd264441cdfe1f89ebc37eced01dd38d0ab65ad13cf5ced591d879b713",
+      "event_hash": "79af76ebb995e96cf3c1993c81dbd630e1501e73455aae18c4d9363a19d45a18"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "updated-plans-for-render-workspaces-render-changelog-6415422f6e27",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "79af76ebb995e96cf3c1993c81dbd630e1501e73455aae18c4d9363a19d45a18",
+      "event_hash": "e89e11ef985330e68889b2f27e169e0658bee9fbbb5a8c75ed8157b4a5050583"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "updated-plans-for-render-workspaces-render-changelog-6415422f6e27"
+      },
+      "previous_hash": "e89e11ef985330e68889b2f27e169e0658bee9fbbb5a8c75ed8157b4a5050583",
+      "event_hash": "7f8d0d92d1a43cbc68c75070f0eeaa4c8f970bce2c41db38045738a4c87cfa33"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "updates-to-render-compute-plans-render-docs-439be291970d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7f8d0d92d1a43cbc68c75070f0eeaa4c8f970bce2c41db38045738a4c87cfa33",
+      "event_hash": "2672bce65f345d0c6177a331d913876c91323dd9cf96b70fd50716aba02fa9a9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:55:54.385172+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "updates-to-render-compute-plans-render-docs-439be291970d"
+      },
+      "previous_hash": "2672bce65f345d0c6177a331d913876c91323dd9cf96b70fd50716aba02fa9a9",
+      "event_hash": "9561c5629b87c6ab6066d143dd66d7125266fdd5a6c6749e1c04b6a5b4877caf"
     }
   ]
 }
