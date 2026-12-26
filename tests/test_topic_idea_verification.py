@@ -189,6 +189,9 @@ def test_accepts_specific_buyer_pricing_and_license_intent_phrases():
         "framer change your billing cycle",
         "software costs per user",
         "how much does crm software cost",
+        "mailchimp marketing plan comparisons mailchimp",
+        "freshdesk free vs paid plans overview freshworks",
+        "salesforce compare plans and features",
     ):
         assert idea_has_pricing_intent({"title": "Generic title", "primary_keyword": keyword})
 
@@ -202,3 +205,25 @@ def test_rejects_account_billing_administration_and_old_billing_updates():
         "azure cost management and billing updates august 2021",
     ):
         assert not idea_has_pricing_intent({"title": "Pricing", "primary_keyword": keyword})
+
+
+
+def test_plan_comparison_topics_still_require_official_page_pricing_evidence():
+    ideas = [
+        {
+            "title": "Mailchimp Marketing Plan Comparisons | Mailchimp",
+            "primary_keyword": "mailchimp marketing plan comparisons mailchimp",
+            "candidate_source_urls": ["https://mailchimp.com/pricing/marketing/compare-plans/"],
+        },
+        {
+            "title": "Freshdesk Free vs Paid Plans Overview | Freshworks",
+            "primary_keyword": "freshdesk free vs paid plans overview freshworks",
+            "candidate_source_urls": ["https://www.freshworks.com/freshdesk/pricing/free-vs-paid/"],
+        },
+    ]
+    for idea, domain in zip(ideas, ("mailchimp.com", "freshworks.com")):
+        result = verify_idea_vendor_sources(
+            idea, {domain: domain}, fake_fetch
+        )
+        assert result["passed"] is True
+        assert len(result["official_source_urls"]) == 1
