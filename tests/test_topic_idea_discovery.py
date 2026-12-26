@@ -234,3 +234,28 @@ def test_real_seed_template_round_spreads_searches_across_distinct_vendor_roots(
 
     assert len(roots) == 8
     assert batch["total_queries"] >= base_count
+
+
+
+def test_discovery_rejects_concatenated_titles_but_keeps_normal_brand_suffixes():
+    ideas = ideas_from_search_results(
+        [
+            {
+                "title": "Gainsight Pricing | Customer Success Software | Gainsight",
+                "url": "https://www.gainsight.com/pricing/",
+            },
+            {
+                "title": (
+                    "Azure Plan Offer | Microsoft AzureAzure in Open Licensing | "
+                    "Microsoft AzureAzure Cost Management and Billing updates | Microsoft Azure"
+                ),
+                "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0017g/",
+            },
+        ],
+        "cloud-infrastructure",
+        "Azure pricing",
+        "2026-12-26",
+    )
+
+    assert len(ideas) == 1
+    assert ideas[0]["title"] == "Gainsight Pricing | Customer Success Software | Gainsight"
