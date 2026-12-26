@@ -1,6 +1,6 @@
 # SaaS topic discovery coverage
 
-The discovery catalogue uses **208 curated vendor/product search seeds across 26 categories**. Eight domain-scoped buyer-intent templates expand those seeds into **1,350 unique rotating searches** at the current configuration.
+The discovery catalogue uses **208 curated vendor/product search seeds across 26 categories and 143 unique vendor roots**. Eight domain-scoped buyer-intent templates expand those seeds into **1,350 unique rotating searches** at the current configuration. Template rounds are interleaved across vendors rather than grouped into eight consecutive searches for one vendor.
 
 ## Coverage added
 
@@ -22,7 +22,7 @@ The discovery catalogue uses **208 curated vendor/product search seeds across 26
 - The keyless cycle runs four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC), with four discovery passes and four verification passes per run.
 - Generated buyer-intent searches use the vendor's full domain rather than a possibly stale or incorrect pricing URL path. Each discovery pass uses eight queries and can collect up to eight results per query, with a hard cap of 64 results per pass.
 - Each run is bounded at 32 queries, 256 raw result slots, and 120 verification checks. At four runs per week, the theoretical ceilings are 128 queries, 1,024 raw result slots, and 480 verification checks. These are limits, not guaranteed yields.
-- Generated searches exclude common job-board terms, and the discovery adapter filters job-posting hosts, application routes, and job-application titles before catalogue insertion. The discovery runner also applies the existing strict pricing-intent rule to each converted idea's title and primary keyword before catalogue admission; rejected non-pricing candidates are counted separately from URL/conversion rejections. Search results are still unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
+- Generated searches exclude common job-board terms, and the discovery adapter filters job-posting hosts, application routes, and job-application titles before catalogue insertion. The discovery runner requires explicit pricing intent in the primary keyword; the queue builder repeats this gate. Generic cost-management/optimization and account-billing administration topics are excluded. Titles with more than two title/brand separators are treated as likely concatenated search results and rejected both at discovery and queue promotion. Rejected non-pricing candidates are counted separately from URL/conversion rejections. Search results are still unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
 - The discovery cursor rotates through the query pool. Adding new curated seeds or templates expands the pool without rewriting old cursor history.
 - TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
 
@@ -35,9 +35,9 @@ The expanded seed catalogue adds 79 official vendor root domains to the curated 
 
 ## Latest measured cycle — December 26, 2026
 
-The latest completed keyless cycle attempted 32 queries and succeeded on 14, yielding 67 usable results and 54 new catalogue ideas. The verifier checked 54 ideas: 8 passed and 46 remained awaiting sources. The active queue grew from 75 to 82 jobs after seven validated additions. The catalogue contains 936 ideas, of which 178 are validated, 748 need sources, and 10 are held.
+The latest completed keyless cycle (#21) attempted 32 queries and succeeded on 20, yielding 96 usable results. Twenty-eight ideas passed discovery conversion, 72 were rejected by the pricing-intent filter, and 20 were added to the catalogue. The verifier checked 20 ideas: 14 passed and six remained awaiting sources. Five jobs were added, taking the queue from 82 to 87 before the stricter PR #355 queue gate was merged. The catalogue contains 956 ideas.
 
-The 82-job queue represents about 20.5 days at four article opportunities per day. Seven additions per cycle, if sustained across four weekly cycles, would exactly match 28 jobs consumed per week; this leaves no margin. More measured cycles and a growing reserve are required before article automation is activated. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
+The 87-job queue represents about 21.75 days at four article opportunities per day. Five additions per cycle across four weekly cycles supplies 20 jobs against 28 consumed, so the 90-day backtest shows an eventual shortfall. The next cycle will re-evaluate the queue under the stricter primary-keyword rule. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
 
 
 ## December 26, 2026 — discovery-stage pricing-intent filter
@@ -58,3 +58,12 @@ Notion's current official pricing page is published on `notion.com`, so that roo
 ## Active-queue vendor registry consistency
 
 The curated active article queue is also checked against the vendor-primary registry, not just the rotating discovery seeds. Airtable's official pricing page is on `airtable.com/pricing`, so `airtable.com` is registered alongside the existing queue vendors. The source-role policy version is incremented to invalidate stale source classifications. The regression suite now checks both the discovery seed roots and every active queue vendor root.
+
+
+
+## December 26, 2026 — source-quality and search-distribution hardening
+
+- PR #355 requires the pricing signal to appear in the primary keyword, preventing a concatenated title's unrelated trailing "pricing" word from making an idea eligible. It also excludes generic cost-management/optimization and account-billing administration terms while preserving explicit buyer-intent terms such as pricing, per-user costs, licensing, AI credits, site plans, and billing cycles.
+- PR #356 interleaves each buyer-intent template across the vendor seed list. The catalogue contains 143 unique vendor roots, so a typical eight-query template round can cover eight different vendors instead of using the entire pass on one vendor.
+- PR #357 rejects titles containing more than two title/brand separators at discovery and again at queue promotion. This catches malformed results where the search provider concatenates multiple unrelated page titles, while preserving normal titles with one or two separators.
+- The latest cycle predates these three changes. Its 87-job queue is a pre-revalidation count; the next replenishment must apply the stricter checks before the queue can be considered current.
