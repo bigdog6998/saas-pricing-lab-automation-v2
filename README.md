@@ -15,7 +15,7 @@ remains disabled unless both `ALLOW_AUTOPUBLISH=true` and
 `ALLOW_PRODUCTION_PUBLISHING=true` are explicitly set as repository variables on `main`.
 It also requires an authorized manual article run or an enabled scheduled run, and the
 protected production WordPress credentials. Automatic updates and outreach remain
-hard-disabled. Research discovery can consider publishers beyond the curated source-role catalogue, but every candidate must pass URL, public-network, TLS, redirect, content-quality, provenance, and publisher-role checks. Evidence minimums are topic-adaptive: a narrow first-party product fact may use one authoritative current vendor source, while broad market research, comparisons, and other topics require the source and independent-publisher floors in the versioned research policy. Unknown publishers do not count toward independent-source minimums. Search snippets alone never count as evidence.
+hard-disabled. Research discovery can consider publishers beyond the curated source-role catalogue, but every candidate must pass URL, public-network, TLS, redirect, content-quality, provenance, and publisher-role checks. Under the current version-9 research policy, every topic class has a hard minimum of one successfully fetched, high-quality source from one domain; the independent-domain hard minimum is currently zero. Higher source/domain counts are discovery targets, not blocking minimums. That means broad market and comparison claims must be narrowed to what the fetched evidence actually establishes; one source is not evidence of market consensus. Search snippets alone never count as evidence.
 
 Keep every permission disabled until site configuration, credentials, backups, monitoring,
 and the live WordPress environment have been reviewed and approved.
@@ -196,16 +196,17 @@ before AdSense approval or activation.
 
 ## Evidence-first research and factual review
 
-The research and writing pipeline now has an independent claim-level evidence
-audit in the feature branch. It reviews every prose sentence against the original
+The research and writing pipeline has an independent sentence-level evidence
+audit integrated in `main`. It reviews every prose sentence against the original
 fetched source text, requires exact quotations for supported claims, and rejects
 unsupported, uncertain, malformed, uncited, or incomplete results. The auditor's
-output is independently checked by Python before topic registration.
+output is independently checked by Python before topic registration. CI tests use
+deterministic mocks; live Gemini availability and semantic accuracy still require
+a separately approved rehearsal.
 
 See [Evidence-first research and article verification](docs/EVIDENCE_FIRST_RESEARCH.md)
-for the workflow, safeguards, cost impact, and limitations. This is a stronger
-control, not a guarantee that an external source is itself correct. The feature
-must pass CI and review before release; it does not enable publishing or scheduling.
+for the workflow, current source thresholds, safeguards, cost impact, and limitations.
+The audit does not enable publishing or scheduling.
 
 
 ### Claim-ledger propagation into drafting and repair
