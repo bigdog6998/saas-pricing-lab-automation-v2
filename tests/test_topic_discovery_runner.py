@@ -176,6 +176,7 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         discovered_at="2026-12-25T12:05:00Z",
     )
     assert next_calls == [
+        "commerce platform transaction fees",
         "security software pricing",
         "CRM seat pricing",
         "CRM usage pricing",
@@ -183,7 +184,6 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
         "email marketing pricing",
         "SaaS annual billing terms",
         "project management pricing",
-        "vendor pricing changes",
     ]
     assert second["queries_attempted"] == 8
 
