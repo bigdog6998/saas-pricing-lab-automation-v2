@@ -26,6 +26,7 @@ PLAN_PATTERN = re.compile(r"(?i)\b(?P<plan>starter|basic|essential|standard|prof
 MONEY_PATTERN = re.compile(r"(?P<currency>[$€£])\s*(?P<amount>\d{1,6}(?:[,.]\d{1,2})?)")
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
+MAX_SOURCE_CONTENT_CHARS = 30_000
 
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
@@ -179,6 +180,8 @@ def _records(record):
             raise ValueError("Source review requires validated HTTPS evidence.")
         if not isinstance(item.get("content"), str) or not item["content"].strip():
             raise ValueError("Source review requires fetched source text.")
+        if len(item["content"]) > MAX_SOURCE_CONTENT_CHARS:
+            raise ValueError("Source review source text exceeds the 30000-character evidence limit.")
         canonical_url = parsed._replace(
             netloc=normalized_host,
             fragment="",
