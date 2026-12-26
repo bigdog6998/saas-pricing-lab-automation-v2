@@ -76,7 +76,7 @@ def _flatten_queries(seed_config):
                     raise ValueError("Expanded discovery query pool exceeds its hard limit.")
 
             match = re.search(
-                r"(?:^|\\s)site:([^\\s]+)", normalized_query, flags=re.IGNORECASE
+                r"(?:^|\s)site:([^\s]+)", normalized_query, flags=re.IGNORECASE
             )
             if match:
                 site_query = "site:" + match.group(1).split("/", 1)[0]
