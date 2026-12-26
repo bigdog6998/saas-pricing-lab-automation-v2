@@ -4,15 +4,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_full_topic_cycle_is_four_times_weekly_keyless_bounded_and_review_only():
+def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     workflow = (
         ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
     ).read_text(encoding="utf-8")
 
     assert "workflow_dispatch:" in workflow
     assert "schedule:" in workflow
-    assert '- cron: "23 4 * * 1,3,5,6"' in workflow
-    assert "Four-times-weekly keyless discovery" in workflow
+    assert '- cron: "23 4 * * *"' in workflow
+    assert "Daily keyless discovery" in workflow
     assert "timeout-minutes: 55" in workflow
     assert workflow.count("for pass in 1 2 3 4; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
