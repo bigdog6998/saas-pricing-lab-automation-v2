@@ -10475,6 +10475,967 @@
         "https://www.framer.com/help/articles/understanding-bandwidth-usage/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understanding-your-legacy-and-sunset-plan-descript-help-f9614722a014",
+      "title": "Understanding your legacy and sunset plan - Descript Help",
+      "primary_keyword": "understanding your legacy and sunset plan descript help",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.descript.com/billing-payments-plans/legacy-sunset"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-video-editing-costs-the-hidden-math-descript-com-40d50e7d3e21",
+      "title": "Enterprise Video Editing Costs: The Hidden Math - descript.com",
+      "primary_keyword": "enterprise video editing costs the hidden math descript com",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/the-hidden-cost-of-inefficient-editing-tools-for-enterprise-teams"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "share-descript-com-461578f96eee",
+      "title": "share.descript.com",
+      "primary_keyword": "share descript com",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://share.descript.com/embed/JX2d3ZW6fD8"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
+      "title": "Trim or Cut Your WAV for Free Online - descript.com",
+      "primary_keyword": "trim or cut your wav for free online descript com",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/tools/trim-wav"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/tools/trim-wav"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "view-and-manage-your-drive-subscription-descript-help-center-78becfccca8c",
+      "title": "View and manage your drive subscription - Descript Help Center",
+      "primary_keyword": "view and manage your drive subscription descript help center",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.descript.com/billing-payments-plans/manage"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48",
+      "title": "Add Subtitles To Your M4V For Free Online - descript.com",
+      "primary_keyword": "add subtitles to your m4v for free online descript com",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/tools/add-subtitles-to-m4v"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/tools/add-subtitles-to-m4v"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
+      "title": "Value for Value podcasting: What it is and who it suitsPodcast Editing Software | Record, Edit, Publish | DescriptBest Instagram video editor tools: Free and paidLauren Passell | Descript Blog",
+      "primary_keyword": "value for value podcasting what it is and who it suitspodcast editing",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/what-is-value-for-value-v4v"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/blog/article/what-is-value-for-value-v4v"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "podcast-editing-software-record-edit-publish-descript-3c414d297ba9",
+      "title": "Podcast Editing Software | Record, Edit, Publish | Descript",
+      "primary_keyword": "podcast editing software record edit publish descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/podcasting"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/podcasting"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "best-instagram-video-editor-tools-free-and-paid-0805c9eade7e",
+      "title": "Best Instagram video editor tools: Free and paid",
+      "primary_keyword": "best instagram video editor tools free and paid",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/best-instagram-video-editor-tools"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lauren-passell-descript-blog-8dbb24fd15c8",
+      "title": "Lauren Passell | Descript Blog",
+      "primary_keyword": "lauren passell descript blog",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/author/lauren-passell"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "descript-pricing-plans-for-every-creator-free-to-start-d29d8615675c",
+      "title": "Descript Pricing | Plans for Every Creator, Free to Start",
+      "primary_keyword": "descript pricing plans for every creator free to start",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "descript-ai-video-audio-text-based-editor-try-free-1ccda96db616",
+      "title": "Descript: AI Video & Audio Text-based Editor — Try Free",
+      "primary_keyword": "descript ai video audio text based editor try free",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/?lmref=_W52Pg"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/?lmref=_W52Pg"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093",
+      "title": "Free Online Video Editor | Edit Video Like a Doc | Descript",
+      "primary_keyword": "free online video editor edit video like a doc descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/tools/video-editor"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/tools/video-editor"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "top-ups-buy-additional-media-minutes-and-ai-credits-e2c04d49f557",
+      "title": "Top ups: Buy additional media minutes and AI credits",
+      "primary_keyword": "top ups buy additional media minutes and ai credits",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.descript.com/billing-payments-plans/top-ups"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf",
+      "title": "Subtitle Generator: Free Audio to Subtitles | Descript",
+      "primary_keyword": "subtitle generator free audio to subtitles descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/tools/subtitles-generator"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/tools/subtitles-generator"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
+      "title": "Free Text-to-Speech Voice Generator (AI) | Descript",
+      "primary_keyword": "free text to speech voice generator ai descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/tools/text-to-speech"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/tools/text-to-speech"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-billing-works-in-descript-descript-help-center-e83160944280",
+      "title": "How billing works in Descript - Descript Help Center",
+      "primary_keyword": "how billing works in descript descript help center",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.descript.com/billing-payments-plans/overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
+      "title": "YouTube sponsorship rates: How to price brand deals - DescriptMarketing strategy: How to build a digital plan that worksTikTok stats to guide your content strategy - DescriptAI video summarizer: 10 tools compared for accuracy - Descript",
+      "primary_keyword": "youtube sponsorship rates how to price brand deals descriptmarketing strategy how to",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/how-much-should-you-charge-for-youtube-sponsorship"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/blog/article/how-much-should-you-charge-for-youtube-sponsorship"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "tiktok-stats-to-guide-your-content-strategy-descript-1ffc6c907150",
+      "title": "TikTok stats to guide your content strategy - Descript",
+      "primary_keyword": "tiktok stats to guide your content strategy descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/35-tiktok-stats-to-guide-your-strategy-in-2023"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/blog/article/35-tiktok-stats-to-guide-your-strategy-in-2023"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ai-video-summarizer-10-tools-compared-for-accuracy-descript-6777b1b422b9",
+      "title": "AI video summarizer: 10 tools compared for accuracy - Descript",
+      "primary_keyword": "ai video summarizer 10 tools compared for accuracy descript",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/video-summarizers"
+      ],
+      "official_source_urls": [
+        "https://www.descript.com/blog/article/video-summarizers"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "marketing-strategy-how-to-build-a-digital-plan-that-works-06820184dcb7",
+      "title": "Marketing strategy: How to build a digital plan that works",
+      "primary_keyword": "marketing strategy how to build a digital plan that works",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.descript.com/blog/article/how-to-build-a-digital-marketing-strategy-and-action-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "loom-free-screen-video-recording-software-98f89c892fa2",
+      "title": "Loom | Free Screen & Video Recording Software",
+      "primary_keyword": "loom free screen video recording software",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/share/cbf949b3953d428c9a15e458b5c82827"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "loom-pricing-start-recording-for-free-loom-4733da148580",
+      "title": "Loom Pricing | Start Recording For Free | Loom",
+      "primary_keyword": "loom pricing start recording for free loom",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-use-loom-for-internal-communications-loom-58b04b2b5beb",
+      "title": "How to use Loom for Internal Communications | Loom",
+      "primary_keyword": "how to use loom for internal communications loom",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/community/internal-comms"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rebrand-blockquote-w-motion-loom-ee1972c39d8d",
+      "title": "Rebrand: Blockquote w/ motion - Loom",
+      "primary_keyword": "rebrand blockquote w motion loom",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/community/906359b8f68544b286d341ec9944fec4-pg"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-sign-up-for-loom-loom-87006b77aff2",
+      "title": "How to sign up for loom | Loom",
+      "primary_keyword": "how to sign up for loom loom",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/community/da697ce6d97d47cab372c8f39fd21379-pg"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "complete-guide-to-loom-features-pricing-and-how-to-get-the-7bd0533d95dc",
+      "title": "Complete Guide to Loom: Features, Pricing, and How to Get the ...",
+      "primary_keyword": "complete guide to loom features pricing and how to get the",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/community/3d029f2547b24ada97b2101f60a258b9-pg"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "close-potential-candidates-with-loom-8ccdff3dd2ad",
+      "title": "Close potential candidates with Loom",
+      "primary_keyword": "close potential candidates with loom",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.loom.com/community/close-candidates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "wistia-developer-plan-build-custom-video-experiences-a00609a73eee",
+      "title": "Wistia Developer Plan - Build Custom Video Experiences",
+      "primary_keyword": "wistia developer plan build custom video experiences",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://wistia.com/pricing/developer-plan"
+      ],
+      "official_source_urls": [
+        "https://wistia.com/pricing/developer-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "wistia-webinars-plans-from-429-mo-9811c5655aac",
+      "title": "Wistia Webinars Plans | From $429/mo.",
+      "primary_keyword": "wistia webinars plans from 429 mo",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://wistia.com/pricing/webinars"
+      ],
+      "official_source_urls": [
+        "https://wistia.com/pricing/webinars"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "chat-with-a-wistia-sales-rep-716822933ecd",
+      "title": "Chat with a Wistia Sales Rep",
+      "primary_keyword": "chat with a wistia sales rep",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://wistia.com/pricing/getintouch?plan=premium"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "wistia-pricing-free-business-and-enterprise-plans-93e5a67b46e1",
+      "title": "Wistia Pricing | Free, Business, and Enterprise Plans",
+      "primary_keyword": "wistia pricing free business and enterprise plans",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://wistia.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://wistia.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "webinar-software-hosting-platform-for-b2b-marketers-from-wistia-1c77ccd01896",
+      "title": "Webinar Software & Hosting Platform for B2B Marketers from Wistia",
+      "primary_keyword": "webinar software hosting platform for b2b marketers from wistia",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://wistia.com/product/webinar-hosting"
+      ],
+      "official_source_urls": [
+        "https://wistia.com/product/webinar-hosting"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "video-hosting-marketing-platform-for-business-wistia-8437d8b58987",
+      "title": "Video Hosting & Marketing Platform for Business | Wistia",
+      "primary_keyword": "video hosting marketing platform for business wistia",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://wistia.com/?about=2272930"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "wistia-brand-assets-wistia-f1e904b4c0b3",
+      "title": "Wistia Brand Assets | Wistia",
+      "primary_keyword": "wistia brand assets wistia",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://wistia.com/about/assets?web=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "royalty-free-downloads-for-video-curated-for-you-by-wistia-6a5822e6ff78",
+      "title": "Royalty-free downloads for video, curated for you by Wistia ...",
+      "primary_keyword": "royalty free downloads for video curated for you by wistia",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://wistia.com/resources/free-downloads?wchannelid=08veqkb3tl&wmediaid=zw3smmb3lp"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-webinar-in-series-bb6a58d261bb",
+      "title": "Create Webinar in Series",
+      "primary_keyword": "create webinar in series",
+      "category": "design-content",
+      "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.wistia.com/reference/post_series-series-id-webinars"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-features-pricing-fivetran-56e0b960f53a",
+      "title": "Plans & features | Pricing | Fivetran",
+      "primary_keyword": "plans features pricing fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/pricing/features"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/pricing/features"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "usage-based-pricing-updates-2025-fivetran-com-eda28f80bacb",
+      "title": "Usage-Based Pricing Updates 2025 - fivetran.com",
+      "primary_keyword": "usage based pricing updates 2025 fivetran com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/core-concepts/usage-based-pricing/pricing-updates/2025-pricing-faq"
+      ],
+      "official_source_urls": [
+        "https://fivetran.com/docs/core-concepts/usage-based-pricing/pricing-updates/2025-pricing-faq"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "does-the-fivetran-free-plan-provide-the-same-data-security-as-fb1c1bf25c6b",
+      "title": "Does the Fivetran Free Plan Provide the Same Data Security as ...",
+      "primary_keyword": "does the fivetran free plan provide the same data security as",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/core-concepts/usage-based-pricing/troubleshooting/free-plan-data-security"
+      ],
+      "official_source_urls": [
+        "https://fivetran.com/docs/core-concepts/usage-based-pricing/troubleshooting/free-plan-data-security"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "fivetran-data-lakes-a32431a4acf7",
+      "title": "Fivetran | Data lakes",
+      "primary_keyword": "fivetran data lakes",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/data-movement/data-lakes"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fivetran-service-consumption-table-6a098a6ed60c",
+      "title": "Fivetran Service Consumption Table",
+      "primary_keyword": "fivetran service consumption table",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/legal/service-consumption-table"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/legal/service-consumption-table"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "building-scalable-governance-with-fivetran-blog-fivetran-323227bc353a",
+      "title": "Building scalable governance with Fivetran | Blog | Fivetran",
+      "primary_keyword": "building scalable governance with fivetran blog fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/building-scalable-governance-with-fivetran"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/blog/building-scalable-governance-with-fivetran"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understanding-gemini-costs-and-performance-vs-gpt-and-claude-abf855d35c5d",
+      "title": "Understanding Gemini: Costs and performance vs GPT and Claude",
+      "primary_keyword": "understanding gemini costs and performance vs gpt and claude",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/understanding-gemini-costs-and-performance-vs-gpt-and-claude-ai-columns"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fivetran-value-guide-what-you-re-really-getting-2c3ff3f401d2",
+      "title": "Fivetran value guide: What you’re really getting",
+      "primary_keyword": "fivetran value guide what you re really getting",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/fivetran-value-guide-what-youre-really-getting"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/blog/fivetran-value-guide-what-youre-really-getting"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "data-models-recharge-fivetran-e0dd4ba75a82",
+      "title": "Data Models | Recharge - Fivetran",
+      "primary_keyword": "data models recharge fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/transformations/data-models/recharge-data-model"
+      ],
+      "official_source_urls": [
+        "https://fivetran.com/docs/transformations/data-models/recharge-data-model"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "order-specific-terms-fivetran-com-65b06ea68cb7",
+      "title": "Order-Specific Terms - fivetran.com",
+      "primary_keyword": "order specific terms fivetran com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/legal/partner-order-specific-terms"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/legal/partner-order-specific-terms"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "fivetran-service-level-agreement-april-2025-c6e81becace9",
+      "title": "Fivetran Service Level Agreement (April 2025)",
+      "primary_keyword": "fivetran service level agreement april 2025",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/legal/sla-effective-date-april-2025"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/legal/sla-effective-date-april-2025"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "data-models-apple-app-store-fivetran-3b51b221d7b0",
+      "title": "Data Models | Apple App Store - Fivetran",
+      "primary_keyword": "data models apple app store fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/transformations/data-models/apple-app-store-data-model"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-schema-erd-table-field-reference-fivetran-eead7a4538a0",
+      "title": "Shopify Schema ERD | Table & Field Reference | Fivetran",
+      "primary_keyword": "shopify schema erd table field reference fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/connectors/applications/shopify/connector-schema"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-are-the-mar-implications-of-migrating-connections-or-826ee0c0cb03",
+      "title": "What Are the MAR Implications of Migrating Connections or ...",
+      "primary_keyword": "what are the mar implications of migrating connections or",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/core-concepts/usage-based-pricing/troubleshooting/mar-implications-migrating-connectors"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "no-walled-gardens-amazon-reversed-its-seller-partner-api-fees-3cb58bc2b1f1",
+      "title": "No walled gardens: Amazon reversed its Seller Partner API fees",
+      "primary_keyword": "no walled gardens amazon reversed its seller partner api fees",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/no-walled-gardens-amazon-reversed-its-seller-partner-api-fees"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-effective-elt-four-factors-to-consider-blog-fivetran-f400c619406e",
+      "title": "Cost-effective ELT: Four factors to consider | Blog | Fivetran",
+      "primary_keyword": "cost effective elt four factors to consider blog fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/cost-effective-elt-four-factors-to-consider"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "top-data-modeling-tools-8-free-and-enterprise-solutions-fbc3662301cd",
+      "title": "Top data modeling tools: 8 free and enterprise solutions",
+      "primary_keyword": "top data modeling tools 8 free and enterprise solutions",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/learn/data-modeling-tools"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopware-data-connector-by-fivetran-fivetran-documentation-98b084ed5984",
+      "title": "Shopware data connector by Fivetran | Fivetran documentation",
+      "primary_keyword": "shopware data connector by fivetran fivetran documentation",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/connectors/applications/shopware"
+      ],
+      "official_source_urls": [
+        "https://fivetran.com/docs/connectors/applications/shopware"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "introducing-the-industry-s-most-secure-cloud-data-integration-bd1e6ba05626",
+      "title": "Introducing the industry’s most secure cloud data integration ...",
+      "primary_keyword": "introducing the industry s most secure cloud data integration",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/fivetran-business-critical"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fivetran-pricing-a-simple-guide-with-visuals-and-video-3a49c5810275",
+      "title": "Fivetran pricing: A simple guide with visuals and video",
+      "primary_keyword": "fivetran pricing a simple guide with visuals and video",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/fivetran-pricing-a-simple-guide-with-visuals"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/blog/fivetran-pricing-a-simple-guide-with-visuals"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "fivetran-usage-based-pricing-datasheet-fivetran-a9980e548f15",
+      "title": "Fivetran usage-based pricing | Datasheet | Fivetran",
+      "primary_keyword": "fivetran usage based pricing datasheet fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/resources/datasheets/fivetran-usage-based-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/resources/datasheets/fivetran-usage-based-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "attentive-fivetran-54c26f1abd8c",
+      "title": "Attentive - Fivetran",
+      "primary_keyword": "attentive fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/connectors/attentive"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/connectors/attentive"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "destination-to-destination-replication-fivetran-c435fd7575a3",
+      "title": "Destination to destination replication | Fivetran",
+      "primary_keyword": "destination to destination replication fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/data-movement/destination-to-destination"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "does-paying-more-for-a-coding-model-deliver-better-a70cdbef673b",
+      "title": "Does paying more for a coding model deliver better ...",
+      "primary_keyword": "does paying more for a coding model deliver better",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/does-paying-more-for-a-coding-model-deliver-better-performance"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "linkedin-ads-etl-data-integration-dc779a883661",
+      "title": "LinkedIn Ads ETL | Data Integration",
+      "primary_keyword": "linkedin ads etl data integration",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/connectors/linkedin-ad-analytics"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "getfeedback-fivetran-1c503b309d96",
+      "title": "GetFeedback - Fivetran",
+      "primary_keyword": "getfeedback fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/connectors/getfeedback"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/connectors/getfeedback"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "your-first-30-days-as-a-fivetran-user-9b0e055716a7",
+      "title": "Your first 30 days as a Fivetran user",
+      "primary_keyword": "your first 30 days as a fivetran user",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/blog/your-first-30-days-as-a-fivetran-user"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/blog/your-first-30-days-as-a-fivetran-user"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "does-fivetran-sync-data-from-the-period-between-a-trial-and-a-02970ad9f0ec",
+      "title": "Does Fivetran Sync Data from the Period Between a Trial and a ...",
+      "primary_keyword": "does fivetran sync data from the period between a trial and a",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/troubleshooting/trial-paid-subscription-gap"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "software-and-service-specific-requirements-for-the-free-plan-a5d4ae190496",
+      "title": "Software and Service Specific Requirements for the Free Plan ...",
+      "primary_keyword": "software and service specific requirements for the free plan",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/legal/free-plan-terms-effective-date-october-2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "crowd-dev-fivetran-4e11d9bdf012",
+      "title": "crowd.dev | Fivetran",
+      "primary_keyword": "crowd dev fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/activations/crowd-dev"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/activations/crowd-dev"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "dashboard-fivetran-31762d08ee2b",
+      "title": "Dashboard | Fivetran",
+      "primary_keyword": "dashboard fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fivetran.com/pricing-estimator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-pricing-monthly-active-rows-explained-bf7915270e1f",
+      "title": "Understand pricing: Monthly Active Rows explained",
+      "primary_keyword": "understand pricing monthly active rows explained",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/resources/videos/understand-pricing-monthly-active-rows-explained"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }

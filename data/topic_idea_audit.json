@@ -33057,6 +33057,2753 @@
       },
       "previous_hash": "f5b49cabd7f6ed4c9a8b2826c9370261d07333b456030a306d72b97b2e18dd63",
       "event_hash": "dd0d2a1da0f797a3a1408954fd82efa64d2bf4722db0527d0f06831aa3a916a9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understanding-your-legacy-and-sunset-plan-descript-help-f9614722a014",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "dd0d2a1da0f797a3a1408954fd82efa64d2bf4722db0527d0f06831aa3a916a9",
+      "event_hash": "5d293253a3df894c192506e8721c418982b4c4e93b2bcd5563ad583c5fef3480"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-video-editing-costs-the-hidden-math-descript-com-40d50e7d3e21",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5d293253a3df894c192506e8721c418982b4c4e93b2bcd5563ad583c5fef3480",
+      "event_hash": "cb32558744f067a80726403459f6235b4b731587026eeb265faec871f3a91eb2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "share-descript-com-461578f96eee",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cb32558744f067a80726403459f6235b4b731587026eeb265faec871f3a91eb2",
+      "event_hash": "8362c72cf03f3996d820ddd012eecce2871b37d96f3bc063a84c870cf6cd14a3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8362c72cf03f3996d820ddd012eecce2871b37d96f3bc063a84c870cf6cd14a3",
+      "event_hash": "179c567fb056a5d54334ead8092e8f4ee106577233f3f582ccdfd5735bdd4af8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "view-and-manage-your-drive-subscription-descript-help-center-78becfccca8c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "179c567fb056a5d54334ead8092e8f4ee106577233f3f582ccdfd5735bdd4af8",
+      "event_hash": "63a628c85f8cd996e6b57eb620436bc7212e4f678c3698e748870c3c32d6f4e6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "63a628c85f8cd996e6b57eb620436bc7212e4f678c3698e748870c3c32d6f4e6",
+      "event_hash": "5e57bc1423319249eac259cfaef0bb9458a411a2fec6ed3ddf19488f46e21d29"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5e57bc1423319249eac259cfaef0bb9458a411a2fec6ed3ddf19488f46e21d29",
+      "event_hash": "e8ec009059c75636885a6d46c503251caf304fd1a4f5aeaa79158f6d26108e12"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "podcast-editing-software-record-edit-publish-descript-3c414d297ba9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e8ec009059c75636885a6d46c503251caf304fd1a4f5aeaa79158f6d26108e12",
+      "event_hash": "e55948cf635a6e264bb83956f5ea1f0521f9ab85b245ce99ec83e21461385c5a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-instagram-video-editor-tools-free-and-paid-0805c9eade7e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e55948cf635a6e264bb83956f5ea1f0521f9ab85b245ce99ec83e21461385c5a",
+      "event_hash": "beea68541b731506eb5b3f656a2e84e5b4a11baa57c22100edfda3ca9d0bed43"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lauren-passell-descript-blog-8dbb24fd15c8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "beea68541b731506eb5b3f656a2e84e5b4a11baa57c22100edfda3ca9d0bed43",
+      "event_hash": "a489b9496826ece9028b9b6c5ef123bc36fdbebd42350bc8c6fde780c54ab52b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "descript-pricing-plans-for-every-creator-free-to-start-d29d8615675c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a489b9496826ece9028b9b6c5ef123bc36fdbebd42350bc8c6fde780c54ab52b",
+      "event_hash": "fa3c94a2c5b7c7e1d74724ae93e0308160405cd7e0f695732d42522212357cca"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "descript-ai-video-audio-text-based-editor-try-free-1ccda96db616",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fa3c94a2c5b7c7e1d74724ae93e0308160405cd7e0f695732d42522212357cca",
+      "event_hash": "7898949930dfcfc739395ba273d4aa74b69d3601bb8f15d8cf179a2cabcfc581"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7898949930dfcfc739395ba273d4aa74b69d3601bb8f15d8cf179a2cabcfc581",
+      "event_hash": "1bf334cffa11a2e1703f4c4fd084c5556f8565b5ab87a712eaccdbda327c2f09"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "top-ups-buy-additional-media-minutes-and-ai-credits-e2c04d49f557",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1bf334cffa11a2e1703f4c4fd084c5556f8565b5ab87a712eaccdbda327c2f09",
+      "event_hash": "9f9225e153e6b80c1ab91542caebe007b44a243a185ab5571fa6ee03e46110d9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9f9225e153e6b80c1ab91542caebe007b44a243a185ab5571fa6ee03e46110d9",
+      "event_hash": "bab04301fa5cc435ee69626d8026f52053e31cfb1c79a8f4f6d6a67f21f7487b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bab04301fa5cc435ee69626d8026f52053e31cfb1c79a8f4f6d6a67f21f7487b",
+      "event_hash": "5c3825dc640b7ba7c4a2646e0c9674627cef9a74b10ba1870b3a32ce365c3607"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-billing-works-in-descript-descript-help-center-e83160944280",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5c3825dc640b7ba7c4a2646e0c9674627cef9a74b10ba1870b3a32ce365c3607",
+      "event_hash": "3612a31b59ebbc69bf7862782c5a70dc95f67c7874647dcbd94eff1b19fb0c03"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3612a31b59ebbc69bf7862782c5a70dc95f67c7874647dcbd94eff1b19fb0c03",
+      "event_hash": "c4255f7845377208ce247ec1b3e128d00f27a8ed9600f0a5953ed052fe5c23a5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "tiktok-stats-to-guide-your-content-strategy-descript-1ffc6c907150",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c4255f7845377208ce247ec1b3e128d00f27a8ed9600f0a5953ed052fe5c23a5",
+      "event_hash": "e902d98581ca02aff3cbfa685ce513a968b11233be985b0f44150b117c7c18d4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ai-video-summarizer-10-tools-compared-for-accuracy-descript-6777b1b422b9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e902d98581ca02aff3cbfa685ce513a968b11233be985b0f44150b117c7c18d4",
+      "event_hash": "5629317a91a2b0dce475ac4299de72c5bb6dcb7048a4b6bfa33f2ebc0da993b3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "marketing-strategy-how-to-build-a-digital-plan-that-works-06820184dcb7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5629317a91a2b0dce475ac4299de72c5bb6dcb7048a4b6bfa33f2ebc0da993b3",
+      "event_hash": "2b82a78bcc26dd8cae091deb1fe100ab4a7db9ba61cd93cef7c3026ba881a0b6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "loom-free-screen-video-recording-software-98f89c892fa2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2b82a78bcc26dd8cae091deb1fe100ab4a7db9ba61cd93cef7c3026ba881a0b6",
+      "event_hash": "f63dd467a4ad64a70612af5c762bcbda8fd27222c779fb96e446b5529fb60818"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "loom-pricing-start-recording-for-free-loom-4733da148580",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f63dd467a4ad64a70612af5c762bcbda8fd27222c779fb96e446b5529fb60818",
+      "event_hash": "1f9e679535612249d2523efa6b9c5198bb5d98d411a9204b91e871cb0290248d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-use-loom-for-internal-communications-loom-58b04b2b5beb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1f9e679535612249d2523efa6b9c5198bb5d98d411a9204b91e871cb0290248d",
+      "event_hash": "1431f56cf240763388a321b89a790fabc2217ed4d8d4666838944b42ddcb327e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:descript.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "1431f56cf240763388a321b89a790fabc2217ed4d8d4666838944b42ddcb327e",
+      "event_hash": "400ff969bfccb03216e56e1fd90925cd7bd5d7006c0780c3855c44a7cbb85be5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:03.638099+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:loom.com/pricing Loom video messaging pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "400ff969bfccb03216e56e1fd90925cd7bd5d7006c0780c3855c44a7cbb85be5",
+      "event_hash": "315f311bb756a2644ddfc36d72bb49e7c40b7fb42112074883260e09af07bf37"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rebrand-blockquote-w-motion-loom-ee1972c39d8d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "315f311bb756a2644ddfc36d72bb49e7c40b7fb42112074883260e09af07bf37",
+      "event_hash": "f82819a3c1b4c5ee594f4cdd46c0ce18043eef5ae63069e0c9142554b5e95926"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-sign-up-for-loom-loom-87006b77aff2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f82819a3c1b4c5ee594f4cdd46c0ce18043eef5ae63069e0c9142554b5e95926",
+      "event_hash": "46e0154f094926ce4832c26b6d5858ba6eb66fbb2351c7aa2161ba236d80e1bb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "complete-guide-to-loom-features-pricing-and-how-to-get-the-7bd0533d95dc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "46e0154f094926ce4832c26b6d5858ba6eb66fbb2351c7aa2161ba236d80e1bb",
+      "event_hash": "b954d41aea919d9eb652f6b60797687be386aac959d508ac9453cfc88b747057"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "close-potential-candidates-with-loom-8ccdff3dd2ad",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b954d41aea919d9eb652f6b60797687be386aac959d508ac9453cfc88b747057",
+      "event_hash": "428bd95d650df1437e84c4c8b22133294e61e356ac8a591d65b44a9efbf53007"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "wistia-developer-plan-build-custom-video-experiences-a00609a73eee",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "428bd95d650df1437e84c4c8b22133294e61e356ac8a591d65b44a9efbf53007",
+      "event_hash": "0e57973f4f7aa616a7c2e798f78decc09434630be2bc55c7cba2bc1d5c46cebd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "wistia-webinars-plans-from-429-mo-9811c5655aac",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0e57973f4f7aa616a7c2e798f78decc09434630be2bc55c7cba2bc1d5c46cebd",
+      "event_hash": "ba36bb0299d6e5d113c6c704da9056ff6c1f16626752e6c1340cd0b4d7969271"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "chat-with-a-wistia-sales-rep-716822933ecd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ba36bb0299d6e5d113c6c704da9056ff6c1f16626752e6c1340cd0b4d7969271",
+      "event_hash": "ebed295e988890c9cefcec17428193b05ef017e4ac385ad16d0c3a4a6eafa39c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "wistia-pricing-free-business-and-enterprise-plans-93e5a67b46e1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ebed295e988890c9cefcec17428193b05ef017e4ac385ad16d0c3a4a6eafa39c",
+      "event_hash": "bd40379e8cf70435597d09e3ec183ea3f7a3914da8c204ed2f75d3bb39604110"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "webinar-software-hosting-platform-for-b2b-marketers-from-wistia-1c77ccd01896",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bd40379e8cf70435597d09e3ec183ea3f7a3914da8c204ed2f75d3bb39604110",
+      "event_hash": "f05c88915635c1c4e648ea10a7cace96b117f1c7a6078b2d055824c2d661a25d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "video-hosting-marketing-platform-for-business-wistia-8437d8b58987",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f05c88915635c1c4e648ea10a7cace96b117f1c7a6078b2d055824c2d661a25d",
+      "event_hash": "4b400a5ce69c5505322f57c1989a2c0a8806b6db50bd44c9ec0acf2df5bef0b9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "wistia-brand-assets-wistia-f1e904b4c0b3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4b400a5ce69c5505322f57c1989a2c0a8806b6db50bd44c9ec0acf2df5bef0b9",
+      "event_hash": "ea9a6edfd059d492fc203aa71dbf6b1599bf4c65e7b0644922cee56c1812d1a6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "royalty-free-downloads-for-video-curated-for-you-by-wistia-6a5822e6ff78",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ea9a6edfd059d492fc203aa71dbf6b1599bf4c65e7b0644922cee56c1812d1a6",
+      "event_hash": "d6316e6a1d1428b9c953fe0a349a3e9b3eb3a27c8ef2e74880977192f2435b2e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "create-webinar-in-series-bb6a58d261bb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d6316e6a1d1428b9c953fe0a349a3e9b3eb3a27c8ef2e74880977192f2435b2e",
+      "event_hash": "6bbb1ff1985c14ccc37445063adb1b64a2c5c69489b95dc4b920d69116a14d73"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:loom.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6bbb1ff1985c14ccc37445063adb1b64a2c5c69489b95dc4b920d69116a14d73",
+      "event_hash": "2ecb4fd0d53c5e886a191b987a907a775665ffb34fc6813c27f0fd44798d1883"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:12.097847+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:loom.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2ecb4fd0d53c5e886a191b987a907a775665ffb34fc6813c27f0fd44798d1883",
+      "event_hash": "6d452b1063c3ba2fe7d806eedf2445b5964a1747dd5ab775c9e5c3d3cfb8f461"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6d452b1063c3ba2fe7d806eedf2445b5964a1747dd5ab775c9e5c3d3cfb8f461",
+      "event_hash": "fb5295aa3b771ac36ca415b8bfc21d100c698bfaf056f2cc7a5ac50c85abe57b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fb5295aa3b771ac36ca415b8bfc21d100c698bfaf056f2cc7a5ac50c85abe57b",
+      "event_hash": "4d9152324bdf29a2c69ad84ea9b3eab3c2cc65d1723385a6465cbbafbf0bed36"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4d9152324bdf29a2c69ad84ea9b3eab3c2cc65d1723385a6465cbbafbf0bed36",
+      "event_hash": "2c8dc9a445502a1e01391013963a0fbdb8a870eda1392c0d2daa941a021b7af6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2c8dc9a445502a1e01391013963a0fbdb8a870eda1392c0d2daa941a021b7af6",
+      "event_hash": "d2264547a84f8e5ab8ad26289246f7267d0ceb35ff75544c401187523d53bda4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d2264547a84f8e5ab8ad26289246f7267d0ceb35ff75544c401187523d53bda4",
+      "event_hash": "0a00b58748ab01e39f07a9f29eafe6eca05d13205484134ca366393d7220cb22"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0a00b58748ab01e39f07a9f29eafe6eca05d13205484134ca366393d7220cb22",
+      "event_hash": "c8beabb4da19549a5cfe6983415c1101d848bdbf0946fcdaa217bfa8c0258535"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:wistia.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c8beabb4da19549a5cfe6983415c1101d848bdbf0946fcdaa217bfa8c0258535",
+      "event_hash": "dc14521c375573563b7b2d40e147cef630ef1e80aa2bd7e42eadfdf95477400d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:20.028588+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fivetran.com/pricing Fivetran data integration pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dc14521c375573563b7b2d40e147cef630ef1e80aa2bd7e42eadfdf95477400d",
+      "event_hash": "e6d758040d94707f08d08581dace6a13877cd08f030f19f43ef0ea08cfd14d37"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "plans-features-pricing-fivetran-56e0b960f53a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e6d758040d94707f08d08581dace6a13877cd08f030f19f43ef0ea08cfd14d37",
+      "event_hash": "95c5b3b17fe96daed3be2da576931753e208ca94f3cdb117278cea767dda5e98"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "usage-based-pricing-updates-2025-fivetran-com-eda28f80bacb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "95c5b3b17fe96daed3be2da576931753e208ca94f3cdb117278cea767dda5e98",
+      "event_hash": "af9e69cc8e0db7dbc27d94bdd0955c9afe4dc030c5b5ce587426507685501018"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "does-the-fivetran-free-plan-provide-the-same-data-security-as-fb1c1bf25c6b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "af9e69cc8e0db7dbc27d94bdd0955c9afe4dc030c5b5ce587426507685501018",
+      "event_hash": "8ddac704b2643db05454d449a95889ba27715ca2417aa968befea79b8b554b8c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-data-lakes-a32431a4acf7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8ddac704b2643db05454d449a95889ba27715ca2417aa968befea79b8b554b8c",
+      "event_hash": "1c587a0be70def6c97f38612397ef10439fb8add4d19e517b9abef006d5b0d80"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-service-consumption-table-6a098a6ed60c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1c587a0be70def6c97f38612397ef10439fb8add4d19e517b9abef006d5b0d80",
+      "event_hash": "17066cca3b4391d87852ddc6ca2bf91c7bf5119a2490b154628a3500583a85e1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "building-scalable-governance-with-fivetran-blog-fivetran-323227bc353a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "17066cca3b4391d87852ddc6ca2bf91c7bf5119a2490b154628a3500583a85e1",
+      "event_hash": "d56af8ef2aab8951809cd73f08ec4c130c4cc775cc510ea0a4aa1ad35f682f98"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understanding-gemini-costs-and-performance-vs-gpt-and-claude-abf855d35c5d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d56af8ef2aab8951809cd73f08ec4c130c4cc775cc510ea0a4aa1ad35f682f98",
+      "event_hash": "ff535feaf90fafb5f782943eeec367e22293d35c8cc0b887cd5e8e19bb67d2af"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-value-guide-what-you-re-really-getting-2c3ff3f401d2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ff535feaf90fafb5f782943eeec367e22293d35c8cc0b887cd5e8e19bb67d2af",
+      "event_hash": "bc6cb606936bfa10cf7759c365f31579642c304050897e68cdd2a4c2b867fdc3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "data-models-recharge-fivetran-e0dd4ba75a82",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bc6cb606936bfa10cf7759c365f31579642c304050897e68cdd2a4c2b867fdc3",
+      "event_hash": "de0b9bd599f7294d00b514158738dba95072d6aee33c05e0cdb07d58055d6ea9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "order-specific-terms-fivetran-com-65b06ea68cb7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "de0b9bd599f7294d00b514158738dba95072d6aee33c05e0cdb07d58055d6ea9",
+      "event_hash": "8db1ba3ce1a645b8b2e9b80b1f42ae6b4db183cee792e414204d1558cf03722c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-service-level-agreement-april-2025-c6e81becace9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8db1ba3ce1a645b8b2e9b80b1f42ae6b4db183cee792e414204d1558cf03722c",
+      "event_hash": "24bfe6559aedb37940090c99b1ccb96b6a35bf39c142f6d4333b573a8b162dd9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "data-models-apple-app-store-fivetran-3b51b221d7b0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "24bfe6559aedb37940090c99b1ccb96b6a35bf39c142f6d4333b573a8b162dd9",
+      "event_hash": "6d0c84d0f81acbddf3ec8718391dd6c5563e7688cbf39c7a85942ca2b05126a5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "shopify-schema-erd-table-field-reference-fivetran-eead7a4538a0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6d0c84d0f81acbddf3ec8718391dd6c5563e7688cbf39c7a85942ca2b05126a5",
+      "event_hash": "08947bdc288407f3cd72eda6ac669cdc3b57c9c4d96307fee495a847a6f43153"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-are-the-mar-implications-of-migrating-connections-or-826ee0c0cb03",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "08947bdc288407f3cd72eda6ac669cdc3b57c9c4d96307fee495a847a6f43153",
+      "event_hash": "621a54db717774a778f0a6fe049e99cd0142a907a9db05746bc44b01cc246b7b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "no-walled-gardens-amazon-reversed-its-seller-partner-api-fees-3cb58bc2b1f1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "621a54db717774a778f0a6fe049e99cd0142a907a9db05746bc44b01cc246b7b",
+      "event_hash": "3f95a09419ccd8f46502ae28ca75f7ba864149254342f4af4f014d64e858d2d2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "cost-effective-elt-four-factors-to-consider-blog-fivetran-f400c619406e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3f95a09419ccd8f46502ae28ca75f7ba864149254342f4af4f014d64e858d2d2",
+      "event_hash": "4c8c4cf14445b23ed005118c55e66e7dfa5012d967c15c9ac464ab52e81f907b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "top-data-modeling-tools-8-free-and-enterprise-solutions-fbc3662301cd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4c8c4cf14445b23ed005118c55e66e7dfa5012d967c15c9ac464ab52e81f907b",
+      "event_hash": "cb4a9b0477cfa2167770faeec9f9ccab7c9a875f1ab2e4a105ebde8a0d71c46c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "shopware-data-connector-by-fivetran-fivetran-documentation-98b084ed5984",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cb4a9b0477cfa2167770faeec9f9ccab7c9a875f1ab2e4a105ebde8a0d71c46c",
+      "event_hash": "fa8d04b01efbd4d95cafebdf810b8d8632b125d367868aae95139943c836a9b9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "introducing-the-industry-s-most-secure-cloud-data-integration-bd1e6ba05626",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fa8d04b01efbd4d95cafebdf810b8d8632b125d367868aae95139943c836a9b9",
+      "event_hash": "be2c8ec1e58f84372a2163aa3bed3a5390e2ae96bea05e0a5703921afe2246b5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-pricing-a-simple-guide-with-visuals-and-video-3a49c5810275",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "be2c8ec1e58f84372a2163aa3bed3a5390e2ae96bea05e0a5703921afe2246b5",
+      "event_hash": "48a51266309dec20e6c4632da3d246c96c0125f0f81a02b26d8dabe0bf3d2676"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "fivetran-usage-based-pricing-datasheet-fivetran-a9980e548f15",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "48a51266309dec20e6c4632da3d246c96c0125f0f81a02b26d8dabe0bf3d2676",
+      "event_hash": "0d557b419003bed1f76ec88695f0ebc737913224edc78ae5086804499a176c56"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "attentive-fivetran-54c26f1abd8c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0d557b419003bed1f76ec88695f0ebc737913224edc78ae5086804499a176c56",
+      "event_hash": "fc834b15ebb033491c7303a450896169d766bead6ebec1f3decc6cffa0189ac6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "destination-to-destination-replication-fivetran-c435fd7575a3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fc834b15ebb033491c7303a450896169d766bead6ebec1f3decc6cffa0189ac6",
+      "event_hash": "1c40579be4aaa081d9d8bff0ba964c04801f02436be5f4ffdfa03b1c2ce2d5fb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "does-paying-more-for-a-coding-model-deliver-better-a70cdbef673b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1c40579be4aaa081d9d8bff0ba964c04801f02436be5f4ffdfa03b1c2ce2d5fb",
+      "event_hash": "b8de7431914169f5b05b8f3b7361aecc6e8658d199049948397095e130763db7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linkedin-ads-etl-data-integration-dc779a883661",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b8de7431914169f5b05b8f3b7361aecc6e8658d199049948397095e130763db7",
+      "event_hash": "9e67fd61ab9446624712ad52572cbaf446280d74708cd196c5070be4d052dc6e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "getfeedback-fivetran-1c503b309d96",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9e67fd61ab9446624712ad52572cbaf446280d74708cd196c5070be4d052dc6e",
+      "event_hash": "fc40f2d8688831462721ab0fb0477193525dcfb123bc8548140817717be6151f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "your-first-30-days-as-a-fivetran-user-9b0e055716a7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fc40f2d8688831462721ab0fb0477193525dcfb123bc8548140817717be6151f",
+      "event_hash": "7298eaf484227c33fbab169d3da4e1f318f9b72d4d4157cf73230824778657a0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "does-fivetran-sync-data-from-the-period-between-a-trial-and-a-02970ad9f0ec",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7298eaf484227c33fbab169d3da4e1f318f9b72d4d4157cf73230824778657a0",
+      "event_hash": "e586ee2e20401175e082af619a20096ab74f503650a9f9c8d93b938ed8c7cf51"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "software-and-service-specific-requirements-for-the-free-plan-a5d4ae190496",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e586ee2e20401175e082af619a20096ab74f503650a9f9c8d93b938ed8c7cf51",
+      "event_hash": "92f52e4428d771ddf8667b1ecff9a2cf467f3d064ad6c86bffb08c4e37d71e13"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "crowd-dev-fivetran-4e11d9bdf012",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "92f52e4428d771ddf8667b1ecff9a2cf467f3d064ad6c86bffb08c4e37d71e13",
+      "event_hash": "f7b7bcb37c395a133ad60ceed734e481afcbc803024a28a50da457e18a888a86"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "dashboard-fivetran-31762d08ee2b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f7b7bcb37c395a133ad60ceed734e481afcbc803024a28a50da457e18a888a86",
+      "event_hash": "7f27d5cbbdf86aff3c0c3d9efdbd2e6f882f1cf421cc5ecdc4a69b209f448f91"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understand-pricing-monthly-active-rows-explained-bf7915270e1f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7f27d5cbbdf86aff3c0c3d9efdbd2e6f882f1cf421cc5ecdc4a69b209f448f91",
+      "event_hash": "56418562dfc1830c34914dbe68d2c4a684626444973fee43cda3ca59fb3aa3a3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:28.957465+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:fivetran.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "56418562dfc1830c34914dbe68d2c4a684626444973fee43cda3ca59fb3aa3a3",
+      "event_hash": "c46d5042929a95345db4e2e52bbc314dc0a2b26b61365b5760318046f74d43c8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com/pricing dbt Cloud pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c46d5042929a95345db4e2e52bbc314dc0a2b26b61365b5760318046f74d43c8",
+      "event_hash": "5a12e1f97b8ee3703429df4c8f5746a606e23f77a12bd1c0369f78c424613806"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "5a12e1f97b8ee3703429df4c8f5746a606e23f77a12bd1c0369f78c424613806",
+      "event_hash": "860732dbd02dd498ef52501a2322be2a81036a78b159978e372c7ac880e34644"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "860732dbd02dd498ef52501a2322be2a81036a78b159978e372c7ac880e34644",
+      "event_hash": "d4a78699bab598c186e31ac16953821eb1e3e9ec5e18cb9e33428e34163db011"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d4a78699bab598c186e31ac16953821eb1e3e9ec5e18cb9e33428e34163db011",
+      "event_hash": "a83b200a1cd074896e0d8482757c2357f88796838e72c274481354ebb395f47c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "a83b200a1cd074896e0d8482757c2357f88796838e72c274481354ebb395f47c",
+      "event_hash": "6eb8d49b669769346f0e057c643f321bf1ae403d762aa3b639e665f2ab244272"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "6eb8d49b669769346f0e057c643f321bf1ae403d762aa3b639e665f2ab244272",
+      "event_hash": "c54d3f8134f574d237856f07c7d5576493a2819c605267425732f11c78f1da36"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c54d3f8134f574d237856f07c7d5576493a2819c605267425732f11c78f1da36",
+      "event_hash": "7dfe05de3f30dae878e4003619a2872621e0ee0d49e77b3389a29ad41533a540"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:36.096295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7dfe05de3f30dae878e4003619a2872621e0ee0d49e77b3389a29ad41533a540",
+      "event_hash": "affc27c14fb1463155cade401d57da53fd71e85f495dc9211f85ee0caf129c25"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:dbt.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "affc27c14fb1463155cade401d57da53fd71e85f495dc9211f85ee0caf129c25",
+      "event_hash": "b4d0c8e5f4eb0187514c66400d2f8b1ad0fa675716a5c5decb5e51e09428fcc8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com/pricing Airbyte data integration pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b4d0c8e5f4eb0187514c66400d2f8b1ad0fa675716a5c5decb5e51e09428fcc8",
+      "event_hash": "fc0c183eda3523f566c48efa9e8a5e2f46c767932b50d3450065b354c8e141b4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fc0c183eda3523f566c48efa9e8a5e2f46c767932b50d3450065b354c8e141b4",
+      "event_hash": "6a3e114621e13e89d9ad42cd8ddcc2b6f3cab54afc65a546953d57eff0e2ca82"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6a3e114621e13e89d9ad42cd8ddcc2b6f3cab54afc65a546953d57eff0e2ca82",
+      "event_hash": "6baa18b4075c2c61e26385eab27d11ec1a71071a29f3930fb4658a30b9947d63"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6baa18b4075c2c61e26385eab27d11ec1a71071a29f3930fb4658a30b9947d63",
+      "event_hash": "1708e006d1de1f46e8e8cb881355c07f924191a3cc53980546f97be855990d8c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1708e006d1de1f46e8e8cb881355c07f924191a3cc53980546f97be855990d8c",
+      "event_hash": "83d7da2b34003d27877b126f3c73ec3029352e58c855c77a3d26e801a9aa610c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "83d7da2b34003d27877b126f3c73ec3029352e58c855c77a3d26e801a9aa610c",
+      "event_hash": "a6f99b13344561638483a5c2a3944a7357aefc7459da59b576b9360433c36e76"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:44.022216+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a6f99b13344561638483a5c2a3944a7357aefc7459da59b576b9360433c36e76",
+      "event_hash": "3a806fdd7b4f6cb14110efb0c0dda8040117ed1fb88d4a919e369633d1fd468b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3a806fdd7b4f6cb14110efb0c0dda8040117ed1fb88d4a919e369633d1fd468b",
+      "event_hash": "8d18594066b969c8397439585ef2bb1e422388c64eea03d8e9635c18943818ca"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8d18594066b969c8397439585ef2bb1e422388c64eea03d8e9635c18943818ca",
+      "event_hash": "fa0b1f7c8a4bf7fe9b6cd5e1e5ebbd2ac1a75b7ff26e4c5845a3cde3accea011"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ai-video-summarizer-10-tools-compared-for-accuracy-descript-6777b1b422b9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fa0b1f7c8a4bf7fe9b6cd5e1e5ebbd2ac1a75b7ff26e4c5845a3cde3accea011",
+      "event_hash": "9a67afe607ebe15149d042e943fd6e9942df882ba724aea39b096f853b5398a7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "ai-video-summarizer-10-tools-compared-for-accuracy-descript-6777b1b422b9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9a67afe607ebe15149d042e943fd6e9942df882ba724aea39b096f853b5398a7",
+      "event_hash": "e1072d2aac7289236ab8714c70536fdc42328d9c7d83f2b3b60ea697520d0649"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-instagram-video-editor-tools-free-and-paid-0805c9eade7e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e1072d2aac7289236ab8714c70536fdc42328d9c7d83f2b3b60ea697520d0649",
+      "event_hash": "cc3696745f6a51fef7b70ce1e0e7868f8830e72ea61828634138f828618ed388"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.descript.com/blog/article/best-instagram-video-editor-tools"
+          }
+        ],
+        "idea_id": "best-instagram-video-editor-tools-free-and-paid-0805c9eade7e"
+      },
+      "previous_hash": "cc3696745f6a51fef7b70ce1e0e7868f8830e72ea61828634138f828618ed388",
+      "event_hash": "5f9e25349f01c948a2ff97c94972c15b43bcb6d9e779470f7340ac893b9bc6ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "descript-ai-video-audio-text-based-editor-try-free-1ccda96db616",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5f9e25349f01c948a2ff97c94972c15b43bcb6d9e779470f7340ac893b9bc6ae",
+      "event_hash": "759bebf98499582d276d917a1af3d1f1ec94e0e7033ed1e2a822fb50b7717a49"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "descript-ai-video-audio-text-based-editor-try-free-1ccda96db616",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "759bebf98499582d276d917a1af3d1f1ec94e0e7033ed1e2a822fb50b7717a49",
+      "event_hash": "a4740e1b9b59d9f6e4a5692a0eac4e79cf9c1890c88c3512b9ad59e7d4083d1c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "descript-pricing-plans-for-every-creator-free-to-start-d29d8615675c",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a4740e1b9b59d9f6e4a5692a0eac4e79cf9c1890c88c3512b9ad59e7d4083d1c",
+      "event_hash": "200c1dec455d47c70691c953d6a390264c88029c8b8714e2df6a8cb76d3c4a61"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "descript-pricing-plans-for-every-creator-free-to-start-d29d8615675c",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "200c1dec455d47c70691c953d6a390264c88029c8b8714e2df6a8cb76d3c4a61",
+      "event_hash": "dd47f4dc8a601ac9ba3af2366e5f7ac815eba5e80004ec4bb8dbef58c6fc570d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-video-editing-costs-the-hidden-math-descript-com-40d50e7d3e21",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dd47f4dc8a601ac9ba3af2366e5f7ac815eba5e80004ec4bb8dbef58c6fc570d",
+      "event_hash": "ee57f43d0f3b8d7be087e1531a88d13b0d0400d8bca956c1e9835cc9c3abb1d2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.descript.com/blog/article/the-hidden-cost-of-inefficient-editing-tools-for-enterprise-teams"
+          }
+        ],
+        "idea_id": "enterprise-video-editing-costs-the-hidden-math-descript-com-40d50e7d3e21"
+      },
+      "previous_hash": "ee57f43d0f3b8d7be087e1531a88d13b0d0400d8bca956c1e9835cc9c3abb1d2",
+      "event_hash": "73c12607782d00b53d98f97860307b0dbd03fc86df0dc4a457172435b649888c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "73c12607782d00b53d98f97860307b0dbd03fc86df0dc4a457172435b649888c",
+      "event_hash": "7ae756491e9e49b2231dd59b20948dbf4843fa4e7f774dfdcd0d6886be7fe206"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7ae756491e9e49b2231dd59b20948dbf4843fa4e7f774dfdcd0d6886be7fe206",
+      "event_hash": "f52ea7f127707d66ae096b368e2e8b552c94c1db887ca550d8e2a3a1ad60d59d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f52ea7f127707d66ae096b368e2e8b552c94c1db887ca550d8e2a3a1ad60d59d",
+      "event_hash": "f1f7adf67431fc7551c66927f71145ab5fe11e8b0a61cf5153ad6d6564c4b6ce"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "f1f7adf67431fc7551c66927f71145ab5fe11e8b0a61cf5153ad6d6564c4b6ce",
+      "event_hash": "98851994391799e0b3ee6a572f62cbea53410eb2e08d22f4be4ad37092f043a9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-billing-works-in-descript-descript-help-center-e83160944280",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "98851994391799e0b3ee6a572f62cbea53410eb2e08d22f4be4ad37092f043a9",
+      "event_hash": "18a3631c16927d050671ee73170463544a1374bd01f8a77b28a5b38c06fc8a8d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://help.descript.com/billing-payments-plans/overview"
+          }
+        ],
+        "idea_id": "how-billing-works-in-descript-descript-help-center-e83160944280"
+      },
+      "previous_hash": "18a3631c16927d050671ee73170463544a1374bd01f8a77b28a5b38c06fc8a8d",
+      "event_hash": "ba519d85197c689899f4622b3fae5d7091cfe5a45471a7d0fcd340081c6cacb5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-use-loom-for-internal-communications-loom-58b04b2b5beb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ba519d85197c689899f4622b3fae5d7091cfe5a45471a7d0fcd340081c6cacb5",
+      "event_hash": "e28e88139331a15ccddc75e5fb423835a2cc9b31f037a68c5829437f34f44ced"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.loom.com/community/internal-comms"
+          }
+        ],
+        "idea_id": "how-to-use-loom-for-internal-communications-loom-58b04b2b5beb"
+      },
+      "previous_hash": "e28e88139331a15ccddc75e5fb423835a2cc9b31f037a68c5829437f34f44ced",
+      "event_hash": "81871f607655a50229c4b8998167dc09fca1d59d1ba848f611e18ad6bdcf7b4f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lauren-passell-descript-blog-8dbb24fd15c8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "81871f607655a50229c4b8998167dc09fca1d59d1ba848f611e18ad6bdcf7b4f",
+      "event_hash": "6248b1e4e75d5929a5c540de8736b50866090aa8b2469ef24b879f5f455db2b8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.descript.com/blog/author/lauren-passell"
+          }
+        ],
+        "idea_id": "lauren-passell-descript-blog-8dbb24fd15c8"
+      },
+      "previous_hash": "6248b1e4e75d5929a5c540de8736b50866090aa8b2469ef24b879f5f455db2b8",
+      "event_hash": "27dcefc602a526f01ee6e99fde513a43bd5e969fdb8be7173382ee232fd63f64"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "loom-free-screen-video-recording-software-98f89c892fa2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "27dcefc602a526f01ee6e99fde513a43bd5e969fdb8be7173382ee232fd63f64",
+      "event_hash": "9b43308ca66bf6cc21d0fb0e6d77ab1c9a3460db12d47c0a5f7d82193553181f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://www.loom.com/share/cbf949b3953d428c9a15e458b5c82827"
+          }
+        ],
+        "idea_id": "loom-free-screen-video-recording-software-98f89c892fa2"
+      },
+      "previous_hash": "9b43308ca66bf6cc21d0fb0e6d77ab1c9a3460db12d47c0a5f7d82193553181f",
+      "event_hash": "f9194fce542009cead4c511d70821a503da60d69c2bee816bb18c4b98f28ee21"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "loom-pricing-start-recording-for-free-loom-4733da148580",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f9194fce542009cead4c511d70821a503da60d69c2bee816bb18c4b98f28ee21",
+      "event_hash": "4e40c20b7ac32d11e2550a8339e28cc522090eebc9c32518a0fd4a5d9b0889ae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://www.loom.com/pricing"
+          }
+        ],
+        "idea_id": "loom-pricing-start-recording-for-free-loom-4733da148580"
+      },
+      "previous_hash": "4e40c20b7ac32d11e2550a8339e28cc522090eebc9c32518a0fd4a5d9b0889ae",
+      "event_hash": "c4ec7a92be60290dc735c861d8e6d857215fbf4fbdfe0b2076f927d5cc65fc6b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "marketing-strategy-how-to-build-a-digital-plan-that-works-06820184dcb7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c4ec7a92be60290dc735c861d8e6d857215fbf4fbdfe0b2076f927d5cc65fc6b",
+      "event_hash": "5b2c91243924204cc8399404684d92e9a6727607772bfebc71de8844c1d366b2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.descript.com/blog/article/how-to-build-a-digital-marketing-strategy-and-action-plan"
+          }
+        ],
+        "idea_id": "marketing-strategy-how-to-build-a-digital-plan-that-works-06820184dcb7"
+      },
+      "previous_hash": "5b2c91243924204cc8399404684d92e9a6727607772bfebc71de8844c1d366b2",
+      "event_hash": "7900667b3e5586dea7ee3136b7f587eeac3206d1403c00133ee634986504a2c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "podcast-editing-software-record-edit-publish-descript-3c414d297ba9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7900667b3e5586dea7ee3136b7f587eeac3206d1403c00133ee634986504a2c2",
+      "event_hash": "9e11777c5d7cecc80de61eeaccc4f4fbaea4c9ccbab5df7a66b1b9753ad16bb4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "podcast-editing-software-record-edit-publish-descript-3c414d297ba9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9e11777c5d7cecc80de61eeaccc4f4fbaea4c9ccbab5df7a66b1b9753ad16bb4",
+      "event_hash": "2cdc3afc3f5e42e1d3ec462044f5e0a4b98927cd894bcfbe90d10631e3ea7ff3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "share-descript-com-461578f96eee",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2cdc3afc3f5e42e1d3ec462044f5e0a4b98927cd894bcfbe90d10631e3ea7ff3",
+      "event_hash": "d141260f6a090f2155ec0b12d40d557865ceb34ea638ed53c695bfabbce2623a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://share.descript.com/embed/JX2d3ZW6fD8"
+          }
+        ],
+        "idea_id": "share-descript-com-461578f96eee"
+      },
+      "previous_hash": "d141260f6a090f2155ec0b12d40d557865ceb34ea638ed53c695bfabbce2623a",
+      "event_hash": "72f8a593b0d0640f2df8a4ce80e6aece59b76a00fe38225d5d0072ee4e5aa35b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "72f8a593b0d0640f2df8a4ce80e6aece59b76a00fe38225d5d0072ee4e5aa35b",
+      "event_hash": "2b2c62560b1f7ffb375a86730a8049d3f436be373518f6a66d885eca8fb88965"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2b2c62560b1f7ffb375a86730a8049d3f436be373518f6a66d885eca8fb88965",
+      "event_hash": "5524100dce656c210aa51943a6bc8a3b865b46e9a243590307b6c3847ac3a655"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "tiktok-stats-to-guide-your-content-strategy-descript-1ffc6c907150",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5524100dce656c210aa51943a6bc8a3b865b46e9a243590307b6c3847ac3a655",
+      "event_hash": "aaadfb4f37bb8aa08b30efd1cee1711616d3682ded08ea144ec5dba09de54609"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "tiktok-stats-to-guide-your-content-strategy-descript-1ffc6c907150",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "aaadfb4f37bb8aa08b30efd1cee1711616d3682ded08ea144ec5dba09de54609",
+      "event_hash": "165a4a15e42489dc594e164659b455cee4ea2db002977adb63f541e8da66139e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "top-ups-buy-additional-media-minutes-and-ai-credits-e2c04d49f557",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "165a4a15e42489dc594e164659b455cee4ea2db002977adb63f541e8da66139e",
+      "event_hash": "ff60f9f29f4ce2a31d94d33a1670c625a131f4945f4518b2d70c206ca7337419"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://help.descript.com/billing-payments-plans/top-ups"
+          }
+        ],
+        "idea_id": "top-ups-buy-additional-media-minutes-and-ai-credits-e2c04d49f557"
+      },
+      "previous_hash": "ff60f9f29f4ce2a31d94d33a1670c625a131f4945f4518b2d70c206ca7337419",
+      "event_hash": "e04130bc034c9e49b81c58f71c3d366196500222d3ea874d7f6e746d0be3b3a3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e04130bc034c9e49b81c58f71c3d366196500222d3ea874d7f6e746d0be3b3a3",
+      "event_hash": "d93840c72d467f44a008c89a617735d9ef3650d750700be1acd25d94ad5d4f6a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "d93840c72d467f44a008c89a617735d9ef3650d750700be1acd25d94ad5d4f6a",
+      "event_hash": "49604c9366c808bd1e0fbc24fd04d5c94c84e96c4585935209d3bd1c6429f594"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understanding-your-legacy-and-sunset-plan-descript-help-f9614722a014",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "49604c9366c808bd1e0fbc24fd04d5c94c84e96c4585935209d3bd1c6429f594",
+      "event_hash": "0e4d13144ba339c33ac5ad8b87ad6c7e1ec3b50acfb7e18f6612d928f831f54f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://help.descript.com/billing-payments-plans/legacy-sunset"
+          }
+        ],
+        "idea_id": "understanding-your-legacy-and-sunset-plan-descript-help-f9614722a014"
+      },
+      "previous_hash": "0e4d13144ba339c33ac5ad8b87ad6c7e1ec3b50acfb7e18f6612d928f831f54f",
+      "event_hash": "455acc249206df260e3bcc868bd76b161f1cee4f20645745d79a553183e52e28"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "455acc249206df260e3bcc868bd76b161f1cee4f20645745d79a553183e52e28",
+      "event_hash": "bd7732b360b054e6e31357e2ae459f2c73214b5e64e3f33c7882a836f59b0101"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bd7732b360b054e6e31357e2ae459f2c73214b5e64e3f33c7882a836f59b0101",
+      "event_hash": "cd010920e6a312ebcd7899f99545640defac07041c6cded4315672575c5837f7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "view-and-manage-your-drive-subscription-descript-help-center-78becfccca8c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cd010920e6a312ebcd7899f99545640defac07041c6cded4315672575c5837f7",
+      "event_hash": "c532415ff07c553a359e50a2010e05c58adb81cc6d45f4c858aa54e340fa8d49"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://help.descript.com/billing-payments-plans/manage"
+          }
+        ],
+        "idea_id": "view-and-manage-your-drive-subscription-descript-help-center-78becfccca8c"
+      },
+      "previous_hash": "c532415ff07c553a359e50a2010e05c58adb81cc6d45f4c858aa54e340fa8d49",
+      "event_hash": "288ee09ffa8d38bea31ba574788fb34b743443f0f0a0f161c9af99ef8cd17a69"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "288ee09ffa8d38bea31ba574788fb34b743443f0f0a0f161c9af99ef8cd17a69",
+      "event_hash": "a0610fd0166d499857af402aa1b65c481b391f32e8e546fbea550a2ad71a09f2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a0610fd0166d499857af402aa1b65c481b391f32e8e546fbea550a2ad71a09f2",
+      "event_hash": "903ea54c14823bfdd992255ffeed65cfc7555725556d7db07f7bfd47c15a0126"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "chat-with-a-wistia-sales-rep-716822933ecd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "903ea54c14823bfdd992255ffeed65cfc7555725556d7db07f7bfd47c15a0126",
+      "event_hash": "5ba3abb2d9ba36957efe71379858cca279640859b27c4f8a30f66e0f587155f4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://wistia.com/pricing/getintouch?plan=premium"
+          }
+        ],
+        "idea_id": "chat-with-a-wistia-sales-rep-716822933ecd"
+      },
+      "previous_hash": "5ba3abb2d9ba36957efe71379858cca279640859b27c4f8a30f66e0f587155f4",
+      "event_hash": "b9ce2b41b6075758cda899cfa5c796ad9a3e27339bcce78ab44d4c7cf4af5ceb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "close-potential-candidates-with-loom-8ccdff3dd2ad",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b9ce2b41b6075758cda899cfa5c796ad9a3e27339bcce78ab44d4c7cf4af5ceb",
+      "event_hash": "2d928d8dffb4748a066d33fecf56e963021f0e6c156453bc6c8ce03cfe147bc8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.loom.com/community/close-candidates"
+          }
+        ],
+        "idea_id": "close-potential-candidates-with-loom-8ccdff3dd2ad"
+      },
+      "previous_hash": "2d928d8dffb4748a066d33fecf56e963021f0e6c156453bc6c8ce03cfe147bc8",
+      "event_hash": "b110404afd72a9c040f1b4ddb6cda1be36e450457d9cca658aa532dca4b7dfe6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "complete-guide-to-loom-features-pricing-and-how-to-get-the-7bd0533d95dc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b110404afd72a9c040f1b4ddb6cda1be36e450457d9cca658aa532dca4b7dfe6",
+      "event_hash": "bcd2aebbb814a2e9ecb8f21dde88dac958f375eb57e997b27bd3b44e6f9816b4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.loom.com/community/3d029f2547b24ada97b2101f60a258b9-pg"
+          }
+        ],
+        "idea_id": "complete-guide-to-loom-features-pricing-and-how-to-get-the-7bd0533d95dc"
+      },
+      "previous_hash": "bcd2aebbb814a2e9ecb8f21dde88dac958f375eb57e997b27bd3b44e6f9816b4",
+      "event_hash": "5b84a943a9404577085017b779f947e1845af56a27f0a2f68de70a2aa86a8859"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "create-webinar-in-series-bb6a58d261bb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5b84a943a9404577085017b779f947e1845af56a27f0a2f68de70a2aa86a8859",
+      "event_hash": "7987ae0e76f960d5949357273b48226512387b7e840f5b6cc09225d9726ba0f5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://docs.wistia.com/reference/post_series-series-id-webinars"
+          }
+        ],
+        "idea_id": "create-webinar-in-series-bb6a58d261bb"
+      },
+      "previous_hash": "7987ae0e76f960d5949357273b48226512387b7e840f5b6cc09225d9726ba0f5",
+      "event_hash": "0769c631d14c4ae0690d1eb11a22485f422cc6507fd37a0fe4b54ef04353e69c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-sign-up-for-loom-loom-87006b77aff2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0769c631d14c4ae0690d1eb11a22485f422cc6507fd37a0fe4b54ef04353e69c",
+      "event_hash": "e05377078cf9a64ec07b274fc6abf7133aaade48e79855e00d2f0ff9643f56e0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.loom.com/community/da697ce6d97d47cab372c8f39fd21379-pg"
+          }
+        ],
+        "idea_id": "how-to-sign-up-for-loom-loom-87006b77aff2"
+      },
+      "previous_hash": "e05377078cf9a64ec07b274fc6abf7133aaade48e79855e00d2f0ff9643f56e0",
+      "event_hash": "b0e05a20f75020bd927a6f05a794fc0c9239252649e9d945d58ed666e9395032"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rebrand-blockquote-w-motion-loom-ee1972c39d8d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b0e05a20f75020bd927a6f05a794fc0c9239252649e9d945d58ed666e9395032",
+      "event_hash": "1c1ed395742c1761c95c0cd672eaeaedbfe3c2f4a846177803e3b6bba7e5e10f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:48:51.725854+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, forum, and Q&A pages are not authoritative vendor pricing sources.",
+            "url": "https://www.loom.com/community/906359b8f68544b286d341ec9944fec4-pg"
+          }
+        ],
+        "idea_id": "rebrand-blockquote-w-motion-loom-ee1972c39d8d"
+      },
+      "previous_hash": "1c1ed395742c1761c95c0cd672eaeaedbfe3c2f4a846177803e3b6bba7e5e10f",
+      "event_hash": "9ea0e37070950724f1f4e9e18185f8a335db0db6ff07aba6f21fd53452480593"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "royalty-free-downloads-for-video-curated-for-you-by-wistia-6a5822e6ff78",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9ea0e37070950724f1f4e9e18185f8a335db0db6ff07aba6f21fd53452480593",
+      "event_hash": "e2b2c17c47d7924f9d98a26b91fc94468af8ad2726a96ba386ed7d9178329554"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://wistia.com/resources/free-downloads?wchannelid=08veqkb3tl&wmediaid=zw3smmb3lp"
+          }
+        ],
+        "idea_id": "royalty-free-downloads-for-video-curated-for-you-by-wistia-6a5822e6ff78"
+      },
+      "previous_hash": "e2b2c17c47d7924f9d98a26b91fc94468af8ad2726a96ba386ed7d9178329554",
+      "event_hash": "5ad9d430738ea06a5ad353ed32bc65546015ef5aa0a4a7c34f9f1436b25edc6a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "video-hosting-marketing-platform-for-business-wistia-8437d8b58987",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5ad9d430738ea06a5ad353ed32bc65546015ef5aa0a4a7c34f9f1436b25edc6a",
+      "event_hash": "33c16c9440a765cb39b476e061dfa5df710594f912a19dd2975270bca9053e30"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://wistia.com/?about=2272930"
+          }
+        ],
+        "idea_id": "video-hosting-marketing-platform-for-business-wistia-8437d8b58987"
+      },
+      "previous_hash": "33c16c9440a765cb39b476e061dfa5df710594f912a19dd2975270bca9053e30",
+      "event_hash": "b2b3009a7b1d963a2e86ffa162b0a0a3d70513dc6b2aef8eaf8cb2df17078d22"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "webinar-software-hosting-platform-for-b2b-marketers-from-wistia-1c77ccd01896",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b2b3009a7b1d963a2e86ffa162b0a0a3d70513dc6b2aef8eaf8cb2df17078d22",
+      "event_hash": "d85d9483879b7e310a71c0c01058ef81b70ddeb3b27db5e7e573216997d211a1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "webinar-software-hosting-platform-for-b2b-marketers-from-wistia-1c77ccd01896",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "d85d9483879b7e310a71c0c01058ef81b70ddeb3b27db5e7e573216997d211a1",
+      "event_hash": "0dd0b93ce1b73ab9e5a9aadbacc4fe1fc5a6d4f6675281b3e10798bbdb65d95b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "wistia-brand-assets-wistia-f1e904b4c0b3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0dd0b93ce1b73ab9e5a9aadbacc4fe1fc5a6d4f6675281b3e10798bbdb65d95b",
+      "event_hash": "2785ddd668ba4c667eb88ba98ba03814495417e2e82355dd6180f495448dcc2c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://wistia.com/about/assets?web=1"
+          }
+        ],
+        "idea_id": "wistia-brand-assets-wistia-f1e904b4c0b3"
+      },
+      "previous_hash": "2785ddd668ba4c667eb88ba98ba03814495417e2e82355dd6180f495448dcc2c",
+      "event_hash": "26d073088f9e42e3f3880944cb7ef01ae93d3324c185e3fb5f78865cdca50892"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "wistia-developer-plan-build-custom-video-experiences-a00609a73eee",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "26d073088f9e42e3f3880944cb7ef01ae93d3324c185e3fb5f78865cdca50892",
+      "event_hash": "0edee41d16511265b3287dfbc8e19d6128871b2a81a8494f78e2b67e8945c890"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "wistia-developer-plan-build-custom-video-experiences-a00609a73eee",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "0edee41d16511265b3287dfbc8e19d6128871b2a81a8494f78e2b67e8945c890",
+      "event_hash": "b213f86ea14335cbd8a5c96d27d004673b5198f6476ebcc58c16081b10ea54f3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "wistia-pricing-free-business-and-enterprise-plans-93e5a67b46e1",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b213f86ea14335cbd8a5c96d27d004673b5198f6476ebcc58c16081b10ea54f3",
+      "event_hash": "2faba9a6d658c2c6307a9996cc7185da268ee05b038a9240ee153b39bcd8de55"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "wistia-pricing-free-business-and-enterprise-plans-93e5a67b46e1",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2faba9a6d658c2c6307a9996cc7185da268ee05b038a9240ee153b39bcd8de55",
+      "event_hash": "2164eaff947a419dc50dfe9670ad64013d0bde1a28c4e11c80493fa24193c546"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "wistia-webinars-plans-from-429-mo-9811c5655aac",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2164eaff947a419dc50dfe9670ad64013d0bde1a28c4e11c80493fa24193c546",
+      "event_hash": "df2debceed06e21a91d1e1b45b6c9dda669db63540fbdde2fe9a39284511d329"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "wistia-webinars-plans-from-429-mo-9811c5655aac",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "df2debceed06e21a91d1e1b45b6c9dda669db63540fbdde2fe9a39284511d329",
+      "event_hash": "3650265cb481fb985e838eb561c6dc5f4a347af287868315d8cbbfe01113ae68"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "attentive-fivetran-54c26f1abd8c",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3650265cb481fb985e838eb561c6dc5f4a347af287868315d8cbbfe01113ae68",
+      "event_hash": "3a3a5e1eccd780f2fd5067dcacf4dd190e95c3bb93f51c84d954e94d755787c8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "attentive-fivetran-54c26f1abd8c",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3a3a5e1eccd780f2fd5067dcacf4dd190e95c3bb93f51c84d954e94d755787c8",
+      "event_hash": "37c903ec5933c8e5e880efd30a19830b318da05f886c7e663fbfeb1628f1a6d4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "building-scalable-governance-with-fivetran-blog-fivetran-323227bc353a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "37c903ec5933c8e5e880efd30a19830b318da05f886c7e663fbfeb1628f1a6d4",
+      "event_hash": "6ab2e46f293e806f2454e4f4c53316d6a45fe46e821557482065fb37f36d9e26"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "building-scalable-governance-with-fivetran-blog-fivetran-323227bc353a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6ab2e46f293e806f2454e4f4c53316d6a45fe46e821557482065fb37f36d9e26",
+      "event_hash": "49d2b8955a1f4b6b8233cfc2d0b1a639b91ecc81475f0ee72a520874ddce7161"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "cost-effective-elt-four-factors-to-consider-blog-fivetran-f400c619406e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "49d2b8955a1f4b6b8233cfc2d0b1a639b91ecc81475f0ee72a520874ddce7161",
+      "event_hash": "048ab7b919eb96f5f9b83bb9d72d02f7f33f9858b1c16a0ee88ffdb21ca66fba"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.fivetran.com/blog/cost-effective-elt-four-factors-to-consider"
+          }
+        ],
+        "idea_id": "cost-effective-elt-four-factors-to-consider-blog-fivetran-f400c619406e"
+      },
+      "previous_hash": "048ab7b919eb96f5f9b83bb9d72d02f7f33f9858b1c16a0ee88ffdb21ca66fba",
+      "event_hash": "398d5bd1f2f8d1e5302d32d6ebd2ef5a2e900212f85facf6db4adaddc2094f40"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "crowd-dev-fivetran-4e11d9bdf012",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "398d5bd1f2f8d1e5302d32d6ebd2ef5a2e900212f85facf6db4adaddc2094f40",
+      "event_hash": "b2846149d6e5679f8e15b780e4e24bb3f2bee21b7abf9e1a0e1c446d42e003f3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "crowd-dev-fivetran-4e11d9bdf012",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b2846149d6e5679f8e15b780e4e24bb3f2bee21b7abf9e1a0e1c446d42e003f3",
+      "event_hash": "78488dea415a69332f3997a89c39b02fbe5c2e0d751b8a5f9ea9126ffbcca619"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "dashboard-fivetran-31762d08ee2b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "78488dea415a69332f3997a89c39b02fbe5c2e0d751b8a5f9ea9126ffbcca619",
+      "event_hash": "d4a436fe2ca7b49709028b74847faff5f5e5e400b64cd07e88c249294a007248"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "No readable page text was found.",
+            "url": "https://fivetran.com/pricing-estimator"
+          }
+        ],
+        "idea_id": "dashboard-fivetran-31762d08ee2b"
+      },
+      "previous_hash": "d4a436fe2ca7b49709028b74847faff5f5e5e400b64cd07e88c249294a007248",
+      "event_hash": "c1f361788e24ec1cda6153d81fbba283b3737b4612e97726b6008636eff76c05"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "data-models-apple-app-store-fivetran-3b51b221d7b0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c1f361788e24ec1cda6153d81fbba283b3737b4612e97726b6008636eff76c05",
+      "event_hash": "bcaeb19e100a2ec670c0b66ffc36e70c6831850cc1fe184eecce256baebafe12"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://fivetran.com/docs/transformations/data-models/apple-app-store-data-model"
+          }
+        ],
+        "idea_id": "data-models-apple-app-store-fivetran-3b51b221d7b0"
+      },
+      "previous_hash": "bcaeb19e100a2ec670c0b66ffc36e70c6831850cc1fe184eecce256baebafe12",
+      "event_hash": "3000d074620644dd858ee2280fa77258947b1d9e96480f1758faf21487c0cba3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "data-models-recharge-fivetran-e0dd4ba75a82",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3000d074620644dd858ee2280fa77258947b1d9e96480f1758faf21487c0cba3",
+      "event_hash": "3ad5eb337c93d2d0032dffa32f24cefcc201a770531703a672a362bd863cf232"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "data-models-recharge-fivetran-e0dd4ba75a82",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3ad5eb337c93d2d0032dffa32f24cefcc201a770531703a672a362bd863cf232",
+      "event_hash": "4559b6f65a16bbbc6e622bee5915dc892256b3be9177c9d378ebbe677a445486"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "destination-to-destination-replication-fivetran-c435fd7575a3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4559b6f65a16bbbc6e622bee5915dc892256b3be9177c9d378ebbe677a445486",
+      "event_hash": "5e5acc28a68ca76a6bddfb8a830fbd75a2c56158024a4f03f6b7e6eeff39495f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.fivetran.com/data-movement/destination-to-destination"
+          }
+        ],
+        "idea_id": "destination-to-destination-replication-fivetran-c435fd7575a3"
+      },
+      "previous_hash": "5e5acc28a68ca76a6bddfb8a830fbd75a2c56158024a4f03f6b7e6eeff39495f",
+      "event_hash": "3bd3b023423565665945067dff684da874249dbf423cda21c931243d4fb6bbe2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "does-fivetran-sync-data-from-the-period-between-a-trial-and-a-02970ad9f0ec",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3bd3b023423565665945067dff684da874249dbf423cda21c931243d4fb6bbe2",
+      "event_hash": "1d6aaee4cf352871463ebe9feda254107187beffef4b33dd66946c622fbfe12d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/troubleshooting/trial-paid-subscription-gap"
+          }
+        ],
+        "idea_id": "does-fivetran-sync-data-from-the-period-between-a-trial-and-a-02970ad9f0ec"
+      },
+      "previous_hash": "1d6aaee4cf352871463ebe9feda254107187beffef4b33dd66946c622fbfe12d",
+      "event_hash": "2b61f60e895d61650863bcb582a2cdfd582a4173c5dba58b5b3b69979af8f064"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "does-paying-more-for-a-coding-model-deliver-better-a70cdbef673b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2b61f60e895d61650863bcb582a2cdfd582a4173c5dba58b5b3b69979af8f064",
+      "event_hash": "1698eb391fad18b9daafa8b3848f6f6e1f221e752f484bf9c4cb5b5e9916c168"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/blog/does-paying-more-for-a-coding-model-deliver-better-performance"
+          }
+        ],
+        "idea_id": "does-paying-more-for-a-coding-model-deliver-better-a70cdbef673b"
+      },
+      "previous_hash": "1698eb391fad18b9daafa8b3848f6f6e1f221e752f484bf9c4cb5b5e9916c168",
+      "event_hash": "5c7c8c7f940dfdbaaa26388a2c7663c3954ccb57ca00e5cd22e89b52d5c0ae02"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "does-the-fivetran-free-plan-provide-the-same-data-security-as-fb1c1bf25c6b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5c7c8c7f940dfdbaaa26388a2c7663c3954ccb57ca00e5cd22e89b52d5c0ae02",
+      "event_hash": "d96f3cbd7bb76c343a786d940a1ae3bd9c3069b0c4ec91fb8bce21f32bbef1cc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "does-the-fivetran-free-plan-provide-the-same-data-security-as-fb1c1bf25c6b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "d96f3cbd7bb76c343a786d940a1ae3bd9c3069b0c4ec91fb8bce21f32bbef1cc",
+      "event_hash": "b366e17d029507e96b051afc1f40c7f85736af66078d01f0b63d2854d0e89478"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-data-lakes-a32431a4acf7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b366e17d029507e96b051afc1f40c7f85736af66078d01f0b63d2854d0e89478",
+      "event_hash": "14f76801a2254c66c9542882a83bdae41dede86855ee0e13b94045975dbd79d8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.fivetran.com/data-movement/data-lakes"
+          }
+        ],
+        "idea_id": "fivetran-data-lakes-a32431a4acf7"
+      },
+      "previous_hash": "14f76801a2254c66c9542882a83bdae41dede86855ee0e13b94045975dbd79d8",
+      "event_hash": "94678118cf6fdb86fe74d2095294e0b38002f0d1e573d827273d0dcf02b69d1d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-pricing-a-simple-guide-with-visuals-and-video-3a49c5810275",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "94678118cf6fdb86fe74d2095294e0b38002f0d1e573d827273d0dcf02b69d1d",
+      "event_hash": "e20b782ee0d059fb507b52ecec94579669486b8b08020d37f40270a153d624ef"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "fivetran-pricing-a-simple-guide-with-visuals-and-video-3a49c5810275",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e20b782ee0d059fb507b52ecec94579669486b8b08020d37f40270a153d624ef",
+      "event_hash": "22c8195018865935c58a3d93ad8d439994c1b5fdda2563177477bfb467cff2a0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-service-consumption-table-6a098a6ed60c",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "22c8195018865935c58a3d93ad8d439994c1b5fdda2563177477bfb467cff2a0",
+      "event_hash": "49cdff0ea9c9daf0478adaf7afc7a7261adaf8f95fd8427ec13bed679ee2d7b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "fivetran-service-consumption-table-6a098a6ed60c",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "49cdff0ea9c9daf0478adaf7afc7a7261adaf8f95fd8427ec13bed679ee2d7b6",
+      "event_hash": "58b0122eb5c78f9b973ce38851a2834fd501bfa1acc7cdc8164b5915409c414b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-service-level-agreement-april-2025-c6e81becace9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "58b0122eb5c78f9b973ce38851a2834fd501bfa1acc7cdc8164b5915409c414b",
+      "event_hash": "74c61afddd5a1c7e8987ab759da578b66971391be057319daaaf0ac725979921"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "fivetran-service-level-agreement-april-2025-c6e81becace9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "74c61afddd5a1c7e8987ab759da578b66971391be057319daaaf0ac725979921",
+      "event_hash": "023f9de86318fbf28819f18189cbc86bcddec43c72dd937244cde15b9a0fea9d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-usage-based-pricing-datasheet-fivetran-a9980e548f15",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "023f9de86318fbf28819f18189cbc86bcddec43c72dd937244cde15b9a0fea9d",
+      "event_hash": "89997ec7a59df8d67cd35154614cc0bbeb5a9f4ebbc4b081831cfa690fdbd625"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "fivetran-usage-based-pricing-datasheet-fivetran-a9980e548f15",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "89997ec7a59df8d67cd35154614cc0bbeb5a9f4ebbc4b081831cfa690fdbd625",
+      "event_hash": "5e4371d1b74d463293bbad47922ce2070e4360b05309b5f34439497053bcc7ad"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "fivetran-value-guide-what-you-re-really-getting-2c3ff3f401d2",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5e4371d1b74d463293bbad47922ce2070e4360b05309b5f34439497053bcc7ad",
+      "event_hash": "358b223374b86edc6fa3a96b25e698b1004f816392fe14d368021624ac878a02"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "fivetran-value-guide-what-you-re-really-getting-2c3ff3f401d2",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "358b223374b86edc6fa3a96b25e698b1004f816392fe14d368021624ac878a02",
+      "event_hash": "4c323fd5985786ffa8edb49e532e5c74332af5fb1f0364b39fa94de786a684fd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "getfeedback-fivetran-1c503b309d96",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4c323fd5985786ffa8edb49e532e5c74332af5fb1f0364b39fa94de786a684fd",
+      "event_hash": "ebcfb1585bf3e5bbcf4901179d39b4b4bd5c3f1be417f16113720b4213a45ff3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "getfeedback-fivetran-1c503b309d96",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ebcfb1585bf3e5bbcf4901179d39b4b4bd5c3f1be417f16113720b4213a45ff3",
+      "event_hash": "de0d42f72874f7af7e2405d07ee22875163ddcdf1a52e18cda78b05fdeabad6b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "introducing-the-industry-s-most-secure-cloud-data-integration-bd1e6ba05626",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "de0d42f72874f7af7e2405d07ee22875163ddcdf1a52e18cda78b05fdeabad6b",
+      "event_hash": "f85a7ee99baa0340f32ffca462f64d8d9bb2c76f565cca7b8490c8fe52e1e351"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/blog/fivetran-business-critical"
+          }
+        ],
+        "idea_id": "introducing-the-industry-s-most-secure-cloud-data-integration-bd1e6ba05626"
+      },
+      "previous_hash": "f85a7ee99baa0340f32ffca462f64d8d9bb2c76f565cca7b8490c8fe52e1e351",
+      "event_hash": "a0cc129289659b37f3ffed88a84a16711d46da9a9a6f37cfb0b3b711ff8d505a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linkedin-ads-etl-data-integration-dc779a883661",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a0cc129289659b37f3ffed88a84a16711d46da9a9a6f37cfb0b3b711ff8d505a",
+      "event_hash": "1a63204b21d516356fd1b97abbef51964d368f212e4bbe54d0ee7c65e5ed681f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/connectors/linkedin-ad-analytics"
+          }
+        ],
+        "idea_id": "linkedin-ads-etl-data-integration-dc779a883661"
+      },
+      "previous_hash": "1a63204b21d516356fd1b97abbef51964d368f212e4bbe54d0ee7c65e5ed681f",
+      "event_hash": "e418480ecbadc800de3af7f46b79472ba9ce039356bbc6042280f1abbdd602bd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "no-walled-gardens-amazon-reversed-its-seller-partner-api-fees-3cb58bc2b1f1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e418480ecbadc800de3af7f46b79472ba9ce039356bbc6042280f1abbdd602bd",
+      "event_hash": "b86805fe67094ee4508a20f5cc45ac58ccef1fa1a9123fbf1c08a68326f24b10"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/blog/no-walled-gardens-amazon-reversed-its-seller-partner-api-fees"
+          }
+        ],
+        "idea_id": "no-walled-gardens-amazon-reversed-its-seller-partner-api-fees-3cb58bc2b1f1"
+      },
+      "previous_hash": "b86805fe67094ee4508a20f5cc45ac58ccef1fa1a9123fbf1c08a68326f24b10",
+      "event_hash": "62b3af7452560987a715ab108975e902be7d8b434258d2a432dad68e8f54d6c7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "order-specific-terms-fivetran-com-65b06ea68cb7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "62b3af7452560987a715ab108975e902be7d8b434258d2a432dad68e8f54d6c7",
+      "event_hash": "5786f7a4588b5e62fc2150faaea4f30257b89a4f510f2628003bc0634029bac1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "order-specific-terms-fivetran-com-65b06ea68cb7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "5786f7a4588b5e62fc2150faaea4f30257b89a4f510f2628003bc0634029bac1",
+      "event_hash": "5a2037df170b6fa3213312713259b11b30ab5a07f851036b185a7cb3c030d704"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "plans-features-pricing-fivetran-56e0b960f53a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5a2037df170b6fa3213312713259b11b30ab5a07f851036b185a7cb3c030d704",
+      "event_hash": "b16cff8c34805d5355800da5672663729d3a4f7482f8efb9866f6b50726ef40b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:05.905310+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "plans-features-pricing-fivetran-56e0b960f53a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b16cff8c34805d5355800da5672663729d3a4f7482f8efb9866f6b50726ef40b",
+      "event_hash": "4cd9e13f48b28cab67630747ba1887b28d1eee199930ae567122471656fc0f9e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "shopify-schema-erd-table-field-reference-fivetran-eead7a4538a0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4cd9e13f48b28cab67630747ba1887b28d1eee199930ae567122471656fc0f9e",
+      "event_hash": "bd85698fe87914deac138bd96b977e5e37d3a89a1c2939f1f8e8d21b6161d75b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://fivetran.com/docs/connectors/applications/shopify/connector-schema"
+          }
+        ],
+        "idea_id": "shopify-schema-erd-table-field-reference-fivetran-eead7a4538a0"
+      },
+      "previous_hash": "bd85698fe87914deac138bd96b977e5e37d3a89a1c2939f1f8e8d21b6161d75b",
+      "event_hash": "8e7ed13596feb27fa0d3f85e2aa6dca5be798af850130f8e420be0f25177fc5d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "shopware-data-connector-by-fivetran-fivetran-documentation-98b084ed5984",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8e7ed13596feb27fa0d3f85e2aa6dca5be798af850130f8e420be0f25177fc5d",
+      "event_hash": "94761a368d2f0910def2afa93eb363e208e66a24c9fdd0c641149347ed280444"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "shopware-data-connector-by-fivetran-fivetran-documentation-98b084ed5984",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "94761a368d2f0910def2afa93eb363e208e66a24c9fdd0c641149347ed280444",
+      "event_hash": "213ccf34bdf878f22f65d27da90518e7512111a8c7b69d3ef44f5521ae1c57b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "software-and-service-specific-requirements-for-the-free-plan-a5d4ae190496",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "213ccf34bdf878f22f65d27da90518e7512111a8c7b69d3ef44f5521ae1c57b6",
+      "event_hash": "6d4b961aaff431ead704bc0db3b1072c45b173a532b03193ab9c4eca0d3afd17"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/legal/free-plan-terms-effective-date-october-2025"
+          }
+        ],
+        "idea_id": "software-and-service-specific-requirements-for-the-free-plan-a5d4ae190496"
+      },
+      "previous_hash": "6d4b961aaff431ead704bc0db3b1072c45b173a532b03193ab9c4eca0d3afd17",
+      "event_hash": "7ff10655b3c5af7942522cc8d1f217f9aa7d30b4618063bdaffba99d9afec1ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "top-data-modeling-tools-8-free-and-enterprise-solutions-fbc3662301cd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7ff10655b3c5af7942522cc8d1f217f9aa7d30b4618063bdaffba99d9afec1ae",
+      "event_hash": "4e711456bda0299cad99b83b6ca87966861ad245f682e19bd2efef483993fcd8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/learn/data-modeling-tools"
+          }
+        ],
+        "idea_id": "top-data-modeling-tools-8-free-and-enterprise-solutions-fbc3662301cd"
+      },
+      "previous_hash": "4e711456bda0299cad99b83b6ca87966861ad245f682e19bd2efef483993fcd8",
+      "event_hash": "9ba3cc9eeb660fe1330137216a3a1a07696f7fdd24f92dace9ddd7dacdc9adbd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understand-pricing-monthly-active-rows-explained-bf7915270e1f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9ba3cc9eeb660fe1330137216a3a1a07696f7fdd24f92dace9ddd7dacdc9adbd",
+      "event_hash": "263aadcc1658bbf5df47dc2421f0e40078e12471d3ee409a66c9fb0d163aa5d1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/resources/videos/understand-pricing-monthly-active-rows-explained"
+          }
+        ],
+        "idea_id": "understand-pricing-monthly-active-rows-explained-bf7915270e1f"
+      },
+      "previous_hash": "263aadcc1658bbf5df47dc2421f0e40078e12471d3ee409a66c9fb0d163aa5d1",
+      "event_hash": "7327ab77c864c01fc7b0c0bf0b39771475f84c588a1ef952779e34ed680a019a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understanding-gemini-costs-and-performance-vs-gpt-and-claude-abf855d35c5d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7327ab77c864c01fc7b0c0bf0b39771475f84c588a1ef952779e34ed680a019a",
+      "event_hash": "14f38fb7d2f27c5769062d0777edcfffd5a879ad2580c7324e0d4c68d1ddc3de"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.fivetran.com/blog/understanding-gemini-costs-and-performance-vs-gpt-and-claude-ai-columns"
+          }
+        ],
+        "idea_id": "understanding-gemini-costs-and-performance-vs-gpt-and-claude-abf855d35c5d"
+      },
+      "previous_hash": "14f38fb7d2f27c5769062d0777edcfffd5a879ad2580c7324e0d4c68d1ddc3de",
+      "event_hash": "a311d8c920e3e4272010a2eb4153c17ede66b3d3015de19379b8b6d6e0e271aa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "usage-based-pricing-updates-2025-fivetran-com-eda28f80bacb",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a311d8c920e3e4272010a2eb4153c17ede66b3d3015de19379b8b6d6e0e271aa",
+      "event_hash": "682cab53b1c3b052b6c2082870cc21b4bd37031901d24985b86ffb3c05208113"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "usage-based-pricing-updates-2025-fivetran-com-eda28f80bacb",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "682cab53b1c3b052b6c2082870cc21b4bd37031901d24985b86ffb3c05208113",
+      "event_hash": "322631c397a66bedf51c747c27425ea73b695c723e1a597b72613cc512f35e8d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-are-the-mar-implications-of-migrating-connections-or-826ee0c0cb03",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "322631c397a66bedf51c747c27425ea73b695c723e1a597b72613cc512f35e8d",
+      "event_hash": "b55d16bf68f8948caf5ef68bb5c3b3b9b54579aeb6f1f886acec67a18d1000e5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://fivetran.com/docs/core-concepts/usage-based-pricing/troubleshooting/mar-implications-migrating-connectors"
+          }
+        ],
+        "idea_id": "what-are-the-mar-implications-of-migrating-connections-or-826ee0c0cb03"
+      },
+      "previous_hash": "b55d16bf68f8948caf5ef68bb5c3b3b9b54579aeb6f1f886acec67a18d1000e5",
+      "event_hash": "c77fd328d1922f268e58c5e643c4dbd7f23c8c09bc05a088b57a2ffb6b4c6507"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "your-first-30-days-as-a-fivetran-user-9b0e055716a7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c77fd328d1922f268e58c5e643c4dbd7f23c8c09bc05a088b57a2ffb6b4c6507",
+      "event_hash": "239680de02e9c86aa5891470137e3804d77d0c9f627927aa94186d633de3fa57"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:49:17.554301+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "your-first-30-days-as-a-fivetran-user-9b0e055716a7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "239680de02e9c86aa5891470137e3804d77d0c9f627927aa94186d633de3fa57",
+      "event_hash": "e473c65213e173ca94074deac083bb4a593699dbd0894f6d00b74b59ed7486b6"
     }
   ]
 }
