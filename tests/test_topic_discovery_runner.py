@@ -224,6 +224,47 @@ def test_ddgs_searcher_reports_each_backend_failure():
     assert "duckduckgo: returned no usable absolute HTTPS publisher URLs" in message
 
 
+def test_fallback_search_query_removes_site_path_but_keeps_vendor_terms():
+    from scripts.discover_topic_ideas import _fallback_search_query
+
+    assert _fallback_search_query(
+        "site:pipedrive.com/en/pricing official CRM pricing tiers"
+    ) == "pipedrive.com official CRM pricing tiers"
+    assert _fallback_search_query("vendor pricing plans") is None
+
+
+def test_ddgs_searcher_retries_restrictive_query_without_site_operator():
+    from scripts.discover_topic_ideas import make_ddgs_searcher
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+
+        def text(self, query, **kwargs):
+            self.calls.append((query, kwargs["backend"]))
+            if query.startswith("site:"):
+                return []
+            if kwargs["backend"] == "brave":
+                return [{
+                    "title": "Pipedrive official pricing",
+                    "href": "https://www.pipedrive.com/en/pricing",
+                }]
+            return []
+
+    client = FakeClient()
+    results = make_ddgs_searcher(client)(
+        "site:pipedrive.com/en/pricing official CRM pricing tiers"
+    )
+
+    assert results[0]["href"] == "https://www.pipedrive.com/en/pricing"
+    assert len(client.calls) == len(SEARCH_BACKENDS) + 1
+    assert all(query.startswith("site:") for query, _ in client.calls[:len(SEARCH_BACKENDS)])
+    assert client.calls[-1] == (
+        "pipedrive.com official CRM pricing tiers",
+        SEARCH_BACKENDS[0],
+    )
+
+
 def test_ddgs_searcher_rejects_comma_delimited_backend_list():
     from scripts.discover_topic_ideas import make_ddgs_searcher
 
