@@ -23,7 +23,7 @@ def _fetch(url, approved_domains):
         "checked_at": "2026-12-25T12:00:00Z",
         "content": (
             "HubSpot CRM pricing plans include monthly and annual billing. "
-            "Review available customer relationship management features."
+            "Starter costs $20 per user per month. Review available customer relationship management features."
         ),
     }
 
@@ -142,8 +142,8 @@ def test_runner_accepts_quickbooks_product_alias_on_intuit_vendor_domain(tmp_pat
             "checked_at": "2026-12-25T12:00:00Z",
             "content": (
                 "QuickBooks accounting software pricing includes monthly and "
-                "annual plans for small business accounting. Review billing "
-                "options, costs, and included accounting features."
+                "annual plans for small business accounting. Starter costs "
+                "$35 per month. Review billing options, costs, and included accounting features."
             ),
         }
 
