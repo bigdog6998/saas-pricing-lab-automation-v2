@@ -35,9 +35,9 @@ The expanded seed catalogue adds 79 official vendor root domains to the curated 
 
 ## Latest measured cycle — December 26, 2026
 
-The latest completed keyless cycle (#21) attempted 32 queries and succeeded on 20, yielding 96 usable results. Twenty-eight ideas passed discovery conversion, 72 were rejected by the pricing-intent filter, and 20 were added to the catalogue. The verifier checked 20 ideas: 14 passed and six remained awaiting sources. Five jobs were added, taking the queue from 82 to 87 before the stricter PR #355 queue gate was merged. The catalogue contains 956 ideas.
+The latest completed keyless cycle (#21) attempted 32 queries and succeeded on 20, yielding 96 usable results. Twenty-eight ideas passed discovery conversion, 72 were rejected by the pricing-intent filter, and 20 were added to the catalogue. The verifier checked 20 ideas: 14 passed and six remained awaiting sources. Five jobs were added, taking the queue from 82 to 87 before the stricter PR #355 queue gate was merged. The candidate builder produced 96 candidates overall; 91 were held by queue/progress, duplicate, registry, or overlap checks. Only five distinct jobs were added. The catalogue contains 956 ideas.
 
-The 87-job queue represents about 21.75 days at four article opportunities per day. Five additions per cycle across four weekly cycles supplies 20 jobs against 28 consumed, so the 90-day backtest shows an eventual shortfall. The next cycle will re-evaluate the queue under the stricter primary-keyword rule. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
+The 87-job queue represents about 21.75 days at four article opportunities per day. Five additions per cycle across four weekly cycles supplies 20 jobs against 28 consumed, so the 90-day backtest shows an eventual shortfall. The next cycle will re-evaluate the queue under the stricter primary-keyword rule; a direct audit found five current entries that fail it, so the exact post-replenishment count depends on eligible replacements. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
 
 
 ## December 26, 2026 — discovery-stage pricing-intent filter
