@@ -9,6 +9,7 @@ Last reviewed: 2026-12-26
 - PR #341 restored the four-pass discovery and four-pass verification limit on the current workflow. PR #342 corrected the capacity documentation. PR #360 merged the full keyless discovery, verification, and queue-replenishment cycle onto a daily 04:23 UTC schedule and added a 90-day daily-yield backtest. The schedule is separate from the six-hour article runner.
 - PR #343 requires explicit pricing intent in the idea title or primary keyword, page-level hard pricing evidence, and rejects community, marketplace, job, application, and user-generated pages. Queue pruning preserves topics with existing progress.
 - PR #344 strengthens the evidence rule to require three independent pricing-signal groups; overlapping words such as “pricing” and “price” no longer count as separate evidence categories.
+- PR #361 preserves explicit buyer-intent phrases such as “free vs paid plans,” “plan comparisons,” and “compare plans” without weakening official-vendor ownership, hard pricing evidence, or duplicate/overlap gates. Its automated tests, adaptive research tests, combined pipeline validation, and safety check passed before merge.
 - PR #345 adds a 90-day supply backtest using the latest measured strict-evidence yield, alongside a lower-yield stress scenario. Its pre-merge automated, adaptive-research, and safety checks passed.
 - The full keyless cycle remains separate from article generation. It can discover, verify, and replenish the queue, but it does not execute article jobs, call Gemini, or contact WordPress.
 
