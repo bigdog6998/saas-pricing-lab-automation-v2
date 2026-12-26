@@ -426,21 +426,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "zapier-tasks-explained-plans-limits-zaps-mcp-more-zapier-5e0a7915d334",
-    "title": "Zapier Tasks Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Zapier Tasks Pricing: Plans, Costs, and Limits. Category: vendor-pricing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://zapier.com/pricing/rates",
-    "approved_domains": [
-      "zapier.com"
-    ],
-    "vendor_domains": [
-      "zapier.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "zapier tasks explained plans limits zaps mcp more zapier",
-    "word_target": 2200
-  },
-  {
     "topic_id": "zoho-crm-pricing-editions-forever-free-for-3-users-02b1ec7d87bf",
     "title": "Zoho CRM Zohocrm Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Zoho CRM Zohocrm Pricing: Plans, Costs, and Limits. Category: crm-sales. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -453,21 +438,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "zoho crm pricing editions forever free for 3 users",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "sales-software-for-small-business-hubspot-d8ba9e6de0b0",
-    "title": "Sales Software for Small Business - HubSpot",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Sales Software for Small Business - HubSpot. Category: crm-sales. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.hubspot.com/products/sales/small-business-sales-software-guide",
-    "approved_domains": [
-      "hubspot.com"
-    ],
-    "vendor_domains": [
-      "hubspot.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "sales software for small business hubspot",
     "word_target": 2200
   },
   {
@@ -532,52 +502,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "freshdesk-free-vs-paid-plans-overview-freshworks-c0e780a9e386",
-    "title": "Freshworks Free Vs Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Freshworks Free Vs Pricing: Plans, Costs, and Limits. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.freshworks.com/freshdesk/pricing/free-vs-paid/",
-    "approved_domains": [
-      "freshworks.com"
-    ],
-    "vendor_domains": [
-      "freshworks.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "freshdesk free vs paid plans overview freshworks",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "what-features-do-the-pipedrive-plans-have-a07dfb901b0e",
-    "title": "What features do the Pipedrive plans have?",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for What features do the Pipedrive plans have?. Category: crm-sales. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://support.pipedrive.com/en/article/what-features-do-the-pipedrive-plans-have",
-    "approved_domains": [
-      "pipedrive.com",
-      "support.pipedrive.com"
-    ],
-    "vendor_domains": [
-      "pipedrive.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "what features do the pipedrive plans have",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "what-is-mrr-how-to-calculate-mrr-pipedrive-950cd38bbaff",
-    "title": "Pipedrive En Blog Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pipedrive En Blog Pricing: Plans, Costs, and Limits. Category: crm-sales. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.pipedrive.com/en/blog/mrr",
-    "approved_domains": [
-      "pipedrive.com"
-    ],
-    "vendor_domains": [
-      "pipedrive.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "what is mrr how to calculate mrr pipedrive",
-    "word_target": 2200
-  },
-  {
     "topic_id": "billing-for-data-feed-buyers-adobe-audience-manager-3c217b06f3cf",
     "title": "Adobe En Docs Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Adobe En Docs Pricing: Plans, Costs, and Limits. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -624,21 +548,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "monthly-recurring-revenue-vs-one-time-sales-mailchimp-245c3ae7ddd3",
-    "title": "Mailchimp Resources Monthly Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Mailchimp Resources Monthly Pricing: Plans, Costs, and Limits. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://mailchimp.com/resources/monthly-recurring-revenue/",
-    "approved_domains": [
-      "mailchimp.com"
-    ],
-    "vendor_domains": [
-      "mailchimp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "monthly recurring revenue vs one time sales mailchimp",
-    "word_target": 2200
-  },
-  {
     "topic_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
     "title": "Change Your Account Billing Settings - Mailchimp",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Change Your Account Billing Settings - Mailchimp. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -651,37 +560,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "change your account billing settings mailchimp",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "change-or-pause-your-marketing-plan-mailchimp-175ea4479e3b",
-    "title": "Change or Pause Your Marketing Plan - Mailchimp",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Change or Pause Your Marketing Plan - Mailchimp. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://mailchimp.com/help/change-or-pause-your-pricing-plan/",
-    "approved_domains": [
-      "mailchimp.com"
-    ],
-    "vendor_domains": [
-      "mailchimp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "change or pause your marketing plan mailchimp",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "support-freshworks-897617787438",
-    "title": "Support : Freshworks",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Support : Freshworks. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://crmsupport.freshworks.com/support/solutions/articles/50000011778-understanding-freshdesk-pricing-plans",
-    "approved_domains": [
-      "crmsupport.freshworks.com",
-      "freshworks.com"
-    ],
-    "vendor_domains": [
-      "freshworks.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "support freshworks",
     "word_target": 2200
   },
   {
@@ -728,38 +606,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "zendesk pricing is it worth your money freshworks",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "ubx-for-offline-paying-customers-freshworks-495dff2f82ca",
-    "title": "UBX for Offline Paying Customers : Freshworks",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for UBX for Offline Paying Customers : Freshworks. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://support.freshworks.com/support/solutions/articles/50000004887-unified-billing-experience-for-offline-paying-customers",
-    "approved_domains": [
-      "freshworks.com",
-      "support.freshworks.com"
-    ],
-    "vendor_domains": [
-      "freshworks.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "ubx for offline paying customers freshworks",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "freshworks-launches-ai-powered-capabilities-to-elevate-the-33ddcfcefd72",
-    "title": "Freshworks News News Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Freshworks News News Pricing: Plans, Costs, and Limits. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ir.freshworks.com/news/news-details/2025/Freshworks-Launches-AI-Powered-Capabilities-to-Elevate-the-Employee-Experience-and-Turn-Complexity-into-Growth/default.aspx",
-    "approved_domains": [
-      "freshworks.com",
-      "ir.freshworks.com"
-    ],
-    "vendor_domains": [
-      "freshworks.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "freshworks launches ai powered capabilities to elevate the",
     "word_target": 2200
   },
   {
@@ -855,127 +701,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "which-sales-quota-period-is-right-for-you-salesloft-clari-81c844cce49d",
-    "title": "Salesloft Resources Blog Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Salesloft Resources Blog Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.salesloft.com/resources/blog/monthly-quarterly-annual-sales-quotas",
-    "approved_domains": [
-      "salesloft.com"
-    ],
-    "vendor_domains": [
-      "salesloft.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "which sales quota period is right for you salesloft clari",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "field-names-bamboohr-4bdcf13ffa4d",
-    "title": "Field Names - BambooHR",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Field Names - BambooHR. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://documentation.bamboohr.com/docs/list-of-field-names",
-    "approved_domains": [
-      "bamboohr.com",
-      "documentation.bamboohr.com"
-    ],
-    "vendor_domains": [
-      "bamboohr.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "field names bamboohr",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "how-to-create-a-payroll-calendar-bamboohr-0100a14766d2",
-    "title": "How to Create a Payroll Calendar - BambooHR",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How to Create a Payroll Calendar - BambooHR. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.bamboohr.com/blog/pay-period-calendar",
-    "approved_domains": [
-      "bamboohr.com"
-    ],
-    "vendor_domains": [
-      "bamboohr.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "how to create a payroll calendar bamboohr",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "the-9-best-on-demand-pay-software-options-bamboohr-0449564fa768",
-    "title": "The 9 Best On-Demand Pay Software Options - BambooHR",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for The 9 Best On-Demand Pay Software Options - BambooHR. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.bamboohr.com/blog/best-on-demand-pay-software",
-    "approved_domains": [
-      "bamboohr.com"
-    ],
-    "vendor_domains": [
-      "bamboohr.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "the 9 best on demand pay software options bamboohr",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "print-or-save-upgrade-estimate-product-updates-bamboohr-1a2e3384088b",
-    "title": "Bamboohr Product Updates Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Bamboohr Product Updates Pricing: Plans, Costs, and Limits. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.bamboohr.com/product-updates/print-or-save-upgrade-estimate",
-    "approved_domains": [
-      "bamboohr.com"
-    ],
-    "vendor_domains": [
-      "bamboohr.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "print or save upgrade estimate product updates bamboohr",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "deel-s-peo-vs-adp-totalsource-which-is-right-for-your-team-cbb084e26682",
-    "title": "Deel's PEO vs. ADP TotalSource: Which Is Right for Your Team?",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Deel's PEO vs. ADP TotalSource: Which Is Right for Your Team?. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.deel.com/blog/deel-peo-vs-adp-totalsource/",
-    "approved_domains": [
-      "deel.com"
-    ],
-    "vendor_domains": [
-      "deel.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "deel s peo vs adp totalsource which is right for your team",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "how-enterprises-can-offer-contractor-benefits-deel-com-c6aa50f34c69",
-    "title": "How Enterprises Can Offer Contractor Benefits - deel.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How Enterprises Can Offer Contractor Benefits - deel.com. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.deel.com/blog/offer-contractor-benefits/",
-    "approved_domains": [
-      "deel.com"
-    ],
-    "vendor_domains": [
-      "deel.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "how enterprises can offer contractor benefits deel com",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "how-to-onboard-independent-contractors-efficiently-deel-com-15851f9dceb4",
-    "title": "How to Onboard Independent Contractors Efficiently - deel.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How to Onboard Independent Contractors Efficiently - deel.com. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.deel.com/blog/how-to-onboard-independent-contractors-efficiently/",
-    "approved_domains": [
-      "deel.com"
-    ],
-    "vendor_domains": [
-      "deel.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "how to onboard independent contractors efficiently deel com",
-    "word_target": 2200
-  },
-  {
     "topic_id": "pepm-pricing-deel-4106b30860eb",
     "title": "Deel Glossary Pepm Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Deel Glossary Pepm Pricing: Plans, Costs, and Limits. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -988,52 +713,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "pepm pricing deel",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
-    "title": "5 Best PEOs for Startups: Pros and Cons - deel.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for 5 Best PEOs for Startups: Pros and Cons - deel.com. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.deel.com/blog/best-peo-for-startups/",
-    "approved_domains": [
-      "deel.com"
-    ],
-    "vendor_domains": [
-      "deel.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "5 best peos for startups pros and cons deel com",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "invoice-and-payment-faqs-lattice-help-center-97b19da48a69",
-    "title": "Invoice and Payment FAQs - Lattice Help Center",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Invoice and Payment FAQs - Lattice Help Center. Category: hr-payroll-recruiting. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://help.lattice.com/en-us/articles/15178866-invoice-and-payment-faqs",
-    "approved_domains": [
-      "help.lattice.com",
-      "lattice.com"
-    ],
-    "vendor_domains": [
-      "lattice.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "invoice and payment faqs lattice help center",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "about-apollo-credits-6ebe8a72f390",
-    "title": "About Apollo Credits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for About Apollo Credits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.apollo.io/pricing/about-credits",
-    "approved_domains": [
-      "apollo.io"
-    ],
-    "vendor_domains": [
-      "apollo.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "about apollo credits",
     "word_target": 2200
   },
   {
@@ -1052,51 +731,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "healthcare-decision-maker-phone-lists-apollo-io-d3182fc0240d",
-    "title": "Apollo Phone Healthcare Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Apollo Phone Healthcare Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.apollo.io/phone/healthcare-decision-makers-phones",
-    "approved_domains": [
-      "apollo.io"
-    ],
-    "vendor_domains": [
-      "apollo.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "healthcare decision maker phone lists apollo io",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "how-to-strategize-around-account-expansions-and-renewals-apollo-bb045f13bb0b",
-    "title": "Apollo Insights How Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Apollo Insights How Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.apollo.io/insights/how-to-strategize-around-account-expansions-and-renewals",
-    "approved_domains": [
-      "apollo.io"
-    ],
-    "vendor_domains": [
-      "apollo.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "how to strategize around account expansions and renewals apollo",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "how-should-you-bill-prospects-and-leads-apollo-fa9ffafff8e7",
-    "title": "Apollo Insights Billing Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Apollo Insights Billing Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.apollo.io/insights/billing-prospects-and-leads",
-    "approved_domains": [
-      "apollo.io"
-    ],
-    "vendor_domains": [
-      "apollo.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "how should you bill prospects and leads apollo",
-    "word_target": 2200
-  },
-  {
     "topic_id": "apollo-vs-zoominfo-pricing-features-data-compared-2026-bf3e9c91d5bb",
     "title": "Apollo Insights Vs Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Apollo Insights Vs Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1109,38 +743,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "apollo vs zoominfo pricing features data compared 2026",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "nooks-ai-dialer-apollo-outbound-sales-supercharged-4cda4227fd40",
-    "title": "Nooks AI Dialer + Apollo: Outbound Sales, Supercharged",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Nooks AI Dialer + Apollo: Outbound Sales, Supercharged. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://netlify.apollo.io/magazine/apollo-x-nooks-uniting-ai-powered-dialing-with-enriched-data",
-    "approved_domains": [
-      "apollo.io",
-      "netlify.apollo.io"
-    ],
-    "vendor_domains": [
-      "apollo.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "nooks ai dialer apollo outbound sales supercharged",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "plans-and-seats-gong-5ac362bb9ae6",
-    "title": "Plans and seats - Gong",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Plans and seats - Gong. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://help.gong.io/docs/plans-and-seats",
-    "approved_domains": [
-      "gong.io",
-      "help.gong.io"
-    ],
-    "vendor_domains": [
-      "gong.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "plans and seats gong",
     "word_target": 2200
   },
   {
@@ -1205,36 +807,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "revenue-operations-the-impact-of-revops-on-gtm-highspot-6a2f5919b84f",
-    "title": "Revenue Operations: The Impact of RevOps on GTM - Highspot",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Revenue Operations: The Impact of RevOps on GTM - Highspot. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.highspot.com/en-gb/blog/revenue-operations/",
-    "approved_domains": [
-      "highspot.com"
-    ],
-    "vendor_domains": [
-      "highspot.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "revenue operations the impact of revops on gtm highspot",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "sales-operations-the-driving-force-behind-gtm-teams-highspot-4ce2e8f97d32",
-    "title": "Sales Operations: The Driving Force Behind GTM Teams - Highspot",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Sales Operations: The Driving Force Behind GTM Teams - Highspot. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.highspot.com/en-gb/blog/sales-operations/",
-    "approved_domains": [
-      "highspot.com"
-    ],
-    "vendor_domains": [
-      "highspot.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "sales operations the driving force behind gtm teams highspot",
-    "word_target": 2200
-  },
-  {
     "topic_id": "seismic-pricing-plans-for-sales-enablement-growth-20dd9925230e",
     "title": "Seismic Pricing: Plans for Sales Enablement Growth",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Seismic Pricing: Plans for Sales Enablement Growth. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1247,21 +819,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "seismic pricing plans for sales enablement growth",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "product-descriptions-seismic-b327c824a0a0",
-    "title": "Seismic Legal Product Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Seismic Legal Product Pricing: Plans, Costs, and Limits. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.seismic.com/legal/product-descriptions/",
-    "approved_domains": [
-      "seismic.com"
-    ],
-    "vendor_domains": [
-      "seismic.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "product descriptions seismic",
     "word_target": 2200
   },
   {
@@ -1278,21 +835,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "pandadoc free plan guide help center",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "your-guide-to-the-pandadoc-14-day-trial-what-s-included-and-cb4b8f33af7d",
-    "title": "Pandadoc Blog Trial Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pandadoc Blog Trial Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.pandadoc.com/blog/pandadoc-trial-guide/",
-    "approved_domains": [
-      "pandadoc.com"
-    ],
-    "vendor_domains": [
-      "pandadoc.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "your guide to the pandadoc 14 day trial what s included and",
     "word_target": 2200
   },
   {
@@ -1341,21 +883,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "the-most-common-construction-contract-types-ironclad-a5e5d9a87a20",
-    "title": "Ironclad Resources Articles Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Ironclad Resources Articles Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/resources/articles/construction-contract-types",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "the most common construction contract types ironclad",
-    "word_target": 2200
-  },
-  {
     "topic_id": "how-much-does-contract-management-software-cost-ironclad-af2dbd3173f7",
     "title": "How Much Does Contract Management Software Cost? - Ironclad",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How Much Does Contract Management Software Cost? - Ironclad. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1368,51 +895,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "how much does contract management software cost ironclad",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "contract-renewals-realize-the-potential-ironclad-34f3e380d01b",
-    "title": "Contract Renewals: Realize the Potential - Ironclad",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Contract Renewals: Realize the Potential - Ironclad. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/journal/contract-process/contract-renewals",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "contract renewals realize the potential ironclad",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "renewal-order-forms-retain-more-customers-ironclad-3ec02e52f45b",
-    "title": "Ironclad Journal Contracts Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Ironclad Journal Contracts Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/journal/contracts/renewal-order-form",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "renewal order forms retain more customers ironclad",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "are-autorenewal-contracts-legal-ironclad-bcdb8d812fbe",
-    "title": "Are Autorenewal Contracts Legal? - Ironclad",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Are Autorenewal Contracts Legal? - Ironclad. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/journal/contract-management/are-autorenewal-contracts-legal",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "are autorenewal contracts legal ironclad",
     "word_target": 2200
   },
   {
@@ -1431,96 +913,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "enterprise-contracts-what-to-know-before-executing-ironclad-4cee12af2406",
-    "title": "Enterprise Contracts: What to Know Before Executing - Ironclad",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Enterprise Contracts: What to Know Before Executing - Ironclad. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/journal/contracts/enterprise-contract",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "enterprise contracts what to know before executing ironclad",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "negotiating-saas-contracts-ironclad-fd5bc1a0ca44",
-    "title": "Ironclad Journal Contract Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Ironclad Journal Contract Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://ironcladapp.com/journal/contract-process/negotiating-saas-contracts",
-    "approved_domains": [
-      "ironcladapp.com"
-    ],
-    "vendor_domains": [
-      "ironcladapp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "negotiating saas contracts ironclad",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "juro-ai-fair-usage-limits-aca1166b5039",
-    "title": "Juro Terms AI Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Juro Terms AI Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/terms/ai-fair-usage-limits",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "juro ai fair usage limits",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "new-in-juro-product-release-updates-in-august-2026-5da068f3d33b",
-    "title": "New in Juro: product release updates in August 2026",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for New in Juro: product release updates in August 2026. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/product-updates/august-2026",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "new in juro product release updates in august 2026",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "social-media-management-contract-template-free-to-use-juro-288643beb5db",
-    "title": "Social media management contract template - free to use - Juro",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Social media management contract template - free to use - Juro. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/contract-templates/social-media-management-contract",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "social media management contract template free to use juro",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "the-playbook-the-blueprint-to-your-money-machine-juro-d5a21755ff5e",
-    "title": "The playbook: the blueprint to your money machine - Juro",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for The playbook: the blueprint to your money machine - Juro. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/blog/sales-playbook-b2b-scaling",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "the playbook the blueprint to your money machine juro",
-    "word_target": 2200
-  },
-  {
     "topic_id": "juro-pricing-that-works-for-all-teams-bb419ca40494",
     "title": "Juro That Works Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Juro That Works Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1533,81 +925,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "juro pricing that works for all teams",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "free-actor-agreement-template-juro-d171505045bd",
-    "title": "Free Actor Agreement Template - Juro",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Free Actor Agreement Template - Juro. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/contract-templates/actor-contract",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "free actor agreement template juro",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "juro-the-chancery-lane-project-5919ec601568",
-    "title": "Juro Blog Net Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Juro Blog Net Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://juro.com/blog/net-zero-contracts",
-    "approved_domains": [
-      "juro.com"
-    ],
-    "vendor_domains": [
-      "juro.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "juro the chancery lane project",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "4-security-stipulations-to-demand-linksquares-b8e253162987",
-    "title": "4 Security Stipulations to Demand - LinkSquares",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for 4 Security Stipulations to Demand - LinkSquares. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://linksquares.com/inhouse-insights/4-security-stipulations-to-demand/",
-    "approved_domains": [
-      "linksquares.com"
-    ],
-    "vendor_domains": [
-      "linksquares.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "4 security stipulations to demand linksquares",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "best-enterprise-clm-software-2026-linksquares-com-fd851a4d0001",
-    "title": "Best Enterprise CLM Software 2026 - linksquares.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Best Enterprise CLM Software 2026 - linksquares.com. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://linksquares.com/inhouse-insights/best-enterprise-contract-management-systems/",
-    "approved_domains": [
-      "linksquares.com"
-    ],
-    "vendor_domains": [
-      "linksquares.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "best enterprise clm software 2026 linksquares com",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "6-common-types-of-vendor-contracts-linksquares-com-b4a4be5f94a7",
-    "title": "6 Common Types of Vendor Contracts - linksquares.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for 6 Common Types of Vendor Contracts - linksquares.com. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://linksquares.com/inhouse-insights/6-most-common-types-of-vendor-contracts/",
-    "approved_domains": [
-      "linksquares.com"
-    ],
-    "vendor_domains": [
-      "linksquares.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "6 common types of vendor contracts linksquares com",
     "word_target": 2200
   },
   {
@@ -1626,52 +943,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "will-webflow-s-2025-pricing-changes-push-freelancers-out-f06aa8bcdee2",
-    "title": "Will Webflow’s 2025 Pricing Changes Push Freelancers Out?",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Will Webflow’s 2025 Pricing Changes Push Freelancers Out?. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://community.webflow.com/ask-answer/post/will-webflow-s-2025-pricing-changes-push-freelancers-out-t6MAE0EmOBObb8P",
-    "approved_domains": [
-      "community.webflow.com",
-      "webflow.com"
-    ],
-    "vendor_domains": [
-      "webflow.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "will webflow s 2025 pricing changes push freelancers out",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348",
-    "title": "Responsive Plan/Pricing Comparison Table - Webflow",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Responsive Plan/Pricing Comparison Table - Webflow. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://webflow.com/made-in-webflow/website/plan-comparison-table",
-    "approved_domains": [
-      "webflow.com"
-    ],
-    "vendor_domains": [
-      "webflow.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "responsive plan pricing comparison table webflow",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "pricing-plan-selector-webflow-0eaaf76e1bd0",
-    "title": "Pricing Plan Selector - Webflow",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pricing Plan Selector - Webflow. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://webflow.com/made-in-webflow/website/pricing-plan-selector",
-    "approved_domains": [
-      "webflow.com"
-    ],
-    "vendor_domains": [
-      "webflow.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "pricing plan selector webflow",
-    "word_target": 2200
-  },
-  {
     "topic_id": "framer-help-framer-site-plans-overview-1e57d257d53f",
     "title": "Framer Help: Framer site plans overview",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Framer Help: Framer site plans overview. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1684,36 +955,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "framer help framer site plans overview",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "pricing-compare-free-component-for-framer-194c06864281",
-    "title": "Pricing & Compare — Free Component for Framer",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pricing & Compare — Free Component for Framer. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.framer.com/marketplace/components/pricing-compare/",
-    "approved_domains": [
-      "framer.com"
-    ],
-    "vendor_domains": [
-      "framer.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "pricing compare free component for framer",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "pricing-components-for-framer-8cecd0874c8a",
-    "title": "Pricing Components for Framer",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pricing Components for Framer. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.framer.com/marketplace/components/tags/pricing/",
-    "approved_domains": [
-      "framer.com"
-    ],
-    "vendor_domains": [
-      "framer.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "pricing components for framer",
     "word_target": 2200
   },
   {
@@ -1732,66 +973,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "framer-help-understanding-bandwidth-usage-e403719a9b8e",
-    "title": "Framer Help: Understanding bandwidth usage",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Framer Help: Understanding bandwidth usage. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.framer.com/help/articles/understanding-bandwidth-usage/",
-    "approved_domains": [
-      "framer.com"
-    ],
-    "vendor_domains": [
-      "framer.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "framer help understanding bandwidth usage",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
-    "title": "Trim or Cut Your WAV for Free Online - descript.com",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Trim or Cut Your WAV for Free Online - descript.com. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.descript.com/tools/trim-wav",
-    "approved_domains": [
-      "descript.com"
-    ],
-    "vendor_domains": [
-      "descript.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "trim or cut your wav for free online descript com",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
-    "title": "Descript Blog Article Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Descript Blog Article Pricing: Plans, Costs, and Limits. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.descript.com/blog/article/what-is-value-for-value-v4v",
-    "approved_domains": [
-      "descript.com"
-    ],
-    "vendor_domains": [
-      "descript.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "value for value podcasting what it is and who it suitspodcast editing",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "podcast-editing-software-record-edit-publish-descript-3c414d297ba9",
-    "title": "Descript Podcasting Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Descript Podcasting Pricing: Plans, Costs, and Limits. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.descript.com/podcasting",
-    "approved_domains": [
-      "descript.com"
-    ],
-    "vendor_domains": [
-      "descript.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "podcast editing software record edit publish descript",
-    "word_target": 2200
-  },
-  {
     "topic_id": "descript-pricing-plans-for-every-creator-free-to-start-d29d8615675c",
     "title": "Descript Every Creator Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Descript Every Creator Pricing: Plans, Costs, and Limits. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1807,10 +988,41 @@
     "word_target": 2200
   },
   {
-    "topic_id": "descript-ai-video-audio-text-based-editor-try-free-1ccda96db616",
-    "title": "Descript: AI Video & Audio Text-based Editor — Try Free",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Descript: AI Video & Audio Text-based Editor — Try Free. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.descript.com/?lmref=_W52Pg",
+    "topic_id": "best-sales-pricing-strategy-examples-pipedrive-7a1f8c1ae74e",
+    "title": "Pipedrive En Blog Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Pipedrive En Blog Pricing: Plans, Costs, and Limits. Category: crm-sales. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.pipedrive.com/en/blog/sales-price-strategy",
+    "approved_domains": [
+      "pipedrive.com"
+    ],
+    "vendor_domains": [
+      "pipedrive.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "best sales pricing strategy examples pipedrive",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "api-pricing-and-credits-docs-apollo-io-0256dd41d273",
+    "title": "API Pricing and Credits - docs.apollo.io",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for API Pricing and Credits - docs.apollo.io. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://docs.apollo.io/docs/api-pricing",
+    "approved_domains": [
+      "apollo.io",
+      "docs.apollo.io"
+    ],
+    "vendor_domains": [
+      "apollo.io"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "api pricing and credits docs apollo io",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
+    "title": "YouTube sponsorship rates: How to price brand deals - DescriptMarketing strategy: How to build a digital plan that worksTikTok stats to guide your content strategy - DescriptAI video summarizer: 10 tools compared for accuracy - Descript",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for YouTube sponsorship rates: How to price brand deals - DescriptMarketing strategy: How to build a digital plan that worksTikTok stats to guide your content strategy - DescriptAI video summarizer: 10 tools compared for accuracy - Descript. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.descript.com/blog/article/how-much-should-you-charge-for-youtube-sponsorship",
     "approved_domains": [
       "descript.com"
     ],
@@ -1818,7 +1030,112 @@
       "descript.com"
     ],
     "additional_source_urls": [],
-    "primary_keyword": "descript ai video audio text based editor try free",
+    "primary_keyword": "youtube sponsorship rates how to price brand deals descriptmarketing strategy how to",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "wistia-pricing-free-business-and-enterprise-plans-93e5a67b46e1",
+    "title": "Wistia Free Business Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Wistia Free Business Pricing: Plans, Costs, and Limits. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://wistia.com/pricing",
+    "approved_domains": [
+      "wistia.com"
+    ],
+    "vendor_domains": [
+      "wistia.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "wistia pricing free business and enterprise plans",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "plans-features-pricing-fivetran-56e0b960f53a",
+    "title": "Fivetran Features Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Fivetran Features Pricing: Plans, Costs, and Limits. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.fivetran.com/pricing/features",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "plans features pricing fivetran",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "usage-based-pricing-updates-2025-fivetran-com-eda28f80bacb",
+    "title": "Usage-Based Pricing Updates 2025 - fivetran.com",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Usage-Based Pricing Updates 2025 - fivetran.com. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://fivetran.com/docs/core-concepts/usage-based-pricing/pricing-updates/2025-pricing-faq",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "usage based pricing updates 2025 fivetran com",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "does-the-fivetran-free-plan-provide-the-same-data-security-as-fb1c1bf25c6b",
+    "title": "Fivetran Docs Core Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Fivetran Docs Core Pricing: Plans, Costs, and Limits. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://fivetran.com/docs/core-concepts/usage-based-pricing/troubleshooting/free-plan-data-security",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "does the fivetran free plan provide the same data security as",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "fivetran-pricing-a-simple-guide-with-visuals-and-video-3a49c5810275",
+    "title": "Fivetran pricing: A simple guide with visuals and video",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Fivetran pricing: A simple guide with visuals and video. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.fivetran.com/blog/fivetran-pricing-a-simple-guide-with-visuals",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "fivetran pricing a simple guide with visuals and video",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "fivetran-usage-based-pricing-datasheet-fivetran-a9980e548f15",
+    "title": "Fivetran Resources Datasheets Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Fivetran Resources Datasheets Pricing: Plans, Costs, and Limits. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.fivetran.com/resources/datasheets/fivetran-usage-based-pricing",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "fivetran usage based pricing datasheet fivetran",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "rudderstack-pricing-get-more-from-your-customer-data-583dc6348c4a",
+    "title": "Rudderstack Your Customer Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Rudderstack Your Customer Pricing: Plans, Costs, and Limits. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.rudderstack.com/pricing/",
+    "approved_domains": [
+      "rudderstack.com"
+    ],
+    "vendor_domains": [
+      "rudderstack.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "rudderstack pricing get more from your customer data",
     "word_target": 2200
   }
 ]

@@ -10139,14 +10139,14 @@
       "primary_keyword": "responsive plan pricing comparison table webflow",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://webflow.com/made-in-webflow/website/plan-comparison-table"
       ],
       "official_source_urls": [
         "https://webflow.com/made-in-webflow/website/plan-comparison-table"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "webflow-for-educators-discount-deprecation-4164fa21e9ce",
@@ -10193,14 +10193,14 @@
       "primary_keyword": "pricing plan selector webflow",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://webflow.com/made-in-webflow/website/pricing-plan-selector"
       ],
       "official_source_urls": [
         "https://webflow.com/made-in-webflow/website/pricing-plan-selector"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "introducing-webflow-foundations-webflow-updates-2b3b7222ead2",
@@ -10327,14 +10327,14 @@
       "primary_keyword": "pricing compare free component for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-compare/"
       ],
       "official_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-compare/"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-components-for-framer-8cecd0874c8a",
@@ -10342,14 +10342,14 @@
       "primary_keyword": "pricing components for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/tags/pricing/"
       ],
       "official_source_urls": [
         "https://www.framer.com/marketplace/components/tags/pricing/"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-section-1-component-for-framer-659d78199612",
@@ -10357,14 +10357,14 @@
       "primary_keyword": "pricing section 1 component for framer",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:45:07.644837+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-section-1/"
       ],
       "official_source_urls": [
         "https://www.framer.com/marketplace/components/pricing-section-1/"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-plan-card-free-component-for-framer-77ebf0997559",
@@ -10521,14 +10521,14 @@
       "primary_keyword": "trim or cut your wav for free online descript com",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.descript.com/tools/trim-wav"
       ],
       "official_source_urls": [
         "https://www.descript.com/tools/trim-wav"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "view-and-manage-your-drive-subscription-descript-help-center-78becfccca8c",
@@ -10549,14 +10549,14 @@
       "primary_keyword": "add subtitles to your m4v for free online descript com",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.descript.com/tools/add-subtitles-to-m4v"
       ],
       "official_source_urls": [
         "https://www.descript.com/tools/add-subtitles-to-m4v"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "value-for-value-podcasting-what-it-is-and-who-it-suitspodcast-editing--c38bc60f4f4e",
@@ -10650,14 +10650,14 @@
       "primary_keyword": "free online video editor edit video like a doc descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.descript.com/tools/video-editor"
       ],
       "official_source_urls": [
         "https://www.descript.com/tools/video-editor"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "top-ups-buy-additional-media-minutes-and-ai-credits-e2c04d49f557",
@@ -10678,14 +10678,14 @@
       "primary_keyword": "subtitle generator free audio to subtitles descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.descript.com/tools/subtitles-generator"
       ],
       "official_source_urls": [
         "https://www.descript.com/tools/subtitles-generator"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
@@ -10693,14 +10693,14 @@
       "primary_keyword": "free text to speech voice generator ai descript",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://www.descript.com/tools/text-to-speech"
       ],
       "official_source_urls": [
         "https://www.descript.com/tools/text-to-speech"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "how-billing-works-in-descript-descript-help-center-e83160944280",
@@ -11433,6 +11433,398 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.fivetran.com/resources/videos/understand-pricing-monthly-active-rows-explained"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rudderstack-pricing-get-more-from-your-customer-data-583dc6348c4a",
+      "title": "RudderStack Pricing | Get more from your customer data",
+      "primary_keyword": "rudderstack pricing get more from your customer data",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.rudderstack.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "request-a-quote-for-rudderstack-enterprise-rudderstack-f821a4523c94",
+      "title": "Request a Quote for RudderStack Enterprise | RudderStack",
+      "primary_keyword": "request a quote for rudderstack enterprise rudderstack",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/enterprise-quote/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-v2-destination-resources-rudderstack-com-ce5aad79309f",
+      "title": "Salesforce v2 Destination - resources.rudderstack.com",
+      "primary_keyword": "salesforce v2 destination resources rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://resources.rudderstack.com/docs/releases/salesforce-v2/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "master-service-agreement-rudderstack-f25a76bc329d",
+      "title": "Master Service Agreement | RudderStack",
+      "primary_keyword": "master service agreement rudderstack",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/master-service-agreement/2021-06-08/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "managing-concerns-about-event-volume-rudderstack-com-fb02402b3f7d",
+      "title": "Managing concerns about event volume - rudderstack.com",
+      "primary_keyword": "managing concerns about event volume rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/blog/managing-event-volume/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "attribution-rudderstack-docs-f2029b63e721",
+      "title": "Attribution | RudderStack Docs",
+      "primary_keyword": "attribution rudderstack docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/destinations/streaming-destinations/attribution/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-clarity-rudderstack-docs-2a3869dd548e",
+      "title": "Microsoft Clarity | RudderStack Docs",
+      "primary_keyword": "microsoft clarity rudderstack docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/destinations/streaming-destinations/microsoft-clarity/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rudderstack-plans-comparison-guide-rudderstack-docs-fbbec362e89b",
+      "title": "RudderStack Plans Comparison Guide | RudderStack Docs",
+      "primary_keyword": "rudderstack plans comparison guide rudderstack docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/dashboard-guides/billings-plans/plan-comparison/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "30-day-growth-plan-trial-rudderstack-docs-3830ce99a23d",
+      "title": "30-Day Growth Plan Trial | RudderStack Docs",
+      "primary_keyword": "30 day growth plan trial rudderstack docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/dashboard-guides/billings-plans/growth-trial/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "segment-vs-tealium-rudderstack-com-b56ba3e1af21",
+      "title": "Segment vs Tealium - rudderstack.com",
+      "primary_keyword": "segment vs tealium rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/competitors/segment-vs-tealium/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "integrate-your-amp-pages-with-user-com-a730f5ba844f",
+      "title": "Integrate your AMP pages with User.com",
+      "primary_keyword": "integrate your amp pages with user com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/integration/user-com/integrate-your-amp-pages-with-user-com/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "integrate-your-ruby-app-with-iterable-rudderstack-com-935ed9f7d95a",
+      "title": "Integrate your Ruby app with Iterable - rudderstack.com",
+      "primary_keyword": "integrate your ruby app with iterable rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/integration/iterable/integrate-your-ruby-app-with-iterable/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "integrate-your-go-app-with-keen-io-de5c1d2ae91f",
+      "title": "Integrate your Go app with Keen.io",
+      "primary_keyword": "integrate your go app with keen io",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/integration/keen-io/integrate-your-go-app-with-keen-io/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "www-rudderstack-com-2a59db490d91",
+      "title": "www.rudderstack.com",
+      "primary_keyword": "www rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/dashboard-guides/billings-plans/growth-trial/index.md"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "resources-rudderstack-com-f8e2f6fdd5c6",
+      "title": "resources.rudderstack.com",
+      "primary_keyword": "resources rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://resources.rudderstack.com/docs/transformations/manage/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-ultimate-guide-to-snowflake-pricing-rudderstack-com-cb0a79c45919",
+      "title": "The Ultimate Guide to Snowflake Pricing - rudderstack.com",
+      "primary_keyword": "the ultimate guide to snowflake pricing rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/blog/snowflake-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "trengo-rudderstack-docs-5c8fc458fa35",
+      "title": "Trengo | RudderStack Docs",
+      "primary_keyword": "trengo rudderstack docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/docs/destinations/streaming-destinations/trengo/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learning-center-rudderstack-b90f278b34d2",
+      "title": "Learning Center - RudderStack",
+      "primary_keyword": "learning center rudderstack",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/learn/growth/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "data-activation-with-braze-snowflake-and-rudderstack-1ffd71cb5744",
+      "title": "Data Activation With Braze, Snowflake, and RudderStack",
+      "primary_keyword": "data activation with braze snowflake and rudderstack",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/webinars/data-activation-with-braze-snowflake-and-rudderstack/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "integrate-ortto-source-with-leanplum-rudderstack-com-2c3df65fa358",
+      "title": "Integrate Ortto (Source) with Leanplum - rudderstack.com",
+      "primary_keyword": "integrate ortto source with leanplum rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/integration/leanplum/integrate-ortto-source-with-leanplum/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "integrate-braze-with-salesforce-pardot-rudderstack-com-3042a37e0842",
+      "title": "Integrate Braze with Salesforce Pardot - rudderstack.com",
+      "primary_keyword": "integrate braze with salesforce pardot rudderstack com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rudderstack.com/integration/salesforce-pardot/integrate-braze-with-salesforce-pardot/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "people-centric-advertising-made-smarter-mparticle-843cbc60c3e3",
+      "title": "People-centric advertising, made smarter - mParticle",
+      "primary_keyword": "people centric advertising made smarter mparticle",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mparticle.com/customers/gilt-attribution/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "getting-started-mparticle-c7f89374c994",
+      "title": "Getting Started - mParticle",
+      "primary_keyword": "getting started mparticle",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/guides/analytics/analyses/segmentation-basics/getting-started/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "audience-docs-mparticle-com-5072ec868268",
+      "title": "Audience - docs.mparticle.com",
+      "primary_keyword": "audience docs mparticle com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/integrations/dynamic-yield/audience/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "boost-customer-lifetime-value-mparticle-ff1f2ef25bae",
+      "title": "Boost Customer Lifetime Value - mParticle",
+      "primary_keyword": "boost customer lifetime value mparticle",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mparticle.com/solutions/customer-lifetime-value/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "installreferrerhelper-installreferrercallback-mparticle-efd8d0aef709",
+      "title": "InstallReferrerHelper.InstallReferrerCallback (mParticle ...",
+      "primary_keyword": "installreferrerhelper installreferrercallback mparticle",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/developers/sdk/android/javadocs/com/mparticle/InstallReferrerHelper.InstallReferrerCallback.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sessionendevent-mparticle-firehose-java-sdk-reference-88048735c33b",
+      "title": "SessionEndEvent (mParticle Firehose Java SDK Reference)",
+      "primary_keyword": "sessionendevent mparticle firehose java sdk reference",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/developers/partners/firehose/javadocs/com/mparticle/sdk/model/eventprocessing/SessionEndEvent.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mparticleuser-class-reference-aee220a6123f",
+      "title": "MParticleUser Class Reference",
+      "primary_keyword": "mparticleuser class reference",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mparticle.com/developers/sdk/ios/appledocs/Classes/MParticleUser.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-data-platform-home-c2b592351d46",
+      "title": "Customer Data Platform - Home",
+      "primary_keyword": "customer data platform home",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mparticle.com/legal/website-terms-of-service"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "real-time-data-the-secret-ingredient-to-qsr-loyalty-growth-0d5b669c3388",
+      "title": "Real-Time Data: The Secret Ingredient to QSR Loyalty Growth ...",
+      "primary_keyword": "real time data the secret ingredient to qsr loyalty growth",
+      "category": "data-integration",
+      "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.mparticle.com/blog/real-time-data-in-qsr-loyalty/"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."

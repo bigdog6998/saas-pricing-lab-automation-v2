@@ -35804,6 +35804,1643 @@
       },
       "previous_hash": "239680de02e9c86aa5891470137e3804d77d0c9f627927aa94186d633de3fa57",
       "event_hash": "e473c65213e173ca94074deac083bb4a593699dbd0894f6d00b74b59ed7486b6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e473c65213e173ca94074deac083bb4a593699dbd0894f6d00b74b59ed7486b6",
+      "event_hash": "62cf25ab1ee86a2d4064b3bec78d90043d8a98a1df6617ee7770b382812094a4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:airbyte.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "62cf25ab1ee86a2d4064b3bec78d90043d8a98a1df6617ee7770b382812094a4",
+      "event_hash": "3a7656ce9bdc9e0b11b478e03481d1e19bb8303e50c1a0797b92178992a2eb56"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com/pricing Hightouch reverse ETL pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3a7656ce9bdc9e0b11b478e03481d1e19bb8303e50c1a0797b92178992a2eb56",
+      "event_hash": "c1e266d8b2c987a771b31b11cc41389d48b49211cfedf8ef82fec2f3b13632c5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c1e266d8b2c987a771b31b11cc41389d48b49211cfedf8ef82fec2f3b13632c5",
+      "event_hash": "2cbadf14f6c8d1123119e713c0f90a8a8dda6b0ab560b78b680ddb28168c718a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2cbadf14f6c8d1123119e713c0f90a8a8dda6b0ab560b78b680ddb28168c718a",
+      "event_hash": "719427cf45f35a232f8ea962a56039096113611c5abcf1ed000445ba66fcaa17"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "719427cf45f35a232f8ea962a56039096113611c5abcf1ed000445ba66fcaa17",
+      "event_hash": "495a5da92a1b2c672231773f44f74c6776873820d0d5d8e97ed10f1e4acb1b80"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "495a5da92a1b2c672231773f44f74c6776873820d0d5d8e97ed10f1e4acb1b80",
+      "event_hash": "dacf07ac579492541eca3961da87bc9a3a595eb94bd87200fe4d0c96245b56bc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:17.577414+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dacf07ac579492541eca3961da87bc9a3a595eb94bd87200fe4d0c96245b56bc",
+      "event_hash": "714139e135394b205ba022486ad0d611fd0fe547e6409e252ef830b58dbe9ab8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "714139e135394b205ba022486ad0d611fd0fe547e6409e252ef830b58dbe9ab8",
+      "event_hash": "66020e44b9022d7335a9826acc03f83f109dd252e7c44845a6debfcff6d54896"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "66020e44b9022d7335a9826acc03f83f109dd252e7c44845a6debfcff6d54896",
+      "event_hash": "f0790b9e76b94420f2df61bae2cd5d20bc33938b5ecb151f93a9d9fcdc8fd9c2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hightouch.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "f0790b9e76b94420f2df61bae2cd5d20bc33938b5ecb151f93a9d9fcdc8fd9c2",
+      "event_hash": "e85e0d10d6203e4853332a4ebbb6dad78b4dd30e49a0a4cf0930a97108b98a9e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com/pricing Census data activation pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e85e0d10d6203e4853332a4ebbb6dad78b4dd30e49a0a4cf0930a97108b98a9e",
+      "event_hash": "801d9ff85589a9eeb7f2ebef6dcbc498db93f0ce8fb6248f754c06331fc18cf8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "801d9ff85589a9eeb7f2ebef6dcbc498db93f0ce8fb6248f754c06331fc18cf8",
+      "event_hash": "c8c9cecd22bf9bee6f897449f29b4f737328ed1ae887d8ade975a4bdd12d02ea"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c8c9cecd22bf9bee6f897449f29b4f737328ed1ae887d8ade975a4bdd12d02ea",
+      "event_hash": "33869ba74b30559106d63c4618f502dbe9d8dd3537fc8728505eacf97140a72e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "33869ba74b30559106d63c4618f502dbe9d8dd3537fc8728505eacf97140a72e",
+      "event_hash": "c317839454bda7c83a56cca186f8bb2d15da2531f911146783be6b4373d52d0b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:25.773804+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c317839454bda7c83a56cca186f8bb2d15da2531f911146783be6b4373d52d0b",
+      "event_hash": "92fbbc296b62bb073edaf79fa5b0971c970344ce54de3b8fd0c606376c0b7f30"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "92fbbc296b62bb073edaf79fa5b0971c970344ce54de3b8fd0c606376c0b7f30",
+      "event_hash": "8a0b03ce2c15492548e0c071ee5f229c7afc0b2eddb6b6c6313d687808807f86"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8a0b03ce2c15492548e0c071ee5f229c7afc0b2eddb6b6c6313d687808807f86",
+      "event_hash": "98dba1699b810c68a207457a832fe56e651728f67987d257ea377b74f2a50b35"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "98dba1699b810c68a207457a832fe56e651728f67987d257ea377b74f2a50b35",
+      "event_hash": "116f3818973610f566d2e59fed55c5440e295c80d86028307a8601585b4a181f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:census.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "116f3818973610f566d2e59fed55c5440e295c80d86028307a8601585b4a181f",
+      "event_hash": "79a043945fe0d8a0d1ef232c9d7a1370f0f8c0a729830e5c017ab606dec7050a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rudderstack.com/pricing RudderStack customer data platform pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "79a043945fe0d8a0d1ef232c9d7a1370f0f8c0a729830e5c017ab606dec7050a",
+      "event_hash": "9214d62002bc1322412a1fa04d24e97d38946da9ecf3853edac609585414d75a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rudderstack.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9214d62002bc1322412a1fa04d24e97d38946da9ecf3853edac609585414d75a",
+      "event_hash": "13ce7349ffd98490c3db8cb6a716722e6e8dae02be75fa9ccaae211c10854977"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rudderstack.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "13ce7349ffd98490c3db8cb6a716722e6e8dae02be75fa9ccaae211c10854977",
+      "event_hash": "4e42b68d5a661c0a247df35f8bb2f162b884d68f3f0284b7a263b5a1c5f570fa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:33.806364+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rudderstack.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4e42b68d5a661c0a247df35f8bb2f162b884d68f3f0284b7a263b5a1c5f570fa",
+      "event_hash": "35b1b1603f33060ea98ecf8dcbe501bb3e8d4e0ea2336a5869776dc181a0ff31"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rudderstack-pricing-get-more-from-your-customer-data-583dc6348c4a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "35b1b1603f33060ea98ecf8dcbe501bb3e8d4e0ea2336a5869776dc181a0ff31",
+      "event_hash": "dc42ae6a323d9285e3bba714130b477b28226b9197610e685d211b9a6d5a5002"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "request-a-quote-for-rudderstack-enterprise-rudderstack-f821a4523c94",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "dc42ae6a323d9285e3bba714130b477b28226b9197610e685d211b9a6d5a5002",
+      "event_hash": "502007a61395f64df04cc532d23a9cbfe2dca54266ea0c5459685f1984c05741"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salesforce-v2-destination-resources-rudderstack-com-ce5aad79309f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "502007a61395f64df04cc532d23a9cbfe2dca54266ea0c5459685f1984c05741",
+      "event_hash": "0dbf7d4c284f4a65f95c60ff8b234f932010881a63b2928b85c50b0aa0fec005"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "master-service-agreement-rudderstack-f25a76bc329d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0dbf7d4c284f4a65f95c60ff8b234f932010881a63b2928b85c50b0aa0fec005",
+      "event_hash": "4ba354b9b1405bd149f8f871c81ed6a03b4f3285e4155dc332d6df98f81cb19b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "managing-concerns-about-event-volume-rudderstack-com-fb02402b3f7d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4ba354b9b1405bd149f8f871c81ed6a03b4f3285e4155dc332d6df98f81cb19b",
+      "event_hash": "36c8a9013a35ebf484e9325e4a486be0d28d5638a6e7ac88380101d4c5f3dc9b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "attribution-rudderstack-docs-f2029b63e721",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "36c8a9013a35ebf484e9325e4a486be0d28d5638a6e7ac88380101d4c5f3dc9b",
+      "event_hash": "7638e85f0200ab19f417ddb717e26cca8f79353fbcfe499bdae11fc4c974fba8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "microsoft-clarity-rudderstack-docs-2a3869dd548e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7638e85f0200ab19f417ddb717e26cca8f79353fbcfe499bdae11fc4c974fba8",
+      "event_hash": "e50189386f8921400d88ca6d5bec2ec893b89f0185cef21459de5e6dd8a01bf7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rudderstack-plans-comparison-guide-rudderstack-docs-fbbec362e89b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e50189386f8921400d88ca6d5bec2ec893b89f0185cef21459de5e6dd8a01bf7",
+      "event_hash": "b3a98d4c74976d584a20a408077d2bba72cd155d2ac359c59e5e8cfcdcf59e96"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "30-day-growth-plan-trial-rudderstack-docs-3830ce99a23d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b3a98d4c74976d584a20a408077d2bba72cd155d2ac359c59e5e8cfcdcf59e96",
+      "event_hash": "954abc5fb67e9282dd645c9be1db441fe1e0e1b1441ee0910c2c43baaa4ce958"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "segment-vs-tealium-rudderstack-com-b56ba3e1af21",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "954abc5fb67e9282dd645c9be1db441fe1e0e1b1441ee0910c2c43baaa4ce958",
+      "event_hash": "34669d0616078368e0453ec65b2556dde9e501c829340f72771c466babfd6006"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "integrate-your-amp-pages-with-user-com-a730f5ba844f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "34669d0616078368e0453ec65b2556dde9e501c829340f72771c466babfd6006",
+      "event_hash": "b21e37ece5f1900bca58aafda87a6b42a5c683831c885e86e1c0095275ed21d2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "integrate-your-ruby-app-with-iterable-rudderstack-com-935ed9f7d95a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b21e37ece5f1900bca58aafda87a6b42a5c683831c885e86e1c0095275ed21d2",
+      "event_hash": "752556d2bf818950afa9efbacfe6e5ebe721ba9df440cb157221d8566e35118d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "integrate-your-go-app-with-keen-io-de5c1d2ae91f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "752556d2bf818950afa9efbacfe6e5ebe721ba9df440cb157221d8566e35118d",
+      "event_hash": "133bc07fb5a282b98f90091cb1fdcf6e3f3ad47d9a09e1afe290a8624cd08ea2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "www-rudderstack-com-2a59db490d91",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "133bc07fb5a282b98f90091cb1fdcf6e3f3ad47d9a09e1afe290a8624cd08ea2",
+      "event_hash": "3b0d24986b1ca33b0792ca41e4973b8f4e98bdfa1f7fc3796d8520de7ba6c4bd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "resources-rudderstack-com-f8e2f6fdd5c6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3b0d24986b1ca33b0792ca41e4973b8f4e98bdfa1f7fc3796d8520de7ba6c4bd",
+      "event_hash": "5689ee1ebdc1c0fad730dfaa07af002ffb9957f96cdbea96f97e78860e4b340e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-ultimate-guide-to-snowflake-pricing-rudderstack-com-cb0a79c45919",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5689ee1ebdc1c0fad730dfaa07af002ffb9957f96cdbea96f97e78860e4b340e",
+      "event_hash": "8104b8f9a04f24b0df55862ffdb482ed3a26fdb0de3e7026ba94a0e8d2d06e8a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "trengo-rudderstack-docs-5c8fc458fa35",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8104b8f9a04f24b0df55862ffdb482ed3a26fdb0de3e7026ba94a0e8d2d06e8a",
+      "event_hash": "33732a64f003a63b9c69db68c2da4c4c9b5fd7803418d9730c0383893f69d15c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "learning-center-rudderstack-b90f278b34d2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "33732a64f003a63b9c69db68c2da4c4c9b5fd7803418d9730c0383893f69d15c",
+      "event_hash": "eb648bfceb012b871273ace2fb93ccfc64e3a75089b1352607fe8b8a2597a8e2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "data-activation-with-braze-snowflake-and-rudderstack-1ffd71cb5744",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "eb648bfceb012b871273ace2fb93ccfc64e3a75089b1352607fe8b8a2597a8e2",
+      "event_hash": "0e2fcb51c142376e026db869f44c80b0bdf075fd422ff0749f4247a90cb3dde3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "integrate-ortto-source-with-leanplum-rudderstack-com-2c3df65fa358",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0e2fcb51c142376e026db869f44c80b0bdf075fd422ff0749f4247a90cb3dde3",
+      "event_hash": "9099261019f2fbb006780b5f4ac279e4cdb621bd0f0dfa3b2f163c81bd8209fb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "integrate-braze-with-salesforce-pardot-rudderstack-com-3042a37e0842",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9099261019f2fbb006780b5f4ac279e4cdb621bd0f0dfa3b2f163c81bd8209fb",
+      "event_hash": "9d92c5a698dd139442a418924af54d5c320bd8140d70fb0094d6a979c7ee48ce"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "people-centric-advertising-made-smarter-mparticle-843cbc60c3e3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9d92c5a698dd139442a418924af54d5c320bd8140d70fb0094d6a979c7ee48ce",
+      "event_hash": "1785f6d6f8d91f2ad05b183a10e16e9ba0c9a2f535ca7b82b7220ab513ed7524"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "getting-started-mparticle-c7f89374c994",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1785f6d6f8d91f2ad05b183a10e16e9ba0c9a2f535ca7b82b7220ab513ed7524",
+      "event_hash": "fcf7ec4164f188aafa4bc74c625d2e829bb8885dae1ddc9d1736cf870168bfea"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "audience-docs-mparticle-com-5072ec868268",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fcf7ec4164f188aafa4bc74c625d2e829bb8885dae1ddc9d1736cf870168bfea",
+      "event_hash": "9aad4420c1845962cdc748756c6307114f358b48145ebfb6b84a0478f0d2f039"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "boost-customer-lifetime-value-mparticle-ff1f2ef25bae",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9aad4420c1845962cdc748756c6307114f358b48145ebfb6b84a0478f0d2f039",
+      "event_hash": "c5a6f320cb7e06b2b21429c475750fa4acab998677194a07c6653360f1f6d0b1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "installreferrerhelper-installreferrercallback-mparticle-efd8d0aef709",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c5a6f320cb7e06b2b21429c475750fa4acab998677194a07c6653360f1f6d0b1",
+      "event_hash": "b4b5e02c2b175457e871c99ca805a1b60f94883911c7167d15f93d7ff7b4a901"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sessionendevent-mparticle-firehose-java-sdk-reference-88048735c33b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b4b5e02c2b175457e871c99ca805a1b60f94883911c7167d15f93d7ff7b4a901",
+      "event_hash": "6f4e8678217d60d033d44387902faa35bba71dbfbe9e8004ffbf74464f4586c8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "mparticleuser-class-reference-aee220a6123f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6f4e8678217d60d033d44387902faa35bba71dbfbe9e8004ffbf74464f4586c8",
+      "event_hash": "4158e7d7923bd9d1ca52ede6d2108f5f64c0c81c88794942d5936208b5d482ed"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "customer-data-platform-home-c2b592351d46",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4158e7d7923bd9d1ca52ede6d2108f5f64c0c81c88794942d5936208b5d482ed",
+      "event_hash": "530321d6a6b9f51129e29d91d86380d411084d510c2969705f134882138a11d5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "real-time-data-the-secret-ingredient-to-qsr-loyalty-growth-0d5b669c3388",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "530321d6a6b9f51129e29d91d86380d411084d510c2969705f134882138a11d5",
+      "event_hash": "70fc6cbb93272f50d56456a854f0fbf1ec1dac9030fc161b40792abd06c88927"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rudderstack.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "70fc6cbb93272f50d56456a854f0fbf1ec1dac9030fc161b40792abd06c88927",
+      "event_hash": "8b1cc892550abe22d25bfaedec9cecf2c7c72f4297e649b3cec31c0fd6094a3e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:41.669012+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:mparticle.com/pricing mParticle customer data platform pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8b1cc892550abe22d25bfaedec9cecf2c7c72f4297e649b3cec31c0fd6094a3e",
+      "event_hash": "e44c549b33ea861370cc70bb4fbbf4cd5191e4443b7ffb46b251f02d297d0215"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "30-day-growth-plan-trial-rudderstack-docs-3830ce99a23d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e44c549b33ea861370cc70bb4fbbf4cd5191e4443b7ffb46b251f02d297d0215",
+      "event_hash": "3568712096f2f4e805166423f6597a133504d8124f32801fb092d7eb8d930a77"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "30-day-growth-plan-trial-rudderstack-docs-3830ce99a23d"
+      },
+      "previous_hash": "3568712096f2f4e805166423f6597a133504d8124f32801fb092d7eb8d930a77",
+      "event_hash": "8cba996359cbbdab3ba2b79ce10d150e34299a83c2f4eb3e22863b46b4da765a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "attribution-rudderstack-docs-f2029b63e721",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8cba996359cbbdab3ba2b79ce10d150e34299a83c2f4eb3e22863b46b4da765a",
+      "event_hash": "c05fe942ee8765401e41bffb6c16fb951fc5ae6e782a3cc18abc4aa46ed51340"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "attribution-rudderstack-docs-f2029b63e721"
+      },
+      "previous_hash": "c05fe942ee8765401e41bffb6c16fb951fc5ae6e782a3cc18abc4aa46ed51340",
+      "event_hash": "5678a5286108efc18d1e6ba64da031cec3cdd036904316f5f580f353d7f91fc5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "audience-docs-mparticle-com-5072ec868268",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5678a5286108efc18d1e6ba64da031cec3cdd036904316f5f580f353d7f91fc5",
+      "event_hash": "a1552f26876174e9ac436b952868f5d58abd4c5fec9420a266af82cfa965cc89"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "audience-docs-mparticle-com-5072ec868268"
+      },
+      "previous_hash": "a1552f26876174e9ac436b952868f5d58abd4c5fec9420a266af82cfa965cc89",
+      "event_hash": "8a7bcbcb703b05dda003ca57e8767e76e359023df03a6b3052a0607d10812aba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "boost-customer-lifetime-value-mparticle-ff1f2ef25bae",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8a7bcbcb703b05dda003ca57e8767e76e359023df03a6b3052a0607d10812aba",
+      "event_hash": "b946caaec507294c18389c9bba07b47015a08746ec67d7aefafcb3dedf8982bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "boost-customer-lifetime-value-mparticle-ff1f2ef25bae"
+      },
+      "previous_hash": "b946caaec507294c18389c9bba07b47015a08746ec67d7aefafcb3dedf8982bb",
+      "event_hash": "1d778a2e0ae301966e172a327d5192dadff25a528903c8b4d3d5203d99b36dec"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-data-platform-home-c2b592351d46",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1d778a2e0ae301966e172a327d5192dadff25a528903c8b4d3d5203d99b36dec",
+      "event_hash": "b2fd0b4f26a0097122d3dbb93de96bc06258daee9bf9dbf38b449b1ce7a76895"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "customer-data-platform-home-c2b592351d46"
+      },
+      "previous_hash": "b2fd0b4f26a0097122d3dbb93de96bc06258daee9bf9dbf38b449b1ce7a76895",
+      "event_hash": "9bdd6be4687913d2ae6f30667e2e12803a68c4f78ffa85a579a9dd03d0e3c974"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "data-activation-with-braze-snowflake-and-rudderstack-1ffd71cb5744",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9bdd6be4687913d2ae6f30667e2e12803a68c4f78ffa85a579a9dd03d0e3c974",
+      "event_hash": "3428ec2ec6061838df4072b6f18dc85b347fde3aeeae37d95532b6dc907e23b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "data-activation-with-braze-snowflake-and-rudderstack-1ffd71cb5744"
+      },
+      "previous_hash": "3428ec2ec6061838df4072b6f18dc85b347fde3aeeae37d95532b6dc907e23b0",
+      "event_hash": "02a1df709faf49960914b518bffe601c760a44af7873014d30afbffb671a8219"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "getting-started-mparticle-c7f89374c994",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "02a1df709faf49960914b518bffe601c760a44af7873014d30afbffb671a8219",
+      "event_hash": "4fec6a375e30b23ac0fafde247e331db6b60acd317279f5e2162441b2f75b60b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "getting-started-mparticle-c7f89374c994"
+      },
+      "previous_hash": "4fec6a375e30b23ac0fafde247e331db6b60acd317279f5e2162441b2f75b60b",
+      "event_hash": "0ae4afd2c91bb63c69b4ad8d5fd508f781b499bab9189d9b8f0f76ef02381ad5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "installreferrerhelper-installreferrercallback-mparticle-efd8d0aef709",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0ae4afd2c91bb63c69b4ad8d5fd508f781b499bab9189d9b8f0f76ef02381ad5",
+      "event_hash": "120d7083854a92ccd3db1a738199c4d4dc1c167e372b6f079354bcc1f5783257"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "installreferrerhelper-installreferrercallback-mparticle-efd8d0aef709"
+      },
+      "previous_hash": "120d7083854a92ccd3db1a738199c4d4dc1c167e372b6f079354bcc1f5783257",
+      "event_hash": "4f6a8da5bac9bd542e37652e13e8989e8e30d5ec526e035943187b544f319a96"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "integrate-braze-with-salesforce-pardot-rudderstack-com-3042a37e0842",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4f6a8da5bac9bd542e37652e13e8989e8e30d5ec526e035943187b544f319a96",
+      "event_hash": "66419691965a5ed5cb27f31881f3832fbf1a938b25b3e68188f68d7137f9b442"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "integrate-braze-with-salesforce-pardot-rudderstack-com-3042a37e0842"
+      },
+      "previous_hash": "66419691965a5ed5cb27f31881f3832fbf1a938b25b3e68188f68d7137f9b442",
+      "event_hash": "01d5d0feff228ea9d99f60c368327003aef40e4330b4c6668b50c18695e3d37c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "integrate-ortto-source-with-leanplum-rudderstack-com-2c3df65fa358",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "01d5d0feff228ea9d99f60c368327003aef40e4330b4c6668b50c18695e3d37c",
+      "event_hash": "9679f74eeb3e4302b96327466497dc400a4151ada361af4bf3dac7bb34c0b55f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "integrate-ortto-source-with-leanplum-rudderstack-com-2c3df65fa358"
+      },
+      "previous_hash": "9679f74eeb3e4302b96327466497dc400a4151ada361af4bf3dac7bb34c0b55f",
+      "event_hash": "eea53e3880e7845ce3db0597e2d5e7abd078748d75102af355196286fcfef96c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "integrate-your-amp-pages-with-user-com-a730f5ba844f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "eea53e3880e7845ce3db0597e2d5e7abd078748d75102af355196286fcfef96c",
+      "event_hash": "4e41c12bcc9ff9ec07176ae10b0514950e61bbd9a1fc2a3eb063bf9705c39f75"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "integrate-your-amp-pages-with-user-com-a730f5ba844f"
+      },
+      "previous_hash": "4e41c12bcc9ff9ec07176ae10b0514950e61bbd9a1fc2a3eb063bf9705c39f75",
+      "event_hash": "45f24604dd85018efb8c64bf834cc3203a8ee8da7d7bd20787fd9469652e4448"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "integrate-your-go-app-with-keen-io-de5c1d2ae91f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "45f24604dd85018efb8c64bf834cc3203a8ee8da7d7bd20787fd9469652e4448",
+      "event_hash": "d0c366f7515ce2393560506e6590bb0b85a7b4658cd846a5f37e465a81248fc9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "integrate-your-go-app-with-keen-io-de5c1d2ae91f"
+      },
+      "previous_hash": "d0c366f7515ce2393560506e6590bb0b85a7b4658cd846a5f37e465a81248fc9",
+      "event_hash": "f1521535e33571075d616db69085b833ff4ab336ae58d7c8ba175d20ffdc979b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "integrate-your-ruby-app-with-iterable-rudderstack-com-935ed9f7d95a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f1521535e33571075d616db69085b833ff4ab336ae58d7c8ba175d20ffdc979b",
+      "event_hash": "d3442783b6332881c268bffad5c4ba05947d3ba2637e6a74f0c2b1cc9dfde4db"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "integrate-your-ruby-app-with-iterable-rudderstack-com-935ed9f7d95a"
+      },
+      "previous_hash": "d3442783b6332881c268bffad5c4ba05947d3ba2637e6a74f0c2b1cc9dfde4db",
+      "event_hash": "7592aef19b6f61d087202cc1e95105e907c5b4c6100fa4e8950f59d34213d287"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "learning-center-rudderstack-b90f278b34d2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7592aef19b6f61d087202cc1e95105e907c5b4c6100fa4e8950f59d34213d287",
+      "event_hash": "7762bb7fd6a573ea31847bd09db3e2b956ed514faa712aefd48c89101d55d3b8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "learning-center-rudderstack-b90f278b34d2"
+      },
+      "previous_hash": "7762bb7fd6a573ea31847bd09db3e2b956ed514faa712aefd48c89101d55d3b8",
+      "event_hash": "1c994f0733716852a033f24c938d6404808fe89d6da15a063f07cd14c55b840e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "managing-concerns-about-event-volume-rudderstack-com-fb02402b3f7d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1c994f0733716852a033f24c938d6404808fe89d6da15a063f07cd14c55b840e",
+      "event_hash": "c262f6f8b60bd773c85cda5f219f0688d79b1d5370ccde951545a035167281b4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "managing-concerns-about-event-volume-rudderstack-com-fb02402b3f7d"
+      },
+      "previous_hash": "c262f6f8b60bd773c85cda5f219f0688d79b1d5370ccde951545a035167281b4",
+      "event_hash": "1b933e83dc8e792ed7631549d2373a13112d4bbaa1407c2603b630593b83dfc0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "master-service-agreement-rudderstack-f25a76bc329d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1b933e83dc8e792ed7631549d2373a13112d4bbaa1407c2603b630593b83dfc0",
+      "event_hash": "8c81694c41e8ee6809af4e37d46f8663c850d8be5142dbeef20ed78aef28bdb0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "master-service-agreement-rudderstack-f25a76bc329d"
+      },
+      "previous_hash": "8c81694c41e8ee6809af4e37d46f8663c850d8be5142dbeef20ed78aef28bdb0",
+      "event_hash": "5ae89d03da8a310402219b6419635792ae7dcc4901b1628a1b0b343c28a3ccfa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "microsoft-clarity-rudderstack-docs-2a3869dd548e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5ae89d03da8a310402219b6419635792ae7dcc4901b1628a1b0b343c28a3ccfa",
+      "event_hash": "f698d3c367da71acbb8f7b33c01a39a5ae4d18c22bfa39e9e5ae0ca685493292"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "microsoft-clarity-rudderstack-docs-2a3869dd548e"
+      },
+      "previous_hash": "f698d3c367da71acbb8f7b33c01a39a5ae4d18c22bfa39e9e5ae0ca685493292",
+      "event_hash": "50f38c70981469205482f4523daa838f357367e8ec1bfb92847d03db1bbb5e9f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mparticleuser-class-reference-aee220a6123f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "50f38c70981469205482f4523daa838f357367e8ec1bfb92847d03db1bbb5e9f",
+      "event_hash": "edfc6b68681facf4f6bf1f3be5d060f795daed8c1b9fde84d2e6cd4249b19db8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "mparticleuser-class-reference-aee220a6123f"
+      },
+      "previous_hash": "edfc6b68681facf4f6bf1f3be5d060f795daed8c1b9fde84d2e6cd4249b19db8",
+      "event_hash": "c18b098af7119109b341d76a55bdf47324bccc31df2ff3979bedbab5d9e28d41"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "people-centric-advertising-made-smarter-mparticle-843cbc60c3e3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c18b098af7119109b341d76a55bdf47324bccc31df2ff3979bedbab5d9e28d41",
+      "event_hash": "48aae068b2f08d16594dc104e84bc16f613e01485c6ae922b6d2d7f8a22368de"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "people-centric-advertising-made-smarter-mparticle-843cbc60c3e3"
+      },
+      "previous_hash": "48aae068b2f08d16594dc104e84bc16f613e01485c6ae922b6d2d7f8a22368de",
+      "event_hash": "3e7526e6a6977b21e1f33a702515853063b0f3e9f3c099b819b0e8493add56fb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "real-time-data-the-secret-ingredient-to-qsr-loyalty-growth-0d5b669c3388",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3e7526e6a6977b21e1f33a702515853063b0f3e9f3c099b819b0e8493add56fb",
+      "event_hash": "34f0876eb72403c764c5881ee285f4028d97884bab6ea65f263655b1d1fc7120"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "real-time-data-the-secret-ingredient-to-qsr-loyalty-growth-0d5b669c3388"
+      },
+      "previous_hash": "34f0876eb72403c764c5881ee285f4028d97884bab6ea65f263655b1d1fc7120",
+      "event_hash": "6c1ca6cd61f07bd70b0d20b68a81553074dc066466a557a8d903abec7e1d097b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "request-a-quote-for-rudderstack-enterprise-rudderstack-f821a4523c94",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6c1ca6cd61f07bd70b0d20b68a81553074dc066466a557a8d903abec7e1d097b",
+      "event_hash": "de96e2fd34140a291afb0f3304ea0892032f104e76933a0ad1486af26ee6485f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "request-a-quote-for-rudderstack-enterprise-rudderstack-f821a4523c94"
+      },
+      "previous_hash": "de96e2fd34140a291afb0f3304ea0892032f104e76933a0ad1486af26ee6485f",
+      "event_hash": "2dac8a4d8015aca49096d42b9a0a93f979813a65751810ca118ecbb662cd4ccf"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "resources-rudderstack-com-f8e2f6fdd5c6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2dac8a4d8015aca49096d42b9a0a93f979813a65751810ca118ecbb662cd4ccf",
+      "event_hash": "765f287c7e806974ca2e84808114f6ce773842fe82877518f288c7347143d9a9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "resources-rudderstack-com-f8e2f6fdd5c6"
+      },
+      "previous_hash": "765f287c7e806974ca2e84808114f6ce773842fe82877518f288c7347143d9a9",
+      "event_hash": "b0f2a5a3146028021324ed74e955d07320e2f37d9c5396fcf8af91076e7ca425"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rudderstack-plans-comparison-guide-rudderstack-docs-fbbec362e89b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b0f2a5a3146028021324ed74e955d07320e2f37d9c5396fcf8af91076e7ca425",
+      "event_hash": "295325ce7f3f6273315b15400eff97beedc2e61993fb33d2a3b2c31440d6ca5a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "rudderstack-plans-comparison-guide-rudderstack-docs-fbbec362e89b"
+      },
+      "previous_hash": "295325ce7f3f6273315b15400eff97beedc2e61993fb33d2a3b2c31440d6ca5a",
+      "event_hash": "6418387faa5df1dc681650b578d5db529da099af5a481c9d19e33652b3394200"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rudderstack-pricing-get-more-from-your-customer-data-583dc6348c4a",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6418387faa5df1dc681650b578d5db529da099af5a481c9d19e33652b3394200",
+      "event_hash": "8984c887e7ed90c74c4ebc2f336fae27a2a30e359d63cac9b48358994e497aa4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "rudderstack-pricing-get-more-from-your-customer-data-583dc6348c4a",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8984c887e7ed90c74c4ebc2f336fae27a2a30e359d63cac9b48358994e497aa4",
+      "event_hash": "d03e4839a1f5d2d021cbf4f715b8f8f3c693dad439237df250f03eff2d8ad939"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salesforce-v2-destination-resources-rudderstack-com-ce5aad79309f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d03e4839a1f5d2d021cbf4f715b8f8f3c693dad439237df250f03eff2d8ad939",
+      "event_hash": "61a48dff76bae2c8bd3de86d07ef9069484f6428475eee264f9b2055c65f99b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "salesforce-v2-destination-resources-rudderstack-com-ce5aad79309f"
+      },
+      "previous_hash": "61a48dff76bae2c8bd3de86d07ef9069484f6428475eee264f9b2055c65f99b0",
+      "event_hash": "9c5b963de3d305c52b669388419b383cff91f8947784c4f023f20047908cdec8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "segment-vs-tealium-rudderstack-com-b56ba3e1af21",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9c5b963de3d305c52b669388419b383cff91f8947784c4f023f20047908cdec8",
+      "event_hash": "3c7f268fbe92e9633ec8a36feb950a7bf3bbc173ac3130814c11f84968e37aef"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "segment-vs-tealium-rudderstack-com-b56ba3e1af21"
+      },
+      "previous_hash": "3c7f268fbe92e9633ec8a36feb950a7bf3bbc173ac3130814c11f84968e37aef",
+      "event_hash": "28149ab440c709a237454b132983eb08fd1ba6f77d3564b30b72914d4cc5ff0e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sessionendevent-mparticle-firehose-java-sdk-reference-88048735c33b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "28149ab440c709a237454b132983eb08fd1ba6f77d3564b30b72914d4cc5ff0e",
+      "event_hash": "d68a1d37d2f8ab9fdc8b83754f6218f140ae9de368308e1471eac80d15354c2e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "sessionendevent-mparticle-firehose-java-sdk-reference-88048735c33b"
+      },
+      "previous_hash": "d68a1d37d2f8ab9fdc8b83754f6218f140ae9de368308e1471eac80d15354c2e",
+      "event_hash": "ed01249795cdd44e13e11ebf90a90d4bb678ed300edc011bc82317430bbd7c38"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-ultimate-guide-to-snowflake-pricing-rudderstack-com-cb0a79c45919",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ed01249795cdd44e13e11ebf90a90d4bb678ed300edc011bc82317430bbd7c38",
+      "event_hash": "35ba2f6de26369f8e8131752a0e9172d510b730341a2d60fd2d42f018b1499a5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://www.rudderstack.com/blog/snowflake-pricing/"
+          }
+        ],
+        "idea_id": "the-ultimate-guide-to-snowflake-pricing-rudderstack-com-cb0a79c45919"
+      },
+      "previous_hash": "35ba2f6de26369f8e8131752a0e9172d510b730341a2d60fd2d42f018b1499a5",
+      "event_hash": "03fa50614f7ea36a7721dad09fa98559493d2376d67375d7881387ecc1ebed3f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "trengo-rudderstack-docs-5c8fc458fa35",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "03fa50614f7ea36a7721dad09fa98559493d2376d67375d7881387ecc1ebed3f",
+      "event_hash": "a1e06adcb989579f53f0e1da8966ecce66e693ccbc9ad3a1384f492351b0a919"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "trengo-rudderstack-docs-5c8fc458fa35"
+      },
+      "previous_hash": "a1e06adcb989579f53f0e1da8966ecce66e693ccbc9ad3a1384f492351b0a919",
+      "event_hash": "887af972fa5c8bf70746c31e282f9000f644d7c4152eabeb80a71dc2cea55414"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "www-rudderstack-com-2a59db490d91",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "887af972fa5c8bf70746c31e282f9000f644d7c4152eabeb80a71dc2cea55414",
+      "event_hash": "2af22ae94afde9a8bad8deabc638f36beabc80b74eacee848d6b97da5863ff0f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:49.985383+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "www-rudderstack-com-2a59db490d91"
+      },
+      "previous_hash": "2af22ae94afde9a8bad8deabc638f36beabc80b74eacee848d6b97da5863ff0f",
+      "event_hash": "e6d1b060a4506d3e6d6f500d9430ee68bb1fe1e91ee690de2e8509492660d7d0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "pricing-compare-free-component-for-framer-194c06864281",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "e6d1b060a4506d3e6d6f500d9430ee68bb1fe1e91ee690de2e8509492660d7d0",
+      "event_hash": "dd3668b563ed17937592b5056c9b11f23cfc26d91cbfb44b309a5d0e8917a6a1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.framer.com/marketplace/components/pricing-compare/"
+          }
+        ],
+        "idea_id": "pricing-compare-free-component-for-framer-194c06864281"
+      },
+      "previous_hash": "dd3668b563ed17937592b5056c9b11f23cfc26d91cbfb44b309a5d0e8917a6a1",
+      "event_hash": "10dbb33ecbfa23a0a37ee2433a139d418df490650c233b6ae5e615654698acbd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "pricing-components-for-framer-8cecd0874c8a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "10dbb33ecbfa23a0a37ee2433a139d418df490650c233b6ae5e615654698acbd",
+      "event_hash": "e8ff09b89eb3aefd54f483a7bda90704a14c44f8d54644a22462ec121cbde8d3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.framer.com/marketplace/components/tags/pricing/"
+          }
+        ],
+        "idea_id": "pricing-components-for-framer-8cecd0874c8a"
+      },
+      "previous_hash": "e8ff09b89eb3aefd54f483a7bda90704a14c44f8d54644a22462ec121cbde8d3",
+      "event_hash": "fe01f2926dab9647d6fc42a96e9221dcf2e45140273a03c2b2c2880c488f90e6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "pricing-plan-selector-webflow-0eaaf76e1bd0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "fe01f2926dab9647d6fc42a96e9221dcf2e45140273a03c2b2c2880c488f90e6",
+      "event_hash": "43113b625acaaa9ccdf7b14d4c4947c26f6badbadb2c650a37b1192cb9b8ba74"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://webflow.com/made-in-webflow/website/pricing-plan-selector"
+          }
+        ],
+        "idea_id": "pricing-plan-selector-webflow-0eaaf76e1bd0"
+      },
+      "previous_hash": "43113b625acaaa9ccdf7b14d4c4947c26f6badbadb2c650a37b1192cb9b8ba74",
+      "event_hash": "889db7364647ee5af48bbb9f6d7a3712d980084eaa737fdb01aed9f2824f6307"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "pricing-section-1-component-for-framer-659d78199612",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "889db7364647ee5af48bbb9f6d7a3712d980084eaa737fdb01aed9f2824f6307",
+      "event_hash": "d6b7f43707a10d932694baa748699a5aedbd8d5e6e53ac4814eb370a19f3a581"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://www.framer.com/marketplace/components/pricing-section-1/"
+          }
+        ],
+        "idea_id": "pricing-section-1-component-for-framer-659d78199612"
+      },
+      "previous_hash": "d6b7f43707a10d932694baa748699a5aedbd8d5e6e53ac4814eb370a19f3a581",
+      "event_hash": "d644bd4efb3beb9c69ad56edc679dda3736d56e44add4fee292a5b2a01de2424"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "d644bd4efb3beb9c69ad56edc679dda3736d56e44add4fee292a5b2a01de2424",
+      "event_hash": "f710020cc0f64393e797c000eb1b9470ec05ccaff391229243e18c0015ed2242"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources.",
+            "url": "https://webflow.com/made-in-webflow/website/plan-comparison-table"
+          }
+        ],
+        "idea_id": "responsive-plan-pricing-comparison-table-webflow-f5453e053348"
+      },
+      "previous_hash": "f710020cc0f64393e797c000eb1b9470ec05ccaff391229243e18c0015ed2242",
+      "event_hash": "4a27856eaa1f25f389737e8309e10522ba97734e97520d24d5b323370f06b2bb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "4a27856eaa1f25f389737e8309e10522ba97734e97520d24d5b323370f06b2bb",
+      "event_hash": "ad92f664f0ff9d4d46b27e3bf368de9038c6e522e142690668d6fe3101e76a43"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "add-subtitles-to-your-m4v-for-free-online-descript-com-3abde773af48"
+      },
+      "previous_hash": "ad92f664f0ff9d4d46b27e3bf368de9038c6e522e142690668d6fe3101e76a43",
+      "event_hash": "50627d272d11feafb9d480e822affb3f926da707db076ca2d7a23666440ae2c2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "50627d272d11feafb9d480e822affb3f926da707db076ca2d7a23666440ae2c2",
+      "event_hash": "f00a7ea8c8f7274df6b86276db5b0ad8777c64f8030db5d1d517f9178fb17a34"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "free-online-video-editor-edit-video-like-a-doc-descript-5bbd0fdd3093"
+      },
+      "previous_hash": "f00a7ea8c8f7274df6b86276db5b0ad8777c64f8030db5d1d517f9178fb17a34",
+      "event_hash": "3a6cea32e7d09588d783ff9e1e88653c61b468185e515fe796013968b8fc8767"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "3a6cea32e7d09588d783ff9e1e88653c61b468185e515fe796013968b8fc8767",
+      "event_hash": "3a8bcc17380f92863e2f26a77e0b4fc9fb1f49e90ae72296096f6a36fa88a003"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "free-text-to-speech-voice-generator-ai-descript-823decd959f9"
+      },
+      "previous_hash": "3a8bcc17380f92863e2f26a77e0b4fc9fb1f49e90ae72296096f6a36fa88a003",
+      "event_hash": "91f916081b9631faa8361e121c53beec8b1b987688bc4eb65fa968be40c1ef4e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "91f916081b9631faa8361e121c53beec8b1b987688bc4eb65fa968be40c1ef4e",
+      "event_hash": "279153cbef8a0e453c089920f01484edb1a33b739e4372f5d80f54b13dda9ae2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "subtitle-generator-free-audio-to-subtitles-descript-3933b900fbdf"
+      },
+      "previous_hash": "279153cbef8a0e453c089920f01484edb1a33b739e4372f5d80f54b13dda9ae2",
+      "event_hash": "0354ff3d9975adac58f1531a4e31ee898e0aad62a53c76460fe5b57ae566d2e7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "validated",
+        "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "held"
+      },
+      "previous_hash": "0354ff3d9975adac58f1531a4e31ee898e0aad62a53c76460fe5b57ae566d2e7",
+      "event_hash": "f77bf0e848f987ec02dca4f666e6d0cd72f6c6d5fd3a6e5d99b392a5be07eb8f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T06:52:57.074518+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            "url": ""
+          }
+        ],
+        "idea_id": "trim-or-cut-your-wav-for-free-online-descript-com-41511088657a"
+      },
+      "previous_hash": "f77bf0e848f987ec02dca4f666e6d0cd72f6c6d5fd3a6e5d99b392a5be07eb8f",
+      "event_hash": "4f18ff183149998419645102bc4c9f0e6993dd4cb8ec09f6a4f73a66991ae0ec"
     }
   ]
 }
