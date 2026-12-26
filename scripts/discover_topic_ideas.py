@@ -1,6 +1,7 @@
 """Run one bounded, keyless web-discovery pass and persist inert ideas only."""
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -192,20 +193,33 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
 SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
 
 
+def _fallback_search_query(query):
+    """Broaden a restrictive site:path query without treating results as trusted."""
+    match = re.search(r"(?:^|\\s)site:([^\\s]+)", query, flags=re.IGNORECASE)
+    if not match:
+        return None
+    site_target = match.group(1)
+    hostname = site_target.split("/", 1)[0].strip()
+    remainder = (query[:match.start()] + " " + query[match.end():]).strip()
+    remainder = re.sub(r"\\s+", " ", remainder)
+    fallback = f"{hostname} {remainder}".strip()
+    return fallback if fallback and fallback != query else None
+
+
 def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
-    """Try DDGS engines independently so one blocked engine cannot hide others."""
+    """Try individual DDGS engines, then a bounded unscoped vendor-query fallback."""
     if not backends or any(
         not isinstance(backend, str) or not backend.strip() or "," in backend
         for backend in backends
     ):
         raise ValueError("Search backends must be non-empty individual engine names.")
 
-    def searcher(query):
+    def search_with_backends(search_query, selected_backends):
         diagnostics = []
-        for backend in backends:
+        for backend in selected_backends:
             try:
                 results = client.text(
-                    query, region="us-en", safesearch="moderate",
+                    search_query, region="us-en", safesearch="moderate",
                     max_results=RESULTS_PER_QUERY, backend=backend,
                 )
                 usable = []
@@ -218,15 +232,37 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                     except (TypeError, ValueError):
                         continue
                 if usable:
-                    return usable
+                    return usable, diagnostics
                 diagnostics.append(
                     f"{backend}: returned no usable absolute HTTPS publisher URLs"
                 )
             except Exception as error:  # Search engines fail independently.
-                detail = str(error).replace("\n", " ")[:120]
+                detail = str(error).replace("\\n", " ")[:120]
                 diagnostics.append(
                     f"{backend}: {type(error).__name__}: {detail}"
                 )
+        return [], diagnostics
+
+    def searcher(query):
+        results, diagnostics = search_with_backends(query, backends)
+        if results:
+            return results
+
+        fallback_query = _fallback_search_query(query)
+        if fallback_query:
+            # Limit the broader retry to two engines so worst-case discovery
+            # remains bounded while giving site-restricted prompts another path.
+            fallback_backends = backends[:2]
+            fallback_results, fallback_diagnostics = search_with_backends(
+                fallback_query, fallback_backends
+            )
+            if fallback_results:
+                return fallback_results
+            diagnostics.extend(
+                f"fallback {fallback_query!r} — {detail}"
+                for detail in fallback_diagnostics
+            )
+
         raise RuntimeError(
             "All individual DDGS backends failed or returned no results: "
             + "; ".join(diagnostics)
@@ -234,12 +270,11 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
 
     return searcher
 
-
 def main():
     from ddgs import DDGS
 
-    # Five individual backends × eight queries × an eight-second timeout is
-    # bounded below the workflow's ten-minute job limit, even in the worst case.
+    # Five primary engines plus a two-engine unscoped fallback × eight queries
+    # × an eight-second timeout remains bounded within the multi-pass workflow.
     client = DDGS(timeout=8)
     result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
