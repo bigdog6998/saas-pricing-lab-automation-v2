@@ -147,7 +147,7 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
                 "title": f"Vendor {index}-{item} Pricing Plans",
                 "href": f"https://vendor-{index}-{item}.example/pricing",
             }
-            for item in range(5)
+            for item in range(8)
         ]
 
     result = run_discovery_batch(
@@ -161,8 +161,8 @@ def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
     assert len(calls) == 8
     assert result["queries_attempted"] == 8
     assert result["queries_succeeded"] == 8
-    assert result["search_results_seen"] == 40
-    assert result["search_results_usable"] == 40
+    assert result["search_results_seen"] == 64
+    assert result["search_results_usable"] == 64
     assert result["next_cursor"] == 8
     assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
