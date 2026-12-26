@@ -18,20 +18,20 @@ PRICING_SIGNALS = (
     "volume discount",
 )
 PRICING_INTENT_PATTERN = re.compile(
-    r"\\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
+    r"\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
     r"per[- ]seat|per[- ]user|overages?|free[- ]plan|free[- ]trial|"
-    r"usage[- ]based(?: pricing)?|(?:site|product|subscription|service) plans?)\\b",
+    r"usage[- ]based(?: pricing)?|(?:site|product|subscription|service) plans?)\b",
     re.IGNORECASE,
 )
 HARD_PRICING_EVIDENCE = re.compile(
-    r"(?:\\$\\s?\\d+(?:[,.]\\d{2})?|\\bUSD\\s?\\d+|"
-    r"\\bper\\s+(?:user|seat|site|month|year|license|api call|row|record|event|gb)\\b|"
-    r"\\b(?:monthly|annual|yearly)\\s+(?:billing|subscription)\\b|"
-    r"\\bcontact sales\\b|\\btalk to sales\\b|"
-    r"\\brequest (?:a )?(?:quote|pricing)\\b|\\bstarting at\\b|"
-    r"\\bfree plan\\b|\\bfree trial\\b|"
-    r"\\busage[- ]based pricing\\b|\\bvolume discounts?\\b|"
-    r"\\bpricing (?:is )?available (?:upon|on) request\\b)",
+    r"(?:\$\s?\d+(?:[,.]\d{2})?|\bUSD\s?\d+|"
+    r"\bper\s+(?:user|seat|site|month|year|license|api call|row|record|event|gb)\b|"
+    r"\b(?:monthly|annual|yearly)\s+(?:billing|subscription)\b|"
+    r"\bcontact sales\b|\btalk to sales\b|"
+    r"\brequest (?:a )?(?:quote|pricing)\b|\bstarting at\b|"
+    r"\bfree plan\b|\bfree trial\b|"
+    r"\busage[- ]based pricing\b|\bvolume discounts?\b|"
+    r"\bpricing (?:is )?available (?:upon|on) request\b)",
     re.IGNORECASE,
 )
 COMMUNITY_PATH_SEGMENTS = {
