@@ -1,0 +1,29 @@
+# SaaS topic discovery coverage
+
+The discovery catalogue uses **208 curated vendor/product search seeds across 26 categories**. Six site-scoped buyer-intent templates expand those seeds into **1,226 unique rotating searches** at the current configuration.
+
+## Coverage added
+
+- HR, payroll, recruiting, and performance management
+- Sales engagement and enablement
+- Legal, contracts, and e-signature
+- Design, content, video, and website creation
+- Data integration and reverse ETL
+- Cloud infrastructure and hosting
+- Finance operations and spend management
+- Customer success platforms
+- Learning management and course platforms
+- API management and developer platforms
+- Customer support and service tools
+- Security and DevSecOps
+
+## How the system uses these searches
+
+- The weekly cycle remains bounded at four discovery passes and four verification passes.
+- Each discovery pass uses eight queries and can collect up to eight results per query, with a hard cap of 64 results per pass.
+- The weekly discovery ceiling is 256 raw result slots; the verification ceiling is 120 ideas.
+- Search results are unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
+- The discovery cursor rotates through the query pool. Adding new curated seeds or templates expands the pool without rewriting old cursor history.
+- TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
+
+These are capacity ceilings, not guaranteed yields. The actual verified-job count and queue shortfall are measured after each cycle.
