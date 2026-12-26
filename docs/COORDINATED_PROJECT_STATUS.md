@@ -4,7 +4,7 @@ Last reviewed: 2026-12-26
 
 ## Current superseding integration status — December 26, 2026
 
-- PRs #320–#324 merged the 120-job capacity, discovery fallback and partial-failure handling, low-supply backtests, weekly keyless discovery, and gated queue replenishment.
+- PRs #320–#324 merged the 120-job capacity, discovery fallback and partial-failure handling, low-supply backtests, four-times-weekly keyless discovery, and gated queue replenishment.
 - PR #326 expanded the seed pool; PR #328 raised search depth to eight results per query; PR #329 added 12 categories. PR #330 changed generated variants to domain-wide searches. PR #331 added 79 official vendor domains to the curated vendor registry and bumped source-role policy version to 6. PR #332 filters job-board and application noise before catalogue insertion.
 - Current discovery coverage: 208 curated seeds across 26 categories, expanded into 1,350 unique domain-scoped searches. PR #333 increases the weekly cycle to six discovery passes and six verification passes, with bounded ceilings of 48 queries, 384 raw result slots, and 180 verification checks per week.
 - The repository variable `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true` is enabled. The workflow applies only independently audited, currently validated, non-overlapping ideas to the active queue. It preserves progress, checks saved pipeline inputs before retiring completed jobs, respects the WordPress-draft gate, and refuses empty-queue writes.
