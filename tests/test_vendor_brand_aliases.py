@@ -21,7 +21,7 @@ def test_added_saas_vendors_are_classified_as_vendor_primary():
 
 
 def test_source_role_version_bumps_when_vendor_catalogue_changes():
-    assert SOURCE_ROLE_VERSION == 6
+    assert SOURCE_ROLE_VERSION == 7
 
 
 def test_new_discovery_category_domains_are_curated_vendor_publishers():
