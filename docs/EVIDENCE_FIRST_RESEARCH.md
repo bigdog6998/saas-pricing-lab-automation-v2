@@ -9,7 +9,7 @@ is to omit it or reject the article.
 
 ## Pipeline
 
-1. Fetch the configured HTTPS source pages from the approved-domain allowlist.
+1. Fetch configured HTTPS seed pages under the job's seed-domain constraints. Discovery may also identify additional publishers beyond the curated source-role catalogue; every discovered URL must pass URL, public-network, pinned HTTPS, redirect, and page-quality checks.
 2. Preserve the fetched source text, resolved URLs, and verification timestamps.
 3. Ask the research model to extract findings with exact source quotations and
    identify missing or conflicting information.
@@ -47,10 +47,29 @@ validation proves that the cited words occur in the fetched page; it does not pr
 that the page's statement is true. Existing deterministic numeric and claim checks
 remain in place to catch additional failure modes.
 
-Source discovery is still bounded by the source URLs and approved domains supplied
-to each job. The system must not invent new sources or silently widen the domain
-allowlist. For a topic requiring multiple sources, configure multiple official
-source URLs before running it.
+The configured source URLs and approved domains provide the initial seed set; they do
+not restrict all later discovery to those domains. Discovery can find additional
+publishers beyond the curated catalogue, but search snippets are not evidence and
+every candidate must pass URL, public-network, pinned HTTPS, redirect, content-quality,
+and publisher-role checks. A newly discovered or unclassified publisher does not
+automatically count as an independent source.
+
+## Current source minimums — research policy version 9
+
+The active policy currently sets a hard minimum of one successfully fetched,
+high-quality source from one domain for every topic class. The hard minimum for
+independent publisher domains is currently zero. Topic classes have higher source,
+domain, and independent-domain discovery targets, but those targets are not blocking
+minimums. This is an explicit description of current behavior, not a recommendation
+that one source is sufficient for every question. Broad market, comparison, customer
+sentiment, security, and regulatory claims must be narrowed to what the actual
+source material establishes; one page cannot establish market consensus. The model's
+research-readiness decision, claim-level evidence ledger, sentence audit, and other
+quality gates still apply. Do not describe discovery targets as mandatory floors.
+
+Any future change to these minimums must update the versioned policy, its tests,
+checkpoint compatibility, and documentation together. No evidence threshold is
+changed by this documentation update.
 
 ## Cost and operational impact
 
