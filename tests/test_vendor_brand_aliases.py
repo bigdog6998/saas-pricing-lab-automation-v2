@@ -114,3 +114,6 @@ def test_multi_product_vendor_aliases_cover_added_search_terms():
     assert vendor_brand_terms("github.com") == frozenset({"github", "copilot", "codespaces"})
     assert vendor_brand_terms("adobe.com") == frozenset({"adobe", "creative cloud", "acrobat"})
     assert vendor_brand_terms("google.com") == frozenset({"google", "workspace", "cloud"})
+    assert vendor_brand_terms("helpscout.com") == frozenset({"help scout", "helpscout"})
+    assert vendor_brand_terms("ironcladapp.com") == frozenset({"ironclad", "ironcladapp"})
+    assert vendor_brand_terms("konghq.com") == frozenset({"kong", "konghq"})
