@@ -133,7 +133,6 @@ VENDOR_DOMAIN_BRAND_ALIASES = {
     "ironcladapp.com": frozenset({"ironclad", "ironcladapp"}),
     "konghq.com": frozenset({"kong", "konghq"}),
     "amazon.com": frozenset({"amazon", "aws"}),
-    "google.com": frozenset({"google", "workspace"}),
 }
 
 
