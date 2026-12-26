@@ -196,6 +196,7 @@ jobs:
           discovery = read_json("artifacts/discovery_summary.json")
           verification = read_json("artifacts/verification_summary.json")
           proposal = read_json("artifacts/topic_queue_proposal.json")
+          queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")
           summary = [
               "## Full rolling topic cycle",
               f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 4",
@@ -209,9 +210,11 @@ jobs:
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
               f"- Recently failed ideas deferred: {verification.get('ideas_skipped_recent_failures', 'not available')}",
               f"- Recently validated ideas deferred from recheck: {verification.get('ideas_skipped_recent_reverifications', 'not available')}",
-              f"- Current article queue: {proposal.get('current_queue_count', 'not available')}",
-              f"- Proposed additions: {proposal.get('proposed_additions', 'not available')}",
-              f"- Proposed queue size: {proposal.get('proposed_queue_count', 'not available')}",
+              f"- Current article queue: {queue_replenishment.get('current_queue_count', proposal.get('current_queue_count', 'not available'))}",
+              f"- Proposed additions: {queue_replenishment.get('proposed_additions', proposal.get('proposed_additions', 'not available'))}",
+              f"- Proposed queue size: {queue_replenishment.get('proposed_queue_count', proposal.get('proposed_queue_count', 'not available'))}",
+              f"- Completed jobs retired from active queue: {len(queue_replenishment.get('retired_completed_topic_ids', []))}",
+              f"- Active queue written: {str(queue_replenishment.get('active_queue_written', False)).lower()}",
               "- Active queue write: controlled by TOPIC_QUEUE_AUTO_REPLENISH_ENABLED",
               "- Article jobs executed: 0",
               "- Paid model calls: 0",
