@@ -2610,3 +2610,130 @@ def test_final_gate_accepts_only_ledger_rebuilt_from_original_brief():
         editorial_quality_passed=True,
     )
     assert report["passed"] is True
+
+
+def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
+    monkeypatch, tmp_path
+):
+    """Exercise the real article pipeline 120 times with external boundaries mocked."""
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(article_pipeline.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(article_pipeline.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(article_pipeline.config, "ALLOW_PRODUCTION_PUBLISHING", False)
+    monkeypatch.setattr(article_pipeline.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(article_pipeline.config, "ALLOW_OUTREACH", False)
+
+    registrations = []
+    research_calls = []
+    writer_calls = []
+    monkeypatch.setattr(article_pipeline, "find_duplicate_topic", lambda title, remote_topics=None: False)
+    from src.wordpress_inventory import WordPressPublicInventory
+    monkeypatch.setattr(WordPressPublicInventory, "fetch", lambda self: [])
+
+    def register(title):
+        registrations.append(title)
+        return {
+            "topic_id": f"registered-{len(registrations):03d}",
+            "title": title,
+            "status": "new",
+        }
+
+    monkeypatch.setattr(article_pipeline, "register_topic", register)
+
+    def fake_research(**kwargs):
+        research_calls.append(kwargs["topic_id"])
+        record = make_research_record(
+            title=kwargs["title"],
+            research_prompt=kwargs["prompt"],
+        )
+        record["topic_id"] = kwargs["topic_id"]
+        record["pipeline_contract_id"] = build_pipeline_contract(
+            kwargs["title"],
+            kwargs["prompt"],
+            kwargs.get("word_target", 800),
+        )["contract_id"]
+        return record
+
+    def fake_writer(**kwargs):
+        writer_calls.append(kwargs["research_record"]["topic_id"])
+        article_text = make_article().replace(
+            "# CRM Software Pricing Guide",
+            f"# {kwargs['title']}",
+            1,
+        )
+        article_text = article_text.replace(
+            "A pricing review begins",
+            "A CRM pricing review begins",
+            1,
+        )
+        research_record = kwargs["research_record"]
+        return {
+            "title": kwargs["title"],
+            "primary_keyword": kwargs["primary_keyword"],
+            "article": article_text,
+            "model": "offline-backtest-writer",
+            "source_url": research_record["source_url"],
+            "source_urls": list(research_record["source_urls"]),
+            "word_count": len(article_text.split()),
+        }
+
+    # These are the only external/model boundaries in this offline backtest.
+    monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
+    monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
+
+    # The shared deterministic article template is intentionally not compared
+    # against prior articles; duplicate detection has dedicated regression tests.
+    original_publication_check = article_pipeline.check_article_for_publication
+    duplicate_corpus_sizes = []
+
+    def isolated_publication_check(**kwargs):
+        duplicate_corpus_sizes.append(len(kwargs.get("existing_articles") or []))
+        kwargs["existing_articles"] = []
+        return original_publication_check(**kwargs)
+
+    monkeypatch.setattr(
+        article_pipeline, "check_article_for_publication", isolated_publication_check
+    )
+
+    def alpha_label(number):
+        label = ""
+        while number:
+            number, remainder = divmod(number - 1, 26)
+            label = chr(ord("A") + remainder) + label
+        return label
+
+    progress_path = tmp_path / "integrated-30-day-progress.json"
+    completed = []
+
+    # 30 days × four six-hour opportunities = 120 complete pipeline invocations.
+    for day in range(30):
+        for slot in range(4):
+            sequence = day * 4 + slot + 1
+            topic_id = f"crm-pricing-{sequence:03d}"
+            title = f"Vendor {alpha_label(sequence)} CRM Pricing Guide"
+            result = article_pipeline.create_article(
+                topic_id=topic_id,
+                title=title,
+                research_prompt=f"Research official CRM pricing for scenario {sequence:03d}.",
+                source_url="https://example.com/pricing",
+                approved_domains=["example.com"],
+                primary_keyword="CRM pricing",
+                word_target=800,
+                progress_path=progress_path,
+            )
+            assert result["approved_for_review"] is True, result.get("quality", {}).get("gate_report")
+            assert result["published"] is False
+            assert result["quality"]["passed"] is True
+            assert result["quality"]["gate_report"]["disposition"] == "PASS"
+            completed.append(topic_id)
+
+    assert len(completed) == 120
+    assert len(set(completed)) == 120
+    assert research_calls == completed
+    assert writer_calls == completed
+    assert len(registrations) == 120
+    assert duplicate_corpus_sizes == list(range(120))
+    assert len(get_topic_progress("crm-pricing-120", progress_path) or {}) >= 1
+    assert article_pipeline.config.ALLOW_WORDPRESS_DRAFTS is False
+    assert article_pipeline.config.ALLOW_AUTOPUBLISH is False
+    assert article_pipeline.config.ALLOW_PRODUCTION_PUBLISHING is False

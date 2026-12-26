@@ -659,12 +659,25 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     }
     article = {
         "title": "CRM Pricing Guide",
-        "article": "# CRM Pricing Guide\n\nComplete article text.",
+        "article": "# CRM Pricing Guide\\n\\nComplete article text.",
     }
+    quality = {
+        "passed": True,
+        "evidence_audit": {"sentences": [{"text": "Verified sentence."}]},
+        "fact_check_report": {"findings": [{"verdict": "supported"}]},
+    }
+    evidence_audit = {"passed": True, "sentences": [{"text": "Verified sentence."}]}
+    source_quality_audit = {"status": "pass", "accepted_source_count": 5}
     save_progress(
         "crm-pricing",
         ["research", "draft"],
-        checkpoint_data={"research": research, "article": article},
+        checkpoint_data={
+            "research": research,
+            "article": article,
+            "quality": quality,
+            "evidence_audit": evidence_audit,
+            "source_quality_audit": source_quality_audit,
+        },
         path=path,
     )
 
@@ -672,6 +685,9 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     checkpoint = raw["topics"]["crm-pricing"]["checkpoint_data"]
     assert "research" not in checkpoint
     assert "article" not in checkpoint
+    assert "quality" not in checkpoint
+    assert "evidence_audit" not in checkpoint
+    assert "source_quality_audit" not in checkpoint
     assert checkpoint["content_ref"]["version"] == 1
     assert len(checkpoint["content_ref"]["sha256"]) == 64
 
@@ -688,6 +704,9 @@ def test_bulky_article_and_research_are_externalized_and_rehydrated(tmp_path):
     restored = get_topic_progress("crm-pricing", path)
     assert restored["checkpoint_data"]["research"] == research
     assert restored["checkpoint_data"]["article"] == article
+    assert restored["checkpoint_data"]["quality"] == quality
+    assert restored["checkpoint_data"]["evidence_audit"] == evidence_audit
+    assert restored["checkpoint_data"]["source_quality_audit"] == source_quality_audit
     assert "content_ref" not in restored["checkpoint_data"]
 
 
@@ -701,6 +720,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         checkpoint_data={
             "research": {"research": "Research text."},
             "article": {"title": "CRM Pricing Guide", "article": "Article text."},
+            "quality": {"passed": True, "fact_check_report": {"findings": []}},
+            "evidence_audit": {"passed": True, "sentences": []},
         },
         path=path,
     )
@@ -709,6 +730,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
     checkpoint = metadata["topics"]["crm-pricing"]["checkpoint_data"]
     assert "article" not in checkpoint
     assert "research" not in checkpoint
+    assert "quality" not in checkpoint
+    assert "evidence_audit" not in checkpoint
     assert "content_ref" in checkpoint
 
     content = load_topic_content(
@@ -717,6 +740,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         metadata["topics"]["crm-pricing"],
     )
     assert content["article"]["article"] == "Article text."
+    assert "quality" not in content
+    assert "evidence_audit" not in content
 
 
 def test_missing_external_content_fails_closed(tmp_path):
