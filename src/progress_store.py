@@ -193,7 +193,7 @@ def _content_file_path(topic_id, progress_path, content_sha256):
 
 
 def _write_topic_content(topic_id, content, progress_path):
-    """Atomically persist bulky article/research data outside progress.json."""
+    """Atomically persist bulky pipeline data outside progress.json."""
     payload = {"version": 1, "topic_id": topic_id, **content}
     try:
         serialized = json.dumps(
@@ -337,7 +337,7 @@ def verify_progress_content(progress, progress_path=DEFAULT_PATH):
     return True
 
 def _externalize_progress_content(data, progress_path):
-    """Move large research/article fields into per-topic integrity-checked files."""
+    """Move large research, article, and quality fields into integrity-checked files."""
     for topic_id, record in data["topics"].items():
         checkpoint = record.get("checkpoint_data")
         if not isinstance(checkpoint, dict):
