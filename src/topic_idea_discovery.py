@@ -149,6 +149,23 @@ def _safe_candidate_url(value):
     return value.strip()
 
 
+def _is_job_board_result(title, candidate_url):
+    parsed = urlsplit(candidate_url)
+    host = (parsed.hostname or "").casefold()
+    path = (parsed.path or "").casefold()
+    if host.startswith(("jobs.", "job-boards.", "apply.", "careers.")):
+        return True
+    if re.search(r"/(?:jobs?|careers?|apply|postings?)(?:/|$)", path):
+        return True
+    title_text = " ".join(re.findall(r"[a-z0-9]+", title.casefold()))
+    return bool(re.search(
+        r"\\b(job application|job posting|job opening|job description|"
+        r"apply now|careers at|career opportunities|open positions|"
+        r"now hiring|join our team|job board)\\b",
+        title_text,
+    ))
+
+
 def ideas_from_search_results(results, category, query, discovered_at):
     """Convert untrusted search metadata into inert, source-pending ideas."""
     if (
@@ -183,6 +200,8 @@ def ideas_from_search_results(results, category, query, discovered_at):
         except (TypeError, ValueError):
             continue
 
+        if _is_job_board_result(title, candidate_url):
+            continue
         normalized_title = " ".join(re.findall(r"[a-z0-9]+", title.casefold()))
         if not normalized_title:
             continue
