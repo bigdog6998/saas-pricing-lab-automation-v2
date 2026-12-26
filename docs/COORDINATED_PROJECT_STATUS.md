@@ -6,7 +6,7 @@ Last reviewed: 2026-12-26
 
 ### Verified implementation
 
-- PR #341 restored the four-pass discovery and four-pass verification limit on the current workflow. PR #342 corrected the capacity documentation. The keyless full cycle is scheduled four times per week: Monday, Wednesday, Friday, and Saturday at 04:23 UTC.
+- PR #341 restored the four-pass discovery and four-pass verification limit on the current workflow. PR #342 corrected the capacity documentation. The keyless full cycle is being moved to a daily 04:23 UTC schedule so the latest five-job yield can cover the 28 weekly article opportunities in theory.
 - PR #343 requires explicit pricing intent in the idea title or primary keyword, page-level hard pricing evidence, and rejects community, marketplace, job, application, and user-generated pages. Queue pruning preserves topics with existing progress.
 - PR #344 strengthens the evidence rule to require three independent pricing-signal groups; overlapping words such as “pricing” and “price” no longer count as separate evidence categories.
 - PR #345 adds a 90-day supply backtest using the latest measured strict-evidence yield, alongside a lower-yield stress scenario. Its pre-merge automated, adaptive-research, and safety checks passed.
@@ -17,7 +17,7 @@ Last reviewed: 2026-12-26
 - Discovery completed four of four passes: 32 queries attempted, 20 succeeded, 96 usable results, 28 ideas proposed, 72 non-pricing leads rejected, and 20 ideas added. The catalogue contains 956 ideas after this cycle.
 - Verification checked 20 ideas: 14 passed and six remained awaiting sources. Four verification passes were completed; later passes had no additional candidates eligible for recheck because the recent-failure and successful-recheck cooldowns were respected.
 - Five new article jobs were added. The candidate builder produced 96 job candidates, but 91 were held by existing queue/progress, duplicate, registry, or overlap checks. The active queue is now 87 unique jobs against the 120-job target, a shortfall of 33, or about 21.75 days at four opportunities per day.
-- Five additions per run across four weekly cycles yields 20 jobs/week against 28 consumed. The 90-day supply backtest therefore shows queue exhaustion before all 360 opportunities are met. Seven additions/run would only match weekly consumption and leaves no safety margin.
+- Five additions per run across four weekly cycles yielded only 20 jobs/week against 28 consumed. The proposed daily schedule yields up to 35 jobs/week against 28 consumed, a seven-job gross buffer before eligibility and queue-cap effects; this must be demonstrated by the daily-yield backtest and live reports.
 - Cycle #21 ran before PR #355's stricter primary-keyword gate. A direct audit found five current queue entries that fail the new rule; the next replenishment must re-evaluate them and add only distinct verified replacements. The displayed 87 is the pre-revalidation count.
 
 ### Safety and release state

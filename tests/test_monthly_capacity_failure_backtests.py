@@ -259,6 +259,23 @@ def test_90_day_backtest_four_times_weekly_replenishment_sustains_four_per_day()
     assert once_weekly["max_queue_size"] <= 120
 
 
+
+def test_90_day_backtest_daily_five_additions_sustain_four_articles_per_day():
+    # The latest live cycle yielded five queue jobs. Running that bounded cycle
+    # daily supplies up to 35 jobs/week against 28 consumed, with the 120-job cap
+    # preventing unbounded queue growth.
+    daily_five = _simulate_90_day_queue_supply(
+        set(range(7)), additions_per_run=5, initial_queue_size=87
+    )
+
+    assert len(daily_five["processed"]) == 360
+    assert len(set(daily_five["processed"])) == 360
+    assert daily_five["queue_empty"] == 0
+    assert daily_five["max_queue_size"] <= 120
+    assert daily_five["queue_count"] > 0
+    assert daily_five["additions"] > 0
+
+
 def test_90_day_backtest_uses_observed_seven_additions_per_run_and_stresses_lower_yield():
     # The earlier best measured cycle added seven jobs. The latest cycle added
     # five jobs and left 87 in the queue; at that rate, four weekly runs do not
