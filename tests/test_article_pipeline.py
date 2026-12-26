@@ -2626,7 +2626,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     registrations = []
     research_calls = []
     writer_calls = []
-    monkeypatch.setattr(article_pipeline, "find_duplicate_topic", lambda title: False)
+    monkeypatch.setattr(article_pipeline, "find_duplicate_topic", lambda title, remote_topics=None: False)
 
     def register(title):
         registrations.append(title)
