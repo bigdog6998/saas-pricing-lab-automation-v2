@@ -167,6 +167,18 @@ jobs:
         continue-on-error: true
         run: python -m scripts.prepare_topic_queue_proposal
 
+      - name: Apply validated queue replenishment when explicitly enabled
+        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'
+        env:
+          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+        run: python -m scripts.apply_topic_queue_replenishment --apply
+
+      - name: Prepare queue replenishment dry-run report
+        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED != 'true'
+        env:
+          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+        run: python -m scripts.apply_topic_queue_replenishment
+
       - name: Write combined cycle summary
         if: always()
         run: |
@@ -200,12 +212,13 @@ jobs:
               f"- Current article queue: {proposal.get('current_queue_count', 'not available')}",
               f"- Proposed additions: {proposal.get('proposed_additions', 'not available')}",
               f"- Proposed queue size: {proposal.get('proposed_queue_count', 'not available')}",
-              "- Live article queue written: no",
+              "- Active queue write: controlled by TOPIC_QUEUE_AUTO_REPLENISH_ENABLED",
               "- Article jobs executed: 0",
               "- Paid model calls: 0",
               "- WordPress or publishing actions: 0",
               "",
-              "The queue proposal is a review artifact. It does not change config/article_jobs.json.",
+              "Only audited, currently validated vendor ideas can become article jobs.",
+              "The active queue is changed only when TOPIC_QUEUE_AUTO_REPLENISH_ENABLED is exactly true; otherwise this run is dry-run only.",
           ]
           Path("artifacts/summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
@@ -216,7 +229,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json
+          git add data/topic_ideas.json data/topic_idea_audit.json data/topic_idea_discovery_state.json config/article_jobs.json
           if git diff --cached --quiet; then
             echo "No catalogue or audit changes to persist."
           else
@@ -235,6 +248,7 @@ jobs:
             artifacts/verification_summary.json
             artifacts/verification_pass_*.json
             artifacts/topic_queue_proposal.json
+            artifacts/topic_queue_replenishment.json
             artifacts/summary.md
           if-no-files-found: warn
           retention-days: 14
