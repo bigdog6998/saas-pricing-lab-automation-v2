@@ -428,7 +428,7 @@ def test_repair_patch_can_remove_an_unsupported_sentence_cleanly():
             "sentence": "Unsupported claim.",
         }],
     )
-    assert revised == "# Draft\n\nSupported opening.  Supported ending."
+    assert revised == "# Draft\n\nSupported opening. Supported ending."
     assert count == 1
 
 
