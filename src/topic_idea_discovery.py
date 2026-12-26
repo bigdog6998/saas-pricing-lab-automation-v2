@@ -13,6 +13,7 @@ from .topic_idea_catalog import validate_idea
 
 MAX_QUERY_BATCH = 30
 MAX_SEARCH_RESULTS = 30
+MAX_EXPANDED_QUERY_COUNT = 1500
 BLOCKED_RESULT_HOSTS = {
     "google.com", "bing.com", "search.yahoo.com", "facebook.com",
     "instagram.com", "tiktok.com", "x.com", "twitter.com", "youtube.com",
@@ -29,6 +30,18 @@ def _flatten_queries(seed_config):
 
     flattened = []
     seen_categories = set()
+    seen_queries = set()
+    templates = seed_config.get("query_templates", [])
+    if not isinstance(templates, list) or len(templates) > 12:
+        raise ValueError("Discovery query templates are invalid.")
+    for template in templates:
+        if (
+            not isinstance(template, str)
+            or template.count("{site_query}") != 1
+            or len(template) > 240
+            or any(ord(char) < 32 for char in template)
+        ):
+            raise ValueError("Discovery query template is invalid.")
     for category in categories:
         if not isinstance(category, dict):
             raise ValueError("Discovery category must be an object.")
@@ -51,15 +64,38 @@ def _flatten_queries(seed_config):
                 or any(ord(char) < 32 for char in query)
             ):
                 raise ValueError("Discovery query is invalid.")
-            flattened.append({"category": category_id, "query": query.strip()})
+            normalized_query = query.strip()
+            if normalized_query.casefold() not in seen_queries:
+                flattened.append({"category": category_id, "query": normalized_query})
+                seen_queries.add(normalized_query.casefold())
+
+            # Expand each curated site-scoped seed into additional buyer-intent
+            # searches. These are still discovery leads only; verification is
+            # unchanged and must independently validate an official vendor page.
+            match = re.search(r"(?:^|\\s)site:([^\\s]+)", normalized_query, flags=re.IGNORECASE)
+            if match:
+                site_query = "site:" + match.group(1)
+                for template in templates:
+                    generated = template.replace("{site_query}", site_query).strip()
+                    key = generated.casefold()
+                    if len(generated) > 300:
+                        raise ValueError("Generated discovery query exceeds the allowed size.")
+                    if key not in seen_queries:
+                        flattened.append({"category": category_id, "query": generated})
+                        seen_queries.add(key)
+                    if len(flattened) > MAX_EXPANDED_QUERY_COUNT:
+                        raise ValueError("Expanded discovery query pool exceeds its hard limit.")
+    if not flattened:
+        raise ValueError("Discovery query pool is empty.")
     return flattened
 
 
 def build_query_batch(seed_config, cursor=0, batch_size=8):
-    """Return a bounded rotating query batch and the cursor for the next pass.
+    """Return a bounded rotating batch from the expanded, site-scoped query pool.
 
-    The caller must persist next_cursor alongside its catalogue state. A full
-    cycle is finite by design; new seed queries can extend the cycle later.
+    Curated seed queries and their buyer-intent variants form a large rotating
+    pool. The caller persists next_cursor; adding new seeds/templates expands
+    the pool without turning search leads into verified ideas.
     """
     queries = _flatten_queries(seed_config)
     if (
