@@ -81,7 +81,7 @@ def test_replenishment_never_exceeds_hard_queue_limit():
     result = replenish_queue(
         [],
         [job(f"vendor-{i}", f"Vendor {i} Pricing Guide", f"Vendor {i} pricing")
-         for i in range(105)],
+         for i in range(MAX_QUEUE)],
         topics,
         progress,
         target_size=MAX_QUEUE,
@@ -92,7 +92,7 @@ def test_replenishment_never_exceeds_hard_queue_limit():
 
 def test_replenishment_rejects_invalid_target():
     topics, progress = empty_state()
-    for target in (0, 101, True):
+    for target in (0, 121, True):
         try:
             replenish_queue([], [], topics, progress, target_size=target)
         except ValueError:
@@ -101,4 +101,4 @@ def test_replenishment_rejects_invalid_target():
             raise AssertionError("Invalid target should be rejected")
 
 
-MAX_QUEUE = 100
+MAX_QUEUE = 120

@@ -30,6 +30,36 @@ def valid_job():
     }
 
 
+def test_article_queue_accepts_full_120_job_monthly_capacity():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"crm-pricing-{index}",
+            "title": f"CRM Vendor {index} Pricing Guide",
+            "primary_keyword": f"CRM Vendor {index} pricing",
+            "research_prompt": "Research official vendor pricing and product documentation. " * 25,
+        }
+        for index in range(120)
+    ]
+    raw = json.dumps(jobs)
+    assert len(raw.encode("utf-8")) <= job_runner.MAX_QUEUE_JSON_BYTES
+    assert len(job_runner.load_article_jobs(raw)) == 120
+
+
+def test_article_queue_rejects_more_than_120_jobs():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"crm-pricing-{index}",
+            "title": f"CRM Vendor {index} Pricing Guide",
+            "primary_keyword": f"CRM Vendor {index} pricing",
+        }
+        for index in range(121)
+    ]
+    with pytest.raises(ValueError, match="between 1 and 120 jobs"):
+        job_runner.load_article_jobs(json.dumps(jobs))
+
+
 def passing_article():
     return {
         "topic_id": "crm-pricing",
@@ -309,6 +339,77 @@ def test_job_queue_selects_first_unfinished_topic_and_processes_only_one(
     assert result["topic_id"] == "second-topic"
     assert len(calls) == 1
     assert calls[0]["topic_id"] == "second-topic"
+
+
+def test_30_day_four_opportunity_backtest_processes_120_distinct_jobs_once(
+    monkeypatch, tmp_path
+):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    path = tmp_path / "monthly-backtest-progress.json"
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"vendor-{index:04d}-pricing",
+            "title": f"Vendor {index:04d} Pricing Guide",
+            "primary_keyword": f"Vendor {index:04d} pricing",
+        }
+        for index in range(1, 121)
+    ]
+    processed = []
+
+    def fake_create_article(**kwargs):
+        job = kwargs
+        topic_id = job["topic_id"]
+        processed.append(topic_id)
+        pipeline_inputs = {
+            "title": job["title"],
+            "research_prompt": job["research_prompt"],
+            "source_url": job["source_url"],
+            "additional_source_urls": job.get("additional_source_urls", []),
+            "approved_domains": sorted(
+                job_runner.expand_approved_domains(job["approved_domains"])
+            ),
+            "vendor_domains": sorted(job.get("vendor_domains", [])),
+            "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+            "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+            "primary_keyword": job["primary_keyword"],
+            "word_target": job["word_target"],
+            **pipeline_contract_inputs(job),
+        }
+        save_progress(
+            topic_id,
+            ["quality_check"],
+            status="completed",
+            checkpoint_data={"pipeline_inputs": pipeline_inputs},
+            path=kwargs["progress_path"],
+        )
+        return passing_article()
+
+    monkeypatch.setattr(job_runner, "create_article", fake_create_article)
+    raw_queue = json.dumps(jobs)
+
+    # 30 days × four six-hour opportunities = 120 single-job invocations.
+    for _day in range(30):
+        for _slot in range(4):
+            result = job_runner.run_configured_job(raw_queue, progress_path=path)
+            assert result["status"] == "review_passed"
+            assert result["draft_created"] is False
+            assert result["published"] is False
+
+    assert len(processed) == 120
+    assert len(set(processed)) == 120
+    assert processed == [job["topic_id"] for job in jobs]
+
+    empty = job_runner.run_configured_job(raw_queue, progress_path=path)
+    assert empty["status"] == "queue_empty"
+    assert len(processed) == 120
 
 
 def test_completed_queue_returns_empty_without_running_pipeline(
