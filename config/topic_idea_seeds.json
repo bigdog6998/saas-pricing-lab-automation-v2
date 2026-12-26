@@ -196,6 +196,149 @@
         "site:openai.com/api/pricing token pricing and rate limits",
         "site:vercel.com/pricing bandwidth and build usage limits"
       ]
+    },
+    {
+      "id": "hr-payroll-recruiting",
+      "queries": [
+        "site:bamboohr.com/pricing BambooHR HR software pricing",
+        "site:gusto.com/pricing Gusto payroll pricing",
+        "site:deel.com/pricing Deel global payroll pricing",
+        "site:rippling.com/pricing Rippling HR and IT pricing",
+        "site:greenhouse.io/pricing Greenhouse recruiting software pricing",
+        "site:lever.co/pricing Lever recruiting pricing",
+        "site:workable.com/pricing Workable applicant tracking pricing",
+        "site:lattice.com/pricing Lattice performance management pricing"
+      ]
+    },
+    {
+      "id": "sales-enablement",
+      "queries": [
+        "site:outreach.io/pricing Outreach sales engagement pricing",
+        "site:salesloft.com/pricing Salesloft sales engagement pricing",
+        "site:apollo.io/pricing Apollo sales intelligence pricing",
+        "site:gong.io/pricing Gong revenue intelligence pricing",
+        "site:zoominfo.com/pricing ZoomInfo sales intelligence pricing",
+        "site:clari.com/pricing Clari revenue platform pricing",
+        "site:highspot.com/pricing Highspot sales enablement pricing",
+        "site:seismic.com/pricing Seismic enablement pricing"
+      ]
+    },
+    {
+      "id": "legal-contracts",
+      "queries": [
+        "site:docusign.com/products/electronic-signature/pricing DocuSign eSignature pricing",
+        "site:pandadoc.com/pricing PandaDoc document automation pricing",
+        "site:ironcladapp.com/pricing Ironclad contract lifecycle pricing",
+        "site:juro.com/pricing Juro contract automation pricing",
+        "site:clio.com/pricing Clio legal practice management pricing",
+        "site:lawpay.com/pricing LawPay payment processing pricing",
+        "site:contractbook.com/pricing Contractbook contract management pricing",
+        "site:linksquares.com/pricing LinkSquares contract management pricing"
+      ]
+    },
+    {
+      "id": "design-content",
+      "queries": [
+        "site:figma.com/pricing Figma design pricing",
+        "site:canva.com/pricing Canva teams pricing",
+        "site:adobe.com/creativecloud/plans.html Adobe Creative Cloud subscription pricing",
+        "site:webflow.com/pricing Webflow website builder pricing",
+        "site:framer.com/pricing Framer website design pricing",
+        "site:descript.com/pricing Descript video editing pricing",
+        "site:loom.com/pricing Loom video messaging pricing",
+        "site:wistia.com/pricing Wistia video hosting pricing"
+      ]
+    },
+    {
+      "id": "data-integration",
+      "queries": [
+        "site:fivetran.com/pricing Fivetran data integration pricing",
+        "site:dbt.com/pricing dbt Cloud pricing",
+        "site:airbyte.com/pricing Airbyte data integration pricing",
+        "site:hightouch.com/pricing Hightouch reverse ETL pricing",
+        "site:census.com/pricing Census data activation pricing",
+        "site:rudderstack.com/pricing RudderStack customer data platform pricing",
+        "site:mparticle.com/pricing mParticle customer data platform pricing",
+        "site:matillion.com/pricing Matillion data integration pricing"
+      ]
+    },
+    {
+      "id": "cloud-infrastructure",
+      "queries": [
+        "site:digitalocean.com/pricing DigitalOcean cloud pricing",
+        "site:render.com/pricing Render cloud hosting pricing",
+        "site:railway.app/pricing Railway app hosting pricing",
+        "site:fly.io/docs/about/pricing Fly.io cloud pricing",
+        "site:heroku.com/pricing Heroku platform pricing",
+        "site:cloud.google.com/pricing Google Cloud pricing",
+        "site:azure.microsoft.com/pricing Azure cloud pricing",
+        "site:linode.com/pricing Akamai cloud pricing"
+      ]
+    },
+    {
+      "id": "customer-success",
+      "queries": [
+        "site:gainsight.com/pricing Gainsight customer success pricing",
+        "site:churnzero.com/pricing ChurnZero customer success pricing",
+        "site:totango.com/pricing Totango customer success pricing",
+        "site:planhat.com/pricing Planhat customer platform pricing",
+        "site:catalyst.io/pricing Catalyst customer success pricing",
+        "site:vitally.io/pricing Vitally customer success pricing",
+        "site:custify.com/pricing Custify customer success pricing",
+        "site:clientsuccess.com/pricing ClientSuccess customer success pricing"
+      ]
+    },
+    {
+      "id": "learning-management",
+      "queries": [
+        "site:talentlms.com/pricing TalentLMS pricing",
+        "site:docebo.com/pricing Docebo LMS pricing",
+        "site:thinkific.com/pricing Thinkific course platform pricing",
+        "site:teachable.com/pricing Teachable course platform pricing",
+        "site:kajabi.com/pricing Kajabi creator platform pricing",
+        "site:learnupon.com/pricing LearnUpon LMS pricing",
+        "site:360learning.com/pricing 360Learning LMS pricing",
+        "site:litmos.com/pricing Litmos LMS pricing"
+      ]
+    },
+    {
+      "id": "api-developer-platforms",
+      "queries": [
+        "site:postman.com/pricing Postman API platform pricing",
+        "site:konghq.com/pricing Kong API management pricing",
+        "site:mulesoft.com/pricing MuleSoft integration platform pricing",
+        "site:workato.com/pricing Workato automation pricing",
+        "site:auth0.com/pricing Auth0 identity platform pricing",
+        "site:cursor.com/pricing Cursor AI coding pricing",
+        "site:replit.com/pricing Replit development platform pricing",
+        "site:github.com/features/copilot/plans GitHub Copilot plans pricing"
+      ]
+    },
+    {
+      "id": "support-tools",
+      "queries": [
+        "site:helpscout.com/pricing Help Scout support pricing",
+        "site:gorgias.com/pricing Gorgias ecommerce helpdesk pricing",
+        "site:kustomer.com/pricing Kustomer customer service pricing",
+        "site:gladly.com/pricing Gladly customer service pricing",
+        "site:tidio.com/pricing Tidio customer support pricing",
+        "site:crisp.chat/en/pricing Crisp customer messaging pricing",
+        "site:front.com/pricing Front customer operations pricing",
+        "site:ada.cx/pricing Ada AI customer service pricing"
+      ]
+    },
+    {
+      "id": "security-devops",
+      "queries": [
+        "site:crowdstrike.com/pricing CrowdStrike security pricing",
+        "site:sentinelone.com/platform-packages SentinelOne endpoint security pricing",
+        "site:snyk.io/plans Snyk developer security pricing",
+        "site:wiz.io/pricing Wiz cloud security pricing",
+        "site:lacework.com/pricing Lacework cloud security pricing",
+        "site:gitlab.com/pricing GitLab DevSecOps pricing",
+        "site:github.com/pricing GitHub team and enterprise pricing",
+        "site:1password.com/business/pricing 1Password business pricing"
+      ]
     }
   ],
   "query_templates": [
