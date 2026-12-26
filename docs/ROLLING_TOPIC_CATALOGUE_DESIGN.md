@@ -55,12 +55,12 @@ The planning target is now 120 queue entries (30 days × four six-hour opportuni
 
 - Discovery is separate from article generation and publishing.
 - The six-hour article schedule remains disabled.
-- The rolling discovery workflow has no schedule trigger.
+- The separate lightweight rolling-discovery workflow remains manual-only; the full discovery, verification, and queue-replenishment cycle is scheduled daily at 04:23 UTC.
 - No Gemini or other paid model call is made by discovery.
 - No WordPress draft, live post, or site change is made.
 - No article queue, progress checkpoint, research cache, usage ledger, or existing article content is modified by discovery.
 - Site registry automation and publishing flags remain false.
-- Any future automation of verification/promotion, live queue writes, scheduled discovery, article schedule activation, or publishing requires a separate review and explicit approval.
+- Any future changes to verification/promotion gates, live queue writes, scheduled article execution, or publishing require separate review and explicit approval. The daily keyless cycle does not authorize article generation or publishing.
 
 ## Verification
 
