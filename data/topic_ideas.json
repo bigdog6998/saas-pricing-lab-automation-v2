@@ -838,6 +838,394 @@
         "https://www.zoho.com/crm/crmplus/pricing.html"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "free-crm-pricing-license-cost-calculator-zoho-crm-2fc0dee735d0",
+      "title": "Free CRM Pricing & License Cost Calculator | Zoho CRM",
+      "primary_keyword": "free crm pricing license cost calculator zoho crm",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:25.853879+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-calculator.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-calculator.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-crm-standard-edition-pricing-plans-and-features-483203455e9c",
+      "title": "Zoho CRM Standard Edition - Pricing, Plans and Features",
+      "primary_keyword": "zoho crm standard edition pricing plans and features",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:25.853879+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-standard.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-standard.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "sales-software-for-small-business-hubspot-d8ba9e6de0b0",
+      "title": "Sales Software for Small Business - HubSpot",
+      "primary_keyword": "sales software for small business hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/small-business-sales-software-guide"
+      ],
+      "official_source_urls": [
+        "https://www.hubspot.com/products/sales/small-business-sales-software-guide"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ai-prospecting-agent-for-sales-teams-hubspot-83496a0f1b80",
+      "title": "AI Prospecting Agent for Sales Teams | HubSpot",
+      "primary_keyword": "ai prospecting agent for sales teams hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/ai-prospecting-agent"
+      ],
+      "official_source_urls": [
+        "https://www.hubspot.com/products/sales/ai-prospecting-agent"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "software-para-vendas-guiadas-com-ia-hubspot-195039cd5733",
+      "title": "Software para vendas guiadas com IA | HubSpot",
+      "primary_keyword": "software para vendas guiadas com ia hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://br.hubspot.com/products/sales/ai-guided-selling"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "maior-produtividade-com-o-software-de-automa-o-de-vendas-dc78b65c79fb",
+      "title": "Maior produtividade com o software de automação de vendas ...",
+      "primary_keyword": "maior produtividade com o software de automa o de vendas",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://br.hubspot.com/products/sales/sales-automation"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "generate-more-leads-with-sales-automation-software-hubspot-62281df61e77",
+      "title": "Generate More Leads with Sales Automation Software | HubSpot",
+      "primary_keyword": "generate more leads with sales automation software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/sales-automation"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "service-add-on-features-and-pricing-salesforce-ccddfd33181d",
+      "title": "Service Add-On Features and Pricing | Salesforce",
+      "primary_keyword": "service add on features and pricing salesforce",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/service/pricing/add-ons/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "crm-pricing-plans-affordable-crm-software-costs-pipedrive-0a70c743cad2",
+      "title": "CRM Pricing Plans | Affordable CRM Software Costs | Pipedrive",
+      "primary_keyword": "crm pricing plans affordable crm software costs pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-does-pricing-work-in-pipedrive-knowledge-base-pipedrive-1ce646adc4e0",
+      "title": "How does pricing work in Pipedrive? - Knowledge Base | Pipedrive",
+      "primary_keyword": "how does pricing work in pipedrive knowledge base pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/how-does-pricing-work-in-pipedrive"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/how-does-pricing-work-in-pipedrive"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "campaigns-subscription-and-billing-knowledge-base-pipedrivesales-crm-p-774ac3fe9dcf",
+      "title": "Campaigns: subscription and billing - Knowledge Base | PipedriveSales CRM & Pipeline Management Software | PipedrivePipedrive API v1 Dev References (Billing) - Learn - Test ...What’s new in Pipedrive plans? - Knowledge Base | PipedriveCampaigns: add-on tiers - Knowledge Base | Pipedrive",
+      "primary_keyword": "campaigns subscription and billing knowledge base pipedrivesales crm pipeline management software pipedrivepipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:11:33.886037+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/campaigns-subscription-and-billing"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/campaigns-subscription-and-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "marketo-engage-pricing-and-packaging-adobe-for-business-300b6a76a9d1",
+      "title": "Marketo Engage: Pricing and Packaging | Adobe for Business",
+      "primary_keyword": "marketo engage pricing and packaging adobe for business",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://business.adobe.com/products/marketo/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "packages-pricing-adobe-advertising-4a24f852620f",
+      "title": "Packages & Pricing | Adobe Advertising",
+      "primary_keyword": "packages pricing adobe advertising",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://business.adobe.com/products/advertising/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-creative-cloud-plans-pricing-and-membership-5da9538d4b4a",
+      "title": "Adobe Creative Cloud Plans, Pricing, and Membership",
+      "primary_keyword": "adobe creative cloud plans pricing and membership",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/creativecloud/plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-acrobat-plans-and-pricing-0e2672949c05",
+      "title": "Adobe Acrobat plans and pricing",
+      "primary_keyword": "adobe acrobat plans and pricing",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/acrobat/plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-nonprofit-pricing-discounts-programs-enterprise-873c3699e95e",
+      "title": "Adobe nonprofit pricing discounts & programs | Enterprise",
+      "primary_keyword": "adobe nonprofit pricing discounts programs enterprise",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/business/enterprise/products-entitlements/special-programs-plans/non-profit.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "seo-ai-search-plans-and-pricing-semrush-29ff99994359",
+      "title": "SEO & AI Search Plans and Pricing | Semrush",
+      "primary_keyword": "seo ai search plans and pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/seo-ai-search/"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/seo-ai-search/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ai-visibility-toolkit-pricing-semrush-d9fec9859b55",
+      "title": "AI Visibility Toolkit Pricing | Semrush",
+      "primary_keyword": "ai visibility toolkit pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/ai/"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/ai/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "about-mailchimp-pricing-plans-e749144b2787",
+      "title": "About Mailchimp Pricing Plans",
+      "primary_keyword": "about mailchimp pricing plans",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/about-mailchimp-pricing-plans/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/about-mailchimp-pricing-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "about-mailchimp-pricing-tiers-c03b24a50fdc",
+      "title": "About Mailchimp Pricing Tiers",
+      "primary_keyword": "about mailchimp pricing tiers",
+      "category": "marketing",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/help/mailchimp-pricing-tiers/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/help/mailchimp-pricing-tiers/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zendesk-pricing-plans-starting-from-19-month-d4d781e763e9",
+      "title": "Zendesk Pricing Plans | Starting from $19/month",
+      "primary_keyword": "zendesk pricing plans starting from 19 month",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zendesk.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-employee-service-solution-pricing-plans-starting-ba1ed549cb25",
+      "title": "Zendesk Employee Service Solution Pricing Plans | Starting ...",
+      "primary_keyword": "zendesk employee service solution pricing plans starting",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zendesk.com/pricing/employee-service-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-contact-center-pricing-83-any-suite-plan-c0259d859ba2",
+      "title": "Zendesk Contact Center Pricing | $83+ any Suite plan",
+      "primary_keyword": "zendesk contact center pricing 83 any suite plan",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zendesk.com/pricing/contact-center/"
+      ],
+      "official_source_urls": [
+        "https://www.zendesk.com/pricing/contact-center/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "customer-service-software-for-the-best-customer-zendesk-055cc7b8d501",
+      "title": "Customer service software for the best customer ... - Zendesk",
+      "primary_keyword": "customer service software for the best customer zendesk",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zendesk.com/pricing/quiz/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-intercom-bf7dd869ed52",
+      "title": "Pricing calculator - Intercom",
+      "primary_keyword": "pricing calculator intercom",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intercom.com/pricing/calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-customer-support-software-pricing-plans-freshdesk-d30d71439384",
+      "title": "Freshdesk Customer Support Software Pricing & Plans | Freshdesk",
+      "primary_keyword": "freshdesk customer support software pricing plans freshdesk",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshdesk/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-free-vs-paid-plans-overview-freshworks-c0e780a9e386",
+      "title": "Freshdesk Free vs Paid Plans Overview | Freshworks",
+      "primary_keyword": "freshdesk free vs paid plans overview freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshdesk/pricing/free-vs-paid/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/freshdesk/pricing/free-vs-paid/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freshdesk-free-trial-this-is-how-it-works-freshworks-cb9326aec4c5",
+      "title": "Freshdesk Free Trial: This is How It Works! - Freshworks",
+      "primary_keyword": "freshdesk free trial this is how it works freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T00:11:43.097772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshdesk/pricing/free/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
