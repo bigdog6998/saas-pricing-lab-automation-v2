@@ -171,12 +171,14 @@ jobs:
         if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
         run: python -m scripts.apply_topic_queue_replenishment --apply
 
       - name: Prepare queue replenishment dry-run report
         if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED != 'true'
         env:
           TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
+          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
         run: python -m scripts.apply_topic_queue_replenishment
 
       - name: Write combined cycle summary
