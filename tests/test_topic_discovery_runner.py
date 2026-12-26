@@ -49,7 +49,8 @@ def test_search_outage_uses_only_explicit_curated_pricing_url_as_unverified_lead
     audit = json.loads((tmp_path / "audit.json").read_text())
     assert result["queries_succeeded"] == 0
     assert result["curated_seed_url_fallbacks"] == 1
-    assert result["all_queries_failed"] is False
+    assert result["all_queries_failed"] is True
+    assert result["no_usable_discovery_leads"] is False
     assert result["ideas_added"] == 1
     assert catalogue["ideas"][0]["candidate_source_urls"] == [
         "https://acme.example/pricing"
