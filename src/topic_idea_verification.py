@@ -11,13 +11,69 @@ from .official_sources import fetch_official_page, normalize_hostname
 
 
 PRICING_SIGNALS = (
-    "pricing", "plans", "billing", "per user", "per seat", "monthly",
-    "annual", "free plan", "subscription", "credits", "usage",
+    "pricing", "price", "plans", "billing", "subscription", "per user",
+    "per seat", "per site", "per month", "per year", "free plan",
+    "free trial", "monthly billing", "annual billing", "usage-based pricing",
+    "overage", "starting at", "contact sales", "request a quote",
+    "volume discount",
+)
+PRICING_INTENT_PATTERN = re.compile(
+    r"\b(?:pricing|prices?|billing|subscriptions?|costs?|rates?|licensing|"
+    r"per[- ]seat|per[- ]user|overages?|free[- ]plan|free[- ]trial|"
+    r"usage[- ]based pricing|(?:site|product|subscription|service) plans?)\b",
+    re.IGNORECASE,
+)
+HARD_PRICING_EVIDENCE = re.compile(
+    r"(?:\$\s?\d+(?:[,.]\d{2})?|\bUSD\s?\d+|"
+    r"\bper\s+(?:user|seat|site|month|year|license|api call|row|record|event|gb)\b|"
+    r"\b(?:monthly|annual|yearly)\s+(?:billing|subscription)\b|"
+    r"\bcontact sales\b|\btalk to sales\b|"
+    r"\brequest (?:a )?(?:quote|pricing)\b|\bstarting at\b|"
+    r"\bfree plan\b|\bfree trial\b|"
+    r"\busage[- ]based pricing\b|\bvolume discounts?\b|"
+    r"\bpricing (?:is )?available (?:upon|on) request\b)",
+    re.IGNORECASE,
 )
 COMMUNITY_PATH_SEGMENTS = {
     "answers", "community", "forum", "forums", "questions", "discussions",
-    "q-and-a", "q&a",
+    "q-and-a", "q&a", "marketplace", "made-in-webflow", "tools", "showcase",
+    "templates", "jobs", "careers", "apply",
 }
+NON_PRICING_SUBDOMAINS = {
+    "community", "forums", "forum", "jobs", "job-boards", "apply",
+    "careers", "marketplace",
+}
+
+
+def has_pricing_intent(value):
+    """Require explicit pricing language in a topic or source path."""
+    return bool(PRICING_INTENT_PATTERN.search(str(value or "")))
+
+
+def idea_has_pricing_intent(idea):
+    """Require pricing language in the idea title or primary keyword."""
+    if not isinstance(idea, dict):
+        return False
+    topic_text = " ".join((
+        str(idea.get("title", "")),
+        str(idea.get("primary_keyword", "")),
+    ))
+    return has_pricing_intent(topic_text)
+
+
+def is_non_pricing_source_url(url):
+    """Reject community, marketplace, job, tool, and user-generated pages."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").casefold()
+    first_label = host.split(".", 1)[0]
+    path_segments = {
+        segment.casefold()
+        for segment in parsed.path.split("/")
+        if segment
+    }
+    return first_label in NON_PRICING_SUBDOMAINS or bool(
+        path_segments & COMMUNITY_PATH_SEGMENTS
+    )
 
 
 def _matches_vendor_domain(hostname, vendor_domain):
@@ -25,14 +81,11 @@ def _matches_vendor_domain(hostname, vendor_domain):
 
 
 def _reject_community_page(url):
-    """Community Q&A and forum pages are not authoritative pricing evidence."""
-    path_segments = {
-        segment.casefold()
-        for segment in urlparse(url).path.split("/")
-        if segment
-    }
-    if path_segments & COMMUNITY_PATH_SEGMENTS:
-        raise ValueError("Community, forum, and Q&A pages are not authoritative vendor pricing sources.")
+    """Reject community, marketplace, tool, and user-generated pages."""
+    if is_non_pricing_source_url(url):
+        raise ValueError(
+            "Community, marketplace, tool, job, and user-generated pages are not authoritative pricing sources."
+        )
 
 
 def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
@@ -65,8 +118,10 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
         raise ValueError("Fetched vendor page has insufficient readable content.")
     lowered = content.casefold()
     matched = [signal for signal in PRICING_SIGNALS if signal in lowered]
-    if len(matched) < 2:
-        raise ValueError("Fetched vendor page lacks sufficient pricing-related content.")
+    if len(matched) < 3 or not HARD_PRICING_EVIDENCE.search(content):
+        raise ValueError(
+            "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote."
+        )
     return {
         "source_url": page["source_url"],
         "vendor_domain": trusted_root,
@@ -75,7 +130,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
             content.encode("utf-8")
         ).hexdigest(),
         "pricing_signals": matched,
-        "verification_method": "trusted_vendor_domain_and_fetched_page_content",
+        "verification_method": "trusted_vendor_domain_pricing_intent_and_fetched_page_evidence",
     }
 
 
@@ -87,6 +142,17 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
         raise ValueError("A trusted vendor-domain mapping is required.")
     results = []
     failures = []
+    if not idea_has_pricing_intent(idea):
+        return {
+            "passed": False,
+            "official_source_urls": [],
+            "checked_at": "",
+            "results": [],
+            "failures": [{
+                "url": "",
+                "reason": "Idea title or primary keyword does not explicitly identify a pricing topic.",
+            }],
+        }
     for url in idea.get("candidate_source_urls", []):
         host = urlparse(url).hostname or ""
         matches = [

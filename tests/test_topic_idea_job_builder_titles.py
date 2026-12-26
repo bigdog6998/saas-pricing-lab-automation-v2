@@ -26,7 +26,7 @@ from src.topic_idea_job_builder import _job_from_idea
         ),
         (
             "Zapier Tasks Explained: Plans, Limits, Zaps, MCP & More | Zapier",
-            "zapier tasks explained plans limits zaps mcp more zapier",
+            "zapier tasks pricing plans limits zaps mcp",
             "https://zapier.com/pricing/rates",
             "Zapier Tasks Pricing: Plans, Costs, and Limits",
         ),

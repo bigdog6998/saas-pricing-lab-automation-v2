@@ -131,8 +131,27 @@ def replenish_article_queue(
         current_jobs, progress, drafts_enabled
     )
     candidates, source_holds = build_validated_article_jobs(catalog, audit_log)
+    catalog_idea_ids = {
+        idea.get("idea_id")
+        for idea in catalog.get("ideas", [])
+        if isinstance(idea, dict) and isinstance(idea.get("idea_id"), str)
+    }
+    candidate_topic_ids = {
+        job.get("topic_id") for job in candidates if isinstance(job, dict)
+    }
+    pruned_unvalidated_topic_ids = sorted({
+        job["topic_id"]
+        for job in unfinished_jobs
+        if job.get("topic_id") in catalog_idea_ids
+        and job.get("topic_id") not in candidate_topic_ids
+        and job.get("topic_id") not in progress.get("topics", {})
+    })
+    eligible_unfinished_jobs = [
+        job for job in unfinished_jobs
+        if job.get("topic_id") not in set(pruned_unvalidated_topic_ids)
+    ]
     proposal = replenish_queue(
-        current_jobs=unfinished_jobs,
+        current_jobs=eligible_unfinished_jobs,
         candidate_jobs=candidates,
         topics=topics,
         progress=progress,
@@ -142,7 +161,16 @@ def replenish_article_queue(
     # Never replace a valid non-empty queue with []: load_article_jobs rejects
     # empty queues. If no verified replacement exists yet, retain the existing
     # completed entries until a later replenishment pass can swap them out.
-    final_jobs = proposal["jobs"] if proposal["jobs"] else current_jobs
+    if proposal["jobs"]:
+        final_jobs = proposal["jobs"]
+    elif eligible_unfinished_jobs:
+        final_jobs = eligible_unfinished_jobs
+    else:
+        # Never write an empty queue. If every catalogue-backed job is
+        # ineligible and no verified replacement exists, preserve the current
+        # file and make the blocked prune explicit in the report.
+        final_jobs = current_jobs
+    empty_queue_prune_blocked = not bool(proposal["jobs"]) and not bool(eligible_unfinished_jobs)
     changed = final_jobs != current_jobs
     applied = bool(apply and enabled == "true" and changed)
     if applied:
@@ -150,8 +178,12 @@ def replenish_article_queue(
 
     result = {
         "current_queue_count": len(current_jobs),
-        "unfinished_queue_count": len(unfinished_jobs),
+        "unfinished_queue_count": len(eligible_unfinished_jobs),
+        "pre_prune_unfinished_queue_count": len(unfinished_jobs),
         "proposed_retired_topic_ids": retired_topic_ids,
+        "proposed_unvalidated_topic_ids_pruned": pruned_unvalidated_topic_ids,
+        "unvalidated_topic_prune_count": len(pruned_unvalidated_topic_ids),
+        "empty_queue_prune_blocked": empty_queue_prune_blocked,
         "target_size": target_size,
         "validated_ideas_considered": len(candidates) + len(source_holds),
         "candidate_jobs_built": len(candidates),
@@ -160,7 +192,7 @@ def replenish_article_queue(
         "held": proposal["held"],
         "source_or_schema_holds": source_holds,
         "proposed_queue_count": len(final_jobs),
-        "empty_queue_write_blocked": not bool(proposal["jobs"]),
+        "empty_queue_write_blocked": empty_queue_prune_blocked,
         "target_reached": proposal["target_reached"],
         "apply_requested": bool(apply),
         "apply_gate_enabled": enabled == "true",

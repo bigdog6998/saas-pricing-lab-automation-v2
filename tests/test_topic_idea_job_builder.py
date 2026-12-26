@@ -78,7 +78,7 @@ def test_community_q_and_a_cannot_become_article_job(tmp_path):
         {"version": 1, "ideas": [idea]}, audit
     )
     assert jobs == []
-    assert "Community Q&A" in held[0]["reason"]
+    assert "user-generated pages" in held[0]["reason"]
 
 
 def test_queue_proposal_is_artifact_only_and_does_not_change_queue(tmp_path):
@@ -149,3 +149,43 @@ def test_quickbooks_idea_uses_intuit_vendor_root_and_product_alias(tmp_path):
     assert held == []
     assert jobs[0]["approved_domains"] == ["intuit.com", "quickbooks.intuit.com"]
     assert jobs[0]["vendor_domains"] == ["intuit.com"]
+
+
+
+def test_non_pricing_vendor_article_cannot_become_a_pricing_job(tmp_path):
+    idea = _idea()
+    idea["idea_id"] = "linksquares-security-stipulations-123456789abc"
+    idea["title"] = "4 Security Stipulations to Demand - LinkSquares"
+    idea["primary_keyword"] = "4 security stipulations linksquares"
+    idea["candidate_source_urls"] = [
+        "https://linksquares.com/inhouse-insights/4-security-stipulations-to-demand/"
+    ]
+    idea["official_source_urls"] = list(idea["candidate_source_urls"])
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+
+    assert jobs == []
+    assert "does not explicitly identify pricing intent" in held[0]["reason"]
+
+
+def test_marketplace_pricing_component_cannot_become_vendor_pricing_job(tmp_path):
+    idea = _idea()
+    idea["idea_id"] = "framer-site-plans-pricing-123456789abc"
+    idea["title"] = "Framer Site Plans and Pricing Overview"
+    idea["primary_keyword"] = "framer site plans pricing"
+    idea["category"] = "design-content"
+    idea["candidate_source_urls"] = [
+        "https://www.framer.com/marketplace/pricing-selector/"
+    ]
+    idea["official_source_urls"] = list(idea["candidate_source_urls"])
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+
+    assert jobs == []
+    assert "marketplace" in held[0]["reason"]
