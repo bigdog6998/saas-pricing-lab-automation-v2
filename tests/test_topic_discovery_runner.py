@@ -234,7 +234,7 @@ def test_fallback_search_query_removes_site_path_but_keeps_vendor_terms():
 
 
 def test_ddgs_searcher_retries_restrictive_query_without_site_operator():
-    from scripts.discover_topic_ideas import make_ddgs_searcher
+    from scripts.discover_topic_ideas import SEARCH_BACKENDS, make_ddgs_searcher
 
     class FakeClient:
         def __init__(self):
