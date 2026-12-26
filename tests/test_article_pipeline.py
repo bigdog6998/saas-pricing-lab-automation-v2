@@ -2681,6 +2681,27 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
     monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
 
+    # The shared deterministic article template is intentionally not compared
+    # against prior articles; duplicate detection has dedicated regression tests.
+    original_publication_check = article_pipeline.check_article_for_publication
+    duplicate_corpus_sizes = []
+
+    def isolated_publication_check(**kwargs):
+        duplicate_corpus_sizes.append(len(kwargs.get("existing_articles") or []))
+        kwargs["existing_articles"] = []
+        return original_publication_check(**kwargs)
+
+    monkeypatch.setattr(
+        article_pipeline, "check_article_for_publication", isolated_publication_check
+    )
+
+    def alpha_label(number):
+        label = ""
+        while number:
+            number, remainder = divmod(number - 1, 26)
+            label = chr(ord("A") + remainder) + label
+        return label
+
     progress_path = tmp_path / "integrated-30-day-progress.json"
     completed = []
 
@@ -2689,7 +2710,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
         for slot in range(4):
             sequence = day * 4 + slot + 1
             topic_id = f"crm-pricing-{sequence:03d}"
-            title = f"Vendor {sequence:03d} CRM Pricing Guide"
+            title = f"Vendor {alpha_label(sequence)} CRM Pricing Guide"
             result = article_pipeline.create_article(
                 topic_id=topic_id,
                 title=title,
@@ -2711,6 +2732,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     assert research_calls == completed
     assert writer_calls == completed
     assert len(registrations) == 120
+    assert duplicate_corpus_sizes == [0] * 120
     assert len(get_topic_progress("crm-pricing-120", progress_path) or {}) >= 1
     assert article_pipeline.config.ALLOW_WORDPRESS_DRAFTS is False
     assert article_pipeline.config.ALLOW_AUTOPUBLISH is False
