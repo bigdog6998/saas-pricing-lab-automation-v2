@@ -123,6 +123,7 @@ def test_configured_discovery_cycle_has_208_vendor_focused_prompts_and_bounded_e
     assert sum(len(category["queries"]) for category in seeds["categories"]) == 208
     assert 1000 <= batch["total_queries"] <= 1500
     assert len(seeds["query_templates"]) == 6
+    assert all("-jobs -careers -apply" in template for template in seeds["query_templates"])
     category_ids = {category["id"] for category in seeds["categories"]}
     assert {"hr-payroll-recruiting", "sales-enablement", "legal-contracts", "design-content", "data-integration", "cloud-infrastructure", "finance-operations", "customer-success", "learning-management", "api-developer-platforms", "support-tools", "security-devops"} <= category_ids
     assert all(len(category["queries"]) == 8 for category in seeds["categories"])
@@ -160,3 +161,26 @@ def test_query_templates_reject_missing_or_unsupported_placeholders():
     }
     with pytest.raises(ValueError):
         build_query_batch(seeds, cursor=0, batch_size=1)
+
+
+def test_discovery_excludes_job_board_noise_but_keeps_official_pricing_pages():
+    results = [
+        {"title": "Job Application for Software Engineer", "url": "https://job-boards.greenhouse.io/acme/jobs/123"},
+        {"title": "Senior Consultant", "url": "https://jobs.lever.co/acme/123"},
+        {"title": "Apply Now", "url": "https://apply.workable.com/acme/j/123"},
+        {"title": "Job Application for Analyst", "url": "https://www.example.com/careers/analyst"},
+        {"title": "Workable Pricing | Recruiting Software Plans", "url": "https://www.workable.com/pricing"},
+        {"title": "BambooHR Pricing Plans", "url": "https://www.bamboohr.com/pricing"},
+    ]
+
+    ideas = ideas_from_search_results(
+        results,
+        category="hr-payroll-recruiting",
+        query="site:workable.com pricing tiers -jobs -careers -apply",
+        discovered_at="2026-12-26T00:00:00Z",
+    )
+
+    assert [idea["title"] for idea in ideas] == [
+        "Workable Pricing | Recruiting Software Plans",
+        "BambooHR Pricing Plans",
+    ]
