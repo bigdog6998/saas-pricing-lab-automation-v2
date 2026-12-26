@@ -21,4 +21,99 @@ def test_added_saas_vendors_are_classified_as_vendor_primary():
 
 
 def test_source_role_version_bumps_when_vendor_catalogue_changes():
-    assert SOURCE_ROLE_VERSION == 5
+    assert SOURCE_ROLE_VERSION == 6
+
+
+def test_new_discovery_category_domains_are_curated_vendor_publishers():
+    for domain in (
+        "360learning.com",
+        "ada.cx",
+        "airbyte.com",
+        "apollo.io",
+        "auth0.com",
+        "bamboohr.com",
+        "catalyst.io",
+        "census.com",
+        "churnzero.com",
+        "clari.com",
+        "clientsuccess.com",
+        "clio.com",
+        "contractbook.com",
+        "crisp.chat",
+        "crowdstrike.com",
+        "cursor.com",
+        "custify.com",
+        "dbt.com",
+        "deel.com",
+        "descript.com",
+        "digitalocean.com",
+        "docebo.com",
+        "docusign.com",
+        "fivetran.com",
+        "fly.io",
+        "framer.com",
+        "front.com",
+        "gainsight.com",
+        "github.com",
+        "gitlab.com",
+        "gladly.com",
+        "gong.io",
+        "gorgias.com",
+        "greenhouse.io",
+        "helpscout.com",
+        "heroku.com",
+        "highspot.com",
+        "hightouch.com",
+        "ironcladapp.com",
+        "juro.com",
+        "kajabi.com",
+        "konghq.com",
+        "kustomer.com",
+        "lacework.com",
+        "lattice.com",
+        "lawpay.com",
+        "learnupon.com",
+        "lever.co",
+        "linksquares.com",
+        "linode.com",
+        "litmos.com",
+        "loom.com",
+        "matillion.com",
+        "mparticle.com",
+        "mulesoft.com",
+        "outreach.io",
+        "pandadoc.com",
+        "planhat.com",
+        "postman.com",
+        "railway.app",
+        "render.com",
+        "replit.com",
+        "rudderstack.com",
+        "salesloft.com",
+        "seismic.com",
+        "sentinelone.com",
+        "snyk.io",
+        "talentlms.com",
+        "teachable.com",
+        "thinkific.com",
+        "tidio.com",
+        "totango.com",
+        "vitally.io",
+        "webflow.com",
+        "wistia.com",
+        "wiz.io",
+        "workable.com",
+        "workato.com",
+        "zoominfo.com",
+    ):
+        assert domain in KNOWN_VENDOR_PUBLISHER_DOMAINS
+        assert source_role(f"https://www.{domain}/pricing", []) == "vendor_primary"
+
+
+def test_multi_product_vendor_aliases_cover_added_search_terms():
+    assert vendor_brand_terms("github.com") == frozenset({"github", "copilot", "codespaces"})
+    assert vendor_brand_terms("adobe.com") == frozenset({"adobe", "creative cloud", "acrobat"})
+    assert vendor_brand_terms("google.com") == frozenset({"google", "workspace", "cloud"})
+    assert vendor_brand_terms("helpscout.com") == frozenset({"help scout", "helpscout"})
+    assert vendor_brand_terms("ironcladapp.com") == frozenset({"ironclad", "ironcladapp"})
+    assert vendor_brand_terms("konghq.com") == frozenset({"kong", "konghq"})

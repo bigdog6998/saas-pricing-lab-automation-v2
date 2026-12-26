@@ -27,3 +27,7 @@ The discovery catalogue uses **208 curated vendor/product search seeds across 26
 - TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
 
 These are capacity ceilings, not guaranteed yields. The actual verified-job count and queue shortfall are measured after each cycle.
+
+## Official vendor-domain registry
+
+The expanded seed catalogue adds 79 official vendor root domains to the curated vendor-publisher registry. These domains are classified as vendor-primary sources only; this does not bypass the verifier. A candidate still has to pass the existing page relevance, pricing-evidence, brand matching, source-role, and duplicate/overlap checks. The source-role policy version is bumped so prior audits can be rechecked under the updated registry.
