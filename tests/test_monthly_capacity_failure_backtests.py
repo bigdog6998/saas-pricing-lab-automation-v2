@@ -181,11 +181,13 @@ def test_transient_failed_checkpoint_is_retried_and_can_recover(
 
 
 
-def _simulate_90_day_queue_supply(schedule_weekdays):
-    queue = [_job(index) for index in range(1, 67)]
+def _simulate_90_day_queue_supply(
+    schedule_weekdays, additions_per_run=9, initial_queue_size=66
+):
+    queue = [_job(index) for index in range(1, initial_queue_size + 1)]
     progress = {"version": 1, "topics": {}}
     topics = {"version": 1, "topics": {}}
-    next_candidate = 67
+    next_candidate = initial_queue_size + 1
     processed = []
     queue_empty = 0
     max_queue_size = len(queue)
@@ -198,9 +200,11 @@ def _simulate_90_day_queue_supply(schedule_weekdays):
             )
             candidates = [
                 _job(index)
-                for index in range(next_candidate, next_candidate + 9)
+                for index in range(
+                    next_candidate, next_candidate + additions_per_run
+                )
             ]
-            next_candidate += 9
+            next_candidate += additions_per_run
             proposal = replenish_queue(
                 current_jobs=queue,
                 candidate_jobs=candidates,
@@ -253,3 +257,25 @@ def test_90_day_backtest_four_times_weekly_replenishment_sustains_four_per_day()
     assert len(once_weekly["processed"]) < 360
     assert once_weekly["queue_empty"] > 0
     assert once_weekly["max_queue_size"] <= 120
+
+
+def test_90_day_backtest_uses_observed_seven_additions_per_run_and_stresses_lower_yield():
+    # The latest live strict-evidence cycle added seven queue jobs. Test that
+    # observed yield against four articles/day and four replenishments/week,
+    # then show that a sustained fall to five additions/run drains the reserve.
+    observed_yield = _simulate_90_day_queue_supply(
+        {0, 2, 4, 5}, additions_per_run=7, initial_queue_size=82
+    )
+    lower_yield = _simulate_90_day_queue_supply(
+        {0, 2, 4, 5}, additions_per_run=5, initial_queue_size=82
+    )
+
+    assert len(observed_yield["processed"]) == 360
+    assert len(set(observed_yield["processed"])) == 360
+    assert observed_yield["queue_empty"] == 0
+    assert observed_yield["max_queue_size"] <= 120
+    assert observed_yield["queue_count"] > 0
+
+    assert len(lower_yield["processed"]) < 360
+    assert lower_yield["queue_empty"] > 0
+    assert lower_yield["max_queue_size"] <= 120
