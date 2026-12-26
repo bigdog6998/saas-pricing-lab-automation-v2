@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: core discovery, catalogue, verification, and review-only proposal workflows are implemented. The cycle is manual-only. A prior 2+2 live cycle added two ideas and validated both, but one search pass had no usable results; the current revision adds a bounded hostname fallback and expands to four discovery plus four verification passes.
+Status: core discovery, catalogue, verification, and review-only proposal workflows are implemented. The full cycle now runs weekly (Monday 04:23 UTC) as a bounded, keyless catalogue-maintenance task, and remains manually triggerable. This is separate from the six-hour article workflow: it makes no Gemini calls, creates no article jobs, writes no active queue, and performs no WordPress action. Partial search-provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The queue proposal remains review-only.
 
 ### 2. Thirty-day supply and queue capacity
 
@@ -27,7 +27,7 @@ Status: core discovery, catalogue, verification, and review-only proposal workfl
 - Do not manufacture jobs to fill the target. If fewer than 120 ideas pass source and overlap checks, report the shortfall and continue discovery.
 - Acceptance: a 120-entry valid queue can be parsed; 121 entries are rejected; proposal generation does not write the active queue.
 
-Status: the 120-entry capacity and regression tests have merged. A live review-only proposal currently contains 30 jobs (19 existing plus 11 proposed additions); the catalogue has 62 ideas, 15 validated and 47 needing sources. The current verified pool is not yet proven to contain 120 eligible jobs.
+Status: the 120-entry capacity and regression tests have merged. The most recent previously recorded review-only proposal contained 36 jobs; the catalogue contained 62 ideas, 15 validated, and 47 needing sources. These are historical run figures, not a current supply guarantee. A fresh scheduled/manual cycle is required to establish the current verified pool.
 
 ### 3. Six-hour workload scheduling
 
@@ -37,7 +37,7 @@ Status: the 120-entry capacity and regression tests have merged. A live review-o
 - Preserve concurrency protection and checkpoint/backup behavior.
 - Acceptance: simulated four-run daily cycles process distinct eligible jobs without duplicates, overlap, lost checkpoints, or bypassing quality gates.
 
-Status: cadence and activation gate already exist. A synthetic 30-day backtest through the actual queue-selection and checkpoint path passed. Live six-hour execution remains disabled; failure-mode/backlog backtests and operational activation review remain pending.
+Status: cadence and activation gate already exist. A synthetic 30-day low-supply backtest now proves only available jobs run and empty opportunities are reported rather than filled with invented topics; transient checkpoint recovery and no-WordPress-write safeguards are covered. Live six-hour execution remains disabled; replenishment-to-active-queue automation and operational activation review remain pending.
 
 ### 4. End-to-end tests and backtests
 
