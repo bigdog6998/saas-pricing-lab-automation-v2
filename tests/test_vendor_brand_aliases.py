@@ -1,8 +1,12 @@
+import json
+from pathlib import Path
+
 from src.approved_sources import (
     KNOWN_VENDOR_PUBLISHER_DOMAINS,
     SOURCE_ROLE_VERSION,
     source_role,
     vendor_brand_terms,
+    registrable_domain,
 )
 
 
@@ -119,3 +123,20 @@ def test_multi_product_vendor_aliases_cover_added_search_terms():
     assert vendor_brand_terms("helpscout.com") == frozenset({"help scout", "helpscout"})
     assert vendor_brand_terms("ironcladapp.com") == frozenset({"ironclad", "ironcladapp"})
     assert vendor_brand_terms("konghq.com") == frozenset({"kong", "konghq"})
+
+
+def test_all_curated_seed_vendor_roots_are_in_the_official_publisher_registry():
+    seed_path = Path(__file__).resolve().parents[1] / "config" / "topic_idea_seeds.json"
+    seed_config = json.loads(seed_path.read_text(encoding="utf-8"))
+    roots = set()
+    for category in seed_config["categories"]:
+        for query in category["queries"]:
+            if "site:" not in query:
+                continue
+            target = query.split("site:", 1)[1].split()[0]
+            roots.add(registrable_domain(target.split("/", 1)[0]))
+
+    assert roots
+    assert roots <= KNOWN_VENDOR_PUBLISHER_DOMAINS
+    for root in roots:
+        assert source_role(f"https://{root}/pricing", []) == "vendor_primary"
