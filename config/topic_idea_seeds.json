@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "120 curated vendor/product search seeds expanded into rotating buyer-intent queries. Search results remain unverified leads; official ownership, page relevance, pricing content, and duplicate checks are required before queue proposals.",
+  "purpose": "208 curated vendor/product search seeds across 26 categories expanded into a rotating pool of site-scoped buyer-intent queries. Search results remain unverified leads; official ownership, page relevance, pricing content, and duplicate checks are required before queue proposals.",
   "categories": [
     {
       "id": "vendor-pricing",
