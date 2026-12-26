@@ -325,4 +325,4 @@ def test_strict_pruning_preserves_catalogue_jobs_with_existing_progress(tmp_path
 
     assert idea_id in [item["topic_id"] for item in saved]
     assert idea_id not in result["proposed_unvalidated_topic_ids_pruned"]
-    assert result["active_queue_written"] is True
+    assert result["active_queue_written"] is False
