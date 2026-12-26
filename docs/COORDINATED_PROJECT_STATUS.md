@@ -414,3 +414,12 @@ This addendum supersedes earlier status statements in this document where they c
 ## December 25, 2026 — 120-article monthly capacity work in progress
 
 A coordinated branch `feature/monthly-120-article-capacity` raises the bounded article queue capacity and planning target from 100/35 to 120 entries, and raises the queue JSON byte ceiling from 100 KB to 300 KB. The larger byte ceiling is necessary: the current 19-job queue averages approximately 1.45 KB per job, which projects to about 174 KB for 120 entries before formatting overhead. The changes preserve the one-job-per-six-hour-invocation behavior and the review-only queue proposal. They do not activate the schedule, call Gemini, write the active queue, create WordPress drafts, or publish. Full 120-job supply remains dependent on enough distinct ideas passing official-source verification and overlap screening. Tests and backtests are pending on this branch.
+
+
+## December 26, 2026 — rolling topic discovery and queue-capacity hardening
+
+PRs #341–#347 are merged. The four-pass keyless discovery and verification cycle remains separate from the six-hour article workflow. Strict pricing intent must be present in the idea title or primary keyword; the official vendor page must independently pass trusted-domain, page-relevance, hard-pricing-evidence, and distinct-signal-group checks. PR #347 applies that same pricing-intent gate before catalogue admission and reports rejected non-pricing leads separately, reducing wasted verification capacity without weakening source verification.
+
+The latest measured queue contains 82 unique jobs, approximately 20.5 days at four opportunities per day, with 38 additional jobs needed to reach the 120-job reserve. The observed seven additions in one replenishment run are not a stable-yield guarantee; at four runs per week they would only equal weekly consumption. Continue building a reserve and measuring repeat-cycle yield.
+
+The 90-day offline supply simulation includes the observed seven-addition case and a five-addition stress case. It is a queue-supply backtest, not a full article-generation integration test. A complete 30-day integrated article-pipeline backtest and separately approved staging-draft validation remain outstanding. `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, public publishing, automatic updates, and outreach remain disabled. PR #347's automated, adaptive-research, and safety checks passed before merge; post-merge checks are pending.
