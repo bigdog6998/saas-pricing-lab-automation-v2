@@ -58,9 +58,12 @@ def idea_has_pricing_intent(idea):
         str(idea.get("title", "")),
         str(idea.get("primary_keyword", "")),
     ))
+    source_urls = list(idea.get("candidate_source_urls", [])) + list(
+        idea.get("official_source_urls", [])
+    )
     path_text = " ".join(
         urlparse(url).path
-        for url in idea.get("candidate_source_urls", [])
+        for url in source_urls
         if isinstance(url, str)
     )
     return has_pricing_intent(topic_text + " " + path_text)
