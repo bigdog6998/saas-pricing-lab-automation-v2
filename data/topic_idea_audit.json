@@ -8426,6 +8426,2359 @@
       },
       "previous_hash": "ca902466feee092614c2cdb483f840a87c669f0a541cbfb2e04df11997d5c3d7",
       "event_hash": "fd3f908a150622328e5f161154acb5b8d423cc176aaee90a1d7fb67c845bbd16"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:freshworks.com/freshdesk/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fd3f908a150622328e5f161154acb5b8d423cc176aaee90a1d7fb67c845bbd16",
+      "event_hash": "84d32d3384d964a3dfd1770231bf1943b348be2936936c238e59b757d1901fa9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:freshworks.com/freshdesk/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "84d32d3384d964a3dfd1770231bf1943b348be2936936c238e59b757d1901fa9",
+      "event_hash": "9b1eef5e880580b519b9af526e19cea759e7e33231b2b1e9dbf76783d4185788"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/service/pricing Service Cloud pricing plans",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9b1eef5e880580b519b9af526e19cea759e7e33231b2b1e9dbf76783d4185788",
+      "event_hash": "fbf7111c69c6e9dcc0e6aa66cf934de9f67a78867f862734708e2bb6b85d24cd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing Service Hub pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fbf7111c69c6e9dcc0e6aa66cf934de9f67a78867f862734708e2bb6b85d24cd",
+      "event_hash": "2b89e77d41a5faaf57c0bf9360dcb7500bfa4e8bb83d6b51847ba0bc361756ed"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2b89e77d41a5faaf57c0bf9360dcb7500bfa4e8bb83d6b51847ba0bc361756ed",
+      "event_hash": "1838159b7e8b5c3cd400577eaf73c70981323e64f5ca6492680b682540a466b6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1838159b7e8b5c3cd400577eaf73c70981323e64f5ca6492680b682540a466b6",
+      "event_hash": "028a19c47b35108470c45a36527ae47aca812b268a4560bef9469775454a1925"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "028a19c47b35108470c45a36527ae47aca812b268a4560bef9469775454a1925",
+      "event_hash": "21bb1d6f06c77a5f98254547809f7e5818f15720085de1ed875e2fcd9d2621d4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:05.455940+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "21bb1d6f06c77a5f98254547809f7e5818f15720085de1ed875e2fcd9d2621d4",
+      "event_hash": "e617ad0d633fa9066231635bb6acc93f50991d71c89684320e9df2a81274da1b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e617ad0d633fa9066231635bb6acc93f50991d71c89684320e9df2a81274da1b",
+      "event_hash": "b1f49e7fb7bd00a4656abff40a9e2617193f7a0c91a41b1cfdf09bdf3ecb93fe"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/service/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b1f49e7fb7bd00a4656abff40a9e2617193f7a0c91a41b1cfdf09bdf3ecb93fe",
+      "event_hash": "cf81f11101105ee8a88d179b5bff01ba63b5f441e1adb1672d786ed62131fbe1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing LiveChat official pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cf81f11101105ee8a88d179b5bff01ba63b5f441e1adb1672d786ed62131fbe1",
+      "event_hash": "7df5c8826dc3e62489d3c141f26108632e7e6b051848d0a9a68ee9f810bd019f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7df5c8826dc3e62489d3c141f26108632e7e6b051848d0a9a68ee9f810bd019f",
+      "event_hash": "6473339bacf12d93f0969bb1d89bcb34e666a10d0e32f7ceb06c86cc17055f7c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6473339bacf12d93f0969bb1d89bcb34e666a10d0e32f7ceb06c86cc17055f7c",
+      "event_hash": "973ced6b22314aa65e070d347dada748fa67c5b4744ce4c6b5eb9b6ca9fc9722"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "973ced6b22314aa65e070d347dada748fa67c5b4744ce4c6b5eb9b6ca9fc9722",
+      "event_hash": "45c9ba0279170974d498394e46bd34a2d80d1350a2ce69731676a1016c1b4354"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "45c9ba0279170974d498394e46bd34a2d80d1350a2ce69731676a1016c1b4354",
+      "event_hash": "eea31b195c23802a8d193e5257b329c88be66596a34d3195e604a3fdb4f987ad"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:15.044504+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:livechat.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "eea31b195c23802a8d193e5257b329c88be66596a34d3195e604a3fdb4f987ad",
+      "event_hash": "e826f768bed4c1dc63353982adf355b196008cf013f1e5e3d2c2e5b5f0052a8b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-com-93b033e3015e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e826f768bed4c1dc63353982adf355b196008cf013f1e5e3d2c2e5b5f0052a8b",
+      "event_hash": "99c04d7479185d70a7b4b5cbe154900960bb9c2f566964b0b276b382336f5b41"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "customer-service-management-csm-pricing-servicenow-4666aa51c94a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "99c04d7479185d70a7b4b5cbe154900960bb9c2f566964b0b276b382336f5b41",
+      "event_hash": "b4ebaef7683a2c34fd9d74e23b709fa54b6abcccb744c20186524c2eb56dabb2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "it-service-management-itsm-pricing-servicenow-27db45bce602",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b4ebaef7683a2c34fd9d74e23b709fa54b6abcccb744c20186524c2eb56dabb2",
+      "event_hash": "a7c3f62c87569b56446c40a31c091828a99338f2aeb327d07ec0844b8ce524a0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "field-service-management-pricing-servicenow-da27c920480a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a7c3f62c87569b56446c40a31c091828a99338f2aeb327d07ec0844b8ce524a0",
+      "event_hash": "87ab0e37a2898ff958ac1ae48e2e6a3965f42eab4bf81cbeca54df0283e74be3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "retail-service-management-servicenow-0e1b8d1c4959",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "87ab0e37a2898ff958ac1ae48e2e6a3965f42eab4bf81cbeca54df0283e74be3",
+      "event_hash": "79f581f4bbbd41fdd070b8e2b9f4728b5fcb2a46ee1d09aec4d6ba7ec43c5743"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-customer-service-management-csm-servicenow-89078042b889",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "79f581f4bbbd41fdd070b8e2b9f4728b5fcb2a46ee1d09aec4d6ba7ec43c5743",
+      "event_hash": "8a826405e5a6a97da44398be904765ef1530f9d50d8f9b16d537993b152c200d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "telecommunications-service-management-tsm-servicenow-048491da4217",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8a826405e5a6a97da44398be904765ef1530f9d50d8f9b16d537993b152c200d",
+      "event_hash": "f29d0b4dfb231dd3ba65d49d9ea8a59ef72e1744c6c19e9700c0c517ef98da39"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-service-management-esm-servicenow-2bb1f0b13023",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f29d0b4dfb231dd3ba65d49d9ea8a59ef72e1744c6c19e9700c0c517ef98da39",
+      "event_hash": "b4df67048b35351695d3fa754f57344b831347271a9bd536a296b8eeb4b91705"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-architecture-pricing-servicenow-47785f257a12",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b4df67048b35351695d3fa754f57344b831347271a9bd536a296b8eeb4b91705",
+      "event_hash": "a154e5851b72eb4328749e41f458c26414b20a17fd430fab6e7f8ea4aa875943"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "entitlement-supplements-servicenow-f467ae99aa1c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a154e5851b72eb4328749e41f458c26414b20a17fd430fab6e7f8ea4aa875943",
+      "event_hash": "f12599a4ab66c67749bd1d5eaf2bcbfaef66f6027bc96225d1af507cf9c9ec1e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "itom-enterprise-it-operations-management-servicenow-d68a5f018c84",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f12599a4ab66c67749bd1d5eaf2bcbfaef66f6027bc96225d1af507cf9c9ec1e",
+      "event_hash": "2c4ee810204a50ee5e467911ecd84866d0ed99098f8457a0ceca2fea0d7c2959"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "third-party-risk-management-pricing-servicenow-0349ac0bd30f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2c4ee810204a50ee5e467911ecd84866d0ed99098f8457a0ceca2fea0d7c2959",
+      "event_hash": "a31573efa522ea57ceb4b79ae060ac4adee6bd57176fa95d6bef0278d7042b83"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-contract-lifecycle-management-clm-servicenow-d37a6941e8b1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a31573efa522ea57ceb4b79ae060ac4adee6bd57176fa95d6bef0278d7042b83",
+      "event_hash": "03bab37eb76242c588a6560a40749e90cd224b963fca0ff2b6a06caadba36bae"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "nhi-security-non-human-identity-management-servicenow-7b1413a2bcb0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "03bab37eb76242c588a6560a40749e90cd224b963fca0ff2b6a06caadba36bae",
+      "event_hash": "afe0dddcf8395a2ff4bf34d81e5776b04d9c36def1111e1dc9516a2f2137b85d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "29-must-see-crm-statistics-for-2024-servicenow-fa607234becf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "afe0dddcf8395a2ff4bf34d81e5776b04d9c36def1111e1dc9516a2f2137b85d",
+      "event_hash": "6f1d625c542e0b6bf0d76b0699170366e32b504b1982a39bde48b48131d90116"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "it-operations-management-itom-pricing-servicenow-a42d4017ca9b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6f1d625c542e0b6bf0d76b0699170366e32b504b1982a39bde48b48131d90116",
+      "event_hash": "f2c8d8cb3774697d25c8fbb6b44cae19730aaffb4cf59db18778db08f508b261"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "it-asset-management-itam-servicenow-bb3ac62c1ee6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f2c8d8cb3774697d25c8fbb6b44cae19730aaffb4cf59db18778db08f508b261",
+      "event_hash": "922dabaf3ea4e3a70a05ae726ea5fcb568a9f5fe16806378190ba51a4069a47b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-byol-bring-your-own-license-servicenow-e04026d3e216",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "922dabaf3ea4e3a70a05ae726ea5fcb568a9f5fe16806378190ba51a4069a47b",
+      "event_hash": "62af3bdf1e8761067c2aa63b4df9a0613bb599b51b27031e3b57c271c2c21e2e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "cloud-cost-management-servicenow-a270e57f351e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "62af3bdf1e8761067c2aa63b4df9a0613bb599b51b27031e3b57c271c2c21e2e",
+      "event_hash": "c3fbcba88bc84d2cd77a32f15615a930c981bbb41588218853f1b0f114e286a0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "performance-analytics-servicenow-a05f1484c813",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c3fbcba88bc84d2cd77a32f15615a930c981bbb41588218853f1b0f114e286a0",
+      "event_hash": "1235493860a770f7823b16a3338cde126c3d465178fcfbe583ebea6d3f52edb1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "security-incident-response-pricing-servicenow-ec81f2ca1731",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1235493860a770f7823b16a3338cde126c3d465178fcfbe583ebea6d3f52edb1",
+      "event_hash": "4568639413a9d2824caefc2182d48e5b9556fffc620e558c6036c4c9cb74ebc6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-it-asset-management-itam-servicenow-5df90218650b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4568639413a9d2824caefc2182d48e5b9556fffc620e558c6036c4c9cb74ebc6",
+      "event_hash": "a6d354cb438f9672a8e1d0cdfdb57e88b3568e035096c230a1430201373871ca"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-application-performance-monitoring-servicenow-76e09759b55c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a6d354cb438f9672a8e1d0cdfdb57e88b3568e035096c230a1430201373871ca",
+      "event_hash": "6849a9ba71fac2a6c052ad801b01fcfed1d1b61e3d12796fe5e11428dd3deb4b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-architecture-servicenow-b06d4f49b0c3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6849a9ba71fac2a6c052ad801b01fcfed1d1b61e3d12796fe5e11428dd3deb4b",
+      "event_hash": "fb1b2b738107d667dc90bf22ad7fb3c5666b7be80240d075c089184a8f045d02"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-management-pro-servicenow-a2d35fa6bbda",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fb1b2b738107d667dc90bf22ad7fb3c5666b7be80240d075c089184a8f045d02",
+      "event_hash": "9e4b6d0ca33b92aa45d11c905fb2c0eb5894101ef266dd59b8ef97b650e78d94"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "core-business-suite-servicenow-07c324f74dd6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9e4b6d0ca33b92aa45d11c905fb2c0eb5894101ef266dd59b8ef97b650e78d94",
+      "event_hash": "e1b691eb796c805e5d406300228c5c06e6640cc598923395c242a791d7af115d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-finops-servicenow-67bfd39e3f9e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e1b691eb796c805e5d406300228c5c06e6640cc598923395c242a791d7af115d",
+      "event_hash": "adfa29aebd88c509f32bcbb7192c6af29a662b551bb3b8d480cef73e82b6984e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-root-cause-analysis-servicenow-2b82e90a67a1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "adfa29aebd88c509f32bcbb7192c6af29a662b551bb3b8d480cef73e82b6984e",
+      "event_hash": "5473e22a68de260cd039d81e54b8a7cff63c4478cadf34b7b32abebbe473a595"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshchat-pricing-plans-freshchat-freshworks-f7ce00dc86a2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5473e22a68de260cd039d81e54b8a7cff63c4478cadf34b7b32abebbe473a595",
+      "event_hash": "fe461a67794a101d465657870f8d18a5663b055d4df9ceb5e89d697fd4410575"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "support-freshworks-897617787438",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fe461a67794a101d465657870f8d18a5663b055d4df9ceb5e89d697fd4410575",
+      "event_hash": "90296c6074fc277d21ddf3708be963ec59478b82bdb70b17a8a4c663bb1b2639"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "home-support-freshworks-2dd72f5fd90b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "90296c6074fc277d21ddf3708be963ec59478b82bdb70b17a8a4c663bb1b2639",
+      "event_hash": "c0f46ec35d2e1fe7cbb04bcd945aaa7adb124335b315145d5adeffa9e835f77f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ai-powered-customer-employee-service-software-freshworks-a718cbe2d22f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c0f46ec35d2e1fe7cbb04bcd945aaa7adb124335b315145d5adeffa9e835f77f",
+      "event_hash": "77b10ca5b5cf79e2cf6fa81720758a4696baf773ef3bbefbab873f7a46c53dd8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "buy-more-licenses-for-your-freshworks-subscription-43c8d8669c3f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "77b10ca5b5cf79e2cf6fa81720758a4696baf773ef3bbefbab873f7a46c53dd8",
+      "event_hash": "04852b1e702af40cf539558fb74df8334352259e64e4249c607810cd26f52a50"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-pricing-software-for-itsm-customer-service-crm-74340bcc3f4b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "04852b1e702af40cf539558fb74df8334352259e64e4249c607810cd26f52a50",
+      "event_hash": "c9309a5d97bd5141e63e58a27275fda40d91801422ddce25de7ba63251e1f71b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshservice-itsm-software-pricing-plans-freshworks-e7adb0c78bc6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c9309a5d97bd5141e63e58a27275fda40d91801422ddce25de7ba63251e1f71b",
+      "event_hash": "21762948d0fd5a49f267ff86d87d909a559fbbd91e4b24583a3621023ce70e1d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "api-limits-for-sales-and-support-products-in-freshworks-afd1750951f1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "21762948d0fd5a49f267ff86d87d909a559fbbd91e4b24583a3621023ce70e1d",
+      "event_hash": "2accdd79db5685209e388f63d82b65e6a3280957add85dd5ed20c6c6141ca6ee"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshsales-crm-pricing-comparison-freshsales-freshworks-e0df3b05c4cf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2accdd79db5685209e388f63d82b65e6a3280957add85dd5ed20c6c6141ca6ee",
+      "event_hash": "c3567518c500859d3e427d5a76e11af56f512285889965d9e2135979e7dbdfee"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshservice-it-asset-management-pricing-itam-plans-73ef703fa4ca",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c3567518c500859d3e427d5a76e11af56f512285889965d9e2135979e7dbdfee",
+      "event_hash": "1da45f55d3c6255753ece5fef2997d31b837550fe9088b71baaa6618d8edb189"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "zendesk-pricing-is-it-worth-your-money-freshworks-cc48b6133aaa",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1da45f55d3c6255753ece5fef2997d31b837550fe9088b71baaa6618d8edb189",
+      "event_hash": "1ba61337278d2910d89a8bd0c735f6d89b0ecd684cfc65001f64f66898da889a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ubx-for-offline-paying-customers-freshworks-495dff2f82ca",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1ba61337278d2910d89a8bd0c735f6d89b0ecd684cfc65001f64f66898da889a",
+      "event_hash": "a61e086409da5527262f41c8238bef4cf1bf1bf28f3c005d50ab427d16d9d837"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-launches-ai-powered-capabilities-to-elevate-the-33ddcfcefd72",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a61e086409da5527262f41c8238bef4cf1bf1bf28f3c005d50ab427d16d9d837",
+      "event_hash": "70aaa59f0f28c5757ea75e05e11fed7100b1b1967f3dd126c3d42e2cc7e31c0a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-ultimate-guide-to-an-annual-maintenance-contract-e9153598a47f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "70aaa59f0f28c5757ea75e05e11fed7100b1b1967f3dd126c3d42e2cc7e31c0a",
+      "event_hash": "8e57347d90d44109d6fb8879d00c3ac1bdcdf3a4403b710a397975dd324dde16"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-developer-docs-rate-limits-and-constraints-81644e622db9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8e57347d90d44109d6fb8879d00c3ac1bdcdf3a4403b710a397975dd324dde16",
+      "event_hash": "3d5f6ba5bac99e2360f4d4cc4df9634dede5739198653097153830975cf3b2da"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-ultimate-guide-on-cpq-configure-price-quote-freshworks-6a72d54a38e8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3d5f6ba5bac99e2360f4d4cc4df9634dede5739198653097153830975cf3b2da",
+      "event_hash": "9e6033c06573d8d626e99ae0ab1ce4e4a527eb19a5f9f572d466c99eff88635d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freddy-self-service-sessions-billing-freshworks-4efcc2f5af2e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9e6033c06573d8d626e99ae0ab1ce4e4a527eb19a5f9f572d466c99eff88635d",
+      "event_hash": "bf3987fe2714256a05d3fc8da173ae2ecd41995bbe6234640751789e8bd8ccae"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "support-freshworks-freshsales-b23ab5f95101",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bf3987fe2714256a05d3fc8da173ae2ecd41995bbe6234640751789e8bd8ccae",
+      "event_hash": "9efa35dd844da1a1e4640b089570e9bbd45e8e4e4bc6ccffe8e04c215b8bcb5d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "mcp-usage-breakdown-per-agent-custom-reporting-data-fc2801f4be6c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9efa35dd844da1a1e4640b089570e9bbd45e8e4e4bc6ccffe8e04c215b8bcb5d",
+      "event_hash": "1ef97f0bcf782f57334091dad0ac1cc4f64ce846d4327aa4be2db3de11ee0ccb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-api-meter-integration-freshworks-marketplace-9a3963d83c4d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1ef97f0bcf782f57334091dad0ac1cc4f64ce846d4327aa4be2db3de11ee0ccb",
+      "event_hash": "b83fae0465edfe958e44293ed444fea69ee46908f2f6948fad0c9afa535983e4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "breaking-down-terms-used-in-analytics-freshworks-d08507e0fe18",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b83fae0465edfe958e44293ed444fea69ee46908f2f6948fad0c9afa535983e4",
+      "event_hash": "6c6f2a8ba525dfdb56729356c3ade2a0bb6a16f35e4dc8cb84dd9970227bf9c2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "resource-utilization-freshservice-itam-freshworks-d852787a7bfc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6c6f2a8ba525dfdb56729356c3ade2a0bb6a16f35e4dc8cb84dd9970227bf9c2",
+      "event_hash": "94a581446b6b21d728a7e066cd6ecfd569e942014dce16bb497c53e09494b5ec"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-developer-docs-persist-and-use-data-across-app-721aaadff61d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "94a581446b6b21d728a7e066cd6ecfd569e942014dce16bb497c53e09494b5ec",
+      "event_hash": "5676c57659bfb6038d89eae658b035e8ee34e59f4623f29da24535efc4ee47f2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "whatsapp-pricing-model-a1aca98083cb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5676c57659bfb6038d89eae658b035e8ee34e59f4623f29da24535efc4ee47f2",
+      "event_hash": "bb41125f8403692409a904d1e8b46a0f3b0bd85200b9e7ec978b791bb9ccaa06"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "understanding-freshcaller-pricing-plans-freshsales-6507fbd88842",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb41125f8403692409a904d1e8b46a0f3b0bd85200b9e7ec978b791bb9ccaa06",
+      "event_hash": "47c8750d2d6b921cd0f7c678711eb0078eab648eac2dcfdca075763ff0adbb72"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "list-of-role-permissions-freshworks-community-16e2777cc40f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "47c8750d2d6b921cd0f7c678711eb0078eab648eac2dcfdca075763ff0adbb72",
+      "event_hash": "6adc6600aa05cf835850e523407f1c6e3e6118b8cac7f28be31c37671bc54cbf"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshservice-for-business-teams-pricing-simple-plans-46d84d80e6df",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6adc6600aa05cf835850e523407f1c6e3e6118b8cac7f28be31c37671bc54cbf",
+      "event_hash": "77d8ac84a36d6b30f9ccd2a228767140b0fedea46f035260a4c1e3247994923d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-enforce-2fa-as-a-policy-for-all-or-some-users-cf9f623bb824",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "77d8ac84a36d6b30f9ccd2a228767140b0fedea46f035260a4c1e3247994923d",
+      "event_hash": "2ef745af9891045510dffb5ae127cce28b98cd234014863a3f83e263113eb028"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshdesk-release-notes-october-2026-freshworks-community-465702a3cfc3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2ef745af9891045510dffb5ae127cce28b98cd234014863a3f83e263113eb028",
+      "event_hash": "d776dbadb4a0ccc6fec0dae2119dcc32e242896ae3bc5f870a3c686575b6e126"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "freshworks-reports-record-third-quarter-2026-results-31037e59ea88",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d776dbadb4a0ccc6fec0dae2119dcc32e242896ae3bc5f870a3c686575b6e126",
+      "event_hash": "50916ee71fe51a0b37da0180624fbd0fe102e11f128fa81b5c4be7cfa3027a80"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "asana-client-management-pricing-compare-plans-and-features-e86132ca918e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "50916ee71fe51a0b37da0180624fbd0fe102e11f128fa81b5c4be7cfa3027a80",
+      "event_hash": "d22d0034d823f284520cb7728f93eee9e8ab9b4b18f1c5ecaacf461b2df41ab3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "asana-2be1233d4839",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d22d0034d823f284520cb7728f93eee9e8ab9b4b18f1c5ecaacf461b2df41ab3",
+      "event_hash": "3efcee3b070c4757c18ee31ed1cf9b032ff2c2f46c47b56e9f9e77211348eb06"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "29-must-see-crm-statistics-for-2024-servicenow-fa607234becf",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3efcee3b070c4757c18ee31ed1cf9b032ff2c2f46c47b56e9f9e77211348eb06",
+      "event_hash": "bf66c09b37e676f04ab459cba276be773324a4d4417982454c43ec92fad2575a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/customer-service-management/crm-statistics.html"
+          }
+        ],
+        "idea_id": "29-must-see-crm-statistics-for-2024-servicenow-fa607234becf"
+      },
+      "previous_hash": "bf66c09b37e676f04ab459cba276be773324a4d4417982454c43ec92fad2575a",
+      "event_hash": "f1238c5a171650212bc0294fd9c011b247c27386c0b05d7cb57f756ce04760fe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "cloud-cost-management-servicenow-a270e57f351e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f1238c5a171650212bc0294fd9c011b247c27386c0b05d7cb57f756ce04760fe",
+      "event_hash": "37501fcef7c53cdc814da6b16e728512dfde3a1166df16c1379a7e64608edb1a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/cloud-cost-management.html"
+          }
+        ],
+        "idea_id": "cloud-cost-management-servicenow-a270e57f351e"
+      },
+      "previous_hash": "37501fcef7c53cdc814da6b16e728512dfde3a1166df16c1379a7e64608edb1a",
+      "event_hash": "c75dcab24bbb1fb9c03ece5222dfe666faeef47f8757cc946549e1e4e6d8292b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-management-pro-servicenow-a2d35fa6bbda",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c75dcab24bbb1fb9c03ece5222dfe666faeef47f8757cc946549e1e4e6d8292b",
+      "event_hash": "50107d185a601edaed9e581496b034b858c7a33beaed1e08d4c3412a759cf245"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/contract-management-pro.html"
+          }
+        ],
+        "idea_id": "contract-management-pro-servicenow-a2d35fa6bbda"
+      },
+      "previous_hash": "50107d185a601edaed9e581496b034b858c7a33beaed1e08d4c3412a759cf245",
+      "event_hash": "93fc66c3ef61091e263ccc233a599fc217db56c0307e7b4474536dcf47ee6479"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "core-business-suite-servicenow-07c324f74dd6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "93fc66c3ef61091e263ccc233a599fc217db56c0307e7b4474536dcf47ee6479",
+      "event_hash": "e580c9df8e5ba25599ba5a28854d176739c340374338c53cd09ee7d81cd6fe1b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/business-suite/pricing.html"
+          }
+        ],
+        "idea_id": "core-business-suite-servicenow-07c324f74dd6"
+      },
+      "previous_hash": "e580c9df8e5ba25599ba5a28854d176739c340374338c53cd09ee7d81cd6fe1b",
+      "event_hash": "6f9af7c3b198f40ab19fd35b361696d463bdc3bd4390d2e9bea8e5c21f3a0855"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "customer-service-management-csm-pricing-servicenow-4666aa51c94a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6f9af7c3b198f40ab19fd35b361696d463bdc3bd4390d2e9bea8e5c21f3a0855",
+      "event_hash": "9446b022de607881dced6747a3bc5c5c168a635da37c0a667f97ba57bb8f64cb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/customer-service-management/pricing.html"
+          }
+        ],
+        "idea_id": "customer-service-management-csm-pricing-servicenow-4666aa51c94a"
+      },
+      "previous_hash": "9446b022de607881dced6747a3bc5c5c168a635da37c0a667f97ba57bb8f64cb",
+      "event_hash": "d4acd08eef6cf4202cc5332a60793f3e499123765c314201becdcc58b1478f18"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-architecture-pricing-servicenow-47785f257a12",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d4acd08eef6cf4202cc5332a60793f3e499123765c314201becdcc58b1478f18",
+      "event_hash": "1c50ec7ea2242fb6bf07446e2181dba81b1c6b941920cccd56aeb4cec60bf840"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/enterprise-architecture/pricing.html"
+          }
+        ],
+        "idea_id": "enterprise-architecture-pricing-servicenow-47785f257a12"
+      },
+      "previous_hash": "1c50ec7ea2242fb6bf07446e2181dba81b1c6b941920cccd56aeb4cec60bf840",
+      "event_hash": "75088c034d21b4e999f8082ccf5317e0af2c897ccd15ea578dd9655ca83abda1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-architecture-servicenow-b06d4f49b0c3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "75088c034d21b4e999f8082ccf5317e0af2c897ccd15ea578dd9655ca83abda1",
+      "event_hash": "7c018d77773d7aed0c1ec0ebb52bac6ce9decf5ac593fee4f846d6354228d36a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/enterprise-architecture.html"
+          }
+        ],
+        "idea_id": "enterprise-architecture-servicenow-b06d4f49b0c3"
+      },
+      "previous_hash": "7c018d77773d7aed0c1ec0ebb52bac6ce9decf5ac593fee4f846d6354228d36a",
+      "event_hash": "8cbd7f17d5eade66ec324f5fac7fff1b4db52c229c3af6085a7f9e900392ed6b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-service-management-esm-servicenow-2bb1f0b13023",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8cbd7f17d5eade66ec324f5fac7fff1b4db52c229c3af6085a7f9e900392ed6b",
+      "event_hash": "a77ef2472d4747ed270aa8d5dd52ae74a4042c6d2c28a995148ab608d1572b5b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/enterprise-service-management/pricing.html"
+          }
+        ],
+        "idea_id": "enterprise-service-management-esm-servicenow-2bb1f0b13023"
+      },
+      "previous_hash": "a77ef2472d4747ed270aa8d5dd52ae74a4042c6d2c28a995148ab608d1572b5b",
+      "event_hash": "2348bb6c8dbc01606bcd38a1d7a51b90c14f9d4398bdc34ffee23aa1725bb782"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "entitlement-supplements-servicenow-f467ae99aa1c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2348bb6c8dbc01606bcd38a1d7a51b90c14f9d4398bdc34ffee23aa1725bb782",
+      "event_hash": "9ac25a56a5acad2889c319696347667906834b8d8aeec67a2b6f76ede5817089"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/entitlements-packages.html"
+          }
+        ],
+        "idea_id": "entitlement-supplements-servicenow-f467ae99aa1c"
+      },
+      "previous_hash": "9ac25a56a5acad2889c319696347667906834b8d8aeec67a2b6f76ede5817089",
+      "event_hash": "4d94b545fb11142dd54dd0cbfa9df5769eea519a48eacbf55b14d35ef208c346"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "field-service-management-pricing-servicenow-da27c920480a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4d94b545fb11142dd54dd0cbfa9df5769eea519a48eacbf55b14d35ef208c346",
+      "event_hash": "839789067625263dc2b80c8b34ac5e1bdfaa357be192b0dc8c56fd4b17acdae4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/field-service-management/pricing.html"
+          }
+        ],
+        "idea_id": "field-service-management-pricing-servicenow-da27c920480a"
+      },
+      "previous_hash": "839789067625263dc2b80c8b34ac5e1bdfaa357be192b0dc8c56fd4b17acdae4",
+      "event_hash": "3cad1d2ca1b4f86d6b2160d3ac27913520f53f533665d34beb0db89298d7ce72"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "it-asset-management-itam-servicenow-bb3ac62c1ee6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3cad1d2ca1b4f86d6b2160d3ac27913520f53f533665d34beb0db89298d7ce72",
+      "event_hash": "cd2251a9761b7685c469518b2cd7329ef05a88c38f3a229d0efe6ac0da755d82"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/it-asset-management.html"
+          }
+        ],
+        "idea_id": "it-asset-management-itam-servicenow-bb3ac62c1ee6"
+      },
+      "previous_hash": "cd2251a9761b7685c469518b2cd7329ef05a88c38f3a229d0efe6ac0da755d82",
+      "event_hash": "cf0bd66252020b03cce70c2afc738525468b1d62b3b086c259bc6b24b77a0318"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "it-operations-management-itom-pricing-servicenow-a42d4017ca9b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cf0bd66252020b03cce70c2afc738525468b1d62b3b086c259bc6b24b77a0318",
+      "event_hash": "f78ff098d92b2d1ee5a4125479d6806fff423ce4ff6b07867382af3b382ab6d4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/it-operations-management/pricing.html"
+          }
+        ],
+        "idea_id": "it-operations-management-itom-pricing-servicenow-a42d4017ca9b"
+      },
+      "previous_hash": "f78ff098d92b2d1ee5a4125479d6806fff423ce4ff6b07867382af3b382ab6d4",
+      "event_hash": "bbeaacf79f6ed27778f69f5b74b813f07ccd0bfdf07a0acbbbc2c9d4559727fa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "it-service-management-itsm-pricing-servicenow-27db45bce602",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bbeaacf79f6ed27778f69f5b74b813f07ccd0bfdf07a0acbbbc2c9d4559727fa",
+      "event_hash": "a33176a679c85650f286349c4f48e0d265fa7c757af632c964e1647ba83098b4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/itsm/pricing.html"
+          }
+        ],
+        "idea_id": "it-service-management-itsm-pricing-servicenow-27db45bce602"
+      },
+      "previous_hash": "a33176a679c85650f286349c4f48e0d265fa7c757af632c964e1647ba83098b4",
+      "event_hash": "13796ede0990363cd05419c847025dcfd8883cdd15ed31785e3366274b3df7bd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "itom-enterprise-it-operations-management-servicenow-d68a5f018c84",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "13796ede0990363cd05419c847025dcfd8883cdd15ed31785e3366274b3df7bd",
+      "event_hash": "ab2522b21c4b5a6c66f0f1c15e788a9e8ea5b112df93a208ed88a64d121b7f6a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/it-operations-management.html/lpgp/pricing-itom.html"
+          }
+        ],
+        "idea_id": "itom-enterprise-it-operations-management-servicenow-d68a5f018c84"
+      },
+      "previous_hash": "ab2522b21c4b5a6c66f0f1c15e788a9e8ea5b112df93a208ed88a64d121b7f6a",
+      "event_hash": "31ccc27b7c53a6b0a2a9cb553240477ccb50ca8e38edf8fc3eb2b49e8a4bfee7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "nhi-security-non-human-identity-management-servicenow-7b1413a2bcb0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "31ccc27b7c53a6b0a2a9cb553240477ccb50ca8e38edf8fc3eb2b49e8a4bfee7",
+      "event_hash": "e87d555549b917257941ac10b7d47dba59728911ab6fb9615c9e62198494d8c2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/nhi-security.html"
+          }
+        ],
+        "idea_id": "nhi-security-non-human-identity-management-servicenow-7b1413a2bcb0"
+      },
+      "previous_hash": "e87d555549b917257941ac10b7d47dba59728911ab6fb9615c9e62198494d8c2",
+      "event_hash": "4bdf1d3e050f29f07d80bf8ebd6ab4065a6c69a0ebd7c277d35531271e3a8e3a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "performance-analytics-servicenow-a05f1484c813",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4bdf1d3e050f29f07d80bf8ebd6ab4065a6c69a0ebd7c277d35531271e3a8e3a",
+      "event_hash": "80ff4977c36658e07667b3f09d00bc8de8d0ac39e3d0874a657eb23a755486dd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/performance-analytics.html%252525252525252525252520.html"
+          }
+        ],
+        "idea_id": "performance-analytics-servicenow-a05f1484c813"
+      },
+      "previous_hash": "80ff4977c36658e07667b3f09d00bc8de8d0ac39e3d0874a657eb23a755486dd",
+      "event_hash": "412b444aa10b6fa59038bd0fe5af52d752589d38e3bb048d8400cf302ca944e3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "retail-service-management-servicenow-0e1b8d1c4959",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "412b444aa10b6fa59038bd0fe5af52d752589d38e3bb048d8400cf302ca944e3",
+      "event_hash": "41e2f1bab1e060b79243e3239721b4e262ce63840578761bfd107cb5e9c1e9f9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/retail-service-management/pricing.html"
+          }
+        ],
+        "idea_id": "retail-service-management-servicenow-0e1b8d1c4959"
+      },
+      "previous_hash": "41e2f1bab1e060b79243e3239721b4e262ce63840578761bfd107cb5e9c1e9f9",
+      "event_hash": "9d6061220fb2cf82864e33499fa60b8baf64ee11a36935a7e6d2a9935371d19b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "security-incident-response-pricing-servicenow-ec81f2ca1731",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9d6061220fb2cf82864e33499fa60b8baf64ee11a36935a7e6d2a9935371d19b",
+      "event_hash": "6de69cc4877d08f9d73f047c8947634db6f1c4c3043274ee2180b80f5e4d9123"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/security-incident-response/pricing.html"
+          }
+        ],
+        "idea_id": "security-incident-response-pricing-servicenow-ec81f2ca1731"
+      },
+      "previous_hash": "6de69cc4877d08f9d73f047c8947634db6f1c4c3043274ee2180b80f5e4d9123",
+      "event_hash": "027099bdd1313e944dae1830e0ab406bd6b9f84b43dd0fb3e996a6b93d00c66a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "telecommunications-service-management-tsm-servicenow-048491da4217",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "027099bdd1313e944dae1830e0ab406bd6b9f84b43dd0fb3e996a6b93d00c66a",
+      "event_hash": "65349bc2310faa8e4672d867472340cc99ae8a8377e12fc5f91a0333a06b23d2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/telecommunications-service-management/pricing.html"
+          }
+        ],
+        "idea_id": "telecommunications-service-management-tsm-servicenow-048491da4217"
+      },
+      "previous_hash": "65349bc2310faa8e4672d867472340cc99ae8a8377e12fc5f91a0333a06b23d2",
+      "event_hash": "59018ff954abaebd1cd9a81e2039be149eae64c34aa08cb97ec2686ac6027dfd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-com-93b033e3015e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "59018ff954abaebd1cd9a81e2039be149eae64c34aa08cb97ec2686ac6027dfd",
+      "event_hash": "10e04c6881f442e2ed79062db93cc13bc1ed3e9699c77c074aa693491faa04ad"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.livechat.com/pricing/?a=TeV6VODDJ9"
+          }
+        ],
+        "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-com-93b033e3015e"
+      },
+      "previous_hash": "10e04c6881f442e2ed79062db93cc13bc1ed3e9699c77c074aa693491faa04ad",
+      "event_hash": "eed8deaac3c16ab291acce2db846df502486dd424cc90b819a07a2bd89162478"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "third-party-risk-management-pricing-servicenow-0349ac0bd30f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "eed8deaac3c16ab291acce2db846df502486dd424cc90b819a07a2bd89162478",
+      "event_hash": "c1e9f930c216b6ee8aa4e66bcfef1f307f79a8759a6281e76d6a36025c5a9fa3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/third-party-risk-management/pricing.html"
+          }
+        ],
+        "idea_id": "third-party-risk-management-pricing-servicenow-0349ac0bd30f"
+      },
+      "previous_hash": "c1e9f930c216b6ee8aa4e66bcfef1f307f79a8759a6281e76d6a36025c5a9fa3",
+      "event_hash": "6a982ee85365b1eb2cccab221e612328538b54d89d9d5428697830c5ed72cf72"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-application-performance-monitoring-servicenow-76e09759b55c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6a982ee85365b1eb2cccab221e612328538b54d89d9d5428697830c5ed72cf72",
+      "event_hash": "37dee1dc95896ec1beb54b062aa4281597ca093a83f9decdc10323b76a760a77"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/observability/what-is-application-performance-monitoring.html"
+          }
+        ],
+        "idea_id": "what-is-application-performance-monitoring-servicenow-76e09759b55c"
+      },
+      "previous_hash": "37dee1dc95896ec1beb54b062aa4281597ca093a83f9decdc10323b76a760a77",
+      "event_hash": "2ee24e6370277cc3fbd104a1ec2737e400841decb5168a754921a7f5e1eb1704"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-byol-bring-your-own-license-servicenow-e04026d3e216",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2ee24e6370277cc3fbd104a1ec2737e400841decb5168a754921a7f5e1eb1704",
+      "event_hash": "c3b4dcfa632f82add86c1ec8a5964b4398d126aaae58057efe4c7d093654b8dc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/enterprise-asset-management/what-is-byol.html"
+          }
+        ],
+        "idea_id": "what-is-byol-bring-your-own-license-servicenow-e04026d3e216"
+      },
+      "previous_hash": "c3b4dcfa632f82add86c1ec8a5964b4398d126aaae58057efe4c7d093654b8dc",
+      "event_hash": "dccafbc5c9b4313db309d0c0e704bfa44289844be8f9f17f4b135cd8c3cdb34b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-contract-lifecycle-management-clm-servicenow-d37a6941e8b1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dccafbc5c9b4313db309d0c0e704bfa44289844be8f9f17f4b135cd8c3cdb34b",
+      "event_hash": "7f5ff991c9073da6a4ef1d9d43905b9bdde2765596e1ce7cb59a9d806d471adc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/legal-service-delivery/what-is-contract-lifecycle-management.html"
+          }
+        ],
+        "idea_id": "what-is-contract-lifecycle-management-clm-servicenow-d37a6941e8b1"
+      },
+      "previous_hash": "7f5ff991c9073da6a4ef1d9d43905b9bdde2765596e1ce7cb59a9d806d471adc",
+      "event_hash": "e607f992461f36d4f0da8f05f3489e4ef35c8284c5a4afa20265e9d3ee78d01f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-customer-service-management-csm-servicenow-89078042b889",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e607f992461f36d4f0da8f05f3489e4ef35c8284c5a4afa20265e9d3ee78d01f",
+      "event_hash": "f1016ead78b9c0a40da302fcfc87c49dca45face16f47062724413c6fa6a8a97"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/customer-service-management/what-is-csm.html"
+          }
+        ],
+        "idea_id": "what-is-customer-service-management-csm-servicenow-89078042b889"
+      },
+      "previous_hash": "f1016ead78b9c0a40da302fcfc87c49dca45face16f47062724413c6fa6a8a97",
+      "event_hash": "880b6d3006c0c1e5ebe745785e64f15c6b7abedf08c43b4129c33fdd44c0da0f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-finops-servicenow-67bfd39e3f9e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "880b6d3006c0c1e5ebe745785e64f15c6b7abedf08c43b4129c33fdd44c0da0f",
+      "event_hash": "329eea3f0b51945e20360fb2f71d65ddaac79a76816d595f1848c253a1c388d2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/it-asset-management/what-is-finops.html"
+          }
+        ],
+        "idea_id": "what-is-finops-servicenow-67bfd39e3f9e"
+      },
+      "previous_hash": "329eea3f0b51945e20360fb2f71d65ddaac79a76816d595f1848c253a1c388d2",
+      "event_hash": "ba01307cbdef7cbbd7b2f1ec678afa56232e3b8f6321c6cc9461d7eda94995d5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-it-asset-management-itam-servicenow-5df90218650b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ba01307cbdef7cbbd7b2f1ec678afa56232e3b8f6321c6cc9461d7eda94995d5",
+      "event_hash": "edcac7e6114e4cb0e9e2b534bdf0cfcd3cb79a353665e28c21abf6b6735e0d58"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/it-asset-management/what-is-itam.html"
+          }
+        ],
+        "idea_id": "what-is-it-asset-management-itam-servicenow-5df90218650b"
+      },
+      "previous_hash": "edcac7e6114e4cb0e9e2b534bdf0cfcd3cb79a353665e28c21abf6b6735e0d58",
+      "event_hash": "5a54f0bebe2e3deba76b9c269cbe4e1187b71d2fc197234c6e0edec77c2359ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-root-cause-analysis-servicenow-2b82e90a67a1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5a54f0bebe2e3deba76b9c269cbe4e1187b71d2fc197234c6e0edec77c2359ae",
+      "event_hash": "8f3cd460656341cf1dc3e81236d80c87e854847e5697438c1fcb2a64690834a5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.servicenow.com/products/observability/what-is-root-cause-analysis.html"
+          }
+        ],
+        "idea_id": "what-is-root-cause-analysis-servicenow-2b82e90a67a1"
+      },
+      "previous_hash": "8f3cd460656341cf1dc3e81236d80c87e854847e5697438c1fcb2a64690834a5",
+      "event_hash": "8bd0069ca25f02daff0bc6dd848176bc9c41af55b8fc485d7877311e91224ca3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ai-powered-customer-employee-service-software-freshworks-a718cbe2d22f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8bd0069ca25f02daff0bc6dd848176bc9c41af55b8fc485d7877311e91224ca3",
+      "event_hash": "1d7027138cbc62149f51fa3e120a26da816269c5960053e7b818752bdb8e1abc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://adelogroup.freshworks.com/"
+          }
+        ],
+        "idea_id": "ai-powered-customer-employee-service-software-freshworks-a718cbe2d22f"
+      },
+      "previous_hash": "1d7027138cbc62149f51fa3e120a26da816269c5960053e7b818752bdb8e1abc",
+      "event_hash": "8d3a337490cb3945d7a99f3570fca25c2a339f2a19425be5c7b0b105f396d18f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "api-limits-for-sales-and-support-products-in-freshworks-afd1750951f1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8d3a337490cb3945d7a99f3570fca25c2a339f2a19425be5c7b0b105f396d18f",
+      "event_hash": "3acc10ac11d430d0bd7cfb6ef113ca2146578392514a55f5ba75e46aef3aaad5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:36.009723+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://crmsupport.freshworks.com/support/solutions/articles/50000010517-api-limits-for-sales-and-support-products-in-freshworks"
+          }
+        ],
+        "idea_id": "api-limits-for-sales-and-support-products-in-freshworks-afd1750951f1"
+      },
+      "previous_hash": "3acc10ac11d430d0bd7cfb6ef113ca2146578392514a55f5ba75e46aef3aaad5",
+      "event_hash": "21c1ff4d2aff67cf4dc5e6aad775d002029b9bf78c8b16cf857d0237d99449e2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "asana-2be1233d4839",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "21c1ff4d2aff67cf4dc5e6aad775d002029b9bf78c8b16cf857d0237d99449e2",
+      "event_hash": "b8f006c065d8adfc4c7acc0b45837b096e83d2999e2b86ccc9c4584c466ad4b3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The source did not return an HTML page.",
+            "url": "https://asana.com/pricing/client-management.md"
+          }
+        ],
+        "idea_id": "asana-2be1233d4839"
+      },
+      "previous_hash": "b8f006c065d8adfc4c7acc0b45837b096e83d2999e2b86ccc9c4584c466ad4b3",
+      "event_hash": "e96b85c1441f2886955ae75d5b4b168af9d66cd5ca0311425b50e3cb2800ea57"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "asana-client-management-pricing-compare-plans-and-features-e86132ca918e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e96b85c1441f2886955ae75d5b4b168af9d66cd5ca0311425b50e3cb2800ea57",
+      "event_hash": "4badfd0bd936ee56ac558a73b7acde639a7012738f1f95b284733b0aa3a4992c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "asana-client-management-pricing-compare-plans-and-features-e86132ca918e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4badfd0bd936ee56ac558a73b7acde639a7012738f1f95b284733b0aa3a4992c",
+      "event_hash": "33716a31de92f599c7db9d6d6f56dd2d65b675c9187eb953e5a8a2aca14a3558"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "breaking-down-terms-used-in-analytics-freshworks-d08507e0fe18",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "33716a31de92f599c7db9d6d6f56dd2d65b675c9187eb953e5a8a2aca14a3558",
+      "event_hash": "319402b9e15b0d1f741fa40c2b04757b338c9792fb4b8b2b238982ec40174e16"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://support.freshworks.com/support/solutions/articles/50000001077-breaking-down-terms-used-in-analytics"
+          }
+        ],
+        "idea_id": "breaking-down-terms-used-in-analytics-freshworks-d08507e0fe18"
+      },
+      "previous_hash": "319402b9e15b0d1f741fa40c2b04757b338c9792fb4b8b2b238982ec40174e16",
+      "event_hash": "337c5de50f14af632aefde599d3716464125821da178cc85593a5f4fb1bfa501"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "buy-more-licenses-for-your-freshworks-subscription-43c8d8669c3f",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "337c5de50f14af632aefde599d3716464125821da178cc85593a5f4fb1bfa501",
+      "event_hash": "98b6a6249f6b61c13f166aa1cd5a330865d405dabc379d7e37e355c6e0fe7a4f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "buy-more-licenses-for-your-freshworks-subscription-43c8d8669c3f",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "98b6a6249f6b61c13f166aa1cd5a330865d405dabc379d7e37e355c6e0fe7a4f",
+      "event_hash": "102d49ba397fb3283112b6af88d4924124e6c989f1b488182b3be7aede703285"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freddy-self-service-sessions-billing-freshworks-4efcc2f5af2e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "102d49ba397fb3283112b6af88d4924124e6c989f1b488182b3be7aede703285",
+      "event_hash": "85a675ad96e99cb458b496b234f8ffaa00585d49833ef52a53d833794e61074b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 404: Not Found",
+            "url": "https://support.freshworks.com/support/solutions/articles/50000002847-freddy-self-service-billing-faqs"
+          }
+        ],
+        "idea_id": "freddy-self-service-sessions-billing-freshworks-4efcc2f5af2e"
+      },
+      "previous_hash": "85a675ad96e99cb458b496b234f8ffaa00585d49833ef52a53d833794e61074b",
+      "event_hash": "2f8ff66215348addaa4f02ffa9279b708cb0fd632f8fbd56afdf1c26a247e24b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshchat-pricing-plans-freshchat-freshworks-f7ce00dc86a2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2f8ff66215348addaa4f02ffa9279b708cb0fd632f8fbd56afdf1c26a247e24b",
+      "event_hash": "66bcf595de698ce4bd71d73e162cc03b4b611863c9d243ced5d52458b2ea6319"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.freshworks.com/live-chat-software/pricing/"
+          }
+        ],
+        "idea_id": "freshchat-pricing-plans-freshchat-freshworks-f7ce00dc86a2"
+      },
+      "previous_hash": "66bcf595de698ce4bd71d73e162cc03b4b611863c9d243ced5d52458b2ea6319",
+      "event_hash": "0b61489c17a88a399e986d884c417f5d4f066d24c85578d5b92fbe054ff22a1a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshdesk-release-notes-october-2026-freshworks-community-465702a3cfc3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0b61489c17a88a399e986d884c417f5d4f066d24c85578d5b92fbe054ff22a1a",
+      "event_hash": "9f25c86f9dca0f5aac5f66af593cec615ab370b668145220e552196169756c92"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://community.freshworks.com/product-updates/freshdesk-release-notes-october-2026-47566"
+          }
+        ],
+        "idea_id": "freshdesk-release-notes-october-2026-freshworks-community-465702a3cfc3"
+      },
+      "previous_hash": "9f25c86f9dca0f5aac5f66af593cec615ab370b668145220e552196169756c92",
+      "event_hash": "f0c378c35d2cdffae3e7f6be732c1e3b9cfed2c4f537d069ba01d27df572c85a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshsales-crm-pricing-comparison-freshsales-freshworks-e0df3b05c4cf",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f0c378c35d2cdffae3e7f6be732c1e3b9cfed2c4f537d069ba01d27df572c85a",
+      "event_hash": "8ab3cd3d4cf08a268855e12a7c3eb25e02c8504d8385eae975f427b8efdefc92"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://www.freshworks.com/crm/pricing-compare/"
+          }
+        ],
+        "idea_id": "freshsales-crm-pricing-comparison-freshsales-freshworks-e0df3b05c4cf"
+      },
+      "previous_hash": "8ab3cd3d4cf08a268855e12a7c3eb25e02c8504d8385eae975f427b8efdefc92",
+      "event_hash": "78cdf0d428b77488201fcad7d8ca85192f8ecbfbe601ddb189a25cc9a1e340d8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshservice-for-business-teams-pricing-simple-plans-46d84d80e6df",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "78cdf0d428b77488201fcad7d8ca85192f8ecbfbe601ddb189a25cc9a1e340d8",
+      "event_hash": "cacfb97ca8c7bc67f53dc3f6ff5793ebe8225ea3e81a7901239370e74236e140"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.freshworks.com/freshservice/business-teams/pricing/"
+          }
+        ],
+        "idea_id": "freshservice-for-business-teams-pricing-simple-plans-46d84d80e6df"
+      },
+      "previous_hash": "cacfb97ca8c7bc67f53dc3f6ff5793ebe8225ea3e81a7901239370e74236e140",
+      "event_hash": "7f0f1b7f00bceae8fdb74c9ded5cb92fde767cee53574a2e1c7eb8904a8432be"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshservice-it-asset-management-pricing-itam-plans-73ef703fa4ca",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7f0f1b7f00bceae8fdb74c9ded5cb92fde767cee53574a2e1c7eb8904a8432be",
+      "event_hash": "d5ff4f4438575a1c7946f27e0410297c125b7d9cd4d724c0b92794b7b26f34b9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.freshworks.com/freshservice/itam/pricing/"
+          }
+        ],
+        "idea_id": "freshservice-it-asset-management-pricing-itam-plans-73ef703fa4ca"
+      },
+      "previous_hash": "d5ff4f4438575a1c7946f27e0410297c125b7d9cd4d724c0b92794b7b26f34b9",
+      "event_hash": "616eb94c703cde6708ddb7655729bea0486f44be049e37d99737e8ddc660a5c7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshservice-itsm-software-pricing-plans-freshworks-e7adb0c78bc6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "616eb94c703cde6708ddb7655729bea0486f44be049e37d99737e8ddc660a5c7",
+      "event_hash": "87f66f61a2359d9d34e888b3af2f9bfed95cf0b09ac60183540267b8053b9f4a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.freshworks.com/freshservice/pricing/"
+          }
+        ],
+        "idea_id": "freshservice-itsm-software-pricing-plans-freshworks-e7adb0c78bc6"
+      },
+      "previous_hash": "87f66f61a2359d9d34e888b3af2f9bfed95cf0b09ac60183540267b8053b9f4a",
+      "event_hash": "35f644bcf5542c1729bedc5009c8d505ed3192cbab9603e25b9e0c15721438ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-api-meter-integration-freshworks-marketplace-9a3963d83c4d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "35f644bcf5542c1729bedc5009c8d505ed3192cbab9603e25b9e0c15721438ae",
+      "event_hash": "e414bc1943fb47f9f672cb6d2c801ab94629c66d405fc9ff78e3c8046865eed3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.freshworks.com/apps/api_meter_1/"
+          }
+        ],
+        "idea_id": "freshworks-api-meter-integration-freshworks-marketplace-9a3963d83c4d"
+      },
+      "previous_hash": "e414bc1943fb47f9f672cb6d2c801ab94629c66d405fc9ff78e3c8046865eed3",
+      "event_hash": "d7242440151e2d1ae492c46c7e5dfe72908c471a0e9b5dc77e3bf58811c71eff"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-developer-docs-persist-and-use-data-across-app-721aaadff61d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d7242440151e2d1ae492c46c7e5dfe72908c471a0e9b5dc77e3bf58811c71eff",
+      "event_hash": "62e46d6b5f0c01987e55d7adbcbcef64b7a84dc18499806b7f7feaa5b8233096"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://developers.freshworks.com/docs/app-sdk/v3.0/service_ticket/data-store/"
+          }
+        ],
+        "idea_id": "freshworks-developer-docs-persist-and-use-data-across-app-721aaadff61d"
+      },
+      "previous_hash": "62e46d6b5f0c01987e55d7adbcbcef64b7a84dc18499806b7f7feaa5b8233096",
+      "event_hash": "6479507d4a47c23ab2b5bfde714fbd8b55e4564d6fe0cf34a29e6a734d307b30"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-developer-docs-rate-limits-and-constraints-81644e622db9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6479507d4a47c23ab2b5bfde714fbd8b55e4564d6fe0cf34a29e6a734d307b30",
+      "event_hash": "5e1cbe82597241ca3c51fb23f61aa809b26b603fc50cd46af9abf25f73bdfed7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://developers-dev.freshworks.com/docs/app-sdk/v3.0/deal/rate-limits-and-constraints/"
+          }
+        ],
+        "idea_id": "freshworks-developer-docs-rate-limits-and-constraints-81644e622db9"
+      },
+      "previous_hash": "5e1cbe82597241ca3c51fb23f61aa809b26b603fc50cd46af9abf25f73bdfed7",
+      "event_hash": "b281e5437f5f9eeae0773c275b726715fa88f1962c50660014ff033f19004f60"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-launches-ai-powered-capabilities-to-elevate-the-33ddcfcefd72",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b281e5437f5f9eeae0773c275b726715fa88f1962c50660014ff033f19004f60",
+      "event_hash": "329e091a4a63b12e16c6767550d89bfeb29235835e7d430a5b9d514673a4ba5f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "freshworks-launches-ai-powered-capabilities-to-elevate-the-33ddcfcefd72",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "329e091a4a63b12e16c6767550d89bfeb29235835e7d430a5b9d514673a4ba5f",
+      "event_hash": "ef3dfc9d33fe2c99c690c396a9e583aa24f91bdaeb54cbaa7f4189414750fdf0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-pricing-software-for-itsm-customer-service-crm-74340bcc3f4b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ef3dfc9d33fe2c99c690c396a9e583aa24f91bdaeb54cbaa7f4189414750fdf0",
+      "event_hash": "e395a05756149bd82d31fd86e1ce1509aa80068b11fd328a5e2665542ad9f6e4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "freshworks-pricing-software-for-itsm-customer-service-crm-74340bcc3f4b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e395a05756149bd82d31fd86e1ce1509aa80068b11fd328a5e2665542ad9f6e4",
+      "event_hash": "408911f7d2633c4769fdf0f50a5425367be9893095538437bcb3a954bf04ed1b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "freshworks-reports-record-third-quarter-2026-results-31037e59ea88",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "408911f7d2633c4769fdf0f50a5425367be9893095538437bcb3a954bf04ed1b",
+      "event_hash": "59e9408f19c533a8f1e5b79b0b00c024af8b4fd5eb7e91ba1ec24fb344621d3a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://ir.freshworks.com/news/news-details/2026/Freshworks-Reports-Record-Third-Quarter-2026-Results/default.aspx"
+          }
+        ],
+        "idea_id": "freshworks-reports-record-third-quarter-2026-results-31037e59ea88"
+      },
+      "previous_hash": "59e9408f19c533a8f1e5b79b0b00c024af8b4fd5eb7e91ba1ec24fb344621d3a",
+      "event_hash": "c29972d0d9849a11f39c4e5097bdb95374423176f27c7778bb8883f5bbb0c02a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "home-support-freshworks-2dd72f5fd90b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c29972d0d9849a11f39c4e5097bdb95374423176f27c7778bb8883f5bbb0c02a",
+      "event_hash": "21c984f837573d5ba3802fc84d34a377300d9dbdeb9b5f4d46968abcb32b5deb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://support.freshworks.com/support/home"
+          }
+        ],
+        "idea_id": "home-support-freshworks-2dd72f5fd90b"
+      },
+      "previous_hash": "21c984f837573d5ba3802fc84d34a377300d9dbdeb9b5f4d46968abcb32b5deb",
+      "event_hash": "16575d41aa480fb42ae1f438a867da285a1e26b266fc47d6a705254aaecb00c0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-enforce-2fa-as-a-policy-for-all-or-some-users-cf9f623bb824",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "16575d41aa480fb42ae1f438a867da285a1e26b266fc47d6a705254aaecb00c0",
+      "event_hash": "adb9ffcc2cbf4fe1e9f2c71d15da72084968c73831ff77e1bf99b8227331d3cc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.freshworks.com/support/solutions/articles/50000003252-how-can-an-organization-admin-enforce-2fa-as-a-policy-for-all-or-some-users-in-the-organization-"
+          }
+        ],
+        "idea_id": "how-to-enforce-2fa-as-a-policy-for-all-or-some-users-cf9f623bb824"
+      },
+      "previous_hash": "adb9ffcc2cbf4fe1e9f2c71d15da72084968c73831ff77e1bf99b8227331d3cc",
+      "event_hash": "59c0ee449501de895a884b2db18c2224909772097cce9617d5ff7928391b2b1b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "list-of-role-permissions-freshworks-community-16e2777cc40f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "59c0ee449501de895a884b2db18c2224909772097cce9617d5ff7928391b2b1b",
+      "event_hash": "2791d88e784069c32576f7a2d4272180b9f122c37cd8e13eefee94d926c7e48e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://community.freshworks.com/getting-started-11331/list-of-role-permissions-26866"
+          }
+        ],
+        "idea_id": "list-of-role-permissions-freshworks-community-16e2777cc40f"
+      },
+      "previous_hash": "2791d88e784069c32576f7a2d4272180b9f122c37cd8e13eefee94d926c7e48e",
+      "event_hash": "1ae1c668b9219501040b5a7e7b676ac771ce0b107f66717fd211217fad0a27cb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mcp-usage-breakdown-per-agent-custom-reporting-data-fc2801f4be6c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1ae1c668b9219501040b5a7e7b676ac771ce0b107f66717fd211217fad0a27cb",
+      "event_hash": "19704ccc0cca25ff61044551d97cac52a7f21c01262ab702f4f56199287bd2c9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://community.freshworks.com/ideas/mcp-usage-breakdown-per-agent-custom-reporting-data-47567"
+          }
+        ],
+        "idea_id": "mcp-usage-breakdown-per-agent-custom-reporting-data-fc2801f4be6c"
+      },
+      "previous_hash": "19704ccc0cca25ff61044551d97cac52a7f21c01262ab702f4f56199287bd2c9",
+      "event_hash": "3b93d57d408e6d920fe4a49fd192edf9b89b5a9e33dca55397b267c7961904de"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "resource-utilization-freshservice-itam-freshworks-d852787a7bfc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3b93d57d408e6d920fe4a49fd192edf9b89b5a9e33dca55397b267c7961904de",
+      "event_hash": "0edb644fe08705fb8e9e7fc5c5a90f0981fc20fb8b7778f1be6e97a514b44138"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://www.freshworks.com/freshservice/resource-utilization/"
+          }
+        ],
+        "idea_id": "resource-utilization-freshservice-itam-freshworks-d852787a7bfc"
+      },
+      "previous_hash": "0edb644fe08705fb8e9e7fc5c5a90f0981fc20fb8b7778f1be6e97a514b44138",
+      "event_hash": "5a4d92c9d6981ac218aa22907624ff72545f07e5b66242c313d172528a21ff9e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "support-freshworks-897617787438",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5a4d92c9d6981ac218aa22907624ff72545f07e5b66242c313d172528a21ff9e",
+      "event_hash": "6d1e55870f7b2a20e2082f75544d1720192f076e6745a92b85da34039a2337af"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "support-freshworks-897617787438",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6d1e55870f7b2a20e2082f75544d1720192f076e6745a92b85da34039a2337af",
+      "event_hash": "3ce3814c338c01f1a481e3506fb37e370a42f4f251fbdc367c54d406dd048b86"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "support-freshworks-freshsales-b23ab5f95101",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3ce3814c338c01f1a481e3506fb37e370a42f4f251fbdc367c54d406dd048b86",
+      "event_hash": "e51ee7d99bfdf98c87c6fd194162358589d8ff0c3812119f53b2e6f1067804e3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "support-freshworks-freshsales-b23ab5f95101",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e51ee7d99bfdf98c87c6fd194162358589d8ff0c3812119f53b2e6f1067804e3",
+      "event_hash": "dedfbd5daeb1ea75d6e9a40792493521b0bfd48c7c0a42609370c0176f6c4c62"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-ultimate-guide-on-cpq-configure-price-quote-freshworks-6a72d54a38e8",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dedfbd5daeb1ea75d6e9a40792493521b0bfd48c7c0a42609370c0176f6c4c62",
+      "event_hash": "743fa92869d9b9c08e7073a1691ebc85d3bad083da3cdd1d7f70ec1737342451"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "the-ultimate-guide-on-cpq-configure-price-quote-freshworks-6a72d54a38e8",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "743fa92869d9b9c08e7073a1691ebc85d3bad083da3cdd1d7f70ec1737342451",
+      "event_hash": "dffdaeb8ae431f074f80d84dd0e1e012d4e84bfdefc4df1e3328c728c34a3d75"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-ultimate-guide-to-an-annual-maintenance-contract-e9153598a47f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dffdaeb8ae431f074f80d84dd0e1e012d4e84bfdefc4df1e3328c728c34a3d75",
+      "event_hash": "603c281c435d194f8c05f0eea6a01aab1be340f5538c0e5a73ab5587cb3494e1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.freshworks.com/explore-cx/annual-maintenance-contract/"
+          }
+        ],
+        "idea_id": "the-ultimate-guide-to-an-annual-maintenance-contract-e9153598a47f"
+      },
+      "previous_hash": "603c281c435d194f8c05f0eea6a01aab1be340f5538c0e5a73ab5587cb3494e1",
+      "event_hash": "64e316c86bc0d2836f270240f6103ba486158eee4103ae6ddf62eacfcd9f695a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ubx-for-offline-paying-customers-freshworks-495dff2f82ca",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "64e316c86bc0d2836f270240f6103ba486158eee4103ae6ddf62eacfcd9f695a",
+      "event_hash": "1f608c59d8cd1462bd66bf61db9b34d78ad59f8db4a1f887373f315c386bbebc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "ubx-for-offline-paying-customers-freshworks-495dff2f82ca",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "1f608c59d8cd1462bd66bf61db9b34d78ad59f8db4a1f887373f315c386bbebc",
+      "event_hash": "5211664d0e5f1f0b0eedd5c1d2dcbb8c8413ffa4967e58496f94dec7dd377ad9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "understanding-freshcaller-pricing-plans-freshsales-6507fbd88842",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5211664d0e5f1f0b0eedd5c1d2dcbb8c8413ffa4967e58496f94dec7dd377ad9",
+      "event_hash": "b6dc1930ee9dbf646de117c3bc9796f41403db454d9d793df9e7fba177529465"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://crmsupport.freshworks.com/support/solutions/articles/50000005963-understanding-freshcaller-pricing-plans"
+          }
+        ],
+        "idea_id": "understanding-freshcaller-pricing-plans-freshsales-6507fbd88842"
+      },
+      "previous_hash": "b6dc1930ee9dbf646de117c3bc9796f41403db454d9d793df9e7fba177529465",
+      "event_hash": "73e935ce7069d34fbe37854333ce44b6acfabe02b53797333307b18c611f0aac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "whatsapp-pricing-model-a1aca98083cb",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "73e935ce7069d34fbe37854333ce44b6acfabe02b53797333307b18c611f0aac",
+      "event_hash": "a61ccd3fbdc7064ad451d53855e995e13f9a720fd601c9bf15478945b7d7f5d3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://crmsupport.freshworks.com/support/solutions/articles/50000011590-whatsapp-pricing-model"
+          }
+        ],
+        "idea_id": "whatsapp-pricing-model-a1aca98083cb"
+      },
+      "previous_hash": "a61ccd3fbdc7064ad451d53855e995e13f9a720fd601c9bf15478945b7d7f5d3",
+      "event_hash": "d0873ede4a717504ca5d57f7c76af0df5672ff428c691c61ff74761e23ffa2dd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "zendesk-pricing-is-it-worth-your-money-freshworks-cc48b6133aaa",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d0873ede4a717504ca5d57f7c76af0df5672ff428c691c61ff74761e23ffa2dd",
+      "event_hash": "31c641580adedcd48811c708e0d3275bc3f418fda4f14608a096df9846bb0524"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:01:40.366473+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "zendesk-pricing-is-it-worth-your-money-freshworks-cc48b6133aaa",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "31c641580adedcd48811c708e0d3275bc3f418fda4f14608a096df9846bb0524",
+      "event_hash": "ae6f88a5c98b43e8985227002c5af7589c50e98409208569ff5c27158a7c4e09"
     }
   ]
 }

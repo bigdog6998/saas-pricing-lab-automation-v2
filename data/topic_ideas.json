@@ -2229,6 +2229,804 @@
         "https://mailchimp.com/help/change-or-pause-your-pricing-plan/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "text-live-chat-pricing-plans-from-19-user-livechat-com-93b033e3015e",
+      "title": "Text Live Chat Pricing: Plans from $19/User | LiveChat.com",
+      "primary_keyword": "text live chat pricing plans from 19 user livechat com",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.livechat.com/pricing/?a=TeV6VODDJ9"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-service-management-csm-pricing-servicenow-4666aa51c94a",
+      "title": "Customer Service Management (CSM) Pricing - ServiceNow",
+      "primary_keyword": "customer service management csm pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/customer-service-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "it-service-management-itsm-pricing-servicenow-27db45bce602",
+      "title": "IT Service Management (ITSM) Pricing - ServiceNow",
+      "primary_keyword": "it service management itsm pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/itsm/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "field-service-management-pricing-servicenow-da27c920480a",
+      "title": "Field Service Management Pricing - ServiceNow",
+      "primary_keyword": "field service management pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/field-service-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "retail-service-management-servicenow-0e1b8d1c4959",
+      "title": "Retail Service Management - ServiceNow",
+      "primary_keyword": "retail service management servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/retail-service-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-customer-service-management-csm-servicenow-89078042b889",
+      "title": "What is Customer Service Management (CSM)? - ServiceNow",
+      "primary_keyword": "what is customer service management csm servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/customer-service-management/what-is-csm.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "telecommunications-service-management-tsm-servicenow-048491da4217",
+      "title": "Telecommunications Service Management (TSM) - ServiceNow",
+      "primary_keyword": "telecommunications service management tsm servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/telecommunications-service-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-service-management-esm-servicenow-2bb1f0b13023",
+      "title": "Enterprise Service Management (ESM) - ServiceNow",
+      "primary_keyword": "enterprise service management esm servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/enterprise-service-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-architecture-pricing-servicenow-47785f257a12",
+      "title": "Enterprise Architecture Pricing - ServiceNow",
+      "primary_keyword": "enterprise architecture pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/enterprise-architecture/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "entitlement-supplements-servicenow-f467ae99aa1c",
+      "title": "Entitlement Supplements - ServiceNow",
+      "primary_keyword": "entitlement supplements servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/entitlements-packages.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "itom-enterprise-it-operations-management-servicenow-d68a5f018c84",
+      "title": "ITOM - Enterprise IT Operations Management - ServiceNow",
+      "primary_keyword": "itom enterprise it operations management servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/it-operations-management.html/lpgp/pricing-itom.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "third-party-risk-management-pricing-servicenow-0349ac0bd30f",
+      "title": "Third-party Risk Management Pricing - ServiceNow",
+      "primary_keyword": "third party risk management pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/third-party-risk-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-contract-lifecycle-management-clm-servicenow-d37a6941e8b1",
+      "title": "What is contract lifecycle management (CLM)? - ServiceNow",
+      "primary_keyword": "what is contract lifecycle management clm servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/legal-service-delivery/what-is-contract-lifecycle-management.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "nhi-security-non-human-identity-management-servicenow-7b1413a2bcb0",
+      "title": "NHI Security | Non-Human Identity Management - ServiceNow",
+      "primary_keyword": "nhi security non human identity management servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/nhi-security.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "29-must-see-crm-statistics-for-2024-servicenow-fa607234becf",
+      "title": "29 must-see CRM statistics for 2024 - ServiceNow",
+      "primary_keyword": "29 must see crm statistics for 2024 servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/customer-service-management/crm-statistics.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "it-operations-management-itom-pricing-servicenow-a42d4017ca9b",
+      "title": "IT Operations Management (ITOM) Pricing - ServiceNow",
+      "primary_keyword": "it operations management itom pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/it-operations-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "it-asset-management-itam-servicenow-bb3ac62c1ee6",
+      "title": "IT Asset Management - ITAM - ServiceNow",
+      "primary_keyword": "it asset management itam servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/it-asset-management.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-byol-bring-your-own-license-servicenow-e04026d3e216",
+      "title": "What is BYOL (Bring Your Own License)? - ServiceNow",
+      "primary_keyword": "what is byol bring your own license servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/enterprise-asset-management/what-is-byol.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cloud-cost-management-servicenow-a270e57f351e",
+      "title": "Cloud Cost Management - ServiceNow",
+      "primary_keyword": "cloud cost management servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/cloud-cost-management.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "performance-analytics-servicenow-a05f1484c813",
+      "title": "Performance Analytics - ServiceNow",
+      "primary_keyword": "performance analytics servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/performance-analytics.html%252525252525252525252520.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "security-incident-response-pricing-servicenow-ec81f2ca1731",
+      "title": "Security Incident Response Pricing - ServiceNow",
+      "primary_keyword": "security incident response pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/security-incident-response/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-it-asset-management-itam-servicenow-5df90218650b",
+      "title": "What is IT Asset Management (ITAM)? - ServiceNow",
+      "primary_keyword": "what is it asset management itam servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/it-asset-management/what-is-itam.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-application-performance-monitoring-servicenow-76e09759b55c",
+      "title": "What is Application Performance Monitoring? - ServiceNow",
+      "primary_keyword": "what is application performance monitoring servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/observability/what-is-application-performance-monitoring.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-architecture-servicenow-b06d4f49b0c3",
+      "title": "Enterprise Architecture - ServiceNow",
+      "primary_keyword": "enterprise architecture servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/enterprise-architecture.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "contract-management-pro-servicenow-a2d35fa6bbda",
+      "title": "Contract Management Pro - ServiceNow",
+      "primary_keyword": "contract management pro servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/contract-management-pro.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "core-business-suite-servicenow-07c324f74dd6",
+      "title": "Core Business Suite - ServiceNow",
+      "primary_keyword": "core business suite servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/business-suite/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-finops-servicenow-67bfd39e3f9e",
+      "title": "What is FinOps? - ServiceNow",
+      "primary_keyword": "what is finops servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/it-asset-management/what-is-finops.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-root-cause-analysis-servicenow-2b82e90a67a1",
+      "title": "What is Root Cause Analysis? - ServiceNow",
+      "primary_keyword": "what is root cause analysis servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:22.768226+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/observability/what-is-root-cause-analysis.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshchat-pricing-plans-freshchat-freshworks-f7ce00dc86a2",
+      "title": "Freshchat Pricing & Plans | Freshchat - Freshworks",
+      "primary_keyword": "freshchat pricing plans freshchat freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/live-chat-software/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "support-freshworks-897617787438",
+      "title": "Support : Freshworks",
+      "primary_keyword": "support freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000011778-understanding-freshdesk-pricing-plans"
+      ],
+      "official_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000011778-understanding-freshdesk-pricing-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "home-support-freshworks-2dd72f5fd90b",
+      "title": "Home | Support : Freshworks",
+      "primary_keyword": "home support freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/home"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-powered-customer-employee-service-software-freshworks-a718cbe2d22f",
+      "title": "AI-Powered Customer & Employee Service Software | Freshworks",
+      "primary_keyword": "ai powered customer employee service software freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://adelogroup.freshworks.com/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "buy-more-licenses-for-your-freshworks-subscription-43c8d8669c3f",
+      "title": "Buy more licenses for your Freshworks subscription",
+      "primary_keyword": "buy more licenses for your freshworks subscription",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000004741-how-can-i-buy-more-licenses-"
+      ],
+      "official_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000004741-how-can-i-buy-more-licenses-"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freshworks-pricing-software-for-itsm-customer-service-crm-74340bcc3f4b",
+      "title": "Freshworks Pricing: Software for ITSM, Customer Service, CRM ...",
+      "primary_keyword": "freshworks pricing software for itsm customer service crm",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freshservice-itsm-software-pricing-plans-freshworks-e7adb0c78bc6",
+      "title": "Freshservice ITSM Software Pricing & Plans - Freshworks",
+      "primary_keyword": "freshservice itsm software pricing plans freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshservice/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "api-limits-for-sales-and-support-products-in-freshworks-afd1750951f1",
+      "title": "API Limits for Sales and Support Products in Freshworks",
+      "primary_keyword": "api limits for sales and support products in freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000010517-api-limits-for-sales-and-support-products-in-freshworks"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshsales-crm-pricing-comparison-freshsales-freshworks-e0df3b05c4cf",
+      "title": "Freshsales CRM Pricing Comparison | Freshsales - Freshworks",
+      "primary_keyword": "freshsales crm pricing comparison freshsales freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/crm/pricing-compare/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshservice-it-asset-management-pricing-itam-plans-73ef703fa4ca",
+      "title": "Freshservice IT Asset Management Pricing | ITAM Plans",
+      "primary_keyword": "freshservice it asset management pricing itam plans",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshservice/itam/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-pricing-is-it-worth-your-money-freshworks-cc48b6133aaa",
+      "title": "Zendesk pricing - Is it worth your money?| Freshworks",
+      "primary_keyword": "zendesk pricing is it worth your money freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/compare/zendesk-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/compare/zendesk-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ubx-for-offline-paying-customers-freshworks-495dff2f82ca",
+      "title": "UBX for Offline Paying Customers : Freshworks",
+      "primary_keyword": "ubx for offline paying customers freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000004887-unified-billing-experience-for-offline-paying-customers"
+      ],
+      "official_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000004887-unified-billing-experience-for-offline-paying-customers"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freshworks-launches-ai-powered-capabilities-to-elevate-the-33ddcfcefd72",
+      "title": "Freshworks Launches AI-Powered Capabilities to Elevate the ...",
+      "primary_keyword": "freshworks launches ai powered capabilities to elevate the",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ir.freshworks.com/news/news-details/2025/Freshworks-Launches-AI-Powered-Capabilities-to-Elevate-the-Employee-Experience-and-Turn-Complexity-into-Growth/default.aspx"
+      ],
+      "official_source_urls": [
+        "https://ir.freshworks.com/news/news-details/2025/Freshworks-Launches-AI-Powered-Capabilities-to-Elevate-the-Employee-Experience-and-Turn-Complexity-into-Growth/default.aspx"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "the-ultimate-guide-to-an-annual-maintenance-contract-e9153598a47f",
+      "title": "The Ultimate Guide to an Annual Maintenance Contract",
+      "primary_keyword": "the ultimate guide to an annual maintenance contract",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/explore-cx/annual-maintenance-contract/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshworks-developer-docs-rate-limits-and-constraints-81644e622db9",
+      "title": "Freshworks Developer Docs | Rate limits and constraints",
+      "primary_keyword": "freshworks developer docs rate limits and constraints",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers-dev.freshworks.com/docs/app-sdk/v3.0/deal/rate-limits-and-constraints/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-ultimate-guide-on-cpq-configure-price-quote-freshworks-6a72d54a38e8",
+      "title": "The ultimate guide on CPQ (Configure Price Quote) | Freshworks",
+      "primary_keyword": "the ultimate guide on cpq configure price quote freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/cpq/"
+      ],
+      "official_source_urls": [
+        "https://www.freshworks.com/cpq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freddy-self-service-sessions-billing-freshworks-4efcc2f5af2e",
+      "title": "Freddy Self-service sessions - billing : Freshworks",
+      "primary_keyword": "freddy self service sessions billing freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000002847-freddy-self-service-billing-faqs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "support-freshworks-freshsales-b23ab5f95101",
+      "title": "Support : Freshworks - Freshsales",
+      "primary_keyword": "support freshworks freshsales",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000002464-how-to-change-the-number-of-users-in-my-plan-"
+      ],
+      "official_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000002464-how-to-change-the-number-of-users-in-my-plan-"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mcp-usage-breakdown-per-agent-custom-reporting-data-fc2801f4be6c",
+      "title": "MCP Usage Breakdown per Agent & Custom Reporting Data",
+      "primary_keyword": "mcp usage breakdown per agent custom reporting data",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.freshworks.com/ideas/mcp-usage-breakdown-per-agent-custom-reporting-data-47567"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshworks-api-meter-integration-freshworks-marketplace-9a3963d83c4d",
+      "title": "Freshworks API Meter Integration | Freshworks Marketplace",
+      "primary_keyword": "freshworks api meter integration freshworks marketplace",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/apps/api_meter_1/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "breaking-down-terms-used-in-analytics-freshworks-d08507e0fe18",
+      "title": "Breaking down terms used in Analytics - Freshworks",
+      "primary_keyword": "breaking down terms used in analytics freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000001077-breaking-down-terms-used-in-analytics"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "resource-utilization-freshservice-itam-freshworks-d852787a7bfc",
+      "title": "Resource Utilization | Freshservice ITAM - Freshworks",
+      "primary_keyword": "resource utilization freshservice itam freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshservice/resource-utilization/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshworks-developer-docs-persist-and-use-data-across-app-721aaadff61d",
+      "title": "Freshworks Developer Docs | Persist and use data across app ...",
+      "primary_keyword": "freshworks developer docs persist and use data across app",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.freshworks.com/docs/app-sdk/v3.0/service_ticket/data-store/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "whatsapp-pricing-model-a1aca98083cb",
+      "title": "WhatsApp Pricing Model",
+      "primary_keyword": "whatsapp pricing model",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000011590-whatsapp-pricing-model"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-freshcaller-pricing-plans-freshsales-6507fbd88842",
+      "title": "Understanding Freshcaller Pricing Plans - Freshsales",
+      "primary_keyword": "understanding freshcaller pricing plans freshsales",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crmsupport.freshworks.com/support/solutions/articles/50000005963-understanding-freshcaller-pricing-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "list-of-role-permissions-freshworks-community-16e2777cc40f",
+      "title": "List of Role Permissions | Freshworks Community",
+      "primary_keyword": "list of role permissions freshworks community",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.freshworks.com/getting-started-11331/list-of-role-permissions-26866"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshservice-for-business-teams-pricing-simple-plans-46d84d80e6df",
+      "title": "Freshservice for Business Teams Pricing | Simple Plans ...",
+      "primary_keyword": "freshservice for business teams pricing simple plans",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshservice/business-teams/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-enforce-2fa-as-a-policy-for-all-or-some-users-cf9f623bb824",
+      "title": "How to Enforce 2FA as a Policy for All or Some Users",
+      "primary_keyword": "how to enforce 2fa as a policy for all or some users",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/articles/50000003252-how-can-an-organization-admin-enforce-2fa-as-a-policy-for-all-or-some-users-in-the-organization-"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-release-notes-october-2026-freshworks-community-465702a3cfc3",
+      "title": "Freshdesk Release Notes — October 2026 | Freshworks Community",
+      "primary_keyword": "freshdesk release notes october 2026 freshworks community",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.freshworks.com/product-updates/freshdesk-release-notes-october-2026-47566"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshworks-reports-record-third-quarter-2026-results-31037e59ea88",
+      "title": "Freshworks Reports Record Third Quarter 2026 Results",
+      "primary_keyword": "freshworks reports record third quarter 2026 results",
+      "category": "customer-support",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ir.freshworks.com/news/news-details/2026/Freshworks-Reports-Record-Third-Quarter-2026-Results/default.aspx"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "asana-client-management-pricing-compare-plans-and-features-e86132ca918e",
+      "title": "Asana Client Management Pricing | Compare Plans and Features ...",
+      "primary_keyword": "asana client management pricing compare plans and features",
+      "category": "work-management",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://asana.com/pricing/client-management"
+      ],
+      "official_source_urls": [
+        "https://asana.com/pricing/client-management"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "asana-2be1233d4839",
+      "title": "Asana",
+      "primary_keyword": "asana",
+      "category": "work-management",
+      "discovered_at": "2026-12-26T01:01:28.953866+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://asana.com/pricing/client-management.md"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
