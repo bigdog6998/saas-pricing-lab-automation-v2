@@ -61,12 +61,12 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: article production is not activated. PRs #341–#345 now include the four-pass keyless cycle, strict pricing-intent and page-level evidence checks, independent pricing-signal groups, and a 90-day supply backtest using the measured seven-addition yield plus a five-addition stress case. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled.
+Status: article production is not activated. PRs #341–#347 now include the four-pass keyless cycle, strict pricing-intent and page-level evidence checks, independent pricing-signal groups, a 90-day supply backtest using the measured seven-addition yield plus a five-addition stress case, and discovery-stage filtering that prevents non-pricing search leads from entering the catalogue. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled.
 
 ## Latest merged implementation
 
 - Four discovery and four verification passes per cycle; four cycles per week.
-- Strict pricing intent must appear in the idea title or primary keyword.
+- Strict pricing intent must appear in the idea title or primary keyword; non-pricing leads are filtered before catalogue admission and counted separately in cycle diagnostics.
 - The official vendor page must contain at least three independent pricing-signal groups and hard pricing evidence.
 - Queue replenishment adds only audited, validated, non-overlapping ideas and preserves jobs with progress.
 - The 90-day offline supply simulation now includes the latest observed seven additions per run and a lower five-addition stress case.
