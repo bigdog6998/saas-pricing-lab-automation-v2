@@ -30,6 +30,35 @@ def valid_job():
     }
 
 
+def test_article_queue_accepts_full_120_job_monthly_capacity():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"crm-pricing-{index}",
+            "title": f"CRM Vendor {index} Pricing Guide",
+            "primary_keyword": f"CRM Vendor {index} pricing",
+        }
+        for index in range(120)
+    ]
+    raw = json.dumps(jobs)
+    assert len(raw.encode("utf-8")) <= job_runner.MAX_QUEUE_JSON_BYTES
+    assert len(job_runner.load_article_jobs(raw)) == 120
+
+
+def test_article_queue_rejects_more_than_120_jobs():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"crm-pricing-{index}",
+            "title": f"CRM Vendor {index} Pricing Guide",
+            "primary_keyword": f"CRM Vendor {index} pricing",
+        }
+        for index in range(121)
+    ]
+    with pytest.raises(ValueError, match="between 1 and 120 jobs"):
+        job_runner.load_article_jobs(json.dumps(jobs))
+
+
 def passing_article():
     return {
         "topic_id": "crm-pricing",
