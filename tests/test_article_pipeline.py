@@ -2732,7 +2732,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     assert research_calls == completed
     assert writer_calls == completed
     assert len(registrations) == 120
-    assert duplicate_corpus_sizes == [0] * 120
+    assert duplicate_corpus_sizes == list(range(120))
     assert len(get_topic_progress("crm-pricing-120", progress_path) or {}) >= 1
     assert article_pipeline.config.ALLOW_WORDPRESS_DRAFTS is False
     assert article_pipeline.config.ALLOW_AUTOPUBLISH is False
