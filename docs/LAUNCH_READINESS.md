@@ -112,7 +112,9 @@ PR #73 was merged into `main` on 2026-12-13 (merge commit `aabef2b4db84eefb8cfaa
 
 These results validate the automated tests and safety workflows only. They do not prove live Gemini availability, full WordPress integration, AdSense eligibility, legal compliance, or production readiness.
 
-## Remaining launch gates
+## Historical remaining launch gates — December 13 baseline
+
+The checklist below records an older integration snapshot. Use the December 26 superseding status at the top of this document and `docs/COORDINATED_PROJECT_STATUS.md` for current release state; do not treat this historical list as the current workflow description.
 
 1. PR #73 has been reviewed and merged. Any future code change still requires normal review and checks.
 2. Design and test a separate six-hour workflow. The current normal workflow is push/manual only and does not provide the requested scheduled article generation.
