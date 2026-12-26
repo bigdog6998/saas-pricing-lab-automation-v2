@@ -1,8 +1,17 @@
 # SaaS Pricing Lab — coordinated project status
 
-Last reviewed: 2026-12-25
+Last reviewed: 2026-12-26
 
-## Current superseding integration status — December 25, 2026
+## Current superseding integration status — December 26, 2026
+
+- PR #320 merged the 120-job queue capacity and matching tests. PR #321 added bounded hostname fallback and fair discovery cursor handling after empty search results.
+- PR #322 merged deterministic 30-day low-supply and transient-checkpoint-recovery backtests. The test proves eight supplied jobs complete once across 120 six-hour opportunities; the remaining 112 are reported as queue-empty. Offline tests assert WordPress draft and publish functions are never called.
+- PR #323 merged weekly keyless topic discovery and verification (Monday 04:23 UTC), retaining manual dispatch. It is separate from the six-hour article schedule and makes no Gemini or WordPress calls.
+- PR #324 merged a dry-run-first queue replenishment command. Active queue application requires both `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true` and the workflow's explicit `--apply` invocation. It converts only currently validated, audit-backed ideas, retires terminal completed/published entries while preserving progress, and refuses empty-queue writes. The repository variable has not been enabled; queue application remains dry-run.
+- PR #322 pre-merge automated, adaptive-research, and safety checks passed. PR #323 pre-merge automated, adaptive-research, and safety checks passed. PR #324 pre-merge automated, adaptive-research, and safety checks passed. Post-merge checks are tracked separately below when available.
+- These changes do not enable `SIX_HOUR_AUTOMATION_ENABLED`, article automation, Gemini spending, WordPress drafts, public publishing, updates, or outreach. No article jobs were executed and no WordPress action was performed by these project changes.
+
+## Historical integration status — December 25, 2026
 
 - PR #295 integrated the separate fail-closed production WordPress publisher; PR #296 added a runner regression test proving the live publisher is called only when both production gates are enabled and drafts are disabled.
 - PR #299 added a separate unchecked-by-default `confirm_production_publish` approval. Live publishing is now limited to a manual `workflow_dispatch` on `main` with both `confirm_automation_run=true` and `confirm_production_publish=true` in the same run, both repository variables `ALLOW_AUTOPUBLISH=true` and `ALLOW_PRODUCTION_PUBLISHING=true`, and protected production credentials. Scheduled runs cannot publish publicly.

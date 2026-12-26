@@ -65,3 +65,9 @@ def test_active_queue_replenishment_requires_dedicated_opt_in_and_keeps_jobs_une
     assert 'article_jobs_executed": 0' in script
     assert 'wordpress_actions": 0' in script
     assert 'paid_model_calls": 0' in script
+
+def test_cycle_summary_uses_actual_queue_replenishment_report():
+    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
+    assert 'queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")' in workflow
+    assert "active_queue_written" in workflow
+    assert "retired_completed_topic_ids" in workflow
