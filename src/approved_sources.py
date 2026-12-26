@@ -26,7 +26,7 @@ INDEPENDENT_SOURCE_ROLES = frozenset({
 KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
     "stripe.com", "hubspot.com", "salesforce.com", "zendesk.com",
     "intercom.com", "freshworks.com", "zoho.com", "monday.com",
-    "asana.com", "notion.so", "notion.com", "atlassian.com", "microsoft.com",
+    "asana.com", "notion.so", "notion.com", "airtable.com", "atlassian.com", "microsoft.com",
     "google.com", "amazon.com", "twilio.com", "chargebee.com",
     "recurly.com", "zuora.com", "paddle.com", "profitwell.com",
     "baremetrics.com", "metronome.com", "orb.dev", "togai.com",
@@ -122,6 +122,7 @@ KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
 })
 
 VENDOR_DOMAIN_BRAND_ALIASES = {
+    "airtable.com": frozenset({"airtable"}),
     "notion.com": frozenset({"notion"}),
     "intuit.com": frozenset({"intuit", "quickbooks"}),
     "freshworks.com": frozenset({"freshworks", "freshdesk", "freshservice"}),
@@ -244,7 +245,7 @@ if len(APPROVED_INDEPENDENT_SOURCE_DOMAINS) != 100:
 
 MIN_DISTINCT_SOURCE_DOMAINS = 3
 MAX_SOURCES_PER_DOMAIN = 4
-SOURCE_ROLE_VERSION = 8
+SOURCE_ROLE_VERSION = 9
 
 _MULTI_LABEL_SUFFIXES = {
     "co.uk", "org.uk", "gov.uk", "ac.uk", "com.au", "net.au", "org.au",
