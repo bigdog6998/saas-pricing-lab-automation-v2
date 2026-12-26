@@ -105,6 +105,17 @@ def test_discovery_advances_past_failed_query_and_audits_it_for_later_retry(tmp_
     assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
     assert result["query_failures"][0]["query"] == "analytics event pricing"
 
+    next_calls = []
+    run_discovery_batch(
+        lambda query: next_calls.append(query) or [],
+        seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:05:00Z",
+    )
+    assert next_calls[2] == "analytics event pricing"
+
 
 def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
     def searcher(query):
