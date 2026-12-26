@@ -163,7 +163,7 @@ def test_completed_job_with_changed_pipeline_inputs_is_not_retired(tmp_path):
     )
 
     assert paths["queue_path"].read_bytes() == before
-    assert result["retired_completed_topic_ids"] == []
+    assert result["proposed_retired_topic_ids"] == []
     assert result["unfinished_queue_count"] == 1
 
 
@@ -186,7 +186,7 @@ def test_completed_job_waiting_for_wordpress_draft_is_retained_when_drafts_enabl
     )
 
     assert paths["queue_path"].read_bytes() == before
-    assert result["retired_completed_topic_ids"] == []
+    assert result["proposed_retired_topic_ids"] == []
     assert result["unfinished_queue_count"] == 1
 
 
@@ -216,5 +216,5 @@ def test_completed_job_with_verified_wordpress_draft_can_be_retired(tmp_path):
     )
 
     assert paths["queue_path"].read_bytes() == before
-    assert result["retired_completed_topic_ids"] == ["hubspot-pricing"]
+    assert result["proposed_retired_topic_ids"] == ["hubspot-pricing"]
     assert result["unfinished_queue_count"] == 0
