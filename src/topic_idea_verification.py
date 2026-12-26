@@ -46,8 +46,24 @@ NON_PRICING_SUBDOMAINS = {
 
 
 def has_pricing_intent(value):
-    """Require the idea title or keyword to explicitly identify a pricing topic."""
+    """Require explicit pricing language in a topic or source path."""
     return bool(PRICING_INTENT_PATTERN.search(str(value or "")))
+
+
+def idea_has_pricing_intent(idea):
+    """Require pricing language in the idea title/keyword or its official URL path."""
+    if not isinstance(idea, dict):
+        return False
+    topic_text = " ".join((
+        str(idea.get("title", "")),
+        str(idea.get("primary_keyword", "")),
+    ))
+    path_text = " ".join(
+        urlparse(url).path
+        for url in idea.get("candidate_source_urls", [])
+        if isinstance(url, str)
+    )
+    return has_pricing_intent(topic_text + " " + path_text)
 
 
 def is_non_pricing_source_url(url):
@@ -131,11 +147,7 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
         raise ValueError("A trusted vendor-domain mapping is required.")
     results = []
     failures = []
-    topic_text = " ".join((
-        str(idea.get("title", "")),
-        str(idea.get("primary_keyword", "")),
-    ))
-    if not has_pricing_intent(topic_text):
+    if not idea_has_pricing_intent(idea):
         return {
             "passed": False,
             "official_source_urls": [],
