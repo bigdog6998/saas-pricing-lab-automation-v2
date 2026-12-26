@@ -7,6 +7,8 @@ import json
 
 from src import job_runner
 from src.progress_store import load_progress, save_progress
+from src.topic_queue_replenishment import replenish_queue
+from scripts.apply_topic_queue_replenishment import _retain_unfinished_jobs
 
 
 def _job(index):
@@ -176,3 +178,78 @@ def test_transient_failed_checkpoint_is_retried_and_can_recover(
     assert saved["topics"][job["topic_id"]]["status"] == "completed"
     assert result["draft_created"] is False
     assert result["published"] is False
+
+
+
+def _simulate_90_day_queue_supply(schedule_weekdays):
+    queue = [_job(index) for index in range(1, 67)]
+    progress = {"version": 1, "topics": {}}
+    topics = {"version": 1, "topics": {}}
+    next_candidate = 67
+    processed = []
+    queue_empty = 0
+    max_queue_size = len(queue)
+    additions = 0
+
+    for day in range(90):
+        if day % 7 in schedule_weekdays:
+            queue, _retired = _retain_unfinished_jobs(
+                queue, progress, allow_wordpress_drafts=False
+            )
+            candidates = [
+                _job(index)
+                for index in range(next_candidate, next_candidate + 9)
+            ]
+            next_candidate += 9
+            proposal = replenish_queue(
+                current_jobs=queue,
+                candidate_jobs=candidates,
+                topics=topics,
+                progress=progress,
+                target_size=120,
+            )
+            queue = proposal["jobs"]
+            additions += len(proposal["added"])
+            max_queue_size = max(max_queue_size, len(queue))
+
+        for slot in range(4):
+            next_job = next(
+                (
+                    job for job in queue
+                    if job["topic_id"] not in progress["topics"]
+                ),
+                None,
+            )
+            if next_job is None:
+                queue_empty += 1
+                continue
+            topic_id = next_job["topic_id"]
+            progress["topics"][topic_id] = {
+                "status": "published",
+                "article_id": f"offline-post-{day:03d}-{slot}",
+            }
+            processed.append(topic_id)
+
+    return {
+        "processed": processed,
+        "queue_empty": queue_empty,
+        "queue_count": len(queue),
+        "max_queue_size": max_queue_size,
+        "additions": additions,
+    }
+
+
+def test_90_day_backtest_four_times_weekly_replenishment_sustains_four_per_day():
+    four_times_weekly = _simulate_90_day_queue_supply({0, 2, 4, 5})
+    once_weekly = _simulate_90_day_queue_supply({0})
+
+    assert len(four_times_weekly["processed"]) == 360
+    assert len(set(four_times_weekly["processed"])) == 360
+    assert four_times_weekly["queue_empty"] == 0
+    assert four_times_weekly["max_queue_size"] <= 120
+    assert four_times_weekly["queue_count"] <= 120
+    assert four_times_weekly["additions"] > 0
+
+    assert len(once_weekly["processed"]) < 360
+    assert once_weekly["queue_empty"] > 0
+    assert once_weekly["max_queue_size"] <= 120
