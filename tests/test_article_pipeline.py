@@ -2666,6 +2666,19 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
             "A CRM pricing review begins",
             1,
         )
+        # Give each synthetic article enough distinct neutral scenario labels
+        # to exercise the real prior-article similarity check without adding
+        # unsupported product or market claims.
+        sequence = len(writer_calls)
+        scenario_labels = " ".join(
+            f"scenario{sequence:03d}marker{index:02d}"
+            for index in range(30)
+        )
+        article_text += (
+            "\\n\\nInternal evaluation reference labels: "
+            + scenario_labels
+            + "."
+        )
         research_record = kwargs["research_record"]
         return {
             "title": kwargs["title"],
@@ -2681,18 +2694,17 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     monkeypatch.setattr(article_pipeline, "research_official_source", fake_research)
     monkeypatch.setattr(article_pipeline, "write_article", fake_writer)
 
-    # The shared deterministic article template is intentionally not compared
-    # against prior articles; duplicate detection has dedicated regression tests.
+    # Preserve the real prior-article corpus. Record its size without
+    # changing the input so every run exercises production duplicate detection.
     original_publication_check = article_pipeline.check_article_for_publication
     duplicate_corpus_sizes = []
 
-    def isolated_publication_check(**kwargs):
+    def observed_publication_check(**kwargs):
         duplicate_corpus_sizes.append(len(kwargs.get("existing_articles") or []))
-        kwargs["existing_articles"] = []
         return original_publication_check(**kwargs)
 
     monkeypatch.setattr(
-        article_pipeline, "check_article_for_publication", isolated_publication_check
+        article_pipeline, "check_article_for_publication", observed_publication_check
     )
 
     def alpha_label(number):
