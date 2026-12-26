@@ -61,7 +61,7 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: not activated. PR #320 merged with 1,643 automated tests and 3 skipped, plus passing adaptive-research, combined validation, and safety workflows. The live keyless cycle performed zero Gemini calls, article executions, WordPress actions, or publications. This project does not change repository variables or secrets and does not perform WordPress actions.
+Status: not activated. PRs #320–#324 merged the 120-job capacity, discovery fallback/partial-failure handling, low-supply backtests, weekly keyless discovery, and gated queue replenishment. PR #324 requires a new dedicated repository variable and an explicit `--apply` argument; the variable remains unset, so the queue remains dry-run only. The six-hour article schedule and all Gemini/WordPress/publication gates remain unchanged.
 
 ## Current branch change
 
