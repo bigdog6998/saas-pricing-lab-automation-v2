@@ -69,7 +69,7 @@ Status: article production is not activated. PRs #341–#357 now include the fou
 - Strict pricing intent must appear in the primary keyword itself; generic cost-management, cost-optimization, account-billing administration, and noisy concatenated titles are rejected before queue promotion.
 - The official vendor page must contain at least three independent pricing-signal groups and hard pricing evidence.
 - Queue replenishment adds only audited, validated, non-overlapping ideas and preserves jobs with progress.
-- The 90-day offline supply simulation includes the earlier four-times-weekly seven-addition case, the four-times-weekly five-addition stress case, and daily five-addition replenishment from a conservative 82-job starting queue after four flagged entries are excluded. It also checks break-even supply at four additions/day and failure cases at three and two additions/day.
+- The 90-day offline supply simulation includes the earlier four-times-weekly seven-addition case, the four-times-weekly five-addition stress case, and daily five-addition replenishment from a conservative 83-job starting queue after four flagged entries are excluded. It also checks break-even supply at four additions/day and failure cases at three and two additions/day.
 - No article execution, paid model calls, WordPress writes, or publication is performed by these discovery and offline backtest steps.
 
 ## Release rule
