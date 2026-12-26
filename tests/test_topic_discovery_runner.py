@@ -19,6 +19,52 @@ SEEDS = {
 }
 
 
+def test_search_outage_uses_only_explicit_curated_pricing_url_as_unverified_lead(tmp_path):
+    seeds = {
+        "version": 1,
+        "categories": [
+            {"id": "vendor-pricing", "queries": [
+                "site:acme.example/pricing Acme CRM pricing plans",
+                "CRM seat pricing",
+                "CRM usage pricing",
+                "analytics event pricing",
+                "email marketing pricing",
+                "SaaS annual billing terms",
+                "project management pricing",
+                "AI SaaS credit pricing",
+            ]},
+        ],
+    }
+
+    result = run_discovery_batch(
+        lambda query: (_ for _ in ()).throw(RuntimeError("search providers unavailable")),
+        seeds=seeds,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-26T12:00:00Z",
+    )
+
+    catalogue = json.loads((tmp_path / "ideas.json").read_text())
+    audit = json.loads((tmp_path / "audit.json").read_text())
+    assert result["queries_succeeded"] == 0
+    assert result["curated_seed_url_fallbacks"] == 1
+    assert result["all_queries_failed"] is True
+    assert result["no_usable_discovery_leads"] is False
+    assert result["ideas_added"] == 1
+    assert catalogue["ideas"][0]["candidate_source_urls"] == [
+        "https://acme.example/pricing"
+    ]
+    assert catalogue["ideas"][0]["status"] == "proposed"
+    assert any(
+        event["event"]["event_type"] == "curated_seed_url_fallback"
+        for event in audit["events"]
+    )
+    assert result["article_jobs_created"] == 0
+    assert result["paid_model_calls"] == 0
+    assert result["wordpress_actions"] == 0
+
+
 def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     calls = []
     def searcher(query):

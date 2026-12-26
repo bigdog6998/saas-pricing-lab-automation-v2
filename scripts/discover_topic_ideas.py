@@ -85,64 +85,98 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     pricing_intent_rejections = 0
     usable_result_count = 0
     search_result_samples = []
+    curated_seed_url_fallbacks = 0
+    curated_fallback_domains = set()
+    curated_fallback_events = []
+    curated_seed_index = _curated_pricing_seed_index(seeds)
 
     for item in batch["queries"]:
         remaining = MAX_RESULTS_PER_PASS - len(query_results)
         if remaining <= 0:
             break
         attempted_queries.append(item["query"])
+        search_error = None
         try:
             raw_results = searcher(item["query"])
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
-            normalized = []
-            for result in raw_results[:min(RESULTS_PER_QUERY, remaining)]:
-                if not isinstance(result, dict):
-                    continue
-                normalized.append({
-                    "title": result.get("title"),
-                    "url": _usable_result_url(result),
-                    "snippet": result.get("body") or result.get("snippet", ""),
-                })
-            query_results.extend(normalized)
-            usable = []
-            for result in normalized:
-                try:
-                    _safe_candidate_url(result.get("url"))
-                    usable.append(result)
-                except (TypeError, ValueError):
-                    continue
+        except Exception as error:
+            raw_results = []
+            search_error = str(error)[:240]
 
-            if not usable:
-                failures.append({
+        normalized = []
+        for result in raw_results[:min(RESULTS_PER_QUERY, remaining)]:
+            if not isinstance(result, dict):
+                continue
+            normalized.append({
+                "title": result.get("title"),
+                "url": _usable_result_url(result),
+                "snippet": result.get("body") or result.get("snippet", ""),
+            })
+        query_results.extend(normalized)
+        usable = []
+        for result in normalized:
+            try:
+                _safe_candidate_url(result.get("url"))
+                usable.append(result)
+            except (TypeError, ValueError):
+                continue
+
+        conversion_category = item["category"]
+        used_curated_fallback = False
+        if usable:
+            successful_queries += 1
+            usable_result_count += len(usable)
+        else:
+            # Explicit curated pricing paths remain unverified leads if search
+            # engines fail. The independent official-source verifier still
+            # decides whether any lead can enter the article queue.
+            fallback = _curated_seed_url_candidate(item["query"], curated_seed_index)
+            if fallback and fallback["domain"] not in curated_fallback_domains:
+                normalized = [{
+                    "title": fallback["title"],
+                    "url": fallback["url"],
+                    "snippet": "",
+                }]
+                conversion_category = fallback["category"]
+                used_curated_fallback = True
+                curated_fallback_domains.add(fallback["domain"])
+                curated_seed_url_fallbacks += 1
+                curated_fallback_events.append({
                     "query": item["query"],
-                    "reason": "Search provider returned no usable absolute HTTPS publisher URLs.",
+                    "url": fallback["url"],
+                    "domain": fallback["domain"],
                 })
             else:
-                successful_queries += 1
-                usable_result_count += len(usable)
+                failures.append({
+                    "query": item["query"],
+                    "reason": (
+                        "Search provider returned no usable absolute HTTPS publisher URLs."
+                        + (f" Search error: {search_error}" if search_error else "")
+                    ),
+                })
 
+        if normalized:
             converted = ideas_from_search_results(
-                normalized, item["category"], item["query"], stamp
+                normalized, conversion_category, item["query"], stamp
             )
             candidate_conversion_rejections += len(normalized) - len(converted)
             eligible = [idea for idea in converted if idea_has_pricing_intent(idea)]
             pricing_intent_rejections += len(converted) - len(eligible)
             all_ideas.extend(eligible)
-            for result in normalized:
+            for result in normalized if not used_curated_fallback else []:
                 if len(search_result_samples) >= 5:
                     break
                 search_result_samples.append({
                     "title": result.get("title"),
                     "url": result.get("url"),
                 })
-        except Exception as error:
-            failures.append({"query": item["query"], "reason": str(error)[:240]})
 
     # Advance past every query actually attempted. Failed prompts remain in the
     # audit trail and are retried after the rotation wraps; one persistently
     # empty query must not starve the rest of the catalogue.
     all_queries_failed = bool(attempted_queries) and successful_queries == 0
+    no_usable_discovery_leads = all_queries_failed and curated_seed_url_fallbacks == 0
     next_cursor = (
         state["cursor"] + len(attempted_queries)
     ) % batch["total_queries"]
@@ -159,6 +193,15 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             "discovered_at": stamp,
             "source_status": "unverified_candidate",
         }, audit_path)
+    for fallback in curated_fallback_events:
+        append_audit_event({
+            "event_type": "curated_seed_url_fallback",
+            "query": fallback["query"],
+            "url": fallback["url"],
+            "domain": fallback["domain"],
+            "checked_at": stamp,
+            "source_status": "unverified_candidate",
+        }, audit_path)
     for failure in failures:
         append_audit_event({
             "event_type": "discovery_query_failed",
@@ -171,7 +214,9 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     return {
         "queries_attempted": len(attempted_queries),
         "queries_succeeded": successful_queries,
+        "curated_seed_url_fallbacks": curated_seed_url_fallbacks,
         "all_queries_failed": all_queries_failed,
+        "no_usable_discovery_leads": no_usable_discovery_leads,
         "search_results_seen": len(query_results),
         "search_results_usable": usable_result_count,
         "ideas_proposed": len(all_ideas),
@@ -187,6 +232,58 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "article_jobs_created": 0,
         "wordpress_actions": 0,
     }
+
+
+def _curated_pricing_seed_index(seeds):
+    """Index only explicit HTTPS pricing paths from the curated seed file."""
+    index = {}
+    if not isinstance(seeds, dict):
+        return index
+    for category in seeds.get("categories", []):
+        if not isinstance(category, dict):
+            continue
+        category_id = category.get("id")
+        for query in category.get("queries", []):
+            if not isinstance(query, str):
+                continue
+            match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
+            if not match:
+                continue
+            target = match.group(1).strip().rstrip("/")
+            host, separator, path = target.partition("/")
+            if not separator or not re.search(
+                r"(?:^|/)(?:pricing|prices?|plans?|rates?|billing)(?:/|$)",
+                "/" + path, flags=re.IGNORECASE,
+            ):
+                continue
+            url = "https://" + target
+            try:
+                _safe_candidate_url(url)
+            except (TypeError, ValueError):
+                continue
+            hostname = host.casefold().removeprefix("www.")
+            description = (query[:match.start()] + " " + query[match.end():]).strip()
+            description = re.sub(r"\s+", " ", description)
+            brand = hostname.split(".", 1)[0].replace("-", " ").title()
+            title = description if brand.casefold() in description.casefold() else f"{brand} {description}"
+            title = title[:300].strip()
+            if title and category_id:
+                index.setdefault(hostname, {
+                    "domain": hostname, "url": url,
+                    "title": title, "category": category_id,
+                })
+    return index
+
+
+def _curated_seed_url_candidate(query, index):
+    """Return one stable, explicitly curated pricing URL as an unverified lead."""
+    if not isinstance(query, str):
+        return None
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
+    if not match:
+        return None
+    hostname = match.group(1).split("/", 1)[0].casefold().removeprefix("www.")
+    return index.get(hostname)
 
 
 SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
@@ -277,8 +374,8 @@ def main():
     client = DDGS(timeout=8)
     result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
-    if result["all_queries_failed"]:
-        raise SystemExit("No queries returned usable publisher URLs; failures were recorded and the cursor advanced so other topics can be explored.")
+    if result["no_usable_discovery_leads"]:
+        raise SystemExit("No queries returned usable publisher URLs and no explicit curated pricing URLs were available; failures were recorded and the cursor advanced so other topics can be explored.")
 
 
 if __name__ == "__main__":
