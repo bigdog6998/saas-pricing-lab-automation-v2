@@ -169,8 +169,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "title": result.get("title"),
                     "url": result.get("url"),
                 })
-        except Exception as error:
-            failures.append({"query": item["query"], "reason": str(error)[:240]})
 
     # Advance past every query actually attempted. Failed prompts remain in the
     # audit trail and are retried after the rotation wraps; one persistently
