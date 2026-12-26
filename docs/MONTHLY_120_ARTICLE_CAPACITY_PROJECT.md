@@ -65,14 +65,16 @@ Status: article production is not activated. PRs #320–#339 merged capacity, ro
 
 ## Current branch change
 
-Branch: feature/monthly-120-article-capacity
+Branch: fix/strict-pricing-evidence-and-queue-quality-gate
 
-- Raises queue capacity from 100 to 120.
-- Raises the review proposal default target from 35 to 120.
-- Raises the bounded queue JSON ceiling from 100 KB to 300 KB so a full queue can fit.
-- Adds regression tests for accepting 120 jobs and rejecting 121.
-- Keeps queue proposals review-only and preserves one-job-per-invocation scheduling.
-- No live schedule activation, Gemini call, active queue write, WordPress write, or publication is performed.
+- Require explicit pricing intent in each idea title or primary keyword.
+- Require at least three distinct pricing signals plus hard pricing evidence from the fetched official vendor page.
+- Reject community, marketplace, user-generated showcase, job, application, and standalone tool pages as pricing evidence.
+- Repeat the pricing-intent gate in the article-job builder so generic vendor articles cannot be converted into pricing articles by appending a generic title suffix.
+- Bump the source-role policy version to 7 so existing catalogue ideas are reverified.
+- Prune catalogue-backed active queue jobs that no longer pass current validation, while preserving original curated jobs and progress history.
+- Keep the queue nonempty-write guard; if no valid jobs remain and no verified replacements exist, retain the old file and explicitly report the blocked prune.
+- No article jobs are executed, no Gemini calls are made, and no WordPress action is performed by this change.
 
 ## Release rule
 
