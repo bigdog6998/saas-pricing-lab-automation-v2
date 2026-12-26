@@ -69,14 +69,6 @@ or semantic accuracy. A controlled live Gemini rehearsal remains a separate rele
 gate and requires explicit owner approval. No production schedule, WordPress draft
 write, or public publishing is enabled by these checks.
 
-## Source-size boundary
-
-The deterministic source-review boundary rejects empty evidence and source text
-larger than 30,000 characters per page, matching the fetch and claim-audit limits.
-This keeps oversized or malformed source records from consuming unbounded memory
-in duplicate detection and evidence triage. The exact boundary is covered by tests:
-30,000 characters is accepted; 30,001 is rejected before analysis.
-
 
 ## Coordinated specialist review
 
