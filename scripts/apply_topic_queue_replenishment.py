@@ -47,6 +47,43 @@ def _atomic_write_json(path, value):
             os.unlink(temporary)
 
 
+def _is_verified_wordpress_draft(topic_id, saved):
+    if not isinstance(saved, dict):
+        return False
+    checkpoint = saved.get("checkpoint_data", {})
+    draft = checkpoint.get("wordpress_draft") if isinstance(checkpoint, dict) else None
+    return (
+        isinstance(draft, dict)
+        and isinstance(draft.get("post_id"), int)
+        and not isinstance(draft.get("post_id"), bool)
+        and draft.get("post_id") > 0
+        and draft.get("slug") == "spl-" + topic_id
+        and draft.get("status") == "draft"
+        and checkpoint.get("wordpress_draft_uncertain") is None
+    )
+
+
+def _retain_unfinished_jobs(current_jobs, progress, allow_wordpress_drafts):
+    """Remove terminal jobs from the bounded queue; progress remains authoritative."""
+    saved_topics = progress.get("topics", {})
+    retained = []
+    removed = []
+    for job in current_jobs:
+        saved = saved_topics.get(job["topic_id"])
+        status = saved.get("status") if isinstance(saved, dict) else None
+        terminal = status == "published"
+        if status == "completed":
+            terminal = (
+                not allow_wordpress_drafts
+                or _is_verified_wordpress_draft(job["topic_id"], saved)
+            )
+        if terminal:
+            removed.append(job["topic_id"])
+        else:
+            retained.append(job)
+    return retained, removed
+
+
 def replenish_article_queue(
     catalog_path=CATALOG_PATH,
     audit_path=AUDIT_PATH,
@@ -57,6 +94,7 @@ def replenish_article_queue(
     target_size=DEFAULT_QUEUE_TARGET,
     apply=False,
     enabled_value=None,
+    allow_wordpress_drafts=None,
 ):
     """Build a proposal; persist the active queue only with both opt-ins."""
     enabled = (
@@ -74,9 +112,16 @@ def replenish_article_queue(
     current_jobs = load_article_jobs(queue_file.read_text(encoding="utf-8"))
     topics = load_topics(topics_path)
     progress = load_progress(progress_path, include_content=False)
+    drafts_enabled = (
+        os.environ.get("ALLOW_WORDPRESS_DRAFTS", "false").strip().lower() == "true"
+        if allow_wordpress_drafts is None else bool(allow_wordpress_drafts)
+    )
+    unfinished_jobs, retired_topic_ids = _retain_unfinished_jobs(
+        current_jobs, progress, drafts_enabled
+    )
     candidates, source_holds = build_validated_article_jobs(catalog, audit_log)
     proposal = replenish_queue(
-        current_jobs=current_jobs,
+        current_jobs=unfinished_jobs,
         candidate_jobs=candidates,
         topics=topics,
         progress=progress,
@@ -90,6 +135,8 @@ def replenish_article_queue(
 
     result = {
         "current_queue_count": len(current_jobs),
+        "unfinished_queue_count": len(unfinished_jobs),
+        "retired_completed_topic_ids": retired_topic_ids,
         "target_size": target_size,
         "validated_ideas_considered": len(candidates) + len(source_holds),
         "candidate_jobs_built": len(candidates),
