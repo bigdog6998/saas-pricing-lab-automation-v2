@@ -67,3 +67,9 @@ The curated active article queue is also checked against the vendor-primary regi
 - PR #356 interleaves each buyer-intent template across the vendor seed list. The catalogue contains 143 unique vendor roots, so a typical eight-query template round can cover eight different vendors instead of using the entire pass on one vendor.
 - PR #357 rejects titles containing more than two title/brand separators at discovery and again at queue promotion. This catches malformed results where the search provider concatenates multiple unrelated page titles, while preserving normal titles with one or two separators.
 - The latest cycle predates these three changes. Its 87-job queue is a pre-revalidation count; the next replenishment must apply the stricter checks before the queue can be considered current.
+
+
+
+## Explicit plan-comparison intent
+
+The pricing-intent gate also recognizes clearly buyer-oriented phrases such as "free vs paid plans", "plan comparisons", and "compare plans". These phrases are not evidence by themselves: a candidate still must pass trusted-vendor ownership, page relevance, hard pricing evidence, independent pricing-signal groups, and duplicate/overlap checks. Generic feature comparisons and malformed concatenated titles remain ineligible.
