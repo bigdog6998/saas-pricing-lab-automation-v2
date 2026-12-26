@@ -720,6 +720,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         checkpoint_data={
             "research": {"research": "Research text."},
             "article": {"title": "CRM Pricing Guide", "article": "Article text."},
+            "quality": {"passed": True, "fact_check_report": {"findings": []}},
+            "evidence_audit": {"passed": True, "sentences": []},
         },
         path=path,
     )
@@ -728,6 +730,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
     checkpoint = metadata["topics"]["crm-pricing"]["checkpoint_data"]
     assert "article" not in checkpoint
     assert "research" not in checkpoint
+    assert "quality" not in checkpoint
+    assert "evidence_audit" not in checkpoint
     assert "content_ref" in checkpoint
 
     content = load_topic_content(
@@ -736,6 +740,8 @@ def test_metadata_load_does_not_load_bulky_article_content(tmp_path):
         metadata["topics"]["crm-pricing"],
     )
     assert content["article"]["article"] == "Article text."
+    assert "quality" not in content
+    assert "evidence_audit" not in content
 
 
 def test_missing_external_content_fails_closed(tmp_path):
