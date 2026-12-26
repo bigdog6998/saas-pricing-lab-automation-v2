@@ -828,3 +828,47 @@ def test_repair_targets_include_deterministic_numeric_findings():
     assert targets[0]["verdict"] == "unsupported"
     assert targets[0]["issue_type"] == "unverified_numeric_claim"
     assert _actionable_repair_findings(report) == [sentence]
+
+
+
+def test_repair_patch_applies_multiple_sentence_removals_from_original_offsets():
+    article = (
+        "# Draft\\n\\n"
+        "First unsupported claim. Keep this supported sentence. "
+        "Second unsupported claim. Final supported sentence."
+    )
+    payload = {
+        "patches": [
+            {
+                "finding_number": 1,
+                "original_text": "First unsupported claim.",
+                "replacement_text": "",
+                "reason": "The first claim is not established by supplied evidence.",
+            },
+            {
+                "finding_number": 2,
+                "original_text": "Second unsupported claim.",
+                "replacement_text": "",
+                "reason": "The second claim is not established by supplied evidence.",
+            },
+        ]
+    }
+    revised, count = _apply_repair_patches(
+        article,
+        payload,
+        actionable_findings=[
+            {
+                "finding_number": 1,
+                "verdict": "unsupported",
+                "sentence": "First unsupported claim.",
+            },
+            {
+                "finding_number": 2,
+                "verdict": "unsupported",
+                "sentence": "Second unsupported claim.",
+            },
+        ],
+    )
+
+    assert revised == "# Draft\\n\\nKeep this supported sentence. Final supported sentence."
+    assert count == 2
