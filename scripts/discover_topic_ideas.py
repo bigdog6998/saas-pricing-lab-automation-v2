@@ -21,7 +21,7 @@ AUDIT_PATH = Path("data/topic_idea_audit.json")
 STATE_PATH = Path("data/topic_idea_discovery_state.json")
 QUERY_BATCH_SIZE = 8
 RESULTS_PER_QUERY = 5
-MAX_RESULTS_PER_PASS = 40
+MAX_RESULTS_PER_PASS = 64
 
 
 def _read_json(path, default):
@@ -273,7 +273,7 @@ def main():
     result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
     if result["all_queries_failed"]:
-        raise SystemExit("No queries returned usable publisher URLs; the cursor was preserved for a safe retry.")
+        raise SystemExit("No queries returned usable publisher URLs; failures were recorded and the cursor advanced so other topics can be explored.")
 
 
 if __name__ == "__main__":
