@@ -435,8 +435,16 @@ def test_repair_patch_can_remove_an_unsupported_sentence_cleanly():
 @pytest.mark.parametrize(
     ("article", "original", "expected"),
     [
-        ("# Draft\\n\\nUnsupported claim. Supported ending.", "Unsupported claim.", "# Draft\\n\\nSupported ending."),
-        ("# Draft\\n\\nSupported opening. Unsupported claim.", "Unsupported claim.", "# Draft\\n\\nSupported opening."),
+        (
+            "# Draft\n\nUnsupported claim. Supported ending.",
+            "Unsupported claim.",
+            "# Draft\n\nSupported ending.",
+        ),
+        (
+            "# Draft\n\nSupported opening. Unsupported claim.",
+            "Unsupported claim.",
+            "# Draft\n\nSupported opening.",
+        ),
     ],
 )
 def test_sentence_removal_keeps_first_and_last_sentence_spacing(article, original, expected):
