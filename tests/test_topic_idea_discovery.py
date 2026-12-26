@@ -120,5 +120,41 @@ def test_configured_discovery_cycle_has_120_vendor_focused_prompts():
     )
     batch = build_query_batch(seeds, cursor=0, batch_size=8)
     assert len(seeds["categories"]) == 15
-    assert batch["total_queries"] == 120
+    assert batch["total_queries"] > 120
+    assert batch["total_queries"] <= 1500
+    assert len(seeds["query_templates"]) == 6
     assert all(len(category["queries"]) == 8 for category in seeds["categories"])
+    expanded = build_query_batch(seeds, cursor=0, batch_size=30)
+    assert len({item["query"] for item in expanded["queries"]}) == 30
+
+
+def test_query_templates_expand_site_scoped_seeds_without_promoting_evidence():
+    seeds = {
+        "version": 1,
+        "categories": [
+            {"id": "crm-sales", "queries": ["site:vendor.example/pricing CRM pricing plans"]},
+        ],
+        "query_templates": [
+            "{site_query} annual vs monthly billing commitments",
+            "{site_query} add-on fees and usage limits",
+        ],
+    }
+
+    batch = build_query_batch(seeds, cursor=0, batch_size=3)
+    queries = [item["query"] for item in batch["queries"]]
+
+    assert queries[0] == "site:vendor.example/pricing CRM pricing plans"
+    assert "site:vendor.example/pricing annual vs monthly billing commitments" in queries
+    assert "site:vendor.example/pricing add-on fees and usage limits" in queries
+    assert len(set(queries)) == 3
+    assert all(item["category"] == "crm-sales" for item in batch["queries"])
+
+
+def test_query_templates_reject_missing_or_unsupported_placeholders():
+    seeds = {
+        "version": 1,
+        "categories": [{"id": "crm-sales", "queries": ["CRM pricing"]}],
+        "query_templates": ["pricing for {vendor}"],
+    }
+    with pytest.raises(ValueError):
+        build_query_batch(seeds, cursor=0, batch_size=1)
