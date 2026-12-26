@@ -9,7 +9,7 @@ from src.approved_sources import (
 )
 from src.job_runner import validate_article_job
 from src.official_sources import normalize_hostname
-from src.topic_idea_verification import has_pricing_intent, is_non_pricing_source_url
+from src.topic_idea_verification import idea_has_pricing_intent, is_non_pricing_source_url
 
 
 GENERIC_TITLE_MARKS = ("...", "…", " | ")
@@ -90,8 +90,7 @@ def _latest_audited_status(audit_log):
 
 def _job_from_idea(idea):
     title = idea["title"].strip()
-    topic_text = " ".join((title, str(idea.get("primary_keyword", ""))))
-    if not has_pricing_intent(topic_text):
+    if not idea_has_pricing_intent(idea):
         raise ValueError(
             "Topic title or primary keyword does not explicitly identify pricing intent."
         )
