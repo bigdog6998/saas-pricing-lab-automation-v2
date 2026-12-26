@@ -26851,6 +26851,3152 @@
       },
       "previous_hash": "2c58150c288870bec5db19df6a15764ea842de435ebe1d62bf43b13d3c5bc66d",
       "event_hash": "929f07d68dd0c5915bfb669794c85ef106166e6c55c21f410796455274f7b993"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com/products/electronic-signature/pricing DocuSign eSignature pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "929f07d68dd0c5915bfb669794c85ef106166e6c55c21f410796455274f7b993",
+      "event_hash": "62dd28c2ac2921bce693b78c2b4f46b8f12dc3d418db8593f60d70ad4e2c5ac2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "62dd28c2ac2921bce693b78c2b4f46b8f12dc3d418db8593f60d70ad4e2c5ac2",
+      "event_hash": "353bca258db1453d16f0dce682a7f3c7b04569021d6b1c86682d274b73f20879"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "353bca258db1453d16f0dce682a7f3c7b04569021d6b1c86682d274b73f20879",
+      "event_hash": "a45c898881a614d7115c3722e7e31c38b244fa96507e55c7fe91b4567e2f9ba2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a45c898881a614d7115c3722e7e31c38b244fa96507e55c7fe91b4567e2f9ba2",
+      "event_hash": "88c4981c33df8c4767d15838abf82aff7114c0e694e469e4adfa7b19aa40343e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "88c4981c33df8c4767d15838abf82aff7114c0e694e469e4adfa7b19aa40343e",
+      "event_hash": "63e534855ac5c58fb41193be01577ad6bce043dc867a75bd80ad7a5dabeee8ae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "63e534855ac5c58fb41193be01577ad6bce043dc867a75bd80ad7a5dabeee8ae",
+      "event_hash": "15ce73a74f789672a16dbcfed41e092f3cc55c47e587a8bca6c9151fe427f608"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "15ce73a74f789672a16dbcfed41e092f3cc55c47e587a8bca6c9151fe427f608",
+      "event_hash": "27182546a9361298c7735bc9dca7159a83e782e49c88b7986a491f7220d01972"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:46.553806+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "27182546a9361298c7735bc9dca7159a83e782e49c88b7986a491f7220d01972",
+      "event_hash": "179d61ccea6982c55e634c589b4eda4512646c86988dbdf723107a009d35f503"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:docusign.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "179d61ccea6982c55e634c589b4eda4512646c86988dbdf723107a009d35f503",
+      "event_hash": "347ad8b7736a832dbd7d2f9978b76bf770d7dd775a2c83b59856592c4f49e824"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com/pricing PandaDoc document automation pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "347ad8b7736a832dbd7d2f9978b76bf770d7dd775a2c83b59856592c4f49e824",
+      "event_hash": "6d4804ceb333de4bed9622cf146a886dc90953e3f8d36bb7c8484f639654f9e7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6d4804ceb333de4bed9622cf146a886dc90953e3f8d36bb7c8484f639654f9e7",
+      "event_hash": "fad109e530b8551acb6fe73e21c8fb0189f96002a7675cf102ffd5c24e655a68"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fad109e530b8551acb6fe73e21c8fb0189f96002a7675cf102ffd5c24e655a68",
+      "event_hash": "8f32cc528a6b8e4d857f827f739d270f96105f94d22aea44fb35f2a826b13972"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8f32cc528a6b8e4d857f827f739d270f96105f94d22aea44fb35f2a826b13972",
+      "event_hash": "cfd593226fd59ae7f3262c62416f7879eab6ad2f6bbe6af6b9dbe50027e771c6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cfd593226fd59ae7f3262c62416f7879eab6ad2f6bbe6af6b9dbe50027e771c6",
+      "event_hash": "beb03d8b335ddb40da0327f9dd7c96f03dee44feef2f867d3c7565789744110a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "beb03d8b335ddb40da0327f9dd7c96f03dee44feef2f867d3c7565789744110a",
+      "event_hash": "1315ba2210227e096e86fa2f332f03e0f148b132e4ad52c59ca9e4db9971e743"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:41:55.950862+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pandadoc.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1315ba2210227e096e86fa2f332f03e0f148b132e4ad52c59ca9e4db9971e743",
+      "event_hash": "aa7130e7dcd782388bcc90698742bbca7930acb70f00bccb1fff382f354ef95e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "compare-subscription-plan-features-help-center-904abfc61e55",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "aa7130e7dcd782388bcc90698742bbca7930acb70f00bccb1fff382f354ef95e",
+      "event_hash": "600ab5e63882b677c2975e1179c8189b14ad1fd944edec9761ff3d51db21b10f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pandadoc-free-plan-guide-help-center-4c0e064120fb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "600ab5e63882b677c2975e1179c8189b14ad1fd944edec9761ff3d51db21b10f",
+      "event_hash": "2bd1805edc751c5e7680d9c78a0b4de42c4e94bd097ad46d1e2a28c558709deb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "your-guide-to-the-pandadoc-14-day-trial-what-s-included-and-cb4b8f33af7d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2bd1805edc751c5e7680d9c78a0b4de42c4e94bd097ad46d1e2a28c558709deb",
+      "event_hash": "28d8c6811173da6995d0ad835e309b9472610443ab6071ac87c754c79b442e5f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pandadoc-s-free-esign-plan-vs-free-14-day-trial-help-center-d4fbf0b379da",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "28d8c6811173da6995d0ad835e309b9472610443ab6071ac87c754c79b442e5f",
+      "event_hash": "fca0ac2d2c7ada9048af3f97a95ea74cd2c620fbba55c87695bd458ef4d063aa"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pandadoc-api-pricing-plans-for-your-business-needs-dbf232c28662",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fca0ac2d2c7ada9048af3f97a95ea74cd2c620fbba55c87695bd458ef4d063aa",
+      "event_hash": "44192310bd9dc2366ba9de2b6e07532d3a06ab43633a42c5669c9effb93a40d1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pandadoc-review-features-pricing-plans-pros-and-cons-e42369128891",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "44192310bd9dc2366ba9de2b6e07532d3a06ab43633a42c5669c9effb93a40d1",
+      "event_hash": "6fbe55ca8f92960cd489799cab6f099da55c83049c00beefa3979dd26b028991"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "simple-quoting-on-free-and-starter-plan-help-center-a1d8024dab65",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6fbe55ca8f92960cd489799cab6f099da55c83049c00beefa3979dd26b028991",
+      "event_hash": "a232c82ecda5b04f0e920ffd485f46f6c74362f194125a809400c1aab2788424"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-table-help-center-pandadoc-b29f1c905792",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a232c82ecda5b04f0e920ffd485f46f6c74362f194125a809400c1aab2788424",
+      "event_hash": "cbc6f99084d888bb69b033741c7d11c833f57d789f753f055ae4b94f71c656fe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "boost-revenue-with-pricing-quoting-strategies-pandadoc-985645089fda",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cbc6f99084d888bb69b033741c7d11c833f57d789f753f055ae4b94f71c656fe",
+      "event_hash": "bcaee3741504aa4474f432d91e183c405db1c3be06f6de9334f228c8e7b59612"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "document-api-pricing-seat-based-vs-usage-based-pandadoc-baf84ce43cf9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bcaee3741504aa4474f432d91e183c405db1c3be06f6de9334f228c8e7b59612",
+      "event_hash": "f7d553537ee3c41015c6a434ac24cdae367b999aca319fd87dde29ada1db34cd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-tables-are-moving-to-quote-builder-at-no-cost-05f539b1ec75",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f7d553537ee3c41015c6a434ac24cdae367b999aca319fd87dde29ada1db34cd",
+      "event_hash": "7253df84e65832b9fdfde22ae9a3ccaefdfcee17cf3b1199f0d638ed1a6553f9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "remote-online-notary-in-tennessee-pandadoc-notary-edf0ca328c14",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7253df84e65832b9fdfde22ae9a3ccaefdfcee17cf3b1199f0d638ed1a6553f9",
+      "event_hash": "9bdf81ca8dc825eb9796308b1d78e64230d878ff8d664be5f272c9bdad3eefce"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "bundle-pricing-strategies-and-descriptions-for-various-7b293862dee7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9bdf81ca8dc825eb9796308b1d78e64230d878ff8d664be5f272c9bdad3eefce",
+      "event_hash": "f5728676b7578f66757972cdea60ccae1a71b690c5d464f89a84545836bb014e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-most-common-construction-contract-types-ironclad-a5e5d9a87a20",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f5728676b7578f66757972cdea60ccae1a71b690c5d464f89a84545836bb014e",
+      "event_hash": "e97aef1aad53924afcb9030fc5deb3d6c1cf3f30b47fdd40316930c0292fece3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-much-does-contract-management-software-cost-ironclad-af2dbd3173f7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e97aef1aad53924afcb9030fc5deb3d6c1cf3f30b47fdd40316930c0292fece3",
+      "event_hash": "0ad731e7769a169e847c05729bdd97580345221655a31f8c91a9224db0deb36f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "resource-center-helpful-tools-to-power-your-contracting-5f189918b85f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0ad731e7769a169e847c05729bdd97580345221655a31f8c91a9224db0deb36f",
+      "event_hash": "3b22470062258de0c0b6a2f5b7f8e7d1afb528367cfee38f861bb6a1cba2df3e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "retrieve-token-user-info-55f8ce6f423d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3b22470062258de0c0b6a2f5b7f8e7d1afb528367cfee38f861bb6a1cba2df3e",
+      "event_hash": "cc2bc2acacd2616aed03f79c9aa16d6d1cdc74d1f06bdc9280f6746fdaca61c7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-smart-way-to-select-contract-types-in-2026-ironclad-0cb3720c9f96",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cc2bc2acacd2616aed03f79c9aa16d6d1cdc74d1f06bdc9280f6746fdaca61c7",
+      "event_hash": "3fbb7e141fd4b695cd9eb93693e0a400d62863a0acab45aed367b8ea5bc0f13b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "outsourcing-contracts-choose-the-right-model-for-your-6c548cebcdef",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3fbb7e141fd4b695cd9eb93693e0a400d62863a0acab45aed367b8ea5bc0f13b",
+      "event_hash": "8da6836e03f76460e1ee45f42c2ea0137cf8d326b3681fc58c97b3b03923598f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-contract-management-faq-ironclad-e208b0797b63",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8da6836e03f76460e1ee45f42c2ea0137cf8d326b3681fc58c97b3b03923598f",
+      "event_hash": "e3e06cde4005811468c6e1e830204b866d9f285def9387414c84652b37e4a31b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-renewals-realize-the-potential-ironclad-34f3e380d01b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e3e06cde4005811468c6e1e830204b866d9f285def9387414c84652b37e4a31b",
+      "event_hash": "325741e75688f1008a469887c9528b986c18547e4893c2ec80d03bbba13cbe28"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-audit-supplier-auto-renewals-so-they-don-t-catch-you-e7124bea2373",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "325741e75688f1008a469887c9528b986c18547e4893c2ec80d03bbba13cbe28",
+      "event_hash": "1ab8fa457004254dc1dbd5a982af0282e40eafc0a0f102248b90e8159957a3c3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "restructure-your-lifecycle-data-english-united-states-49c271505d7d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1ab8fa457004254dc1dbd5a982af0282e40eafc0a0f102248b90e8159957a3c3",
+      "event_hash": "7d46e069dda082f4b2ab97751130d82ad5b506261de9f3d4efb1c491a96de8c2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "introducing-ask-ironclad-new-ai-help-agent-d9fe2847a468",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7d46e069dda082f4b2ab97751130d82ad5b506261de9f3d4efb1c491a96de8c2",
+      "event_hash": "c9e72ec21c5b528e3a98d5d4cd1608304db8b6a3bcbbce624a632cbfc0f3b9e4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "renewal-order-forms-retain-more-customers-ironclad-3ec02e52f45b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c9e72ec21c5b528e3a98d5d4cd1608304db8b6a3bcbbce624a632cbfc0f3b9e4",
+      "event_hash": "65cce8401a19ed65b5c4d639ced0656f759c3d730f3a533bfa00f9c64e5e7a3d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-s-new-at-ironclad-q3-2024-5ca3ad7c359f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "65cce8401a19ed65b5c4d639ced0656f759c3d730f3a533bfa00f9c64e5e7a3d",
+      "event_hash": "21c3fe6b8c4a49cf2fb2d5b77567bb96b5ade5263fa590a6ce1208b18694ec75"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "are-autorenewal-contracts-legal-ironclad-bcdb8d812fbe",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "21c3fe6b8c4a49cf2fb2d5b77567bb96b5ade5263fa590a6ce1208b18694ec75",
+      "event_hash": "e8599bf35ae0265854d0077c53e489638eec0130155cf7d0508d751a94b0a018"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-and-plans-to-fit-your-needs-ironclad-05b76405bb18",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e8599bf35ae0265854d0077c53e489638eec0130155cf7d0508d751a94b0a018",
+      "event_hash": "77369b3ad958f576c73a668ea72aace3f4902b681f3c5d1b8b00de7cdec6763b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-contracts-what-to-know-before-executing-ironclad-4cee12af2406",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "77369b3ad958f576c73a668ea72aace3f4902b681f3c5d1b8b00de7cdec6763b",
+      "event_hash": "6ff7e7d4d4f2f0d3d0463d80ebf5db3445e54eaccdaa38e9c680810645956e48"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-top-clm-for-enterprises-ironclad-d35b2d7eab83",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6ff7e7d4d4f2f0d3d0463d80ebf5db3445e54eaccdaa38e9c680810645956e48",
+      "event_hash": "c8b1b020486a2daff68dd2d4f643fdd2416d321cda2c1ebc58bb2cf81cf64187"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "negotiating-saas-contracts-ironclad-fd5bc1a0ca44",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c8b1b020486a2daff68dd2d4f643fdd2416d321cda2c1ebc58bb2cf81cf64187",
+      "event_hash": "68dbc4df26fd68012350b2247b9f2f005176fe88d3bdeefe4229cec8cb382cce"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-an-enterprise-license-agreement-ironclad-0826a4cf17e7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "68dbc4df26fd68012350b2247b9f2f005176fe88d3bdeefe4229cec8cb382cce",
+      "event_hash": "b2eacbd21efccb245e1105a9e5b9e43305ddbe55016364e02753c4f675e0bbe7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "a-clm-cost-breakdown-planning-your-investment-for-maximum-d7147a469356",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b2eacbd21efccb245e1105a9e5b9e43305ddbe55016364e02753c4f675e0bbe7",
+      "event_hash": "95a685b163b2baa9625da3dacd988fadbf923da2e38c219e4fa391496904c947"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:ironcladapp.com/pricing Ironclad contract lifecycle pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "95a685b163b2baa9625da3dacd988fadbf923da2e38c219e4fa391496904c947",
+      "event_hash": "40b61a9d5a738cbd5bd201b3e853975b1ea4aa8edf834ce439ad98212f1c4891"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:ironcladapp.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "40b61a9d5a738cbd5bd201b3e853975b1ea4aa8edf834ce439ad98212f1c4891",
+      "event_hash": "becc44d7f3999e9780a3a202817dca76c624accd56f3fc0d627743cef6689fa7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:04.599781+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:ironcladapp.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "becc44d7f3999e9780a3a202817dca76c624accd56f3fc0d627743cef6689fa7",
+      "event_hash": "75323b015e67932ec36a594fa8efd8050445d092991e5a52e72977be98e14308"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ironcladapp-com-96bcdfe46c90",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "75323b015e67932ec36a594fa8efd8050445d092991e5a52e72977be98e14308",
+      "event_hash": "5aac41380d4ad6a9ed8e6c0a1ddd01507a75635ccd67e76bf5cbb5d02111de23"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "community-ironcladapp-com-5d2dfe007488",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5aac41380d4ad6a9ed8e6c0a1ddd01507a75635ccd67e76bf5cbb5d02111de23",
+      "event_hash": "496ca82ebfae9344d40968ba190c5c7a1eb8b208150910cdec93f48e2e4fe0ee"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "change-orders-what-they-are-and-how-to-manage-them-ce7e8587c24d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "496ca82ebfae9344d40968ba190c5c7a1eb8b208150910cdec93f48e2e4fe0ee",
+      "event_hash": "926248978573dd5a07baecf500fa0e88102f5e7ee664bea4ce249ced1dfe7977"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-s-new-at-ironclad-october-2026-90ecb0a0d003",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "926248978573dd5a07baecf500fa0e88102f5e7ee664bea4ce249ced1dfe7977",
+      "event_hash": "fdb0831564ada6ec8de36f9ce7798af6af3be2cea61c09e34c1238b45f681a36"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "procurement-teams-7-strategies-to-control-spend-boost-d3f60f35f09f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fdb0831564ada6ec8de36f9ce7798af6af3be2cea61c09e34c1238b45f681a36",
+      "event_hash": "d0dd5bcdb588670d9c198b5faf1610c2027b3006c269b0bf8dbad9482366e5f5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "guides-archives-ironclad-1f1ccfdaa595",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d0dd5bcdb588670d9c198b5faf1610c2027b3006c269b0bf8dbad9482366e5f5",
+      "event_hash": "b5dd81ef381efde90effa3c13f80bbb2138ddff8e631870ce4012a135f891b22"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-started-with-ironclad-ironclad-academy-f2efcea197e0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b5dd81ef381efde90effa3c13f80bbb2138ddff8e631870ce4012a135f891b22",
+      "event_hash": "bc107a011b7f10c6add7caf6f0ce8b5362bddeb3a2cf339eb848d00903ff167a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "does-agent-usage-in-demo-accounts-use-ai-credits-9b2dc9dc39cd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bc107a011b7f10c6add7caf6f0ce8b5362bddeb3a2cf339eb848d00903ff167a",
+      "event_hash": "93f1d12db042d63a50af638d9a32c61084cb198ca87c81be556422cf20484204"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "manage-template-tagging-english-united-states-help-center-348c53d5c8e1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "93f1d12db042d63a50af638d9a32c61084cb198ca87c81be556422cf20484204",
+      "event_hash": "a9c2d1d98cc99237cba6ce7152dba9c5b596e1450fe081155cebb4e6392384f3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "retrieve-a-signer-by-signer-id-e7699d1455c7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a9c2d1d98cc99237cba6ce7152dba9c5b596e1450fe081155cebb4e6392384f3",
+      "event_hash": "a42a9ba964215bf71d846f5ddc19792f87549716f20512b80a1f6d72bb2476e1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-plaid-turned-ironclad-into-a-third-party-risk-management-tool-654f6ef4fb76",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a42a9ba964215bf71d846f5ddc19792f87549716f20512b80a1f6d72bb2476e1",
+      "event_hash": "5473dd0569f7ea2242fc1b513de9d9640a7c25606d9ba767cd685640ded60030"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "overview-developer-ironcladapp-com-02e027127979",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5473dd0569f7ea2242fc1b513de9d9640a7c25606d9ba767cd685640ded60030",
+      "event_hash": "13dd13b8780819ad0598bf009cd5fe0b1465c06ee108640a2d5dad9898d2d7a0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "legal-operations-dashboards-what-to-track-and-why-ironclad-ac1a1e41f7c8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "13dd13b8780819ad0598bf009cd5fe0b1465c06ee108640a2d5dad9898d2d7a0",
+      "event_hash": "bf0ebd0c7d4e1ba07e9129198671fba2d9022d70fa4353cdea710ffcecaa0f17"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-legal-insights-data-and-analytics-are-you-reporting-out-22826c672fbc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bf0ebd0c7d4e1ba07e9129198671fba2d9022d70fa4353cdea710ffcecaa0f17",
+      "event_hash": "2a640e8a5ebe4066c14fa3ef917bd842ff662e6981a6fc6edc79b0e3bc3fb5ca"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "juro-ai-fair-usage-limits-aca1166b5039",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2a640e8a5ebe4066c14fa3ef917bd842ff662e6981a6fc6edc79b0e3bc3fb5ca",
+      "event_hash": "2ff04b962cab62df0fa3f7a75dd62f49ec97bfc4bbfda21cc00d4e465eccf144"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "new-in-juro-product-release-updates-in-august-2026-5da068f3d33b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2ff04b962cab62df0fa3f7a75dd62f49ec97bfc4bbfda21cc00d4e465eccf144",
+      "event_hash": "d3702ccdfdcd05a5e5bd8068647b9e7e88a8c36f1bc5d89670cd4c7a61139d1e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "statement-of-work-sow-template-free-to-use-juro-51f369b8ca84",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d3702ccdfdcd05a5e5bd8068647b9e7e88a8c36f1bc5d89670cd4c7a61139d1e",
+      "event_hash": "653bb2d927c0c814bef5e46e22f0a8c295c8f918d3001f8241aa44cd957ffde0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lease-renewal-agreement-template-free-to-use-juro-fced17914f19",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "653bb2d927c0c814bef5e46e22f0a8c295c8f918d3001f8241aa44cd957ffde0",
+      "event_hash": "0d09142e914c7f706639465e889e5ab9938372435f225d3b6ef522803da7a183"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "social-media-management-contract-template-free-to-use-juro-288643beb5db",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0d09142e914c7f706639465e889e5ab9938372435f225d3b6ef522803da7a183",
+      "event_hash": "888b1dbadc875124f2531eedd5a02153d61b4d75b3348de07df76ceff4d3e3dc"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-playbook-the-blueprint-to-your-money-machine-juro-d5a21755ff5e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "888b1dbadc875124f2531eedd5a02153d61b4d75b3348de07df76ceff4d3e3dc",
+      "event_hash": "e08c6e8b7edaa23dba68f05e183ddc0259b77fef9a674856b13431ce80caad8b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "legal-operations-are-your-internal-clients-satisfied-69fd34099ad3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e08c6e8b7edaa23dba68f05e183ddc0259b77fef9a674856b13431ce80caad8b",
+      "event_hash": "8d5127b7c614eee3996dc6e650bd710f45f9124fb0d721bd5fe64796f78d5d97"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:juro.com/pricing Juro contract automation pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "8d5127b7c614eee3996dc6e650bd710f45f9124fb0d721bd5fe64796f78d5d97",
+      "event_hash": "ae06f24f344f41043cae0976391feaa8a183e84ef56323a5e9ff3fd069e69744"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:juro.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ae06f24f344f41043cae0976391feaa8a183e84ef56323a5e9ff3fd069e69744",
+      "event_hash": "e13babea424c4d008f841f322537ad2024ff097ff5c548dcb1f82c0ffe08ac70"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:14.529636+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:juro.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e13babea424c4d008f841f322537ad2024ff097ff5c548dcb1f82c0ffe08ac70",
+      "event_hash": "430da9075f27dd0f29d91d9b657f32537f644c34c69b582929711413e691fa37"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "juro-pricing-that-works-for-all-teams-bb419ca40494",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "430da9075f27dd0f29d91d9b657f32537f644c34c69b582929711413e691fa37",
+      "event_hash": "e444860d6dbcde6a1fffc906fe92417cd523d37d54aeb22ee23e9684713a89d7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "temporary-employment-contract-template-free-to-use-juro-2f78e5309f0d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e444860d6dbcde6a1fffc906fe92417cd523d37d54aeb22ee23e9684713a89d7",
+      "event_hash": "0037a43b41306873402d32b13aff9603b8976623bf367bc68a26f0032082c8fe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "juro-api-documentation-cc53440bc34e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0037a43b41306873402d32b13aff9603b8976623bf367bc68a26f0032082c8fe",
+      "event_hash": "f0540d57da1a00b842f17688a17a65b790a129a4263d98323f47b7f364aad041"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "venue-rental-contract-template-free-to-use-juro-2f4f670c7f10",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f0540d57da1a00b842f17688a17a65b790a129a4263d98323f47b7f364aad041",
+      "event_hash": "26a18fffb249ea23eab6a25a599f6a4d5224460ef4ac411802f0cc92b9b2c822"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "free-actor-agreement-template-juro-d171505045bd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "26a18fffb249ea23eab6a25a599f6a4d5224460ef4ac411802f0cc92b9b2c822",
+      "event_hash": "6756b844586e0c6fefaaeee36ae88f5e93f02a3c0657ed425aa2ff90ab9c07cd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "speaker-agreement-template-free-to-use-juro-com-330751a79875",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6756b844586e0c6fefaaeee36ae88f5e93f02a3c0657ed425aa2ff90ab9c07cd",
+      "event_hash": "84c45510be3f620ba492d61e38f4c0f5978f07feaaa90564d445e4db965fdbf7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "catering-contract-template-free-to-use-juro-7a3e61f3dbce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "84c45510be3f620ba492d61e38f4c0f5978f07feaaa90564d445e4db965fdbf7",
+      "event_hash": "e88b668a3abfd23f1f7196b5c12ae0ee05b467c36d1c1f60fa97e5c6230b5a52"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lp-juro-com-0e34d06c0572",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e88b668a3abfd23f1f7196b5c12ae0ee05b467c36d1c1f60fa97e5c6230b5a52",
+      "event_hash": "3546b404953a3970fc31b89fa4f358b85584634e70ae49d0c3a5451527679b3d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "15-best-docusign-alternatives-in-2027-with-pricing-jurojuro-negotiate--b5a937e113c4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3546b404953a3970fc31b89fa4f358b85584634e70ae49d0c3a5451527679b3d",
+      "event_hash": "e2f3d82960a8db0e3e5330e0a8ed97779599ee97cc57779f2a4662a15c11e567"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "juro-negotiate-contracts-feb9a4a50d88",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e2f3d82960a8db0e3e5330e0a8ed97779599ee97cc57779f2a4662a15c11e567",
+      "event_hash": "d85b9f9662eca83a55f04d32de181f9942fd636b71fa19141840d47a5536cb69"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "work-for-hire-agreement-template-free-to-use-juro-0dc89d1ce6b9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d85b9f9662eca83a55f04d32de181f9942fd636b71fa19141840d47a5536cb69",
+      "event_hash": "e38a0250b6c0ec78e49d9117876fb2923929f89eace489fe4582c6bc70272eba"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "juro-the-chancery-lane-project-5919ec601568",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e38a0250b6c0ec78e49d9117876fb2923929f89eace489fe4582c6bc70272eba",
+      "event_hash": "0a7fa47d1ef91094f756ae49f1344bc403d780e82fda725e6bb58bcf4dd2baea"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "end-user-license-agreement-template-free-to-use-cb1ffd541a9f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0a7fa47d1ef91094f756ae49f1344bc403d780e82fda725e6bb58bcf4dd2baea",
+      "event_hash": "cf588b41e2bef97f1e95b29a060a7e9df9f1476c5e710edd4cad8d6de272bf4d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clio-platform-pricing-legal-ai-practice-management-8be113ad5193",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cf588b41e2bef97f1e95b29a060a7e9df9f1476c5e710edd4cad8d6de272bf4d",
+      "event_hash": "39a3562d5ba7cfde3645ff5ce1b9a0beea5a7a4d50ddbe5e7a126db30b06c3b0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clio-legal-ai-software-pricing-plans-start-free-trial-67557f0d9019",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "39a3562d5ba7cfde3645ff5ce1b9a0beea5a7a4d50ddbe5e7a126db30b06c3b0",
+      "event_hash": "cec761a9b5703de7de1416d8cbd0cf793cc9a9a6e2fbf4131100e725f404e310"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clio-work-legal-ai-pricing-start-free-trial-8fb83947fe65",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cec761a9b5703de7de1416d8cbd0cf793cc9a9a6e2fbf4131100e725f404e310",
+      "event_hash": "94c37df7458050c0f70fd6d5074c6978b4032b30464fe77e9f58b66cb2799b3b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-clio-australia-4c5cb2363ce8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "94c37df7458050c0f70fd6d5074c6978b4032b30464fe77e9f58b66cb2799b3b",
+      "event_hash": "3a4f85126d8836941e3213f210be72103ba9c85efcf9d239a0f43779fe54c473"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "law-firm-software-features-with-built-in-ai-clio-7b08d4bd6e60",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3a4f85126d8836941e3213f210be72103ba9c85efcf9d239a0f43779fe54c473",
+      "event_hash": "9dd221909ee0d99f08d8233ddbcbd8817358018bb8b326726ddd833d91a0512f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "account-management-in-clio-grow-home-7f0f06fb09c7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9dd221909ee0d99f08d8233ddbcbd8817358018bb8b326726ddd833d91a0512f",
+      "event_hash": "3f4b444c97797bf3b3e0ab483feb3b98d0b7e2e07a0a10f06123d732d4e4d00a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "manage-clio-licences-and-users-home-55900e22e42c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3f4b444c97797bf3b3e0ab483feb3b98d0b7e2e07a0a10f06123d732d4e4d00a",
+      "event_hash": "b0a13888cec45438dd17084926a812ffc00cad49fbc1ad18567607c27b9ccaf4"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rate-limits-clio-developer-documentation-0eb9f6b12204",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b0a13888cec45438dd17084926a812ffc00cad49fbc1ad18567607c27b9ccaf4",
+      "event_hash": "455e10478a484773975bca36eb98b0d66c4f5a449fe7078797e76ad2f4968b43"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "tips-to-elevate-your-billing-in-clio-a747086048fd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "455e10478a484773975bca36eb98b0d66c4f5a449fe7078797e76ad2f4968b43",
+      "event_hash": "090c61703ced83cbbb03d62702363187e3f601fa035e9cf1a1950dc316a18342"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "manage-account-and-payment-information-in-clio-manage-22d369098c4b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "090c61703ced83cbbb03d62702363187e3f601fa035e9cf1a1950dc316a18342",
+      "event_hash": "6d6fd5201ecaaf77494fc4bfc2b25f7b97aa7b3747cbf66df444a7ba902b2d4f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "clio-manage-revenue-reports-home-c1a2b8fed98d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6d6fd5201ecaaf77494fc4bfc2b25f7b97aa7b3747cbf66df444a7ba902b2d4f",
+      "event_hash": "cfb6cecf30ab8805caddc5d78f1ca81b513e3a7a092a7aed23972206d435a820"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "why-temple-law-moved-to-flat-fee-legal-pricing-clio-8ccc64c3b463",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cfb6cecf30ab8805caddc5d78f1ca81b513e3a7a092a7aed23972206d435a820",
+      "event_hash": "037cab9d1b9aa30f0583e3dc9b3edcedcbd203c836d55040a833cae5e89d0b37"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:22.554362+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "037cab9d1b9aa30f0583e3dc9b3edcedcbd203c836d55040a833cae5e89d0b37",
+      "event_hash": "812bbe1d0d2668d0d80b4df0f84144e50736bc5c9acdd921ff21eaf740d2c1ee"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "812bbe1d0d2668d0d80b4df0f84144e50736bc5c9acdd921ff21eaf740d2c1ee",
+      "event_hash": "4d24a488269a5bc08a8d7bfe947d1ae8fd8876ed813f96529a51c99147722d5d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4d24a488269a5bc08a8d7bfe947d1ae8fd8876ed813f96529a51c99147722d5d",
+      "event_hash": "2cf0b1fa9abd6edd39f2903c23d279a8f53e12be8d3643d189e83a13425a0ae6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2cf0b1fa9abd6edd39f2903c23d279a8f53e12be8d3643d189e83a13425a0ae6",
+      "event_hash": "dad442a647efa89a3fd6f4e7a745bbc0b8d788e9a13eb7d5526886af32f6b905"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "dad442a647efa89a3fd6f4e7a745bbc0b8d788e9a13eb7d5526886af32f6b905",
+      "event_hash": "74c2474ca8d6f20339277b7569d7577f9862aaaad54d10b8e83339a905e1faea"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:clio.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "74c2474ca8d6f20339277b7569d7577f9862aaaad54d10b8e83339a905e1faea",
+      "event_hash": "4959036c1488b2f55d23393d3817367242f5174b3b1a8934c598bca20aeacbd9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com/pricing LawPay payment processing pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "4959036c1488b2f55d23393d3817367242f5174b3b1a8934c598bca20aeacbd9",
+      "event_hash": "37443606c5290b3c56fa2e9bbec37770602a48f353a2c295bc49b2c294815763"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "37443606c5290b3c56fa2e9bbec37770602a48f353a2c295bc49b2c294815763",
+      "event_hash": "cec5cfcd2fc44b2a0facc57a5b62d893c0550e32b7107a6e302e39915d40bbc5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:29.852609+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lawpay.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cec5cfcd2fc44b2a0facc57a5b62d893c0550e32b7107a6e302e39915d40bbc5",
+      "event_hash": "26c75a84883f06df9b5d5c19dff3804d78f99811e065fd98e161d92c4d22cb23"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "a-clm-cost-breakdown-planning-your-investment-for-maximum-d7147a469356",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "26c75a84883f06df9b5d5c19dff3804d78f99811e065fd98e161d92c4d22cb23",
+      "event_hash": "6430f61dce9766b006ee64073fecefd82da09c0e7922de82d5b18a5d61d79a56"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/resources/articles/clm-cost-breakdown"
+          }
+        ],
+        "idea_id": "a-clm-cost-breakdown-planning-your-investment-for-maximum-d7147a469356"
+      },
+      "previous_hash": "6430f61dce9766b006ee64073fecefd82da09c0e7922de82d5b18a5d61d79a56",
+      "event_hash": "214f877292bfb850723d693c8edcea6d876964f9b272f1f5e51be2b290bbf272"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "are-autorenewal-contracts-legal-ironclad-bcdb8d812fbe",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "214f877292bfb850723d693c8edcea6d876964f9b272f1f5e51be2b290bbf272",
+      "event_hash": "771e3ec0cd16a7b0665bea87c8b9a87e798a37147ac414081dc550cff7f73a41"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "are-autorenewal-contracts-legal-ironclad-bcdb8d812fbe",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "771e3ec0cd16a7b0665bea87c8b9a87e798a37147ac414081dc550cff7f73a41",
+      "event_hash": "aeb322c6ce4c9e0e890969162e390a1c73a60335bd38dde2b454d846ff3e4138"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "boost-revenue-with-pricing-quoting-strategies-pandadoc-985645089fda",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "aeb322c6ce4c9e0e890969162e390a1c73a60335bd38dde2b454d846ff3e4138",
+      "event_hash": "e2563747a5be085177906d44e1570595ce84ddb3a4eff09bf24947414d27d316"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "boost-revenue-with-pricing-quoting-strategies-pandadoc-985645089fda",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e2563747a5be085177906d44e1570595ce84ddb3a4eff09bf24947414d27d316",
+      "event_hash": "320b26353d52de5a38e95e82524eb61a394bbc395fcb2b1e138f7fe7e9534424"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "bundle-pricing-strategies-and-descriptions-for-various-7b293862dee7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "320b26353d52de5a38e95e82524eb61a394bbc395fcb2b1e138f7fe7e9534424",
+      "event_hash": "8c1f129ffc86a4f6e2ebe9e0ead88b29454041e088f1ff0712cbe19d9a2e177d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.pandadoc.com/blog/cpq-bundle-pricing-strategy/"
+          }
+        ],
+        "idea_id": "bundle-pricing-strategies-and-descriptions-for-various-7b293862dee7"
+      },
+      "previous_hash": "8c1f129ffc86a4f6e2ebe9e0ead88b29454041e088f1ff0712cbe19d9a2e177d",
+      "event_hash": "4ab06e1a17df0c046d99481a48c887bf50820e32d14544deab2380547caea856"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "compare-subscription-plan-features-help-center-904abfc61e55",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4ab06e1a17df0c046d99481a48c887bf50820e32d14544deab2380547caea856",
+      "event_hash": "444f45dd862e36d72ab45b62fd39af5d9c796230a252d0cb13e5a78ad3886b9d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features"
+          }
+        ],
+        "idea_id": "compare-subscription-plan-features-help-center-904abfc61e55"
+      },
+      "previous_hash": "444f45dd862e36d72ab45b62fd39af5d9c796230a252d0cb13e5a78ad3886b9d",
+      "event_hash": "92d531562ae5a64f205dceafd73fe450a082eb67c109c720ff43d20ec3350aa4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-renewals-realize-the-potential-ironclad-34f3e380d01b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "92d531562ae5a64f205dceafd73fe450a082eb67c109c720ff43d20ec3350aa4",
+      "event_hash": "3697039a20fe08a4d8e49831c2cebef15ba796a44ea2182b6e34ff0d722ce5cd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "contract-renewals-realize-the-potential-ironclad-34f3e380d01b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3697039a20fe08a4d8e49831c2cebef15ba796a44ea2182b6e34ff0d722ce5cd",
+      "event_hash": "a6874112d4be2a54431e0dbd18af5f63b8b1688218ff686f4da76e40dbd18c5f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "document-api-pricing-seat-based-vs-usage-based-pandadoc-baf84ce43cf9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a6874112d4be2a54431e0dbd18af5f63b8b1688218ff686f4da76e40dbd18c5f",
+      "event_hash": "aff4ce09c56b01fa3801ed0ca81165ef838b53bc2d579a42c9d67a045fb79512"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "document-api-pricing-seat-based-vs-usage-based-pandadoc-baf84ce43cf9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "aff4ce09c56b01fa3801ed0ca81165ef838b53bc2d579a42c9d67a045fb79512",
+      "event_hash": "cd472884a84c992ba3bbfe327f59c8b6a1434cb867c7f78985f089cc762a6059"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-contracts-what-to-know-before-executing-ironclad-4cee12af2406",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cd472884a84c992ba3bbfe327f59c8b6a1434cb867c7f78985f089cc762a6059",
+      "event_hash": "ea79af58558ace139a616f43ca5f0978796a9e6a100438df605ca5001c2847a8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "enterprise-contracts-what-to-know-before-executing-ironclad-4cee12af2406",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ea79af58558ace139a616f43ca5f0978796a9e6a100438df605ca5001c2847a8",
+      "event_hash": "ccd2f867d732c4591673435528fdf3b2aa803a40c6485ce1e8a1d6d10845306e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-much-does-contract-management-software-cost-ironclad-af2dbd3173f7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ccd2f867d732c4591673435528fdf3b2aa803a40c6485ce1e8a1d6d10845306e",
+      "event_hash": "373ad9e6604684703f2e5ac984eaeb27b50def979a63a007f1398f0f21e76c5f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "how-much-does-contract-management-software-cost-ironclad-af2dbd3173f7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "373ad9e6604684703f2e5ac984eaeb27b50def979a63a007f1398f0f21e76c5f",
+      "event_hash": "24f5269899be1bd36fe32f04e36d265640375bae9ae978e6017bcc850a843d6e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-audit-supplier-auto-renewals-so-they-don-t-catch-you-e7124bea2373",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "24f5269899be1bd36fe32f04e36d265640375bae9ae978e6017bcc850a843d6e",
+      "event_hash": "59c516fb34c8c9af0f82cca1849ac40b1f382e18acaecbba9b3bce1d7dee02dc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/resources/articles/auditing-supplier-auto-renewals"
+          }
+        ],
+        "idea_id": "how-to-audit-supplier-auto-renewals-so-they-don-t-catch-you-e7124bea2373"
+      },
+      "previous_hash": "59c516fb34c8c9af0f82cca1849ac40b1f382e18acaecbba9b3bce1d7dee02dc",
+      "event_hash": "f49040cb7b417df877db10f1cb8f9b032908b4309540d20aaab25bdea4a533c9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "introducing-ask-ironclad-new-ai-help-agent-d9fe2847a468",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f49040cb7b417df877db10f1cb8f9b032908b4309540d20aaab25bdea4a533c9",
+      "event_hash": "8ceeed586b1761cd9f727e2e4f138bc9d92f6d8b47d3f0761129826db8fd4f47"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page has insufficient readable content.",
+            "url": "https://community.ironcladapp.com/discussion/9761/introducing-ask-ironclad-new-ai-help-agent"
+          }
+        ],
+        "idea_id": "introducing-ask-ironclad-new-ai-help-agent-d9fe2847a468"
+      },
+      "previous_hash": "8ceeed586b1761cd9f727e2e4f138bc9d92f6d8b47d3f0761129826db8fd4f47",
+      "event_hash": "20d8c15fc50e0d3bb9c92ce72d09a07394b39919f0df0f9a6c06c2e91723af52"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "negotiating-saas-contracts-ironclad-fd5bc1a0ca44",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "20d8c15fc50e0d3bb9c92ce72d09a07394b39919f0df0f9a6c06c2e91723af52",
+      "event_hash": "fafa0f8f7d7cf44d6ffaf71f8d86d5d74a691f1d1cb55f765937e8093619ad0d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "negotiating-saas-contracts-ironclad-fd5bc1a0ca44",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "fafa0f8f7d7cf44d6ffaf71f8d86d5d74a691f1d1cb55f765937e8093619ad0d",
+      "event_hash": "30b7d7d057220f8abef928eefb0eb284740e22b77efd98de8a20c02800f88e49"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "outsourcing-contracts-choose-the-right-model-for-your-6c548cebcdef",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "30b7d7d057220f8abef928eefb0eb284740e22b77efd98de8a20c02800f88e49",
+      "event_hash": "9cc77bfeeec27e49667c4c86d2c011c7e036bfab7be6d9298f65277b5c42ed44"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/journal/contracts/outsourcing-contracts"
+          }
+        ],
+        "idea_id": "outsourcing-contracts-choose-the-right-model-for-your-6c548cebcdef"
+      },
+      "previous_hash": "9cc77bfeeec27e49667c4c86d2c011c7e036bfab7be6d9298f65277b5c42ed44",
+      "event_hash": "f8ba35526719e26d7574672e67e643beab5a84f1d77477935a97dee6c62585af"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pandadoc-api-pricing-plans-for-your-business-needs-dbf232c28662",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f8ba35526719e26d7574672e67e643beab5a84f1d77477935a97dee6c62585af",
+      "event_hash": "549a6045ead11af6e0c634c7f976cfe7b00f6c30000089d7538c52bbb535744e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pandadoc-api-pricing-plans-for-your-business-needs-dbf232c28662",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "549a6045ead11af6e0c634c7f976cfe7b00f6c30000089d7538c52bbb535744e",
+      "event_hash": "2eeb2263f5b940adfa671862d8222d7f736ddc9f12ea5e03eed711529e0795a5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pandadoc-free-plan-guide-help-center-4c0e064120fb",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2eeb2263f5b940adfa671862d8222d7f736ddc9f12ea5e03eed711529e0795a5",
+      "event_hash": "04dfd6ecd7f592257976a21529ecad1071dfc3d17e7db70131a1070e11f62048"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pandadoc-free-plan-guide-help-center-4c0e064120fb",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "04dfd6ecd7f592257976a21529ecad1071dfc3d17e7db70131a1070e11f62048",
+      "event_hash": "9415a960fa53cea747e897837f688a41ed8b51a48a53a9b36277578258e2151e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pandadoc-review-features-pricing-plans-pros-and-cons-e42369128891",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9415a960fa53cea747e897837f688a41ed8b51a48a53a9b36277578258e2151e",
+      "event_hash": "c944f5d09eeb3a9aa1d8e6064a3f7c602803f2e5333bd2062f920768026a3aa7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pandadoc-review-features-pricing-plans-pros-and-cons-e42369128891",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c944f5d09eeb3a9aa1d8e6064a3f7c602803f2e5333bd2062f920768026a3aa7",
+      "event_hash": "d6e66eca2896368c267eaee99ae6104dbd8c19f03d99134d8c500e7ec2b8458b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pandadoc-s-free-esign-plan-vs-free-14-day-trial-help-center-d4fbf0b379da",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d6e66eca2896368c267eaee99ae6104dbd8c19f03d99134d8c500e7ec2b8458b",
+      "event_hash": "9823c219df7f5665dde8d4db45044b758750545b71f38e9507bfe6404ccfd02a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pandadoc-s-free-esign-plan-vs-free-14-day-trial-help-center-d4fbf0b379da",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9823c219df7f5665dde8d4db45044b758750545b71f38e9507bfe6404ccfd02a",
+      "event_hash": "07916372d73f2ab6d987e14a948883be2bfa7aa70fd1b76ceddf0fdda9725362"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-and-plans-to-fit-your-needs-ironclad-05b76405bb18",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "07916372d73f2ab6d987e14a948883be2bfa7aa70fd1b76ceddf0fdda9725362",
+      "event_hash": "1d1fdeab205ed86240b8c3b4526efd5f61dff67976c0197c7ce418232c060074"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-and-plans-to-fit-your-needs-ironclad-05b76405bb18",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "1d1fdeab205ed86240b8c3b4526efd5f61dff67976c0197c7ce418232c060074",
+      "event_hash": "4d8b955957bae7b0ed213cb5a48ca2df9f5ea998b5b2fe5cd448f73e33f0fe79"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-table-help-center-pandadoc-b29f1c905792",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4d8b955957bae7b0ed213cb5a48ca2df9f5ea998b5b2fe5cd448f73e33f0fe79",
+      "event_hash": "f7bef9d8051d36bd5b5ec2b20d99df3f65efcc0c2cf9eb7928dd47e4939547e5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://support.pandadoc.com/en/collections/10117448-pricing-table"
+          }
+        ],
+        "idea_id": "pricing-table-help-center-pandadoc-b29f1c905792"
+      },
+      "previous_hash": "f7bef9d8051d36bd5b5ec2b20d99df3f65efcc0c2cf9eb7928dd47e4939547e5",
+      "event_hash": "f8b931c0945f28ed69652b6da5b14d9f2dd68535b0cf80ca94ce294bd2bcbe76"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-tables-are-moving-to-quote-builder-at-no-cost-05f539b1ec75",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f8b931c0945f28ed69652b6da5b14d9f2dd68535b0cf80ca94ce294bd2bcbe76",
+      "event_hash": "b03be8420c87ea4e21759dd7c8fa6512fa89b62242b628c2955a72135657515b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.pandadoc.com/en/articles/14019817-pricing-tables-are-moving-to-quote-builder-at-no-cost"
+          }
+        ],
+        "idea_id": "pricing-tables-are-moving-to-quote-builder-at-no-cost-05f539b1ec75"
+      },
+      "previous_hash": "b03be8420c87ea4e21759dd7c8fa6512fa89b62242b628c2955a72135657515b",
+      "event_hash": "afc2342882358c8cd99b62cc0c3b79ea55cf1e6d1da030b41256d329c5830648"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "remote-online-notary-in-tennessee-pandadoc-notary-edf0ca328c14",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "afc2342882358c8cd99b62cc0c3b79ea55cf1e6d1da030b41256d329c5830648",
+      "event_hash": "5d217841295023d723d1a2511dbe10a4388ab5a49f5764df2e55778a2b1a78bd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 429: Too Many Requests",
+            "url": "https://notary.pandadoc.com/online-notarization-tennessee/"
+          }
+        ],
+        "idea_id": "remote-online-notary-in-tennessee-pandadoc-notary-edf0ca328c14"
+      },
+      "previous_hash": "5d217841295023d723d1a2511dbe10a4388ab5a49f5764df2e55778a2b1a78bd",
+      "event_hash": "10dde4dfa91c1203d20fdd1cdcc5bc2770ee4972e4729b0bffdb69def2a9adcb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "renewal-order-forms-retain-more-customers-ironclad-3ec02e52f45b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "10dde4dfa91c1203d20fdd1cdcc5bc2770ee4972e4729b0bffdb69def2a9adcb",
+      "event_hash": "d5e62237ee026c7665a98963831429e1f69a084bda3fdd16c24439e062909618"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "renewal-order-forms-retain-more-customers-ironclad-3ec02e52f45b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "d5e62237ee026c7665a98963831429e1f69a084bda3fdd16c24439e062909618",
+      "event_hash": "4620a092faf2d111c7cb7ebc398e927a11a39c94c3c03351e46de9d6a987b94b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "resource-center-helpful-tools-to-power-your-contracting-5f189918b85f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4620a092faf2d111c7cb7ebc398e927a11a39c94c3c03351e46de9d6a987b94b",
+      "event_hash": "ea9980297e947dc30abfca20a4c07b3707170a9cb5192731f77f27addff7bd19"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/resources"
+          }
+        ],
+        "idea_id": "resource-center-helpful-tools-to-power-your-contracting-5f189918b85f"
+      },
+      "previous_hash": "ea9980297e947dc30abfca20a4c07b3707170a9cb5192731f77f27addff7bd19",
+      "event_hash": "1d693842501cbed3eff00572a75cf98c59aaaa38e9e3849246fedacb68b03cfc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "restructure-your-lifecycle-data-english-united-states-49c271505d7d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1d693842501cbed3eff00572a75cf98c59aaaa38e9e3849246fedacb68b03cfc",
+      "event_hash": "4354754bc7dd447823b37923749be725145fc64c43878e4ec83f1c581d7a1fa2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.ironcladapp.com/en-us/articles/18171262-restructure-your-lifecycle-data"
+          }
+        ],
+        "idea_id": "restructure-your-lifecycle-data-english-united-states-49c271505d7d"
+      },
+      "previous_hash": "4354754bc7dd447823b37923749be725145fc64c43878e4ec83f1c581d7a1fa2",
+      "event_hash": "e3ad34d6bff7f2342dd39c2f80ce4acc0a4dcaa2b1c1805c3c44f4c55ebf3cb8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "retrieve-token-user-info-55f8ce6f423d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e3ad34d6bff7f2342dd39c2f80ce4acc0a4dcaa2b1c1805c3c44f4c55ebf3cb8",
+      "event_hash": "f51234518eab40c115c407803fa53f43c3437619eb99c33afe230540cfb1409a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://developer.ironcladapp.com/reference/oauth-userinfo-1"
+          }
+        ],
+        "idea_id": "retrieve-token-user-info-55f8ce6f423d"
+      },
+      "previous_hash": "f51234518eab40c115c407803fa53f43c3437619eb99c33afe230540cfb1409a",
+      "event_hash": "cdd89427bdbf55db4d1a9992c7320cf24abe8db3913089a3eea38384f98696d6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "simple-quoting-on-free-and-starter-plan-help-center-a1d8024dab65",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cdd89427bdbf55db4d1a9992c7320cf24abe8db3913089a3eea38384f98696d6",
+      "event_hash": "20f2b0ab4fbb59ffd9c41e620e110fb18891fcb04305160a5e8ff4cc23338cae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.pandadoc.com/en/articles/17029521-simple-quoting-on-free-and-starter-plan"
+          }
+        ],
+        "idea_id": "simple-quoting-on-free-and-starter-plan-help-center-a1d8024dab65"
+      },
+      "previous_hash": "20f2b0ab4fbb59ffd9c41e620e110fb18891fcb04305160a5e8ff4cc23338cae",
+      "event_hash": "57b62746c3ee3e58923579538df5013b1e4fbdca99afd7fa6212cf1e838306e1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-most-common-construction-contract-types-ironclad-a5e5d9a87a20",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "57b62746c3ee3e58923579538df5013b1e4fbdca99afd7fa6212cf1e838306e1",
+      "event_hash": "2b5d26e75a87e6db7c91f8ea6deff794d145ebf1bffc02b33b73fd83bc200c0a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "the-most-common-construction-contract-types-ironclad-a5e5d9a87a20",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2b5d26e75a87e6db7c91f8ea6deff794d145ebf1bffc02b33b73fd83bc200c0a",
+      "event_hash": "944e390bcbca55a9908efeae456d9de0330b40a4390ccea2927ace30b6786de2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-smart-way-to-select-contract-types-in-2026-ironclad-0cb3720c9f96",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "944e390bcbca55a9908efeae456d9de0330b40a4390ccea2927ace30b6786de2",
+      "event_hash": "9ccf381a2515735499f5af0f191803d0b94ed9fe697394275f8842c25bfc63d7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "the-smart-way-to-select-contract-types-in-2026-ironclad-0cb3720c9f96",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9ccf381a2515735499f5af0f191803d0b94ed9fe697394275f8842c25bfc63d7",
+      "event_hash": "56e9c77e8558f74c0e3b5a62ce56751bda324f6f35c2563c4889af4896859b80"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-top-clm-for-enterprises-ironclad-d35b2d7eab83",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "56e9c77e8558f74c0e3b5a62ce56751bda324f6f35c2563c4889af4896859b80",
+      "event_hash": "cb1699d0dcb501a4e99a25f8288607c342215e222b7c7a006b340cb1c59aff81"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://ironcladapp.com/why/enterprise-class"
+          }
+        ],
+        "idea_id": "the-top-clm-for-enterprises-ironclad-d35b2d7eab83"
+      },
+      "previous_hash": "cb1699d0dcb501a4e99a25f8288607c342215e222b7c7a006b340cb1c59aff81",
+      "event_hash": "581f30931755e8d369f7c1cb5a27373dd1e10ec83f64db29088decb314e8b38b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-an-enterprise-license-agreement-ironclad-0826a4cf17e7",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "581f30931755e8d369f7c1cb5a27373dd1e10ec83f64db29088decb314e8b38b",
+      "event_hash": "ac33eb43103f4ac59341bcb6b1eeecd0b0580c66ef1fb36336cab03af9c367a2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:38.447797+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-is-an-enterprise-license-agreement-ironclad-0826a4cf17e7",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ac33eb43103f4ac59341bcb6b1eeecd0b0580c66ef1fb36336cab03af9c367a2",
+      "event_hash": "092de169c7143b7a84900b67194fe9be8410fcba5323f6f76c85d591b3371f22"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-contract-management-faq-ironclad-e208b0797b63",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "092de169c7143b7a84900b67194fe9be8410fcba5323f6f76c85d591b3371f22",
+      "event_hash": "6bd202ef2681a8c22c23a416de7fc2d435d16eb527f94dcd54d6c2be77418490"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-is-contract-management-faq-ironclad-e208b0797b63",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6bd202ef2681a8c22c23a416de7fc2d435d16eb527f94dcd54d6c2be77418490",
+      "event_hash": "580b5406af6604f4d466c6b478e547ecb0276471aa532966a5be360d1e029a3e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-s-new-at-ironclad-q3-2024-5ca3ad7c359f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "580b5406af6604f4d466c6b478e547ecb0276471aa532966a5be360d1e029a3e",
+      "event_hash": "f6aead4cd0b87497c1c47aa4e59f93480cbde85dbc70f8c245e0ab416a5da462"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://ironcladapp.com/resources/webinars/q3-2024-whats-new-webinar"
+          }
+        ],
+        "idea_id": "what-s-new-at-ironclad-q3-2024-5ca3ad7c359f"
+      },
+      "previous_hash": "f6aead4cd0b87497c1c47aa4e59f93480cbde85dbc70f8c245e0ab416a5da462",
+      "event_hash": "0dc2fb54be1790a18362413b43872d9ad508bd36fdf9ed0a1ae0123e1e0027cd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "your-guide-to-the-pandadoc-14-day-trial-what-s-included-and-cb4b8f33af7d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0dc2fb54be1790a18362413b43872d9ad508bd36fdf9ed0a1ae0123e1e0027cd",
+      "event_hash": "cac8dc1dc1ead6f3988245b3482aa34ba3753c4c0419fc2ed2027d0a3703f6a6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "your-guide-to-the-pandadoc-14-day-trial-what-s-included-and-cb4b8f33af7d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "cac8dc1dc1ead6f3988245b3482aa34ba3753c4c0419fc2ed2027d0a3703f6a6",
+      "event_hash": "68e03e37385e480f148b636380b7c146ddd3e8ce9c05223d8cf2fda77d256e41"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "change-orders-what-they-are-and-how-to-manage-them-ce7e8587c24d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "68e03e37385e480f148b636380b7c146ddd3e8ce9c05223d8cf2fda77d256e41",
+      "event_hash": "136c3080ae52a1ceb5ca77b29a6e5b900f2acae5a6ab13264d43b57b68079927"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/journal/contracts/change-orders"
+          }
+        ],
+        "idea_id": "change-orders-what-they-are-and-how-to-manage-them-ce7e8587c24d"
+      },
+      "previous_hash": "136c3080ae52a1ceb5ca77b29a6e5b900f2acae5a6ab13264d43b57b68079927",
+      "event_hash": "ea805df0dc663726456ced77eba6e5d795a36141f044760b4ac50dc7cf6d490a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "community-ironcladapp-com-5d2dfe007488",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ea805df0dc663726456ced77eba6e5d795a36141f044760b4ac50dc7cf6d490a",
+      "event_hash": "13840a050b152b88c8d0301ac391ee42a0cd09cb7e8ecee99ce2bce2c3fcac76"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "No readable page text was found.",
+            "url": "https://community.ironcladapp.com/api/v2/themes/1/assets/footer.html?v=4162432068-6a6129d4"
+          }
+        ],
+        "idea_id": "community-ironcladapp-com-5d2dfe007488"
+      },
+      "previous_hash": "13840a050b152b88c8d0301ac391ee42a0cd09cb7e8ecee99ce2bce2c3fcac76",
+      "event_hash": "94b26ad55b57fe7c515dbb52b3ae6a00c06ac053017a6553bb8f67539e9737dc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "does-agent-usage-in-demo-accounts-use-ai-credits-9b2dc9dc39cd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "94b26ad55b57fe7c515dbb52b3ae6a00c06ac053017a6553bb8f67539e9737dc",
+      "event_hash": "8d6959ef64376b7b56648241c709a61a619a0f89d54abf1e32e7ff05e6d6e3d4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.ironcladapp.com/en-us/articles/18170607-does-agent-usage-in-demo-accounts-use-ai-credits"
+          }
+        ],
+        "idea_id": "does-agent-usage-in-demo-accounts-use-ai-credits-9b2dc9dc39cd"
+      },
+      "previous_hash": "8d6959ef64376b7b56648241c709a61a619a0f89d54abf1e32e7ff05e6d6e3d4",
+      "event_hash": "be8c5921a224650a8706ac392e6dad470c54b578702977d97a1c0b177f87bd9f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-started-with-ironclad-ironclad-academy-f2efcea197e0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "be8c5921a224650a8706ac392e6dad470c54b578702977d97a1c0b177f87bd9f",
+      "event_hash": "1c986534ce3fae506f01771b1c379d8731f109953434c8983afda71187523c8b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://academy.ironcladapp.com/courses/live-training-introduction-to-ironclad?courseId=006246d9-626a-4f08-90eb-d312034ffb61"
+          }
+        ],
+        "idea_id": "get-started-with-ironclad-ironclad-academy-f2efcea197e0"
+      },
+      "previous_hash": "1c986534ce3fae506f01771b1c379d8731f109953434c8983afda71187523c8b",
+      "event_hash": "a281c83db1c94f9e66348887cb09be39d8101b78e81d72034e4da69163068138"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "guides-archives-ironclad-1f1ccfdaa595",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a281c83db1c94f9e66348887cb09be39d8101b78e81d72034e4da69163068138",
+      "event_hash": "9b88f95893ba07fd29ec77bfbdd0b17b17b1915be2327c067a7f6dd98f452cb8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://ironcladapp.com/resources/articles/type/guides"
+          }
+        ],
+        "idea_id": "guides-archives-ironclad-1f1ccfdaa595"
+      },
+      "previous_hash": "9b88f95893ba07fd29ec77bfbdd0b17b17b1915be2327c067a7f6dd98f452cb8",
+      "event_hash": "d49879492c635d92c63b6bb0be0238bfdf32e977c95eb7baaa2994946f43bccf"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-plaid-turned-ironclad-into-a-third-party-risk-management-tool-654f6ef4fb76",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d49879492c635d92c63b6bb0be0238bfdf32e977c95eb7baaa2994946f43bccf",
+      "event_hash": "9950d3aceba94598f877d20453eeeb9681964f17549aa56e4087d4400ac1f9c7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://ironcladapp.com/resources/customer-stories/plaid"
+          }
+        ],
+        "idea_id": "how-plaid-turned-ironclad-into-a-third-party-risk-management-tool-654f6ef4fb76"
+      },
+      "previous_hash": "9950d3aceba94598f877d20453eeeb9681964f17549aa56e4087d4400ac1f9c7",
+      "event_hash": "3affb46f61ec12fe2ebc0887ce7e361d4d381b19a96b9346e10bb605b27ba77b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ironcladapp-com-96bcdfe46c90",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3affb46f61ec12fe2ebc0887ce7e361d4d381b19a96b9346e10bb605b27ba77b",
+      "event_hash": "ea2bc53ba861ddde46d6becda0665429004e0e0569722400533bb5b04d6f9611"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The source did not return an HTML page.",
+            "url": "https://ironcladapp.com/wp-json/wp/v2/pages/102"
+          }
+        ],
+        "idea_id": "ironcladapp-com-96bcdfe46c90"
+      },
+      "previous_hash": "ea2bc53ba861ddde46d6becda0665429004e0e0569722400533bb5b04d6f9611",
+      "event_hash": "7d5e0797a8618cd834b0aa3f6fd05b744d0f470ccd2b0989bf1a51add257473b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "juro-ai-fair-usage-limits-aca1166b5039",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7d5e0797a8618cd834b0aa3f6fd05b744d0f470ccd2b0989bf1a51add257473b",
+      "event_hash": "bb6365e2c7c0c44df92ff3c5c33be1059c6430449e713a4b6633c7d268fd31b7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "juro-ai-fair-usage-limits-aca1166b5039",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bb6365e2c7c0c44df92ff3c5c33be1059c6430449e713a4b6633c7d268fd31b7",
+      "event_hash": "dbce1c2a06661f465303fda5a075986d775c4038f4fddf57490ee8637cb5aed7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lease-renewal-agreement-template-free-to-use-juro-fced17914f19",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "dbce1c2a06661f465303fda5a075986d775c4038f4fddf57490ee8637cb5aed7",
+      "event_hash": "18757b303dd6b3841f7a66c53a119daf1a171b570b3778552809c014d76d6e46"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://juro.com/contract-templates/lease-renewal-agreement"
+          }
+        ],
+        "idea_id": "lease-renewal-agreement-template-free-to-use-juro-fced17914f19"
+      },
+      "previous_hash": "18757b303dd6b3841f7a66c53a119daf1a171b570b3778552809c014d76d6e46",
+      "event_hash": "db8231ce5f3bf222e8b98e2affc674cf24c45648521dac6acba227eef950c5be"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "legal-operations-are-your-internal-clients-satisfied-69fd34099ad3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "db8231ce5f3bf222e8b98e2affc674cf24c45648521dac6acba227eef950c5be",
+      "event_hash": "698a08156199549e8400646b05fb59900ef526bdc02954947dd222054d5d58d8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://juro.com/blog/legal-operations-service-delivery"
+          }
+        ],
+        "idea_id": "legal-operations-are-your-internal-clients-satisfied-69fd34099ad3"
+      },
+      "previous_hash": "698a08156199549e8400646b05fb59900ef526bdc02954947dd222054d5d58d8",
+      "event_hash": "c85d192d2a3afc00b57de42520bce8d254e19675a3fb5b57348e644359fd8edd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "legal-operations-dashboards-what-to-track-and-why-ironclad-ac1a1e41f7c8",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c85d192d2a3afc00b57de42520bce8d254e19675a3fb5b57348e644359fd8edd",
+      "event_hash": "bd2569acfeb68c9868fe69adb8223f51fbcf0a37ad4b2ffce805c99c31473f37"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "legal-operations-dashboards-what-to-track-and-why-ironclad-ac1a1e41f7c8",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bd2569acfeb68c9868fe69adb8223f51fbcf0a37ad4b2ffce805c99c31473f37",
+      "event_hash": "c3b8a111622ac78db005db89222abf955a3b67adc504494068e15d409ec85c26"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "manage-template-tagging-english-united-states-help-center-348c53d5c8e1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c3b8a111622ac78db005db89222abf955a3b67adc504494068e15d409ec85c26",
+      "event_hash": "a4a8349c3071250bdeb499129f666869af12b2b98f47296d7853d70d41434028"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.ironcladapp.com/en-us/articles/18171334-manage-template-tagging"
+          }
+        ],
+        "idea_id": "manage-template-tagging-english-united-states-help-center-348c53d5c8e1"
+      },
+      "previous_hash": "a4a8349c3071250bdeb499129f666869af12b2b98f47296d7853d70d41434028",
+      "event_hash": "e08b03e1969b0b5dcf51f366b486abd1b10648cac1f2e4a3e9827a9253971ea7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "new-in-juro-product-release-updates-in-august-2026-5da068f3d33b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e08b03e1969b0b5dcf51f366b486abd1b10648cac1f2e4a3e9827a9253971ea7",
+      "event_hash": "6be80e51a3bc8b1564450b1ac877c7716c5227ec1e39359faa5014c99a45dfcd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "new-in-juro-product-release-updates-in-august-2026-5da068f3d33b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6be80e51a3bc8b1564450b1ac877c7716c5227ec1e39359faa5014c99a45dfcd",
+      "event_hash": "84eab9fb9887f135c8c48daa4cd15412a8285629cf943bdb7d2f0d72daab543e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "overview-developer-ironcladapp-com-02e027127979",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "84eab9fb9887f135c8c48daa4cd15412a8285629cf943bdb7d2f0d72daab543e",
+      "event_hash": "0e05c0714c7734247730ac4ef7908a864f16128248a84d004b10cfaa9f37d008"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://developer.ironcladapp.com/docs/overview"
+          }
+        ],
+        "idea_id": "overview-developer-ironcladapp-com-02e027127979"
+      },
+      "previous_hash": "0e05c0714c7734247730ac4ef7908a864f16128248a84d004b10cfaa9f37d008",
+      "event_hash": "7006450c84ffc372fb9ea5e2b62963e057956e5b388e607f0bd694737158e221"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "procurement-teams-7-strategies-to-control-spend-boost-d3f60f35f09f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7006450c84ffc372fb9ea5e2b62963e057956e5b388e607f0bd694737158e221",
+      "event_hash": "52d475208a4c6bcb25c3d872cfdc5b0bf82ce25dda598cbb68675a39f9b54d50"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://ironcladapp.com/resources/guides/strategies-for-controlling-spend-boosting-visibility-procurement"
+          }
+        ],
+        "idea_id": "procurement-teams-7-strategies-to-control-spend-boost-d3f60f35f09f"
+      },
+      "previous_hash": "52d475208a4c6bcb25c3d872cfdc5b0bf82ce25dda598cbb68675a39f9b54d50",
+      "event_hash": "d116c963e197317419360ea2c2b62734a3e10f860c761a10e1ebed87a597d982"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "retrieve-a-signer-by-signer-id-e7699d1455c7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d116c963e197317419360ea2c2b62734a3e10f860c761a10e1ebed87a597d982",
+      "event_hash": "e8f702d51976301a837b1c5924457233c991b84025c7bcde6fefd20ad02a8f50"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://clickwrap-developer.ironcladapp.com/reference/retrieve-a-signer-by-signer-id-1"
+          }
+        ],
+        "idea_id": "retrieve-a-signer-by-signer-id-e7699d1455c7"
+      },
+      "previous_hash": "e8f702d51976301a837b1c5924457233c991b84025c7bcde6fefd20ad02a8f50",
+      "event_hash": "0dba5e8bac19b0518a095b206e0a31a6ea71865d01915cb3774a49137a7d6273"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "social-media-management-contract-template-free-to-use-juro-288643beb5db",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0dba5e8bac19b0518a095b206e0a31a6ea71865d01915cb3774a49137a7d6273",
+      "event_hash": "b5436d936af2b37891236e90afef1b42b33d1c0ccf4aae7354818c3770bfb692"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "social-media-management-contract-template-free-to-use-juro-288643beb5db",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b5436d936af2b37891236e90afef1b42b33d1c0ccf4aae7354818c3770bfb692",
+      "event_hash": "53499277f22ba46540e4eb2947f70bd5203210477fbd06ac9d2ce80356320d87"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "statement-of-work-sow-template-free-to-use-juro-51f369b8ca84",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "53499277f22ba46540e4eb2947f70bd5203210477fbd06ac9d2ce80356320d87",
+      "event_hash": "a364989cd15579b483d7db63993656c925f29e1f421335b23df0f8a639d8e4f5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://juro.com/contract-templates/statement-of-work-sow"
+          }
+        ],
+        "idea_id": "statement-of-work-sow-template-free-to-use-juro-51f369b8ca84"
+      },
+      "previous_hash": "a364989cd15579b483d7db63993656c925f29e1f421335b23df0f8a639d8e4f5",
+      "event_hash": "f8a2bb6f97ed72fb62adc9622663f0c3dfc1ca54445d2d64b1e2a051d98c3f60"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-playbook-the-blueprint-to-your-money-machine-juro-d5a21755ff5e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f8a2bb6f97ed72fb62adc9622663f0c3dfc1ca54445d2d64b1e2a051d98c3f60",
+      "event_hash": "0189cca085e0b3c0af614d4b0334de10840b0617e092d842055dd9f2a6e5349c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "the-playbook-the-blueprint-to-your-money-machine-juro-d5a21755ff5e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "0189cca085e0b3c0af614d4b0334de10840b0617e092d842055dd9f2a6e5349c",
+      "event_hash": "9a5687b8e7abab18c081c5c5ace8e015c267c73804314cbfa908d80680013ac2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-legal-insights-data-and-analytics-are-you-reporting-out-22826c672fbc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9a5687b8e7abab18c081c5c5ace8e015c267c73804314cbfa908d80680013ac2",
+      "event_hash": "8c068f811857fff50e371db45268f0492605ac862a8a5dfd11cd255f578cadc1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://community.ironcladapp.com/discussion/10229/what-legal-insights-data-and-analytics-are-you-reporting-out-to-your-exec-teams-boards"
+          }
+        ],
+        "idea_id": "what-legal-insights-data-and-analytics-are-you-reporting-out-22826c672fbc"
+      },
+      "previous_hash": "8c068f811857fff50e371db45268f0492605ac862a8a5dfd11cd255f578cadc1",
+      "event_hash": "15dc1a211865453a66feea1b40017bd9ed6dad9c782ab07c779aff904788f4fe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-s-new-at-ironclad-october-2026-90ecb0a0d003",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "15dc1a211865453a66feea1b40017bd9ed6dad9c782ab07c779aff904788f4fe",
+      "event_hash": "77070bb11cdeb1c5c227925c0146fe992f8c64826a0ed1dc4a283b97f117f5eb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://ironcladapp.com/resources/webinars/whats-new-ironclad-october-2026"
+          }
+        ],
+        "idea_id": "what-s-new-at-ironclad-october-2026-90ecb0a0d003"
+      },
+      "previous_hash": "77070bb11cdeb1c5c227925c0146fe992f8c64826a0ed1dc4a283b97f117f5eb",
+      "event_hash": "e012bbf90fa566fccd206015d1906e708caa28eacd7c31a07c37f7568bb3acd2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "15-best-docusign-alternatives-in-2027-with-pricing-jurojuro-negotiate--b5a937e113c4",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e012bbf90fa566fccd206015d1906e708caa28eacd7c31a07c37f7568bb3acd2",
+      "event_hash": "13f823f81159abe20448e85bfee0011a433b1fcf924dd406c5e8167d856e0d01"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://juro.com/learn/docusign-alternatives"
+          }
+        ],
+        "idea_id": "15-best-docusign-alternatives-in-2027-with-pricing-jurojuro-negotiate--b5a937e113c4"
+      },
+      "previous_hash": "13f823f81159abe20448e85bfee0011a433b1fcf924dd406c5e8167d856e0d01",
+      "event_hash": "9ac0ed2c69f9286eaf7db71dd2f2708aad9eba89615b094bb112ce60f55a229c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "account-management-in-clio-grow-home-7f0f06fb09c7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9ac0ed2c69f9286eaf7db71dd2f2708aad9eba89615b094bb112ce60f55a229c",
+      "event_hash": "15fe1091f7248548a3e85612628e9266dc73432326b66caabe3b059378439e16"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.clio.com/hc/en-us/articles/40024979233819-Account-Management-in-Clio-Grow"
+          }
+        ],
+        "idea_id": "account-management-in-clio-grow-home-7f0f06fb09c7"
+      },
+      "previous_hash": "15fe1091f7248548a3e85612628e9266dc73432326b66caabe3b059378439e16",
+      "event_hash": "c498729f93f33b2079c42df0f7f6bbea672c640ec3b1f1bc9db3102b275dde0c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "catering-contract-template-free-to-use-juro-7a3e61f3dbce",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c498729f93f33b2079c42df0f7f6bbea672c640ec3b1f1bc9db3102b275dde0c",
+      "event_hash": "00b32995233dbbaa1dad547b1a8baca8a427d2dc664ee983d9c79ee096d9117d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://juro.com/contract-templates/catering-contract"
+          }
+        ],
+        "idea_id": "catering-contract-template-free-to-use-juro-7a3e61f3dbce"
+      },
+      "previous_hash": "00b32995233dbbaa1dad547b1a8baca8a427d2dc664ee983d9c79ee096d9117d",
+      "event_hash": "36da5e96c439bbc089f0bde65e72acdf3d93a66e6ec1b3412e3a7ca248c3678d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clio-legal-ai-software-pricing-plans-start-free-trial-67557f0d9019",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "36da5e96c439bbc089f0bde65e72acdf3d93a66e6ec1b3412e3a7ca248c3678d",
+      "event_hash": "cf763584c05fdef3b94b7118d2afbc397fdae4ebf3bf92c5d3e4cd9e31105134"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/pricing/"
+          }
+        ],
+        "idea_id": "clio-legal-ai-software-pricing-plans-start-free-trial-67557f0d9019"
+      },
+      "previous_hash": "cf763584c05fdef3b94b7118d2afbc397fdae4ebf3bf92c5d3e4cd9e31105134",
+      "event_hash": "9929420d7ece1063f92651b0828bdf60e65039bc49128cb179a4a11af695db65"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clio-manage-revenue-reports-home-c1a2b8fed98d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9929420d7ece1063f92651b0828bdf60e65039bc49128cb179a4a11af695db65",
+      "event_hash": "b3887cf286eac182b930c3213f5988c3d3b2292e30f822b90618f3d26d46445b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.clio.com/hc/en-us/articles/14352205073051-Clio-Manage-Revenue-Reports"
+          }
+        ],
+        "idea_id": "clio-manage-revenue-reports-home-c1a2b8fed98d"
+      },
+      "previous_hash": "b3887cf286eac182b930c3213f5988c3d3b2292e30f822b90618f3d26d46445b",
+      "event_hash": "675dd4f705e1dc7520b0fb8735e1ef3c6a517412c350340491e841f766717a9a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clio-platform-pricing-legal-ai-practice-management-8be113ad5193",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "675dd4f705e1dc7520b0fb8735e1ef3c6a517412c350340491e841f766717a9a",
+      "event_hash": "e11060825c8c0e39ec660bb6b6a6e9c01386f5d49e4e4a0393780a389b9cdf14"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:42:50.319567+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/pricing/packages/"
+          }
+        ],
+        "idea_id": "clio-platform-pricing-legal-ai-practice-management-8be113ad5193"
+      },
+      "previous_hash": "e11060825c8c0e39ec660bb6b6a6e9c01386f5d49e4e4a0393780a389b9cdf14",
+      "event_hash": "0645390b5f8efcbe705f024094c3991355cf603f379bdea3ae47dccc173233a2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "clio-work-legal-ai-pricing-start-free-trial-8fb83947fe65",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0645390b5f8efcbe705f024094c3991355cf603f379bdea3ae47dccc173233a2",
+      "event_hash": "8ecf7c3ae7df7eacffabbcda3abc3f59a69ce0748c07096318e109664e1c3a28"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/work/pricing/"
+          }
+        ],
+        "idea_id": "clio-work-legal-ai-pricing-start-free-trial-8fb83947fe65"
+      },
+      "previous_hash": "8ecf7c3ae7df7eacffabbcda3abc3f59a69ce0748c07096318e109664e1c3a28",
+      "event_hash": "07f80975264cddaa50de52be225289a37eeb83f76d7d975b516713aa1838be7f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "end-user-license-agreement-template-free-to-use-cb1ffd541a9f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "07f80975264cddaa50de52be225289a37eeb83f76d7d975b516713aa1838be7f",
+      "event_hash": "bdbca1c83ce0cebf7e245d27d37a9767805924b8eedbb0b365c28520e3c3bf6c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://juro.com/contract-templates/end-user-license-agreement"
+          }
+        ],
+        "idea_id": "end-user-license-agreement-template-free-to-use-cb1ffd541a9f"
+      },
+      "previous_hash": "bdbca1c83ce0cebf7e245d27d37a9767805924b8eedbb0b365c28520e3c3bf6c",
+      "event_hash": "c0fe29eabdf2c6f6f91454b133a1e6cf491abb9638ccc0017be9c2dd798cee18"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "free-actor-agreement-template-juro-d171505045bd",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c0fe29eabdf2c6f6f91454b133a1e6cf491abb9638ccc0017be9c2dd798cee18",
+      "event_hash": "4a88b68d44616859e03e640f1b78d0e3a9990931cff763359ce974e6f4dafb2e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "free-actor-agreement-template-juro-d171505045bd",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4a88b68d44616859e03e640f1b78d0e3a9990931cff763359ce974e6f4dafb2e",
+      "event_hash": "84fc64fb7ecd6b713f7b65afcdaf2253ec4c52d480387209bc4c20a1be7007e2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "juro-api-documentation-cc53440bc34e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "84fc64fb7ecd6b713f7b65afcdaf2253ec4c52d480387209bc4c20a1be7007e2",
+      "event_hash": "61b2fba506559960a050d26b2498911e4b2c1e05d64b7508477f7cbe0f7e9c9b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://api-docs.juro.com/"
+          }
+        ],
+        "idea_id": "juro-api-documentation-cc53440bc34e"
+      },
+      "previous_hash": "61b2fba506559960a050d26b2498911e4b2c1e05d64b7508477f7cbe0f7e9c9b",
+      "event_hash": "77b93fd740813845025091f6c7506d91da27c62bdc61ec5af5b8eaadec5e8b22"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "juro-negotiate-contracts-feb9a4a50d88",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "77b93fd740813845025091f6c7506d91da27c62bdc61ec5af5b8eaadec5e8b22",
+      "event_hash": "49db89a49d8712781849ff1449f5b2c71fcbb88ea52bd4eb54ed9b04786e4cfb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://juro.com/negotiate"
+          }
+        ],
+        "idea_id": "juro-negotiate-contracts-feb9a4a50d88"
+      },
+      "previous_hash": "49db89a49d8712781849ff1449f5b2c71fcbb88ea52bd4eb54ed9b04786e4cfb",
+      "event_hash": "98031a50fe47bba66779aa34262ff7981091ef7e1fbbf215a58c0a01cffd0dac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "juro-pricing-that-works-for-all-teams-bb419ca40494",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "98031a50fe47bba66779aa34262ff7981091ef7e1fbbf215a58c0a01cffd0dac",
+      "event_hash": "0ad7547a298bc762fa24ec3e1134971570afa383a5a660d4d1ede11a33c0c3bc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "juro-pricing-that-works-for-all-teams-bb419ca40494",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "0ad7547a298bc762fa24ec3e1134971570afa383a5a660d4d1ede11a33c0c3bc",
+      "event_hash": "7bdee135c8a118e2262e19cb73e9de93949c7ddfc6c871cefbfe9e9acd9715ef"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "juro-the-chancery-lane-project-5919ec601568",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7bdee135c8a118e2262e19cb73e9de93949c7ddfc6c871cefbfe9e9acd9715ef",
+      "event_hash": "3541ea43c62f2397c9e8573c8ee0b2eb96cd6ba0131d7d854296f16afcbe23ca"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "juro-the-chancery-lane-project-5919ec601568",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3541ea43c62f2397c9e8573c8ee0b2eb96cd6ba0131d7d854296f16afcbe23ca",
+      "event_hash": "ca8d65c0d3e113c78453179a69efc5a290bf60e99a933371931ee0e261ca7f17"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "law-firm-software-features-with-built-in-ai-clio-7b08d4bd6e60",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ca8d65c0d3e113c78453179a69efc5a290bf60e99a933371931ee0e261ca7f17",
+      "event_hash": "1926948225716f252909f378b6a620c7bff632916e438a86465cd2e2910a7878"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/features/"
+          }
+        ],
+        "idea_id": "law-firm-software-features-with-built-in-ai-clio-7b08d4bd6e60"
+      },
+      "previous_hash": "1926948225716f252909f378b6a620c7bff632916e438a86465cd2e2910a7878",
+      "event_hash": "d70e019dc802087e5dae6d115b9372f04542bd4d63a3b8166df9c8dbc07bf6ca"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lp-juro-com-0e34d06c0572",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d70e019dc802087e5dae6d115b9372f04542bd4d63a3b8166df9c8dbc07bf6ca",
+      "event_hash": "705d4405658c9c43b75a5bf67492db3dd2323c7e568af3266b345f1877406f7d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://juro.com/lp"
+          }
+        ],
+        "idea_id": "lp-juro-com-0e34d06c0572"
+      },
+      "previous_hash": "705d4405658c9c43b75a5bf67492db3dd2323c7e568af3266b345f1877406f7d",
+      "event_hash": "6df08cc7911c68f7399cf4fdc00d35910f8740963f80f9bd0fee9a20ebb18734"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "manage-account-and-payment-information-in-clio-manage-22d369098c4b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6df08cc7911c68f7399cf4fdc00d35910f8740963f80f9bd0fee9a20ebb18734",
+      "event_hash": "be897e2214178af1e7fe8d759675c306e97d48be7e5522ab33d04b47baafce79"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.clio.com/hc/en-150/articles/11268277839771-Manage-Account-and-Payment-Information-in-Clio-Manage"
+          }
+        ],
+        "idea_id": "manage-account-and-payment-information-in-clio-manage-22d369098c4b"
+      },
+      "previous_hash": "be897e2214178af1e7fe8d759675c306e97d48be7e5522ab33d04b47baafce79",
+      "event_hash": "aa7c4f4febe0b7f86690f90a16d1975412180769ef13afcf3fbb2176e81a12c7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "manage-clio-licences-and-users-home-55900e22e42c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "aa7c4f4febe0b7f86690f90a16d1975412180769ef13afcf3fbb2176e81a12c7",
+      "event_hash": "a68d1a3bf02079c8abb9ddcb1a8b5d2257ed5be549236bde8f547b434a650abd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.clio.com/hc/en-au/articles/55127426462619-Manage-Clio-Licences-and-Users"
+          }
+        ],
+        "idea_id": "manage-clio-licences-and-users-home-55900e22e42c"
+      },
+      "previous_hash": "a68d1a3bf02079c8abb9ddcb1a8b5d2257ed5be549236bde8f547b434a650abd",
+      "event_hash": "f39b1b2a6203fb4e0ae048b864249065834234eeb5c69a52c73b10677217e518"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-clio-australia-4c5cb2363ce8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f39b1b2a6203fb4e0ae048b864249065834234eeb5c69a52c73b10677217e518",
+      "event_hash": "51d047055ad1c9a5000cd50b1721168e798bf7b5167e6192c366591ad29fe2f0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/au/pricing/"
+          }
+        ],
+        "idea_id": "pricing-clio-australia-4c5cb2363ce8"
+      },
+      "previous_hash": "51d047055ad1c9a5000cd50b1721168e798bf7b5167e6192c366591ad29fe2f0",
+      "event_hash": "470f8754da1560e367e26d3653b696e663e0412281ed3b991db6f9424265cf47"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rate-limits-clio-developer-documentation-0eb9f6b12204",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "470f8754da1560e367e26d3653b696e663e0412281ed3b991db6f9424265cf47",
+      "event_hash": "a2cd8c7c07c32fe4500cb0f4a9f47256a8618ac1e5605476a23ad467922ddf77"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://docs.developers.clio.com/api-docs/clio-platform/rate-limits/"
+          }
+        ],
+        "idea_id": "rate-limits-clio-developer-documentation-0eb9f6b12204"
+      },
+      "previous_hash": "a2cd8c7c07c32fe4500cb0f4a9f47256a8618ac1e5605476a23ad467922ddf77",
+      "event_hash": "e334a8ff92bbf4c16cafaa7ee5171f77082dbc990ad1177d49b6edfd5e4ad66f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "speaker-agreement-template-free-to-use-juro-com-330751a79875",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e334a8ff92bbf4c16cafaa7ee5171f77082dbc990ad1177d49b6edfd5e4ad66f",
+      "event_hash": "043f29c6d82b9392c45fad6258759b5325f710049a52927e803cbd7b00854659"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://juro.com/contract-templates/speaker-agreement"
+          }
+        ],
+        "idea_id": "speaker-agreement-template-free-to-use-juro-com-330751a79875"
+      },
+      "previous_hash": "043f29c6d82b9392c45fad6258759b5325f710049a52927e803cbd7b00854659",
+      "event_hash": "9bf33b04927696be62711ca7e7fd36b5f89321242547b516025752ffb071a515"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "temporary-employment-contract-template-free-to-use-juro-2f78e5309f0d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9bf33b04927696be62711ca7e7fd36b5f89321242547b516025752ffb071a515",
+      "event_hash": "7b36840b7b7ceed4707aa7b5c1f5a1e045ee9cf6c15e7b3b9dcb48e9ec35d0ef"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "temporary-employment-contract-template-free-to-use-juro-2f78e5309f0d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7b36840b7b7ceed4707aa7b5c1f5a1e045ee9cf6c15e7b3b9dcb48e9ec35d0ef",
+      "event_hash": "ead8e45c1cda90a9058ee788622a04d65afbfff3214ac8581ffb967395a7a0f5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "tips-to-elevate-your-billing-in-clio-a747086048fd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ead8e45c1cda90a9058ee788622a04d65afbfff3214ac8581ffb967395a7a0f5",
+      "event_hash": "d40a46189b61af38f53080079870d84189688df96f162866a148c7fbe3bfc923"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/blog/tips-to-elevate-your-billing-in-clio/"
+          }
+        ],
+        "idea_id": "tips-to-elevate-your-billing-in-clio-a747086048fd"
+      },
+      "previous_hash": "d40a46189b61af38f53080079870d84189688df96f162866a148c7fbe3bfc923",
+      "event_hash": "fd57dbf4f35d5bea31d91d583fab8eb12764fd6f0262c8f58b79bd1f3f56c556"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "venue-rental-contract-template-free-to-use-juro-2f4f670c7f10",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fd57dbf4f35d5bea31d91d583fab8eb12764fd6f0262c8f58b79bd1f3f56c556",
+      "event_hash": "3504982892a220784796fa876e2cbb1e4b69057cf6ede6b91d76ccbc9e899967"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "venue-rental-contract-template-free-to-use-juro-2f4f670c7f10",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3504982892a220784796fa876e2cbb1e4b69057cf6ede6b91d76ccbc9e899967",
+      "event_hash": "b2eb95691a2e467694701a936144bb80830941cc3e975acd1636f5d9c58c03fa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "why-temple-law-moved-to-flat-fee-legal-pricing-clio-8ccc64c3b463",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b2eb95691a2e467694701a936144bb80830941cc3e975acd1636f5d9c58c03fa",
+      "event_hash": "85bb2537b16e9e4a14f2da3e11d9ce30967e1aabc72585565cc097ed08ec9f99"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.clio.com/blog/flat-legal-fees-and-subscription-pricing/"
+          }
+        ],
+        "idea_id": "why-temple-law-moved-to-flat-fee-legal-pricing-clio-8ccc64c3b463"
+      },
+      "previous_hash": "85bb2537b16e9e4a14f2da3e11d9ce30967e1aabc72585565cc097ed08ec9f99",
+      "event_hash": "f9b5f87267ea111460c00934d04b9bf5dabfcece97d28fd6fc0fdcef29140488"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "work-for-hire-agreement-template-free-to-use-juro-0dc89d1ce6b9",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f9b5f87267ea111460c00934d04b9bf5dabfcece97d28fd6fc0fdcef29140488",
+      "event_hash": "620da86edf356466d57e221b1f9a26e088dc02f9ca9c92559de9f789b694280c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:43:00.386148+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "work-for-hire-agreement-template-free-to-use-juro-0dc89d1ce6b9",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "620da86edf356466d57e221b1f9a26e088dc02f9ca9c92559de9f789b694280c",
+      "event_hash": "25a6b0634ffc9b36629631f71e8fea931fe582671d9aeaf067769e79afa49ed1"
     }
   ]
 }

@@ -8374,6 +8374,1091 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "compare-subscription-plan-features-help-center-904abfc61e55",
+      "title": "Compare subscription plan features - Help Center",
+      "primary_keyword": "compare subscription plan features help center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/articles/9715033-compare-subscription-plan-features"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pandadoc-free-plan-guide-help-center-4c0e064120fb",
+      "title": "PandaDoc Free plan guide - Help center",
+      "primary_keyword": "pandadoc free plan guide help center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/articles/9715030-pandadoc-free-plan-guide"
+      ],
+      "official_source_urls": [
+        "https://support.pandadoc.com/en/articles/9715030-pandadoc-free-plan-guide"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "your-guide-to-the-pandadoc-14-day-trial-what-s-included-and-cb4b8f33af7d",
+      "title": "Your guide to the PandaDoc 14-day trial: What's included and ...",
+      "primary_keyword": "your guide to the pandadoc 14 day trial what s included and",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/pandadoc-trial-guide/"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/blog/pandadoc-trial-guide/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pandadoc-s-free-esign-plan-vs-free-14-day-trial-help-center-d4fbf0b379da",
+      "title": "PandaDoc's Free eSign plan vs Free 14-day trial | Help Center",
+      "primary_keyword": "pandadoc s free esign plan vs free 14 day trial help center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/articles/11379752-pandadoc-s-free-esign-plan-vs-free-14-day-trial"
+      ],
+      "official_source_urls": [
+        "https://support.pandadoc.com/en/articles/11379752-pandadoc-s-free-esign-plan-vs-free-14-day-trial"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pandadoc-api-pricing-plans-for-your-business-needs-dbf232c28662",
+      "title": "PandaDoc API: Pricing & Plans for your business needs",
+      "primary_keyword": "pandadoc api pricing plans for your business needs",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/developer-api/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/developer-api/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pandadoc-review-features-pricing-plans-pros-and-cons-e42369128891",
+      "title": "PandaDoc Review: Features, Pricing, Plans, Pros and Cons",
+      "primary_keyword": "pandadoc review features pricing plans pros and cons",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/pandadoc-review/"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/blog/pandadoc-review/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "simple-quoting-on-free-and-starter-plan-help-center-a1d8024dab65",
+      "title": "Simple Quoting on Free and Starter Plan | Help Center",
+      "primary_keyword": "simple quoting on free and starter plan help center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/articles/17029521-simple-quoting-on-free-and-starter-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-table-help-center-pandadoc-b29f1c905792",
+      "title": "Pricing Table | Help Center - PandaDoc",
+      "primary_keyword": "pricing table help center pandadoc",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/collections/10117448-pricing-table"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "boost-revenue-with-pricing-quoting-strategies-pandadoc-985645089fda",
+      "title": "Boost Revenue with Pricing & Quoting Strategies | PandaDoc",
+      "primary_keyword": "boost revenue with pricing quoting strategies pandadoc",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/pricing-quoting-strategy/"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/blog/pricing-quoting-strategy/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "document-api-pricing-seat-based-vs-usage-based-pandadoc-baf84ce43cf9",
+      "title": "Document API pricing: seat-based vs. usage-based | PandaDoc",
+      "primary_keyword": "document api pricing seat based vs usage based pandadoc",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/api-document-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/blog/api-document-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-tables-are-moving-to-quote-builder-at-no-cost-05f539b1ec75",
+      "title": "Pricing tables are moving to Quote builder, at no cost",
+      "primary_keyword": "pricing tables are moving to quote builder at no cost",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pandadoc.com/en/articles/14019817-pricing-tables-are-moving-to-quote-builder-at-no-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "remote-online-notary-in-tennessee-pandadoc-notary-edf0ca328c14",
+      "title": "Remote Online Notary in Tennessee - PandaDoc Notary",
+      "primary_keyword": "remote online notary in tennessee pandadoc notary",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://notary.pandadoc.com/online-notarization-tennessee/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bundle-pricing-strategies-and-descriptions-for-various-7b293862dee7",
+      "title": "Bundle Pricing Strategies and Descriptions for Various ...",
+      "primary_keyword": "bundle pricing strategies and descriptions for various",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/cpq-bundle-pricing-strategy/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-most-common-construction-contract-types-ironclad-a5e5d9a87a20",
+      "title": "The Most Common Construction Contract Types | Ironclad",
+      "primary_keyword": "the most common construction contract types ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/construction-contract-types"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/resources/articles/construction-contract-types"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-much-does-contract-management-software-cost-ironclad-af2dbd3173f7",
+      "title": "How Much Does Contract Management Software Cost? - Ironclad",
+      "primary_keyword": "how much does contract management software cost ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/how-much-does-contract-management-software-cost"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/how-much-does-contract-management-software-cost"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "resource-center-helpful-tools-to-power-your-contracting-5f189918b85f",
+      "title": "Resource Center: Helpful Tools to Power Your Contracting ...",
+      "primary_keyword": "resource center helpful tools to power your contracting",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "retrieve-token-user-info-55f8ce6f423d",
+      "title": "Retrieve Token User Info",
+      "primary_keyword": "retrieve token user info",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.ironcladapp.com/reference/oauth-userinfo-1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-smart-way-to-select-contract-types-in-2026-ironclad-0cb3720c9f96",
+      "title": "The Smart Way to Select Contract Types in 2026 | Ironclad",
+      "primary_keyword": "the smart way to select contract types in 2026 ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/smart-way-to-select-contract-types"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/resources/articles/smart-way-to-select-contract-types"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "outsourcing-contracts-choose-the-right-model-for-your-6c548cebcdef",
+      "title": "Outsourcing Contracts: Choose the Right Model for Your ...",
+      "primary_keyword": "outsourcing contracts choose the right model for your",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contracts/outsourcing-contracts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-contract-management-faq-ironclad-e208b0797b63",
+      "title": "What Is Contract Management? FAQ - Ironclad",
+      "primary_keyword": "what is contract management faq ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/what-is-contract-management"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/what-is-contract-management"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "contract-renewals-realize-the-potential-ironclad-34f3e380d01b",
+      "title": "Contract Renewals: Realize the Potential - Ironclad",
+      "primary_keyword": "contract renewals realize the potential ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contract-process/contract-renewals"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contract-process/contract-renewals"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-audit-supplier-auto-renewals-so-they-don-t-catch-you-e7124bea2373",
+      "title": "How to Audit Supplier Auto-renewals (So They Don’t Catch You ...",
+      "primary_keyword": "how to audit supplier auto renewals so they don t catch you",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/auditing-supplier-auto-renewals"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "restructure-your-lifecycle-data-english-united-states-49c271505d7d",
+      "title": "Restructure Your Lifecycle Data | English (United States ...",
+      "primary_keyword": "restructure your lifecycle data english united states",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.ironcladapp.com/en-us/articles/18171262-restructure-your-lifecycle-data"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introducing-ask-ironclad-new-ai-help-agent-d9fe2847a468",
+      "title": "Introducing Ask Ironclad: New AI Help Agent",
+      "primary_keyword": "introducing ask ironclad new ai help agent",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.ironcladapp.com/discussion/9761/introducing-ask-ironclad-new-ai-help-agent"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "renewal-order-forms-retain-more-customers-ironclad-3ec02e52f45b",
+      "title": "Renewal Order Forms: Retain More Customers | Ironclad",
+      "primary_keyword": "renewal order forms retain more customers ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contracts/renewal-order-form"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contracts/renewal-order-form"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-s-new-at-ironclad-q3-2024-5ca3ad7c359f",
+      "title": "What’s New at Ironclad – Q3 2024",
+      "primary_keyword": "what s new at ironclad q3 2024",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/webinars/q3-2024-whats-new-webinar"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "are-autorenewal-contracts-legal-ironclad-bcdb8d812fbe",
+      "title": "Are Autorenewal Contracts Legal? - Ironclad",
+      "primary_keyword": "are autorenewal contracts legal ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/are-autorenewal-contracts-legal"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contract-management/are-autorenewal-contracts-legal"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-and-plans-to-fit-your-needs-ironclad-05b76405bb18",
+      "title": "Pricing and Plans to Fit Your Needs | Ironclad",
+      "primary_keyword": "pricing and plans to fit your needs ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-contracts-what-to-know-before-executing-ironclad-4cee12af2406",
+      "title": "Enterprise Contracts: What to Know Before Executing - Ironclad",
+      "primary_keyword": "enterprise contracts what to know before executing ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contracts/enterprise-contract"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contracts/enterprise-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "the-top-clm-for-enterprises-ironclad-d35b2d7eab83",
+      "title": "The Top CLM for Enterprises | Ironclad",
+      "primary_keyword": "the top clm for enterprises ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/why/enterprise-class"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "negotiating-saas-contracts-ironclad-fd5bc1a0ca44",
+      "title": "Negotiating SaaS Contracts | Ironclad",
+      "primary_keyword": "negotiating saas contracts ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contract-process/negotiating-saas-contracts"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contract-process/negotiating-saas-contracts"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-is-an-enterprise-license-agreement-ironclad-0826a4cf17e7",
+      "title": "What Is An Enterprise License Agreement? | Ironclad",
+      "primary_keyword": "what is an enterprise license agreement ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contracts/enterprise-license-agreement"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/journal/contracts/enterprise-license-agreement"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "a-clm-cost-breakdown-planning-your-investment-for-maximum-d7147a469356",
+      "title": "A CLM Cost Breakdown: Planning Your Investment for Maximum ...",
+      "primary_keyword": "a clm cost breakdown planning your investment for maximum",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:04.599781+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/clm-cost-breakdown"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ironcladapp-com-96bcdfe46c90",
+      "title": "ironcladapp.com",
+      "primary_keyword": "ironcladapp com",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/wp-json/wp/v2/pages/102"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "community-ironcladapp-com-5d2dfe007488",
+      "title": "community.ironcladapp.com",
+      "primary_keyword": "community ironcladapp com",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.ironcladapp.com/api/v2/themes/1/assets/footer.html?v=4162432068-6a6129d4"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-orders-what-they-are-and-how-to-manage-them-ce7e8587c24d",
+      "title": "Change Orders: What They Are and How to Manage Them",
+      "primary_keyword": "change orders what they are and how to manage them",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/journal/contracts/change-orders"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-s-new-at-ironclad-october-2026-90ecb0a0d003",
+      "title": "What’s New at Ironclad – October 2026",
+      "primary_keyword": "what s new at ironclad october 2026",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/webinars/whats-new-ironclad-october-2026"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "procurement-teams-7-strategies-to-control-spend-boost-d3f60f35f09f",
+      "title": "Procurement Teams: 7 Strategies to Control Spend & Boost ...",
+      "primary_keyword": "procurement teams 7 strategies to control spend boost",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/guides/strategies-for-controlling-spend-boosting-visibility-procurement"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "guides-archives-ironclad-1f1ccfdaa595",
+      "title": "Guides Archives | Ironclad",
+      "primary_keyword": "guides archives ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/type/guides"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "get-started-with-ironclad-ironclad-academy-f2efcea197e0",
+      "title": "Get Started with Ironclad - Ironclad Academy",
+      "primary_keyword": "get started with ironclad ironclad academy",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://academy.ironcladapp.com/courses/live-training-introduction-to-ironclad?courseId=006246d9-626a-4f08-90eb-d312034ffb61"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "does-agent-usage-in-demo-accounts-use-ai-credits-9b2dc9dc39cd",
+      "title": "Does Agent Usage in Demo Accounts Use AI Credits?",
+      "primary_keyword": "does agent usage in demo accounts use ai credits",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.ironcladapp.com/en-us/articles/18170607-does-agent-usage-in-demo-accounts-use-ai-credits"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-template-tagging-english-united-states-help-center-348c53d5c8e1",
+      "title": "Manage Template Tagging | English (United States) Help Center",
+      "primary_keyword": "manage template tagging english united states help center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.ironcladapp.com/en-us/articles/18171334-manage-template-tagging"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "retrieve-a-signer-by-signer-id-e7699d1455c7",
+      "title": "Retrieve a Signer by Signer ID",
+      "primary_keyword": "retrieve a signer by signer id",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickwrap-developer.ironcladapp.com/reference/retrieve-a-signer-by-signer-id-1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-plaid-turned-ironclad-into-a-third-party-risk-management-tool-654f6ef4fb76",
+      "title": "How Plaid Turned Ironclad Into a Third Party Risk Management Tool",
+      "primary_keyword": "how plaid turned ironclad into a third party risk management tool",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/customer-stories/plaid"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "overview-developer-ironcladapp-com-02e027127979",
+      "title": "Overview - developer.ironcladapp.com",
+      "primary_keyword": "overview developer ironcladapp com",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.ironcladapp.com/docs/overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "legal-operations-dashboards-what-to-track-and-why-ironclad-ac1a1e41f7c8",
+      "title": "Legal Operations Dashboards: What to Track and Why | Ironclad",
+      "primary_keyword": "legal operations dashboards what to track and why ironclad",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://ironcladapp.com/resources/articles/legal-operations-dashboards"
+      ],
+      "official_source_urls": [
+        "https://ironcladapp.com/resources/articles/legal-operations-dashboards"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-legal-insights-data-and-analytics-are-you-reporting-out-22826c672fbc",
+      "title": "What Legal Insights/Data and Analytics are you reporting out ...",
+      "primary_keyword": "what legal insights data and analytics are you reporting out",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.ironcladapp.com/discussion/10229/what-legal-insights-data-and-analytics-are-you-reporting-out-to-your-exec-teams-boards"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "juro-ai-fair-usage-limits-aca1166b5039",
+      "title": "Juro | AI fair usage limits",
+      "primary_keyword": "juro ai fair usage limits",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/terms/ai-fair-usage-limits"
+      ],
+      "official_source_urls": [
+        "https://juro.com/terms/ai-fair-usage-limits"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "new-in-juro-product-release-updates-in-august-2026-5da068f3d33b",
+      "title": "New in Juro: product release updates in August 2026",
+      "primary_keyword": "new in juro product release updates in august 2026",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/product-updates/august-2026"
+      ],
+      "official_source_urls": [
+        "https://juro.com/product-updates/august-2026"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "statement-of-work-sow-template-free-to-use-juro-51f369b8ca84",
+      "title": "Statement of Work (SOW) template - free to use - Juro",
+      "primary_keyword": "statement of work sow template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/statement-of-work-sow"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lease-renewal-agreement-template-free-to-use-juro-fced17914f19",
+      "title": "Lease renewal agreement template - free to use - Juro",
+      "primary_keyword": "lease renewal agreement template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/lease-renewal-agreement"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "social-media-management-contract-template-free-to-use-juro-288643beb5db",
+      "title": "Social media management contract template - free to use - Juro",
+      "primary_keyword": "social media management contract template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/social-media-management-contract"
+      ],
+      "official_source_urls": [
+        "https://juro.com/contract-templates/social-media-management-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "the-playbook-the-blueprint-to-your-money-machine-juro-d5a21755ff5e",
+      "title": "The playbook: the blueprint to your money machine - Juro",
+      "primary_keyword": "the playbook the blueprint to your money machine juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/blog/sales-playbook-b2b-scaling"
+      ],
+      "official_source_urls": [
+        "https://juro.com/blog/sales-playbook-b2b-scaling"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "legal-operations-are-your-internal-clients-satisfied-69fd34099ad3",
+      "title": "Legal operations: are your internal clients satisfied?",
+      "primary_keyword": "legal operations are your internal clients satisfied",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:14.529636+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/blog/legal-operations-service-delivery"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "juro-pricing-that-works-for-all-teams-bb419ca40494",
+      "title": "Juro | Pricing that works for all teams",
+      "primary_keyword": "juro pricing that works for all teams",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://juro.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "temporary-employment-contract-template-free-to-use-juro-2f78e5309f0d",
+      "title": "Temporary employment contract template - free to use - Juro",
+      "primary_keyword": "temporary employment contract template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/temporary-employment-contract"
+      ],
+      "official_source_urls": [
+        "https://juro.com/contract-templates/temporary-employment-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "juro-api-documentation-cc53440bc34e",
+      "title": "Juro | API documentation",
+      "primary_keyword": "juro api documentation",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://api-docs.juro.com/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "venue-rental-contract-template-free-to-use-juro-2f4f670c7f10",
+      "title": "Venue rental contract template - free to use - Juro",
+      "primary_keyword": "venue rental contract template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/venue-rental-contract"
+      ],
+      "official_source_urls": [
+        "https://juro.com/contract-templates/venue-rental-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "free-actor-agreement-template-juro-d171505045bd",
+      "title": "Free Actor Agreement Template - Juro",
+      "primary_keyword": "free actor agreement template juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/actor-contract"
+      ],
+      "official_source_urls": [
+        "https://juro.com/contract-templates/actor-contract"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "speaker-agreement-template-free-to-use-juro-com-330751a79875",
+      "title": "Speaker agreement template - free to use - juro.com",
+      "primary_keyword": "speaker agreement template free to use juro com",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/speaker-agreement"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "catering-contract-template-free-to-use-juro-7a3e61f3dbce",
+      "title": "Catering contract template - free to use - Juro",
+      "primary_keyword": "catering contract template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/catering-contract"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lp-juro-com-0e34d06c0572",
+      "title": "LP - juro.com",
+      "primary_keyword": "lp juro com",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/lp"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "15-best-docusign-alternatives-in-2027-with-pricing-jurojuro-negotiate--b5a937e113c4",
+      "title": "15 best Docusign alternatives in 2027 (with pricing) | JuroJuro | Negotiate contracts",
+      "primary_keyword": "15 best docusign alternatives in 2027 with pricing jurojuro negotiate contracts",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/learn/docusign-alternatives"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "juro-negotiate-contracts-feb9a4a50d88",
+      "title": "Juro | Negotiate contracts",
+      "primary_keyword": "juro negotiate contracts",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/negotiate"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "work-for-hire-agreement-template-free-to-use-juro-0dc89d1ce6b9",
+      "title": "Work for hire agreement template - free to use - Juro",
+      "primary_keyword": "work for hire agreement template free to use juro",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/work-for-hire-agreement"
+      ],
+      "official_source_urls": [
+        "https://juro.com/contract-templates/work-for-hire-agreement"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "juro-the-chancery-lane-project-5919ec601568",
+      "title": "Juro | The Chancery Lane Project",
+      "primary_keyword": "juro the chancery lane project",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/blog/net-zero-contracts"
+      ],
+      "official_source_urls": [
+        "https://juro.com/blog/net-zero-contracts"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "end-user-license-agreement-template-free-to-use-cb1ffd541a9f",
+      "title": "End user license agreement template - free to use",
+      "primary_keyword": "end user license agreement template free to use",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://juro.com/contract-templates/end-user-license-agreement"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clio-platform-pricing-legal-ai-practice-management-8be113ad5193",
+      "title": "Clio Platform Pricing | Legal AI + Practice Management",
+      "primary_keyword": "clio platform pricing legal ai practice management",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/pricing/packages/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clio-legal-ai-software-pricing-plans-start-free-trial-67557f0d9019",
+      "title": "Clio Legal AI Software Pricing & Plans | Start Free Trial",
+      "primary_keyword": "clio legal ai software pricing plans start free trial",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clio-work-legal-ai-pricing-start-free-trial-8fb83947fe65",
+      "title": "Clio Work Legal AI Pricing | Start Free Trial",
+      "primary_keyword": "clio work legal ai pricing start free trial",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/work/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-clio-australia-4c5cb2363ce8",
+      "title": "Pricing - Clio Australia",
+      "primary_keyword": "pricing clio australia",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/au/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "law-firm-software-features-with-built-in-ai-clio-7b08d4bd6e60",
+      "title": "Law Firm Software Features With Built-In AI | Clio",
+      "primary_keyword": "law firm software features with built in ai clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/features/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "account-management-in-clio-grow-home-7f0f06fb09c7",
+      "title": "Account Management in Clio Grow – Home",
+      "primary_keyword": "account management in clio grow home",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clio.com/hc/en-us/articles/40024979233819-Account-Management-in-Clio-Grow"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-clio-licences-and-users-home-55900e22e42c",
+      "title": "Manage Clio Licences and Users – Home",
+      "primary_keyword": "manage clio licences and users home",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clio.com/hc/en-au/articles/55127426462619-Manage-Clio-Licences-and-Users"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rate-limits-clio-developer-documentation-0eb9f6b12204",
+      "title": "Rate Limits | Clio Developer Documentation",
+      "primary_keyword": "rate limits clio developer documentation",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.developers.clio.com/api-docs/clio-platform/rate-limits/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tips-to-elevate-your-billing-in-clio-a747086048fd",
+      "title": "Tips to Elevate Your Billing in Clio",
+      "primary_keyword": "tips to elevate your billing in clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/blog/tips-to-elevate-your-billing-in-clio/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-account-and-payment-information-in-clio-manage-22d369098c4b",
+      "title": "Manage Account and Payment Information in Clio Manage",
+      "primary_keyword": "manage account and payment information in clio manage",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clio.com/hc/en-150/articles/11268277839771-Manage-Account-and-Payment-Information-in-Clio-Manage"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clio-manage-revenue-reports-home-c1a2b8fed98d",
+      "title": "Clio Manage Revenue Reports – Home",
+      "primary_keyword": "clio manage revenue reports home",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clio.com/hc/en-us/articles/14352205073051-Clio-Manage-Revenue-Reports"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "why-temple-law-moved-to-flat-fee-legal-pricing-clio-8ccc64c3b463",
+      "title": "Why Temple Law Moved to Flat Fee Legal Pricing | Clio",
+      "primary_keyword": "why temple law moved to flat fee legal pricing clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-26T01:42:22.554362+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/blog/flat-legal-fees-and-subscription-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
