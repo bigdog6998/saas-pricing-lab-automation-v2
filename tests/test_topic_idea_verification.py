@@ -68,7 +68,7 @@ def test_rejects_navigation_only_pricing_content_without_hard_evidence():
         return {
             "source_url": url,
             "checked_at": "2026-12-25T12:00:00Z",
-            "content": "Vendor pricing plans. Billing options and monthly annual subscription information.",
+            "content": "Vendor pricing plans. Billing options. Monthly and annual options.",
         }
 
     try:
