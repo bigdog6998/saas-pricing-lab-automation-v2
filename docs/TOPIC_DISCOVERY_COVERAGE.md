@@ -43,3 +43,8 @@ The 82-job queue represents about 20.5 days at four article opportunities per da
 ## December 26, 2026 — discovery-stage pricing-intent filter
 
 PR #347 adds an early catalogue-admission filter using the same `idea_has_pricing_intent` policy already required by official-source verification. Generic product-overview and customer-story leads are therefore rejected before they consume catalogue space or later verification capacity. The cycle report records `pricing_intent_rejections` separately from unsafe-URL and metadata-conversion rejections. This does not promote any lead to verified status and does not create or execute article jobs.
+
+
+## Search-outage fallback for explicitly curated pricing paths
+
+When external search backends return no usable publisher URLs, discovery may retain one URL from the curated seed configuration for the matching vendor, but only when that seed explicitly names a pricing, plans, rates, or billing path. The fallback is logged as `curated_seed_url_fallback` and remains an unverified candidate. It does not count as a successful search query, does not use search snippets as evidence, and does not bypass official-domain ownership, page relevance, independent pricing-signal, hard-evidence, duplicate, or overlap checks. At most one fallback candidate per vendor domain is admitted in a discovery pass. If no explicit curated pricing path exists, the query remains a recorded failure. This recovery path is intended to preserve vetted leads during search-provider outages, not to manufacture article jobs.
