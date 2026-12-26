@@ -34,7 +34,9 @@ PRICING_INTENT_PATTERN = re.compile(
     r"costs?(?!\s+(?:management|optimization|optimisation|strategy|strategies))|"
     r"licensing|licenses?|"
     r"per[- ](?:seat|user|month|year|site|license|api call|row|record|event|gb)|"
-    r"free[- ](?:plan|trial)|usage[- ]based pricing|"
+    r"free[- ](?:plan|trial)|"
+    r"free[- ]vs[- ]paid[- ]plans?|plans?\s+comparisons?|"
+    r"compare\s+(?:the\s+)?plans?|usage[- ]based pricing|"
     r"(?:subscription|site|product|service)\s+plans?|"
     r"billing(?!\s+(?:settings|updates|support|help))(?!\s+and\s+subscriptions)|"
     r"(?:ai|usage) credits)\b",

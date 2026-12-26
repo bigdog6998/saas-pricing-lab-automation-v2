@@ -19,9 +19,9 @@ The discovery catalogue uses **208 curated vendor/product search seeds across 26
 
 ## How the system uses these searches
 
-- The keyless cycle runs four times per week (Monday, Wednesday, Friday, and Saturday at 04:23 UTC), with four discovery passes and four verification passes per run.
+- The full keyless discovery, verification, and queue-replenishment cycle runs daily at 04:23 UTC, with four discovery passes and four verification passes per run. The separate lightweight rolling-discovery workflow remains manual-only.
 - Generated buyer-intent searches use the vendor's full domain rather than a possibly stale or incorrect pricing URL path. Each discovery pass uses eight queries and can collect up to eight results per query, with a hard cap of 64 results per pass.
-- Each run is bounded at 32 queries, 256 raw result slots, and 120 verification checks. At four runs per week, the theoretical ceilings are 128 queries, 1,024 raw result slots, and 480 verification checks. These are limits, not guaranteed yields.
+- Each run is bounded at 32 queries, 256 raw result slots, and 120 verification checks. At seven runs per week, the theoretical ceilings are 224 queries, 1,792 raw result slots, and 840 verification checks. These are limits, not guaranteed yields.
 - Generated searches exclude common job-board terms, and the discovery adapter filters job-posting hosts, application routes, and job-application titles before catalogue insertion. The discovery runner requires explicit pricing intent in the primary keyword; the queue builder repeats this gate. Generic cost-management/optimization and account-billing administration topics are excluded. Titles with more than two title/brand separators are treated as likely concatenated search results and rejected both at discovery and queue promotion. Rejected non-pricing candidates are counted separately from URL/conversion rejections. Search results are still unverified leads. They do not become runnable article jobs until official vendor ownership, page relevance, pricing evidence, and duplicate/overlap checks pass.
 - The discovery cursor rotates through the query pool. Adding new curated seeds or templates expands the pool without rewriting old cursor history.
 - TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true allows only audited, currently validated, non-overlapping ideas to enter the active queue. The separate six-hour article workflow remains disabled unless its own gate is explicitly enabled.
@@ -37,7 +37,12 @@ The expanded seed catalogue adds 79 official vendor root domains to the curated 
 
 The latest completed keyless cycle (#21) attempted 32 queries and succeeded on 20, yielding 96 usable results. Twenty-eight ideas passed discovery conversion, 72 were rejected by the pricing-intent filter, and 20 were added to the catalogue. The verifier checked 20 ideas: 14 passed and six remained awaiting sources. Five jobs were added, taking the queue from 82 to 87 before the stricter PR #355 queue gate was merged. The candidate builder produced 96 candidates overall; 91 were held by queue/progress, duplicate, registry, or overlap checks. Only five distinct jobs were added. The catalogue contains 956 ideas.
 
-The 87-job queue represents about 21.75 days at four article opportunities per day. Five additions per cycle across four weekly cycles supplies 20 jobs against 28 consumed, so the 90-day backtest shows an eventual shortfall. The next cycle will re-evaluate the queue under the stricter primary-keyword rule; a direct audit found five current entries that fail it, so the exact post-replenishment count depends on eligible replacements. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
+The 87-job queue represents about 21.75 days at four article opportunities per day. Under the former four-times-weekly schedule, five additions per cycle supplied only 20 jobs against 28 consumed. PR #360 changed the full cycle to daily; its deterministic 90-day scenario with five additions per day against four article opportunities per day passed CI. This is a modeled supply case, not proof that live discovery will sustain five accepted additions every day. The next cycle will re-evaluate the queue under the stricter primary-keyword rule; a direct audit found five current entries that fail it, so the exact post-replenishment count depends on eligible replacements. Discovery remains keyless and separate from article execution, Gemini spending, WordPress drafts, and publishing.
+
+
+## December 26, 2026 — daily topic replenishment
+
+PR #360 schedules the full keyless discovery, official-source verification, and queue-replenishment workflow daily at 04:23 UTC. Each cycle retains four discovery and four verification passes, the 120-job cap, strict source/evidence checks, and duplicate/progress protections. It does not execute article jobs, call Gemini, contact WordPress, or publish. The separate six-hour article runner remains disabled. The daily schedule is intended to supply up to 35 jobs/week against 28 article opportunities; actual accepted yield must be monitored after strict queue revalidation.
 
 
 ## December 26, 2026 — discovery-stage pricing-intent filter
@@ -67,3 +72,9 @@ The curated active article queue is also checked against the vendor-primary regi
 - PR #356 interleaves each buyer-intent template across the vendor seed list. The catalogue contains 143 unique vendor roots, so a typical eight-query template round can cover eight different vendors instead of using the entire pass on one vendor.
 - PR #357 rejects titles containing more than two title/brand separators at discovery and again at queue promotion. This catches malformed results where the search provider concatenates multiple unrelated page titles, while preserving normal titles with one or two separators.
 - The latest cycle predates these three changes. Its 87-job queue is a pre-revalidation count; the next replenishment must apply the stricter checks before the queue can be considered current.
+
+
+
+## Explicit plan-comparison intent
+
+The pricing-intent gate also recognizes clearly buyer-oriented phrases such as "free vs paid plans", "plan comparisons", and "compare plans". These phrases are not evidence by themselves: a candidate still must pass trusted-vendor ownership, page relevance, hard pricing evidence, independent pricing-signal groups, and duplicate/overlap checks. Generic feature comparisons and malformed concatenated titles remain ineligible.

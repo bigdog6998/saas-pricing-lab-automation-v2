@@ -209,3 +209,29 @@ def test_concatenated_search_title_cannot_become_a_pricing_job(tmp_path):
 
     assert jobs == []
     assert "concatenate multiple unrelated page titles" in held[0]["reason"]
+
+
+
+def test_azure_support_plan_comparison_noise_is_blocked_after_intent_match(tmp_path):
+    idea = _idea()
+    idea["title"] = (
+        "Enterprise Dev/Test | Microsoft AzureAzure Support Plans Comparison | "
+        "Microsoft AzureVisual Studio Enterprise Credit | Microsoft AzureAzure "
+        "EA Sponsorship Offer | Microsoft AzureAzure Local Pricing | Microsoft Azure"
+    )
+    idea["primary_keyword"] = (
+        "enterprise dev test microsoft azureazure support plans comparison "
+        "microsoft azurevisual studio enterprise"
+    )
+    idea["candidate_source_urls"] = [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/"
+    ]
+    idea["official_source_urls"] = list(idea["candidate_source_urls"])
+    audit, _ = _audit(tmp_path, idea["idea_id"])
+
+    jobs, held = build_validated_article_jobs(
+        {"version": 1, "ideas": [idea]}, audit
+    )
+
+    assert jobs == []
+    assert "concatenate multiple unrelated page titles" in held[0]["reason"]
