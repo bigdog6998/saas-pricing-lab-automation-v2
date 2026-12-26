@@ -62,9 +62,12 @@ the auditor with deterministic mocked responses.
 
 ## Release status
 
-The feature is under test in a pull request. It is not enabled on the production
-schedule, does not publish to WordPress, and must pass repository CI and human
-review before any release decision.
+The independent evidence audit and deterministic source checks are integrated in
+`main`; pull-request CI exercises the model-facing stages with deterministic mocks.
+This validates local control flow and response handling, not live Gemini availability
+or semantic accuracy. A controlled live Gemini rehearsal remains a separate release
+gate and requires explicit owner approval. No production schedule, WordPress draft
+write, or public publishing is enabled by these checks.
 
 
 ## Coordinated specialist review
