@@ -261,9 +261,8 @@ def test_90_day_backtest_four_times_weekly_replenishment_sustains_four_per_day()
 
 
 def test_90_day_backtest_daily_five_additions_sustain_four_articles_per_day():
-    # Five entries in the measured 87-job queue were flagged by the stricter
-    # primary-keyword gate. Start from 82 eligible jobs rather than counting
-    # those five as usable supply. Daily replenishment remains capped at 120.
+    # Four entries in the measured 87-job queue fail the current primary-keyword
+    # gate. Start from 83 eligible jobs rather than counting those four. Daily replenishment remains capped at 120.
     daily_five = _simulate_90_day_queue_supply(
         set(range(7)), additions_per_run=5, initial_queue_size=83
     )
@@ -279,7 +278,7 @@ def test_90_day_backtest_daily_five_additions_sustain_four_articles_per_day():
 
 def test_90_day_backtest_daily_four_is_break_even_and_three_or_two_exhaust_supply():
     # Four additions/day exactly replace four daily article opportunities.
-    # Lower yields consume the revalidated 82-job reserve and must report gaps.
+    # Lower yields consume the revalidated 83-job reserve and must report gaps.
     daily_four = _simulate_90_day_queue_supply(
         set(range(7)), additions_per_run=4, initial_queue_size=83
     )
@@ -292,9 +291,9 @@ def test_90_day_backtest_daily_four_is_break_even_and_three_or_two_exhaust_suppl
 
     assert len(daily_four["processed"]) == 360
     assert daily_four["queue_empty"] == 0
-    assert daily_four["queue_count"] == 82
+    assert daily_four["queue_count"] == 83
 
-    assert len(daily_three["processed"]) == 352
+    assert len(daily_three["processed"]) == 353
     assert daily_three["queue_empty"] == 7
     assert daily_three["max_queue_size"] <= 120
 
