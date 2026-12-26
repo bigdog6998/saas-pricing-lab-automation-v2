@@ -53,3 +53,8 @@ When external search backends return no usable publisher URLs, discovery may ret
 ## Notion official pricing-domain correction
 
 Notion's current official pricing page is published on `notion.com`, so that root is included in the vendor-primary registry alongside the legacy `notion.so` root. The brand alias remains Notion. This is a publisher-role classification only; the page must still pass the normal official-source, relevance, and pricing-evidence checks. The source-role policy version is incremented to invalidate stale cached source classifications.
+
+
+## Active-queue vendor registry consistency
+
+The curated active article queue is also checked against the vendor-primary registry, not just the rotating discovery seeds. Airtable's official pricing page is on `airtable.com/pricing`, so `airtable.com` is registered alongside the existing queue vendors. The source-role policy version is incremented to invalidate stale source classifications. The regression suite now checks both the discovery seed roots and every active queue vendor root.

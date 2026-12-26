@@ -410,3 +410,30 @@ def test_default_ddgs_backends_are_supported_by_pinned_version():
     assert "bing" not in SEARCH_BACKENDS
     assert "google" not in SEARCH_BACKENDS
     assert "yandex" not in SEARCH_BACKENDS
+
+
+def test_real_curated_seed_pool_recovers_explicit_pricing_urls_during_search_outage(tmp_path):
+    result = run_discovery_batch(
+        lambda query: (_ for _ in ()).throw(RuntimeError("search providers unavailable")),
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-26T12:00:00Z",
+    )
+
+    catalogue = json.loads((tmp_path / "ideas.json").read_text())
+    assert result["queries_attempted"] == 8
+    assert result["queries_succeeded"] == 0
+    assert result["curated_seed_url_fallbacks"] > 0
+    assert result["all_queries_failed"] is True
+    assert result["no_usable_discovery_leads"] is False
+    assert result["ideas_added"] == result["curated_seed_url_fallbacks"]
+    assert all(
+        "/pricing" in idea["candidate_source_urls"][0]
+        for idea in catalogue["ideas"]
+    )
+    assert all(idea["status"] == "proposed" for idea in catalogue["ideas"])
+    assert result["article_jobs_created"] == 0
+    assert result["paid_model_calls"] == 0
+    assert result["wordpress_actions"] == 0
+
