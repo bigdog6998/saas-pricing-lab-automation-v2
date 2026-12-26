@@ -37,6 +37,7 @@ def test_article_queue_accepts_full_120_job_monthly_capacity():
             "topic_id": f"crm-pricing-{index}",
             "title": f"CRM Vendor {index} Pricing Guide",
             "primary_keyword": f"CRM Vendor {index} pricing",
+            "research_prompt": "Research official vendor pricing and product documentation. " * 25,
         }
         for index in range(120)
     ]
