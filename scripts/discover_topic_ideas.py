@@ -244,7 +244,7 @@ def _curated_pricing_seed_index(seeds):
         for query in category.get("queries", []):
             if not isinstance(query, str):
                 continue
-            match = re.search(r"(?:^|\\s)site:([^\\s]+)", query, flags=re.IGNORECASE)
+            match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
             if not match:
                 continue
             target = match.group(1).strip().rstrip("/")
@@ -261,7 +261,7 @@ def _curated_pricing_seed_index(seeds):
                 continue
             hostname = host.casefold().removeprefix("www.")
             description = (query[:match.start()] + " " + query[match.end():]).strip()
-            description = re.sub(r"\\s+", " ", description)
+            description = re.sub(r"\s+", " ", description)
             brand = hostname.split(".", 1)[0].replace("-", " ").title()
             title = description if brand.casefold() in description.casefold() else f"{brand} {description}"
             title = title[:300].strip()
@@ -277,7 +277,7 @@ def _curated_seed_url_candidate(query, index):
     """Return one stable, explicitly curated pricing URL as an unverified lead."""
     if not isinstance(query, str):
         return None
-    match = re.search(r"(?:^|\\s)site:([^\\s]+)", query, flags=re.IGNORECASE)
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
     if not match:
         return None
     hostname = match.group(1).split("/", 1)[0].casefold().removeprefix("www.")
