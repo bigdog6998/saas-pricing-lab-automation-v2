@@ -8,7 +8,7 @@ def fake_fetch(url, approved_domains):
     return {
         "source_url": url,
         "checked_at": "2026-12-25T12:00:00Z",
-        "content": "Vendor pricing plans and billing options. Monthly and annual subscriptions per user.",
+        "content": "Vendor pricing plans and billing options. Starter costs $20 per user per month. Monthly and annual subscriptions are available.",
     }
 
 
@@ -32,7 +32,11 @@ def test_rejects_search_result_from_untrusted_domain():
 
 
 def test_idea_verification_returns_report_and_requires_unique_vendor_mapping():
-    idea = {"candidate_source_urls": ["https://acme.example/pricing"]}
+    idea = {
+        "title": "Acme Pricing Plans and Billing",
+        "primary_keyword": "acme pricing per user",
+        "candidate_source_urls": ["https://acme.example/pricing"],
+    }
     result = verify_idea_vendor_sources(
         idea, {"Acme": "acme.example"}, fake_fetch
     )
@@ -42,3 +46,64 @@ def test_idea_verification_returns_report_and_requires_unique_vendor_mapping():
         idea, {"Acme": "acme.example", "Acme duplicate": "acme.example"}, fake_fetch
     )
     assert ambiguous["passed"] is False
+
+
+
+def test_rejects_non_pricing_idea_even_when_vendor_page_contains_pricing_signals():
+    idea = {
+        "title": "4 Security Stipulations to Demand - LinkSquares",
+        "primary_keyword": "4 security stipulations linksquares",
+        "candidate_source_urls": ["https://linksquares.com/inhouse-insights/4-security-stipulations-to-demand/"],
+    }
+    result = verify_idea_vendor_sources(
+        idea, {"LinkSquares": "linksquares.com"}, fake_fetch
+    )
+    assert result["passed"] is False
+    assert result["official_source_urls"] == []
+    assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
+
+
+def test_rejects_navigation_only_pricing_content_without_hard_evidence():
+    def navigation_fetch(url, approved_domains):
+        return {
+            "source_url": url,
+            "checked_at": "2026-12-25T12:00:00Z",
+            "content": "Vendor pricing plans and billing options are available in monthly and annual formats for different customers.",
+        }
+
+    try:
+        verify_official_vendor_page(
+            "https://acme.example/pricing", "acme.example", navigation_fetch
+        )
+    except ValueError as error:
+        assert "explicit pricing evidence" in str(error)
+    else:
+        raise AssertionError("Navigation-only pricing terms must not pass")
+
+
+def test_rejects_marketplace_and_user_generated_pricing_pages():
+    for url in (
+        "https://www.framer.com/marketplace/components/pricing-selector/",
+        "https://webflow.com/made-in-webflow/pricing-table",
+        "https://community.webflow.com/ask-answer/pricing-changes",
+    ):
+        try:
+            verify_official_vendor_page(url, "framer.com" if "framer" in url else "webflow.com", fake_fetch)
+        except ValueError as error:
+            assert "not authoritative pricing sources" in str(error)
+        else:
+            raise AssertionError("Marketplace or user-generated page must be rejected")
+
+
+def test_source_url_path_alone_cannot_establish_pricing_intent():
+    idea = {
+        "title": "Acme Customer Platform Overview",
+        "primary_keyword": "acme customer platform",
+        "candidate_source_urls": ["https://acme.example/pricing"],
+    }
+    result = verify_idea_vendor_sources(
+        idea, {"Acme": "acme.example"}, fake_fetch
+    )
+    assert result["passed"] is False
+    assert result["official_source_urls"] == []
+    assert "does not explicitly identify a pricing topic" in result["failures"][0]["reason"]
