@@ -808,6 +808,36 @@
         "https://www.salesforce.com/sales/pricing/add-ons/?bc=OTH"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-crm-pricing-editions-forever-free-for-3-users-02b1ec7d87bf",
+      "title": "Zoho CRM Pricing & Editions | Forever Free for 3 Users",
+      "primary_keyword": "zoho crm pricing editions forever free for 3 users",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:04:08.872530+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-crm-plus-pricing-get-started-with-a-30-day-free-trial-006484647295",
+      "title": "Zoho CRM Plus Pricing | Get started with a 30-day free trial",
+      "primary_keyword": "zoho crm plus pricing get started with a 30 day free trial",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:04:08.872530+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/crmplus/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/crmplus/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }

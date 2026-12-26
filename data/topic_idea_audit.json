@@ -3918,6 +3918,164 @@
       },
       "previous_hash": "6a3818f1584ba70dc2eed4fe4f0e13de0c94e39f90c3753218d402de868f3674",
       "event_hash": "a87f631bbb864f7564a895e61e80477b44544ac3c655eb8f65b271beb71e6d54"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:04:08.872530+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "zoho-crm-pricing-editions-forever-free-for-3-users-02b1ec7d87bf",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a87f631bbb864f7564a895e61e80477b44544ac3c655eb8f65b271beb71e6d54",
+      "event_hash": "0a0072a079eb53b1a07a3fa40446859c39a37d17513abe11263aa863b73da3d3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:04:08.872530+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "zoho-crm-plus-pricing-get-started-with-a-30-day-free-trial-006484647295",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0a0072a079eb53b1a07a3fa40446859c39a37d17513abe11263aa863b73da3d3",
+      "event_hash": "4aa3ea20a7144bc0e5ac5e8d11f9704b84198514f18287f957716da43d3c5b22"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:08.872530+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "reason": "All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "4aa3ea20a7144bc0e5ac5e8d11f9704b84198514f18287f957716da43d3c5b22",
+      "event_hash": "0f7a7f295708c36532783c8734f7a863fdb7173be2afaf538d7d27ff243035b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing official CRM pricing tiers",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0f7a7f295708c36532783c8734f7a863fdb7173be2afaf538d7d27ff243035b0",
+      "event_hash": "bff100d6562a80c769e5bb7a6925ba61658c80e7035e4f1304432dbc5ce1d919"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:mailchimp.com/pricing official email marketing pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "bff100d6562a80c769e5bb7a6925ba61658c80e7035e4f1304432dbc5ce1d919",
+      "event_hash": "2e57659835eeedf3edcd98d6bbd8fed3203359c304ecb92536ad2c486ea0b901"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing official marketing automation pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2e57659835eeedf3edcd98d6bbd8fed3203359c304ecb92536ad2c486ea0b901",
+      "event_hash": "0f3d4e762c5f366c31a4a4c39fbc125f4e0e3a270aa1967379864db8ab226c1d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing official automation pricing tasks and limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0f3d4e762c5f366c31a4a4c39fbc125f4e0e3a270aa1967379864db8ab226c1d",
+      "event_hash": "49d478aea3f368dcee56e532c81992ba8ac42db74f5a0a94cc8a220c83519c48"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:chargebee.com/pricing official subscription billing pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "49d478aea3f368dcee56e532c81992ba8ac42db74f5a0a94cc8a220c83519c48",
+      "event_hash": "3175f8e0a4297f674914e16c5f7393e7b265d9526c679e6e9c6e54af642ccd1f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/pricing CRM and Sales Hub pricing plans",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3175f8e0a4297f674914e16c5f7393e7b265d9526c679e6e9c6e54af642ccd1f",
+      "event_hash": "58c5b1b0c1b860e38daece0ee38fbe4ccd52376828efc5c063ddf2599aacef83"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing Sales Cloud official pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "58c5b1b0c1b860e38daece0ee38fbe4ccd52376828efc5c063ddf2599aacef83",
+      "event_hash": "a45027ab0e31ea4f125651a015acf91b4c312136e6a5840033b5249b7d9dce12"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:04:17.459161+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm official Zoho CRM pricing plans",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a45027ab0e31ea4f125651a015acf91b4c312136e6a5840033b5249b7d9dce12",
+      "event_hash": "afe0400b9b353b92a49614aba4be5a418403dbc33ee97dc4ad9616ee9051756b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:04:24.007127+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "zoho-crm-plus-pricing-get-started-with-a-30-day-free-trial-006484647295",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "afe0400b9b353b92a49614aba4be5a418403dbc33ee97dc4ad9616ee9051756b",
+      "event_hash": "27e55d756d6534b54933eca36b401173874c059bbcf9428ac52529208fa2253f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:04:24.007127+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "zoho-crm-plus-pricing-get-started-with-a-30-day-free-trial-006484647295",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "27e55d756d6534b54933eca36b401173874c059bbcf9428ac52529208fa2253f",
+      "event_hash": "79679a5242be6e02c7f80b944e1adf9bf3e50041c8f7076d0bb210de03b04d83"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:04:24.007127+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "zoho-crm-pricing-editions-forever-free-for-3-users-02b1ec7d87bf",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "79679a5242be6e02c7f80b944e1adf9bf3e50041c8f7076d0bb210de03b04d83",
+      "event_hash": "45628f41069041973898a051c7ba18cbf240584e01f52511eced86c9f320bc36"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:04:24.007127+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "zoho-crm-pricing-editions-forever-free-for-3-users-02b1ec7d87bf",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "45628f41069041973898a051c7ba18cbf240584e01f52511eced86c9f320bc36",
+      "event_hash": "59de86deb9de3322faa4e1d55cbe60ab632339e8952093d3f0101e675f9bcdd2"
     }
   ]
 }
