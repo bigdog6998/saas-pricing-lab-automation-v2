@@ -43,7 +43,7 @@ An ongoing idea catalogue helps prevent the finite initial topic list from runni
 - Each manual run performs four bounded discovery passes (up to 32 rotating queries and 120 search-result records) followed by four bounded verification passes (up to 120 candidate checks). Actual counts depend on provider results, duplicate filtering, and available candidates. The workflow has a 55-minute timeout. If a restrictive site:path query returns no usable publisher URLs across the primary engines, discovery retries a broadened vendor-hostname query on at most two engines; fallback results remain unverified and must pass the same curated-domain and official-pricing checks.
 - Unverified candidates are prioritized ahead of already validated ideas. Failed/held checks retain a seven-day retry cooldown; successful validations are rechecked after 30 days. Saved community/forum URLs bypass the cooldown and are rechecked immediately.
 - A run saves catalogue, audit, and cursor state and uploads a combined per-pass report. It does not write `config/article_jobs.json`, execute article jobs, call Gemini, contact WordPress, or publish.
-- The workflow is manual-only. No six-hour schedule or automatic publishing is enabled.
+- The full-cycle workflow is scheduled daily at 04:23 UTC. It remains separate from the six-hour article workflow and performs no article execution, paid-model calls, WordPress actions, or publishing.
 
 ## Current verification and queue-proposal result
 
