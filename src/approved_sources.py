@@ -129,6 +129,9 @@ VENDOR_DOMAIN_BRAND_ALIASES = {
     "github.com": frozenset({"github", "copilot", "codespaces"}),
     "adobe.com": frozenset({"adobe", "creative cloud", "acrobat"}),
     "google.com": frozenset({"google", "workspace", "cloud"}),
+    "helpscout.com": frozenset({"help scout", "helpscout"}),
+    "ironcladapp.com": frozenset({"ironclad", "ironcladapp"}),
+    "konghq.com": frozenset({"kong", "konghq"}),
     "amazon.com": frozenset({"amazon", "aws"}),
     "google.com": frozenset({"google", "workspace"}),
 }
