@@ -1226,6 +1226,517 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "limits-api-zoho-crm-api-v8-46da29003f77",
+      "title": "Limits - API | Zoho CRM API | V8",
+      "primary_keyword": "limits api zoho crm api v8",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/api-limits.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/api-limits.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-are-b2b-sales-channels-types-and-examples-zoho-crm-825be75625a6",
+      "title": "What are B2B sales channels? Types and examples | Zoho CRM",
+      "primary_keyword": "what are b2b sales channels types and examples zoho crm",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/sales-channels.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "dashboards-for-apis-zoho-crm-api-v8-ae586549afa6",
+      "title": "Dashboards for APIs | Zoho CRM API | V8",
+      "primary_keyword": "dashboards for apis zoho crm api v8",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/dashboards.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/dashboards.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "scopes-zoho-crm-api-v8-869282053273",
+      "title": "Scopes | Zoho CRM API | V8",
+      "primary_keyword": "scopes zoho crm api v8",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/scopes.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "user-count-zoho-crm-api-v8-080ff3eefdd8",
+      "title": "User Count | Zoho CRM API | V8",
+      "primary_keyword": "user count zoho crm api v8",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/users-count.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "get-user-groups-api-zoho-crm-api-v8-acd66dfe3efc",
+      "title": "Get User Groups API | Zoho CRM API | V8",
+      "primary_keyword": "get user groups api zoho crm api v8",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/developer/docs/api/v8/get-user-groups.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-powered-enterprise-crm-edition-pricing-zoho-crm-d035adaeda23",
+      "title": "AI-Powered Enterprise CRM Edition - Pricing | Zoho CRM",
+      "primary_keyword": "ai powered enterprise crm edition pricing zoho crm",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-enterprise.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/zohocrm-pricing-enterprise.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-customer-relationship-management-crm-solution-569936114de6",
+      "title": "Enterprise Customer Relationship Management (CRM) Solution ...",
+      "primary_keyword": "enterprise customer relationship management crm solution",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/enterprise/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "feature-wise-comparison-of-zoho-crm-editions-zoho-crm-abe51ef4c639",
+      "title": "Feature-wise comparison of Zoho CRM Editions | Zoho CRM",
+      "primary_keyword": "feature wise comparison of zoho crm editions zoho crm",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/complete-feature-list.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/complete-feature-list.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "crm-comparison-find-the-best-crm-for-your-business-zoho-572d6ce6a70b",
+      "title": "CRM Comparison | Find the best CRM for your Business - Zoho",
+      "primary_keyword": "crm comparison find the best crm for your business zoho",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/crm/compare/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/crm/compare/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "get-started-with-hubspot-s-sales-software-36fea700ff8b",
+      "title": "Get Started With HubSpot's Sales Software",
+      "primary_keyword": "get started with hubspot s sales software",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/get-started?hsCtaTracking=38ec65c1-065f-44f5-bf36-65e08d537a29|e87358bd-13e6-4af6-b742-d011dc609746"
+      ],
+      "official_source_urls": [
+        "https://www.hubspot.com/products/sales?hsCtaTracking=38ec65c1-065f-44f5-bf36-65e08d537a29|e87358bd-13e6-4af6-b742-d011dc609746"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "sales-playbooks-software-hubspot-fd83833dc8d3",
+      "title": "Sales Playbooks Software | HubSpot",
+      "primary_keyword": "sales playbooks software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/playbooks?budget=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-professional-email-templates-for-business-hubspot-5eae6b234f4c",
+      "title": "Create Professional Email Templates for Business | HubSpot",
+      "primary_keyword": "create professional email templates for business hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/email-templates-sales?hubs_content=ir.hubspot.com%2F&hubs_content-cta=null"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "call-tracking-software-hubspot-7cd1dbacb910",
+      "title": "Call Tracking Software - HubSpot",
+      "primary_keyword": "call tracking software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/click-to-call?pix=5w_0_0"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "save-time-with-a-free-sales-email-template-builder-hubspot-f37677cfca59",
+      "title": "Save Time with a Free Sales Email Template Builder | HubSpot",
+      "primary_keyword": "save time with a free sales email template builder hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/email-templates-sales?gh_jid=4555874"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "boost-productivity-with-sales-automation-software-hubspot-54f421043c69",
+      "title": "Boost Productivity with Sales Automation Software | HubSpot",
+      "primary_keyword": "boost productivity with sales automation software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/sales-automation?param1=website-optimization"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "book-more-meetings-with-free-meeting-scheduler-hubspot-3fa3f712ce1a",
+      "title": "Book More Meetings with Free Meeting Scheduler | HubSpot",
+      "primary_keyword": "book more meetings with free meeting scheduler hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/schedule-meeting?hsCtaTracking=828f1e49-2fa8-4cc3-9824-cffdbb82d293|9c1223c8-9334-4006-bf5d-d0a34231c636"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "track-sales-progress-with-free-deal-pipeline-software-hubspot-f21b8eef0ff8",
+      "title": "Track Sales Progress with Free Deal Pipeline Software | HubSpot",
+      "primary_keyword": "track sales progress with free deal pipeline software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/deal-pipeline?lemon_open_in_external_browser=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hubspot-2d2e7f4eb86e",
+      "title": "HubSpot",
+      "primary_keyword": "hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/deal-pipeline?campaign+source-utm_source=tw"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "close-more-deals-with-free-email-tracking-software-hubspot-2466aabd28f5",
+      "title": "Close More Deals with Free Email Tracking Software | HubSpot",
+      "primary_keyword": "close more deals with free email tracking software hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/sales/email-tracking?sa=X&ved=2ahUKEwid6Oy72uzuAhVMRK0KHURgA8YQ9QF6BAgGEAI"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sales-crm-pipeline-management-software-pipedrive-d56d27dc550e",
+      "title": "Sales CRM & Pipeline Management Software | Pipedrive",
+      "primary_keyword": "sales crm pipeline management software pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pipedrive-api-v1-dev-references-billing-learn-test-3637afc825a1",
+      "title": "Pipedrive API v1 Dev References (Billing) - Learn - Test ...",
+      "primary_keyword": "pipedrive api v1 dev references billing learn test",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.pipedrive.com/docs/api/v1/Billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-s-new-in-pipedrive-plans-knowledge-base-pipedrive-3984c9d71670",
+      "title": "What’s new in Pipedrive plans? - Knowledge Base | Pipedrive",
+      "primary_keyword": "what s new in pipedrive plans knowledge base pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/new-pipedrive-plans"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/new-pipedrive-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "best-enterprise-crm-software-pipedrive-1a1afdd2ae75",
+      "title": "Best enterprise CRM software - Pipedrive",
+      "primary_keyword": "best enterprise crm software pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/crm/solutions/enterprise-crm-software"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-features-do-the-pipedrive-plans-have-a07dfb901b0e",
+      "title": "What features do the Pipedrive plans have?",
+      "primary_keyword": "what features do the pipedrive plans have",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-features-do-the-pipedrive-plans-have"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/what-features-do-the-pipedrive-plans-have"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-is-the-difference-between-annual-and-monthly-billing-in-f6064fe4cc53",
+      "title": "What is the difference between annual and monthly billing in ...",
+      "primary_keyword": "what is the difference between annual and monthly billing in",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-is-the-difference-between-annual-and-monthly-billing-in-pipedrive"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-happens-to-my-billing-when-i-change-my-billing-frequency-dff1503fefce",
+      "title": "What happens to my billing when I change my billing frequency?",
+      "primary_keyword": "what happens to my billing when i change my billing frequency",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-happens-to-my-billing-when-i-change-my-billing-frequency"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-mrr-how-to-calculate-mrr-pipedrive-950cd38bbaff",
+      "title": "What is MRR? | How to Calculate MRR | Pipedrive",
+      "primary_keyword": "what is mrr how to calculate mrr pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/blog/mrr"
+      ],
+      "official_source_urls": [
+        "https://www.pipedrive.com/en/blog/mrr"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "what-happens-to-my-billing-when-i-change-my-pipedrive-ea21d448bb22",
+      "title": "What happens to my billing when I change my Pipedrive ...",
+      "primary_keyword": "what happens to my billing when i change my pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-happens-to-my-billing-when-i-change-my-pipedrive-subscription-plan"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/what-happens-to-my-billing-when-i-change-my-pipedrive-subscription-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "campaigns-add-on-tiers-knowledge-base-pipedrive-9e5d1ddb3c70",
+      "title": "Campaigns: add-on tiers - Knowledge Base | Pipedrive",
+      "primary_keyword": "campaigns add on tiers knowledge base pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/campaigns-add-on-tiers"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/campaigns-add-on-tiers"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "simplify-revenue-management-and-growth-pipedriveusage-limits-in-pipedr-4a17f60d6fe3",
+      "title": "Simplify Revenue Management and Growth | PipedriveUsage limits in Pipedrive - Knowledge Base | PipedriveProjects: manage project health - Knowledge Base | Pipedrive",
+      "primary_keyword": "simplify revenue management and growth pipedriveusage limits in pipedrive knowledge base pipedriveprojects",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/blog/revenue-management"
+      ],
+      "official_source_urls": [
+        "https://www.pipedrive.com/en/blog/revenue-management"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "usage-limits-in-pipedrive-knowledge-base-pipedrive-ce9ba1caa587",
+      "title": "Usage limits in Pipedrive - Knowledge Base | Pipedrive",
+      "primary_keyword": "usage limits in pipedrive knowledge base pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/usage-limits-in-pipedrive"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/usage-limits-in-pipedrive"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "projects-manage-project-health-knowledge-base-pipedrive-868564f11962",
+      "title": "Projects: manage project health - Knowledge Base | Pipedrive",
+      "primary_keyword": "projects manage project health knowledge base pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/projects-manage-project-health"
+      ],
+      "official_source_urls": [
+        "https://support.pipedrive.com/en/article/projects-manage-project-health"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "support-pipedrive-com-e37b5f24ca5a",
+      "title": "support.pipedrive.com",
+      "primary_keyword": "support pipedrive com",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-is-the-difference-between-a-user-and-a-seat.md"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "get-count-of-billed-seats-for-account-api-pipedrive-a506351d7ca2",
+      "title": "Get count of billed seats for account - API - Pipedrive ...",
+      "primary_keyword": "get count of billed seats for account api pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://devcommunity.pipedrive.com/t/get-count-of-billed-seats-for-account/3977"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pipedrive-terms-of-service-4f78984d30b9",
+      "title": "Pipedrive Terms of Service",
+      "primary_keyword": "pipedrive terms of service",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/terms-of-service"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-software-sales-what-is-enterprise-sales-pipedrive-870459f38e79",
+      "title": "Enterprise Software Sales | What is Enterprise Sales - Pipedrive",
+      "primary_keyword": "enterprise software sales what is enterprise sales pipedrive",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.pipedrive.com/en/blog/enterprise-software-sales"
+      ],
+      "official_source_urls": [
+        "https://www.pipedrive.com/en/blog/enterprise-software-sales"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }

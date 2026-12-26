@@ -5406,6 +5406,1460 @@
       },
       "previous_hash": "50b8be430a738d558580390c64b38762ef8db2c440c7c8961e62bb4e04ff3c20",
       "event_hash": "eb7c2ed23921ef76d6178d78c92ecaf1a31a818bbc02874847cba4c98d8f4a93"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "limits-api-zoho-crm-api-v8-46da29003f77",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "eb7c2ed23921ef76d6178d78c92ecaf1a31a818bbc02874847cba4c98d8f4a93",
+      "event_hash": "8d9c232da4c8765ed2cc998a2fa5013a41e188b4fa6782f2eaa6c34ce2242fcd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-are-b2b-sales-channels-types-and-examples-zoho-crm-825be75625a6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8d9c232da4c8765ed2cc998a2fa5013a41e188b4fa6782f2eaa6c34ce2242fcd",
+      "event_hash": "d9a1968d03020946cc9a1a7ef747f47951416aead4edb22278f9ae8ac8a1f212"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "dashboards-for-apis-zoho-crm-api-v8-ae586549afa6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d9a1968d03020946cc9a1a7ef747f47951416aead4edb22278f9ae8ac8a1f212",
+      "event_hash": "a88f82f6f11d5ac24f5b6f1a05787995042185f588d5761b5c24c97e5c3d1fe7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "scopes-zoho-crm-api-v8-869282053273",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a88f82f6f11d5ac24f5b6f1a05787995042185f588d5761b5c24c97e5c3d1fe7",
+      "event_hash": "3bbf7b179a3843ede2ff2af47aa3de76d3832e6ab636fb2ec384b5279b7aa9b5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "user-count-zoho-crm-api-v8-080ff3eefdd8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3bbf7b179a3843ede2ff2af47aa3de76d3832e6ab636fb2ec384b5279b7aa9b5",
+      "event_hash": "f0a52fac4e44271087e041cc9fe5bf12a5dc7c4939a4a2a769ce093c3325a248"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-user-groups-api-zoho-crm-api-v8-acd66dfe3efc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f0a52fac4e44271087e041cc9fe5bf12a5dc7c4939a4a2a769ce093c3325a248",
+      "event_hash": "66414c1c76cb140c54bd8bd02b7c5133d910eb8c5209eff53633c82ae37b7032"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "ai-powered-enterprise-crm-edition-pricing-zoho-crm-d035adaeda23",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "66414c1c76cb140c54bd8bd02b7c5133d910eb8c5209eff53633c82ae37b7032",
+      "event_hash": "45a4b0e100e2f8ee99dfab5d36b1f828b5449ff09c3219e3cb887b49e319cb72"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-customer-relationship-management-crm-solution-569936114de6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "45a4b0e100e2f8ee99dfab5d36b1f828b5449ff09c3219e3cb887b49e319cb72",
+      "event_hash": "2f8d21abc98de05aec0d442099a305101e3392fc5178c73af9c9ffcc4ad22379"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "feature-wise-comparison-of-zoho-crm-editions-zoho-crm-abe51ef4c639",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2f8d21abc98de05aec0d442099a305101e3392fc5178c73af9c9ffcc4ad22379",
+      "event_hash": "864fde042bb3dfb2b0ff3e07de4ac3f87d15dc014da3f3a4e927fe01d2b02554"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "crm-comparison-find-the-best-crm-for-your-business-zoho-572d6ce6a70b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "864fde042bb3dfb2b0ff3e07de4ac3f87d15dc014da3f3a4e927fe01d2b02554",
+      "event_hash": "c5a5abe19f748063e5cde76c8e60293d37373ea625af7b292123dbd4ede6b42f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-started-with-hubspot-s-sales-software-36fea700ff8b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c5a5abe19f748063e5cde76c8e60293d37373ea625af7b292123dbd4ede6b42f",
+      "event_hash": "c24f22ebfa4ad2400fcc52c20f56534f7eb00d2a140f2ccbb127b7b551a1e690"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-playbooks-software-hubspot-fd83833dc8d3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c24f22ebfa4ad2400fcc52c20f56534f7eb00d2a140f2ccbb127b7b551a1e690",
+      "event_hash": "764239066802f28648f19b84984e2fd331c4811a0cafc3b005a5d02ac8e4a09f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "create-professional-email-templates-for-business-hubspot-5eae6b234f4c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "764239066802f28648f19b84984e2fd331c4811a0cafc3b005a5d02ac8e4a09f",
+      "event_hash": "9797140c8fb7a443b71648d38c4810d053d967371f6801f166a3882b90f6ad5e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "call-tracking-software-hubspot-7cd1dbacb910",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9797140c8fb7a443b71648d38c4810d053d967371f6801f166a3882b90f6ad5e",
+      "event_hash": "d3d4445c44ea09dc57acab2366a68362f55b72f040f3e554133a87e80bcfd5f0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "save-time-with-a-free-sales-email-template-builder-hubspot-f37677cfca59",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d3d4445c44ea09dc57acab2366a68362f55b72f040f3e554133a87e80bcfd5f0",
+      "event_hash": "567d95b81daf879c452fc62cf42184cb1123f6085ae8efadbadd1c0d8dd80854"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:20.386545+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:pipedrive.com/en/pricing Pipedrive CRM pricing plans",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "567d95b81daf879c452fc62cf42184cb1123f6085ae8efadbadd1c0d8dd80854",
+      "event_hash": "6fb88fe1d1ddda103d58ce7a1b321abce7025ca1fa58bd69b2527517744546be"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "boost-productivity-with-sales-automation-software-hubspot-54f421043c69",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6fb88fe1d1ddda103d58ce7a1b321abce7025ca1fa58bd69b2527517744546be",
+      "event_hash": "f2e4f13339fd210514eafb913657bf4e24e80e61e4e390c07fa40c42d7348618"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "book-more-meetings-with-free-meeting-scheduler-hubspot-3fa3f712ce1a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f2e4f13339fd210514eafb913657bf4e24e80e61e4e390c07fa40c42d7348618",
+      "event_hash": "e64b57918b859e0b1fbe66fb9eaf05a885e9968fa482b84d9a0d8cc97adcbdeb"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "track-sales-progress-with-free-deal-pipeline-software-hubspot-f21b8eef0ff8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "e64b57918b859e0b1fbe66fb9eaf05a885e9968fa482b84d9a0d8cc97adcbdeb",
+      "event_hash": "4a90c68b735c32301ea5a2d7356f43a72691f9eef4ae52e0d49ea4d4704f6fb2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hubspot-2d2e7f4eb86e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4a90c68b735c32301ea5a2d7356f43a72691f9eef4ae52e0d49ea4d4704f6fb2",
+      "event_hash": "3645fec3c2eb22d38e348d9a0dacb0d5c2e48c1e84c65c3a59d7711e9b0bf4ac"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "close-more-deals-with-free-email-tracking-software-hubspot-2466aabd28f5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3645fec3c2eb22d38e348d9a0dacb0d5c2e48c1e84c65c3a59d7711e9b0bf4ac",
+      "event_hash": "60191c5cf325aecc8e9db1a5a5c7c372ce361ebbc0d994c5e614acff884a4086"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:hubspot.com/products/sales per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "60191c5cf325aecc8e9db1a5a5c7c372ce361ebbc0d994c5e614acff884a4086",
+      "event_hash": "36a2750a1cda53da1d4e4320e0de1c9697c8c03c46d6671bef142248a87fbd76"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:27.008369+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/service/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "36a2750a1cda53da1d4e4320e0de1c9697c8c03c46d6671bef142248a87fbd76",
+      "event_hash": "c6e94bf9883f808e7b89918ef79310701a219d5ad077b6bd54c7cbd7399b98bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/service/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c6e94bf9883f808e7b89918ef79310701a219d5ad077b6bd54c7cbd7399b98bb",
+      "event_hash": "a7e70641bca34187de44c6db32bd0f7cf455dfc45bfeebeca4af5662fc47cfba"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/service/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a7e70641bca34187de44c6db32bd0f7cf455dfc45bfeebeca4af5662fc47cfba",
+      "event_hash": "09fe8bac734100eccaa20411c5582eb11e5fbcd4d938200261927d946697a4d7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/service/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "09fe8bac734100eccaa20411c5582eb11e5fbcd4d938200261927d946697a4d7",
+      "event_hash": "8ef2d7a63d9be707fbe6fe91785b55bcf53fd344efb027a254a7d386fd2548c5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html CRM seat pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8ef2d7a63d9be707fbe6fe91785b55bcf53fd344efb027a254a7d386fd2548c5",
+      "event_hash": "3022298b651b2355937bda504d978db0de773e8b7ed239844382181d786d59d0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3022298b651b2355937bda504d978db0de773e8b7ed239844382181d786d59d0",
+      "event_hash": "2f11211a9d9a2a89dd39ed530b1dd9404f7ccb53ffe19fb4bd76fda1aa80726a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "2f11211a9d9a2a89dd39ed530b1dd9404f7ccb53ffe19fb4bd76fda1aa80726a",
+      "event_hash": "7643a656604860e6a275f580e2045424b610f665964b608f6a522a45580192e6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7643a656604860e6a275f580e2045424b610f665964b608f6a522a45580192e6",
+      "event_hash": "b072232998bba78a55c59fb7530323e9aa91d5aefcd96b68ed528383ee72df53"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:32.899295+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b072232998bba78a55c59fb7530323e9aa91d5aefcd96b68ed528383ee72df53",
+      "event_hash": "4be9c54ce8dd27fbd2361954207cbc5709381be69c15d0396260c2b150eb69c6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sales-crm-pipeline-management-software-pipedrive-d56d27dc550e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4be9c54ce8dd27fbd2361954207cbc5709381be69c15d0396260c2b150eb69c6",
+      "event_hash": "c711321b32d5db99503813702021b227a702a4bd192ed786536cf7c415a0375c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pipedrive-api-v1-dev-references-billing-learn-test-3637afc825a1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c711321b32d5db99503813702021b227a702a4bd192ed786536cf7c415a0375c",
+      "event_hash": "ca63740ad72a354036eeea728d11f688cda3ccc7e8e072746efc3b6f56cafa83"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-s-new-in-pipedrive-plans-knowledge-base-pipedrive-3984c9d71670",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ca63740ad72a354036eeea728d11f688cda3ccc7e8e072746efc3b6f56cafa83",
+      "event_hash": "48147f8a006c02c2409dc7e550822ab2e69c69a8a34cfb666ae0ad79992af353"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "best-enterprise-crm-software-pipedrive-1a1afdd2ae75",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "48147f8a006c02c2409dc7e550822ab2e69c69a8a34cfb666ae0ad79992af353",
+      "event_hash": "62feb18b16b0fc207a533984f6f9dcd4732621c4fab18526f0781df2e8c516f2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-features-do-the-pipedrive-plans-have-a07dfb901b0e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "62feb18b16b0fc207a533984f6f9dcd4732621c4fab18526f0781df2e8c516f2",
+      "event_hash": "ef1d57a7916de9813bf8164032fec2b3fcb5a14d80799fa640ecfcb5c39263a3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-the-difference-between-annual-and-monthly-billing-in-f6064fe4cc53",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ef1d57a7916de9813bf8164032fec2b3fcb5a14d80799fa640ecfcb5c39263a3",
+      "event_hash": "5ae942e8b986689ee4e51d5c49618b430882832d059c4e5cbbe1bacc9f880592"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-billing-frequency-dff1503fefce",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5ae942e8b986689ee4e51d5c49618b430882832d059c4e5cbbe1bacc9f880592",
+      "event_hash": "c18baf37995b565daf4637eb100c5c32673c150514ead6d02c10c02a8c41e956"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-is-mrr-how-to-calculate-mrr-pipedrive-950cd38bbaff",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c18baf37995b565daf4637eb100c5c32673c150514ead6d02c10c02a8c41e956",
+      "event_hash": "5b744ff73cbcb5e6511764850459652d5513350bf6919a66c24f71a03e308891"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-pipedrive-ea21d448bb22",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5b744ff73cbcb5e6511764850459652d5513350bf6919a66c24f71a03e308891",
+      "event_hash": "2d77995077f5215b91123b9c5db46fcfe4b6efe499ad0a0eb9a985cceb88bdd1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "campaigns-add-on-tiers-knowledge-base-pipedrive-9e5d1ddb3c70",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2d77995077f5215b91123b9c5db46fcfe4b6efe499ad0a0eb9a985cceb88bdd1",
+      "event_hash": "c23083427fb94cadfc77fdf590b6936b8a8253c9322d5572d35431129eb4c559"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "simplify-revenue-management-and-growth-pipedriveusage-limits-in-pipedr-4a17f60d6fe3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c23083427fb94cadfc77fdf590b6936b8a8253c9322d5572d35431129eb4c559",
+      "event_hash": "bb5b261615a7a11bed6a7cf10fe4b999f4343ea53c5a60bd095c763efb1d6464"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "usage-limits-in-pipedrive-knowledge-base-pipedrive-ce9ba1caa587",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bb5b261615a7a11bed6a7cf10fe4b999f4343ea53c5a60bd095c763efb1d6464",
+      "event_hash": "f4d480ecf299f563e64667e616c0a75b58e81c4007cc49f249b47f49c44e58b7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "projects-manage-project-health-knowledge-base-pipedrive-868564f11962",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f4d480ecf299f563e64667e616c0a75b58e81c4007cc49f249b47f49c44e58b7",
+      "event_hash": "0787054303c37f4d9790b568823d01ec623481bd74019b08e6061b8b3d3526e2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "support-pipedrive-com-e37b5f24ca5a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0787054303c37f4d9790b568823d01ec623481bd74019b08e6061b8b3d3526e2",
+      "event_hash": "573d17d11b7d875e553cbb83fdf4dad2d23498771b9086d54c6897f27fda9041"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-count-of-billed-seats-for-account-api-pipedrive-a506351d7ca2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "573d17d11b7d875e553cbb83fdf4dad2d23498771b9086d54c6897f27fda9041",
+      "event_hash": "cfa4e0a83c648258286841fdf4be89e86edad1b0f12b00ba0ce94b533eecc09b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pipedrive-terms-of-service-4f78984d30b9",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "cfa4e0a83c648258286841fdf4be89e86edad1b0f12b00ba0ce94b533eecc09b",
+      "event_hash": "39f02ec1ed75ad494d40cebc56ac55fdb5babd303f59706d24134f61b355337b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-software-sales-what-is-enterprise-sales-pipedrive-870459f38e79",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "39f02ec1ed75ad494d40cebc56ac55fdb5babd303f59706d24134f61b355337b",
+      "event_hash": "c83ab4274bcf761673e1749fc11df98dde540c34aee15b13b9533fafa0d0b694"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c83ab4274bcf761673e1749fc11df98dde540c34aee15b13b9533fafa0d0b694",
+      "event_hash": "50e49aeb79010db4a03372a6eb7a9cbbc944b12fef1edfa2de8a83f41145ed91"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:40.000127+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm/zohocrm-pricing.html pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "50e49aeb79010db4a03372a6eb7a9cbbc944b12fef1edfa2de8a83f41145ed91",
+      "event_hash": "ab448b19ee6a33da2b29253e32b555f425f236b7443d7f3ddf34239c20974253"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "ai-powered-enterprise-crm-edition-pricing-zoho-crm-d035adaeda23",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ab448b19ee6a33da2b29253e32b555f425f236b7443d7f3ddf34239c20974253",
+      "event_hash": "ea31c2f47773fca752b0d3958382338bdff873510b240d1413d673cb79fd83e4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "ai-powered-enterprise-crm-edition-pricing-zoho-crm-d035adaeda23",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ea31c2f47773fca752b0d3958382338bdff873510b240d1413d673cb79fd83e4",
+      "event_hash": "be9500dfcf0816a3a8d3a11502d1cd1f70728c21600c2ba7d12d6cf4b8ab1236"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "call-tracking-software-hubspot-7cd1dbacb910",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "be9500dfcf0816a3a8d3a11502d1cd1f70728c21600c2ba7d12d6cf4b8ab1236",
+      "event_hash": "de3102bb8f8a342e3b8784315299409d8db0358d8192cb92a74bc875df0867b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/click-to-call?pix=5w_0_0"
+          }
+        ],
+        "idea_id": "call-tracking-software-hubspot-7cd1dbacb910"
+      },
+      "previous_hash": "de3102bb8f8a342e3b8784315299409d8db0358d8192cb92a74bc875df0867b0",
+      "event_hash": "3042523f7116b535e5547449942683653f8b9d0189b3eededb203deff096a770"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "create-professional-email-templates-for-business-hubspot-5eae6b234f4c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3042523f7116b535e5547449942683653f8b9d0189b3eededb203deff096a770",
+      "event_hash": "78cb81cf29e7193c88269b25f2903bf97e6b35ced68ecc7ade7d304e05a59c83"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/email-templates-sales?hubs_content=ir.hubspot.com%2F&hubs_content-cta=null"
+          }
+        ],
+        "idea_id": "create-professional-email-templates-for-business-hubspot-5eae6b234f4c"
+      },
+      "previous_hash": "78cb81cf29e7193c88269b25f2903bf97e6b35ced68ecc7ade7d304e05a59c83",
+      "event_hash": "2ceb24420a4659a575866bdf4d261139b8875101a6f121bfe6eaf145caf1b743"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "crm-comparison-find-the-best-crm-for-your-business-zoho-572d6ce6a70b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2ceb24420a4659a575866bdf4d261139b8875101a6f121bfe6eaf145caf1b743",
+      "event_hash": "3db90b332d846911a738f07ff78e63b9607935f67e9c56e99fedea99fa890929"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "crm-comparison-find-the-best-crm-for-your-business-zoho-572d6ce6a70b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3db90b332d846911a738f07ff78e63b9607935f67e9c56e99fedea99fa890929",
+      "event_hash": "1a6784fd1de6bc46de9ee71e09f4be2f0130bd6690a07fd74a744583ba44f074"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "dashboards-for-apis-zoho-crm-api-v8-ae586549afa6",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1a6784fd1de6bc46de9ee71e09f4be2f0130bd6690a07fd74a744583ba44f074",
+      "event_hash": "e93912203f0038a2bd379300b27d1177cb7d2d16969b1e17f2b43437851e3f06"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "dashboards-for-apis-zoho-crm-api-v8-ae586549afa6",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e93912203f0038a2bd379300b27d1177cb7d2d16969b1e17f2b43437851e3f06",
+      "event_hash": "89218d38a0b748a01cdb7611649e3890a1f03e6f866dbea2bac4631fa5fdd9af"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-customer-relationship-management-crm-solution-569936114de6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "89218d38a0b748a01cdb7611649e3890a1f03e6f866dbea2bac4631fa5fdd9af",
+      "event_hash": "1b95fab08dd50613da044568f12b31e7798aa86771eb3bf133158f81551ece5f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.zoho.com/crm/enterprise/"
+          }
+        ],
+        "idea_id": "enterprise-customer-relationship-management-crm-solution-569936114de6"
+      },
+      "previous_hash": "1b95fab08dd50613da044568f12b31e7798aa86771eb3bf133158f81551ece5f",
+      "event_hash": "eae8ddef2ce70136c646369987cf2cbffca968d83828cb6a1db25f6710200dc5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "feature-wise-comparison-of-zoho-crm-editions-zoho-crm-abe51ef4c639",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "eae8ddef2ce70136c646369987cf2cbffca968d83828cb6a1db25f6710200dc5",
+      "event_hash": "1a3d991675e96387b69579df4ceb44efe3092a628475b99da9f14aa6581476c4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "feature-wise-comparison-of-zoho-crm-editions-zoho-crm-abe51ef4c639",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "1a3d991675e96387b69579df4ceb44efe3092a628475b99da9f14aa6581476c4",
+      "event_hash": "d70664d8290c8aeff7738bb268c331a22d2b8a00647ce7e1d5e84a06781bbb66"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-started-with-hubspot-s-sales-software-36fea700ff8b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d70664d8290c8aeff7738bb268c331a22d2b8a00647ce7e1d5e84a06781bbb66",
+      "event_hash": "b886b59e502841d017090c4946ab7cd53922b5f6b2a3723151bca58f79a7a204"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "get-started-with-hubspot-s-sales-software-36fea700ff8b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b886b59e502841d017090c4946ab7cd53922b5f6b2a3723151bca58f79a7a204",
+      "event_hash": "66d8f25b9ab2e641afae217273fc568b6a67410678546ed3e4302a29bc37b142"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-user-groups-api-zoho-crm-api-v8-acd66dfe3efc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "66d8f25b9ab2e641afae217273fc568b6a67410678546ed3e4302a29bc37b142",
+      "event_hash": "ceda4e457dc5e6681c9c5b9a1b29ff68974e7d862e1cebee880a08fb703e82b2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.zoho.com/crm/developer/docs/api/v8/get-user-groups.html"
+          }
+        ],
+        "idea_id": "get-user-groups-api-zoho-crm-api-v8-acd66dfe3efc"
+      },
+      "previous_hash": "ceda4e457dc5e6681c9c5b9a1b29ff68974e7d862e1cebee880a08fb703e82b2",
+      "event_hash": "c19d5e98ff1f28a4ad88c55090f96a9eba94f9247a4ed9859eb2b0ecab1b3c36"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "limits-api-zoho-crm-api-v8-46da29003f77",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c19d5e98ff1f28a4ad88c55090f96a9eba94f9247a4ed9859eb2b0ecab1b3c36",
+      "event_hash": "772b28a6b9a55d952a794fe2a382cfd45a6f8e3a272540498192d8642b33d57f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "limits-api-zoho-crm-api-v8-46da29003f77",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "772b28a6b9a55d952a794fe2a382cfd45a6f8e3a272540498192d8642b33d57f",
+      "event_hash": "0acd2cc5969a3487491c44666b3e73af1ff19e79ef43bbaa789de6a0bd2fe50b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sales-playbooks-software-hubspot-fd83833dc8d3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0acd2cc5969a3487491c44666b3e73af1ff19e79ef43bbaa789de6a0bd2fe50b",
+      "event_hash": "937b2fb3161ceed009776842743739e4fe190c23df61bd49a6151a011eacd81f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/playbooks?budget=1"
+          }
+        ],
+        "idea_id": "sales-playbooks-software-hubspot-fd83833dc8d3"
+      },
+      "previous_hash": "937b2fb3161ceed009776842743739e4fe190c23df61bd49a6151a011eacd81f",
+      "event_hash": "2f7504eb87751177eb15b93a9b5c2e947b474b3cae81bb41e2e1fa77dec24754"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "save-time-with-a-free-sales-email-template-builder-hubspot-f37677cfca59",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2f7504eb87751177eb15b93a9b5c2e947b474b3cae81bb41e2e1fa77dec24754",
+      "event_hash": "8c110971e3a7b2e3dcd333b10542df6ae5dada9a4636e73711174a235f924848"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/email-templates-sales?gh_jid=4555874"
+          }
+        ],
+        "idea_id": "save-time-with-a-free-sales-email-template-builder-hubspot-f37677cfca59"
+      },
+      "previous_hash": "8c110971e3a7b2e3dcd333b10542df6ae5dada9a4636e73711174a235f924848",
+      "event_hash": "da606a9dee4109dbb70ec3d34396d1336b47de2c6c899774a2eee0c54ae91393"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "scopes-zoho-crm-api-v8-869282053273",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "da606a9dee4109dbb70ec3d34396d1336b47de2c6c899774a2eee0c54ae91393",
+      "event_hash": "cf9599058e55ebc4ae3251213a96ecf99ae9fa8dc38e0bfaa6f8a39cb1cc29ed"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.zoho.com/crm/developer/docs/api/v8/scopes.html"
+          }
+        ],
+        "idea_id": "scopes-zoho-crm-api-v8-869282053273"
+      },
+      "previous_hash": "cf9599058e55ebc4ae3251213a96ecf99ae9fa8dc38e0bfaa6f8a39cb1cc29ed",
+      "event_hash": "8ed1677f42f7282cbfc4eabfb91cca9a15f524599a64616f4727b896e420d638"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "user-count-zoho-crm-api-v8-080ff3eefdd8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8ed1677f42f7282cbfc4eabfb91cca9a15f524599a64616f4727b896e420d638",
+      "event_hash": "58af31417f679627b24a8996389698e11fda6983c7fcce7fa8b690b3147d3974"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.zoho.com/crm/developer/docs/api/v8/users-count.html"
+          }
+        ],
+        "idea_id": "user-count-zoho-crm-api-v8-080ff3eefdd8"
+      },
+      "previous_hash": "58af31417f679627b24a8996389698e11fda6983c7fcce7fa8b690b3147d3974",
+      "event_hash": "b07494c1faa48e27b91402c968b0e9cbd6623ae55d2497b181c983f9eceb007e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-are-b2b-sales-channels-types-and-examples-zoho-crm-825be75625a6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b07494c1faa48e27b91402c968b0e9cbd6623ae55d2497b181c983f9eceb007e",
+      "event_hash": "572454350526dc2f2986e4fe21be54897b589a3afa6a031f791277647ed5e1ad"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.zoho.com/crm/sales-channels.html"
+          }
+        ],
+        "idea_id": "what-are-b2b-sales-channels-types-and-examples-zoho-crm-825be75625a6"
+      },
+      "previous_hash": "572454350526dc2f2986e4fe21be54897b589a3afa6a031f791277647ed5e1ad",
+      "event_hash": "f844f944ede110cf0a8ccb5a1896b8fe9639f63866545cc89eb1b65e2868444b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "book-more-meetings-with-free-meeting-scheduler-hubspot-3fa3f712ce1a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f844f944ede110cf0a8ccb5a1896b8fe9639f63866545cc89eb1b65e2868444b",
+      "event_hash": "3795d59b8b42a82308f5d0707ec2614f14e8aaa923f1c7007f09d2b4e17adfd7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/schedule-meeting?hsCtaTracking=828f1e49-2fa8-4cc3-9824-cffdbb82d293|9c1223c8-9334-4006-bf5d-d0a34231c636"
+          }
+        ],
+        "idea_id": "book-more-meetings-with-free-meeting-scheduler-hubspot-3fa3f712ce1a"
+      },
+      "previous_hash": "3795d59b8b42a82308f5d0707ec2614f14e8aaa923f1c7007f09d2b4e17adfd7",
+      "event_hash": "7873ae072b5c6e8a7392f18623274e2142b6a583de33c7e356adcbe3f14ca84e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "boost-productivity-with-sales-automation-software-hubspot-54f421043c69",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7873ae072b5c6e8a7392f18623274e2142b6a583de33c7e356adcbe3f14ca84e",
+      "event_hash": "91c751b8f0b48e8e17a4cae6ef9201b3ebc6d2334a5c4e0a776b4f9a510a41d7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/sales-automation?param1=website-optimization"
+          }
+        ],
+        "idea_id": "boost-productivity-with-sales-automation-software-hubspot-54f421043c69"
+      },
+      "previous_hash": "91c751b8f0b48e8e17a4cae6ef9201b3ebc6d2334a5c4e0a776b4f9a510a41d7",
+      "event_hash": "23128854d051466215410e76cf6ec31811d069b7f197b586718a811ceb52ad1a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "close-more-deals-with-free-email-tracking-software-hubspot-2466aabd28f5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "23128854d051466215410e76cf6ec31811d069b7f197b586718a811ceb52ad1a",
+      "event_hash": "1254734ffbad2a497de9a8e041cdb4167a401a786cd74ac77807a74458108bf5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/email-tracking?sa=X&ved=2ahUKEwid6Oy72uzuAhVMRK0KHURgA8YQ9QF6BAgGEAI"
+          }
+        ],
+        "idea_id": "close-more-deals-with-free-email-tracking-software-hubspot-2466aabd28f5"
+      },
+      "previous_hash": "1254734ffbad2a497de9a8e041cdb4167a401a786cd74ac77807a74458108bf5",
+      "event_hash": "fabdae042c48e1ed63d4f1775efc4c0df73380c1ba69361662c96997fcc9617a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hubspot-2d2e7f4eb86e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fabdae042c48e1ed63d4f1775efc4c0df73380c1ba69361662c96997fcc9617a",
+      "event_hash": "963028e850b0b310dd84073e116b0d7967731633c1e1d5d0ac4c98ad4ed62f55"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.hubspot.com/products/sales/deal-pipeline?campaign+source-utm_source=tw"
+          }
+        ],
+        "idea_id": "hubspot-2d2e7f4eb86e"
+      },
+      "previous_hash": "963028e850b0b310dd84073e116b0d7967731633c1e1d5d0ac4c98ad4ed62f55",
+      "event_hash": "78f81989ac7c03e54437f7b361c0c98dec870025f3a643e3e6cd3f073b9e5fa0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "track-sales-progress-with-free-deal-pipeline-software-hubspot-f21b8eef0ff8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "78f81989ac7c03e54437f7b361c0c98dec870025f3a643e3e6cd3f073b9e5fa0",
+      "event_hash": "244c8702fbfda577594c1e850a96c0107ca1e35e6c1d2288e4e218a8ec2a686f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.hubspot.com/products/sales/deal-pipeline?lemon_open_in_external_browser=1"
+          }
+        ],
+        "idea_id": "track-sales-progress-with-free-deal-pipeline-software-hubspot-f21b8eef0ff8"
+      },
+      "previous_hash": "244c8702fbfda577594c1e850a96c0107ca1e35e6c1d2288e4e218a8ec2a686f",
+      "event_hash": "a0d0deda3c19740837ab1031301760426b5919eb26ee8b3ca86c8698349f3dde"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "best-enterprise-crm-software-pipedrive-1a1afdd2ae75",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a0d0deda3c19740837ab1031301760426b5919eb26ee8b3ca86c8698349f3dde",
+      "event_hash": "6937cdb4368faff063c48ca2a4207364040249a87f10e3f7eb977feca117e7bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 404: Not Found",
+            "url": "https://www.pipedrive.com/en/crm/solutions/enterprise-crm-software"
+          }
+        ],
+        "idea_id": "best-enterprise-crm-software-pipedrive-1a1afdd2ae75"
+      },
+      "previous_hash": "6937cdb4368faff063c48ca2a4207364040249a87f10e3f7eb977feca117e7bb",
+      "event_hash": "ca01b2de9a6ce53cadba87a7abf53d87c452beb73c97d88eb93d815591d523a6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "campaigns-add-on-tiers-knowledge-base-pipedrive-9e5d1ddb3c70",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ca01b2de9a6ce53cadba87a7abf53d87c452beb73c97d88eb93d815591d523a6",
+      "event_hash": "2d48aefeffc34a8ee917927c292a7b72301db683956b186bfb4b1b3546c1dc5f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "campaigns-add-on-tiers-knowledge-base-pipedrive-9e5d1ddb3c70",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "2d48aefeffc34a8ee917927c292a7b72301db683956b186bfb4b1b3546c1dc5f",
+      "event_hash": "97a63bca73efb1f4bda4f232076f70759814fcf5444e3e99b372f0e23eac9cba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-software-sales-what-is-enterprise-sales-pipedrive-870459f38e79",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "97a63bca73efb1f4bda4f232076f70759814fcf5444e3e99b372f0e23eac9cba",
+      "event_hash": "8d4b2c80a54509265a5c19705afbd5c47113ddfb4095f8600a4322caa176deab"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "enterprise-software-sales-what-is-enterprise-sales-pipedrive-870459f38e79",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8d4b2c80a54509265a5c19705afbd5c47113ddfb4095f8600a4322caa176deab",
+      "event_hash": "560c7f33e8075a72714c537775cdc3fb8429f87405836f415aa868e0d15d9c26"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-count-of-billed-seats-for-account-api-pipedrive-a506351d7ca2",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "560c7f33e8075a72714c537775cdc3fb8429f87405836f415aa868e0d15d9c26",
+      "event_hash": "f0e81dd04bf9e476dca90da262dd1014da02ce101d9362ea0367e212aa6af7c7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://devcommunity.pipedrive.com/t/get-count-of-billed-seats-for-account/3977"
+          }
+        ],
+        "idea_id": "get-count-of-billed-seats-for-account-api-pipedrive-a506351d7ca2"
+      },
+      "previous_hash": "f0e81dd04bf9e476dca90da262dd1014da02ce101d9362ea0367e212aa6af7c7",
+      "event_hash": "0a1218f5e804ce5e5a2dbf28dc9fd83616ced3b67587e030bf12d01a921fdb26"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pipedrive-api-v1-dev-references-billing-learn-test-3637afc825a1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0a1218f5e804ce5e5a2dbf28dc9fd83616ced3b67587e030bf12d01a921fdb26",
+      "event_hash": "1e46cbb6d60641014678c7c8e8ac3f0227c875f15e4e5a0faafb5a5db8687f2f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://developers.pipedrive.com/docs/api/v1/Billing"
+          }
+        ],
+        "idea_id": "pipedrive-api-v1-dev-references-billing-learn-test-3637afc825a1"
+      },
+      "previous_hash": "1e46cbb6d60641014678c7c8e8ac3f0227c875f15e4e5a0faafb5a5db8687f2f",
+      "event_hash": "e09ffe32a861768ccb755995c6f76828a0343874f6aeeb6b441b84fc8fbc4c7b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pipedrive-terms-of-service-4f78984d30b9",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e09ffe32a861768ccb755995c6f76828a0343874f6aeeb6b441b84fc8fbc4c7b",
+      "event_hash": "bb78bcb7204c429879eec58305950d000256094e8da32f62df64b88c146ed32d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://www.pipedrive.com/en/terms-of-service"
+          }
+        ],
+        "idea_id": "pipedrive-terms-of-service-4f78984d30b9"
+      },
+      "previous_hash": "bb78bcb7204c429879eec58305950d000256094e8da32f62df64b88c146ed32d",
+      "event_hash": "506fd57fcbbfa30d8bd5dc8e5dfd30fc3fdf5bc01b2f3979414f112d7aa8ec0d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "projects-manage-project-health-knowledge-base-pipedrive-868564f11962",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "506fd57fcbbfa30d8bd5dc8e5dfd30fc3fdf5bc01b2f3979414f112d7aa8ec0d",
+      "event_hash": "c111145d8cf20dde13a81f1779d2daf3def69824d7e48d8dc91114fa9feda4e7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "projects-manage-project-health-knowledge-base-pipedrive-868564f11962",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c111145d8cf20dde13a81f1779d2daf3def69824d7e48d8dc91114fa9feda4e7",
+      "event_hash": "236623dd0bb1a4dd63b77095fa77f092ae8b5c2c4021658003c86dca725536b5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sales-crm-pipeline-management-software-pipedrive-d56d27dc550e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "236623dd0bb1a4dd63b77095fa77f092ae8b5c2c4021658003c86dca725536b5",
+      "event_hash": "172df63015e3bea6519180ddb52ffd85e5e4ebad302d17a47a46a168568c54da"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.pipedrive.com/"
+          }
+        ],
+        "idea_id": "sales-crm-pipeline-management-software-pipedrive-d56d27dc550e"
+      },
+      "previous_hash": "172df63015e3bea6519180ddb52ffd85e5e4ebad302d17a47a46a168568c54da",
+      "event_hash": "c0e6bf3ddf3064564777feaf646ffefacd71293b28721f64182353ff6ec34b03"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "simplify-revenue-management-and-growth-pipedriveusage-limits-in-pipedr-4a17f60d6fe3",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c0e6bf3ddf3064564777feaf646ffefacd71293b28721f64182353ff6ec34b03",
+      "event_hash": "b3e02f9009821965672f00910fffdc22711ed1373bbe601b4ef7fc834ebd9040"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "simplify-revenue-management-and-growth-pipedriveusage-limits-in-pipedr-4a17f60d6fe3",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "b3e02f9009821965672f00910fffdc22711ed1373bbe601b4ef7fc834ebd9040",
+      "event_hash": "4e4b7fc398ad098e0cd5d03695ea8fa3a77f0e1aa4d964b2f38e97d307410dac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "support-pipedrive-com-e37b5f24ca5a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4e4b7fc398ad098e0cd5d03695ea8fa3a77f0e1aa4d964b2f38e97d307410dac",
+      "event_hash": "9f7d0a4f249fed114168fea05c9d1fba1d85eed8e0771a9bb708de6f49999293"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:48.393693+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The source did not return an HTML page.",
+            "url": "https://support.pipedrive.com/en/article/what-is-the-difference-between-a-user-and-a-seat.md"
+          }
+        ],
+        "idea_id": "support-pipedrive-com-e37b5f24ca5a"
+      },
+      "previous_hash": "9f7d0a4f249fed114168fea05c9d1fba1d85eed8e0771a9bb708de6f49999293",
+      "event_hash": "4e27c645f10a6b358c4c998063b344eb7b995c8ad1c7046cc17c1887385f8c52"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "usage-limits-in-pipedrive-knowledge-base-pipedrive-ce9ba1caa587",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4e27c645f10a6b358c4c998063b344eb7b995c8ad1c7046cc17c1887385f8c52",
+      "event_hash": "8c92061c44e7f4e85071d39e2d223358bdd6075f97f38af10b338ca47fcf677b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "usage-limits-in-pipedrive-knowledge-base-pipedrive-ce9ba1caa587",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8c92061c44e7f4e85071d39e2d223358bdd6075f97f38af10b338ca47fcf677b",
+      "event_hash": "7c768f8bbdb15dbfc0b543c8a0ea92fbdee6d43b4d50dbbc526af490613ac333"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-features-do-the-pipedrive-plans-have-a07dfb901b0e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7c768f8bbdb15dbfc0b543c8a0ea92fbdee6d43b4d50dbbc526af490613ac333",
+      "event_hash": "388da53bfe5727a9bb53d7e892cf7449a6b073b440b32f2c96aec10ed8fefcc0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-features-do-the-pipedrive-plans-have-a07dfb901b0e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "388da53bfe5727a9bb53d7e892cf7449a6b073b440b32f2c96aec10ed8fefcc0",
+      "event_hash": "270dd10a3479694ecee743ce3976e20d2259bbe4aada9f9ff3fd3e08f3377fad"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-billing-frequency-dff1503fefce",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "270dd10a3479694ecee743ce3976e20d2259bbe4aada9f9ff3fd3e08f3377fad",
+      "event_hash": "a9e85110917d85166ce7dd012b8d011f8e626a305715a0384cd3cb7ecc0143fd"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.pipedrive.com/en/article/what-happens-to-my-billing-when-i-change-my-billing-frequency"
+          }
+        ],
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-billing-frequency-dff1503fefce"
+      },
+      "previous_hash": "a9e85110917d85166ce7dd012b8d011f8e626a305715a0384cd3cb7ecc0143fd",
+      "event_hash": "80a08a1401529a0c90b66b42dc3c085646a509acbeb2550ffe384a9118edd033"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-pipedrive-ea21d448bb22",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "80a08a1401529a0c90b66b42dc3c085646a509acbeb2550ffe384a9118edd033",
+      "event_hash": "fbaeeb168d2c5b15a2808b380fe88b11faad8cc66bc9bc774e977d47eb51e74d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-happens-to-my-billing-when-i-change-my-pipedrive-ea21d448bb22",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "fbaeeb168d2c5b15a2808b380fe88b11faad8cc66bc9bc774e977d47eb51e74d",
+      "event_hash": "734cf7793431b9588320a13b85226ce7f3ee0199e07f5c84ed6b82e1e53c5fb7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-mrr-how-to-calculate-mrr-pipedrive-950cd38bbaff",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "734cf7793431b9588320a13b85226ce7f3ee0199e07f5c84ed6b82e1e53c5fb7",
+      "event_hash": "c752ebf88b9aa3686eb2df763f16f42f7a5d6e5c0e2720d05e3fe768279b89af"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-is-mrr-how-to-calculate-mrr-pipedrive-950cd38bbaff",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "c752ebf88b9aa3686eb2df763f16f42f7a5d6e5c0e2720d05e3fe768279b89af",
+      "event_hash": "7d8548032c1f7ff02f6ff8151e5c56ea5a16bc2cd77a85bd95ccc8d8975f35a1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-is-the-difference-between-annual-and-monthly-billing-in-f6064fe4cc53",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7d8548032c1f7ff02f6ff8151e5c56ea5a16bc2cd77a85bd95ccc8d8975f35a1",
+      "event_hash": "c60abb1c4eeb5eaad176af452382f4c6a6f1ef5a914a0c803c3feae054a05741"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://support.pipedrive.com/en/article/what-is-the-difference-between-annual-and-monthly-billing-in-pipedrive"
+          }
+        ],
+        "idea_id": "what-is-the-difference-between-annual-and-monthly-billing-in-f6064fe4cc53"
+      },
+      "previous_hash": "c60abb1c4eeb5eaad176af452382f4c6a6f1ef5a914a0c803c3feae054a05741",
+      "event_hash": "3422c1dae34d9b440c692b76f5a21beee8b349bdefd692f4a8520f3c7843a633"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "what-s-new-in-pipedrive-plans-knowledge-base-pipedrive-3984c9d71670",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3422c1dae34d9b440c692b76f5a21beee8b349bdefd692f4a8520f3c7843a633",
+      "event_hash": "8abaab9e1bac3a3daf1723bd8ff9d29e095a0cac7a27ebc57656210bf7e84fbe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T00:47:58.759940+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "what-s-new-in-pipedrive-plans-knowledge-base-pipedrive-3984c9d71670",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "8abaab9e1bac3a3daf1723bd8ff9d29e095a0cac7a27ebc57656210bf7e84fbe",
+      "event_hash": "570bd0defac1d9102409937c1d25f05967cc990b961883ce56ab8b7f4b18e68e"
     }
   ]
 }
