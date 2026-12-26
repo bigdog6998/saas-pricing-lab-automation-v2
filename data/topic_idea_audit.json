@@ -17244,6 +17244,2233 @@
       },
       "previous_hash": "8210eb9e37f02d224d74335b30ff50d11f2ea52eb8022f9177d0dcc33e8d7421",
       "event_hash": "a2782c7d38d95440364dcf03703b6961b6914e8c7f22f9490a238bdb40887757"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hr-software-pricing-bamboohr-d2f400b54f7e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a2782c7d38d95440364dcf03703b6961b6914e8c7f22f9490a238bdb40887757",
+      "event_hash": "7169803fb7cd9afbd26451f798d341461464e1d28e0c59fa749b61476ec5de17"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "benefit-plan-types-5ca934beabb5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7169803fb7cd9afbd26451f798d341461464e1d28e0c59fa749b61476ec5de17",
+      "event_hash": "d7a966aec60acfd1c8b209f0410da02bae84a8bdbc06b8ed14809bf1403781cd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enroll-in-benefits-bamboohr-89d349a357ad",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d7a966aec60acfd1c8b209f0410da02bae84a8bdbc06b8ed14809bf1403781cd",
+      "event_hash": "d62654626863f9d92b55d692a273dbb21956ae76f8c5bcd80577368b972c9834"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "update-list-field-values-documentation-bamboohr-com-be716990049f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d62654626863f9d92b55d692a273dbb21956ae76f8c5bcd80577368b972c9834",
+      "event_hash": "2691e8f2e4bc666ded25a7abd676dd0ec888f2c6bd89d8688cc2fc1b37858f20"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "field-names-bamboohr-4bdcf13ffa4d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2691e8f2e4bc666ded25a7abd676dd0ec888f2c6bd89d8688cc2fc1b37858f20",
+      "event_hash": "a84dc9cdb5ddb4e59f119db4cf8037b376114a241c0ff19d2fa59dd963a36642"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "billing-help-bamboohr-com-a1a97eb2b57a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a84dc9cdb5ddb4e59f119db4cf8037b376114a241c0ff19d2fa59dd963a36642",
+      "event_hash": "7ad45d5b10a85809588a0b28676ed8f7486b93a0ee1e19580bde4abbeae3f40b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "safety-and-compliance-bamboohr-d3db7f953008",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7ad45d5b10a85809588a0b28676ed8f7486b93a0ee1e19580bde4abbeae3f40b",
+      "event_hash": "76b692f2ce99c8144bf4d23b878012938334b8dc5a31a8db9a524b102ff23f89"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "administrative-services-only-aso-bamboohr-1ba4171968db",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "76b692f2ce99c8144bf4d23b878012938334b8dc5a31a8db9a524b102ff23f89",
+      "event_hash": "39d6dc7d0e3fedc47735aa6c4d1b11e75df27029dddee32e90c9edb9f58b7c85"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-create-a-payroll-calendar-bamboohr-0100a14766d2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "39d6dc7d0e3fedc47735aa6c4d1b11e75df27029dddee32e90c9edb9f58b7c85",
+      "event_hash": "9baebe7f00e18a9a2f937dbd26aab461b1db59f5b3c859755f8962b5aab95ca1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-compensation-planning-cycle-summary-a0f1b20ff555",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9baebe7f00e18a9a2f937dbd26aab461b1db59f5b3c859755f8962b5aab95ca1",
+      "event_hash": "00a7cea72978b25a7c621f5225c31a06c57d7b9ac7b291b1c025c9cf7f188696"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "the-9-best-on-demand-pay-software-options-bamboohr-0449564fa768",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "00a7cea72978b25a7c621f5225c31a06c57d7b9ac7b291b1c025c9cf7f188696",
+      "event_hash": "a4bb50898cfd9b3308420dd8443e0d84da19ccf2019f69339c575a18bccebcfd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "leaders-who-model-curious-ai-experimentation-build-the-trust-fc33a4bc1f64",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a4bb50898cfd9b3308420dd8443e0d84da19ccf2019f69339c575a18bccebcfd",
+      "event_hash": "2d004f30c4987017e559d034fc870114cd13a0a4c46070f15226cb4db237d373"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "eor-selection-cheat-sheet-8-crucial-questions-bamboohr-5c969d72589c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2d004f30c4987017e559d034fc870114cd13a0a4c46070f15226cb4db237d373",
+      "event_hash": "62034f184679edba19543bf9ef9ee87da664244d49f04cc669f68fcfe323c0c6"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "interactive-guides-for-your-employees-bamboohr-c41976804d8f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "62034f184679edba19543bf9ef9ee87da664244d49f04cc669f68fcfe323c0c6",
+      "event_hash": "960d289349d0bf8cbbc8c0bd394d162ff228c2dfb8dedde9431214a88925a3a1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "salary-bands-demystified-a-practical-guide-for-hr-leaders-1aba62c4f0b8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "960d289349d0bf8cbbc8c0bd394d162ff228c2dfb8dedde9431214a88925a3a1",
+      "event_hash": "0c78566d533adda67234d30787cc7ad18befd82628248bebcffa8cae0ae64dc0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "emplolyee-resource-group-erg-bamboohr-006b59a08471",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0c78566d533adda67234d30787cc7ad18befd82628248bebcffa8cae0ae64dc0",
+      "event_hash": "c0b44e48882270eddca1082080d887e5da83cbaf0fd7d91f3fc3f830207b00f9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "compensation-product-updates-bamboohr-c68239127c0b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c0b44e48882270eddca1082080d887e5da83cbaf0fd7d91f3fc3f830207b00f9",
+      "event_hash": "1167b8cee46a08502814a38c8a6f2e4c45e444588881c8b8408e4f1ee480cb7d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-time-off-balance-da78cbfef056",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "1167b8cee46a08502814a38c8a6f2e4c45e444588881c8b8408e4f1ee480cb7d",
+      "event_hash": "d38fdeeb866c4ac52ca3d6bef1c25376c45edfb983760acd3b015ad450d455d1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "case-study-indica-labs-bamboohr-18d2fcd1743a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d38fdeeb866c4ac52ca3d6bef1c25376c45edfb983760acd3b015ad450d455d1",
+      "event_hash": "12c4315df3cdf462cd607980a599da51ad5925049ae5506e2dde5b1ee896d51f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "quickstart-bamboohr-partners-401445baa6f6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "12c4315df3cdf462cd607980a599da51ad5925049ae5506e2dde5b1ee896d51f",
+      "event_hash": "740e8a6981f25fca3b5bd0fe1b4974627940e68a56514b96da6bcc59f0bd546a"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "policy-compliance-bamboohr-news-2ce20563c1d5",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "740e8a6981f25fca3b5bd0fe1b4974627940e68a56514b96da6bcc59f0bd546a",
+      "event_hash": "01b58b4f8756277b259bd347434205796666d86c4991ebac80e7648534db0e6f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-the-personal-professional-line-has-blurred-and-why-that-67aa9dc3e680",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "01b58b4f8756277b259bd347434205796666d86c4991ebac80e7648534db0e6f",
+      "event_hash": "6b0e90c4bff7dbb12d3e0c4c67a05081ffc435252cf78eb792e1821cf198d85c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "bamboohr-developer-portal-d5fc89a5d244",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6b0e90c4bff7dbb12d3e0c4c67a05081ffc435252cf78eb792e1821cf198d85c",
+      "event_hash": "4cc984b41a2e9a3a7f73d50f7b4300d24e12e16a09beefe5fc4d44356779cf56"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "benefits-reports-d010d564c35a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4cc984b41a2e9a3a7f73d50f7b4300d24e12e16a09beefe5fc4d44356779cf56",
+      "event_hash": "c93d71375e2ccd0b4e5ec653cbd2d490499fb4280d1e245aaf4d23fd7faef3b1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sign-up-for-a-bamboohr-free-trial-42b64a1fad9c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c93d71375e2ccd0b4e5ec653cbd2d490499fb4280d1e245aaf4d23fd7faef3b1",
+      "event_hash": "9fa661e0fad51c08ae0e64281c7fd897f558da2a1a3463968dc97867970fc351"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "get-pay-bands-documentation-bamboohr-com-8079b0ffdcd7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9fa661e0fad51c08ae0e64281c7fd897f558da2a1a3463968dc97867970fc351",
+      "event_hash": "f173a58dd5a8f08b771a8a95c1b2f2f1c68808ee6dde67398c13f19184a81528"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "rolling-out-access-levels-5fd0befc3f06",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f173a58dd5a8f08b771a8a95c1b2f2f1c68808ee6dde67398c13f19184a81528",
+      "event_hash": "09b7ffaf10e552dc58f7284d53e628ab88a616b7d31fe1b70e0acf64c34bfd94"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "3-million-super-bowl-absences-push-employers-toward-human-e8ab4b6625ac",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "09b7ffaf10e552dc58f7284d53e628ab88a616b7d31fe1b70e0acf64c34bfd94",
+      "event_hash": "55cffe845a2a429320a701c6449c7f0944143f707ba595d5725c3b4051fb7ea5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "an-ai-founder-s-fix-to-the-9-9-6-model-fueling-longer-hours-9fe193e0fa3b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "55cffe845a2a429320a701c6449c7f0944143f707ba595d5725c3b4051fb7ea5",
+      "event_hash": "c9ce8d3532a6d8092c740e28c3b22b0e0da5e88fb55c0a4b4f7c4de349ae262f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing BambooHR HR software pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c9ce8d3532a6d8092c740e28c3b22b0e0da5e88fb55c0a4b4f7c4de349ae262f",
+      "event_hash": "80c57dcb6e910a387d6418503b759e7dafaa6ac39c0116f6d1317534c6461491"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "80c57dcb6e910a387d6418503b759e7dafaa6ac39c0116f6d1317534c6461491",
+      "event_hash": "d1b66b968a9164b16501f2cc9617bd39b86c1adb3996c126d18b80694bcaacec"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:23:47.757373+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d1b66b968a9164b16501f2cc9617bd39b86c1adb3996c126d18b80694bcaacec",
+      "event_hash": "ce38f3c7d552babe56c7134056fbcf67991455cd00d8167ffaa183ce3cf4f8cf"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "print-or-save-upgrade-estimate-product-updates-bamboohr-1a2e3384088b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ce38f3c7d552babe56c7134056fbcf67991455cd00d8167ffaa183ce3cf4f8cf",
+      "event_hash": "b01068d84912a4eb18f46dedc38340d611df17a358383934062d367aaa8c4ffa"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "list-time-off-requests-documentation-bamboohr-com-96ba605a7bd7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b01068d84912a4eb18f46dedc38340d611df17a358383934062d367aaa8c4ffa",
+      "event_hash": "21839e5bd2361669fe12ff594b4b7994b6d038db4abf98dd5cbce261e797d1f0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "project-pay-rates-product-updates-bamboohr-d6a2600fe16d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "21839e5bd2361669fe12ff594b4b7994b6d038db4abf98dd5cbce261e797d1f0",
+      "event_hash": "bc5f0b3a1421ef8909fc393365daa4b54aa0b73c1af71aa4ba0c64ab709d5f6d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "hr-payroll-software-for-hr-teams-deel-77fc1a459f46",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "bc5f0b3a1421ef8909fc393365daa4b54aa0b73c1af71aa4ba0c64ab709d5f6d",
+      "event_hash": "5f23fda323bd6ad714ea368f38ffc8a87041c99f3f6b5c12c973af4d95525952"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "peo-services-guide-feature-comparison-and-checklist-deel-fe84fd2ba10c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5f23fda323bd6ad714ea368f38ffc8a87041c99f3f6b5c12c973af4d95525952",
+      "event_hash": "8781702ffe0f8dd16664e4eed1bb54dd7b32993c96dd868f5bfbe7f3552d4965"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "deel-s-peo-vs-adp-totalsource-which-is-right-for-your-team-cbb084e26682",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8781702ffe0f8dd16664e4eed1bb54dd7b32993c96dd868f5bfbe7f3552d4965",
+      "event_hash": "d532f1e5c447ed9976d7971efd748bbc57b5d11b34a4858d6f971e1a35ba64f7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "is-a-flexible-consolidated-approach-to-global-payroll-and-ac47df8311ed",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d532f1e5c447ed9976d7971efd748bbc57b5d11b34a4858d6f971e1a35ba64f7",
+      "event_hash": "db06283f1a2866e19dd72fd9bed176f59ecfd7a692da081a45a7534cfcf565be"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "global-hris-why-it-s-the-best-hr-solution-for-global-teams-aa0849ca2e22",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "db06283f1a2866e19dd72fd9bed176f59ecfd7a692da081a45a7534cfcf565be",
+      "event_hash": "2757080b0f693c69e1374baa71e75a29ed99fea198036bd7c22f9f2598df00d3"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "7-best-mobile-device-management-mdm-solutions-for-small-b534a4176e6e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2757080b0f693c69e1374baa71e75a29ed99fea198036bd7c22f9f2598df00d3",
+      "event_hash": "2abf1642adf4285f852811bd351176356d7f23ef0fd58ae72824c796018c4363"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "benefits-renewal-checklist-2026-deel-d7b6223c51d0",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2abf1642adf4285f852811bd351176356d7f23ef0fd58ae72824c796018c4363",
+      "event_hash": "b56f77771c0e695323860ccd11fbc48ffa34adb1254c9180d07ee4490d5d8061"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "peo-health-insurance-plan-how-to-save-costs-and-admin-time-44e6197891be",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b56f77771c0e695323860ccd11fbc48ffa34adb1254c9180d07ee4490d5d8061",
+      "event_hash": "fbe35e2c8e8fe125802b1c670618befb0696da51fdcae1fce1f09a1a56b0810e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-enterprises-can-offer-contractor-benefits-deel-com-c6aa50f34c69",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fbe35e2c8e8fe125802b1c670618befb0696da51fdcae1fce1f09a1a56b0810e",
+      "event_hash": "08c5eb62f956164f4dec18004f20aa530b13b7aad6f53b250ed7f0a8a9212cc5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-onboard-independent-contractors-efficiently-deel-com-15851f9dceb4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "08c5eb62f956164f4dec18004f20aa530b13b7aad6f53b250ed7f0a8a9212cc5",
+      "event_hash": "af2ddaef95e0d47dcd31fb00c365ab3ba8fec2edfe9db624af9e7c939f492d56"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "conduct-your-one-on-ones-within-slack-deel-95e63bbb44c1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "af2ddaef95e0d47dcd31fb00c365ab3ba8fec2edfe9db624af9e7c939f492d56",
+      "event_hash": "73a8b0afc65f2946ac11fd1da152ba89f8c4a3905f9a827e72f64d7f845bb71c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pepm-pricing-deel-4106b30860eb",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "73a8b0afc65f2946ac11fd1da152ba89f8c4a3905f9a827e72f64d7f845bb71c",
+      "event_hash": "d6b65dcb10b15a3e12cef6dc0fba6d18d9e7800b5b2f7bede7e0654f64cb37e0"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "eor-vs-entity-costs-what-s-more-affordable-deel-dc5b6833e756",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d6b65dcb10b15a3e12cef6dc0fba6d18d9e7800b5b2f7bede7e0654f64cb37e0",
+      "event_hash": "62fc4c6571f90c7b48677c015e3917ce24f4011d96a8be110dfd99ce3b1b5dae"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "62fc4c6571f90c7b48677c015e3917ce24f4011d96a8be110dfd99ce3b1b5dae",
+      "event_hash": "a8475301ee712d4b7b0949fc51bfe60034348f8557a82039e33e1c179ac99e2b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "employment-contract-in-the-us-free-template-deel-14535c8adedc",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a8475301ee712d4b7b0949fc51bfe60034348f8557a82039e33e1c179ac99e2b",
+      "event_hash": "16c5071e111aa4a3257470a99ddfd7cb7174a03364aa4cf925133b8f803d7e37"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "compensation-guide-for-startups-how-to-build-a-fair-2a162e665818",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "16c5071e111aa4a3257470a99ddfd7cb7174a03364aa4cf925133b8f803d7e37",
+      "event_hash": "04c881b2ebdc27f95f06b3fe338c0bdf93fe04760de7add0fe91498e3e6a403c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "contract-review-process-for-startups-everything-you-deel-d36ea3ca5776",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "04c881b2ebdc27f95f06b3fe338c0bdf93fe04760de7add0fe91498e3e6a403c",
+      "event_hash": "0692d474353cd379459a45decae54fee4dc4ef23fe22be301f45c91aa5079981"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing Gusto payroll pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0692d474353cd379459a45decae54fee4dc4ef23fe22be301f45c91aa5079981",
+      "event_hash": "089c60ad621090405763ee3269a23a599f67d0557217ce65640fd3278a19c8f8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:23:58.820321+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "089c60ad621090405763ee3269a23a599f67d0557217ce65640fd3278a19c8f8",
+      "event_hash": "211654d44e84d2a2d611a6d20dd0b6120d768a5eaae23b2081a050eafc806cc3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "211654d44e84d2a2d611a6d20dd0b6120d768a5eaae23b2081a050eafc806cc3",
+      "event_hash": "f764a1b615f8e6119165ccf009912c2935269c937b38d2d66079d80a5c5af25f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "f764a1b615f8e6119165ccf009912c2935269c937b38d2d66079d80a5c5af25f",
+      "event_hash": "57c25480ea0968a4ff3ce679bed418433c6aadc5ee24ff5411c2da04510befd8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "57c25480ea0968a4ff3ce679bed418433c6aadc5ee24ff5411c2da04510befd8",
+      "event_hash": "a45527a113071be3c9324b27b2b4fbb89c494a89bd076e84d1902978c48842d8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rippling.com/pricing Rippling HR and IT pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a45527a113071be3c9324b27b2b4fbb89c494a89bd076e84d1902978c48842d8",
+      "event_hash": "1fa664ec5a84059d8c26fb46f755f98fe7ca0c2b8c3bb8c910ec7578dc1b5060"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing Greenhouse recruiting software pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1fa664ec5a84059d8c26fb46f755f98fe7ca0c2b8c3bb8c910ec7578dc1b5060",
+      "event_hash": "6a2101916d53851997abe717d9940aa164a2e251e4bb976b2cebf22543167a6e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6a2101916d53851997abe717d9940aa164a2e251e4bb976b2cebf22543167a6e",
+      "event_hash": "755fec10a486ab6bb3d7652afab5cc7f6cc9037d77df3872784bc429f424bba7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "755fec10a486ab6bb3d7652afab5cc7f6cc9037d77df3872784bc429f424bba7",
+      "event_hash": "c6be9f376e22ff785ecb17ba0acfbd515e7c4f99f8ccf39da3110a1049cc64f2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:05.638269+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "c6be9f376e22ff785ecb17ba0acfbd515e7c4f99f8ccf39da3110a1049cc64f2",
+      "event_hash": "205a4a6ff79ba7cb03ec0fd177173bf65522c32f23cd3ab757f64228f57c5078"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "sign-in-greenhouse-recruiting-7777907b9c69",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "205a4a6ff79ba7cb03ec0fd177173bf65522c32f23cd3ab757f64228f57c5078",
+      "event_hash": "6dd5c79b6e1eb3ace65f79c822d400bf9bafb8c92e6302504b0214af0a3ce850"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6dd5c79b6e1eb3ace65f79c822d400bf9bafb8c92e6302504b0214af0a3ce850",
+      "event_hash": "be0c27b42c42ae7d285d404c363e077ba5ca82ba7137547c2f8d7499076b301d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "be0c27b42c42ae7d285d404c363e077ba5ca82ba7137547c2f8d7499076b301d",
+      "event_hash": "800d68676e978e6ec38c9933d558a0c3cce4f9be59c3b459967dd8ce274da291"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "800d68676e978e6ec38c9933d558a0c3cce4f9be59c3b459967dd8ce274da291",
+      "event_hash": "6b72675000210a04d9bb99cf0a6d02ee3802a33da4ae14785a6206d850f26284"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6b72675000210a04d9bb99cf0a6d02ee3802a33da4ae14785a6206d850f26284",
+      "event_hash": "bfdd9d819a14ae466581dfbc96b59b85977c1e252cef425b06eea9b3a0f77f27"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co/pricing Lever recruiting pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "bfdd9d819a14ae466581dfbc96b59b85977c1e252cef425b06eea9b3a0f77f27",
+      "event_hash": "6d8597e4767fa5b078363ff1b49f3d45c8811701e4725c5b24d18fdf4313e958"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co pricing tiers, plan names, and feature limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6d8597e4767fa5b078363ff1b49f3d45c8811701e4725c5b24d18fdf4313e958",
+      "event_hash": "006594ef43ba12ab737389237a95b6147940b8baa673dafd68bfbaee065a38ff"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:10.390535+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "006594ef43ba12ab737389237a95b6147940b8baa673dafd68bfbaee065a38ff",
+      "event_hash": "af7335026acd610b008e9053e60ae5b99fc1e5cfd390fe73b027856c76ed3e48"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lever-hire-eb5d4ce47894",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "af7335026acd610b008e9053e60ae5b99fc1e5cfd390fe73b027856c76ed3e48",
+      "event_hash": "24f752c41aff6cad1a6407992a564c7005ead70ecac08630c45d1afe042ccfc1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-fire-an-employee-gracefully-5-ways-to-do-it-right-90f70a96e9fd",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "24f752c41aff6cad1a6407992a564c7005ead70ecac08630c45d1afe042ccfc1",
+      "event_hash": "e4abe9850563ca9175414490dc8fba12ce66133d8251a119728de8e80685a363"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e4abe9850563ca9175414490dc8fba12ce66133d8251a119728de8e80685a363",
+      "event_hash": "b3ae0470ac8efc76e8221fcf08546d81b4c43093d12c89bd24861ec3c21ffe2f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b3ae0470ac8efc76e8221fcf08546d81b4c43093d12c89bd24861ec3c21ffe2f",
+      "event_hash": "66c1da42e49d0cbe778101e53df9b55ffe4759346259404f0107bf3d21840436"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "66c1da42e49d0cbe778101e53df9b55ffe4759346259404f0107bf3d21840436",
+      "event_hash": "af2f80aeb2f1c3f16fa3913dd0de2444f2aa2bd3044357e8fd3beca9ad7b82bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "af2f80aeb2f1c3f16fa3913dd0de2444f2aa2bd3044357e8fd3beca9ad7b82bb",
+      "event_hash": "e35c9f7638799d9613613b7ae3bddc80aa4cc339de2be60b666b43362b246e34"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:17.961162+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com/pricing Workable applicant tracking pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "e35c9f7638799d9613613b7ae3bddc80aa4cc339de2be60b666b43362b246e34",
+      "event_hash": "b324d246afcbdef14967bfe872e8ee9dd97dc15b348d5c9c944f870b40234ee9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com annual vs monthly billing, renewals, and commitments -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b324d246afcbdef14967bfe872e8ee9dd97dc15b348d5c9c944f870b40234ee9",
+      "event_hash": "af782fcff672b2c4f840fe723e491c9e93fb46b652d05831107241764bb169cf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "af782fcff672b2c4f840fe723e491c9e93fb46b652d05831107241764bb169cf",
+      "event_hash": "6796a37d24a1676d1239f1b0c3cb3e854ade428c05ff6caa85a84c178c5ab484"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6796a37d24a1676d1239f1b0c3cb3e854ade428c05ff6caa85a84c178c5ab484",
+      "event_hash": "bce5d532dacee67ee30148ca8e3991f1b9385a8500d0ac18a2384fa0ff3454fc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "bce5d532dacee67ee30148ca8e3991f1b9385a8500d0ac18a2384fa0ff3454fc",
+      "event_hash": "476e971db49e58a6d23c53f1490b399fc497e73d56c89f5b3f736cc927b8265f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "476e971db49e58a6d23c53f1490b399fc497e73d56c89f5b3f736cc927b8265f",
+      "event_hash": "a606b5de3c4634e5ba48af466e2b4b680b0cf22f30a83abc12afa72672c9ed2b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a606b5de3c4634e5ba48af466e2b4b680b0cf22f30a83abc12afa72672c9ed2b",
+      "event_hash": "87a8508f8793d79e517ad0482e0106eef66cf142eff33f60f7652d7678f7b481"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:workable.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "87a8508f8793d79e517ad0482e0106eef66cf142eff33f60f7652d7678f7b481",
+      "event_hash": "cf6608d83a958b469f22f5d9ff3949be8dfe9b85e572cef7ea9ccce215d85842"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:29.955367+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lattice.com/pricing Lattice performance management pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cf6608d83a958b469f22f5d9ff3949be8dfe9b85e572cef7ea9ccce215d85842",
+      "event_hash": "5b8b05cff34b3f42e9fc97dd9841f4a1c486e0e63c066ebcc26b043eafbfdc1b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "3-million-super-bowl-absences-push-employers-toward-human-e8ab4b6625ac",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5b8b05cff34b3f42e9fc97dd9841f4a1c486e0e63c066ebcc26b043eafbfdc1b",
+      "event_hash": "c9e4469e762814fa274760db6a1715a1b3e0729fbc2ff7e5d474d9152171566d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://newsroom.bamboohr.com/hr-rebuilding-workplace-flexibility-gabriella-parente-linkedin/"
+          }
+        ],
+        "idea_id": "3-million-super-bowl-absences-push-employers-toward-human-e8ab4b6625ac"
+      },
+      "previous_hash": "c9e4469e762814fa274760db6a1715a1b3e0729fbc2ff7e5d474d9152171566d",
+      "event_hash": "26e9663f8ebb8c042af3c3c1e09f87294cdab432c928616799fbf483501c8e07"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "administrative-services-only-aso-bamboohr-1ba4171968db",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "26e9663f8ebb8c042af3c3c1e09f87294cdab432c928616799fbf483501c8e07",
+      "event_hash": "7de297ce6428069266badbaefd050f38fddc2b09025a0f7e8709e8165decf888"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/resources/hr-glossary/administrative-services-only-aso"
+          }
+        ],
+        "idea_id": "administrative-services-only-aso-bamboohr-1ba4171968db"
+      },
+      "previous_hash": "7de297ce6428069266badbaefd050f38fddc2b09025a0f7e8709e8165decf888",
+      "event_hash": "4eb1b5b8919a5eb9463461cc3d0b40554d6b6cb274ed244ef63d9bd0aa74372f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "an-ai-founder-s-fix-to-the-9-9-6-model-fueling-longer-hours-9fe193e0fa3b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4eb1b5b8919a5eb9463461cc3d0b40554d6b6cb274ed244ef63d9bd0aa74372f",
+      "event_hash": "9030c2b5e7b3352e5e7221794bda3100e970ed849e5a5e218bf92894cb5292c6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://newsroom.bamboohr.com/ai-employee-burnout-9-9-6-model-anna-stepura/"
+          }
+        ],
+        "idea_id": "an-ai-founder-s-fix-to-the-9-9-6-model-fueling-longer-hours-9fe193e0fa3b"
+      },
+      "previous_hash": "9030c2b5e7b3352e5e7221794bda3100e970ed849e5a5e218bf92894cb5292c6",
+      "event_hash": "27db6bcf574ebd4d46ae32776939da9d6e9e7dff877ccbcd85dc01eeb186660b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "bamboohr-developer-portal-d5fc89a5d244",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "27db6bcf574ebd4d46ae32776939da9d6e9e7dff877ccbcd85dc01eeb186660b",
+      "event_hash": "ab4732cdb4e4a5f3e947138d38f2905d416cf3287172639a2ac795aae5b8d9a9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page has insufficient readable content.",
+            "url": "https://developers.bamboohr.com/en/"
+          }
+        ],
+        "idea_id": "bamboohr-developer-portal-d5fc89a5d244"
+      },
+      "previous_hash": "ab4732cdb4e4a5f3e947138d38f2905d416cf3287172639a2ac795aae5b8d9a9",
+      "event_hash": "963da20a4a4da342408ad79c5e11f6568305149d77668e7513fa10b5ebb9c82e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "benefit-plan-types-5ca934beabb5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "963da20a4a4da342408ad79c5e11f6568305149d77668e7513fa10b5ebb9c82e",
+      "event_hash": "4fa277541fa032c3d1b73949d725b0a5e3c1e9600d5562b40557f8ce2e8bb193"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://help.bamboohr.com/s/article/543006"
+          }
+        ],
+        "idea_id": "benefit-plan-types-5ca934beabb5"
+      },
+      "previous_hash": "4fa277541fa032c3d1b73949d725b0a5e3c1e9600d5562b40557f8ce2e8bb193",
+      "event_hash": "3cabdf35d3beaee22463a9f78d34bdea4794921f8be6e90cf0882f7e2dfd62b6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "benefits-reports-d010d564c35a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3cabdf35d3beaee22463a9f78d34bdea4794921f8be6e90cf0882f7e2dfd62b6",
+      "event_hash": "6d876dbd4d37a4d28097f967746d8aba14bb0105a20284f13ad88049dcc4ef04"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://help.bamboohr.com/s/topic/0TO4z000000SnFEGA0/benefits-reports"
+          }
+        ],
+        "idea_id": "benefits-reports-d010d564c35a"
+      },
+      "previous_hash": "6d876dbd4d37a4d28097f967746d8aba14bb0105a20284f13ad88049dcc4ef04",
+      "event_hash": "3c930f249752b198413bbe0eee16f346e6f1a0cb983e76e47588bde57c708569"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "billing-help-bamboohr-com-a1a97eb2b57a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3c930f249752b198413bbe0eee16f346e6f1a0cb983e76e47588bde57c708569",
+      "event_hash": "4f5094110d645a08c23b14721aac1d1ac3e67302234b437eebeb77de7ad687e1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://help.bamboohr.com/s/topic/0TOKZ000000oRQg4AM/billing"
+          }
+        ],
+        "idea_id": "billing-help-bamboohr-com-a1a97eb2b57a"
+      },
+      "previous_hash": "4f5094110d645a08c23b14721aac1d1ac3e67302234b437eebeb77de7ad687e1",
+      "event_hash": "9321e8db2f55aff741b8dfe03b0a468c0063478fe1d906971a70ae7908863eee"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "case-study-indica-labs-bamboohr-18d2fcd1743a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9321e8db2f55aff741b8dfe03b0a468c0063478fe1d906971a70ae7908863eee",
+      "event_hash": "80c5b824262ae6784c673133ec0bf036a41e65a95e195fee56b73a85d6d8c80a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/customers/indica-labs"
+          }
+        ],
+        "idea_id": "case-study-indica-labs-bamboohr-18d2fcd1743a"
+      },
+      "previous_hash": "80c5b824262ae6784c673133ec0bf036a41e65a95e195fee56b73a85d6d8c80a",
+      "event_hash": "8e2de0f868c3f2bc9fbf80d4bed044fe116361cd0bcc880d378f3bd8a1d99530"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "compensation-product-updates-bamboohr-c68239127c0b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8e2de0f868c3f2bc9fbf80d4bed044fe116361cd0bcc880d378f3bd8a1d99530",
+      "event_hash": "3679074fe531b7b9c5de1923d4944f655283876632ea57c3a7751240b752ebb4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/product-updates/stored-compensation-letters"
+          }
+        ],
+        "idea_id": "compensation-product-updates-bamboohr-c68239127c0b"
+      },
+      "previous_hash": "3679074fe531b7b9c5de1923d4944f655283876632ea57c3a7751240b752ebb4",
+      "event_hash": "6d3888b185e5002cc768d6d140f730bc2317c5fc4591875697986184640b8773"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "emplolyee-resource-group-erg-bamboohr-006b59a08471",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6d3888b185e5002cc768d6d140f730bc2317c5fc4591875697986184640b8773",
+      "event_hash": "94b28aec60476ef5a3ae7bb80a1ef288ac8751950a641d330f9d0152a61999fe"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/resources/hr-glossary/employee-resource-group"
+          }
+        ],
+        "idea_id": "emplolyee-resource-group-erg-bamboohr-006b59a08471"
+      },
+      "previous_hash": "94b28aec60476ef5a3ae7bb80a1ef288ac8751950a641d330f9d0152a61999fe",
+      "event_hash": "de87189afbe93b0da19457cfe9e78ca5a63d238b816c7e6852f091efdd2f80f2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enroll-in-benefits-bamboohr-89d349a357ad",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "de87189afbe93b0da19457cfe9e78ca5a63d238b816c7e6852f091efdd2f80f2",
+      "event_hash": "47cd2278aa816b21736013ffcb103ba68a13abf8d4e2e571013706ca3b5ee911"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://help.bamboohr.com/s/article/1641822"
+          }
+        ],
+        "idea_id": "enroll-in-benefits-bamboohr-89d349a357ad"
+      },
+      "previous_hash": "47cd2278aa816b21736013ffcb103ba68a13abf8d4e2e571013706ca3b5ee911",
+      "event_hash": "b98d049fbaf22b230db907f0aa97ee653e7deec954d4dcdee47b962cfa89864d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "eor-selection-cheat-sheet-8-crucial-questions-bamboohr-5c969d72589c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b98d049fbaf22b230db907f0aa97ee653e7deec954d4dcdee47b962cfa89864d",
+      "event_hash": "63fc3eb19a52562e18e17eac13ae114ef6cdb33939bfbfddb6e3dee72a4cac14"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/resources/guides/choose-eor-guide-us"
+          }
+        ],
+        "idea_id": "eor-selection-cheat-sheet-8-crucial-questions-bamboohr-5c969d72589c"
+      },
+      "previous_hash": "63fc3eb19a52562e18e17eac13ae114ef6cdb33939bfbfddb6e3dee72a4cac14",
+      "event_hash": "0796ff253827d46e4d244bb3fb264de4ed5087c4e257c03d11cca910da15df80"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "field-names-bamboohr-4bdcf13ffa4d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0796ff253827d46e4d244bb3fb264de4ed5087c4e257c03d11cca910da15df80",
+      "event_hash": "ac34f363dd4cdf9c71fca52c713680659794e996f8f38e7ed04de0c0474e2dab"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "field-names-bamboohr-4bdcf13ffa4d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ac34f363dd4cdf9c71fca52c713680659794e996f8f38e7ed04de0c0474e2dab",
+      "event_hash": "c9c05d52bd6f92546688c62007732258f8119d8d51efb31e654a4e7cae6752a7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-compensation-planning-cycle-summary-a0f1b20ff555",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c9c05d52bd6f92546688c62007732258f8119d8d51efb31e654a4e7cae6752a7",
+      "event_hash": "33a936e6eb4b71a9d7bac848630bd02dbe26141f66b2f2399330067af5b184c5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://documentation.bamboohr.com/reference/get-compensation-planning-cycle-summary"
+          }
+        ],
+        "idea_id": "get-compensation-planning-cycle-summary-a0f1b20ff555"
+      },
+      "previous_hash": "33a936e6eb4b71a9d7bac848630bd02dbe26141f66b2f2399330067af5b184c5",
+      "event_hash": "97a567606fd3e3b51b54ceebb4d5addd8e6d6771afca2348a59baefca5a6e8ab"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-pay-bands-documentation-bamboohr-com-8079b0ffdcd7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "97a567606fd3e3b51b54ceebb4d5addd8e6d6771afca2348a59baefca5a6e8ab",
+      "event_hash": "f7cc636ea879afa7e448a6a755f2c704320f374901720c594ed9771df84664e7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://documentation.bamboohr.com/reference/get-pay-bands"
+          }
+        ],
+        "idea_id": "get-pay-bands-documentation-bamboohr-com-8079b0ffdcd7"
+      },
+      "previous_hash": "f7cc636ea879afa7e448a6a755f2c704320f374901720c594ed9771df84664e7",
+      "event_hash": "b60ff0ed8fbf863a37943a73b983ec7aa7044975fa4d0e12834ccd0654805741"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "get-time-off-balance-da78cbfef056",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b60ff0ed8fbf863a37943a73b983ec7aa7044975fa4d0e12834ccd0654805741",
+      "event_hash": "1f3906504062a5921a344a496f9ac12d7ae7e36e6810e5a3d61e942d1c3446ed"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://documentation.bamboohr.com/reference/get-time-off-balance"
+          }
+        ],
+        "idea_id": "get-time-off-balance-da78cbfef056"
+      },
+      "previous_hash": "1f3906504062a5921a344a496f9ac12d7ae7e36e6810e5a3d61e942d1c3446ed",
+      "event_hash": "bad4c84fe179465b954fd79700530af18a3522682ecd11f16ab19d562f486f88"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-the-personal-professional-line-has-blurred-and-why-that-67aa9dc3e680",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bad4c84fe179465b954fd79700530af18a3522682ecd11f16ab19d562f486f88",
+      "event_hash": "9526b803a6708155eeee99f8b122a911e266d44fc29e7c4287db820985e32e14"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://newsroom.bamboohr.com/personal-professional-blurred-lines-positive-brad-conley-spartan-capital-group/"
+          }
+        ],
+        "idea_id": "how-the-personal-professional-line-has-blurred-and-why-that-67aa9dc3e680"
+      },
+      "previous_hash": "9526b803a6708155eeee99f8b122a911e266d44fc29e7c4287db820985e32e14",
+      "event_hash": "8b21cc24d87ad217ca8a2b8acb8470036e151e9b906898add6381ffb5843a106"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-create-a-payroll-calendar-bamboohr-0100a14766d2",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8b21cc24d87ad217ca8a2b8acb8470036e151e9b906898add6381ffb5843a106",
+      "event_hash": "196eb8999c0fdeb438c7aff254a5700d7adf5a4b0f336144565d04e3ea69986e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "how-to-create-a-payroll-calendar-bamboohr-0100a14766d2",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "196eb8999c0fdeb438c7aff254a5700d7adf5a4b0f336144565d04e3ea69986e",
+      "event_hash": "0fe9d113c3454d7a6aa7c6b603421def38263aaaa381f286cb4bf349cac69cbb"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hr-software-pricing-bamboohr-d2f400b54f7e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0fe9d113c3454d7a6aa7c6b603421def38263aaaa381f286cb4bf349cac69cbb",
+      "event_hash": "d6084992e2f6e3322cd6f60f5e20fa18e7a4d76a93fc9c101e0462af58f57c7a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://www.bamboohr.com/ca/pricing"
+          }
+        ],
+        "idea_id": "hr-software-pricing-bamboohr-d2f400b54f7e"
+      },
+      "previous_hash": "d6084992e2f6e3322cd6f60f5e20fa18e7a4d76a93fc9c101e0462af58f57c7a",
+      "event_hash": "855b06320ef8863a357d358f27f1d55c2f0d4c72d668bb01ad34d13d028fc4ae"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "interactive-guides-for-your-employees-bamboohr-c41976804d8f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "855b06320ef8863a357d358f27f1d55c2f0d4c72d668bb01ad34d13d028fc4ae",
+      "event_hash": "008f492212e22450c9e5584ddeeefe0b4a4917477a26387a5d655ad6d97dc836"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://help.bamboohr.com/s/article/710046"
+          }
+        ],
+        "idea_id": "interactive-guides-for-your-employees-bamboohr-c41976804d8f"
+      },
+      "previous_hash": "008f492212e22450c9e5584ddeeefe0b4a4917477a26387a5d655ad6d97dc836",
+      "event_hash": "022ded929aeec31107098d51475883fdbb73526fe0356cdb9644402b5ea9a7bc"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "leaders-who-model-curious-ai-experimentation-build-the-trust-fc33a4bc1f64",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "022ded929aeec31107098d51475883fdbb73526fe0356cdb9644402b5ea9a7bc",
+      "event_hash": "6a222ff4f1122c5f86f26bd6406d13f10fe002027d67a0ce0a209051dc03a287"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://newsroom.bamboohr.com/ai-adoption-leaders-modeling-trust-mike-cilla-central-health/"
+          }
+        ],
+        "idea_id": "leaders-who-model-curious-ai-experimentation-build-the-trust-fc33a4bc1f64"
+      },
+      "previous_hash": "6a222ff4f1122c5f86f26bd6406d13f10fe002027d67a0ce0a209051dc03a287",
+      "event_hash": "cd63f7977fb1ddb09b3654d9c7ce2cda3503f3262c3cf2d8d583ddb7f71cafb3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "policy-compliance-bamboohr-news-2ce20563c1d5",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cd63f7977fb1ddb09b3654d9c7ce2cda3503f3262c3cf2d8d583ddb7f71cafb3",
+      "event_hash": "cc8113cd4fef39f20d9ed3a957217badf73d286a82d981cf93dc5a3da68a564d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://newsroom.bamboohr.com/policy-compliance"
+          }
+        ],
+        "idea_id": "policy-compliance-bamboohr-news-2ce20563c1d5"
+      },
+      "previous_hash": "cc8113cd4fef39f20d9ed3a957217badf73d286a82d981cf93dc5a3da68a564d",
+      "event_hash": "ddf5f17e645bad1ca74b61924aa333392dca6577b39643421881b17cf65af312"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "quickstart-bamboohr-partners-401445baa6f6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ddf5f17e645bad1ca74b61924aa333392dca6577b39643421881b17cf65af312",
+      "event_hash": "cf004a0375d37c43fb44a8df61b1981bdb70cf6a984d3e8260f306d3d1314e60"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://partners.bamboohr.com/quickstart/"
+          }
+        ],
+        "idea_id": "quickstart-bamboohr-partners-401445baa6f6"
+      },
+      "previous_hash": "cf004a0375d37c43fb44a8df61b1981bdb70cf6a984d3e8260f306d3d1314e60",
+      "event_hash": "cab886049fcbd083049fd9c7d3026fc3208f696fa878bd7a0f1f9db41054934a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "rolling-out-access-levels-5fd0befc3f06",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "cab886049fcbd083049fd9c7d3026fc3208f696fa878bd7a0f1f9db41054934a",
+      "event_hash": "6d92d09ee40ba176a889404e37da3bdf4a2b61e69e8bc1a7c5313077094c0db6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://learn.bamboohr.com/rolling-out-access-levels"
+          }
+        ],
+        "idea_id": "rolling-out-access-levels-5fd0befc3f06"
+      },
+      "previous_hash": "6d92d09ee40ba176a889404e37da3bdf4a2b61e69e8bc1a7c5313077094c0db6",
+      "event_hash": "ce83d89d2e78b350b7ee31f2710ee97e04ab65e0c5f5220d02c7a5a0bcf8adba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "safety-and-compliance-bamboohr-d3db7f953008",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ce83d89d2e78b350b7ee31f2710ee97e04ab65e0c5f5220d02c7a5a0bcf8adba",
+      "event_hash": "2816223c2a288a419ed019a4fb52b7ec20d653277bb4e294467b42f3c22c39f2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://help.bamboohr.com/s/topic/0TO4z000000SnLbGAK/safety-and-compliance"
+          }
+        ],
+        "idea_id": "safety-and-compliance-bamboohr-d3db7f953008"
+      },
+      "previous_hash": "2816223c2a288a419ed019a4fb52b7ec20d653277bb4e294467b42f3c22c39f2",
+      "event_hash": "371f97e436ce2f6ced51893f51c41cedacf56aca5e533e7ecb164f2567346788"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "salary-bands-demystified-a-practical-guide-for-hr-leaders-1aba62c4f0b8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "371f97e436ce2f6ced51893f51c41cedacf56aca5e533e7ecb164f2567346788",
+      "event_hash": "2c43c89b99cc625d92389f3efcdffa9636624cf96daf473cc75c7193a1fdd66f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.bamboohr.com/blog/salary-bands-explained"
+          }
+        ],
+        "idea_id": "salary-bands-demystified-a-practical-guide-for-hr-leaders-1aba62c4f0b8"
+      },
+      "previous_hash": "2c43c89b99cc625d92389f3efcdffa9636624cf96daf473cc75c7193a1fdd66f",
+      "event_hash": "922f80efa709e2b54be8a8d4bff7cbf237996fc3e2aab77ca2e22421c6825f08"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sign-up-for-a-bamboohr-free-trial-42b64a1fad9c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "922f80efa709e2b54be8a8d4bff7cbf237996fc3e2aab77ca2e22421c6825f08",
+      "event_hash": "d509ed1ff32d8809beb61a59f8a7fb917f33801708d5024632772b508e9fd839"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://www.bamboohr.com/signup"
+          }
+        ],
+        "idea_id": "sign-up-for-a-bamboohr-free-trial-42b64a1fad9c"
+      },
+      "previous_hash": "d509ed1ff32d8809beb61a59f8a7fb917f33801708d5024632772b508e9fd839",
+      "event_hash": "3c47ccd8052e86682e4e87f767446eaf5aa63a17c11087b2eaa1586c0854b8dd"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "the-9-best-on-demand-pay-software-options-bamboohr-0449564fa768",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "3c47ccd8052e86682e4e87f767446eaf5aa63a17c11087b2eaa1586c0854b8dd",
+      "event_hash": "54804fc24b686c0fd8536264f7bf7f41b64cf66d5f1214ae085d252ba838ba79"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "the-9-best-on-demand-pay-software-options-bamboohr-0449564fa768",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "54804fc24b686c0fd8536264f7bf7f41b64cf66d5f1214ae085d252ba838ba79",
+      "event_hash": "bdec90d1a2ef0ca1d527c6899d74ec1b4b0208bd290a820eb68041afb7c88871"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "update-list-field-values-documentation-bamboohr-com-be716990049f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bdec90d1a2ef0ca1d527c6899d74ec1b4b0208bd290a820eb68041afb7c88871",
+      "event_hash": "ff4493e432ac94fc6a1b394ddb0db39c04c12216eaf0fe8921087dc366d20e65"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://documentation.bamboohr.com/reference/update-list-field-values"
+          }
+        ],
+        "idea_id": "update-list-field-values-documentation-bamboohr-com-be716990049f"
+      },
+      "previous_hash": "ff4493e432ac94fc6a1b394ddb0db39c04c12216eaf0fe8921087dc366d20e65",
+      "event_hash": "44de42a698f32b1598cc127b4b0bba933a9cc221aa3ef09b59b2b15d8cbcba0c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "44de42a698f32b1598cc127b4b0bba933a9cc221aa3ef09b59b2b15d8cbcba0c",
+      "event_hash": "f9a39c954ba82ee01eb4f170bc745e1af9819d45fa94e9cc456494c28bdf4f2d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:24:47.731865+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "f9a39c954ba82ee01eb4f170bc745e1af9819d45fa94e9cc456494c28bdf4f2d",
+      "event_hash": "2cb3f9dc0ccccb0278943f52f889fdb6600a3507f868ae56c3d9763100b0df1d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "7-best-mobile-device-management-mdm-solutions-for-small-b534a4176e6e",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2cb3f9dc0ccccb0278943f52f889fdb6600a3507f868ae56c3d9763100b0df1d",
+      "event_hash": "7612cbe37f54cc303fa4c77cf4008614128d2c88c4814f4d2207764c8bfb2b60"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.deel.com/blog/best-mdm-for-small-business/"
+          }
+        ],
+        "idea_id": "7-best-mobile-device-management-mdm-solutions-for-small-b534a4176e6e"
+      },
+      "previous_hash": "7612cbe37f54cc303fa4c77cf4008614128d2c88c4814f4d2207764c8bfb2b60",
+      "event_hash": "19bfbe505e94ea4e04a3d900b7370fc77bab84b16d81ee8c39221fb431ee20d6"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "benefits-renewal-checklist-2026-deel-d7b6223c51d0",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "19bfbe505e94ea4e04a3d900b7370fc77bab84b16d81ee8c39221fb431ee20d6",
+      "event_hash": "b4a05bbe8b66097e7e8e5b0b0260ba4cf649802541b9fe6f244df5033e247439"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/resources/employee-benefits-renewal-checklist/"
+          }
+        ],
+        "idea_id": "benefits-renewal-checklist-2026-deel-d7b6223c51d0"
+      },
+      "previous_hash": "b4a05bbe8b66097e7e8e5b0b0260ba4cf649802541b9fe6f244df5033e247439",
+      "event_hash": "8a5bcbab12fcc3dd9b9a1eabb251b67229d804bc9e72f443ce30e491dfe53f95"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "compensation-guide-for-startups-how-to-build-a-fair-2a162e665818",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8a5bcbab12fcc3dd9b9a1eabb251b67229d804bc9e72f443ce30e491dfe53f95",
+      "event_hash": "9d5c8f32d3ae4dc5efa7604d758d12a0bb61cedb7c4a962596afdbbfb5dfa8ea"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.deel.com/resources/compensation-guide-startups/"
+          }
+        ],
+        "idea_id": "compensation-guide-for-startups-how-to-build-a-fair-2a162e665818"
+      },
+      "previous_hash": "9d5c8f32d3ae4dc5efa7604d758d12a0bb61cedb7c4a962596afdbbfb5dfa8ea",
+      "event_hash": "4c65215dac29d73267099256af5fd15f4b1207219ab58520fe77fab95da45d70"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "conduct-your-one-on-ones-within-slack-deel-95e63bbb44c1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4c65215dac29d73267099256af5fd15f4b1207219ab58520fe77fab95da45d70",
+      "event_hash": "796b255191510bf08174da9c43308fdf9b31e30cb5336486505d981dfa54e101"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/plugins/one-on-ones/"
+          }
+        ],
+        "idea_id": "conduct-your-one-on-ones-within-slack-deel-95e63bbb44c1"
+      },
+      "previous_hash": "796b255191510bf08174da9c43308fdf9b31e30cb5336486505d981dfa54e101",
+      "event_hash": "56f4b42a6a111bded3d106d33aa09c051a3dc4f23925a3cac68a27de46bf4ae5"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "contract-review-process-for-startups-everything-you-deel-d36ea3ca5776",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "56f4b42a6a111bded3d106d33aa09c051a3dc4f23925a3cac68a27de46bf4ae5",
+      "event_hash": "401b993a8a864410db7915031705dbd29a0da2e972cab8229e378c800da60820"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/blog/how-to-streamline-your-contract-review-process/"
+          }
+        ],
+        "idea_id": "contract-review-process-for-startups-everything-you-deel-d36ea3ca5776"
+      },
+      "previous_hash": "401b993a8a864410db7915031705dbd29a0da2e972cab8229e378c800da60820",
+      "event_hash": "467bac2cd2bf12c17220e2b2a3c8a9377c9dd102b729bf56cd09dd0d880adb32"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "deel-s-peo-vs-adp-totalsource-which-is-right-for-your-team-cbb084e26682",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "467bac2cd2bf12c17220e2b2a3c8a9377c9dd102b729bf56cd09dd0d880adb32",
+      "event_hash": "6081074783f164fdf979a669fdb137e9aa92b4060314d0edb787ba8643988842"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "deel-s-peo-vs-adp-totalsource-which-is-right-for-your-team-cbb084e26682",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6081074783f164fdf979a669fdb137e9aa92b4060314d0edb787ba8643988842",
+      "event_hash": "67d20ef816d4585fa96ab02680fa9c1c73a46bb26ab49d2dd11d860c3782e60b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "employment-contract-in-the-us-free-template-deel-14535c8adedc",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "67d20ef816d4585fa96ab02680fa9c1c73a46bb26ab49d2dd11d860c3782e60b",
+      "event_hash": "723e3aaf306cd61be07ac921f83e53bb7ccd65ea9e5f9048e8d2072bd79e4193"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/resources/employment-contract-us-template/"
+          }
+        ],
+        "idea_id": "employment-contract-in-the-us-free-template-deel-14535c8adedc"
+      },
+      "previous_hash": "723e3aaf306cd61be07ac921f83e53bb7ccd65ea9e5f9048e8d2072bd79e4193",
+      "event_hash": "b3d51206ed65b15cf7a3836647fc09b8290ec8d6e04c67656d3de4c08b30fe17"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "eor-vs-entity-costs-what-s-more-affordable-deel-dc5b6833e756",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b3d51206ed65b15cf7a3836647fc09b8290ec8d6e04c67656d3de4c08b30fe17",
+      "event_hash": "e2c3e435d0afc5d8c0764e81bac238ec36779d03a78a893b84bc3943197a98d9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/blog/how-much-does-an-eor-cost/"
+          }
+        ],
+        "idea_id": "eor-vs-entity-costs-what-s-more-affordable-deel-dc5b6833e756"
+      },
+      "previous_hash": "e2c3e435d0afc5d8c0764e81bac238ec36779d03a78a893b84bc3943197a98d9",
+      "event_hash": "fdeeb23641b8384632bc6d29a52aed5ae333c28e25dea4be610b8da0e4c1f602"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "global-hris-why-it-s-the-best-hr-solution-for-global-teams-aa0849ca2e22",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fdeeb23641b8384632bc6d29a52aed5ae333c28e25dea4be610b8da0e4c1f602",
+      "event_hash": "fed02f4c1b5582be19bbf8ebf397de910d878a966661f010745672b1ba855f4c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.deel.com/blog/local-vs-global-hris-solutions/"
+          }
+        ],
+        "idea_id": "global-hris-why-it-s-the-best-hr-solution-for-global-teams-aa0849ca2e22"
+      },
+      "previous_hash": "fed02f4c1b5582be19bbf8ebf397de910d878a966661f010745672b1ba855f4c",
+      "event_hash": "8d5f4ab0ab3ec1099e79a4b84bd6e225fca677d8d17b5acc7207125cb202c997"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-enterprises-can-offer-contractor-benefits-deel-com-c6aa50f34c69",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8d5f4ab0ab3ec1099e79a4b84bd6e225fca677d8d17b5acc7207125cb202c997",
+      "event_hash": "3252b71bbe81547587bd47b2b8714b8eee8e1da3a1eb4cdfcd0090d765f89cf4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "how-enterprises-can-offer-contractor-benefits-deel-com-c6aa50f34c69",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3252b71bbe81547587bd47b2b8714b8eee8e1da3a1eb4cdfcd0090d765f89cf4",
+      "event_hash": "7621d53284dbde2401c1e09a29147435f34cc8bf70b60954c9d27d205472444b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-onboard-independent-contractors-efficiently-deel-com-15851f9dceb4",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7621d53284dbde2401c1e09a29147435f34cc8bf70b60954c9d27d205472444b",
+      "event_hash": "f65db526ca78a0e199c422a1777beb744487223167042400a079ad402bbced6a"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "how-to-onboard-independent-contractors-efficiently-deel-com-15851f9dceb4",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "f65db526ca78a0e199c422a1777beb744487223167042400a079ad402bbced6a",
+      "event_hash": "6e8c179370d0117007a19c83e47201246740e7bc37a4dc8d8c752efaf5158ec2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "hr-payroll-software-for-hr-teams-deel-77fc1a459f46",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "6e8c179370d0117007a19c83e47201246740e7bc37a4dc8d8c752efaf5158ec2",
+      "event_hash": "1265037b8f4a554b5271090e5a3e58f0597715379d8ded12031a7a884be8428c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.deel.com/teams/hr/"
+          }
+        ],
+        "idea_id": "hr-payroll-software-for-hr-teams-deel-77fc1a459f46"
+      },
+      "previous_hash": "1265037b8f4a554b5271090e5a3e58f0597715379d8ded12031a7a884be8428c",
+      "event_hash": "c60c5a64d1c7f4cdce000b5654b68ce9dafcc6c0f5756a7c1b4667f2cbf92ce0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "is-a-flexible-consolidated-approach-to-global-payroll-and-ac47df8311ed",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c60c5a64d1c7f4cdce000b5654b68ce9dafcc6c0f5756a7c1b4667f2cbf92ce0",
+      "event_hash": "f324f0c0e66c21b43d0fcf90d1f05f5d930a635a0c279358c0ba6ccac49b07b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.deel.com/blog/using-multiple-payroll-vendors/"
+          }
+        ],
+        "idea_id": "is-a-flexible-consolidated-approach-to-global-payroll-and-ac47df8311ed"
+      },
+      "previous_hash": "f324f0c0e66c21b43d0fcf90d1f05f5d930a635a0c279358c0ba6ccac49b07b0",
+      "event_hash": "b37a5ef0d3ab02ed3afb3c5e153ceb597d186d0d8d0e09cf7b8d864f0e5c202f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "list-time-off-requests-documentation-bamboohr-com-96ba605a7bd7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "b37a5ef0d3ab02ed3afb3c5e153ceb597d186d0d8d0e09cf7b8d864f0e5c202f",
+      "event_hash": "58f3afd876d687a858d8ede011b2f30f9bc14d4dc3db3b42878798bd1d2bf297"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://documentation.bamboohr.com/reference/list-time-off-requests"
+          }
+        ],
+        "idea_id": "list-time-off-requests-documentation-bamboohr-com-96ba605a7bd7"
+      },
+      "previous_hash": "58f3afd876d687a858d8ede011b2f30f9bc14d4dc3db3b42878798bd1d2bf297",
+      "event_hash": "122f31615e448d1815f664f540cb176d38efcecf701e0e9d34424727e9582b75"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "peo-health-insurance-plan-how-to-save-costs-and-admin-time-44e6197891be",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "122f31615e448d1815f664f540cb176d38efcecf701e0e9d34424727e9582b75",
+      "event_hash": "7efc7f70a02e28eb796254f9a806886591487b7f9f69b8bf4760b0527890a141"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.deel.com/blog/peo-health-plan/"
+          }
+        ],
+        "idea_id": "peo-health-insurance-plan-how-to-save-costs-and-admin-time-44e6197891be"
+      },
+      "previous_hash": "7efc7f70a02e28eb796254f9a806886591487b7f9f69b8bf4760b0527890a141",
+      "event_hash": "40067e5e99bc7fa9b5e1a5d44ee6bb9e0773fd626f16907dbce426d34457aaac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "peo-services-guide-feature-comparison-and-checklist-deel-fe84fd2ba10c",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "40067e5e99bc7fa9b5e1a5d44ee6bb9e0773fd626f16907dbce426d34457aaac",
+      "event_hash": "ac078a0fe85d8b528fe2c27cdd7380214f56c56f3421238abda98656c73a8360"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://www.deel.com/resources/buyers-guide-to-peo-services/"
+          }
+        ],
+        "idea_id": "peo-services-guide-feature-comparison-and-checklist-deel-fe84fd2ba10c"
+      },
+      "previous_hash": "ac078a0fe85d8b528fe2c27cdd7380214f56c56f3421238abda98656c73a8360",
+      "event_hash": "2a66a23bb9f6373193b2c210c4f27fec9a38e4789b74ab583fbd5f60ccf758ba"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pepm-pricing-deel-4106b30860eb",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2a66a23bb9f6373193b2c210c4f27fec9a38e4789b74ab583fbd5f60ccf758ba",
+      "event_hash": "3cbe6df11621acd019ded075d084d3282322359486538953aaa8eea0548d301d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pepm-pricing-deel-4106b30860eb",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "3cbe6df11621acd019ded075d084d3282322359486538953aaa8eea0548d301d",
+      "event_hash": "25007d64cfe0e8baec1a61cdd24d1eefc23f629aad06680d0550b22c4931c3f7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "print-or-save-upgrade-estimate-product-updates-bamboohr-1a2e3384088b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "25007d64cfe0e8baec1a61cdd24d1eefc23f629aad06680d0550b22c4931c3f7",
+      "event_hash": "e4dd4671ef941f5c844c35d4e1e1047943a4b50dfaedfb263fa91f79d44be4ab"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "print-or-save-upgrade-estimate-product-updates-bamboohr-1a2e3384088b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e4dd4671ef941f5c844c35d4e1e1047943a4b50dfaedfb263fa91f79d44be4ab",
+      "event_hash": "ec7641d1b50a1a0c7b60f2975715edca4002d2f320acad032c7af1ab5a729e50"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "project-pay-rates-product-updates-bamboohr-d6a2600fe16d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ec7641d1b50a1a0c7b60f2975715edca4002d2f320acad032c7af1ab5a729e50",
+      "event_hash": "16e6cb2826f8285cb48e76ba0d74f2ce64d5f875bec2e8f2179607cc833f1316"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://www.bamboohr.com/product-updates/project-pay-rates"
+          }
+        ],
+        "idea_id": "project-pay-rates-product-updates-bamboohr-d6a2600fe16d"
+      },
+      "previous_hash": "16e6cb2826f8285cb48e76ba0d74f2ce64d5f875bec2e8f2179607cc833f1316",
+      "event_hash": "045d2febf8f462d38d98aa2e1c927cea59432238b923df9afc0db19ec8aba095"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "sign-in-greenhouse-recruiting-7777907b9c69",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "045d2febf8f462d38d98aa2e1c927cea59432238b923df9afc0db19ec8aba095",
+      "event_hash": "9184b1bffc11d01d9477c2aacd119276f40c6c371ebed0b325a2baf8099a5b91"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks sufficient pricing-related content.",
+            "url": "https://app3.greenhouse.io/sdash/5748184003"
+          }
+        ],
+        "idea_id": "sign-in-greenhouse-recruiting-7777907b9c69"
+      },
+      "previous_hash": "9184b1bffc11d01d9477c2aacd119276f40c6c371ebed0b325a2baf8099a5b91",
+      "event_hash": "60e368af78fa665b5ef9f09a1d70ce30e84f7ba5312e8015f3d77dbd28e2a4b2"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-fire-an-employee-gracefully-5-ways-to-do-it-right-90f70a96e9fd",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "60e368af78fa665b5ef9f09a1d70ce30e84f7ba5312e8015f3d77dbd28e2a4b2",
+      "event_hash": "02668a0fa70225b3e00df70a4337931c8d4db36fea3bbda17cc8baf6c21d0ff9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://resources.workable.com/stories-and-insights/how-to-fire-an-employee"
+          }
+        ],
+        "idea_id": "how-to-fire-an-employee-gracefully-5-ways-to-do-it-right-90f70a96e9fd"
+      },
+      "previous_hash": "02668a0fa70225b3e00df70a4337931c8d4db36fea3bbda17cc8baf6c21d0ff9",
+      "event_hash": "26bd9d64341d15ce7087b1c12daad4eda7a4c4674ffe355ac39c06df5d7ee539"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lever-hire-eb5d4ce47894",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "26bd9d64341d15ce7087b1c12daad4eda7a4c4674ffe355ac39c06df5d7ee539",
+      "event_hash": "366534d720df853842e1ee3e0d73cf70c52a2eeb337fabfb0755395e213a0cb7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:25:02.171978+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://hire.lever.co/candidates?view=mine"
+          }
+        ],
+        "idea_id": "lever-hire-eb5d4ce47894"
+      },
+      "previous_hash": "366534d720df853842e1ee3e0d73cf70c52a2eeb337fabfb0755395e213a0cb7",
+      "event_hash": "6cfe1c64d0e4a15c8c1a105dec89650ae01660d64bc9b3a9174a94625f7174da"
     }
   ]
 }

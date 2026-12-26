@@ -5106,6 +5106,700 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hr-software-pricing-bamboohr-d2f400b54f7e",
+      "title": "HR Software Pricing | BambooHR",
+      "primary_keyword": "hr software pricing bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/ca/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "benefit-plan-types-5ca934beabb5",
+      "title": "Benefit Plan Types",
+      "primary_keyword": "benefit plan types",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/article/543006"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enroll-in-benefits-bamboohr-89d349a357ad",
+      "title": "Enroll in Benefits - BambooHR",
+      "primary_keyword": "enroll in benefits bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/article/1641822"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "update-list-field-values-documentation-bamboohr-com-be716990049f",
+      "title": "Update List Field Values - documentation.bamboohr.com",
+      "primary_keyword": "update list field values documentation bamboohr com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/reference/update-list-field-values"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "field-names-bamboohr-4bdcf13ffa4d",
+      "title": "Field Names - BambooHR",
+      "primary_keyword": "field names bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/docs/list-of-field-names"
+      ],
+      "official_source_urls": [
+        "https://documentation.bamboohr.com/docs/list-of-field-names"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-help-bamboohr-com-a1a97eb2b57a",
+      "title": "Billing - help.bamboohr.com",
+      "primary_keyword": "billing help bamboohr com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/topic/0TOKZ000000oRQg4AM/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "safety-and-compliance-bamboohr-d3db7f953008",
+      "title": "Safety and Compliance - BambooHR",
+      "primary_keyword": "safety and compliance bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/topic/0TO4z000000SnLbGAK/safety-and-compliance"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "administrative-services-only-aso-bamboohr-1ba4171968db",
+      "title": "Administrative Services Only (ASO) - BambooHR",
+      "primary_keyword": "administrative services only aso bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/resources/hr-glossary/administrative-services-only-aso"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-create-a-payroll-calendar-bamboohr-0100a14766d2",
+      "title": "How to Create a Payroll Calendar - BambooHR",
+      "primary_keyword": "how to create a payroll calendar bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/blog/pay-period-calendar"
+      ],
+      "official_source_urls": [
+        "https://www.bamboohr.com/blog/pay-period-calendar"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "get-compensation-planning-cycle-summary-a0f1b20ff555",
+      "title": "Get Compensation Planning Cycle Summary",
+      "primary_keyword": "get compensation planning cycle summary",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/reference/get-compensation-planning-cycle-summary"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-9-best-on-demand-pay-software-options-bamboohr-0449564fa768",
+      "title": "The 9 Best On-Demand Pay Software Options - BambooHR",
+      "primary_keyword": "the 9 best on demand pay software options bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/blog/best-on-demand-pay-software"
+      ],
+      "official_source_urls": [
+        "https://www.bamboohr.com/blog/best-on-demand-pay-software"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "leaders-who-model-curious-ai-experimentation-build-the-trust-fc33a4bc1f64",
+      "title": "Leaders Who Model Curious AI Experimentation Build the Trust ...",
+      "primary_keyword": "leaders who model curious ai experimentation build the trust",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newsroom.bamboohr.com/ai-adoption-leaders-modeling-trust-mike-cilla-central-health/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "eor-selection-cheat-sheet-8-crucial-questions-bamboohr-5c969d72589c",
+      "title": "EOR Selection Cheat Sheet: 8 Crucial Questions | BambooHR",
+      "primary_keyword": "eor selection cheat sheet 8 crucial questions bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/resources/guides/choose-eor-guide-us"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "interactive-guides-for-your-employees-bamboohr-c41976804d8f",
+      "title": "Interactive Guides for Your Employees - BambooHR",
+      "primary_keyword": "interactive guides for your employees bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/article/710046"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salary-bands-demystified-a-practical-guide-for-hr-leaders-1aba62c4f0b8",
+      "title": "Salary Bands Demystified: A Practical Guide for HR Leaders",
+      "primary_keyword": "salary bands demystified a practical guide for hr leaders",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/blog/salary-bands-explained"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "emplolyee-resource-group-erg-bamboohr-006b59a08471",
+      "title": "Emplolyee Resource Group (ERG) - BambooHR",
+      "primary_keyword": "emplolyee resource group erg bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/resources/hr-glossary/employee-resource-group"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "compensation-product-updates-bamboohr-c68239127c0b",
+      "title": "Compensation | Product Updates | BambooHR",
+      "primary_keyword": "compensation product updates bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/product-updates/stored-compensation-letters"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "get-time-off-balance-da78cbfef056",
+      "title": "Get Time Off Balance",
+      "primary_keyword": "get time off balance",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/reference/get-time-off-balance"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "case-study-indica-labs-bamboohr-18d2fcd1743a",
+      "title": "Case Study | Indica Labs | BambooHR",
+      "primary_keyword": "case study indica labs bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/customers/indica-labs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quickstart-bamboohr-partners-401445baa6f6",
+      "title": "QuickStart — BambooHR Partners",
+      "primary_keyword": "quickstart bamboohr partners",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://partners.bamboohr.com/quickstart/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "policy-compliance-bamboohr-news-2ce20563c1d5",
+      "title": "Policy & Compliance | BambooHR News",
+      "primary_keyword": "policy compliance bamboohr news",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newsroom.bamboohr.com/policy-compliance"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-the-personal-professional-line-has-blurred-and-why-that-67aa9dc3e680",
+      "title": "How the personal-professional line has blurred, and why that ...",
+      "primary_keyword": "how the personal professional line has blurred and why that",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newsroom.bamboohr.com/personal-professional-blurred-lines-positive-brad-conley-spartan-capital-group/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bamboohr-developer-portal-d5fc89a5d244",
+      "title": "BambooHR Developer Portal",
+      "primary_keyword": "bamboohr developer portal",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.bamboohr.com/en/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "benefits-reports-d010d564c35a",
+      "title": "Benefits Reports",
+      "primary_keyword": "benefits reports",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.bamboohr.com/s/topic/0TO4z000000SnFEGA0/benefits-reports"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sign-up-for-a-bamboohr-free-trial-42b64a1fad9c",
+      "title": "Sign Up for a BambooHR Free Trial",
+      "primary_keyword": "sign up for a bamboohr free trial",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/signup"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "get-pay-bands-documentation-bamboohr-com-8079b0ffdcd7",
+      "title": "Get Pay Bands - documentation.bamboohr.com",
+      "primary_keyword": "get pay bands documentation bamboohr com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/reference/get-pay-bands"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rolling-out-access-levels-5fd0befc3f06",
+      "title": "Rolling Out Access Levels",
+      "primary_keyword": "rolling out access levels",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.bamboohr.com/rolling-out-access-levels"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "3-million-super-bowl-absences-push-employers-toward-human-e8ab4b6625ac",
+      "title": "3 Million Super Bowl Absences Push Employers Toward Human ...",
+      "primary_keyword": "3 million super bowl absences push employers toward human",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newsroom.bamboohr.com/hr-rebuilding-workplace-flexibility-gabriella-parente-linkedin/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "an-ai-founder-s-fix-to-the-9-9-6-model-fueling-longer-hours-9fe193e0fa3b",
+      "title": "An AI founder’s fix to the 9-9-6 model fueling longer hours ...",
+      "primary_keyword": "an ai founder s fix to the 9 9 6 model fueling",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:47.757373+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newsroom.bamboohr.com/ai-employee-burnout-9-9-6-model-anna-stepura/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "print-or-save-upgrade-estimate-product-updates-bamboohr-1a2e3384088b",
+      "title": "Print or Save Upgrade Estimate | Product Updates | BambooHR",
+      "primary_keyword": "print or save upgrade estimate product updates bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/product-updates/print-or-save-upgrade-estimate"
+      ],
+      "official_source_urls": [
+        "https://www.bamboohr.com/product-updates/print-or-save-upgrade-estimate"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "list-time-off-requests-documentation-bamboohr-com-96ba605a7bd7",
+      "title": "List Time Off Requests - documentation.bamboohr.com",
+      "primary_keyword": "list time off requests documentation bamboohr com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://documentation.bamboohr.com/reference/list-time-off-requests"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "project-pay-rates-product-updates-bamboohr-d6a2600fe16d",
+      "title": "Project Pay Rates | Product Updates | BambooHR",
+      "primary_keyword": "project pay rates product updates bamboohr",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bamboohr.com/product-updates/project-pay-rates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hr-payroll-software-for-hr-teams-deel-77fc1a459f46",
+      "title": "HR & Payroll Software for HR Teams | Deel",
+      "primary_keyword": "hr payroll software for hr teams deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/teams/hr/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "peo-services-guide-feature-comparison-and-checklist-deel-fe84fd2ba10c",
+      "title": "PEO Services Guide: Feature Comparison and Checklist - Deel",
+      "primary_keyword": "peo services guide feature comparison and checklist deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/resources/buyers-guide-to-peo-services/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "deel-s-peo-vs-adp-totalsource-which-is-right-for-your-team-cbb084e26682",
+      "title": "Deel's PEO vs. ADP TotalSource: Which Is Right for Your Team?",
+      "primary_keyword": "deel s peo vs adp totalsource which is right for your team",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/deel-peo-vs-adp-totalsource/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/blog/deel-peo-vs-adp-totalsource/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "is-a-flexible-consolidated-approach-to-global-payroll-and-ac47df8311ed",
+      "title": "Is a Flexible, Consolidated Approach to Global Payroll and ...",
+      "primary_keyword": "is a flexible consolidated approach to global payroll and",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/using-multiple-payroll-vendors/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "global-hris-why-it-s-the-best-hr-solution-for-global-teams-aa0849ca2e22",
+      "title": "Global HRIS: Why It’s the Best HR Solution for Global Teams",
+      "primary_keyword": "global hris why it s the best hr solution for global teams",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/local-vs-global-hris-solutions/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "7-best-mobile-device-management-mdm-solutions-for-small-b534a4176e6e",
+      "title": "7 Best Mobile Device Management (MDM) Solutions for Small ...",
+      "primary_keyword": "7 best mobile device management mdm solutions for small",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/best-mdm-for-small-business/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "benefits-renewal-checklist-2026-deel-d7b6223c51d0",
+      "title": "Benefits Renewal Checklist (2026) - Deel",
+      "primary_keyword": "benefits renewal checklist 2026 deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/resources/employee-benefits-renewal-checklist/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "peo-health-insurance-plan-how-to-save-costs-and-admin-time-44e6197891be",
+      "title": "PEO Health Insurance Plan: How to Save Costs and Admin Time",
+      "primary_keyword": "peo health insurance plan how to save costs and admin time",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/peo-health-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-enterprises-can-offer-contractor-benefits-deel-com-c6aa50f34c69",
+      "title": "How Enterprises Can Offer Contractor Benefits - deel.com",
+      "primary_keyword": "how enterprises can offer contractor benefits deel com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/offer-contractor-benefits/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/blog/offer-contractor-benefits/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-onboard-independent-contractors-efficiently-deel-com-15851f9dceb4",
+      "title": "How to Onboard Independent Contractors Efficiently - deel.com",
+      "primary_keyword": "how to onboard independent contractors efficiently deel com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/how-to-onboard-independent-contractors-efficiently/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/blog/how-to-onboard-independent-contractors-efficiently/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "conduct-your-one-on-ones-within-slack-deel-95e63bbb44c1",
+      "title": "Conduct your One-on-Ones within Slack | Deel",
+      "primary_keyword": "conduct your one on ones within slack deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/plugins/one-on-ones/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pepm-pricing-deel-4106b30860eb",
+      "title": "PEPM Pricing | Deel",
+      "primary_keyword": "pepm pricing deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/glossary/pepm-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/glossary/pepm-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "eor-vs-entity-costs-what-s-more-affordable-deel-dc5b6833e756",
+      "title": "EOR vs. Entity Costs: What’s More Affordable? - Deel",
+      "primary_keyword": "eor vs entity costs what s more affordable deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/how-much-does-an-eor-cost/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "5-best-peos-for-startups-pros-and-cons-deel-com-3de0d824ff24",
+      "title": "5 Best PEOs for Startups: Pros and Cons - deel.com",
+      "primary_keyword": "5 best peos for startups pros and cons deel com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/best-peo-for-startups/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/blog/best-peo-for-startups/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "employment-contract-in-the-us-free-template-deel-14535c8adedc",
+      "title": "Employment Contract in the US - Free Template - Deel",
+      "primary_keyword": "employment contract in the us free template deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/resources/employment-contract-us-template/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "compensation-guide-for-startups-how-to-build-a-fair-2a162e665818",
+      "title": "Compensation Guide for Startups: How to Build a Fair ...",
+      "primary_keyword": "compensation guide for startups how to build a fair",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/resources/compensation-guide-startups/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "contract-review-process-for-startups-everything-you-deel-d36ea3ca5776",
+      "title": "Contract Review Process for Startups: Everything You ... - Deel",
+      "primary_keyword": "contract review process for startups everything you deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:23:58.820321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/how-to-streamline-your-contract-review-process/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sign-in-greenhouse-recruiting-7777907b9c69",
+      "title": "Sign In | Greenhouse Recruiting",
+      "primary_keyword": "sign in greenhouse recruiting",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:24:10.390535+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://app3.greenhouse.io/sdash/5748184003"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lever-hire-eb5d4ce47894",
+      "title": "Lever Hire",
+      "primary_keyword": "lever hire",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:24:17.961162+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://hire.lever.co/candidates?view=mine"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-fire-an-employee-gracefully-5-ways-to-do-it-right-90f70a96e9fd",
+      "title": "How to fire an employee gracefully: 5 ways to do it right",
+      "primary_keyword": "how to fire an employee gracefully 5 ways to do it right",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:24:17.961162+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://resources.workable.com/stories-and-insights/how-to-fire-an-employee"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
