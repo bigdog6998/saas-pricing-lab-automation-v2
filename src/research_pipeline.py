@@ -61,6 +61,8 @@ class ClaimEvidenceQuoteMismatchError(ValueError):
                 "attempt": int(item.get("attempt", 0)),
                 "status": str(item.get("status", "unknown"))[:80],
                 "detail": str(item.get("detail", ""))[:240],
+                "claim": str(item.get("claim", ""))[:10_000],
+                "source_url": str(item.get("source_url", ""))[:2048],
             }
             for item in (diagnostics or [])
             if isinstance(item, dict)
@@ -72,6 +74,26 @@ class ClaimEvidenceQuoteMismatchError(ValueError):
         if summary:
             message = f"{message} Repair diagnostics: {summary}"
         super().__init__(message)
+
+
+def _quote_repair_recheck_diagnostic(previous_diagnostic, quote_error):
+    """Distinguish a failed replacement from a separate later claim mismatch."""
+    same_claim = (
+        previous_diagnostic.get("claim") == quote_error.claim
+        and previous_diagnostic.get("source_url") == quote_error.source_url
+    )
+    if same_claim:
+        return {
+            "status": "replacement_failed_exact_source_check",
+            "detail": "The repaired claim still failed deterministic source verification.",
+        }
+    return {
+        "status": "replacement_verified_next_claim_mismatch",
+        "detail": (
+            "The repaired claim passed verification; a separate claim or source "
+            "then failed deterministic source verification."
+        ),
+    }
 
 
 class InsufficientResearchEvidenceError(RuntimeError):
@@ -1527,10 +1549,13 @@ def research_official_source(
                 and quote_repair_diagnostics[-1]["status"]
                 == "replacement_merged_recheck_pending"
             ):
+                recheck_diagnostic = _quote_repair_recheck_diagnostic(
+                    quote_repair_diagnostics[-1],
+                    quote_error,
+                )
                 quote_repair_diagnostics[-1] = {
-                    "attempt": quote_repair_diagnostics[-1]["attempt"],
-                    "status": "replacement_failed_exact_source_check",
-                    "detail": "The merged replacement still failed deterministic source verification.",
+                    **quote_repair_diagnostics[-1],
+                    **recheck_diagnostic,
                 }
             if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
                 # Do not spend more model calls or abort the entire research
@@ -1581,6 +1606,8 @@ def research_official_source(
                 "attempt": quote_repair_attempts,
                 "status": "repair_requested",
                 "detail": "Exact-source replacement requested; verification pending.",
+                "claim": quote_error.claim,
+                "source_url": quote_error.source_url,
             })
             # A bounded, targeted repair may correct more than one independent
             # quote mismatch across successive responses. The deterministic
