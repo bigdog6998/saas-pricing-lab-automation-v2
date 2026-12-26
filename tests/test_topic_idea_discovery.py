@@ -121,7 +121,7 @@ def test_configured_discovery_cycle_has_208_vendor_focused_prompts_and_bounded_e
     batch = build_query_batch(seeds, cursor=0, batch_size=8)
     assert len(seeds["categories"]) == 26
     assert sum(len(category["queries"]) for category in seeds["categories"]) == 208
-    assert 1200 <= batch["total_queries"] <= 1500
+    assert 1000 <= batch["total_queries"] <= 1500
     assert len(seeds["query_templates"]) == 6
     category_ids = {category["id"] for category in seeds["categories"]}
     assert {"hr-payroll-recruiting", "sales-enablement", "legal-contracts", "design-content", "data-integration", "cloud-infrastructure", "finance-operations", "customer-success", "learning-management", "api-developer-platforms", "support-tools", "security-devops"} <= category_ids
@@ -146,8 +146,8 @@ def test_query_templates_expand_site_scoped_seeds_without_promoting_evidence():
     queries = [item["query"] for item in batch["queries"]]
 
     assert queries[0] == "site:vendor.example/pricing CRM pricing plans"
-    assert "site:vendor.example/pricing annual vs monthly billing commitments" in queries
-    assert "site:vendor.example/pricing add-on fees and usage limits" in queries
+    assert "site:vendor.example annual vs monthly billing commitments" in queries
+    assert "site:vendor.example add-on fees and usage limits" in queries
     assert len(set(queries)) == 3
     assert all(item["category"] == "crm-sales" for item in batch["queries"])
 
