@@ -13,6 +13,7 @@ from src.topic_idea_discovery import (
     build_query_batch,
     ideas_from_search_results,
 )
+from src.topic_idea_verification import idea_has_pricing_intent
 
 
 SEEDS_PATH = Path("config/topic_idea_seeds.json")
@@ -81,6 +82,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     attempted_queries = []
     successful_queries = 0
     candidate_conversion_rejections = 0
+    pricing_intent_rejections = 0
     usable_result_count = 0
     search_result_samples = []
 
@@ -124,7 +126,9 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                 normalized, item["category"], item["query"], stamp
             )
             candidate_conversion_rejections += len(normalized) - len(converted)
-            all_ideas.extend(converted)
+            eligible = [idea for idea in converted if idea_has_pricing_intent(idea)]
+            pricing_intent_rejections += len(converted) - len(eligible)
+            all_ideas.extend(eligible)
             for result in normalized:
                 if len(search_result_samples) >= 5:
                     break
@@ -172,6 +176,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
         "search_results_usable": usable_result_count,
         "ideas_proposed": len(all_ideas),
         "candidate_conversion_rejections": candidate_conversion_rejections,
+        "pricing_intent_rejections": pricing_intent_rejections,
         "search_result_samples": search_result_samples,
         "ideas_added": len(added),
         "idea_ids_added": added,
