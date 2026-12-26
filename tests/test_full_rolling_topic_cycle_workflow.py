@@ -18,7 +18,10 @@ def test_full_topic_cycle_is_weekly_keyless_bounded_and_review_only():
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
     assert "python -m scripts.prepare_topic_queue_proposal" in workflow
-    assert "- Live article queue written: no" in workflow
+    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
+    assert "scripts.apply_topic_queue_replenishment --apply" in workflow
+    assert "scripts.apply_topic_queue_replenishment\n" in workflow
+    assert "config/article_jobs.json" in workflow
     assert "- Article jobs executed: 0" in workflow
     assert 'summary["paid_model_calls"] = 0' in workflow
     assert 'summary["wordpress_actions"] = 0' in workflow
@@ -53,3 +56,12 @@ def test_topic_cycle_tolerates_partial_pass_failures_but_not_total_outage():
     assert workflow.count('echo "::warning::One or more passes failed') == 2
     assert workflow.count('echo "::error::All four passes failed') == 2
     assert workflow.count('exit 0') >= 2
+
+def test_active_queue_replenishment_requires_dedicated_opt_in_and_keeps_jobs_unexecuted():
+    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
+    script = (ROOT / "scripts" / "apply_topic_queue_replenishment.py").read_text(encoding="utf-8")
+    assert "vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
+    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true" in script
+    assert 'article_jobs_executed": 0' in script
+    assert 'wordpress_actions": 0' in script
+    assert 'paid_model_calls": 0' in script
