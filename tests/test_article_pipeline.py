@@ -2655,7 +2655,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
         return record
 
     def fake_writer(**kwargs):
-        writer_calls.append(kwargs["topic_id"])
+        writer_calls.append(kwargs["research_record"]["topic_id"])
         article_text = make_article().replace(
             "# CRM Software Pricing Guide",
             f"# {kwargs['title']}",
