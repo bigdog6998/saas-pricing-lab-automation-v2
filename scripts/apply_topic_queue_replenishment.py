@@ -151,7 +151,7 @@ def replenish_article_queue(
     result = {
         "current_queue_count": len(current_jobs),
         "unfinished_queue_count": len(unfinished_jobs),
-        "retired_completed_topic_ids": retired_topic_ids,
+        "proposed_retired_topic_ids": retired_topic_ids,
         "target_size": target_size,
         "validated_ideas_considered": len(candidates) + len(source_holds),
         "candidate_jobs_built": len(candidates),
