@@ -17,7 +17,7 @@ def test_intuit_root_recognizes_quickbooks_product_brand():
 
 def test_added_saas_vendors_are_classified_as_vendor_primary():
     for domain in (
-        "notion.com",
+        "notion.com", "airtable.com",
         "pipedrive.com", "mailchimp.com", "activecampaign.com",
         "zapier.com", "semrush.com", "maxio.com", "klaviyo.com",
         "livechat.com", "1password.com", "okta.com",
@@ -26,7 +26,7 @@ def test_added_saas_vendors_are_classified_as_vendor_primary():
 
 
 def test_source_role_version_bumps_when_vendor_catalogue_changes():
-    assert SOURCE_ROLE_VERSION == 8
+    assert SOURCE_ROLE_VERSION == 9
 
 
 def test_new_discovery_category_domains_are_curated_vendor_publishers():
@@ -116,6 +116,7 @@ def test_new_discovery_category_domains_are_curated_vendor_publishers():
 
 
 def test_multi_product_vendor_aliases_cover_added_search_terms():
+    assert vendor_brand_terms("airtable.com") == frozenset({"airtable"})
     assert vendor_brand_terms("notion.com") == frozenset({"notion"})
     assert vendor_brand_terms("github.com") == frozenset({"github", "copilot", "codespaces"})
     assert vendor_brand_terms("adobe.com") == frozenset({"adobe", "creative cloud", "acrobat"})
@@ -135,6 +136,21 @@ def test_all_curated_seed_vendor_roots_are_in_the_official_publisher_registry():
                 continue
             target = query.split("site:", 1)[1].split()[0]
             roots.add(registrable_domain(target.split("/", 1)[0]))
+
+    assert roots
+    assert roots <= KNOWN_VENDOR_PUBLISHER_DOMAINS
+    for root in roots:
+        assert source_role(f"https://{root}/pricing", []) == "vendor_primary"
+
+
+def test_all_active_queue_vendor_roots_are_in_the_official_publisher_registry():
+    queue_path = Path(__file__).resolve().parents[1] / "config" / "article_jobs.json"
+    jobs = json.loads(queue_path.read_text(encoding="utf-8"))
+    roots = {
+        registrable_domain(domain)
+        for job in jobs
+        for domain in job.get("vendor_domains", [])
+    }
 
     assert roots
     assert roots <= KNOWN_VENDOR_PUBLISHER_DOMAINS
