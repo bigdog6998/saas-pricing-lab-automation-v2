@@ -330,7 +330,7 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             )
             continue
         occupied.append((first, end))
-        validated.append((first, original, replacement))
+        validated.append((first, end, replacement))
     if patches and not validated:
         raise ValueError(
             first_rejection_message
@@ -343,8 +343,8 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             "independent post-repair gates remain mandatory."
         )
     revised = article
-    for _, original, replacement in sorted(validated, reverse=True):
-        revised = revised.replace(original, replacement, 1)
+    for first, end, replacement in sorted(validated, reverse=True):
+        revised = revised[:first] + replacement + revised[end:]
     return revised, len(validated)
 
 
