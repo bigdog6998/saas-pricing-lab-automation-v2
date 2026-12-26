@@ -123,6 +123,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                 continue
 
         conversion_category = item["category"]
+        used_curated_fallback = False
         if usable:
             successful_queries += 1
             usable_result_count += len(usable)
@@ -138,6 +139,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "snippet": "",
                 }]
                 conversion_category = fallback["category"]
+                used_curated_fallback = True
                 curated_fallback_domains.add(fallback["domain"])
                 curated_seed_url_fallbacks += 1
                 curated_fallback_events.append({
@@ -162,7 +164,7 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             eligible = [idea for idea in converted if idea_has_pricing_intent(idea)]
             pricing_intent_rejections += len(converted) - len(eligible)
             all_ideas.extend(eligible)
-            for result in normalized:
+            for result in normalized if not used_curated_fallback else []:
                 if len(search_result_samples) >= 5:
                     break
                 search_result_samples.append({
