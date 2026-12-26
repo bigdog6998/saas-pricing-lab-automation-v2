@@ -39915,6 +39915,832 @@
       },
       "previous_hash": "b6dab6e455ff8e117021610409fdf2b32c51cd5628808b56ff42a62de860a89a",
       "event_hash": "0c45df29cc5d6eb60023d091cafbadd7628ad0455841aa591fb7dfc08a1b7ef5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-files-pricing-8dd42423ceaa",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0c45df29cc5d6eb60023d091cafbadd7628ad0455841aa591fb7dfc08a1b7ef5",
+      "event_hash": "775c523120339d02579d4d91e7f041547012b337901daf7db180daa7f8d9d9a2"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-linux-virtual-machines-microsoft-azure-572277cb2c54",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "775c523120339d02579d4d91e7f041547012b337901daf7db180daa7f8d9d9a2",
+      "event_hash": "59f833cadb9501b5d3f7bfb1f5301b60de60acd9c0f0617614020ce03f418848"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "microsoft-fabric-pricing-microsoft-azure-41e710672fef",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "59f833cadb9501b5d3f7bfb1f5301b60de60acd9c0f0617614020ce03f418848",
+      "event_hash": "8b468c0418e268e5947df720da35504afc1535dd200b837a35fb11ace65a1c02"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "data-catalog-pricing-microsoft-azure-be99adc3dc43",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8b468c0418e268e5947df720da35504afc1535dd200b837a35fb11ace65a1c02",
+      "event_hash": "2a449cd757f77dc3f68707e147f0ffa3a526f7e6ee58d1f951b8acabe41ddeda"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-calculator-microsoft-azure-f5a85d11a991",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2a449cd757f77dc3f68707e147f0ffa3a526f7e6ee58d1f951b8acabe41ddeda",
+      "event_hash": "fa20978184db8f8771af3fbd65c88406832c1219ac53c4a2cbe18f5c5539b5ea"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-storage-discovery-pricing-microsoft-azure-cb026434515c",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "fa20978184db8f8771af3fbd65c88406832c1219ac53c4a2cbe18f5c5539b5ea",
+      "event_hash": "a6777ba5026cc47d1164eb517ac3c5fe3d3e5fe9b0fa94a6a0d0e57dc6867197"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-plan-offer-microsoft-azureazure-in-open-licensing-microsoft-azur-a9bdd84bf945",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a6777ba5026cc47d1164eb517ac3c5fe3d3e5fe9b0fa94a6a0d0e57dc6867197",
+      "event_hash": "af247f6aa0ec0c915b17bf092e39448f788f2a9f1999b0b53b523fab8a59e7fd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-in-open-licensing-microsoft-azure-1c61a54c635b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "af247f6aa0ec0c915b17bf092e39448f788f2a9f1999b0b53b523fab8a59e7fd",
+      "event_hash": "0eab4795ca823503fb0fe01e47120f38e0af6d025b25652ae5e3f28776b100ef"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-cost-management-and-billing-updates-august-2021-bb4e87069059",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0eab4795ca823503fb0fe01e47120f38e0af6d025b25652ae5e3f28776b100ef",
+      "event_hash": "8beb4db71b0247aae3897d6d1594a4702749d2221859d619cf0c3dc9998900a1"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "4-cloud-cost-optimization-strategies-with-microsoft-azure-b6bcd569fca4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8beb4db71b0247aae3897d6d1594a4702749d2221859d619cf0c3dc9998900a1",
+      "event_hash": "e93586174d7fac1fff2d9bee47a00e39a9aa2043ea15445e05df35896b3ea92d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e93586174d7fac1fff2d9bee47a00e39a9aa2043ea15445e05df35896b3ea92d",
+      "event_hash": "b53fd25dbe45b87b8416dd771f8f924dabe102f3d1ba95619eaffd149647f5f9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "b53fd25dbe45b87b8416dd771f8f924dabe102f3d1ba95619eaffd149647f5f9",
+      "event_hash": "35310246a6d3f30b0bc789ba5da489b5c2b5a523e8eb060228f4e0f5c204269d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "35310246a6d3f30b0bc789ba5da489b5c2b5a523e8eb060228f4e0f5c204269d",
+      "event_hash": "4b01d8d96a20c3b9604b57c4cd42ffb142e2ea699f6a4a68a635564979c5221a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "4b01d8d96a20c3b9604b57c4cd42ffb142e2ea699f6a4a68a635564979c5221a",
+      "event_hash": "bf716f4398700806c15a96a45b4a27fa02a4281ec366b28e7236db4cfba5aa5d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:40:25.248637+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com pricing calculator, usage tiers, and volume discounts -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "bf716f4398700806c15a96a45b4a27fa02a4281ec366b28e7236db4cfba5aa5d",
+      "event_hash": "4366dc064629dafd3af85b0f2b1a67895de25c3bd4c6e3e3456782d1c1206e9f"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-cloud-pricing-ea81815275b6",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4366dc064629dafd3af85b0f2b1a67895de25c3bd4c6e3e3456782d1c1206e9f",
+      "event_hash": "42b07f8725cf3c8273f46f5611571d7b4812fa2d1c6681ba0bacdbc801e19164"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "enterprise-dev-test-microsoft-azureazure-support-plans-comparison-micr-483ffcd9caa3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "42b07f8725cf3c8273f46f5611571d7b4812fa2d1c6681ba0bacdbc801e19164",
+      "event_hash": "3ab51772c2e7336745b148abc857774a9a8602cca01364befa3be8c47960e01b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-local-pricing-microsoft-azure-a2ee6808de4d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "3ab51772c2e7336745b148abc857774a9a8602cca01364befa3be8c47960e01b",
+      "event_hash": "99048a80aed4ab59119dce911db6a6f65c53e767e62b4a74264c09748632568b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-plan-offer-microsoft-azurepricing-calculator-microsoft-azureflex-9b8c598ed136",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "99048a80aed4ab59119dce911db6a6f65c53e767e62b4a74264c09748632568b",
+      "event_hash": "345414220e7764acf63bd2a45316c359ec5bebfe39c83ba7202db745c7657f38"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-spot-virtual-machines-pricing-microsoft-azure-8a8d515fc032",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "345414220e7764acf63bd2a45316c359ec5bebfe39c83ba7202db745c7657f38",
+      "event_hash": "624a36bfd199d4b5ba68a97d221beda66ed798c3cfdc9cc79cbe2c37dc1ef9d9"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "linode-akamai-cloud-pricing-59c3caeb1dc7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "624a36bfd199d4b5ba68a97d221beda66ed798c3cfdc9cc79cbe2c37dc1ef9d9",
+      "event_hash": "10125fe3100a8299c9ec742947aabe4bb0c876bd795db37edb6647fdb0575842"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:41:13.307853+00:00",
+        "domain": "azure.microsoft.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:azure.microsoft.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://azure.microsoft.com/pricing"
+      },
+      "previous_hash": "10125fe3100a8299c9ec742947aabe4bb0c876bd795db37edb6647fdb0575842",
+      "event_hash": "893154710fc75b70878ea94ce6e783e0a69135e15ff8fb1c35d6a3bdf9998b95"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:41:13.307853+00:00",
+        "domain": "linode.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:linode.com/pricing Akamai cloud pricing",
+        "source_status": "unverified_candidate",
+        "url": "https://linode.com/pricing"
+      },
+      "previous_hash": "893154710fc75b70878ea94ce6e783e0a69135e15ff8fb1c35d6a3bdf9998b95",
+      "event_hash": "65a953b4de561a8b4d0318f2350b7d6e0bbe93382d66e4b0f3308d7e0090b60d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:41:13.307853+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:azure.microsoft.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: returned no usable absolute HTTPS publisher URLs; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results"
+      },
+      "previous_hash": "65a953b4de561a8b4d0318f2350b7d6e0bbe93382d66e4b0f3308d7e0090b60d",
+      "event_hash": "d55c2dbfad5aaec0dd2b9e771d0c05bafaec79af653fd7a3ebf6345e11a9e940"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:41:46.281281+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "gainsight-pricing-customer-success-software-gainsight-b5baacd0a802",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d55c2dbfad5aaec0dd2b9e771d0c05bafaec79af653fd7a3ebf6345e11a9e940",
+      "event_hash": "b5a561d05b1a10483ac57d9d0c8a0acf08763dc04d9033688f3c745ea5577223"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:41:46.281281+00:00",
+        "domain": "linode.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:linode.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://linode.com/pricing"
+      },
+      "previous_hash": "b5a561d05b1a10483ac57d9d0c8a0acf08763dc04d9033688f3c745ea5577223",
+      "event_hash": "986d2a5a07225e748b41b8c1e2341988beb77f5c494d120d16092a65eced223b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:41:46.281281+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:linode.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "986d2a5a07225e748b41b8c1e2341988beb77f5c494d120d16092a65eced223b",
+      "event_hash": "f612b433aa20236fdb347b7834da2506df551b4f6c3b9e92f3d3e25b037f232e"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "retention-is-a-team-sport-new-value-based-pricing-for-704b62710263",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f612b433aa20236fdb347b7834da2506df551b4f6c3b9e92f3d3e25b037f232e",
+      "event_hash": "862d45f626f2c1f8fb4aaf99f3ff202787dd861e23ad078f00bb82dc4bb87003"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-we-use-a-paywall-to-increase-free-trial-conversions-4541862cd159",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "862d45f626f2c1f8fb4aaf99f3ff202787dd861e23ad078f00bb82dc4bb87003",
+      "event_hash": "8d5cda677d8b0bdd82581222f708df893d32aa38b5ada2acd271307992a5a83c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "gainsight-clients-have-higher-growth-rates-net-retention-and-ability-t-0b88d95b0dc8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "8d5cda677d8b0bdd82581222f708df893d32aa38b5ada2acd271307992a5a83c",
+      "event_hash": "8e5e96220578d715cc3851f07090b1ced50adf3b04296cde1d62d7dcde5bbc1f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:08.195267+00:00",
+        "domain": "gainsight.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:gainsight.com add-on fees, overage charges, and usage limits -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://gainsight.com/pricing"
+      },
+      "previous_hash": "8e5e96220578d715cc3851f07090b1ced50adf3b04296cde1d62d7dcde5bbc1f",
+      "event_hash": "47da9e8d863639554bb1ede75331bdecbada10a45855e2de28e3ac3f1b32f464"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:08.195267+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gainsight.com per-seat, active-user, API, and consumption billing -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "47da9e8d863639554bb1ede75331bdecbada10a45855e2de28e3ac3f1b32f464",
+      "event_hash": "f5143cdf2f40fbcadad6765ba4657b33e062d3b37aba16ad786c6b0ed60c501e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "4-cloud-cost-optimization-strategies-with-microsoft-azure-b6bcd569fca4",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "f5143cdf2f40fbcadad6765ba4657b33e062d3b37aba16ad786c6b0ed60c501e",
+      "event_hash": "097c14ac26bcb426bea5ef6caef2bce057ae6dd6a2082509fa6e158212f09bb9"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "4-cloud-cost-optimization-strategies-with-microsoft-azure-b6bcd569fca4",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "097c14ac26bcb426bea5ef6caef2bce057ae6dd6a2082509fa6e158212f09bb9",
+      "event_hash": "ab58efddd036f6325ed710fb81798ace0003afaedff4f7978070281fb1a9621f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-cost-management-and-billing-updates-august-2021-bb4e87069059",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ab58efddd036f6325ed710fb81798ace0003afaedff4f7978070281fb1a9621f",
+      "event_hash": "4fe6888689a9f69cc9c7a660b1deba13a5b498b5d7a8d2d9415b823237e07ab8"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-cost-management-and-billing-updates-august-2021-bb4e87069059",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "4fe6888689a9f69cc9c7a660b1deba13a5b498b5d7a8d2d9415b823237e07ab8",
+      "event_hash": "ada9ccccaeedd23397b387564c34d3be22f063e0cc685788319c0b94c7bb50a7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-files-pricing-8dd42423ceaa",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ada9ccccaeedd23397b387564c34d3be22f063e0cc685788319c0b94c7bb50a7",
+      "event_hash": "50c3520fbdc1d68a072c54dcca59f51427dedaac0bc0ae1cf5434b3e9549cd17"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://azure.microsoft.com/pricing/details/storage/files/"
+          }
+        ],
+        "idea_id": "azure-files-pricing-8dd42423ceaa"
+      },
+      "previous_hash": "50c3520fbdc1d68a072c54dcca59f51427dedaac0bc0ae1cf5434b3e9549cd17",
+      "event_hash": "494c59245cc621508d951c28eca9ffb8eaab9053cfad5f400976c7cfcaa7a18c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-in-open-licensing-microsoft-azure-1c61a54c635b",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "494c59245cc621508d951c28eca9ffb8eaab9053cfad5f400976c7cfcaa7a18c",
+      "event_hash": "a6f8d090a9b3454edcd8523f39ca4758b6721e443571868e14780de384fb7e91"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-in-open-licensing-microsoft-azure-1c61a54c635b",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a6f8d090a9b3454edcd8523f39ca4758b6721e443571868e14780de384fb7e91",
+      "event_hash": "d87337ce20058170d733f61abd0849828042643cd01ed44810dbd39189f6db5e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-plan-offer-microsoft-azureazure-in-open-licensing-microsoft-azur-a9bdd84bf945",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "d87337ce20058170d733f61abd0849828042643cd01ed44810dbd39189f6db5e",
+      "event_hash": "e8be9420568858f43af6171db75102ab5714614d95dfc205ac73e0cdd05af5f0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-plan-offer-microsoft-azureazure-in-open-licensing-microsoft-azur-a9bdd84bf945",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "e8be9420568858f43af6171db75102ab5714614d95dfc205ac73e0cdd05af5f0",
+      "event_hash": "739f467bb4b3bee3daeffc70d594038f11ef96ea62a13af2ae639c36102460f7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-storage-discovery-pricing-microsoft-azure-cb026434515c",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "739f467bb4b3bee3daeffc70d594038f11ef96ea62a13af2ae639c36102460f7",
+      "event_hash": "fd30f5abb4b4e3d17bb60224888278aed265860bca22563a7a500ab316291eb1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-storage-discovery-pricing-microsoft-azure-cb026434515c",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "fd30f5abb4b4e3d17bb60224888278aed265860bca22563a7a500ab316291eb1",
+      "event_hash": "0f803c4e0cd915e783b9e0b76f34fca9af6a90b6c84a280b0bb9a1002c8b609f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "data-catalog-pricing-microsoft-azure-be99adc3dc43",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "0f803c4e0cd915e783b9e0b76f34fca9af6a90b6c84a280b0bb9a1002c8b609f",
+      "event_hash": "1be7a66ca6c4937c30d44ad46f4aaf02857114fc8fd7af1371f3f6bc0fc73773"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "data-catalog-pricing-microsoft-azure-be99adc3dc43",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "1be7a66ca6c4937c30d44ad46f4aaf02857114fc8fd7af1371f3f6bc0fc73773",
+      "event_hash": "215c153c9345504a705731a3ba8218143b16b0746f5246255609c7cac93b07d1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "microsoft-fabric-pricing-microsoft-azure-41e710672fef",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "215c153c9345504a705731a3ba8218143b16b0746f5246255609c7cac93b07d1",
+      "event_hash": "72fe7f1db426eb862cf94cfd244c3ab6e721f58ef9367a201d119f96614574c0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "microsoft-fabric-pricing-microsoft-azure-41e710672fef",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "72fe7f1db426eb862cf94cfd244c3ab6e721f58ef9367a201d119f96614574c0",
+      "event_hash": "98e01c128a650fa05397fd28a383651bf4d06c109997e2ab7200f1c919f23eff"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-calculator-microsoft-azure-f5a85d11a991",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "98e01c128a650fa05397fd28a383651bf4d06c109997e2ab7200f1c919f23eff",
+      "event_hash": "ed6de39aa5438e27fb3df6fc7adbe8f97033985b017d961f50b58bcf83f2c447"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-calculator-microsoft-azure-f5a85d11a991",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "ed6de39aa5438e27fb3df6fc7adbe8f97033985b017d961f50b58bcf83f2c447",
+      "event_hash": "86e4206adb949d94b83d9965bec7e5c2e55e63a84da7dfa43f1abc9195631eee"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-linux-virtual-machines-microsoft-azure-572277cb2c54",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "86e4206adb949d94b83d9965bec7e5c2e55e63a84da7dfa43f1abc9195631eee",
+      "event_hash": "46e2fd50567d186c85e41cfef65c086f38a7036abd19da6abaf0f20c2cac618c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "pricing-linux-virtual-machines-microsoft-azure-572277cb2c54",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "46e2fd50567d186c85e41cfef65c086f38a7036abd19da6abaf0f20c2cac618c",
+      "event_hash": "a7da2db65b33aebbaabd70fdb7baf9ad31c8fd4b475a19a6f75e2eb3d1ff314e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-cloud-pricing-ea81815275b6",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a7da2db65b33aebbaabd70fdb7baf9ad31c8fd4b475a19a6f75e2eb3d1ff314e",
+      "event_hash": "0f4988f445edc02ece6c0e74cead4ba30968a0ec120897ca01af33374e210f20"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://azure.microsoft.com/pricing"
+          }
+        ],
+        "idea_id": "azure-cloud-pricing-ea81815275b6"
+      },
+      "previous_hash": "0f4988f445edc02ece6c0e74cead4ba30968a0ec120897ca01af33374e210f20",
+      "event_hash": "4bc2d63db8d6f05ac7886699f76711e064b1a55f40834dc73e530cd663c839fe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-local-pricing-microsoft-azure-a2ee6808de4d",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "4bc2d63db8d6f05ac7886699f76711e064b1a55f40834dc73e530cd663c839fe",
+      "event_hash": "acf4f0ef5939beab256595950955858f1f94faf752285f889eee3101cd67a8fa"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-local-pricing-microsoft-azure-a2ee6808de4d",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "acf4f0ef5939beab256595950955858f1f94faf752285f889eee3101cd67a8fa",
+      "event_hash": "ccab7acd456e768997117fec60bdf83b0b0d05e18dd0607d4671ecf57d27b840"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-plan-offer-microsoft-azurepricing-calculator-microsoft-azureflex-9b8c598ed136",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "ccab7acd456e768997117fec60bdf83b0b0d05e18dd0607d4671ecf57d27b840",
+      "event_hash": "a764c452962ab858620ce32a2ccc7fb65c580e9c3a569db9429db1ea0308dda7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-plan-offer-microsoft-azurepricing-calculator-microsoft-azureflex-9b8c598ed136",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "a764c452962ab858620ce32a2ccc7fb65c580e9c3a569db9429db1ea0308dda7",
+      "event_hash": "58bda7377d34eabe45333881473e7d31467e3ac692a9e09e1a41778d43cc4821"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-spot-virtual-machines-pricing-microsoft-azure-8a8d515fc032",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "58bda7377d34eabe45333881473e7d31467e3ac692a9e09e1a41778d43cc4821",
+      "event_hash": "389781423cd5038948695a926a058eecee9af428d4bc003a94ab40bfc99db280"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-spot-virtual-machines-pricing-microsoft-azure-8a8d515fc032",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "389781423cd5038948695a926a058eecee9af428d4bc003a94ab40bfc99db280",
+      "event_hash": "7ffeffe2a5ffe8a0dade015060ce7104b50cceeae375f2977df28bf58fa45c77"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "enterprise-dev-test-microsoft-azureazure-support-plans-comparison-micr-483ffcd9caa3",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7ffeffe2a5ffe8a0dade015060ce7104b50cceeae375f2977df28bf58fa45c77",
+      "event_hash": "9407404643bf300c16acf2f454575efbd5a52385b44df94576300c78d7f79c73"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "enterprise-dev-test-microsoft-azureazure-support-plans-comparison-micr-483ffcd9caa3",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "9407404643bf300c16acf2f454575efbd5a52385b44df94576300c78d7f79c73",
+      "event_hash": "c1b5d37e374e48b4ca9e7c8aeb9a0a2151687e44f9907ca9a6025b76b2ba8e0c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "linode-akamai-cloud-pricing-59c3caeb1dc7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c1b5d37e374e48b4ca9e7c8aeb9a0a2151687e44f9907ca9a6025b76b2ba8e0c",
+      "event_hash": "454206e8e88a7f643b7121be8919288164782e2c353b0bc8a7dcc3f93015d25d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://linode.com/pricing"
+          }
+        ],
+        "idea_id": "linode-akamai-cloud-pricing-59c3caeb1dc7"
+      },
+      "previous_hash": "454206e8e88a7f643b7121be8919288164782e2c353b0bc8a7dcc3f93015d25d",
+      "event_hash": "9e397f889029c043a32f33f3f5e72bc8ba17984307a70da882dcf6481aa9136d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "gainsight-pricing-customer-success-software-gainsight-b5baacd0a802",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9e397f889029c043a32f33f3f5e72bc8ba17984307a70da882dcf6481aa9136d",
+      "event_hash": "7534125668d5fe206ade71903a196853ce8d31bae21d45a1bae581bc03422803"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "gainsight-pricing-customer-success-software-gainsight-b5baacd0a802",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "7534125668d5fe206ade71903a196853ce8d31bae21d45a1bae581bc03422803",
+      "event_hash": "1312d72ce33771307760b7164e7b278820687512dc0190ff99cd13824fb0b18e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "gainsight-clients-have-higher-growth-rates-net-retention-and-ability-t-0b88d95b0dc8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "1312d72ce33771307760b7164e7b278820687512dc0190ff99cd13824fb0b18e",
+      "event_hash": "f7bd469203c2cdc9467c19f7c4f0194754d20e4155d497ccaae951d8e19cf3a5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://www.gainsight.com/blog/gainsight-clients-have-higher-growth-rates-net-retention-and-valuation-multiples/"
+          }
+        ],
+        "idea_id": "gainsight-clients-have-higher-growth-rates-net-retention-and-ability-t-0b88d95b0dc8"
+      },
+      "previous_hash": "f7bd469203c2cdc9467c19f7c4f0194754d20e4155d497ccaae951d8e19cf3a5",
+      "event_hash": "63d5460e562405a87d7d6cc325bd0942d2cef16bd35faedbeecfe9bb043742b7"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-we-use-a-paywall-to-increase-free-trial-conversions-4541862cd159",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "63d5460e562405a87d7d6cc325bd0942d2cef16bd35faedbeecfe9bb043742b7",
+      "event_hash": "19c685290095b25920dc1166385310254256d6a58321d51253a49e4afc66a2fc"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.gainsight.com/blog/how-we-use-a-paywall-to-increase-free-trial-conversions/"
+          }
+        ],
+        "idea_id": "how-we-use-a-paywall-to-increase-free-trial-conversions-4541862cd159"
+      },
+      "previous_hash": "19c685290095b25920dc1166385310254256d6a58321d51253a49e4afc66a2fc",
+      "event_hash": "50533b95cf17865b05781467b447aa220adbab27ba8fa4710270905b2d0d0a9b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "retention-is-a-team-sport-new-value-based-pricing-for-704b62710263",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "50533b95cf17865b05781467b447aa220adbab27ba8fa4710270905b2d0d0a9b",
+      "event_hash": "0c097c1f6a2d03f6b203f0c5cacaacc0e1ee511cf9d440f9da4e3ce51a27aece"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T11:42:30.386081+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.gainsight.com/blog/retention-is-a-team-sport-new-value-based-pricing-for-gainsight-cs-updated-capabilities-across-the-gainsight-platform/"
+          }
+        ],
+        "idea_id": "retention-is-a-team-sport-new-value-based-pricing-for-704b62710263"
+      },
+      "previous_hash": "0c097c1f6a2d03f6b203f0c5cacaacc0e1ee511cf9d440f9da4e3ce51a27aece",
+      "event_hash": "6e9e8a9510af8c8d0cdb025048eeebfba0b08a7af2ff3def0a757063fa233a39"
     }
   ]
 }

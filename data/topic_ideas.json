@@ -12546,6 +12546,294 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "azure-files-pricing-8dd42423ceaa",
+      "title": "Azure Files pricing",
+      "primary_keyword": "azure files pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/storage/files/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-linux-virtual-machines-microsoft-azure-572277cb2c54",
+      "title": "Pricing - Linux Virtual Machines | Microsoft Azure",
+      "primary_keyword": "pricing linux virtual machines microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/virtual-machines/linux/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "microsoft-fabric-pricing-microsoft-azure-41e710672fef",
+      "title": "Microsoft Fabric - Pricing | Microsoft Azure",
+      "primary_keyword": "microsoft fabric pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/microsoft-fabric/?culture=en-us&country=us"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/microsoft-fabric/?culture=en-us&country=us"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "data-catalog-pricing-microsoft-azure-be99adc3dc43",
+      "title": "Data Catalog Pricing | Microsoft Azure",
+      "primary_keyword": "data catalog pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/data-catalog/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/data-catalog/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-calculator-microsoft-azure-f5a85d11a991",
+      "title": "Pricing Calculator | Microsoft Azure",
+      "primary_keyword": "pricing calculator microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/calculator/?service=information-protection"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/calculator/?service=information-protection"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-storage-discovery-pricing-microsoft-azure-cb026434515c",
+      "title": "Azure Storage Discovery - Pricing | Microsoft Azure",
+      "primary_keyword": "azure storage discovery pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/azure-storage-discovery"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/azure-storage-discovery/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-plan-offer-microsoft-azureazure-in-open-licensing-microsoft-azur-a9bdd84bf945",
+      "title": "Azure Plan Offer | Microsoft AzureAzure in Open Licensing | Microsoft AzureAzure Cost Management and Billing updates – August 20214 cloud cost optimization strategies with Microsoft AzureCalculadora de precios | Microsoft AzureWhat is a Hybrid Cloud? | Microsoft Azure",
+      "primary_keyword": "azure plan offer microsoft azureazure in open licensing microsoft azureazure cost management",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-gb/pricing/offers/ms-azr-0017g/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-gb/pricing/offers/ms-azr-0017g/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-in-open-licensing-microsoft-azure-1c61a54c635b",
+      "title": "Azure in Open Licensing | Microsoft Azure",
+      "primary_keyword": "azure in open licensing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0111p/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0111p/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-cost-management-and-billing-updates-august-2021-bb4e87069059",
+      "title": "Azure Cost Management and Billing updates – August 2021",
+      "primary_keyword": "azure cost management and billing updates august 2021",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/blog/azure-cost-management-and-billing-updates-august-2021/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/blog/azure-cost-management-and-billing-updates-august-2021/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "4-cloud-cost-optimization-strategies-with-microsoft-azure-b6bcd569fca4",
+      "title": "4 cloud cost optimization strategies with Microsoft Azure",
+      "primary_keyword": "4 cloud cost optimization strategies with microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:40:25.248637+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/blog/4-cloud-cost-optimization-strategies-with-microsoft-azure/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/blog/4-cloud-cost-optimization-strategies-with-microsoft-azure/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-cloud-pricing-ea81815275b6",
+      "title": "Azure cloud pricing",
+      "primary_keyword": "azure cloud pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-dev-test-microsoft-azureazure-support-plans-comparison-micr-483ffcd9caa3",
+      "title": "Enterprise Dev/Test | Microsoft AzureAzure Support Plans Comparison | Microsoft AzureVisual Studio Enterprise Credit | Microsoft AzureAzure EA Sponsorship Offer | Microsoft AzureAzure Local Pricing | Microsoft Azure",
+      "primary_keyword": "enterprise dev test microsoft azureazure support plans comparison microsoft azurevisual studio enterprise",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-local-pricing-microsoft-azure-a2ee6808de4d",
+      "title": "Azure Local Pricing | Microsoft Azure",
+      "primary_keyword": "azure local pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/azure-local/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/azure-local/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-plan-offer-microsoft-azurepricing-calculator-microsoft-azureflex-9b8c598ed136",
+      "title": "Azure Plan Offer | Microsoft AzurePricing Calculator | Microsoft AzureFlexible Purchasing Options for Azure | Microsoft AzureAzure Support Plans Comparison | Microsoft AzureAzure Spot Virtual Machines - Pricing | Microsoft AzureOffer Details | Microsoft Azure",
+      "primary_keyword": "azure plan offer microsoft azurepricing calculator microsoft azureflexible purchasing options for azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0017g/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0017g/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "azure-spot-virtual-machines-pricing-microsoft-azure-8a8d515fc032",
+      "title": "Azure Spot Virtual Machines - Pricing | Microsoft Azure",
+      "primary_keyword": "azure spot virtual machines pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/spot-advisor/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/spot-advisor/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "linode-akamai-cloud-pricing-59c3caeb1dc7",
+      "title": "Linode Akamai cloud pricing",
+      "primary_keyword": "linode akamai cloud pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-26T11:41:13.307853+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://linode.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gainsight-pricing-customer-success-software-gainsight-b5baacd0a802",
+      "title": "Gainsight Pricing | Customer Success Software | Gainsight",
+      "primary_keyword": "gainsight pricing customer success software gainsight",
+      "category": "customer-success",
+      "discovered_at": "2026-12-26T11:41:46.281281+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.gainsight.com/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.gainsight.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "retention-is-a-team-sport-new-value-based-pricing-for-704b62710263",
+      "title": "Retention Is a Team Sport: New Value-Based Pricing for ...",
+      "primary_keyword": "retention is a team sport new value based pricing for",
+      "category": "customer-success",
+      "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gainsight.com/blog/retention-is-a-team-sport-new-value-based-pricing-for-gainsight-cs-updated-capabilities-across-the-gainsight-platform/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-we-use-a-paywall-to-increase-free-trial-conversions-4541862cd159",
+      "title": "How We Use a Paywall to Increase Free Trial Conversions",
+      "primary_keyword": "how we use a paywall to increase free trial conversions",
+      "category": "customer-success",
+      "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gainsight.com/blog/how-we-use-a-paywall-to-increase-free-trial-conversions/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gainsight-clients-have-higher-growth-rates-net-retention-and-ability-t-0b88d95b0dc8",
+      "title": "Gainsight Clients Have Higher Growth Rates, Net Retention and ...Ability to Update Success Plan Type | Gainsight CommunityDifference between Unified Scorecard Fact and CompanyIs Your CS Org Chasing the Wrong Goal?Help Videos - support.gainsight.com",
+      "primary_keyword": "gainsight clients have higher growth rates net retention and ability to update",
+      "category": "customer-success",
+      "discovered_at": "2026-12-26T11:42:08.195267+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gainsight.com/blog/gainsight-clients-have-higher-growth-rates-net-retention-and-valuation-multiples/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
