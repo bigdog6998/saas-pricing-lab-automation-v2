@@ -412,6 +412,47 @@ def test_repair_patch_can_only_change_a_reported_fix_sentence():
     assert count == 1
 
 
+def test_repair_patch_can_remove_an_unsupported_sentence_cleanly():
+    article = "# Draft\n\nSupported opening. Unsupported claim. Supported ending."
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "original_text": "Unsupported claim.",
+            "replacement_text": "",
+            "reason": "No supplied evidence establishes this claim.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "verdict": "unsupported",
+            "sentence": "Unsupported claim.",
+        }],
+    )
+    assert revised == "# Draft\n\nSupported opening.  Supported ending."
+    assert count == 1
+
+
+def test_repair_patch_can_replace_a_failed_sentence_with_a_different_supported_fact():
+    article = "# Draft\n\nUnsupported claim. Unrelated supported sentence."
+    replacement = "The vendor lists annual billing as an available option."
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "original_text": "Unsupported claim.",
+            "replacement_text": replacement,
+            "reason": "This alternative fact is present in the supplied DIRECT evidence.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "verdict": "unsupported",
+            "sentence": "Unsupported claim.",
+        }],
+    )
+    assert revised == f"# Draft\n\n{replacement} Unrelated supported sentence."
+    assert count == 1
+
+
 def test_repair_patch_skips_invalid_target_but_applies_other_valid_patches(capsys):
     article = "# Draft\\n\\nFirst unsupported claim. Second unsupported claim."
     payload = {
