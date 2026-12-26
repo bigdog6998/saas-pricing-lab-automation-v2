@@ -2021,7 +2021,7 @@ def test_overlap_check_excludes_existing_registration_for_same_article(
             research_prompt="Research official CRM pricing.",
             source_url="https://example.com/pricing",
             approved_domains=["example.com"],
-            primary_keyword=f"Vendor {sequence:03d} CRM pricing",
+            primary_keyword="CRM software pricing",
             progress_path=tmp_path / "progress.json",
         )
 
@@ -2649,7 +2649,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
         record["topic_id"] = kwargs["topic_id"]
         record["pipeline_contract_id"] = build_pipeline_contract(
             kwargs["title"],
-            kwargs["research_prompt"],
+            kwargs["prompt"],
             kwargs.get("word_target", 800),
         )["contract_id"]
         return record
@@ -2691,7 +2691,7 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
                 research_prompt=f"Research official CRM pricing for scenario {sequence:03d}.",
                 source_url="https://example.com/pricing",
                 approved_domains=["example.com"],
-                primary_keyword="CRM software pricing",
+                primary_keyword=f"Vendor {sequence:03d} CRM pricing",
                 word_target=800,
                 progress_path=progress_path,
             )
