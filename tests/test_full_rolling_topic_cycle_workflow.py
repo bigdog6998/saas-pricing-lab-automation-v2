@@ -70,7 +70,7 @@ def test_cycle_summary_uses_actual_queue_replenishment_report():
     workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
     assert 'queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")' in workflow
     assert "active_queue_written" in workflow
-    assert "retired_completed_topic_ids" in workflow
+    assert "proposed_retired_topic_ids" in workflow
 
 
 def test_replenishment_respects_wordpress_draft_gate_when_retiring_completed_jobs():
