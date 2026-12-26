@@ -16,9 +16,9 @@ Last reviewed: 2026-12-26
 
 - Discovery completed four of four passes: 32 queries attempted, 20 succeeded, 96 usable results, 28 ideas proposed, 72 non-pricing leads rejected, and 20 ideas added. The catalogue contains 956 ideas after this cycle.
 - Verification checked 20 ideas: 14 passed and six remained awaiting sources. Four verification passes were completed; later passes had no additional candidates eligible for recheck because the recent-failure and successful-recheck cooldowns were respected.
-- Five new article jobs were added. The active queue is now 87 unique jobs against the 120-job target, a shortfall of 33, or about 21.75 days at four opportunities per day.
+- Five new article jobs were added. The candidate builder produced 96 job candidates, but 91 were held by existing queue/progress, duplicate, registry, or overlap checks. The active queue is now 87 unique jobs against the 120-job target, a shortfall of 33, or about 21.75 days at four opportunities per day.
 - Five additions per run across four weekly cycles yields 20 jobs/week against 28 consumed. The 90-day supply backtest therefore shows queue exhaustion before all 360 opportunities are met. Seven additions/run would only match weekly consumption and leaves no safety margin.
-- Cycle #21 ran before PR #355's stricter primary-keyword gate. The next replenishment cycle must re-evaluate the current queue under that gate; the displayed 87 is the pre-revalidation count.
+- Cycle #21 ran before PR #355's stricter primary-keyword gate. A direct audit found five current queue entries that fail the new rule; the next replenishment must re-evaluate them and add only distinct verified replacements. The displayed 87 is the pre-revalidation count.
 
 ### Safety and release state
 
