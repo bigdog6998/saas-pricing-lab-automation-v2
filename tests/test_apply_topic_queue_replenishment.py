@@ -95,3 +95,22 @@ def test_queue_replenishment_applies_only_audited_validated_jobs_when_enabled(tm
     assert report["active_queue_written"] is True
     assert result["article_jobs_executed"] == 0
     assert result["wordpress_actions"] == 0
+
+def test_replenishment_preserves_nonempty_queue_when_all_jobs_are_terminal_and_no_new_ideas_exist(tmp_path):
+    paths = _fixture(tmp_path)
+    save_catalog({"version": 1, "ideas": []}, paths["catalog_path"])
+    paths["progress_path"].write_text(json.dumps({
+        "version": 1,
+        "topics": {"hubspot-pricing": {"status": "completed", "completed_steps": []}},
+    }), encoding="utf-8")
+    before = paths["queue_path"].read_bytes()
+
+    result = replenish_article_queue(
+        **paths, target_size=5, apply=True, enabled_value="true",
+        allow_wordpress_drafts=False,
+    )
+
+    assert paths["queue_path"].read_bytes() == before
+    assert result["retired_completed_topic_ids"] == ["hubspot-pricing"]
+    assert result["empty_queue_write_blocked"] is True
+    assert result["active_queue_written"] is False
