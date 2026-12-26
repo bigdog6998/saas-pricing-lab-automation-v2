@@ -51,7 +51,7 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     assert len(audit["events"]) == 1
 
 
-def test_discovery_pass_preserves_cursor_when_provider_returns_only_relative_redirects(tmp_path):
+def test_discovery_advances_cursor_after_only_relative_redirects(tmp_path):
     calls = []
 
     def searcher(query):
@@ -76,12 +76,12 @@ def test_discovery_pass_preserves_cursor_when_provider_returns_only_relative_red
     assert result["search_results_seen"] == 8
     assert result["search_results_usable"] == 0
     assert result["ideas_added"] == 0
-    assert result["next_cursor"] == 0
+    assert result["next_cursor"] == 8
     assert len(result["query_failures"]) == 8
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
 
-def test_discovery_retries_first_failed_query_instead_of_skipping_it(tmp_path):
+def test_discovery_advances_past_failed_query_and_audits_it_for_later_retry(tmp_path):
     calls = []
 
     def searcher(query):
@@ -101,8 +101,8 @@ def test_discovery_retries_first_failed_query_instead_of_skipping_it(tmp_path):
         discovered_at="2026-12-25T12:00:00Z",
     )
     assert result["queries_succeeded"] == 7
-    assert result["next_cursor"] == 2
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 2
+    assert result["next_cursor"] == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
     assert result["query_failures"][0]["query"] == "analytics event pricing"
 
 
@@ -121,8 +121,8 @@ def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
     assert len(result["query_failures"]) == 8
     assert result["queries_succeeded"] == 0
     assert result["all_queries_failed"] is True
-    assert result["next_cursor"] == 0
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
+    assert result["next_cursor"] == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
 
 def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
