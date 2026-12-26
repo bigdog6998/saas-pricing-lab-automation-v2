@@ -65,7 +65,7 @@ Status: article production is not activated. PRs #341–#357 now include the fou
 
 ## Latest merged implementation
 
-- Four discovery and four verification passes per cycle; seven cycles per week.
+- PR #360 merged the daily 04:23 UTC schedule: four discovery and four verification passes per cycle; seven cycles per week. Its daily five-addition 90-day backtest passed the automated, adaptive-research, and safety checks.
 - Strict pricing intent must appear in the primary keyword itself; generic cost-management, cost-optimization, account-billing administration, and noisy concatenated titles are rejected before queue promotion.
 - The official vendor page must contain at least three independent pricing-signal groups and hard pricing evidence.
 - Queue replenishment adds only audited, validated, non-overlapping ideas and preserves jobs with progress.
