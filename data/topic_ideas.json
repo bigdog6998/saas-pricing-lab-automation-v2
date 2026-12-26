@@ -3027,6 +3027,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-transparent-fair-pricing-hris-costs-deel-558e8438778b",
+      "title": "Pricing | Transparent & Fair Pricing | HRIS Costs | Deel",
+      "primary_keyword": "pricing transparent fair pricing hris costs deel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-26T01:03:08.831772+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }

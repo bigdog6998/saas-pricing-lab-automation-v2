@@ -10779,6 +10779,353 @@
       },
       "previous_hash": "31c641580adedcd48811c708e0d3275bc3f418fda4f14608a096df9846bb0524",
       "event_hash": "ae6f88a5c98b43e8985227002c5af7589c50e98409208569ff5c27158a7c4e09"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing BambooHR HR software pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ae6f88a5c98b43e8985227002c5af7589c50e98409208569ff5c27158a7c4e09",
+      "event_hash": "a44a28c06da2aef2b7c12a517534e90fc5d223b376f4f23ac71c849e95808758"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a44a28c06da2aef2b7c12a517534e90fc5d223b376f4f23ac71c849e95808758",
+      "event_hash": "46f493e960ac7f294ec94f118fb0fc4e1435ca17e321888976d683b82a7023ca"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "46f493e960ac7f294ec94f118fb0fc4e1435ca17e321888976d683b82a7023ca",
+      "event_hash": "6680187bd2a4473f7e7c8e8274202c61aa05be62472eab7c05b2add17422293a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6680187bd2a4473f7e7c8e8274202c61aa05be62472eab7c05b2add17422293a",
+      "event_hash": "dad2e7ac9a565a1e87f5bdd3af2bd83cbfe3587c9ad7bc3a31aa80e0e74c15d4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "dad2e7ac9a565a1e87f5bdd3af2bd83cbfe3587c9ad7bc3a31aa80e0e74c15d4",
+      "event_hash": "a55ce921f5e18c0329e0bd1702f5f58d8dd02aa6c364083a663d6834709cd9d2"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "a55ce921f5e18c0329e0bd1702f5f58d8dd02aa6c364083a663d6834709cd9d2",
+      "event_hash": "a720f8d54cfb68d2645eb13d325d01755b34350f6958b9c9bdbdca54f1147aca"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:bamboohr.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "a720f8d54cfb68d2645eb13d325d01755b34350f6958b9c9bdbdca54f1147aca",
+      "event_hash": "d17d8d5beda2d0ab983d769dbf2523ab3b711fb66a14c63ce198e27d8b603508"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:00.915586+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing Gusto payroll pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "d17d8d5beda2d0ab983d769dbf2523ab3b711fb66a14c63ce198e27d8b603508",
+      "event_hash": "b70b06f34f0c929881f33ee2e8f9da14668641e8a9e5806543bb5d3ff5c38030"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "pricing-transparent-fair-pricing-hris-costs-deel-558e8438778b",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "b70b06f34f0c929881f33ee2e8f9da14668641e8a9e5806543bb5d3ff5c38030",
+      "event_hash": "772e2986097a2704c5914a0bfa238fd83a5ff0d9fdc5f4b5c5ce657ab20c497d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "772e2986097a2704c5914a0bfa238fd83a5ff0d9fdc5f4b5c5ce657ab20c497d",
+      "event_hash": "38fa4bb8ba355aced581cd2349c75cdd0240e048a97a7426a9e2d3f00a16ba10"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "38fa4bb8ba355aced581cd2349c75cdd0240e048a97a7426a9e2d3f00a16ba10",
+      "event_hash": "a7a9588daace40a3d15482f49a81dd86a0f89056fafa41c44d82f730a0eb458d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a7a9588daace40a3d15482f49a81dd86a0f89056fafa41c44d82f730a0eb458d",
+      "event_hash": "b5d413a0b2da76d2cab0fc0b3ad664c09f59bf5fab60d758bff7fd002ba6d4c0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b5d413a0b2da76d2cab0fc0b3ad664c09f59bf5fab60d758bff7fd002ba6d4c0",
+      "event_hash": "0dcfa29568c6606ff3a7e87722656cf7a5d8ae6961960a4e8aa670aa4ab20988"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "0dcfa29568c6606ff3a7e87722656cf7a5d8ae6961960a4e8aa670aa4ab20988",
+      "event_hash": "86017c92d53a815fe5ef1d637f3672bee16a36c7724ecb2e38a9a2885927c9ae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:gusto.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "86017c92d53a815fe5ef1d637f3672bee16a36c7724ecb2e38a9a2885927c9ae",
+      "event_hash": "a47b5edeebb1bf518ce7d3aff354bb60242a00e06d1ecb018cf363c2559cd6c4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:08.831772+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "a47b5edeebb1bf518ce7d3aff354bb60242a00e06d1ecb018cf363c2559cd6c4",
+      "event_hash": "06acaed374543fd1282e4337adb4114bc1fcb8e351a1fc4983a8c11d84145fb0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "06acaed374543fd1282e4337adb4114bc1fcb8e351a1fc4983a8c11d84145fb0",
+      "event_hash": "8a11403a15d8651ad3824d644717560208e1933604e9221fc00bc43910d3ffcb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "8a11403a15d8651ad3824d644717560208e1933604e9221fc00bc43910d3ffcb",
+      "event_hash": "aad494381d058672a4947656a871ae49167ee4a0f330c25dff791b11ec03bdbf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "aad494381d058672a4947656a871ae49167ee4a0f330c25dff791b11ec03bdbf",
+      "event_hash": "f5eb4fd2a7d068df44efc2c4b035c313f8a5e333c41f5e54b8fcc8356b9a9b24"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "f5eb4fd2a7d068df44efc2c4b035c313f8a5e333c41f5e54b8fcc8356b9a9b24",
+      "event_hash": "6d3bd45d45f13268cf3e5de8bc833b954ff90fd3110d8e9349201987da39a310"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:deel.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6d3bd45d45f13268cf3e5de8bc833b954ff90fd3110d8e9349201987da39a310",
+      "event_hash": "cd9239e21d9d78c5ea11be03bbb4a64be52c610b2f1279884a2e6389de2f29f5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:rippling.com/pricing Rippling HR and IT pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "cd9239e21d9d78c5ea11be03bbb4a64be52c610b2f1279884a2e6389de2f29f5",
+      "event_hash": "d45fcf8d370dce1d0cc7b60b2ed23469faa26dfc2dca14cc4c90295ac54b2d37"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing Greenhouse recruiting software pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d45fcf8d370dce1d0cc7b60b2ed23469faa26dfc2dca14cc4c90295ac54b2d37",
+      "event_hash": "da88b627378996be13419f05b23304e722d3c5d72ff7e2ae1a2b7a048940bcc4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:18.470283+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "da88b627378996be13419f05b23304e722d3c5d72ff7e2ae1a2b7a048940bcc4",
+      "event_hash": "87f8ca325dcb20bc8db973bc330a0c4eae9d9789172b6a106b4316aacfb014b0"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "87f8ca325dcb20bc8db973bc330a0c4eae9d9789172b6a106b4316aacfb014b0",
+      "event_hash": "6d58d6f3f4de70ead702d849356c8e94abcb63746220a0e252e85aa55ced8e8b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "6d58d6f3f4de70ead702d849356c8e94abcb63746220a0e252e85aa55ced8e8b",
+      "event_hash": "fa41f5afa86afb436faf8e6e90058c64a077a9ed7b291807dc5c805c8b45f4f6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fa41f5afa86afb436faf8e6e90058c64a077a9ed7b291807dc5c805c8b45f4f6",
+      "event_hash": "18996b3911e187efc2e56c3115a05d95ca6955d93258e6ea86ac81584e626009"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "18996b3911e187efc2e56c3115a05d95ca6955d93258e6ea86ac81584e626009",
+      "event_hash": "868c670ef15f55e6899f67f2b43a79114224f4a6704c90e5a143d4ac0b8b469b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:greenhouse.io/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "868c670ef15f55e6899f67f2b43a79114224f4a6704c90e5a143d4ac0b8b469b",
+      "event_hash": "e892922a48ae953a396afb693a2ed1ec49d6fc68421f27a14e6eeadbfb221b87"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co/pricing Lever recruiting pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e892922a48ae953a396afb693a2ed1ec49d6fc68421f27a14e6eeadbfb221b87",
+      "event_hash": "838dfc9eee56771a7e40d61b97ad7efe70fe67475f2b3ec89ee5452be9235d05"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "838dfc9eee56771a7e40d61b97ad7efe70fe67475f2b3ec89ee5452be9235d05",
+      "event_hash": "ced853e7f58427bedc3667a80aef1a5abbff167ba2407599690ea3b08b382e51"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:26.163915+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:lever.co/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "ced853e7f58427bedc3667a80aef1a5abbff167ba2407599690ea3b08b382e51",
+      "event_hash": "bef0c06337a8bb617823817d548ece3f22f84947befabaa24ce3c4f064ae9459"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-26T01:03:34.495289+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "pricing-transparent-fair-pricing-hris-costs-deel-558e8438778b",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "bef0c06337a8bb617823817d548ece3f22f84947befabaa24ce3c4f064ae9459",
+      "event_hash": "27d8b3750c948ab92465305f66e72526b454cad8a7081f5643123ffcea430532"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T01:03:34.495289+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "no_unique_trusted_vendor_domain",
+            "url": "https://www.deel.com/pricing/"
+          }
+        ],
+        "idea_id": "pricing-transparent-fair-pricing-hris-costs-deel-558e8438778b"
+      },
+      "previous_hash": "27d8b3750c948ab92465305f66e72526b454cad8a7081f5643123ffcea430532",
+      "event_hash": "cecb07801db68e03e208835d7e23fb73ab95964199027eba35b45aa1db747ed3"
     }
   ]
 }
