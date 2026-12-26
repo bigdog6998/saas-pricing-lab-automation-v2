@@ -80,8 +80,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     failures = []
     attempted_queries = []
     successful_queries = 0
-    successful_prefix = 0
-    prefix_is_open = True
     candidate_conversion_rejections = 0
     usable_result_count = 0
     search_result_samples = []
@@ -114,7 +112,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     continue
 
             if not usable:
-                prefix_is_open = False
                 failures.append({
                     "query": item["query"],
                     "reason": "Search provider returned no usable absolute HTTPS publisher URLs.",
@@ -122,8 +119,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             else:
                 successful_queries += 1
                 usable_result_count += len(usable)
-                if prefix_is_open:
-                    successful_prefix += 1
 
             converted = ideas_from_search_results(
                 normalized, item["category"], item["query"], stamp
@@ -138,16 +133,15 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "url": result.get("url"),
                 })
         except Exception as error:
-            prefix_is_open = False
             failures.append({"query": item["query"], "reason": str(error)[:240]})
 
-    # Resume at the first failed query. Successful later queries may contribute
-    # ideas, but the failed position is retried rather than silently skipped.
+    # Advance past every query actually attempted. Failed prompts remain in the
+    # audit trail and are retried after the rotation wraps; one persistently
+    # empty query must not starve the rest of the catalogue.
     all_queries_failed = bool(attempted_queries) and successful_queries == 0
     next_cursor = (
-        state["cursor"] if successful_prefix == 0
-        else (state["cursor"] + successful_prefix) % batch["total_queries"]
-    )
+        state["cursor"] + len(attempted_queries)
+    ) % batch["total_queries"]
 
     all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
     current = load_catalog(catalog_path)
