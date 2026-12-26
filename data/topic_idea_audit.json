@@ -5216,6 +5216,196 @@
       },
       "previous_hash": "22a62bc775a612805bef38d73731f6c82dd2ca59454f9d2c0ea777f74704d870",
       "event_hash": "263c288bd146228e17f334e884158ba9fd2e45d0a35c147216673584b42c1b44"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing official marketing automation pricing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "263c288bd146228e17f334e884158ba9fd2e45d0a35c147216673584b42c1b44",
+      "event_hash": "9c2346e18e7836baab9c8c19e1e19a082bb6e0b492b6a42283f8d53c0649a34f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "9c2346e18e7836baab9c8c19e1e19a082bb6e0b492b6a42283f8d53c0649a34f",
+      "event_hash": "237ad357e56d36d20281fd30385ffde49ce63c68b41159a80786db696487597f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "237ad357e56d36d20281fd30385ffde49ce63c68b41159a80786db696487597f",
+      "event_hash": "a61bfde06504c8581d782986d70f72fb2dee6e4c3676364934ff67225110c54b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a61bfde06504c8581d782986d70f72fb2dee6e4c3676364934ff67225110c54b",
+      "event_hash": "3d3274becacd970e28b0c9ee92316c7e056e8a157f204f53ba1927f5d1d75e86"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3d3274becacd970e28b0c9ee92316c7e056e8a157f204f53ba1927f5d1d75e86",
+      "event_hash": "fff86599118932485e27af37774bc8deb06c25f08145b734ae68c547fafc2a70"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "fff86599118932485e27af37774bc8deb06c25f08145b734ae68c547fafc2a70",
+      "event_hash": "3dccd3487f4d9dc41bd3495d365f872e8fa71ccbc54f3c5ce58fe4d23cfd7efa"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:activecampaign.com/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "3dccd3487f4d9dc41bd3495d365f872e8fa71ccbc54f3c5ce58fe4d23cfd7efa",
+      "event_hash": "1a4954887f5f15f451b16f3af26b240977883d839b3507d7fcd5d2acbb619773"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:09.753069+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing official automation pricing tasks and limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "1a4954887f5f15f451b16f3af26b240977883d839b3507d7fcd5d2acbb619773",
+      "event_hash": "7da7ff3540f2f74e648770e5a7ad7f3b40f92ab9633be7abd9cc39962287fd23"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:17.493372+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7da7ff3540f2f74e648770e5a7ad7f3b40f92ab9633be7abd9cc39962287fd23",
+      "event_hash": "b5a578408e377c5c7cd00281b96020b144aaa8e098556ed616fd139a942605a4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:17.493372+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "b5a578408e377c5c7cd00281b96020b144aaa8e098556ed616fd139a942605a4",
+      "event_hash": "017d6b44627051c3cad7c77622ca2388120c48045b897b44da9d56a3391e940a"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:17.493372+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zapier.com/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "017d6b44627051c3cad7c77622ca2388120c48045b897b44da9d56a3391e940a",
+      "event_hash": "76d4a53a10195bfc70054595e87d1f147812eb892d653b6a772b04285f30d84d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "76d4a53a10195bfc70054595e87d1f147812eb892d653b6a772b04285f30d84d",
+      "event_hash": "e674cac01f749fbe8070ede0e5d807edd20ae015d2080cab1c7f5033701c7d4f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing add-on fees, overage charges, and usage limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "e674cac01f749fbe8070ede0e5d807edd20ae015d2080cab1c7f5033701c7d4f",
+      "event_hash": "b74b96fd3ee2b7769062d4333480f2b14cd5410647b144bbabe2e56fd89f6001"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing per-seat, active-user, API, and consumption billing",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "b74b96fd3ee2b7769062d4333480f2b14cd5410647b144bbabe2e56fd89f6001",
+      "event_hash": "110d455c0e552eda92bf27382d55a3924847f07d0314a1a252e87c035709ff65"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing enterprise pricing, minimum seats, and contract terms",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "110d455c0e552eda92bf27382d55a3924847f07d0314a1a252e87c035709ff65",
+      "event_hash": "d0bf1398647a0d60f07b0a862da41ca171437728a2d72a70fc4b0b763cfd4858"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:salesforce.com/sales/pricing pricing changes, discounts, and plan comparisons",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "d0bf1398647a0d60f07b0a862da41ca171437728a2d72a70fc4b0b763cfd4858",
+      "event_hash": "a0c1d72205d8952e3ff918158d81e2c98a82de0baf8164e1cf6a2c56b0426a09"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm official Zoho CRM pricing plans",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "a0c1d72205d8952e3ff918158d81e2c98a82de0baf8164e1cf6a2c56b0426a09",
+      "event_hash": "7aafb6218b17cb20c49bab510a137ea7469cf60cc891c4ffff3e6bdad6d899c4"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm pricing tiers, plan names, and feature limits",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "7aafb6218b17cb20c49bab510a137ea7469cf60cc891c4ffff3e6bdad6d899c4",
+      "event_hash": "50b8be430a738d558580390c64b38762ef8db2c440c7c8961e62bb4e04ff3c20"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-26T00:44:30.379989+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:zoho.com/crm annual vs monthly billing, renewals, and commitments",
+        "reason": "All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: DDGSException: No results found.; mojeek:"
+      },
+      "previous_hash": "50b8be430a738d558580390c64b38762ef8db2c440c7c8961e62bb4e04ff3c20",
+      "event_hash": "eb7c2ed23921ef76d6178d78c92ecaf1a31a818bbc02874847cba4c98d8f4a93"
     }
   ]
 }
