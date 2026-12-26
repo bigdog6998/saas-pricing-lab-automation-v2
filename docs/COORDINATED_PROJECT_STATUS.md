@@ -4,13 +4,14 @@ Last reviewed: 2026-12-26
 
 ## Current superseding integration status — December 26, 2026
 
-- PR #320 merged the 120-job queue capacity and matching tests. PR #321 added bounded hostname fallback and fair discovery cursor handling after empty search results.
-- PR #322 merged deterministic 30-day low-supply and transient-checkpoint-recovery backtests. The test proves eight supplied jobs complete once across 120 six-hour opportunities; the remaining 112 are reported as queue-empty. Offline tests assert WordPress draft and publish functions are never called.
-- PR #323 merged weekly keyless topic discovery and verification (Monday 04:23 UTC), retaining manual dispatch. It is separate from the six-hour article schedule and makes no Gemini or WordPress calls.
-- PR #324 merged a dry-run-first queue replenishment command. Active queue application requires both `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true` and the workflow's explicit `--apply` invocation. It converts only currently validated, audit-backed ideas, retires terminal completed/published entries while preserving progress, and refuses empty-queue writes. The repository variable has not been enabled; queue application remains dry-run.
-- PR #326 expands the 120 curated vendor/product seeds into a bounded rotating pool of site-scoped buyer-intent searches. Generated variants remain unverified leads and must pass the existing official vendor-source verifier; the query pool has a hard ceiling and each discovery pass remains bounded.
-- PR #322 pre-merge automated, adaptive-research, and safety checks passed. PR #323 pre-merge automated, adaptive-research, and safety checks passed. PR #324 pre-merge automated, adaptive-research, and safety checks passed. Post-merge checks are tracked separately below when available.
-- These changes do not enable `SIX_HOUR_AUTOMATION_ENABLED`, article automation, Gemini spending, WordPress drafts, public publishing, updates, or outreach. No article jobs were executed and no WordPress action was performed by these project changes.
+- PRs #320–#324 merged the 120-job capacity, discovery fallback and partial-failure handling, low-supply backtests, weekly keyless discovery, and gated queue replenishment.
+- PR #326 expanded the seed pool; PR #328 raised search depth to eight results per query; PR #329 added 12 categories. PR #330 changed generated variants to domain-wide searches. PR #331 added 79 official vendor domains to the curated vendor registry and bumped source-role policy version to 6. PR #332 filters job-board and application noise before catalogue insertion.
+- Current discovery coverage: 208 curated seeds across 26 categories, expanded into 1,350 unique domain-scoped searches. PR #333 increases the weekly cycle to six discovery passes and six verification passes, with bounded ceilings of 48 queries, 384 raw result slots, and 180 verification checks per week.
+- The repository variable `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true` is enabled. The workflow applies only independently audited, currently validated, non-overlapping ideas to the active queue. It preserves progress, checks saved pipeline inputs before retiring completed jobs, respects the WordPress-draft gate, and refuses empty-queue writes.
+- After manual cycle #11, the active article queue contains 57 jobs; the topic catalogue contains 382 ideas, with 69 officially verified. The current gap to the 120-job monthly reserve is 63. These are measured live values, not estimates.
+- PR #322’s deterministic 30-day low-supply and transient-checkpoint-recovery backtests passed. The low-supply test proves eight supplied jobs run once across 120 six-hour opportunities; the other 112 are reported as queue-empty, with no invented jobs. Offline tests assert no WordPress draft or publish function is called.
+- PRs #320–#332 passed their required pre-merge automated, adaptive-research, combined-validation (where configured), and safety checks. Post-merge checks for merged code changes were also checked and passed.
+- Article production remains inactive: `SIX_HOUR_AUTOMATION_ENABLED` is still off. No article jobs were executed, no Gemini calls were made, and no WordPress draft, publication, update, or outreach action occurred during these discovery/replenishment cycles.
 
 ## Historical integration status — December 25, 2026
 

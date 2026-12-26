@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: the full keyless cycle runs weekly (Monday 04:23 UTC) and remains manually triggerable. The 120 curated vendor/product seeds expand into 636 unique site-scoped buyer-intent searches. Four weekly discovery passes cover up to 32 queries and 256 raw result slots (eight per query); four verification passes can check up to 120 ideas. These are capacity ceilings, not guaranteed yields. Search results remain unverified until the independent official-source verifier passes. Partial provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The separate queue-apply gate is now enabled, so the weekly cycle can add only audited, currently validated, non-overlapping ideas to the active queue. It still makes no Gemini calls, executes no article jobs, and performs no WordPress action.
+Status: the full keyless cycle runs weekly (Monday 04:23 UTC) and remains manually triggerable. The 208 curated vendor/product seeds across 26 categories expand into 1,350 unique domain-scoped buyer-intent searches. Six weekly discovery passes cover up to 48 queries and 384 raw result slots (eight per query); six verification passes can check up to 180 ideas. These are capacity ceilings, not guaranteed yields. Search results remain unverified until the independent official-source verifier passes. Partial provider failures are tolerated when at least one pass succeeds; a total outage fails closed. The separate queue-apply gate is now enabled, so the weekly cycle can add only audited, currently validated, non-overlapping ideas to the active queue. It still makes no Gemini calls, executes no article jobs, and performs no WordPress action.
 
 ### 2. Thirty-day supply and queue capacity
 
@@ -61,7 +61,7 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: not activated. PRs #320–#324 merged the 120-job capacity, discovery fallback/partial-failure handling, low-supply backtests, weekly keyless discovery, and gated queue replenishment. PR #324 requires a new dedicated repository variable and an explicit `--apply` argument; the variable remains unset, so the queue remains dry-run only. The six-hour article schedule and all Gemini/WordPress/publication gates remain unchanged.
+Status: article production is not activated. PRs #320–#332 merged capacity, rolling discovery, query expansion, vendor-domain verification, job-board filtering, and gated queue replenishment. The dedicated queue-replenishment variable is enabled, but `SIX_HOUR_AUTOMATION_ENABLED`, Gemini article execution, WordPress drafts, autopublishing, updates, and outreach remain disabled. Queue preparation does not generate articles or contact WordPress.
 
 ## Current branch change
 

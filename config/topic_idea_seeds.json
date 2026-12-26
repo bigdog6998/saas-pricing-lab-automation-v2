@@ -347,6 +347,8 @@
     "{site_query} add-on fees, overage charges, and usage limits -jobs -careers -apply",
     "{site_query} per-seat, active-user, API, and consumption billing -jobs -careers -apply",
     "{site_query} enterprise pricing, minimum seats, and contract terms -jobs -careers -apply",
-    "{site_query} pricing changes, discounts, and plan comparisons -jobs -careers -apply"
+    "{site_query} pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+    "{site_query} pricing free plan, free trial, and paid plan limits -jobs -careers -apply",
+    "{site_query} pricing calculator, usage tiers, and volume discounts -jobs -careers -apply"
   ]
 }
