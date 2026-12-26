@@ -38,6 +38,8 @@ def _flatten_queries(seed_config):
         if (
             not isinstance(template, str)
             or template.count("{site_query}") != 1
+            or template.count("{") != 1
+            or template.count("}") != 1
             or len(template) > 240
             or any(ord(char) < 32 for char in template)
         ):
@@ -68,6 +70,8 @@ def _flatten_queries(seed_config):
             if normalized_query.casefold() not in seen_queries:
                 flattened.append({"category": category_id, "query": normalized_query})
                 seen_queries.add(normalized_query.casefold())
+                if len(flattened) > MAX_EXPANDED_QUERY_COUNT:
+                    raise ValueError("Expanded discovery query pool exceeds its hard limit.")
 
             # Expand each curated site-scoped seed into additional buyer-intent
             # searches. These are still discovery leads only; verification is
