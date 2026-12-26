@@ -1,6 +1,7 @@
 """Run one bounded, keyless web-discovery pass and persist inert ideas only."""
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,7 +68,7 @@ def _usable_result_url(result):
 def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                         audit_path=AUDIT_PATH, state_path=STATE_PATH,
                         discovered_at=None):
-    """Search one rotating batch, add inert ideas, and preserve failed query positions."""
+    """Search one rotating batch, add inert ideas, and audit failures for retry after rotation."""
     seeds = seeds if seeds is not None else _read_json(SEEDS_PATH, {})
     state = _read_json(state_path, {"version": 1, "cursor": 0})
     if not isinstance(state, dict) or set(state) != {"version", "cursor"} or state["version"] != 1:
@@ -79,8 +80,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     failures = []
     attempted_queries = []
     successful_queries = 0
-    successful_prefix = 0
-    prefix_is_open = True
     candidate_conversion_rejections = 0
     usable_result_count = 0
     search_result_samples = []
@@ -113,7 +112,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     continue
 
             if not usable:
-                prefix_is_open = False
                 failures.append({
                     "query": item["query"],
                     "reason": "Search provider returned no usable absolute HTTPS publisher URLs.",
@@ -121,8 +119,6 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
             else:
                 successful_queries += 1
                 usable_result_count += len(usable)
-                if prefix_is_open:
-                    successful_prefix += 1
 
             converted = ideas_from_search_results(
                 normalized, item["category"], item["query"], stamp
@@ -137,16 +133,15 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                     "url": result.get("url"),
                 })
         except Exception as error:
-            prefix_is_open = False
             failures.append({"query": item["query"], "reason": str(error)[:240]})
 
-    # Resume at the first failed query. Successful later queries may contribute
-    # ideas, but the failed position is retried rather than silently skipped.
+    # Advance past every query actually attempted. Failed prompts remain in the
+    # audit trail and are retried after the rotation wraps; one persistently
+    # empty query must not starve the rest of the catalogue.
     all_queries_failed = bool(attempted_queries) and successful_queries == 0
     next_cursor = (
-        state["cursor"] if successful_prefix == 0
-        else (state["cursor"] + successful_prefix) % batch["total_queries"]
-    )
+        state["cursor"] + len(attempted_queries)
+    ) % batch["total_queries"]
 
     all_ideas = all_ideas[:MAX_RESULTS_PER_PASS]
     current = load_catalog(catalog_path)
@@ -192,20 +187,33 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
 SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage", "yahoo", "mojeek")
 
 
+def _fallback_search_query(query):
+    """Broaden a restrictive site:path query without treating results as trusted."""
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
+    if not match:
+        return None
+    site_target = match.group(1)
+    hostname = site_target.split("/", 1)[0].strip()
+    remainder = (query[:match.start()] + " " + query[match.end():]).strip()
+    remainder = re.sub(r"\s+", " ", remainder)
+    fallback = f"{hostname} {remainder}".strip()
+    return fallback if fallback and fallback != query else None
+
+
 def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
-    """Try DDGS engines independently so one blocked engine cannot hide others."""
+    """Try individual DDGS engines, then a bounded unscoped vendor-query fallback."""
     if not backends or any(
         not isinstance(backend, str) or not backend.strip() or "," in backend
         for backend in backends
     ):
         raise ValueError("Search backends must be non-empty individual engine names.")
 
-    def searcher(query):
+    def search_with_backends(search_query, selected_backends):
         diagnostics = []
-        for backend in backends:
+        for backend in selected_backends:
             try:
                 results = client.text(
-                    query, region="us-en", safesearch="moderate",
+                    search_query, region="us-en", safesearch="moderate",
                     max_results=RESULTS_PER_QUERY, backend=backend,
                 )
                 usable = []
@@ -218,7 +226,7 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                     except (TypeError, ValueError):
                         continue
                 if usable:
-                    return usable
+                    return usable, diagnostics
                 diagnostics.append(
                     f"{backend}: returned no usable absolute HTTPS publisher URLs"
                 )
@@ -227,6 +235,28 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
                 diagnostics.append(
                     f"{backend}: {type(error).__name__}: {detail}"
                 )
+        return [], diagnostics
+
+    def searcher(query):
+        results, diagnostics = search_with_backends(query, backends)
+        if results:
+            return results
+
+        fallback_query = _fallback_search_query(query)
+        if fallback_query:
+            # Limit the broader retry to two engines so worst-case discovery
+            # remains bounded while giving site-restricted prompts another path.
+            fallback_backends = backends[:2]
+            fallback_results, fallback_diagnostics = search_with_backends(
+                fallback_query, fallback_backends
+            )
+            if fallback_results:
+                return fallback_results
+            diagnostics.extend(
+                f"fallback {fallback_query!r} — {detail}"
+                for detail in fallback_diagnostics
+            )
+
         raise RuntimeError(
             "All individual DDGS backends failed or returned no results: "
             + "; ".join(diagnostics)
@@ -234,12 +264,11 @@ def make_ddgs_searcher(client, backends=SEARCH_BACKENDS):
 
     return searcher
 
-
 def main():
     from ddgs import DDGS
 
-    # Five individual backends × eight queries × an eight-second timeout is
-    # bounded below the workflow's ten-minute job limit, even in the worst case.
+    # Five primary engines plus a two-engine unscoped fallback × eight queries
+    # × an eight-second timeout remains bounded within the multi-pass workflow.
     client = DDGS(timeout=8)
     result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))

@@ -16,7 +16,7 @@ Plan for 120 distinct article jobs over 30 days, corresponding to four six-hour 
 - Keep discovery bounded, keyless, and separate from article generation.
 - Acceptance: discovery cursor and audit history persist safely; duplicates and community/forum sources cannot be treated as authoritative.
 
-Status: core discovery, catalogue, verification, and review-only proposal workflows are implemented. The expanded two-discovery/two-verification cycle is manual-only and has not yet been run live.
+Status: core discovery, catalogue, verification, and review-only proposal workflows are implemented. The cycle is manual-only. A prior 2+2 live cycle added two ideas and validated both, but one search pass had no usable results; the current revision adds a bounded hostname fallback and expands to four discovery plus four verification passes.
 
 ### 2. Thirty-day supply and queue capacity
 
@@ -27,7 +27,7 @@ Status: core discovery, catalogue, verification, and review-only proposal workfl
 - Do not manufacture jobs to fill the target. If fewer than 120 ideas pass source and overlap checks, report the shortfall and continue discovery.
 - Acceptance: a 120-entry valid queue can be parsed; 121 entries are rejected; proposal generation does not write the active queue.
 
-Status: capacity and regression tests are being added on this branch. The current catalogue and validated source pool are not yet proven to contain 120 eligible jobs.
+Status: the 120-entry capacity and regression tests have merged. A live review-only proposal currently contains 30 jobs (19 existing plus 11 proposed additions); the catalogue has 62 ideas, 15 validated and 47 needing sources. The current verified pool is not yet proven to contain 120 eligible jobs.
 
 ### 3. Six-hour workload scheduling
 
@@ -37,7 +37,7 @@ Status: capacity and regression tests are being added on this branch. The curren
 - Preserve concurrency protection and checkpoint/backup behavior.
 - Acceptance: simulated four-run daily cycles process distinct eligible jobs without duplicates, overlap, lost checkpoints, or bypassing quality gates.
 
-Status: cadence and activation gate already exist. Full multi-day simulation/backtesting and operational activation review remain pending.
+Status: cadence and activation gate already exist. A synthetic 30-day backtest through the actual queue-selection and checkpoint path passed. Live six-hour execution remains disabled; failure-mode/backlog backtests and operational activation review remain pending.
 
 ### 4. End-to-end tests and backtests
 
@@ -61,7 +61,7 @@ Acceptance: all automated and safety workflows pass; backtest outputs show the a
 - Require a current verified recovery baseline and separate owner decisions for Gemini spending and staging draft creation.
 - Acceptance: a documented owner approval packet states exactly which gates are enabled; no production publishing is enabled by implication.
 
-Status: not activated. This project does not change repository variables or secrets and does not perform WordPress actions.
+Status: not activated. PR #320 merged with 1,643 automated tests and 3 skipped, plus passing adaptive-research, combined validation, and safety workflows. The live keyless cycle performed zero Gemini calls, article executions, WordPress actions, or publications. This project does not change repository variables or secrets and does not perform WordPress actions.
 
 ## Current branch change
 

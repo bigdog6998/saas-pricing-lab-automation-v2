@@ -51,7 +51,7 @@ def test_discovery_batch_persists_cursor_catalogue_and_audit(tmp_path):
     assert len(audit["events"]) == 1
 
 
-def test_discovery_pass_preserves_cursor_when_provider_returns_only_relative_redirects(tmp_path):
+def test_discovery_advances_cursor_after_only_relative_redirects(tmp_path):
     calls = []
 
     def searcher(query):
@@ -76,12 +76,12 @@ def test_discovery_pass_preserves_cursor_when_provider_returns_only_relative_red
     assert result["search_results_seen"] == 8
     assert result["search_results_usable"] == 0
     assert result["ideas_added"] == 0
-    assert result["next_cursor"] == 0
+    assert result["next_cursor"] == 8
     assert len(result["query_failures"]) == 8
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
 
-def test_discovery_retries_first_failed_query_instead_of_skipping_it(tmp_path):
+def test_discovery_advances_past_failed_query_and_audits_it_for_later_retry(tmp_path):
     calls = []
 
     def searcher(query):
@@ -101,9 +101,20 @@ def test_discovery_retries_first_failed_query_instead_of_skipping_it(tmp_path):
         discovered_at="2026-12-25T12:00:00Z",
     )
     assert result["queries_succeeded"] == 7
-    assert result["next_cursor"] == 2
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 2
+    assert result["next_cursor"] == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
     assert result["query_failures"][0]["query"] == "analytics event pricing"
+
+    next_calls = []
+    run_discovery_batch(
+        lambda query: next_calls.append(query) or [],
+        seeds=SEEDS,
+        catalog_path=tmp_path / "ideas.json",
+        audit_path=tmp_path / "audit.json",
+        state_path=tmp_path / "state.json",
+        discovered_at="2026-12-25T12:05:00Z",
+    )
+    assert next_calls[4] == "analytics event pricing"
 
 
 def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
@@ -121,8 +132,8 @@ def test_discovery_pass_does_not_fail_when_search_provider_fails(tmp_path):
     assert len(result["query_failures"]) == 8
     assert result["queries_succeeded"] == 0
     assert result["all_queries_failed"] is True
-    assert result["next_cursor"] == 0
-    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 0
+    assert result["next_cursor"] == 8
+    assert json.loads((tmp_path / "state.json").read_text())["cursor"] == 8
 
 
 def test_result_cap_does_not_skip_unattempted_queries(tmp_path):
@@ -222,6 +233,47 @@ def test_ddgs_searcher_reports_each_backend_failure():
 
     assert "bing: RuntimeError: HTTP 403" in message
     assert "duckduckgo: returned no usable absolute HTTPS publisher URLs" in message
+
+
+def test_fallback_search_query_removes_site_path_but_keeps_vendor_terms():
+    from scripts.discover_topic_ideas import _fallback_search_query
+
+    assert _fallback_search_query(
+        "site:pipedrive.com/en/pricing official CRM pricing tiers"
+    ) == "pipedrive.com official CRM pricing tiers"
+    assert _fallback_search_query("vendor pricing plans") is None
+
+
+def test_ddgs_searcher_retries_restrictive_query_without_site_operator():
+    from scripts.discover_topic_ideas import SEARCH_BACKENDS, make_ddgs_searcher
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+
+        def text(self, query, **kwargs):
+            self.calls.append((query, kwargs["backend"]))
+            if query.startswith("site:"):
+                return []
+            if kwargs["backend"] == "brave":
+                return [{
+                    "title": "Pipedrive official pricing",
+                    "href": "https://www.pipedrive.com/en/pricing",
+                }]
+            return []
+
+    client = FakeClient()
+    results = make_ddgs_searcher(client)(
+        "site:pipedrive.com/en/pricing official CRM pricing tiers"
+    )
+
+    assert results[0]["href"] == "https://www.pipedrive.com/en/pricing"
+    assert len(client.calls) == len(SEARCH_BACKENDS) + 1
+    assert all(query.startswith("site:") for query, _ in client.calls[:len(SEARCH_BACKENDS)])
+    assert client.calls[-1] == (
+        "pipedrive.com official CRM pricing tiers",
+        SEARCH_BACKENDS[0],
+    )
 
 
 def test_ddgs_searcher_rejects_comma_delimited_backend_list():

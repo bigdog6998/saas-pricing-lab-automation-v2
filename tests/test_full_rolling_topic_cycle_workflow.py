@@ -11,8 +11,8 @@ def test_full_topic_cycle_is_manual_bounded_and_review_only():
 
     assert "workflow_dispatch:" in workflow
     assert "schedule:" not in workflow
-    assert "timeout-minutes: 35" in workflow
-    assert workflow.count("for pass in 1 2; do") == 2
+    assert "timeout-minutes: 55" in workflow
+    assert workflow.count("for pass in 1 2 3 4; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
     assert "python -m scripts.prepare_topic_queue_proposal" in workflow
