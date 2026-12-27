@@ -272,12 +272,13 @@ def build_fact_check_report(article, evidence_audit, research_record):
         else:
             finding["instruction"] = (
                 "FIX THIS EXACT SENTENCE: do not leave the failed wording unchanged. First seek a concise, relevant replacement "
-                "fact supported by a matching DIRECT ledger entry and the exact fetched source. If no suitable DIRECT fact exists, "
-                "replace the failed wording with genuinely neutral connective/editorial prose that adds no factual implication; "
-                "if neither is useful, remove the sentence. For quote failures, never retain direct quotation marks in published "
-                "prose. If the underlying claim is supported, replace the quote with an original, unquoted paraphrase that preserves "
-                "the DIRECT evidence scope and citation; otherwise use neutral prose or remove the sentence. Never present a paraphrase "
-                "as source wording. A replacement candidate in the auditor reason is only a hint and must be verified. "
+                "fact supported by a matching DIRECT ledger entry and the exact fetched source. Preserve the fact's scope, "
+                "conditions, qualifications, and matching citation. If no suitable DIRECT fact exists after checking the supplied "
+                "evidence, remove only this exact sentence. Do not use generic advice, neutral connective prose, filler, or "
+                "unsupported paraphrases as replacements. For quote failures, never retain direct quotation marks in published "
+                "prose. If the underlying meaning is supported, use an original, unquoted paraphrase with the DIRECT evidence scope "
+                "and citation; otherwise find another relevant DIRECT fact or remove the sentence. Never present a paraphrase as "
+                "source wording. A replacement candidate in the auditor reason is only a hint and must be verified. "
                 "Never invent, infer, or reconstruct a fact or quotation."
             )
         findings.append(finding)
