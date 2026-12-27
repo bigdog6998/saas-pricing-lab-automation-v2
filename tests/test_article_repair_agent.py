@@ -734,6 +734,9 @@ def test_repair_targets_preserve_fact_checker_sentence_numbers():
     assert _actionable_repair_targets(report) == [{
         "finding_number": 8,
         "verdict": "unsupported",
+        "reported_verdict": "unsupported",
+        "issue_type": "",
+        "failure_issue_codes": [],
         "sentence": "Fix this claim.",
         "source_url": "",
         "evidence_quote": "",
