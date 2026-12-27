@@ -210,7 +210,14 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
         issue_codes = diagnostics_by_record.get(index, [])
         finding["failure_issue_codes"] = issue_codes
-        if "quote_integrity_failure" in issue_codes or "quote_not_found_in_source" in issue_codes:
+        if any(
+            code in issue_codes
+            for code in (
+                "quote_integrity_failure",
+                "quote_not_found_in_source",
+                "supported_missing_source_or_quote",
+            )
+        ):
             finding["issue_type"] = "quote_integrity_failure"
         elif "factual_claim_mislabeled_non_factual" in issue_codes:
             finding["issue_type"] = "misclassified_factual_claim"
