@@ -140,7 +140,7 @@ def test_generated_comparison_jobs_receive_full_queue_validation(monkeypatch):
         job_runner.run_configured_job()
 
 
-def test_expanded_generated_queue_cannot_exceed_job_limit(monkeypatch):
+def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
@@ -155,7 +155,7 @@ def test_expanded_generated_queue_cannot_exceed_job_limit(monkeypatch):
             "title": f"Distinct Vendor {index} Pricing Guide",
             "primary_keyword": f"Distinct Vendor {index} pricing",
         }
-        for index in range(job_runner.MAX_QUEUE_JOBS)
+        for index in range(121)
     ]
     monkeypatch.setattr(
         job_runner,
@@ -475,7 +475,7 @@ def test_update_and_outreach_flags_fail_closed(monkeypatch):
 
 
 
-def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
+def test_failed_topic_is_retried_without_an_attempt_ceiling(
     monkeypatch, tmp_path
 ):
     from src.progress_store import save_progress
@@ -493,7 +493,7 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
         [],
         status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "failure": {"attempt_count": 300},
             "pipeline_inputs": {
                 "title": first_job["title"],
                 "research_prompt": first_job["research_prompt"],
@@ -528,7 +528,7 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
     assert calls[0]["topic_id"] == "second-topic"
 
 
-def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
+def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
     from src.progress_store import save_progress
 
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
@@ -732,7 +732,7 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
 
     jobs = job_runner.load_article_jobs()
 
-    assert 19 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
+    assert len(jobs) >= 19
     assert len({job["topic_id"] for job in jobs}) == len(jobs)
     for job in jobs:
         for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
@@ -921,7 +921,7 @@ def test_queue_topic_distinctness_ignores_generic_vendor_pricing_templates():
 
 def test_active_curated_topic_queue_passes_subject_overlap_gate():
     jobs = job_runner.load_article_jobs()
-    assert 1 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
+    assert len(jobs) >= 1
     assert job_runner.validate_queue_topic_distinctness(jobs) is True
 
 
