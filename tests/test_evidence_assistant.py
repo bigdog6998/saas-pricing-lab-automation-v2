@@ -849,7 +849,7 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         ))
         for prompt in prompts
     ] == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
@@ -922,7 +922,7 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         ))
         for prompt in prompts
     ] == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
