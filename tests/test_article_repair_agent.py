@@ -377,7 +377,7 @@ def test_repair_patch_must_be_inside_an_actionable_fact_check_sentence():
             "reason": "The model preferred this wording.",
         }]
     }
-    with pytest.raises(ValueError, match="not contained in its identified actionable"):
+    with pytest.raises(ValueError, match="does not map uniquely"):
         _apply_repair_patches(
             article,
             payload,
@@ -785,22 +785,23 @@ def test_repair_patch_cannot_claim_another_finding_number():
         )
 
 
-def test_repair_patch_must_match_its_own_numbered_finding():
+def test_repair_patch_remaps_to_the_unique_sentence_when_model_uses_wrong_number():
     article = "# Draft\n\nFirst unsupported claim. Second unsupported claim."
-    with pytest.raises(ValueError, match="not contained in its identified actionable"):
-        _apply_repair_patches(
-            article,
-            {"patches": [{
-                "finding_number": 2,
-                "original_text": "First unsupported claim.",
-                "replacement_text": "A safe correction.",
-                "reason": "Evidence does not support the claim.",
-            }]},
-            actionable_findings=[
-                {"finding_number": 1, "verdict": "unsupported", "sentence": "First unsupported claim."},
-                {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
-            ],
-        )
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 2,
+            "original_text": "First unsupported claim.",
+            "replacement_text": "A safe correction.",
+            "reason": "Evidence does not support the claim.",
+        }]},
+        actionable_findings=[
+            {"finding_number": 1, "verdict": "unsupported", "sentence": "First unsupported claim."},
+            {"finding_number": 2, "verdict": "unsupported", "sentence": "Second unsupported claim."},
+        ],
+    )
+    assert revised == "# Draft\n\nA safe correction. Second unsupported claim."
+    assert count == 1
 
 
 
