@@ -96,6 +96,8 @@ jobs:
   check:
     if: (github.event_name != 'schedule' || (github.ref == 'refs/heads/main' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true')) && !(github.event_name == 'workflow_dispatch' && inputs.verify_production_connection == true)
     runs-on: ubuntu-latest
+    # Keep each six-hour slot bounded; a timed-out run resumes from saved checkpoints.
+    timeout-minutes: 330
     env:
       GEMINI_SITE_ID: saas-pricing-lab
       # Article processing is opt-in. Scheduled runs require the dedicated
