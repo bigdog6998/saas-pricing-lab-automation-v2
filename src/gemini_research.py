@@ -366,6 +366,128 @@ Do not include commentary about these instructions.
 
 
 
+
+def complete_missing_evidence_sections(
+    research_text: str,
+    source_content: str,
+) -> str:
+    """Recover only absent research sections after a truncated Gemini response.
+
+    The initial research response can reach the model output ceiling before its
+    final required headings. This small second call completes only absent
+    sections; it does not rewrite or replace validated evidence already present.
+    """
+    required_sections = [
+        "Features and Limitations",
+        "Missing Information",
+        "Conflicting Information",
+        "General Observations",
+    ]
+    if not isinstance(research_text, str) or not research_text.strip():
+        raise ValueError("A non-empty research brief is required for section recovery.")
+    if not isinstance(source_content, str) or not source_content.strip():
+        raise ValueError("Fetched source content is required for section recovery.")
+    if len(research_text) > MAX_RESEARCH_LENGTH or len(source_content) > MAX_SOURCE_CONTENT_LENGTH:
+        raise ValueError("Research section recovery input exceeds the allowed size.")
+
+    missing = [
+        heading for heading in required_sections
+        if not re.search(
+            r"^\\s*#{1,6}\\s*" + re.escape(heading) + r"\\s*$",
+            research_text,
+            flags=re.IGNORECASE | re.MULTILINE,
+        )
+    ]
+    if not missing:
+        return research_text
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+    if not isinstance(model, str) or not model.strip():
+        raise RuntimeError("GEMINI_MODEL is invalid.")
+
+    prompt = f"""Complete ONLY the missing sections of an existing research brief.
+Return only the missing Markdown sections, using exactly these headings:
+{chr(10).join("## " + heading for heading in missing)}
+
+Use ONLY the supplied existing research brief and fetched source content.
+Do not rewrite, repeat, amend, or contradict existing sections. Do not invent
+facts, prices, features, restrictions, dates, statistics, source URLs, quotes,
+or conflicts. For a detail not stated in the evidence, say it is not stated.
+For Conflicting Information, say no conflict was identified only if the
+existing evidence supports that conclusion; otherwise describe the precise
+disagreement. General Observations must be cautious and clearly distinguished
+from verified facts. If a section has no supported content, explain that
+limitation plainly rather than filling space with generic advice.
+Do not include Research Readiness or any other headings.
+Each requested heading must appear exactly once and have a non-empty body.
+
+EXISTING RESEARCH BRIEF:
+{research_text}
+
+BEGIN FETCHED SOURCE CONTENT:
+{source_content}
+END FETCHED SOURCE CONTENT.
+"""
+    client = genai.Client(api_key=api_key.strip(), http_options=gemini_http_options())
+    try:
+        response, _ = generate_content_with_fallback(
+            client,
+            prompt,
+            model,
+            fallback_model,
+            config=genai_types.GenerateContentConfig(max_output_tokens=1800),
+        )
+    finally:
+        client.close()
+
+    addition = getattr(response, "text", None)
+    if not isinstance(addition, str) or not addition.strip():
+        raise RuntimeError("Gemini returned an empty evidence-section recovery.")
+
+    recovered = {}
+    current = None
+    for line in addition.strip().splitlines():
+        heading_match = re.match(r"^\\s*#{1,6}\\s*(.*?)\\s*#*\\s*$", line)
+        if heading_match:
+            heading = heading_match.group(1).strip()
+            if heading not in missing or heading in recovered:
+                raise ValueError("Gemini returned an unexpected or duplicate recovery heading.")
+            current = heading
+            recovered[current] = []
+        elif current is not None:
+            recovered[current].append(line)
+
+    if set(recovered) != set(missing):
+        raise ValueError("Gemini did not return every missing research section.")
+    blocks = []
+    for heading in missing:
+        body = "\\n".join(recovered[heading]).strip()
+        if not body:
+            raise ValueError(f"Gemini returned an empty {heading} section.")
+        blocks.append(f"## {heading}\\n{body}")
+
+    insertion = "\\n\\n".join(blocks)
+    readiness = re.search(
+        r"^\\s*#{1,6}\\s*Research Readiness\\s*$",
+        research_text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    if readiness:
+        completed = (
+            research_text[:readiness.start()].rstrip()
+            + "\\n\\n" + insertion + "\\n\\n"
+            + research_text[readiness.start():].lstrip()
+        )
+    else:
+        completed = research_text.rstrip() + "\\n\\n" + insertion
+    if len(completed) > MAX_RESEARCH_LENGTH:
+        raise ValueError("Recovered research brief exceeds the allowed size.")
+    return completed
+
 def complete_research_readiness(
     research_text: str,
     source_content: str,
