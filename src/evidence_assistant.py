@@ -4,6 +4,7 @@ The model proposes verdicts and citations; deterministic checks independently
 verify internal source excerpts against fetched evidence and require every article
 sentence to be accounted for. The writer does not introduce direct quotations; any original quotation retained or corrected by repair must pass deterministic source, DIRECT-ledger, and citation validation.
 """
+import hashlib
 import json
 import os
 import re
@@ -102,6 +103,46 @@ def _is_clear_advice(sentence):
 
 def _normalise(value):
     return re.sub(r"\s+", " ", value or "").strip().casefold()
+
+
+def sentence_identity(sentence_number, sentence):
+    """Return a stable per-article sentence ID shared by all review stages."""
+    if (
+        not isinstance(sentence_number, int)
+        or isinstance(sentence_number, bool)
+        or sentence_number < 1
+        or not isinstance(sentence, str)
+        or not sentence.strip()
+    ):
+        raise ValueError("Sentence identity requires a positive position and sentence text.")
+    digest = hashlib.sha256(_normalise(sentence).encode("utf-8")).hexdigest()[:12]
+    return f"sentence-{sentence_number:05d}-{digest}"
+
+
+def _attach_sentence_identities(article_items, audit_records):
+    """Attach canonical article-position IDs even when audit rows arrive reordered."""
+    positions_by_text = {}
+    for index, sentence in enumerate(article_items, start=1):
+        positions_by_text.setdefault(_normalise(sentence), []).append(index)
+    used_by_text = {}
+    identified = []
+    for record in audit_records:
+        if not isinstance(record, dict) or not isinstance(record.get("text"), str):
+            identified.append(record)
+            continue
+        key = _normalise(record["text"])
+        positions = positions_by_text.get(key, [])
+        occurrence = used_by_text.get(key, 0)
+        if occurrence < len(positions):
+            article_position = positions[occurrence]
+            used_by_text[key] = occurrence + 1
+            identified.append({
+                **record,
+                "sentence_id": sentence_identity(article_position, article_items[article_position - 1]),
+            })
+        else:
+            identified.append(record)
+    return identified
 
 
 def article_sentences(article):
@@ -350,6 +391,7 @@ def audit_article_claims(
         all(result.get("passed") is True for result in batch_results)
         and non_factual_total == 0
     )
+    combined_sentences = _attach_sentence_identities(sentences, combined_sentences)
     return {
         "passed": passed and len(combined_sentences) == len(sentences),
         "errors": sorted(set(combined_errors)),
@@ -487,6 +529,7 @@ def audit_article_claims_incremental(
             merged_by_index[index] = item
 
     merged = [merged_by_index[index] for index in range(len(final_sentences))]
+    merged = _attach_sentence_identities(final_sentences, merged)
     fresh_errors = list(fresh.get("errors", [])) if fresh else []
     failures = []
     if fresh:
