@@ -7,7 +7,7 @@ rewrites the article, or grants approval.
 from collections import Counter
 import re
 
-from .evidence_assistant import article_sentences
+from .evidence_assistant import article_sentences, sentence_identity
 from .quotation_matching import quote_matches_source
 from .research_pipeline import validate_research_claim_ledger_snapshot
 
@@ -150,6 +150,10 @@ def build_fact_check_report(article, evidence_audit, research_record):
     findings = []
     finding_integrity_errors = []
     diagnostics_by_record = {}
+    article_positions_by_text = {}
+    for article_position, article_sentence in enumerate(article_items, start=1):
+        article_positions_by_text.setdefault(_normalise(article_sentence), []).append(article_position)
+    matched_article_occurrences = {}
     failure_diagnostics = evidence_audit.get("failure_diagnostics", [])
     if isinstance(failure_diagnostics, list):
         for diagnostic in failure_diagnostics:
@@ -175,10 +179,19 @@ def build_fact_check_report(article, evidence_audit, research_record):
         if verdict not in {"supported", "unsupported", "uncertain", "non_factual"}:
             raise ValueError("Fact checker received an unknown evidence verdict.")
 
+        normalized_sentence = _normalise(sentence)
+        positions = article_positions_by_text.get(normalized_sentence, [])
+        occurrence = matched_article_occurrences.get(normalized_sentence, 0)
+        article_sentence_number = (
+            positions[occurrence] if occurrence < len(positions) else index
+        )
+        matched_article_occurrences[normalized_sentence] = occurrence + 1
         raw_source_url = item.get("source_url", "")
         raw_quote = item.get("quote", "")
         finding = {
-            "sentence_number": index,
+            "sentence_number": article_sentence_number,
+            "audit_record_number": index,
+            "sentence_id": sentence_identity(article_sentence_number, sentence),
             "sentence": sentence,
             "verdict": verdict,
             "source_url": raw_source_url[:MAX_SOURCE_URL_CHARS]
