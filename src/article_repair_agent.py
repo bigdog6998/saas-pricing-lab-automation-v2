@@ -351,12 +351,6 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             first_rejection_message
             or f"No repair patches passed validation; rejected_patch_count={rejected_count}."
         )
-    missing_numbers = sorted(set(targets) - validated_numbers)
-    if missing_numbers:
-        raise ValueError(
-            "Repair response did not provide a valid patch for every actionable finding; "
-            f"missing_findings={missing_numbers[:30]}."
-        )
     if rejected_count:
         print(
             "[REPAIR PATCH SUMMARY] "
@@ -822,6 +816,10 @@ LEDGER CONSTRAINTS:
         "model": str(used_model)[:100],
         "word_count": revised_word_count,
         "patch_count": patch_count,
+        "unresolved_finding_numbers": sorted(
+            set(item["finding_number"] for item in actionable_findings)
+            - validated_numbers
+        ),
         "attempts": attempts,
         "repair_required": True,
         "approval_granted": False,
