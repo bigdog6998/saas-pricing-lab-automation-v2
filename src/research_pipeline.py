@@ -110,6 +110,21 @@ class ResearchSourceQualityError(ValueError):
         )
 
 
+
+def _exclude_stale_publisher_date_sources(source_records, audit):
+    """Exclude individually stale pricing pages; caller must re-audit all survivors."""
+    pricing = audit.get("pricing_verification", {}) if isinstance(audit, dict) else {}
+    stale_urls = {
+        str(url).strip() for url in pricing.get("stale_publisher_date_signal_sources", [])
+        if isinstance(url, str) and url.strip()
+    }
+    if not stale_urls:
+        return list(source_records), []
+    retained = [item for item in source_records if item.get("source_url") not in stale_urls]
+    excluded = [item.get("source_url") for item in source_records if item.get("source_url") in stale_urls]
+    return retained, excluded
+
+
 def _summarize_source_quality_audit(audit):
     """Describe source-gate failures without logging fetched page text."""
     audit = audit if isinstance(audit, dict) else {}
@@ -1471,8 +1486,33 @@ def research_official_source(
         "prompt": prompt,
         "vendor_domains": normalized_vendor_domains,
     })
+    # A stale publisher-date signal disqualifies that individual pricing
+    # page, not every other source in the research set. Re-audit the retained
+    # evidence from scratch; all normal policy checks remain mandatory.
+    source_records, excluded_stale_sources = _exclude_stale_publisher_date_sources(
+        source_records, source_quality_audit
+    )
+    if excluded_stale_sources:
+        print(
+            "[RESEARCH SOURCE EXCLUSION] Excluded "
+            f"{len(excluded_stale_sources)} source(s) with stale publisher-date "
+            "signals; reassessing all remaining evidence against the full policy. "
+            f"URLs: {', '.join(str(url)[:500] for url in excluded_stale_sources[:5])}"
+        )
+        source_quality_audit = evaluate_research_sources({
+            "sources": source_records,
+            "research_policy": research_policy,
+            "title": title,
+            "prompt": prompt,
+            "vendor_domains": normalized_vendor_domains,
+        })
     if source_quality_audit["status"] != "pass":
         diagnostic_summary = _summarize_source_quality_audit(source_quality_audit)
+        if excluded_stale_sources:
+            diagnostic_summary = (
+                f"Excluded {len(excluded_stale_sources)} stale publisher-date source(s); "
+                f"remaining evidence still fails policy. {diagnostic_summary}"
+            )
         print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
         raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
 
