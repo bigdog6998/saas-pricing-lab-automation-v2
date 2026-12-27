@@ -305,7 +305,17 @@ def audit_article_claims(
         sentence_offset += result.get("sentence_count", 0)
         audit_offset += result.get("reviewed_count", 0)
 
-    passed = all(result.get("passed") is True for result in batch_results)
+    non_factual_total = sum(
+        result.get("non_factual_count", 0) for result in batch_results
+    )
+    if non_factual_total:
+        combined_errors.append(
+            "Non-factual guidance requires factual replacement or removal before approval."
+        )
+    passed = (
+        all(result.get("passed") is True for result in batch_results)
+        and non_factual_total == 0
+    )
     return {
         "passed": passed and len(combined_sentences) == len(sentences),
         "errors": sorted(set(combined_errors)),
