@@ -5,7 +5,7 @@ from src.quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
 def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
-    policy = QUOTATION_INTEGRITY_POLICY
+    policy = " ".join(QUOTATION_INTEGRITY_POLICY.split())
     for phrase in (
         "main drafting writer must not invent, introduce, or reproduce direct",
         "It should explain supported information in original wording",
