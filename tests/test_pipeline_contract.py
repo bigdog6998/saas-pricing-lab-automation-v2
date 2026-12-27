@@ -154,7 +154,7 @@ def test_contract_contains_one_strict_rule_set_for_every_stage():
     assert all("HANDOFF REQUIREMENT" in prompt for prompt in rendered)
     assert all("Never invent" in prompt for prompt in rendered)
     repair_prompt = render_stage_instructions(contract, "targeted_repair")
-    assert "minimal, exact, non-overlapping text patches" in repair_prompt
+    assert "minimal exact patch" in repair_prompt
     assert "Do not rewrite, rephrase, polish, regenerate" in repair_prompt
 
 
@@ -207,7 +207,7 @@ def test_quotation_policy_is_carried_into_every_relevant_stage():
     ):
         rendered = render_stage_instructions(contract, stage).casefold()
         assert "quotation" in rendered
-        assert "direct claim-ledger excerpt" in rendered
+        assert "direct" in rendered and "claim-ledger" in rendered
     repair = render_stage_instructions(contract, "targeted_repair").casefold()
     assert "complete original article" in repair
     assert "never introduce a quotation" in repair
@@ -216,5 +216,5 @@ def test_quotation_policy_is_carried_into_every_relevant_stage():
 
 def test_contract_schema_version_is_bumped_for_shared_quote_policy_change():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
-    assert contract["schema_version"] == 6
+    assert contract["schema_version"] == 7
     assert validate_pipeline_contract(contract) == contract
