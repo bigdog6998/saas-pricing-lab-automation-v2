@@ -80,7 +80,7 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert report["findings"][0]["instruction"].startswith("KEEP")
     assert report["findings"][1]["instruction"].startswith("FIX")
     assert report["findings"][1]["issue_type"] == "unsupported_fact"
-    assert "another relevant" in report["findings"][1]["instruction"]
+    assert "relevant replacement fact" in report["findings"][1]["instruction"]
     assert report["findings"][1]["repair_action"] == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
     assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["repair_instructions"][-1]
@@ -525,4 +525,5 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
     assert "DIRECT ledger entry" in finding["instruction"]
     assert "neutral connective/editorial prose" in finding["instruction"]
     assert "direct quotation marks" in finding["instruction"]
+    assert "original, unquoted paraphrase" in finding["instruction"]
     assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
