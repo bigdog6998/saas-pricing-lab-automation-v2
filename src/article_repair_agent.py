@@ -59,10 +59,13 @@ def _actionable_repair_targets(report):
         issue_type = item.get("issue_type", "")
         repair_action = item.get("repair_action", "")
         forced_repair = (
-            issue_type in {"quote_integrity_failure", "misclassified_factual_claim"}
-            or repair_action == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+            issue_type in {
+                "quote_integrity_failure", "misclassified_factual_claim",
+                "editorial_advice",
+            }
+            or repair_action == "replace_with_verified_relevant_fact_or_remove"
         )
-        if verdict in {"unsupported", "uncertain"} or forced_repair:
+        if verdict in {"unsupported", "uncertain", "non_factual"} or forced_repair:
             if not isinstance(sentence, str) or not sentence.strip():
                 raise ValueError("Actionable fact-check finding has no exact article sentence.")
             finding_number = item.get("sentence_number", index)
