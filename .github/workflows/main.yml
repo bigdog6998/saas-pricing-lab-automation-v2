@@ -96,6 +96,8 @@ jobs:
   check:
     if: (github.event_name != 'schedule' || (github.ref == 'refs/heads/main' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true')) && !(github.event_name == 'workflow_dispatch' && inputs.verify_production_connection == true)
     runs-on: ubuntu-latest
+    # Keep each six-hour slot bounded; a timed-out run resumes from saved checkpoints.
+    timeout-minutes: 330
     env:
       GEMINI_SITE_ID: saas-pricing-lab
       # Article processing is opt-in. Scheduled runs require the dedicated
@@ -445,6 +447,8 @@ jobs:
         run: python -m pytest -q
 
       - name: Run safe starter
+        # Stop article processing early enough for always-run recovery/artifact steps.
+        timeout-minutes: 300
         env:
           GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && secrets.GEMINI_API_KEY || '' }}
           WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
