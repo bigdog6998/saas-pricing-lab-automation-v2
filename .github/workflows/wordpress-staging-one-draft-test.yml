@@ -19,6 +19,7 @@ concurrency:
 jobs:
   create-one-staging-draft:
     if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_create_one_draft == true }}
+    environment: wordpress-staging
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
