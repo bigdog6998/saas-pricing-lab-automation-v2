@@ -56,7 +56,13 @@ def _actionable_repair_targets(report):
             raise ValueError("Repair agent received a malformed fact-check finding.")
         verdict = item.get("verdict")
         sentence = item.get("sentence")
-        if verdict in {"unsupported", "uncertain"}:
+        issue_type = item.get("issue_type", "")
+        repair_action = item.get("repair_action", "")
+        forced_repair = (
+            issue_type in {"quote_integrity_failure", "misclassified_factual_claim"}
+            or repair_action == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+        )
+        if verdict in {"unsupported", "uncertain"} or forced_repair:
             if not isinstance(sentence, str) or not sentence.strip():
                 raise ValueError("Actionable fact-check finding has no exact article sentence.")
             finding_number = item.get("sentence_number", index)
@@ -70,7 +76,13 @@ def _actionable_repair_targets(report):
             seen_numbers.add(finding_number)
             actionable.append({
                 "finding_number": finding_number,
-                "verdict": verdict,
+                # Quote and misclassification diagnostics override an otherwise
+                # supported/non_factual model verdict: they must reach patch
+                # validation as actionable failures, never as KEEP instructions.
+                "verdict": verdict if verdict in {"unsupported", "uncertain"} else "unsupported",
+                "reported_verdict": verdict,
+                "issue_type": issue_type,
+                "failure_issue_codes": item.get("failure_issue_codes", []),
                 "sentence": sentence,
                 "source_url": item.get("source_url", "")[:512]
                     if isinstance(item.get("source_url"), str) else "",
