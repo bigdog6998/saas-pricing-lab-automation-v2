@@ -205,15 +205,49 @@ MAX_AUDIT_SPLIT_DEPTH = 3
 
 def _audit_batch_with_bounded_split(
     sentences, research_record, preflight_report=None, split_depth=0,
-    audit_stage="independent_fact_check",
+    audit_stage="independent_fact_check", coverage_retry=0,
 ):
-    """Audit a batch without an arbitrary total request or elapsed-time cap."""
+    """Audit a batch and retry once only when sentence coverage is incomplete."""
     article = "\n".join(sentences)
     try:
-        return [_audit_article_claims_single_batch(
+        result = _audit_article_claims_single_batch(
             article, research_record, preflight_report=preflight_report,
             audit_stage=audit_stage,
-        )]
+        )
+        coverage_errors = sum(
+            result.get(key, 0)
+            for key in (
+                "coverage_missing_count",
+                "coverage_unexpected_count",
+                "coverage_duplicate_count",
+            )
+            if isinstance(result.get(key, 0), int)
+            and not isinstance(result.get(key, 0), bool)
+            and result.get(key, 0) >= 0
+        )
+        if coverage_errors and coverage_retry < 1:
+            print(
+                "Evidence review sentence coverage did not match its input batch. "
+                "Retrying that batch once against the original canonical sentence list."
+            )
+            retry = _audit_article_claims_single_batch(
+                article, research_record, preflight_report=preflight_report,
+                audit_stage=audit_stage,
+            )
+            retry_coverage_errors = sum(
+                retry.get(key, 0)
+                for key in (
+                    "coverage_missing_count",
+                    "coverage_unexpected_count",
+                    "coverage_duplicate_count",
+                )
+                if isinstance(retry.get(key, 0), int)
+                and not isinstance(retry.get(key, 0), bool)
+                and retry.get(key, 0) >= 0
+            )
+            if retry_coverage_errors < coverage_errors:
+                return [retry]
+        return [result]
     except ValueError as error:
         message = str(error).lower()
         recoverable_response_problem = (
