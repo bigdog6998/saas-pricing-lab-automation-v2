@@ -490,6 +490,7 @@ def test_deterministic_numeric_handoff_is_empty_when_no_numbers_fail():
     [
         ("quote_integrity_failure", "quote_integrity_failure"),
         ("quote_not_found_in_source", "quote_integrity_failure"),
+        ("supported_missing_source_or_quote", "quote_integrity_failure"),
         ("factual_claim_mislabeled_non_factual", "misclassified_factual_claim"),
     ],
 )
