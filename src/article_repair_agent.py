@@ -296,26 +296,24 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             if original == replacement:
                 raise ValueError("Repair agent returned a no-op patch.")
             normalized_original = _normalise_repair_target(original)
-            normalized_target = _normalise_repair_target(targets[finding_number])
-            if normalized_original not in normalized_target:
-                # Models occasionally attach an exact original span to the
-                # wrong finding number. Recover only when that exact span maps
-                # to one and only one OTHER actionable sentence. This cannot
-                # authorize a supported sentence or arbitrary article text.
-                matching_numbers = [
-                    number for number, sentence in targets.items()
-                    if normalized_original in _normalise_repair_target(sentence)
-                ]
-                if len(matching_numbers) != 1:
-                    raise ValueError(
-                        "Repair patch original text does not map uniquely to an actionable sentence."
-                    )
-                finding_number = matching_numbers[0]
+            # Resolve the exact original span against the complete actionable
+            # set, not just the model's claimed number. It must identify one
+            # unique failed sentence; only then can a wrong number be corrected.
+            matching_numbers = [
+                number for number, sentence in targets.items()
+                if normalized_original in _normalise_repair_target(sentence)
+            ]
+            if len(matching_numbers) != 1:
+                raise ValueError(
+                    "Repair patch original text does not map uniquely to an actionable sentence."
+                )
+            matched_number = matching_numbers[0]
+            if finding_number != matched_number:
                 print(
                     "[REPAIR PATCH REMAPPED] "
-                    f"reported_finding={patch['finding_number']} "
-                    f"matched_finding={finding_number}"
+                    f"reported_finding={finding_number} matched_finding={matched_number}"
                 )
+                finding_number = matched_number
             first = article.find(original)
             if first < 0 or article.find(original, first + 1) >= 0:
                 raise ValueError(
