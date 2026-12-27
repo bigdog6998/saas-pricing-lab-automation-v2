@@ -1689,7 +1689,6 @@ def research_official_source(
                     "source_url": quote_error.source_url,
                 })
                 continue
-            seen_quote_mismatches.add(mismatch_key)
             quote_repair_attempts += 1
             quote_repair_diagnostics.append({
                 "attempt": quote_repair_attempts,
@@ -1760,6 +1759,7 @@ def research_official_source(
                 "status": "replacement_merged_recheck_pending",
                 "detail": "Replacement passed entry-shape checks; full evidence map is being revalidated.",
             }
+            seen_quote_mismatches.add(mismatch_key)
             result = dict(result)
             result["research"] = merged_research
             result["model"] = repaired["model"]
