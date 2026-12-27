@@ -268,7 +268,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
     assert schema["properties"]["patches"]["items"]["required"] == [
-        "finding_number", "original_text", "replacement_text", "reason"
+        "finding_number", "sentence_id", "original_text", "replacement_text", "reason"
     ]
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
     assert retry_settings[0]["max_attempts"] == 2
