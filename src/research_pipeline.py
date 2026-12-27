@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .gemini_research import research, complete_research_readiness
+from .gemini_research import research, complete_research_readiness, complete_missing_evidence_sections
 from .research_policy import build_research_policy
 from .ai_controls import EmergencyStopError, assert_not_stopped
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
@@ -1611,6 +1611,14 @@ def research_official_source(
         raise ValueError(
             "The research provider returned an invalid result."
         )
+
+    # Gemini can stop at its output-token ceiling after producing a valid
+    # claim map but before the final evidence sections. Recover only absent
+    # sections in a separate, smaller call before readiness and claim validation.
+    result["research"] = complete_missing_evidence_sections(
+        result["research"],
+        source_content,
+    )
 
     try:
         research_readiness = validate_research_readiness(result["research"])
