@@ -343,6 +343,33 @@ def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
         "This claim is uncertain.",
     ]
 
+@pytest.mark.parametrize(
+    ("verdict", "issue_type"),
+    [
+        ("supported", "quote_integrity_failure"),
+        ("non_factual", "misclassified_factual_claim"),
+    ],
+)
+def test_quote_and_misclassified_fact_diagnostics_override_keep_verdicts(verdict, issue_type):
+    report = {
+        "passed": False,
+        "findings": [{
+            "sentence_number": 1,
+            "sentence": "A sentence flagged by an independent diagnostic.",
+            "verdict": verdict,
+            "issue_type": issue_type,
+            "failure_issue_codes": [issue_type],
+            "repair_action": "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove",
+        }],
+    }
+    targets = _actionable_repair_targets(report)
+    assert len(targets) == 1
+    assert targets[0]["finding_number"] == 1
+    assert targets[0]["verdict"] == "unsupported"
+    assert targets[0]["reported_verdict"] == verdict
+    assert targets[0]["issue_type"] == issue_type
+
+
 
 def test_repair_returns_original_article_without_calling_model_when_not_needed(monkeypatch):
     import src.article_repair_agent as repair_module
