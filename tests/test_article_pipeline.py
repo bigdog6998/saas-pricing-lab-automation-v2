@@ -751,6 +751,9 @@ def test_saved_registration_is_not_repeated(
     monkeypatch,
     tmp_path,
 ):
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     research_record = make_research_record()
     article_record = make_article_record()
     registration = {
@@ -811,6 +814,9 @@ def test_recovers_existing_registration_without_registering_again(
     monkeypatch,
     tmp_path,
 ):
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     research_record = make_research_record()
     article_record = make_article_record()
 
@@ -875,6 +881,9 @@ def test_published_status_is_preserved_when_article_is_reprocessed(
     monkeypatch,
     tmp_path,
 ):
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     from src.progress_store import mark_published, get_topic_progress
 
     research_record = make_research_record()
@@ -1986,6 +1995,9 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
 def test_overlap_check_excludes_existing_registration_for_same_article(
     monkeypatch, tmp_path
 ):
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     observed = {}
     registration = {
         "topic_id": "crm-software-pricing-guide",
