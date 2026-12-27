@@ -11,7 +11,6 @@ from google.genai import types as genai_types
 T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
-MAX_RETRY_ATTEMPTS = 5
 MAX_RETRY_DELAY_SECONDS = 60
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
@@ -98,13 +97,7 @@ def run_with_retry(
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Retry transient API/network failures with bounded exponential backoff."""
-    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
-        raise ValueError("max_attempts must be an integer.")
-    if max_attempts < 1:
-        raise ValueError("max_attempts must be at least 1.")
-    if max_attempts > MAX_RETRY_ATTEMPTS:
-        raise ValueError(f"max_attempts must not exceed {MAX_RETRY_ATTEMPTS}.")
+    """Retry transient Gemini API/network failures until success or a permanent error."""
     validate_delay("base_delay", base_delay)
     validate_delay("max_delay", max_delay)
     if base_delay > MAX_RETRY_DELAY_SECONDS or max_delay > MAX_RETRY_DELAY_SECONDS:
@@ -116,22 +109,22 @@ def run_with_retry(
     if not callable(sleep):
         raise ValueError("sleep must be callable.")
 
-    for attempt in range(1, max_attempts + 1):
+    attempt = 0
+    while True:
+        attempt += 1
         try:
             return operation()
         except Exception as error:
-            if not is_retryable_error(error) or attempt == max_attempts:
+            if not is_retryable_error(error):
                 raise
             delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
             print(
                 "Temporary Gemini API/network error "
                 f"({_safe_error_label(error)}). "
                 f"Retrying in {delay} seconds "
-                f"(attempt {attempt + 1} of {max_attempts})."
+                f"(attempt {attempt + 1}; retrying until the service recovers)."
             )
             sleep(delay)
-    raise RuntimeError("Retry process ended unexpectedly.")
-
 
 def thinking_config_for_model(model):
     """Choose low thinking for Flash and minimal thinking for Flash-Lite."""
@@ -224,7 +217,7 @@ def generate_content_with_fallback(
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
-    """Generate with bounded retries; callers may disable failover for strict stages."""
+    """Generate with unlimited transient retries; failover remains caller-controlled."""
     primary_model = primary_model.strip()
     fallback_model = fallback_model.strip()
 
