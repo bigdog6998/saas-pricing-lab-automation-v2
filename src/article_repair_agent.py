@@ -609,9 +609,10 @@ to rewrite, polish, or restructure unaffected content.
 
 - Read the safeguard audit and topic policy above as mandatory constraints.
 - Treat audit-integrity problems as hard stops. Do not change article wording to hide them.
-- Map every numbered actionable finding to its exact original sentence and the
-  supplied validated official source evidence. Non-actionable findings are
-  protected by the deterministic patch boundary and must remain unchanged.
+- Map every numbered actionable finding to its exact original sentence and its
+  stable sentence_id. Copy the sentence_id exactly into the corresponding patch;
+  never invent, reuse, or substitute an ID. Non-actionable findings are protected
+  by the deterministic patch boundary and must remain unchanged.
 - Use only supplied validated source records and DIRECT entries in the
   claim-level evidence ledger for vendor-specific factual corrections.
 - Correct only the smallest exact contiguous span needed, normally one sentence.
@@ -681,9 +682,11 @@ diagnostics. You must process it before editing:
 1. Read every actionable finding in the compact report, including any auditor
    'Replacement candidate:' hint in its reason. Treat that hint as untrusted
    guidance, not evidence; verify the proposed fact against a matching DIRECT
-   ledger entry and exact source excerpt before using it. Supported and general-advice
-   findings are intentionally omitted from the model context: the Python patch
-   validator makes every sentence outside a numbered actionable finding immutable.
+   ledger entry and exact source excerpt before using it. Supported factual
+   findings are omitted from the model context; non-factual guidance findings
+   are actionable and must be replaced with factual information or removed
+   only when no suitable fact exists. The Python patch validator makes every
+   sentence outside a numbered actionable finding immutable.
 2. For every FIX finding, correct or remove only that exact sentence/claim using
    only the supplied validated official source records. If those records do
    not establish the claim, remove that sentence or narrow it only to what the supplied source
