@@ -178,12 +178,18 @@ def build_fact_check_report(article, evidence_audit, research_record):
             positions[occurrence] if occurrence < len(positions) else index
         )
         matched_article_occurrences[normalized_sentence] = occurrence + 1
+        canonical_sentence_id = sentence_identity(article_sentence_number, sentence)
+        supplied_sentence_id = item.get("sentence_id")
+        if supplied_sentence_id and supplied_sentence_id != canonical_sentence_id:
+            finding_integrity_errors.append(
+                f"Audit sentence ID {index} does not match its canonical article sentence."
+            )
         raw_source_url = item.get("source_url", "")
         raw_quote = item.get("quote", "")
         finding = {
             "sentence_number": article_sentence_number,
             "audit_record_number": index,
-            "sentence_id": sentence_identity(article_sentence_number, sentence),
+            "sentence_id": canonical_sentence_id,
             "sentence": sentence,
             "verdict": verdict,
             "source_url": raw_source_url[:MAX_SOURCE_URL_CHARS]
