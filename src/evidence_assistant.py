@@ -235,13 +235,8 @@ MAX_AUDIT_BATCH_SENTENCES = 4
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
-# A malformed/truncated JSON response can be retried with smaller sentence
-# batches, but recursion is capped to prevent unbounded Gemini calls.
-MAX_AUDIT_SPLIT_DEPTH = 3
-# There is no per-article Gemini request or elapsed-time budget. Every article
-# sentence must receive an independent audit; per-request network timeouts,
-# bounded transient retries, response-size limits, and split-depth safeguards
-# still prevent a single malformed response from causing an uncontrolled loop.
+# Malformed/truncated responses are recursively divided down to individual
+# sentences. No article-level retry or audit-depth ceiling is imposed.
 
 
 def _audit_batch_with_bounded_split(
@@ -299,7 +294,6 @@ def _audit_batch_with_bounded_split(
         if (
             not recoverable_response_problem
             or len(sentences) < 2
-            or split_depth >= MAX_AUDIT_SPLIT_DEPTH
         ):
             raise
 
@@ -307,8 +301,7 @@ def _audit_batch_with_bounded_split(
     right_count = len(sentences) - midpoint
     print(
         "Evidence reviewer returned an empty, oversized, or malformed response. "
-        f"Retrying with smaller batches of {midpoint} and {right_count} sentences "
-        f"(split depth {split_depth + 1}/{MAX_AUDIT_SPLIT_DEPTH})."
+        f"Retrying with smaller batches of {midpoint} and {right_count} sentences."
     )
     results = []
     for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
