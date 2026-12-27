@@ -729,7 +729,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
         research_record(),
     )
 
-    assert len(prompts) == 12
+    assert len(prompts) == 3
     assert [len(json.loads(
         prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1]
         .split("\n\nSOURCE RECORDS", 1)[0]
@@ -967,7 +967,7 @@ def test_split_recovery_continues_until_single_sentence_batches(monkeypatch):
         )
 
     # The initial batch is split repeatedly until the failing branch is one sentence.
-    assert len(prompts) == 3
+    assert len(prompts) == 12
     assert all(client.closed for client in clients)
 
 
