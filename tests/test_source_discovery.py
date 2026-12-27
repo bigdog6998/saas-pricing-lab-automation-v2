@@ -791,3 +791,91 @@ def test_discovery_rejects_impossible_diversity_targets(
             target_domains=target_domains,
             target_independent_domains=target_independent_domains,
         )
+
+
+
+def test_grounding_redirect_host_is_not_followed_but_response_url_is_accepted_for_matching_domain():
+    redirect = (
+        "https://vertexaisearch.cloud.google.com/"
+        "grounding-api-redirect/AUZIYQH-example-token"
+    )
+    with pytest.raises(ValueError):
+        source_discovery._grounded_publisher_url(redirect)
+
+    web = SimpleNamespace(
+        uri=redirect,
+        title="techcrunch.com",
+        domain=None,
+    )
+    domain = source_discovery._grounding_publisher_domain(web)
+    assert domain == "techcrunch.com"
+    urls = source_discovery._publisher_urls_from_grounding_text(
+        "Publisher: https://techcrunch.com/research/saas-pricing",
+        {domain},
+    )
+    assert urls == ["https://techcrunch.com/research/saas-pricing"]
+
+
+def test_grounding_response_url_must_match_metadata_domain_and_pass_https_validation():
+    urls = source_discovery._publisher_urls_from_grounding_text(
+        (
+            "https://attacker.example/fake "
+            "https://techcrunch.com/real "
+            "http://techcrunch.com/insecure "
+            "https://127.0.0.1/private"
+        ),
+        {"techcrunch.com"},
+    )
+    assert urls == ["https://techcrunch.com/real"]
+
+
+def test_grounding_domain_hint_rejects_non_domain_titles():
+    assert source_discovery._grounding_publisher_domain(
+        SimpleNamespace(domain=None, title="Pricing research result")
+    ) is None
+
+
+
+def test_discovery_recovers_publisher_url_from_grounded_response_without_following_redirect(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(source_discovery.genai, "Client", FakeClient)
+    redirect = (
+        "https://vertexaisearch.cloud.google.com/"
+        "grounding-api-redirect/AUZIYQH-example-token"
+    )
+    response = SimpleNamespace(
+        text="Verified publisher page: https://techcrunch.com/research/saas-pricing",
+        candidates=[SimpleNamespace(
+            grounding_metadata=SimpleNamespace(
+                grounding_chunks=[SimpleNamespace(
+                    web=SimpleNamespace(
+                        uri=redirect,
+                        title="techcrunch.com",
+                        domain=None,
+                    )
+                )],
+                web_search_queries=["SaaS pricing independent research"],
+            )
+        )],
+    )
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (response, "grounded-response-test"),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="grounding-redirect-recovery",
+        title="Independent SaaS pricing research",
+        research_prompt="Find an independent publisher's pricing research.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=1,
+    )
+
+    assert "https://techcrunch.com/research/saas-pricing" in result
+    assert all("vertexaisearch.cloud.google.com" not in url for url in result)
+    assert result.report["target_met"] is True

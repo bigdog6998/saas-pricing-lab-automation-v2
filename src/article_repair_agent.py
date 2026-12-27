@@ -295,12 +295,25 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
                 raise ValueError("Repair agent returned an incomplete patch.")
             if original == replacement:
                 raise ValueError("Repair agent returned a no-op patch.")
-            if _normalise_repair_target(original) not in _normalise_repair_target(
-                targets[finding_number]
-            ):
+            normalized_original = _normalise_repair_target(original)
+            # Resolve the exact original span against the complete actionable
+            # set, not just the model's claimed number. It must identify one
+            # unique failed sentence; only then can a wrong number be corrected.
+            matching_numbers = [
+                number for number, sentence in targets.items()
+                if normalized_original in _normalise_repair_target(sentence)
+            ]
+            if len(matching_numbers) != 1:
                 raise ValueError(
-                    "Repair patch is not contained in its identified actionable fact-check sentence."
+                    "Repair patch original text does not map uniquely to an actionable sentence."
                 )
+            matched_number = matching_numbers[0]
+            if finding_number != matched_number:
+                print(
+                    "[REPAIR PATCH REMAPPED] "
+                    f"reported_finding={finding_number} matched_finding={matched_number}"
+                )
+                finding_number = matched_number
             first = article.find(original)
             if first < 0 or article.find(original, first + 1) >= 0:
                 raise ValueError(
