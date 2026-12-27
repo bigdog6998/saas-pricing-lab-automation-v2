@@ -522,6 +522,9 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
     finding = report["findings"][0]
     assert finding["failure_issue_codes"] == [issue_code]
     assert finding["issue_type"] == expected_issue_type
+    assert finding["repair_action"] == (
+        "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+    )
     assert finding["instruction"].startswith("FIX THIS EXACT SENTENCE")
     assert "DIRECT ledger entry" in finding["instruction"]
     assert "neutral connective/editorial prose" in finding["instruction"]
