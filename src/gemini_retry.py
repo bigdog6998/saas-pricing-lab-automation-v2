@@ -117,7 +117,7 @@ def run_with_retry(
         except Exception as error:
             if not is_retryable_error(error):
                 raise
-            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            delay = min(base_delay * (2 ** min(attempt - 1, 10)), max_delay)
             print(
                 "Temporary Gemini API/network error "
                 f"({_safe_error_label(error)}). "
