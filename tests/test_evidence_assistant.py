@@ -1411,3 +1411,55 @@ def test_incremental_audit_rechecks_previously_non_factual_guidance(monkeypatch)
     assert result["reused_sentence_count"] == 0
     assert result["rechecked_sentence_count"] == 1
     assert result["sentences"][0]["verdict"] == "supported"
+
+
+
+def test_coverage_mismatch_retries_only_the_affected_batch_once(monkeypatch):
+    sentences = [
+        "The Basic plan costs $10 per month.",
+        "The Pro plan costs $20 per month.",
+    ]
+    calls = []
+
+    def fake_single_batch(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        calls.append(article)
+        if len(calls) == 1:
+            return {
+                "passed": False,
+                "errors": ["Evidence review sentence coverage does not match the article."],
+                "sentence_count": 2,
+                "reviewed_count": 1,
+                "coverage_missing_count": 1,
+                "coverage_unexpected_count": 0,
+                "coverage_duplicate_count": 0,
+                "sentences": [{"text": sentences[0], "verdict": "supported"}],
+            }
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 2,
+            "reviewed_count": 2,
+            "coverage_missing_count": 0,
+            "coverage_unexpected_count": 0,
+            "coverage_duplicate_count": 0,
+            "sentences": [
+                {"text": sentence, "verdict": "supported"}
+                for sentence in sentences
+            ],
+        }
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_article_claims_single_batch",
+        fake_single_batch,
+    )
+
+    results = evidence_assistant._audit_batch_with_bounded_split(
+        sentences,
+        research_record(),
+    )
+
+    assert calls == ["\\n".join(sentences), "\\n".join(sentences)]
+    assert results[0]["passed"] is True
+    assert results[0]["coverage_missing_count"] == 0
+    assert len(results[0]["sentences"]) == 2
