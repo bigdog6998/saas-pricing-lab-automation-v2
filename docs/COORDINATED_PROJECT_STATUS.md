@@ -1,8 +1,8 @@
 # SaaS Pricing Lab — coordinated project status
 
-Last reviewed: 2026-12-26
+Last reviewed: 2026-12-27
 
-## Current superseding integration status — December 26, 2026
+## Current superseding integration status — December 27, 2026
 
 ### Verified implementation
 
@@ -37,8 +37,10 @@ Last reviewed: 2026-12-26
 ### Safety and release state
 
 - The six-hour article workflow remains disabled: `SIX_HOUR_AUTOMATION_ENABLED` is off. Article jobs have not been executed by these discovery/replenishment runs.
-- PR #376 adds enforced shared Gemini limits sized for four article runs/day plus 25% headroom: 100 request attempts/day, 3,100/month, 2.5M input characters/request, 8M/day, and 248M/month. Retry and fallback attempts count. Limits are checked before network I/O and fail closed. These are engineering estimates, not provider-billed token or dollar quotas. Gemini article generation, WordPress drafts, public autopublishing, automatic updates, and outreach remain disabled. The discovery/replenishment workflow reports zero paid model calls, article executions, and WordPress/publishing actions.
+- PR #377 adds enforced shared Gemini limits sized for four article runs/day plus 25% headroom: 100 request attempts/day, 3,100/month, 2.5M input characters/request, 8M/day, and 248M/month. Retry and fallback attempts count. Limits are checked before network I/O and fail closed. PR #377 merged to `main` as `07c5ab3ae7e109a2feecee3e0d2fab3b10ff26f5`; post-merge automated tests, safety check, and manual source-review package all passed. Production-connection verification was skipped intentionally. These are engineering estimates, not provider-billed token or dollar quotas. Gemini article generation, WordPress drafts, public autopublishing, automatic updates, and outreach remain disabled. The discovery/replenishment workflow reports zero paid model calls, article executions, and WordPress/publishing actions.
 - The 120-job target is not yet met. Do not activate article execution or public publishing based on green tests or queue size alone. The offline 30-day / 120-opportunity integration backtest has passed, but the live 30-day backtest with external research/writing services remains outstanding, as do live Gemini rehearsal, staging-draft validation, current backup/recovery verification, and separate owner approval for each activation gate.
+- PR #377's post-merge main checks completed successfully: Automated tests, Safety check, and manual source-review package passed on `07c5ab3ae7e109a2feecee3e0d2fab3b10ff26f5`. Production-connection verification was skipped intentionally; no live Gemini request or WordPress operation was performed by these checks.
+- Dropbox recovery code and non-destructive verification workflows are implemented and covered by offline tests. Live synthetic Dropbox upload/download verification and a populated-state restore drill remain separate, explicitly gated owner actions. The DirectAdmin full-site backup and provider-supported isolated restore also remain unverified; Dropbox application-state backups do not include the WordPress database or media.
 
 ## Historical integration status — December 25, 2026
 
