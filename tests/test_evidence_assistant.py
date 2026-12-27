@@ -173,7 +173,7 @@ def test_non_factual_guidance_blocks_audit_even_when_other_sentences_are_support
     assert "otherwise say that no supported replacement is available" in client.captured["prompt"]
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
-    assert "including a factual claim initially mislabeled non_factual" in client.captured["prompt"]
+    assert "including reader guidance that needs factual replacement" in client.captured["prompt"]
     assert "every non-factual guidance sentence requires a factual replacement" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
