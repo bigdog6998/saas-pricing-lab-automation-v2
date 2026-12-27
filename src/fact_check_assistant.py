@@ -248,14 +248,14 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 "FIX THIS EXACT SENTENCE OR QUOTATION: remove direct quotation marks from published prose. "
                 "If the underlying meaning is directly supported, verify it against the matching DIRECT ledger entry "
                 "and fetched source, then replace it with an original, unquoted paraphrase and matching citation. "
-                "Otherwise use a verified DIRECT replacement fact, genuinely neutral connective/editorial prose, "
-                "or remove it. Never guess or present paraphrase as source wording."
+                "Otherwise use another relevant verified DIRECT fact or remove it only when no suitable "
+                "factual replacement exists. Never guess or present paraphrase as source wording."
             )
         elif misclassified_fact:
             finding["instruction"] = (
                 "FIX THIS EXACT SENTENCE: it was labelled non_factual but the auditor detected a factual assertion. "
                 "Verify it against a matching DIRECT ledger entry and fetched source. Replace it with that supported "
-                "fact, neutral connective prose with no factual implication, or remove it."
+                "relevant supported fact, or remove it only when no suitable factual replacement exists."
             )
         elif verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
