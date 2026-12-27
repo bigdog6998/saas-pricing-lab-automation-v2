@@ -278,7 +278,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
     assert "FACTUAL-REPLACEMENT-FIRST RULE" in prompts[0]
     assert "relevant DIRECT factual" in prompts[0]
-    assert "Do not use generic advice, connective" in prompts[0]
+    assert "do not use generic advice, connective" in prompts[0].lower()
     assert "different fact from the failed claim" in prompts[0]
     assert "Replacement candidate:' hint" in prompts[0]
     assert "downstream independent evidence audit and fact-checker" in prompts[0]
