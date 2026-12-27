@@ -9,18 +9,19 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
     for phrase in (
         "main drafting writer must not invent, introduce, or reproduce direct",
         "It should explain supported information in original wording",
-        "Every retained quotation must have a clickable citation",
-        "Ledger excerpts are internal evidence.",
-        "restore an original quotation verbatim",
+        "replace the quotation and",
+        "original, unquoted paraphrase",
+        "clickable citation to the matching source",
+        "Ledger excerpts are internal evidence only.",
+        "carefully paraphrase a claim",
         "official source and matching DIRECT claim-ledger excerpt",
         "repair stage MUST re-read the complete ORIGINAL ARTICLE",
         "The deterministic quotation validator is authoritative",
         "Research, independent fact-checking, citation verification, specialist",
         "final approval remain mandatory",
         "Repair cannot approve its own work",
-        "do not substitute",
-        "visible punctuation glyphs",
-        "match the source exactly",
+        "Finished article prose must not retain direct quotations",
+        "Every factual paraphrase still requires independent claim-level evidence",
     ):
         assert phrase in policy
 
@@ -42,10 +43,10 @@ def test_writer_and_repair_prompts_prohibit_published_quotes():
     repair_source = inspect.getsource(article_repair_agent)
 
     assert "NO-DIRECT-QUOTATION RULE" in writer_source
-    assert "ORIGINAL-QUOTATION CORRECTION RULE" in repair_source
+    assert "ORIGINAL-QUOTATION REPAIR RULE" in repair_source
     assert "matching DIRECT ledger entry" in repair_source
-    assert "correct it to the exact" in repair_source
-    assert "internal evidence for this correction" in repair_source
+    assert "original, unquoted paraphrase" in repair_source
+    assert "internal evidence only" in repair_source
 
 
 def test_internal_evidence_excerpt_verification_remains_mandatory():
