@@ -1,6 +1,6 @@
 # SaaS Pricing Lab — final owner action packet
 
-Status: preparation checklist only. Completing an item does not automatically authorize the next item. Keep all live website actions disabled until the separate final launch decision.
+Status: preparation checklist only. Last repository verification: 2026-12-27. Completing an item does not automatically authorize the next item. Keep all live website actions disabled until the separate final launch decision.
 
 This packet consolidates owner-only decisions and external account checks so they can be completed together near the end of the project. No passwords, application passwords, OAuth tokens, recovery codes, or API keys should be sent in chat or committed to the repository.
 
@@ -35,8 +35,8 @@ Never test a restore against the production account. A DirectAdmin restore can o
 ## 3. Dropbox automation-state backup
 
 - [x] Protected Dropbox Actions credentials were successfully exercised by main safety runs [49134941023](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/49134941023) and [49136173942](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/49136173942). Re-check only if those secrets have since been rotated or removed; never disclose them in chat.
-- [ ] Separately approve a manual synthetic Dropbox verification run against the updated workflow revision if the additional test is still wanted. It tests only a synthetic archive upload/download/hash-check/isolated restore, not a populated production backup; the main safety workflow has already verified the small four-file real baseline.
-- [ ] Once actual article/research checkpoints exist, separately approve a populated automation-state restore drill.
+- [ ] Separately approve a manual synthetic Dropbox verification run against the updated workflow revision if the additional test is still wanted. It tests only a synthetic archive upload/download/hash-check/isolated restore, not a populated production backup; the main safety workflow has already verified the small four-file real baseline. The workflow is manual-only and requires `confirm_synthetic_backup_upload=true` on `main`.
+- [ ] Once actual article/research checkpoints exist, separately approve a populated automation-state restore drill. The current non-destructive drill downloads the newest snapshot, verifies its manifest and every file hash, and restores only into a temporary directory; it requires `confirm_restore_drill=true` on `main` and does not modify the live project state or delete remote backups.
 - [ ] Confirm remote backup capacity and retention. Do not delete old snapshots as part of this checklist; any cleanup needs a separate recovery policy and approval.
 
 Dropbox automation snapshots do not include the WordPress database, media library, or complete website configuration.
