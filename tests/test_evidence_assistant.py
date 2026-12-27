@@ -272,9 +272,9 @@ def test_generic_business_vocabulary_is_not_enough_to_force_factual_verdict(monk
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentences"][0]["verdict"] == "non_factual"
-    assert result["failure_issue_counts"] == {}
+    assert result["failure_issue_counts"]["non_factual_guidance_requires_replacement"] == 1
 
 
 def test_direct_vendor_assertion_still_requires_evidence_without_feature_keyword(monkeypatch):
