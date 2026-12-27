@@ -233,10 +233,10 @@ def build_fact_check_report(article, evidence_audit, research_record):
         actionable_failure = (
             quote_failure
             or misclassified_fact
-            or verdict in {"unsupported", "uncertain"}
+            or verdict in {"unsupported", "uncertain", "non_factual"}
         )
         finding["repair_action"] = (
-            "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+            "replace_with_verified_relevant_fact_or_remove"
             if actionable_failure
             else "preserve"
             if verdict == "supported"
@@ -260,7 +260,15 @@ def build_fact_check_report(article, evidence_audit, research_record):
         elif verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
         elif verdict == "non_factual":
-            finding["instruction"] = "KEEP AS GENERAL ADVICE only when it makes no vendor or product assertion; genuine neutral advice is not a repair defect."
+            finding["instruction"] = (
+                "REPLACE THIS EXACT NON-FACTUAL GUIDANCE SENTENCE: find a concise, useful "
+                "factual statement relevant to the same reader question, supported by a "
+                "matching DIRECT claim-ledger entry and exact fetched source. Preserve the "
+                "fact's scope and qualifications and attach its source citation. Do not "
+                "replace guidance with generic advice, filler, invented facts, or unsupported "
+                "paraphrases. If no relevant verified fact exists in the approved evidence, "
+                "remove this exact sentence."
+            )
         else:
             finding["instruction"] = (
                 "FIX THIS EXACT SENTENCE: do not leave the failed wording unchanged. First seek a concise, relevant replacement "
