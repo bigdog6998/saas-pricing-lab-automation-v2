@@ -370,7 +370,7 @@ def configure_new_topic(monkeypatch):
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: False,
+        lambda title, remote_topics=None: False,
     )
 
     def fake_register(title):
@@ -620,7 +620,7 @@ def test_duplicate_topic_stops_before_research(monkeypatch, tmp_path):
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: True,
+        lambda title, remote_topics=None: True,
     )
 
     monkeypatch.setattr(
@@ -774,7 +774,7 @@ def test_saved_registration_is_not_repeated(
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: True,
+        lambda title, remote_topics=None: True,
     )
     monkeypatch.setattr(
         article_pipeline,
@@ -833,7 +833,7 @@ def test_recovers_existing_registration_without_registering_again(
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: True,
+        lambda title, remote_topics=None: True,
     )
     monkeypatch.setattr(
         article_pipeline,
@@ -904,7 +904,7 @@ def test_published_status_is_preserved_when_article_is_reprocessed(
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: True,
+        lambda title, remote_topics=None: True,
     )
     monkeypatch.setattr(
         article_pipeline,
@@ -965,7 +965,7 @@ def test_changed_title_refreshes_research_and_article_checkpoint(
     monkeypatch.setattr(
         article_pipeline,
         "find_duplicate_topic",
-        lambda title: False,
+        lambda title, remote_topics=None: False,
     )
     monkeypatch.setattr(
         article_pipeline,
@@ -1994,7 +1994,7 @@ def test_overlap_check_excludes_existing_registration_for_same_article(
     }
 
     monkeypatch.setattr(
-        article_pipeline, "find_duplicate_topic", lambda title: False
+        article_pipeline, "find_duplicate_topic", lambda title, remote_topics=None: False
     )
     monkeypatch.setattr(
         article_pipeline, "get_registered_topic", lambda title: registration
