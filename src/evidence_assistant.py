@@ -336,9 +336,10 @@ def audit_article_claims_incremental(
 
     Exact, previously supported sentences are reused only when their stored
     source URL and evidence excerpt still validate against the same research
-    record. Previously non-factual sentences are reused only when they remain
-    clear reader advice. Changed, unsupported, uncertain, or unmatched
-    sentences receive a fresh independent audit.
+    record. Non-factual guidance is never reused as an acceptable final result:
+    it receives a fresh independent audit and remains actionable for factual
+    replacement. Changed, unsupported, uncertain, or unmatched sentences also
+    receive a fresh independent audit.
     """
     final_sentences = article_sentences(article)
     if not isinstance(previous_audit, dict) or not isinstance(
@@ -406,9 +407,6 @@ def audit_article_claims_incremental(
                 and isinstance(source_text, str)
                 and quote_matches_source(quote, source_text)
             )
-        elif previous is not None and previous.get("verdict") == "non_factual":
-            reusable = _is_clear_advice(sentence)
-
         if reusable:
             merged_by_index[index] = {
                 **previous,
@@ -460,7 +458,7 @@ def audit_article_claims_incremental(
     passed = (
         len(merged) == len(final_sentences)
         and not fresh_errors
-        and all(item.get("verdict") in {"supported", "non_factual"} for item in merged)
+        and all(item.get("verdict") == "supported" for item in merged)
         and (fresh is None or fresh.get("passed") is True)
     )
     issue_counts = {}
