@@ -12834,6 +12834,259 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "railway-app-hosting-pricing-2e1ed3ec6d8a",
+      "title": "Railway app hosting pricing",
+      "primary_keyword": "railway app hosting pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://railway.app/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-billing-heroku-dev-center-ee07b3469d97",
+      "title": "Usage & Billing | Heroku Dev Center",
+      "primary_keyword": "usage billing heroku dev center",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://devcenter.heroku.com/articles/usage-and-billing?preview=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "add-on-plans-and-pricing-heroku-dev-center-093fa55bd339",
+      "title": "Add-on Plans and Pricing | Heroku Dev Center",
+      "primary_keyword": "add on plans and pricing heroku dev center",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://devcenter.heroku.com/articles/add-on-plans-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "database-pricing-changes-value-vs-storage-heroku-8815d82d3227",
+      "title": "Database Pricing Changes: Value vs. Storage | Heroku",
+      "primary_keyword": "database pricing changes value vs storage heroku",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.heroku.com/blog/pricing_changes_part_i/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "azure-support-plans-comparison-microsoft-azure-bf968634032e",
+      "title": "Azure Support Plans Comparison | Microsoft Azure",
+      "primary_keyword": "azure support plans comparison microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-27T11:18:10.626314+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/en-us/support/plans/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/support/plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "catalyst-customer-success-pricing-43cabff57bb7",
+      "title": "Catalyst customer success pricing",
+      "primary_keyword": "catalyst customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-27T11:18:10.626314+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://catalyst.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-make-pricing-changes-while-preventing-downgrades-and-fee54d97b96d",
+      "title": "How to Make Pricing Changes while Preventing Downgrades and ...",
+      "primary_keyword": "how to make pricing changes while preventing downgrades and",
+      "category": "customer-success",
+      "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.custify.com/blog/pricing-changes-customer-downgrades-upsells/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "founder-s-cheat-sheet-to-saas-pricing-models-and-strategies-87e00f80ffe7",
+      "title": "Founder’s Cheat Sheet to SaaS Pricing Models and Strategies",
+      "primary_keyword": "founder s cheat sheet to saas pricing models and strategies",
+      "category": "customer-success",
+      "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.custify.com/blog/saas-pricing-model-strategies/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-find-out-your-plan-s-price-and-features-in-talentlms-f29bc5d7bfea",
+      "title": "How to find out your plan's price and features in TalentLMS",
+      "primary_keyword": "how to find out your plan s price and features in talentlms",
+      "category": "learning-management",
+      "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.talentlms.com/hc/en-us/articles/29114817575964-How-to-find-out-your-plan-s-price-and-features-in-TalentLMS"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lms-pricing-guide-models-and-total-cost-of-ownership-in-2026-289762b83cf8",
+      "title": "LMS Pricing Guide: Models and Total Cost of Ownership in 2026",
+      "primary_keyword": "lms pricing guide models and total cost of ownership in 2026",
+      "category": "learning-management",
+      "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.thinkific.com/blog/lms-pricing-guide/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-a-pricing-plan-for-an-offer-kajabi-help-center-942832fae97d",
+      "title": "Create a pricing plan for an Offer - Kajabi Help Center",
+      "primary_keyword": "create a pricing plan for an offer kajabi help center",
+      "category": "learning-management",
+      "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.kajabi.com/en/articles/17174698-create-a-pricing-plan-for-an-offer"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "360learning-lms-pricing-eae34e8f2b8a",
+      "title": "360Learning LMS pricing",
+      "primary_keyword": "360learning lms pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://360learning.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "litmos-lms-pricing-01e063f00747",
+      "title": "Litmos LMS pricing",
+      "primary_keyword": "litmos lms pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://litmos.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "postman-api-platform-pricing-25eeb8fe989a",
+      "title": "Postman API platform pricing",
+      "primary_keyword": "postman api platform pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://postman.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "konghq-kong-api-management-pricing-10c017f75736",
+      "title": "Konghq Kong API management pricing",
+      "primary_keyword": "konghq kong api management pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://konghq.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
+      "title": "MuleSoft integration platform pricing",
+      "primary_keyword": "mulesoft integration platform pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mulesoft.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.mulesoft.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "workato-automation-pricing-039f73a4b9b4",
+      "title": "Workato automation pricing",
+      "primary_keyword": "workato automation pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://workato.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "auth0-identity-platform-pricing-6804d379f5de",
+      "title": "Auth0 identity platform pricing",
+      "primary_keyword": "auth0 identity platform pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://auth0.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://auth0.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "cursor-ai-coding-pricing-d843e856d84f",
+      "title": "Cursor AI coding pricing",
+      "primary_keyword": "cursor ai coding pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://cursor.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }

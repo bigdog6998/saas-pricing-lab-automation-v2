@@ -40741,6 +40741,830 @@
       },
       "previous_hash": "0c097c1f6a2d03f6b203f0c5cacaacc0e1ee511cf9d440f9da4e3ce51a27aece",
       "event_hash": "6e9e8a9510af8c8d0cdb025048eeebfba0b08a7af2ff3def0a757063fa233a39"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "railway-app-hosting-pricing-2e1ed3ec6d8a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6e9e8a9510af8c8d0cdb025048eeebfba0b08a7af2ff3def0a757063fa233a39",
+      "event_hash": "851c872330c62170f6fd5288875972f9f1fa0c9a3758efa373cbe35e48799ebe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "usage-billing-heroku-dev-center-ee07b3469d97",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "851c872330c62170f6fd5288875972f9f1fa0c9a3758efa373cbe35e48799ebe",
+      "event_hash": "c3ed07e8b54f0fc0189b46772737e4664d7f69a95644fababe3a465708a5c1fe"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "add-on-plans-and-pricing-heroku-dev-center-093fa55bd339",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c3ed07e8b54f0fc0189b46772737e4664d7f69a95644fababe3a465708a5c1fe",
+      "event_hash": "330ffa7020de88a8b3c7d6fafd283e2e2e52d427f25dbb77ad573a42889f30ab"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:17:59.516964+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "database-pricing-changes-value-vs-storage-heroku-8815d82d3227",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "330ffa7020de88a8b3c7d6fafd283e2e2e52d427f25dbb77ad573a42889f30ab",
+      "event_hash": "c13ccd3d6b2551e2547812997c9b095579cdb39a5ae571e65cec1e930b850226"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:17:59.516964+00:00",
+        "domain": "railway.app",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:railway.app pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://railway.app/pricing"
+      },
+      "previous_hash": "c13ccd3d6b2551e2547812997c9b095579cdb39a5ae571e65cec1e930b850226",
+      "event_hash": "9826c44d60e3fbee0a81dd192226ec112797e9c4ccfadd6ac254b82a55462670"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:17:59.516964+00:00",
+        "event_type": "discovery_query_failed",
+        "query": "site:cloud.google.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "reason": "Search provider returned no usable absolute HTTPS publisher URLs. Search error: All individual DDGS backends failed or returned no results: brave: DDGSException: No results found.; duckduckgo: DDGSException: No results found.; startpage: DDGSException: No results found.; yahoo: returned no usable absolute HTTPS publish"
+      },
+      "previous_hash": "9826c44d60e3fbee0a81dd192226ec112797e9c4ccfadd6ac254b82a55462670",
+      "event_hash": "61d137182266faddebb8053d14fe75b7403923a91629ed1dfc92f4c88291c619"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:10.626314+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "azure-support-plans-comparison-microsoft-azure-bf968634032e",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "61d137182266faddebb8053d14fe75b7403923a91629ed1dfc92f4c88291c619",
+      "event_hash": "0f3e096333db42243ee971ecc7c1967fdb135c9497947784629e606b84daa1c7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:10.626314+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "catalyst-customer-success-pricing-43cabff57bb7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "0f3e096333db42243ee971ecc7c1967fdb135c9497947784629e606b84daa1c7",
+      "event_hash": "bb60f19476847567e16aff9dbe5911c9b6ef5d87983087d7799aff4b8433f30d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:10.626314+00:00",
+        "domain": "catalyst.io",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:catalyst.io pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://catalyst.io/pricing"
+      },
+      "previous_hash": "bb60f19476847567e16aff9dbe5911c9b6ef5d87983087d7799aff4b8433f30d",
+      "event_hash": "d8cdd1118a50ec1505fbb70d30ed81d328242a0f32fa07e339780617672f76ad"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-make-pricing-changes-while-preventing-downgrades-and-fee54d97b96d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "d8cdd1118a50ec1505fbb70d30ed81d328242a0f32fa07e339780617672f76ad",
+      "event_hash": "6c1b76a916edd5fdd85ecd5aff63f045ea274a42e02ce1d595fe06bb49d2d4ad"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "founder-s-cheat-sheet-to-saas-pricing-models-and-strategies-87e00f80ffe7",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "6c1b76a916edd5fdd85ecd5aff63f045ea274a42e02ce1d595fe06bb49d2d4ad",
+      "event_hash": "ce329a855700bf79236915b9df5eea37c7fa4c2a30901dee89335dca0c24bf96"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "how-to-find-out-your-plan-s-price-and-features-in-talentlms-f29bc5d7bfea",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "ce329a855700bf79236915b9df5eea37c7fa4c2a30901dee89335dca0c24bf96",
+      "event_hash": "a852a82ce8e5ba9e7da72ae8f0a669cfbcf06b75fe6c909733a427cfbf47e46d"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "lms-pricing-guide-models-and-total-cost-of-ownership-in-2026-289762b83cf8",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a852a82ce8e5ba9e7da72ae8f0a669cfbcf06b75fe6c909733a427cfbf47e46d",
+      "event_hash": "50110b8e0f7c84013ca23f653bb6572319b26d2afaad6cb14af903a457e34357"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:18.994241+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "create-a-pricing-plan-for-an-offer-kajabi-help-center-942832fae97d",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "50110b8e0f7c84013ca23f653bb6572319b26d2afaad6cb14af903a457e34357",
+      "event_hash": "7c71cb8714f296414ded3bd5ab8a3f2851b45b6caf9838b1f335473ba41ed515"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "360learning-lms-pricing-eae34e8f2b8a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "7c71cb8714f296414ded3bd5ab8a3f2851b45b6caf9838b1f335473ba41ed515",
+      "event_hash": "478aad6df7824a4019f0b63a2c55271b5ffec1ee965bc7a86610872e81fe4aac"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "litmos-lms-pricing-01e063f00747",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "478aad6df7824a4019f0b63a2c55271b5ffec1ee965bc7a86610872e81fe4aac",
+      "event_hash": "5a6817dcd1fb78a3e2551274829ff73fb59b1eaa13ac376cf5f9115a54d09acc"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "postman-api-platform-pricing-25eeb8fe989a",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "5a6817dcd1fb78a3e2551274829ff73fb59b1eaa13ac376cf5f9115a54d09acc",
+      "event_hash": "4d605cd0102c63a1399ddf2d8df15f5a58fac5bf01e86bce87f8f9dc643a3a46"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "konghq-kong-api-management-pricing-10c017f75736",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4d605cd0102c63a1399ddf2d8df15f5a58fac5bf01e86bce87f8f9dc643a3a46",
+      "event_hash": "06b9299a8bc7d240b43f19571f38b8241b143de9b87fd719689bf3ce83de0cdf"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "06b9299a8bc7d240b43f19571f38b8241b143de9b87fd719689bf3ce83de0cdf",
+      "event_hash": "a13f9d45231dbdc441b941847add27e8443b1b1e0970e48c1b6560c80007faba"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "workato-automation-pricing-039f73a4b9b4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "a13f9d45231dbdc441b941847add27e8443b1b1e0970e48c1b6560c80007faba",
+      "event_hash": "2ab96c316b7b74021d03e2fe08652077e01a90fb957edf3dc845492c3a9791f8"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "auth0-identity-platform-pricing-6804d379f5de",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2ab96c316b7b74021d03e2fe08652077e01a90fb957edf3dc845492c3a9791f8",
+      "event_hash": "9d59d628b537346e1fb3cfb9138d54877e6e28080e422b70a3200535aa9eed6c"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-27T11:18:26.178125+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "cursor-ai-coding-pricing-d843e856d84f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "9d59d628b537346e1fb3cfb9138d54877e6e28080e422b70a3200535aa9eed6c",
+      "event_hash": "3c2538f2d347d168ca19f156ae5c59fd5ff0ecf4891096ddf7fd608a51d090e6"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "360learning.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:360learning.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://360learning.com/pricing"
+      },
+      "previous_hash": "3c2538f2d347d168ca19f156ae5c59fd5ff0ecf4891096ddf7fd608a51d090e6",
+      "event_hash": "3172ccbb8e03caa82fffe5a68887f83fbe9ed8ad07986e2dd0b88a9121f8b66f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "litmos.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:litmos.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://litmos.com/pricing"
+      },
+      "previous_hash": "3172ccbb8e03caa82fffe5a68887f83fbe9ed8ad07986e2dd0b88a9121f8b66f",
+      "event_hash": "bec9f01cef7ff8381b9c1a450baf5d3409e826285f445dc62bf2a1e2fd1903c9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "postman.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:postman.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://postman.com/pricing"
+      },
+      "previous_hash": "bec9f01cef7ff8381b9c1a450baf5d3409e826285f445dc62bf2a1e2fd1903c9",
+      "event_hash": "603b51717d130a8b4e303754383a77cb50151f5204ff27ffcd69728ee4044470"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "konghq.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:konghq.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://konghq.com/pricing"
+      },
+      "previous_hash": "603b51717d130a8b4e303754383a77cb50151f5204ff27ffcd69728ee4044470",
+      "event_hash": "0b9562548e33e0e274e7bb09c2f864f468bba77ce86c1b78ba34583f1949b68c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "mulesoft.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:mulesoft.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://mulesoft.com/pricing"
+      },
+      "previous_hash": "0b9562548e33e0e274e7bb09c2f864f468bba77ce86c1b78ba34583f1949b68c",
+      "event_hash": "57799117d5aa4ec6c6f94d75c20048784428a8a4bf5f795a560082e6c126efdb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "workato.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:workato.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://workato.com/pricing"
+      },
+      "previous_hash": "57799117d5aa4ec6c6f94d75c20048784428a8a4bf5f795a560082e6c126efdb",
+      "event_hash": "026535516a2bc49148c630c6242cbba49895c369b15bc4978f92a57d603618cf"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "auth0.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:auth0.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://auth0.com/pricing"
+      },
+      "previous_hash": "026535516a2bc49148c630c6242cbba49895c369b15bc4978f92a57d603618cf",
+      "event_hash": "d57ed187f332ad3b68631aeab60aafb878538847a9aa5ffcd093c76719117ff7"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:26.178125+00:00",
+        "domain": "cursor.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:cursor.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://cursor.com/pricing"
+      },
+      "previous_hash": "d57ed187f332ad3b68631aeab60aafb878538847a9aa5ffcd093c76719117ff7",
+      "event_hash": "a7174d4966f3f1d8cc3cae1838b87b1c18501d70fea02a4ae820c41d166580a1"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "add-on-plans-and-pricing-heroku-dev-center-093fa55bd339",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "a7174d4966f3f1d8cc3cae1838b87b1c18501d70fea02a4ae820c41d166580a1",
+      "event_hash": "2ad765a7f47baf7e5c1223b5e1d3be1bf2c80cff50063ba35c597b9cb72ea3a9"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://devcenter.heroku.com/articles/add-on-plans-and-pricing"
+          }
+        ],
+        "idea_id": "add-on-plans-and-pricing-heroku-dev-center-093fa55bd339"
+      },
+      "previous_hash": "2ad765a7f47baf7e5c1223b5e1d3be1bf2c80cff50063ba35c597b9cb72ea3a9",
+      "event_hash": "c30e97e1a488385c7b27e6d965466fdf371a96386f76b53da8acb476264c09ea"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "database-pricing-changes-value-vs-storage-heroku-8815d82d3227",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c30e97e1a488385c7b27e6d965466fdf371a96386f76b53da8acb476264c09ea",
+      "event_hash": "075590285cf59f2e52bbbd480e34ea610f3302e9ba7ce51b896d63a8e854157b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://www.heroku.com/blog/pricing_changes_part_i/"
+          }
+        ],
+        "idea_id": "database-pricing-changes-value-vs-storage-heroku-8815d82d3227"
+      },
+      "previous_hash": "075590285cf59f2e52bbbd480e34ea610f3302e9ba7ce51b896d63a8e854157b",
+      "event_hash": "26f149f80c26e3766f203ddb6d4b5c7ce5033431cc457526a0d563782101cd33"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "railway-app-hosting-pricing-2e1ed3ec6d8a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "26f149f80c26e3766f203ddb6d4b5c7ce5033431cc457526a0d563782101cd33",
+      "event_hash": "d49e9d434bfa54b3e817620a89134b0d2877ebfaff2ce9b04339bacfdddf36a5"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://railway.app/pricing"
+          }
+        ],
+        "idea_id": "railway-app-hosting-pricing-2e1ed3ec6d8a"
+      },
+      "previous_hash": "d49e9d434bfa54b3e817620a89134b0d2877ebfaff2ce9b04339bacfdddf36a5",
+      "event_hash": "e25a68b30e2f2e696a1628e07f841df6c128da2f9ccad58daf98c88e88867495"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "usage-billing-heroku-dev-center-ee07b3469d97",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "e25a68b30e2f2e696a1628e07f841df6c128da2f9ccad58daf98c88e88867495",
+      "event_hash": "7a2194e540d68645a0852ade6beed0ff8fd9c6a8bcf8758a0cb380843bb8edae"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "<urlopen error [Errno 101] Network is unreachable>",
+            "url": "https://devcenter.heroku.com/articles/usage-and-billing?preview=1"
+          }
+        ],
+        "idea_id": "usage-billing-heroku-dev-center-ee07b3469d97"
+      },
+      "previous_hash": "7a2194e540d68645a0852ade6beed0ff8fd9c6a8bcf8758a0cb380843bb8edae",
+      "event_hash": "551e28029237ce4700c2d8a5966cfc8cebe54f6d0f5f807b61702ad10c46183d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "azure-support-plans-comparison-microsoft-azure-bf968634032e",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "551e28029237ce4700c2d8a5966cfc8cebe54f6d0f5f807b61702ad10c46183d",
+      "event_hash": "bd1de3f400901bde37c802e66c66478e668939c76cc5ba96818b8083cfbfeb4e"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "azure-support-plans-comparison-microsoft-azure-bf968634032e",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "bd1de3f400901bde37c802e66c66478e668939c76cc5ba96818b8083cfbfeb4e",
+      "event_hash": "537054d350982fbf0f2933b890a3cf0d95c1d1aef0e366b163f0ab94c2ae2330"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "catalyst-customer-success-pricing-43cabff57bb7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "537054d350982fbf0f2933b890a3cf0d95c1d1aef0e366b163f0ab94c2ae2330",
+      "event_hash": "ffcedf560ed302794b1ed0db9abb7368b8ecc0e906241da6eb6b97aa3242554d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://catalyst.io/pricing"
+          }
+        ],
+        "idea_id": "catalyst-customer-success-pricing-43cabff57bb7"
+      },
+      "previous_hash": "ffcedf560ed302794b1ed0db9abb7368b8ecc0e906241da6eb6b97aa3242554d",
+      "event_hash": "27d9e111883628fdad2b5b461df94ce6ed5364917923a161dbf8755d381cbc88"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "create-a-pricing-plan-for-an-offer-kajabi-help-center-942832fae97d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "27d9e111883628fdad2b5b461df94ce6ed5364917923a161dbf8755d381cbc88",
+      "event_hash": "446835a7031adf25a1e01b4b8bde5bd75e6c112b9d7dac9d0d88ef887d472af3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://help.kajabi.com/en/articles/17174698-create-a-pricing-plan-for-an-offer"
+          }
+        ],
+        "idea_id": "create-a-pricing-plan-for-an-offer-kajabi-help-center-942832fae97d"
+      },
+      "previous_hash": "446835a7031adf25a1e01b4b8bde5bd75e6c112b9d7dac9d0d88ef887d472af3",
+      "event_hash": "8ae7cd20cb8053fdabba4fa8315e6253ab851e637d8d48f2d85164567540f60c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "founder-s-cheat-sheet-to-saas-pricing-models-and-strategies-87e00f80ffe7",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8ae7cd20cb8053fdabba4fa8315e6253ab851e637d8d48f2d85164567540f60c",
+      "event_hash": "2ed800beb073725ac788aff1827d1c6535a621c760dac994414d3bf55d27ec6c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.custify.com/blog/saas-pricing-model-strategies/"
+          }
+        ],
+        "idea_id": "founder-s-cheat-sheet-to-saas-pricing-models-and-strategies-87e00f80ffe7"
+      },
+      "previous_hash": "2ed800beb073725ac788aff1827d1c6535a621c760dac994414d3bf55d27ec6c",
+      "event_hash": "c592c09132d3a3555608f574a338fc243efe7018c4b261d9052fcc7375fe4304"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-find-out-your-plan-s-price-and-features-in-talentlms-f29bc5d7bfea",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c592c09132d3a3555608f574a338fc243efe7018c4b261d9052fcc7375fe4304",
+      "event_hash": "0280a2a09ae830d0434c9ca54d3b8745966e80537ef8732840516da4aa361184"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "HTTP Error 403: Forbidden",
+            "url": "https://help.talentlms.com/hc/en-us/articles/29114817575964-How-to-find-out-your-plan-s-price-and-features-in-TalentLMS"
+          }
+        ],
+        "idea_id": "how-to-find-out-your-plan-s-price-and-features-in-talentlms-f29bc5d7bfea"
+      },
+      "previous_hash": "0280a2a09ae830d0434c9ca54d3b8745966e80537ef8732840516da4aa361184",
+      "event_hash": "be47c4bae540b4449e9dd8283f624d7316bfd7d7c9632e9185638eac32a8428f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "how-to-make-pricing-changes-while-preventing-downgrades-and-fee54d97b96d",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "be47c4bae540b4449e9dd8283f624d7316bfd7d7c9632e9185638eac32a8428f",
+      "event_hash": "e597f5badc045fdbb0cf8d69d42b5b91d6f47cb14a00dc3946db4ba2fe3f68af"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.custify.com/blog/pricing-changes-customer-downgrades-upsells/"
+          }
+        ],
+        "idea_id": "how-to-make-pricing-changes-while-preventing-downgrades-and-fee54d97b96d"
+      },
+      "previous_hash": "e597f5badc045fdbb0cf8d69d42b5b91d6f47cb14a00dc3946db4ba2fe3f68af",
+      "event_hash": "59e9fd8e50e37aac796f9d232a575ecdfc811de90f1c2c35b98da162a584834d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "lms-pricing-guide-models-and-total-cost-of-ownership-in-2026-289762b83cf8",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "59e9fd8e50e37aac796f9d232a575ecdfc811de90f1c2c35b98da162a584834d",
+      "event_hash": "309018cd66c1f22c7bcd0bdbc6e8f779ee770fd7317e25288ee0f424a0274049"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Idea title or keyword does not identify the candidate vendor.",
+            "url": "https://www.thinkific.com/blog/lms-pricing-guide/"
+          }
+        ],
+        "idea_id": "lms-pricing-guide-models-and-total-cost-of-ownership-in-2026-289762b83cf8"
+      },
+      "previous_hash": "309018cd66c1f22c7bcd0bdbc6e8f779ee770fd7317e25288ee0f424a0274049",
+      "event_hash": "9011b1e932b56dd849403fb78bfcda917cc1fcb247b3d2aca35c242a6ba40bb3"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "360learning-lms-pricing-eae34e8f2b8a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "9011b1e932b56dd849403fb78bfcda917cc1fcb247b3d2aca35c242a6ba40bb3",
+      "event_hash": "94b1b6855e2bec8893e244e79f7f95c2ed8d51bc8927c40c3c600625a3d2ef51"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://360learning.com/pricing"
+          }
+        ],
+        "idea_id": "360learning-lms-pricing-eae34e8f2b8a"
+      },
+      "previous_hash": "94b1b6855e2bec8893e244e79f7f95c2ed8d51bc8927c40c3c600625a3d2ef51",
+      "event_hash": "8dcec99dbac66724c4a526d5070c41f1b8d59e549fac2f18af71a24d1356dd12"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "auth0-identity-platform-pricing-6804d379f5de",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "8dcec99dbac66724c4a526d5070c41f1b8d59e549fac2f18af71a24d1356dd12",
+      "event_hash": "07ce37bf75cdcbbeeb149916abd5c363940099b695876f128d3a14a87000b282"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "auth0-identity-platform-pricing-6804d379f5de",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "07ce37bf75cdcbbeeb149916abd5c363940099b695876f128d3a14a87000b282",
+      "event_hash": "2530947e3250d4da01a7527526a8c011381cc14390d62ae65dc97cb143cddabe"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "cursor-ai-coding-pricing-d843e856d84f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2530947e3250d4da01a7527526a8c011381cc14390d62ae65dc97cb143cddabe",
+      "event_hash": "1f37bc99e33c151e63fcee6e4714c13a52392d8051dea312df831f2ffb8087fe"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://cursor.com/pricing"
+          }
+        ],
+        "idea_id": "cursor-ai-coding-pricing-d843e856d84f"
+      },
+      "previous_hash": "1f37bc99e33c151e63fcee6e4714c13a52392d8051dea312df831f2ffb8087fe",
+      "event_hash": "7fae3a072c5d127281f824aa1f3ca7f1b4fda3ebc1228dc29c915d54aeb101ac"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "konghq-kong-api-management-pricing-10c017f75736",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "7fae3a072c5d127281f824aa1f3ca7f1b4fda3ebc1228dc29c915d54aeb101ac",
+      "event_hash": "4cbddc5e3ab6530b7ec1f77d967565adb374ae177f66b7a1499909bb172c3888"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The readable source text exceeds the 30000-character evidence limit.",
+            "url": "https://konghq.com/pricing"
+          }
+        ],
+        "idea_id": "konghq-kong-api-management-pricing-10c017f75736"
+      },
+      "previous_hash": "4cbddc5e3ab6530b7ec1f77d967565adb374ae177f66b7a1499909bb172c3888",
+      "event_hash": "c75f2ec7f09836f215e697840a9aaba3e93024be210bf579376b106a4d296783"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "litmos-lms-pricing-01e063f00747",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c75f2ec7f09836f215e697840a9aaba3e93024be210bf579376b106a4d296783",
+      "event_hash": "1e0bfea7325386b669722a9dda08943cb146c54f0edc48662c895837dc5b9b45"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://litmos.com/pricing"
+          }
+        ],
+        "idea_id": "litmos-lms-pricing-01e063f00747"
+      },
+      "previous_hash": "1e0bfea7325386b669722a9dda08943cb146c54f0edc48662c895837dc5b9b45",
+      "event_hash": "38689f4bd07eb77477d6764cddc43405a72359e16e6af7a70724e624cc73b2ed"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "38689f4bd07eb77477d6764cddc43405a72359e16e6af7a70724e624cc73b2ed",
+      "event_hash": "6bd8ec8aa6785b8d3e709e29046a7b2fa313466616e49b8c6d1e1f97d3f68b6d"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "6bd8ec8aa6785b8d3e709e29046a7b2fa313466616e49b8c6d1e1f97d3f68b6d",
+      "event_hash": "90c065ba179988c10f674e6a7758e9b999eacc3d37a442d2e9086bf965ab243f"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "postman-api-platform-pricing-25eeb8fe989a",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "90c065ba179988c10f674e6a7758e9b999eacc3d37a442d2e9086bf965ab243f",
+      "event_hash": "5ea35eb4dda8b71dcb79316051258054335461c8fc673b21a8ac1e3513d467b3"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://postman.com/pricing"
+          }
+        ],
+        "idea_id": "postman-api-platform-pricing-25eeb8fe989a"
+      },
+      "previous_hash": "5ea35eb4dda8b71dcb79316051258054335461c8fc673b21a8ac1e3513d467b3",
+      "event_hash": "698294c55ef79be65cd95a87ced96e5fc09ed23dc2271d291a90183d9447c1ef"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "workato-automation-pricing-039f73a4b9b4",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "698294c55ef79be65cd95a87ced96e5fc09ed23dc2271d291a90183d9447c1ef",
+      "event_hash": "e4b4a7114a3ee340cea9653a4ded04909d5ace6caf1d99b8305c304991481a55"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-27T11:18:39.373366+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://workato.com/pricing"
+          }
+        ],
+        "idea_id": "workato-automation-pricing-039f73a4b9b4"
+      },
+      "previous_hash": "e4b4a7114a3ee340cea9653a4ded04909d5ace6caf1d99b8305c304991481a55",
+      "event_hash": "13dfdd84add343d88c5dfccd9902ab2fd3146d6c4537f2f189fee0bccfd4c1b5"
     }
   ]
 }

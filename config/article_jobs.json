@@ -548,21 +548,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "change-your-account-billing-settings-mailchimp-ac14d7c0dacf",
-    "title": "Change Your Account Billing Settings - Mailchimp",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Change Your Account Billing Settings - Mailchimp. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://mailchimp.com/help/change-your-account-billing-settings/",
-    "approved_domains": [
-      "mailchimp.com"
-    ],
-    "vendor_domains": [
-      "mailchimp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "change your account billing settings mailchimp",
-    "word_target": 2200
-  },
-  {
     "topic_id": "buy-more-licenses-for-your-freshworks-subscription-43c8d8669c3f",
     "title": "Buy more licenses for your Freshworks subscription",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Buy more licenses for your Freshworks subscription. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -743,22 +728,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "apollo vs zoominfo pricing features data compared 2026",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "manage-billing-and-subscriptions-help-gong-io-4a8c521cb522",
-    "title": "Manage billing and subscriptions - help.gong.io",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Manage billing and subscriptions - help.gong.io. Category: sales-enablement. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://help.gong.io/docs/manage-billing-licenses-and-subscriptions",
-    "approved_domains": [
-      "gong.io",
-      "help.gong.io"
-    ],
-    "vendor_domains": [
-      "gong.io"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "manage billing and subscriptions help gong io",
     "word_target": 2200
   },
   {
@@ -1261,54 +1230,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "azure-cost-management-and-billing-updates-august-2021-bb4e87069059",
-    "title": "Azure Cost Management and Billing updates – August 2021",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Azure Cost Management and Billing updates – August 2021. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://azure.microsoft.com/en-us/blog/azure-cost-management-and-billing-updates-august-2021/",
-    "approved_domains": [
-      "azure.microsoft.com",
-      "microsoft.com"
-    ],
-    "vendor_domains": [
-      "microsoft.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "azure cost management and billing updates august 2021",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "4-cloud-cost-optimization-strategies-with-microsoft-azure-b6bcd569fca4",
-    "title": "4 cloud cost optimization strategies with Microsoft Azure",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for 4 cloud cost optimization strategies with Microsoft Azure. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://azure.microsoft.com/en-us/blog/4-cloud-cost-optimization-strategies-with-microsoft-azure/",
-    "approved_domains": [
-      "azure.microsoft.com",
-      "microsoft.com"
-    ],
-    "vendor_domains": [
-      "microsoft.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "4 cloud cost optimization strategies with microsoft azure",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "enterprise-dev-test-microsoft-azureazure-support-plans-comparison-micr-483ffcd9caa3",
-    "title": "Microsoft En Offers Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Microsoft En Offers Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0148p/",
-    "approved_domains": [
-      "azure.microsoft.com",
-      "microsoft.com"
-    ],
-    "vendor_domains": [
-      "microsoft.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "enterprise dev test microsoft azureazure support plans comparison microsoft azurevisual studio enterprise",
-    "word_target": 2200
-  },
-  {
     "topic_id": "gainsight-pricing-customer-success-software-gainsight-b5baacd0a802",
     "title": "Gainsight Customer Success Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Gainsight Customer Success Pricing: Plans, Costs, and Limits. Category: customer-success. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -1321,6 +1242,66 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "gainsight pricing customer success software gainsight",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "freshdesk-free-vs-paid-plans-overview-freshworks-c0e780a9e386",
+    "title": "Freshworks Free Vs Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Freshworks Free Vs Pricing: Plans, Costs, and Limits. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.freshworks.com/freshdesk/pricing/free-vs-paid/",
+    "approved_domains": [
+      "freshworks.com"
+    ],
+    "vendor_domains": [
+      "freshworks.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "freshdesk free vs paid plans overview freshworks",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "what-is-an-enterprise-license-agreement-ironclad-0826a4cf17e7",
+    "title": "Ironclad Journal Contracts Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Ironclad Journal Contracts Pricing: Plans, Costs, and Limits. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://ironcladapp.com/journal/contracts/enterprise-license-agreement",
+    "approved_domains": [
+      "ironcladapp.com"
+    ],
+    "vendor_domains": [
+      "ironcladapp.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "what is an enterprise license agreement ironclad",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "mulesoft-integration-platform-pricing-a10eddd4ada2",
+    "title": "MuleSoft integration platform pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for MuleSoft integration platform pricing. Category: api-developer-platforms. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.mulesoft.com/pricing",
+    "approved_domains": [
+      "mulesoft.com"
+    ],
+    "vendor_domains": [
+      "mulesoft.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "mulesoft integration platform pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "auth0-identity-platform-pricing-6804d379f5de",
+    "title": "Auth0 identity platform pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Auth0 identity platform pricing. Category: api-developer-platforms. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://auth0.com/pricing",
+    "approved_domains": [
+      "auth0.com"
+    ],
+    "vendor_domains": [
+      "auth0.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "auth0 identity platform pricing",
     "word_target": 2200
   }
 ]
