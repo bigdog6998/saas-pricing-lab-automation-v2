@@ -1591,15 +1591,13 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow up to two evidence-bounded correction passes. A first pass
-        # can legitimately leave a sentence unresolved or reject an unsafe
-        # patch; the next pass receives only the latest independently verified
-        # findings. Every pass is re-audited and the repair agent never approves
-        # its own output. Stop early when a pass makes no article change.
+        # Continue evidence-bounded correction passes until every independent gate
+        # passes or the repairer cannot make a safe, verifiable improvement.
+        # Each changed version is fully re-audited; no fixed pass ceiling applies.
         repair_history = []
-        for repair_attempt in range(1, 3):
-            if quality_result["passed"]:
-                break
+        repair_attempt = 0
+        while not quality_result["passed"]:
+            repair_attempt += 1
 
             try:
                 repair_report = repair_article(
