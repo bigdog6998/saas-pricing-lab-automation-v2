@@ -140,6 +140,9 @@ def test_generated_comparison_jobs_receive_full_queue_validation(monkeypatch):
 
 
 def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
+    # The fixture is a lightweight runner result, not a full publisher contract.
+    # This test concerns one-job queue selection, not WordPress draft handoff.
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
