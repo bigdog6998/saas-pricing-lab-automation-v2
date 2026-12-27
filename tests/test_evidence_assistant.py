@@ -170,7 +170,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
     assert "ask/check/confirm whether a vendor" in client.captured["prompt"]
     assert " ".join(client.captured["prompt"].split()).find("never disguise a factual claim as editorial prose") >= 0
-    assert "otherwise explain why no supported replacement is available" in client.captured["prompt"]
+    assert "otherwise say that no supported replacement is available" in client.captured["prompt"]
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
     assert "including a factual claim initially mislabeled non_factual" in client.captured["prompt"]
