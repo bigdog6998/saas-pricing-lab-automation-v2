@@ -533,6 +533,8 @@ def test_insufficient_research_evidence_exposes_structured_diagnostics(tmp_path,
     assert diagnostics["actual_sources"] == 0
     assert diagnostics["required_independent_domains"] == 0
     assert diagnostics["actual_independent_domains"] == 0
+    assert "publisher-domain minimums" in str(caught.value)
+    assert "independent-publisher floors" not in str(caught.value)
     assert diagnostics["source_inventory"] == []
     assert len(fetch_calls) == 2  # One bounded transient-error retry.
     assert research_calls == []

@@ -103,8 +103,8 @@ class InsufficientResearchEvidenceError(RuntimeError):
         self.diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
         summary = self.diagnostics.get("summary")
         message = (
-            "Insufficient research evidence: required source and independent-publisher "
-            "floors were not met. Research was held before synthesis and drafting."
+            "Insufficient research evidence: the configured source and publisher-domain "
+            "minimums were not met. Research was held before synthesis and drafting."
         )
         if isinstance(summary, str) and summary.strip():
             message = f"{message} {summary.strip()}"
