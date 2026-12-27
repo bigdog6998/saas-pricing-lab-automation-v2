@@ -246,9 +246,10 @@ def build_fact_check_report(article, evidence_audit, research_record):
         if quote_failure:
             finding["instruction"] = (
                 "FIX THIS EXACT SENTENCE OR QUOTATION: remove direct quotation marks from published prose. "
-                "If the underlying meaning is directly supported, replace it with an original, unquoted paraphrase "
-                "and the matching citation. Otherwise use a verified DIRECT replacement fact, neutral connective "
-                "prose, or remove it. Never guess or present paraphrase as source wording."
+                "If the underlying meaning is directly supported, verify it against the matching DIRECT ledger entry "
+                "and fetched source, then replace it with an original, unquoted paraphrase and matching citation. "
+                "Otherwise use a verified DIRECT replacement fact, genuinely neutral connective/editorial prose, "
+                "or remove it. Never guess or present paraphrase as source wording."
             )
         elif misclassified_fact:
             finding["instruction"] = (
