@@ -96,6 +96,73 @@ def _quote_repair_recheck_diagnostic(previous_diagnostic, quote_error):
     }
 
 
+
+class ResearchSourceQualityError(ValueError):
+    """Fail-closed source quality gate with actionable, body-free diagnostics."""
+
+    def __init__(self, audit, summary):
+        self.audit_status = str((audit or {}).get("status", "unknown"))
+        self.diagnostics = audit if isinstance(audit, dict) else {}
+        self.summary = str(summary)[:8000]
+        super().__init__(
+            "Fetched source evidence is blocked or requires review before Gemini "
+            f"research and drafting. {self.summary}"
+        )
+
+
+def _summarize_source_quality_audit(audit):
+    """Describe source-gate failures without logging fetched page text."""
+    audit = audit if isinstance(audit, dict) else {}
+    reasons = []
+    status = str(audit.get("status", "unknown"))
+    injection = audit.get("prompt_injection", {})
+    findings = injection.get("findings", []) if isinstance(injection, dict) else []
+    if findings:
+        urls = sorted({
+            str(item.get("source_url", ""))[:500]
+            for item in findings if isinstance(item, dict) and item.get("source_url")
+        })
+        reasons.append(
+            f"prompt_injection_findings={len(findings)}"
+            + (f" at {', '.join(urls[:5])}" if urls else "")
+        )
+
+    distinct = audit.get("distinct_domain_count")
+    minimum = audit.get("minimum_domain_count")
+    if isinstance(distinct, int) and isinstance(minimum, int) and distinct < minimum:
+        reasons.append(f"distinct_domains={distinct}/{minimum}")
+
+    independent = audit.get("independent_domain_count")
+    independent_minimum = audit.get("minimum_independent_domain_count")
+    if (isinstance(independent, int) and isinstance(independent_minimum, int)
+            and independent < independent_minimum):
+        reasons.append(f"independent_domains={independent}/{independent_minimum}")
+
+    contradictions = audit.get("contradictions", [])
+    if contradictions:
+        reasons.append(f"pricing_contradictions={len(contradictions)}")
+
+    pricing = audit.get("pricing_verification", {})
+    if isinstance(pricing, dict):
+        for key, label in (
+            ("stale_retrieval_sources", "stale_retrieval"),
+            ("stale_publisher_date_signal_sources", "stale_publisher_date"),
+            ("future_publisher_date_signal_sources", "future_publisher_date"),
+        ):
+            urls = pricing.get(key, [])
+            if urls:
+                reasons.append(f"{label}={len(urls)} ({', '.join(str(url)[:500] for url in urls[:5])})")
+
+    version = audit.get("product_version_verification", {})
+    if isinstance(version, dict) and version.get("conflict_detected"):
+        versions = version.get("versions_found", [])
+        reasons.append(f"product_version_conflict={', '.join(str(v)[:80] for v in versions[:8])}")
+
+    if not reasons:
+        reasons.append("audit returned a non-pass status without a recognized issue detail")
+    return f"status={status}; " + "; ".join(reasons)
+
+
 class InsufficientResearchEvidenceError(RuntimeError):
     """Fail-closed research minimum with safe, structured diagnostics."""
 
@@ -1405,7 +1472,9 @@ def research_official_source(
         "vendor_domains": normalized_vendor_domains,
     })
     if source_quality_audit["status"] != "pass":
-        raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
+        diagnostic_summary = _summarize_source_quality_audit(source_quality_audit)
+        print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
+        raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
 
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
