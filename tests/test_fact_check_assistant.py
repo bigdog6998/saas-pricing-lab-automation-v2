@@ -524,5 +524,5 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
     assert finding["instruction"].startswith("FIX THIS EXACT SENTENCE")
     assert "DIRECT ledger entry" in finding["instruction"]
     assert "neutral connective/editorial prose" in finding["instruction"]
-    assert "remove the quotation" in finding["instruction"]
+    assert "direct quotation marks" in finding["instruction"]
     assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
