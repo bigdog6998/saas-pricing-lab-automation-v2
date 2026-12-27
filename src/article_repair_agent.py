@@ -803,10 +803,10 @@ LEDGER CONSTRAINTS:
             "required": ["patches"],
         }
         generation_config = genai_types.GenerateContentConfig(
-            # Multi-sentence repair batches can require several complete JSON patches.
-            # The live smoke test hit MAX_TOKENS at 4096 and truncated valid patch JSON;
-            # reserve enough output capacity for the full batch while keeping thinking low.
-            max_output_tokens=8192,
+            # Leave a larger response budget for complete structured repair patches.
+            # A larger cap reduces truncation risk but is not the recovery mechanism:
+            # the pipeline records repair failures and safely continues to needs_review.
+            max_output_tokens=16384,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
             thinking_config=genai_types.ThinkingConfig(thinking_level="low"),
