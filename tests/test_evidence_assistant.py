@@ -930,12 +930,10 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     assert all(client.closed for client in clients)
 
 
-def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
+def test_split_recovery_continues_until_single_sentence_batches(monkeypatch):
     sentences = [
-        "Compare plan options carefully before selecting provider one.",
-        "Review renewal terms before committing to a provider.",
-        "Check data export options before choosing a subscription.",
-        "Ask vendors to document support commitments in writing.",
+        f"Review vendor pricing and contract detail number {index} carefully."
+        for index in range(16)
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     clients = []
@@ -968,9 +966,8 @@ def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
             research_record(),
         )
 
-    # Initial batch, first half, then its first half at the maximum split depth.
-    # The sibling half is not attempted after the left branch fails closed.
-    assert len(prompts) == 3
+    # The initial batch is split repeatedly until the failing branch is one sentence.
+    assert len(prompts) == 5
     assert all(client.closed for client in clients)
 
 
