@@ -31,25 +31,17 @@ def test_v1_ledger_migrates_and_records_site_attribution(monkeypatch, tmp_path):
     assert result["site_id"] == "saas-pricing-lab"
 
 
-def test_multiple_sites_share_global_caps_and_keep_site_attribution(monkeypatch, tmp_path):
-    from src import ai_controls
-
+def test_multiple_sites_record_usage_without_local_request_quotas(monkeypatch, tmp_path):
     path = ledger_file(tmp_path)
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_REQUESTS_PER_DAY", 2)
-    monkeypatch.setattr(ai_controls, "MAX_REQUESTS_PER_MONTH", 2)
-    monkeypatch.setenv("GEMINI_SITE_ID", "site-one")
-    reserve_gemini_request("model-a", "first")
-    monkeypatch.setenv("GEMINI_SITE_ID", "site-two")
-    reserve_gemini_request("model-a", "second")
-    monkeypatch.setenv("GEMINI_SITE_ID", "site-three")
-    with pytest.raises(GeminiBudgetExceeded, match="global daily request limit"):
-        reserve_gemini_request("model-a", "third")
+    for index in range(105):
+        monkeypatch.setenv("GEMINI_SITE_ID", f"site-{index}")
+        reserve_gemini_request("model-a", "request")
 
     saved = json.loads(path.read_text(encoding="utf-8"))
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    assert saved["days"][day]["requests"] == 2
-    assert set(saved["sites"]) == {"site-one", "site-two"}
+    assert saved["days"][day]["requests"] == 105
+    assert len(saved["sites"]) == 105
 
 
 @pytest.mark.parametrize("site_id", ["", "UPPERCASE", "../other", "site with spaces", "x" * 65])
@@ -132,84 +124,19 @@ def test_site_usage_is_attributed_without_replacing_global_totals(monkeypatch, t
 
 
 
-def test_daily_request_limit_blocks_before_ledger_write(monkeypatch, tmp_path):
-    from src import ai_controls
-
+def test_large_prompt_is_recorded_without_local_character_quota(monkeypatch, tmp_path):
     path = ledger_file(tmp_path)
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_REQUESTS_PER_DAY", 1)
-    reserve_gemini_request("model-a", "first")
-    before = path.read_text(encoding="utf-8")
+    prompt = "x" * 2_500_001
 
-    with pytest.raises(GeminiBudgetExceeded, match="global daily request limit"):
-        reserve_gemini_request("model-a", "second")
-
-    assert path.read_text(encoding="utf-8") == before
-
-
-def test_daily_input_character_limit_blocks_before_ledger_write(monkeypatch, tmp_path):
-    from src import ai_controls
-
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_INPUT_CHARS_PER_DAY", 5)
-    reserve_gemini_request("model-a", "12345")
-    before = path.read_text(encoding="utf-8")
-
-    with pytest.raises(GeminiBudgetExceeded, match="global daily input-character limit"):
-        reserve_gemini_request("model-a", "x")
-
-    assert path.read_text(encoding="utf-8") == before
-
-def test_monthly_request_limit_is_enforced(monkeypatch, tmp_path):
-    from src import ai_controls
-
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_REQUESTS_PER_MONTH", 1)
-    reserve_gemini_request("model-a", "first")
-    with pytest.raises(GeminiBudgetExceeded, match="global monthly request limit"):
-        reserve_gemini_request("model-a", "second")
-
-
-def test_per_request_character_limit_is_enforced(monkeypatch, tmp_path):
-    from src import ai_controls
-
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_INPUT_CHARS_PER_REQUEST", 4)
-
-    with pytest.raises(GeminiBudgetExceeded, match="per-request input-character limit"):
-        reserve_gemini_request("model-a", "12345")
+    result = reserve_gemini_request("model-a", prompt)
 
     saved = json.loads(path.read_text(encoding="utf-8"))
-    assert saved["days"] == {}
-    assert saved["months"] == {}
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    assert result["input_chars"] == len(prompt)
+    assert saved["days"][day]["input_chars"] == len(prompt)
 
 
-def test_monthly_input_character_limit_is_enforced(monkeypatch, tmp_path):
-    from src import ai_controls
-
-    path = ledger_file(tmp_path)
-    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
-    monkeypatch.setattr(ai_controls, "MAX_INPUT_CHARS_PER_MONTH", 5)
-    reserve_gemini_request("model-a", "12345")
-    with pytest.raises(GeminiBudgetExceeded, match="global monthly input-character limit"):
-        reserve_gemini_request("model-a", "x")
-
-
-def test_default_budget_matches_four_runs_with_25_percent_buffer():
-    from src.ai_controls import (
-        MAX_REQUESTS_PER_DAY, MAX_REQUESTS_PER_MONTH,
-        MAX_INPUT_CHARS_PER_REQUEST, MAX_INPUT_CHARS_PER_DAY,
-        MAX_INPUT_CHARS_PER_MONTH,
-    )
-
-    assert MAX_REQUESTS_PER_DAY == 100
-    assert MAX_REQUESTS_PER_MONTH == 3_100
-    assert MAX_INPUT_CHARS_PER_REQUEST == 2_500_000
-    assert MAX_INPUT_CHARS_PER_DAY == 8_000_000
-    assert MAX_INPUT_CHARS_PER_MONTH == 248_000_000
 
 def test_boolean_ledger_schema_version_is_rejected(monkeypatch, tmp_path):
     path = tmp_path / "boolean-version.json"
