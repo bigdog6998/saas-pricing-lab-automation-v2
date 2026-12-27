@@ -58,9 +58,8 @@ def test_six_hour_schedule_is_present_but_disabled_by_default():
         encoding="utf-8"
     )
     assert 'cron: "0 */6 * * *"' in workflow
-    check_job = workflow.split("  check:", 1)[1].split("\n  ", 1)[0]
-    assert "timeout-minutes: 330" in check_job
-    assert "six-hour slot bounded" in check_job
+    assert "  check:\n    if:" in workflow
+    assert "    # Keep each six-hour slot bounded; a timed-out run resumes from saved checkpoints.\n    timeout-minutes: 330" in workflow
     runner_step = _step_block(workflow, "Run safe starter")
     assert "timeout-minutes: 300" in runner_step
     assert "recovery/artifact steps" in runner_step
