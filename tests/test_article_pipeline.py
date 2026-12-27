@@ -748,6 +748,9 @@ def test_reuses_saved_article_without_rewriting(
 
 
 def test_saved_registration_is_not_repeated(
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     monkeypatch,
     tmp_path,
 ):
@@ -808,6 +811,9 @@ def test_saved_registration_is_not_repeated(
 
 
 def test_recovers_existing_registration_without_registering_again(
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     monkeypatch,
     tmp_path,
 ):
@@ -872,6 +878,9 @@ def test_recovers_existing_registration_without_registering_again(
 
 
 def test_published_status_is_preserved_when_article_is_reprocessed(
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     monkeypatch,
     tmp_path,
 ):
@@ -1984,6 +1993,9 @@ def test_independent_evidence_audit_failure_prevents_topic_registration(
 
 
 def test_overlap_check_excludes_existing_registration_for_same_article(
+    # This test exercises local checkpoint/registry behavior only. Keep the
+    # live WordPress inventory out of unit tests to avoid external-site coupling.
+    monkeypatch.setattr(article_pipeline.config, "AUTOMATION_ENABLED", False)
     monkeypatch, tmp_path
 ):
     observed = {}
