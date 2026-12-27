@@ -158,16 +158,16 @@ def test_contract_contains_one_strict_rule_set_for_every_stage():
     assert "Do not rewrite, rephrase, polish, regenerate" in repair_prompt
 
 
-def test_contract_distinguishes_writer_quote_ban_from_repair_quote_correction():
+def test_contract_distinguishes_writer_quote_ban_from_repair_paraphrase_replacement():
     contract = build_pipeline_contract("SaaS Pricing Models", "Market-wide pricing models.")
     instructions = " ".join(contract["mandatory_instructions"]).casefold()
     assert "drafting writer must not introduce direct quotations" in instructions
-    assert "existing quotations may be corrected only by the targeted repair stage" in instructions
-    assert "matching direct claim-ledger excerpt" in instructions
+    assert "finished article prose must not retain direct quotations" in instructions
+    assert "original, unquoted paraphrase" in instructions
+    assert "matching direct claim-ledger entry" in instructions
     assert "re-read the complete original article" in instructions
-    assert "preserve every word, capitalization, punctuation mark" in instructions
-    assert "if exact wording cannot be verified, remove the quotation" in instructions
-    assert "never introduce a new quotation" in instructions
+    assert "useful neutral connective prose" in instructions
+    assert "never present paraphrase as source wording" in instructions
 
 
 def test_contract_rejects_changed_stage_specific_instructions():
@@ -211,7 +211,7 @@ def test_quotation_policy_is_carried_into_every_relevant_stage():
     repair = render_stage_instructions(contract, "targeted_repair").casefold()
     assert "complete original article" in repair
     assert "never introduce a quotation" in repair
-    assert "remove the quotation" in repair
+    assert "remove it" in repair or "remove the sentence" in repair
 
 
 def test_contract_schema_version_is_bumped_for_shared_quote_policy_change():
