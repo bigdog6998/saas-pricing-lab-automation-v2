@@ -173,6 +173,8 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "otherwise explain why no supported replacement is available" in client.captured["prompt"]
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
+    assert "including a factual claim initially mislabeled non_factual" in client.captured["prompt"]
+    assert "genuine non-factual advice or transition sentence is not itself a defect" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
