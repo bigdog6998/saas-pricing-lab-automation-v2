@@ -564,3 +564,43 @@ def test_fact_checker_routes_non_factual_guidance_to_verified_fact_replacement()
     assert finding["instruction"].startswith("REPLACE THIS EXACT NON-FACTUAL GUIDANCE")
     assert "matching DIRECT claim-ledger entry" in finding["instruction"]
     assert "remove this exact sentence" in finding["instruction"]
+
+
+
+def test_fact_checker_maps_reordered_audit_rows_to_canonical_article_sentence_ids():
+    from src.evidence_assistant import sentence_identity
+
+    first = "First sentence."
+    second = "Second sentence."
+    article = first + " " + second
+    report = build_fact_check_report(
+        article,
+        {
+            "passed": False,
+            "errors": ["Non-factual guidance requires factual replacement."],
+            "sentences": [
+                {
+                    "text": second,
+                    "verdict": "non_factual",
+                    "source_url": "",
+                    "quote": "",
+                    "reason": "General reader guidance.",
+                },
+                {
+                    "text": first,
+                    "verdict": "supported",
+                    "source_url": DEFAULT_URL,
+                    "quote": DEFAULT_SOURCE,
+                    "reason": "Direct source support.",
+                },
+            ],
+        },
+        {"sources": [{"source_url": DEFAULT_URL}]},
+    )
+
+    assert report["findings"][0]["sentence"] == second
+    assert report["findings"][0]["sentence_number"] == 2
+    assert report["findings"][0]["sentence_id"] == sentence_identity(2, second)
+    assert report["findings"][1]["sentence"] == first
+    assert report["findings"][1]["sentence_number"] == 1
+    assert report["findings"][1]["sentence_id"] == sentence_identity(1, first)
