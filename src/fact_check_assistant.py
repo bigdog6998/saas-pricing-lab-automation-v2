@@ -149,6 +149,22 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
     findings = []
     finding_integrity_errors = []
+    diagnostics_by_record = {}
+    failure_diagnostics = evidence_audit.get("failure_diagnostics", [])
+    if isinstance(failure_diagnostics, list):
+        for diagnostic in failure_diagnostics:
+            if not isinstance(diagnostic, dict):
+                continue
+            record_index = diagnostic.get("audit_record_index")
+            issue_code = diagnostic.get("issue_code")
+            if (
+                isinstance(record_index, int)
+                and not isinstance(record_index, bool)
+                and record_index > 0
+                and isinstance(issue_code, str)
+                and issue_code.strip()
+            ):
+                diagnostics_by_record.setdefault(record_index, []).append(issue_code)
     for index, item in enumerate(reviewed, start=1):
         if not isinstance(item, dict):
             raise ValueError("Fact checker received a malformed sentence audit.")
@@ -192,32 +208,40 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 f"Finding {index} remains {verdict} and cannot pass fact-check."
             )
 
-        finding["issue_type"] = {
-            "supported": "verified_fact",
-            "unsupported": "unsupported_fact",
-            "uncertain": "insufficient_or_ambiguous_evidence",
-            "non_factual": "editorial_advice",
-        }[verdict]
-        finding["repair_action"] = {
-            "supported": "preserve",
-            "unsupported": "remove_or_narrow_to_direct_evidence",
-            "uncertain": "verify_or_remove",
-            "non_factual": "retain_only_without_vendor_assertion",
-        }[verdict]
+        issue_codes = diagnostics_by_record.get(index, [])
+        finding["failure_issue_codes"] = issue_codes
+        if "quote_integrity_failure" in issue_codes or "quote_not_found_in_source" in issue_codes:
+            finding["issue_type"] = "quote_integrity_failure"
+        elif "factual_claim_mislabeled_non_factual" in issue_codes:
+            finding["issue_type"] = "misclassified_factual_claim"
+        else:
+            finding["issue_type"] = {
+                "supported": "verified_fact",
+                "unsupported": "unsupported_fact",
+                "uncertain": "insufficient_or_ambiguous_evidence",
+                "non_factual": "editorial_advice",
+            }[verdict]
+        finding["repair_action"] = (
+            "preserve"
+            if verdict == "supported"
+            else "retain_only_without_vendor_assertion"
+            if verdict == "non_factual"
+            else "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+        )
 
         if verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
         elif verdict == "non_factual":
-            finding["instruction"] = "KEEP AS GENERAL ADVICE only if it does not imply a vendor or product fact."
+            finding["instruction"] = "KEEP AS GENERAL ADVICE only when it makes no vendor or product assertion; genuine neutral advice is not a repair defect."
         else:
             finding["instruction"] = (
-                "FIX THIS EXACT SENTENCE: use supplied official evidence to correct the claim. "
-                "If the original claim cannot be fixed, check whether another relevant "
-                "fact is directly established by a DIRECT ledger entry and exact source "
-                "excerpt. A replacement candidate in the auditor reason is only a hint; "
-                "verify it independently. Use that relevant fact if fully supported; "
-                "otherwise use safe non-factual connective wording or remove the claim. "
-                "Never guess or substitute an unrelated fact."
+                "FIX THIS EXACT SENTENCE: do not leave the failed wording unchanged. First seek a concise, relevant replacement "
+                "fact supported by a matching DIRECT ledger entry and the exact fetched source. If no suitable DIRECT fact exists, "
+                "replace the failed wording with genuinely neutral connective/editorial prose that adds no factual implication; "
+                "if neither is useful, remove the sentence. For quote failures, retain a quotation only if every word and its "
+                "attribution match the same fetched source and DIRECT ledger excerpt exactly; otherwise remove the quotation "
+                "and misleading attribution. A replacement candidate in the auditor reason is only a hint and must be verified. "
+                "Never invent, infer, paraphrase, or reconstruct a fact or quotation."
             )
         findings.append(finding)
 
@@ -372,7 +396,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
         "audit_issues": audit_issues,
         "audit_errors": audit_errors,
         "repair_instructions": [
-            "Process every unsupported or uncertain finding with the correction-only patch rules; do not return a rewritten article.",
+            "Process every unsupported or uncertain finding, including misclassified factual claims and quotation-integrity failures, with a targeted repair patch; do not return a rewritten article.",
+            "Every failed sentence must be corrected: prefer a relevant DIRECT-evidence fact, otherwise use genuinely neutral non-factual connective prose, otherwise remove the failed wording. Never leave a failed claim unchanged.",
+            "A quotation may remain only when its complete wording and attribution exactly match the same fetched source and matching DIRECT ledger excerpt; otherwise remove it.",
             "Patch only the smallest exact span inside the exact actionable sentence. Preserve every other character and all supported content.",
             "Do not try to fix reviewer coverage, duplicate-record, or audit-integrity errors by rewriting article prose; unresolved audit failures remain blocking.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",
