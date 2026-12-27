@@ -105,19 +105,21 @@ def test_does_not_retry_permanent_error():
     assert len(attempts) == 1
 
 
-def test_stops_after_five_failed_attempts():
+def test_retries_past_five_transient_failures_until_success():
     attempts = []
     waits = []
 
     def operation():
         attempts.append(1)
-        raise FakeAPIError(503)
+        if len(attempts) <= 7:
+            raise FakeAPIError(503)
+        return "success"
 
-    with pytest.raises(FakeAPIError):
-        run_with_retry(operation, sleep=waits.append)
+    result = run_with_retry(operation, sleep=waits.append)
 
-    assert len(attempts) == 5
-    assert waits == [5, 10, 20, 30]
+    assert result == "success"
+    assert len(attempts) == 8
+    assert waits == [5, 10, 20, 30, 30, 30, 30]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -126,7 +128,9 @@ def test_retry_delay_does_not_exceed_maximum():
 
     def operation():
         attempts.append(1)
-        raise FakeAPIError(503)
+        if len(attempts) <= 5:
+            raise FakeAPIError(503)
+        raise FakeAPIError(401)
 
     with pytest.raises(FakeAPIError):
         run_with_retry(
@@ -137,17 +141,21 @@ def test_retry_delay_does_not_exceed_maximum():
             sleep=waits.append,
         )
 
-    assert len(attempts) == 5
-    assert waits == [10, 15, 15, 15]
+    assert len(attempts) == 6
+    assert waits == [10, 15, 15, 15, 15]
 
 
-def test_rejects_zero_attempts():
-    with pytest.raises(ValueError, match="at least 1"):
-        run_with_retry(lambda: "success", max_attempts=0)
+def test_attempt_count_argument_does_not_limit_retries():
+    attempts = []
 
-def test_rejects_excessive_attempt_count():
-    with pytest.raises(ValueError, match="must not exceed 5"):
-        run_with_retry(lambda: "success", max_attempts=6)
+    def operation():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise FakeAPIError(503)
+        return "success"
+
+    assert run_with_retry(operation, max_attempts=1, sleep=lambda delay: None) == "success"
+    assert len(attempts) == 3
 
 
 @pytest.mark.parametrize("setting", [
@@ -159,9 +167,8 @@ def test_rejects_excessive_retry_delays(setting):
         run_with_retry(lambda: "success", **setting)
 
 
-def test_rejects_boolean_attempt_count():
-    with pytest.raises(ValueError, match="integer"):
-        run_with_retry(lambda: "success", max_attempts=True)
+def test_legacy_boolean_attempt_count_does_not_limit_retries():
+    assert run_with_retry(lambda: "success", max_attempts=True) == "success"
 
 
 def test_retries_temporary_connection_error():
@@ -306,7 +313,7 @@ def test_custom_generation_config_cannot_exceed_output_token_cap():
         )
 
 
-def test_falls_back_to_secondary_model_after_primary_503():
+def test_primary_model_recovers_after_more_than_five_transient_errors():
     from src.gemini_retry import generate_content_with_fallback
 
     class FakeModels:
@@ -315,9 +322,9 @@ def test_falls_back_to_secondary_model_after_primary_503():
 
         def generate_content(self, model, contents, config=None):
             self.models_called.append(model)
-            if model == "primary-model":
+            if len(self.models_called) <= 7:
                 raise FakeAPIError(503)
-            return type("Response", (), {"text": "fallback response"})()
+            return type("Response", (), {"text": "primary response"})()
 
     class FakeClient:
         def __init__(self):
@@ -326,24 +333,14 @@ def test_falls_back_to_secondary_model_after_primary_503():
     client = FakeClient()
     waits = []
     response, used_model = generate_content_with_fallback(
-        client,
-        "test prompt",
-        "primary-model",
-        "fallback-model",
+        client, "test prompt", "primary-model", "fallback-model",
         sleep=waits.append,
     )
 
-    assert response.text == "fallback response"
-    assert used_model == "fallback-model"
-    assert client.models.models_called == [
-        "primary-model",
-        "primary-model",
-        "primary-model",
-        "primary-model",
-        "primary-model",
-        "fallback-model",
-    ]
-    assert waits == [5, 10, 20, 30]
+    assert response.text == "primary response"
+    assert used_model == "primary-model"
+    assert client.models.models_called == ["primary-model"] * 8
+    assert waits == [5, 10, 20, 30, 30, 30, 30]
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
@@ -393,7 +390,7 @@ def test_empty_gemini_usage_ledger_fails_closed(monkeypatch, tmp_path):
         reserve_gemini_request("test-model", "test prompt")
 
 
-def test_strict_stage_can_disable_retries_and_fallback():
+def test_strict_stage_disables_fallback_but_keeps_transient_retries():
     from src.gemini_retry import generate_content_with_fallback
 
     class FakeModels:
@@ -402,25 +399,23 @@ def test_strict_stage_can_disable_retries_and_fallback():
 
         def generate_content(self, model, contents, config=None):
             self.calls.append(model)
-            raise FakeAPIError(503)
+            if len(self.calls) == 1:
+                raise FakeAPIError(503)
+            return type("Response", (), {"text": "recovered"})()
 
     class FakeClient:
         def __init__(self):
             self.models = FakeModels()
 
     client = FakeClient()
-    with pytest.raises(FakeAPIError):
-        generate_content_with_fallback(
-            client,
-            "small evidence audit prompt",
-            "primary-model",
-            "fallback-model",
-            max_attempts=1,
-            fallback_max_attempts=1,
-            allow_fallback=False,
-            sleep=lambda delay: None,
-        )
-    assert client.models.calls == ["primary-model"]
+    response, model = generate_content_with_fallback(
+        client, "small evidence audit prompt", "primary-model", "fallback-model",
+        max_attempts=1, fallback_max_attempts=1, allow_fallback=False,
+        sleep=lambda delay: None,
+    )
+    assert response.text == "recovered"
+    assert model == "primary-model"
+    assert client.models.calls == ["primary-model", "primary-model"]
 
 def test_retries_gateway_deadline_timeout_504():
     attempts = []
