@@ -157,20 +157,17 @@ def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
         }
         for index in range(121)
     ]
+    monkeypatch.setattr(job_runner, "discover_comparison_jobs", lambda jobs: generated)
+    calls = []
     monkeypatch.setattr(
-        job_runner,
-        "discover_comparison_jobs",
-        lambda jobs: generated,
-    )
-    monkeypatch.setattr(
-        job_runner,
-        "create_article",
-        lambda **kwargs: pytest.fail("An oversized expanded queue must not run."),
+        job_runner, "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
 
-    with pytest.raises(ValueError, match="Expanded article job queue"):
-        job_runner.run_configured_job()
+    result = job_runner.run_configured_job()
 
+    assert result["status"] == "review_passed"
+    assert len(calls) == 1
 
 def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
     job = valid_job()
@@ -523,9 +520,9 @@ def test_failed_topic_is_retried_without_an_attempt_ceiling(
 
     result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
 
-    assert result["topic_id"] == "second-topic"
+    assert result["topic_id"] == "first-topic"
     assert len(calls) == 1
-    assert calls[0]["topic_id"] == "second-topic"
+    assert calls[0]["topic_id"] == "first-topic"
 
 
 def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
@@ -540,11 +537,9 @@ def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
     path = tmp_path / "progress.json"
     job = valid_job()
     save_progress(
-        "crm-pricing",
-        [],
-        status="failed",
+        "crm-pricing", [], status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "failure": {"attempt_count": 300},
             "pipeline_inputs": {
                 "title": job["title"],
                 "research_prompt": job["research_prompt"],
@@ -561,12 +556,15 @@ def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
         },
         path=path,
     )
-    result = job_runner.run_configured_job(
-        json.dumps([job]),
-        progress_path=path,
+    calls = []
+    monkeypatch.setattr(
+        job_runner, "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
-    assert result["status"] == "queue_needs_review"
-    assert result["exhausted_topics"] == ["crm-pricing"]
+    result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
+    assert result["status"] == "review_passed"
+    assert result["topic_id"] == "crm-pricing"
+    assert len(calls) == 1
     assert result["published"] is False
 
 
