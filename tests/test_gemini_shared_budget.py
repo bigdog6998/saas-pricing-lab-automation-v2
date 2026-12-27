@@ -182,6 +182,31 @@ def test_per_request_character_limit_is_enforced(monkeypatch, tmp_path):
     assert saved["days"] == {}
     assert saved["months"] == {}
 
+
+def test_monthly_input_character_limit_is_enforced(monkeypatch, tmp_path):
+    from src import ai_controls
+
+    path = ledger_file(tmp_path)
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(path))
+    monkeypatch.setattr(ai_controls, "MAX_INPUT_CHARS_PER_MONTH", 5)
+    reserve_gemini_request("model-a", "12345")
+    with pytest.raises(GeminiBudgetExceeded, match="global monthly input-character limit"):
+        reserve_gemini_request("model-a", "x")
+
+
+def test_default_budget_matches_four_runs_with_25_percent_buffer():
+    from src.ai_controls import (
+        MAX_REQUESTS_PER_DAY, MAX_REQUESTS_PER_MONTH,
+        MAX_INPUT_CHARS_PER_REQUEST, MAX_INPUT_CHARS_PER_DAY,
+        MAX_INPUT_CHARS_PER_MONTH,
+    )
+
+    assert MAX_REQUESTS_PER_DAY == 100
+    assert MAX_REQUESTS_PER_MONTH == 3_100
+    assert MAX_INPUT_CHARS_PER_REQUEST == 2_500_000
+    assert MAX_INPUT_CHARS_PER_DAY == 8_000_000
+    assert MAX_INPUT_CHARS_PER_MONTH == 248_000_000
+
 def test_boolean_ledger_schema_version_is_rejected(monkeypatch, tmp_path):
     path = tmp_path / "boolean-version.json"
     path.write_text(json.dumps({
