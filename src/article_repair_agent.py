@@ -383,6 +383,10 @@ def _apply_repair_patches(
                 raise ValueError(
                     "Repair patch does not identify the exact article occurrence for its sentence ID."
                 )
+            if not supplied_sentence_id and len(positions) > 1:
+                raise ValueError(
+                    "Repair patch does not identify one unique exact span in the original article."
+                )
             first = positions[occurrence]
             end = first + len(original)
             # When a sentence is removed, consume one adjacent horizontal
