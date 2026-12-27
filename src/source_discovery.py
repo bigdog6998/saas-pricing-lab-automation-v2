@@ -22,7 +22,7 @@ from .approved_sources import (
 )
 
 
-DISCOVERY_POLICY_VERSION = 5
+DISCOVERY_POLICY_VERSION = 6
 MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 3
 MAX_DISCOVERY_PROVENANCE_RECORDS = MAX_DISCOVERY_CANDIDATES * MAX_DISCOVERY_ATTEMPTS
@@ -98,6 +98,63 @@ def _grounded_publisher_url(uri):
     validate_discovered_source_url(uri)
     return uri
 
+
+
+
+def _grounding_publisher_domain(web):
+    """Read a publisher host hint from grounding metadata without resolving redirects."""
+    if web is None:
+        return None
+    for raw in (getattr(web, "domain", None), getattr(web, "title", None)):
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        value = raw.strip()
+        if "://" in value:
+            try:
+                value = urlparse(value).hostname or ""
+            except ValueError:
+                continue
+        value = value.strip().rstrip(".,;)")
+        if not value or "/" in value or " " in value:
+            continue
+        try:
+            host = normalize_hostname(value)
+        except (TypeError, ValueError):
+            continue
+        if "." in host and host not in BLOCKED_DISCOVERY_HOSTS:
+            return host
+    return None
+
+
+def _publisher_urls_from_grounding_text(response_text, publisher_domains):
+    """Accept model-printed publisher URLs only when their host matches grounding metadata.
+
+    Google documents that vertexaisearch grounding redirect URIs must not be
+    queried programmatically. We therefore do not follow those redirects.
+    Instead, a publisher URL explicitly printed in the grounded response is
+    treated only as an untrusted candidate, constrained to a publisher domain
+    named by the same response's grounding metadata and later fetched and
+    validated by the normal research pipeline.
+    """
+    if not isinstance(response_text, str) or not publisher_domains:
+        return []
+    allowed = set(publisher_domains)
+    found = []
+    seen_urls = set()
+    for match in re.findall(r"https://[^\\s<>\\\"']+", response_text):
+        candidate = match.rstrip(".,;:!?)\\]}")
+        try:
+            parsed = validate_discovered_source_url(candidate)
+        except (TypeError, ValueError):
+            continue
+        host = normalize_hostname(parsed.hostname)
+        if not any(host == domain or host.endswith("." + domain) for domain in allowed):
+            continue
+        canonical = _canonical_url(candidate)
+        if canonical not in seen_urls:
+            seen_urls.add(canonical)
+            found.append(candidate)
+    return found
 
 def _canonical_url(url):
     parsed = urlparse(url)
@@ -256,9 +313,14 @@ avoid more than {MAX_SOURCES_PER_DOMAIN} selected pages per publisher where
 possible, and skip irrelevant sources rather than filling a quota.
 
 Do not return search-result pages, social posts, affiliate pages, generic home
-pages, or duplicate/near-duplicate URLs. Do not invent URLs. The application
-extracts URLs from grounding metadata and independently fetches each page.
-Search snippets do not count as research evidence.
+pages, or duplicate/near-duplicate URLs. Do not invent URLs. For every useful
+grounded publisher chunk, include its exact canonical publisher page URL in
+your response text, alongside the publisher domain shown in the grounding
+metadata. Return URLs as plain HTTPS links. The application treats these only
+as untrusted candidates, requires their host to match a publisher domain from
+the same grounding metadata, and independently fetches and validates each
+page. Never reproduce a vertexaisearch redirect URL. Search snippets do not
+count as research evidence.
 {retry_guidance}
 """
 
@@ -443,7 +505,34 @@ def discover_official_source_urls(
             attempt_candidates = []
             rejected_unsafe = 0
             duplicates = 0
-            response_candidates = getattr(response, "candidates", None) or []
+            response_candidates = list(getattr(response, "candidates", None) or [])
+            # Google grounding redirect URIs are not programmatically resolved.
+            # Recover publisher URLs printed in the grounded response only when
+            # their hosts match domains from this same response's metadata.
+            grounding_domains = set()
+            for grounded_candidate in response_candidates:
+                grounded_metadata = getattr(grounded_candidate, "grounding_metadata", None)
+                for grounded_chunk in (
+                    getattr(grounded_metadata, "grounding_chunks", None) or []
+                ):
+                    grounded_web = getattr(grounded_chunk, "web", None)
+                    domain = _grounding_publisher_domain(grounded_web)
+                    if domain:
+                        grounding_domains.add(domain)
+            response_text = getattr(response, "text", None)
+            response_urls = _publisher_urls_from_grounding_text(
+                response_text, grounding_domains
+            )
+            if response_urls:
+                response_candidates.append(SimpleNamespace(
+                    grounding_metadata=SimpleNamespace(
+                        grounding_chunks=[
+                            SimpleNamespace(web=SimpleNamespace(uri=url))
+                            for url in response_urls
+                        ],
+                        web_search_queries=[],
+                    )
+                ))
             metadata_count = 0
             grounding_chunk_count = 0
             web_chunk_count = 0
