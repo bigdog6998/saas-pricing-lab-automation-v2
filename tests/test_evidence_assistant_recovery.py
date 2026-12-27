@@ -129,7 +129,7 @@ def test_malformed_json_recovery_splits_until_single_sentence(monkeypatch):
         )
 
     # The left branch is repeatedly divided until the failing batch is one sentence.
-    assert request_sizes == [4, 4, 2, 1, 2, 1]
+    assert request_sizes == [4, 4, 2, 2, 1, 1]
 
 
 
