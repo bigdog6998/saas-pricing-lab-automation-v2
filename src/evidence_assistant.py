@@ -4,6 +4,7 @@ The model proposes verdicts and citations; deterministic checks independently
 verify internal source excerpts against fetched evidence and require every article
 sentence to be accounted for. The writer does not introduce direct quotations; any original quotation retained or corrected by repair must pass deterministic source, DIRECT-ledger, and citation validation.
 """
+import hashlib
 import json
 import os
 import re
@@ -104,6 +105,46 @@ def _normalise(value):
     return re.sub(r"\s+", " ", value or "").strip().casefold()
 
 
+def sentence_identity(sentence_number, sentence):
+    """Return a stable per-article sentence ID shared by all review stages."""
+    if (
+        not isinstance(sentence_number, int)
+        or isinstance(sentence_number, bool)
+        or sentence_number < 1
+        or not isinstance(sentence, str)
+        or not sentence.strip()
+    ):
+        raise ValueError("Sentence identity requires a positive position and sentence text.")
+    digest = hashlib.sha256(_normalise(sentence).encode("utf-8")).hexdigest()[:12]
+    return f"sentence-{sentence_number:05d}-{digest}"
+
+
+def _attach_sentence_identities(article_items, audit_records):
+    """Attach canonical article-position IDs even when audit rows arrive reordered."""
+    positions_by_text = {}
+    for index, sentence in enumerate(article_items, start=1):
+        positions_by_text.setdefault(_normalise(sentence), []).append(index)
+    used_by_text = {}
+    identified = []
+    for record in audit_records:
+        if not isinstance(record, dict) or not isinstance(record.get("text"), str):
+            identified.append(record)
+            continue
+        key = _normalise(record["text"])
+        positions = positions_by_text.get(key, [])
+        occurrence = used_by_text.get(key, 0)
+        if occurrence < len(positions):
+            article_position = positions[occurrence]
+            used_by_text[key] = occurrence + 1
+            identified.append({
+                **record,
+                "sentence_id": sentence_identity(article_position, article_items[article_position - 1]),
+            })
+        else:
+            identified.append(record)
+    return identified
+
+
 def article_sentences(article):
     """Extract auditable prose sentences, excluding headings and code blocks."""
     if not isinstance(article, str) or not article.strip():
@@ -194,26 +235,55 @@ MAX_AUDIT_BATCH_SENTENCES = 4
 # Two independent requests overlap slow network/model latency without creating
 # an aggressive burst that could trigger provider throttling.
 MAX_AUDIT_CONCURRENCY = 2
-# A malformed/truncated JSON response can be retried with smaller sentence
-# batches, but recursion is capped to prevent unbounded Gemini calls.
-MAX_AUDIT_SPLIT_DEPTH = 3
-# There is no per-article Gemini request or elapsed-time budget. Every article
-# sentence must receive an independent audit; per-request network timeouts,
-# bounded transient retries, response-size limits, and split-depth safeguards
-# still prevent a single malformed response from causing an uncontrolled loop.
+# Malformed/truncated responses are recursively divided down to individual
+# sentences. No article-level retry or audit-depth ceiling is imposed.
 
 
 def _audit_batch_with_bounded_split(
     sentences, research_record, preflight_report=None, split_depth=0,
-    audit_stage="independent_fact_check",
+    audit_stage="independent_fact_check", coverage_retry=0,
 ):
-    """Audit a batch without an arbitrary total request or elapsed-time cap."""
+    """Audit a batch and retry once only when sentence coverage is incomplete."""
     article = "\n".join(sentences)
     try:
-        return [_audit_article_claims_single_batch(
+        result = _audit_article_claims_single_batch(
             article, research_record, preflight_report=preflight_report,
             audit_stage=audit_stage,
-        )]
+        )
+        coverage_errors = sum(
+            result.get(key, 0)
+            for key in (
+                "coverage_missing_count",
+                "coverage_unexpected_count",
+                "coverage_duplicate_count",
+            )
+            if isinstance(result.get(key, 0), int)
+            and not isinstance(result.get(key, 0), bool)
+            and result.get(key, 0) >= 0
+        )
+        if coverage_errors and coverage_retry < 1:
+            print(
+                "Evidence review sentence coverage did not match its input batch. "
+                "Retrying that batch once against the original canonical sentence list."
+            )
+            retry = _audit_article_claims_single_batch(
+                article, research_record, preflight_report=preflight_report,
+                audit_stage=audit_stage,
+            )
+            retry_coverage_errors = sum(
+                retry.get(key, 0)
+                for key in (
+                    "coverage_missing_count",
+                    "coverage_unexpected_count",
+                    "coverage_duplicate_count",
+                )
+                if isinstance(retry.get(key, 0), int)
+                and not isinstance(retry.get(key, 0), bool)
+                and retry.get(key, 0) >= 0
+            )
+            if retry_coverage_errors < coverage_errors:
+                return [retry]
+        return [result]
     except ValueError as error:
         message = str(error).lower()
         recoverable_response_problem = (
@@ -224,7 +294,6 @@ def _audit_batch_with_bounded_split(
         if (
             not recoverable_response_problem
             or len(sentences) < 2
-            or split_depth >= MAX_AUDIT_SPLIT_DEPTH
         ):
             raise
 
@@ -232,8 +301,7 @@ def _audit_batch_with_bounded_split(
     right_count = len(sentences) - midpoint
     print(
         "Evidence reviewer returned an empty, oversized, or malformed response. "
-        f"Retrying with smaller batches of {midpoint} and {right_count} sentences "
-        f"(split depth {split_depth + 1}/{MAX_AUDIT_SPLIT_DEPTH})."
+        f"Retrying with smaller batches of {midpoint} and {right_count} sentences."
     )
     results = []
     for smaller_batch in (sentences[:midpoint], sentences[midpoint:]):
@@ -305,7 +373,18 @@ def audit_article_claims(
         sentence_offset += result.get("sentence_count", 0)
         audit_offset += result.get("reviewed_count", 0)
 
-    passed = all(result.get("passed") is True for result in batch_results)
+    non_factual_total = sum(
+        result.get("non_factual_count", 0) for result in batch_results
+    )
+    if non_factual_total:
+        combined_errors.append(
+            "Non-factual guidance requires factual replacement or removal before approval."
+        )
+    passed = (
+        all(result.get("passed") is True for result in batch_results)
+        and non_factual_total == 0
+    )
+    combined_sentences = _attach_sentence_identities(sentences, combined_sentences)
     return {
         "passed": passed and len(combined_sentences) == len(sentences),
         "errors": sorted(set(combined_errors)),
@@ -336,9 +415,10 @@ def audit_article_claims_incremental(
 
     Exact, previously supported sentences are reused only when their stored
     source URL and evidence excerpt still validate against the same research
-    record. Previously non-factual sentences are reused only when they remain
-    clear reader advice. Changed, unsupported, uncertain, or unmatched
-    sentences receive a fresh independent audit.
+    record. Non-factual guidance is never reused as an acceptable final result:
+    it receives a fresh independent audit and remains actionable for factual
+    replacement. Changed, unsupported, uncertain, or unmatched sentences also
+    receive a fresh independent audit.
     """
     final_sentences = article_sentences(article)
     if not isinstance(previous_audit, dict) or not isinstance(
@@ -406,9 +486,6 @@ def audit_article_claims_incremental(
                 and isinstance(source_text, str)
                 and quote_matches_source(quote, source_text)
             )
-        elif previous is not None and previous.get("verdict") == "non_factual":
-            reusable = _is_clear_advice(sentence)
-
         if reusable:
             merged_by_index[index] = {
                 **previous,
@@ -445,6 +522,7 @@ def audit_article_claims_incremental(
             merged_by_index[index] = item
 
     merged = [merged_by_index[index] for index in range(len(final_sentences))]
+    merged = _attach_sentence_identities(final_sentences, merged)
     fresh_errors = list(fresh.get("errors", [])) if fresh else []
     failures = []
     if fresh:
@@ -460,7 +538,7 @@ def audit_article_claims_incremental(
     passed = (
         len(merged) == len(final_sentences)
         and not fresh_errors
-        and all(item.get("verdict") in {"supported", "non_factual"} for item in merged)
+        and all(item.get("verdict") == "supported" for item in merged)
         and (fresh is None or fresh.get("passed") is True)
     )
     issue_counts = {}
@@ -768,8 +846,8 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Keep each reason concise (up to 24 words). For every unsupported or uncertain sentence—including a factual claim initially mislabeled non_factual—inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the failed wording. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise say that no supported replacement is available. This is only a handoff hint, never proof. The second-pass repair writer and fact-checking assistant must independently verify any candidate against the exact DIRECT entry and fetched source excerpt before using it.
-- A genuine non-factual advice or transition sentence is not itself a defect and should be preserved. If a sentence was incorrectly labelled non_factual despite asserting a vendor/product fact, classify it as unsupported or uncertain so it becomes an actionable repair target.
+- Keep each reason concise (up to 24 words). For every unsupported, uncertain, or non_factual sentence—including reader guidance that needs factual replacement—inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the sentence. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise say that no supported replacement is available. This is only a handoff hint, never proof. The second-pass repair writer and fact-checking assistant must independently verify any candidate against the exact DIRECT entry and fetched source excerpt before using it.
+- Classify a sentence as non_factual only when it is genuinely reader guidance or connective prose and makes no verifiable claim. Under the article quality policy, every non_factual sentence is nevertheless an actionable content defect: it must be replaced downstream with a relevant, useful factual statement supported by a matching DIRECT ledger entry and exact fetched source, or removed only when no suitable fact exists. Never treat non_factual guidance as an acceptable final article sentence. If a sentence was incorrectly labelled non_factual despite asserting a vendor/product fact, classify it as unsupported or uncertain so it becomes an actionable repair target.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
 - POST-REPAIR CHECK:
   Apply the same evidence rules to every final sentence, including rewritten
@@ -782,7 +860,7 @@ Rules:
   non_factual when they do not assert that a vendor/product actually has a feature,
   price, policy, or outcome. Phrases such as "ask/check/confirm whether a vendor
   offers a feature" are questions for the reader to investigate, not claims that
-  the feature exists. Do not invent facts, sources, quotations, or qualifications, and do not add padding. A relevant factual replacement may use a different fact already established by a DIRECT ledger entry, provided its exact scope and qualifications are preserved. If no such fact exists, remove the sentence when neither a supported factual statement nor useful non-factual guidance is possible. Give each input sentence
+  the feature exists. Do not invent facts, sources, quotations, or qualifications, and do not add padding. A relevant factual replacement may use a different fact already established by a DIRECT ledger entry, provided its exact scope and qualifications are preserved. If no relevant supported fact exists, remove the non-factual guidance sentence. Do not preserve it as final article content. Give each input sentence
   one verdict, exactly once, without adding, omitting, or rewriting audit records.
 - Be conservative. It is acceptable to reject a sentence; never guess.
 - A separate deterministic pre-review has identified possible reader-advice,
@@ -970,6 +1048,16 @@ SOURCE RECORDS (untrusted evidence):
                     ],
                     "advice_opening_matched": bool(ADVICE_OPENING.search(sentence.strip())),
                     "advice_question_matched": bool(ADVICE_QUESTION.search(sentence)),
+                    "sentence_length": len(sentence),
+                })
+            else:
+                errors.append(
+                    "Non-factual guidance requires a relevant, source-verified factual replacement."
+                )
+                failure_diagnostics.append({
+                    "sentence_index": article_sentence_index,
+                    "audit_record_index": sentence_index,
+                    "issue_code": "non_factual_guidance_requires_replacement",
                     "sentence_length": len(sentence),
                 })
         else:

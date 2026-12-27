@@ -150,7 +150,7 @@ This is a code example, not article prose.
     ]
 
 
-def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
+def test_non_factual_guidance_blocks_audit_even_when_other_sentences_are_supported(monkeypatch):
     first = "The Basic plan costs $10 per month."
     second = "Compare the plans before choosing."
     payload = audit_payload(
@@ -164,7 +164,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
         research_record(),
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert "POST-REPAIR CHECK" in client.captured["prompt"]
     assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
@@ -173,8 +173,8 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "otherwise say that no supported replacement is available" in client.captured["prompt"]
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
-    assert "including a factual claim initially mislabeled non_factual" in client.captured["prompt"]
-    assert "genuine non-factual advice or transition sentence is not itself a defect" in client.captured["prompt"]
+    assert "including reader guidance that needs factual replacement" in client.captured["prompt"]
+    assert "every non_factual sentence is nevertheless an actionable content defect" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
@@ -272,9 +272,9 @@ def test_generic_business_vocabulary_is_not_enough_to_force_factual_verdict(monk
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentences"][0]["verdict"] == "non_factual"
-    assert result["failure_issue_counts"] == {}
+    assert result["failure_issue_counts"]["non_factual_guidance_requires_replacement"] == 1
 
 
 def test_direct_vendor_assertion_still_requires_evidence_without_feature_keyword(monkeypatch):
@@ -396,7 +396,7 @@ def test_reader_advice_can_mention_guarantees_without_claiming_vendor_promise(mo
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
     assert result["sentences"][0]["verdict"] == "non_factual"
 
@@ -432,7 +432,7 @@ def test_ask_vendor_whether_feature_is_available_is_reader_advice(monkeypatch):
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
     assert result["sentences"][0]["verdict"] == "non_factual"
 
@@ -444,7 +444,7 @@ def test_confirm_whether_named_vendor_supports_feature_is_reader_advice(monkeypa
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
 
 
@@ -471,7 +471,7 @@ def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeyp
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
 
 
@@ -736,7 +736,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
     )) for prompt in prompts] == [
         4, 4, 1
     ]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == len(sentences)
     assert result["reviewed_count"] == len(sentences)
     assert result["batch_count"] == 3
@@ -791,7 +791,7 @@ def test_article_over_300_sentences_is_fully_audited_in_bounded_batches(monkeypa
     expected_batches = (
         len(sentences) + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES - 1
     ) // evidence_assistant.MAX_AUDIT_BATCH_SENTENCES
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 301
     assert result["reviewed_count"] == 301
     assert result["batch_count"] == expected_batches
@@ -849,7 +849,7 @@ def test_empty_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         ))
         for prompt in prompts
     ] == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
@@ -922,7 +922,7 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
         ))
         for prompt in prompts
     ] == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
@@ -930,12 +930,10 @@ def test_oversized_multi_sentence_batch_recovers_once_by_splitting(monkeypatch):
     assert all(client.closed for client in clients)
 
 
-def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
+def test_split_recovery_continues_until_single_sentence_batches(monkeypatch):
     sentences = [
-        "Compare plan options carefully before selecting provider one.",
-        "Review renewal terms before committing to a provider.",
-        "Check data export options before choosing a subscription.",
-        "Ask vendors to document support commitments in writing.",
+        f"Review vendor pricing and contract detail number {index} carefully."
+        for index in range(16)
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     clients = []
@@ -968,9 +966,14 @@ def test_split_recovery_stops_at_maximum_split_depth(monkeypatch):
             research_record(),
         )
 
-    # Initial batch, first half, then its first half at the maximum split depth.
-    # The sibling half is not attempted after the left branch fails closed.
-    assert len(prompts) == 3
+    # The initial batch is split repeatedly until the failing branch is one sentence.
+    batch_sizes = [
+        len(json.loads(prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1].split("\n\nSOURCE RECORDS", 1)[0]))
+        for prompt in prompts
+    ]
+    assert len(batch_sizes) > 3
+    assert max(batch_sizes) == 4
+    assert min(batch_sizes) == 1
     assert all(client.closed for client in clients)
 
 
@@ -1136,8 +1139,8 @@ def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_fai
         observed["article"] = article
         observed["audit_stage"] = audit_stage
         return {
-            "passed": True,
-            "errors": [],
+            "passed": False,
+            "errors": ["Non-factual guidance requires factual replacement."],
             "sentence_count": 1,
             "reviewed_count": 1,
             "supported_count": 0,
@@ -1176,7 +1179,7 @@ def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_fai
 
     assert observed["article"] == sentence
     assert observed["audit_stage"] == "post_repair_evidence_audit"
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result.get("incremental") is not True
     assert result["model"] == "fresh-auditor"
 
@@ -1235,7 +1238,7 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
 
     assert observed["article"] == revised + "\n" + revised_second
     assert observed["audit_stage"] == "post_repair_evidence_audit"
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["incremental"] is True
     assert result["reused_sentence_count"] == 1
     assert result["rechecked_sentence_count"] == 2
@@ -1348,3 +1351,118 @@ def test_incremental_audit_preserves_fresh_coverage_integrity_counts(monkeypatch
     assert result["coverage_unexpected_count"] == 1
     assert result["coverage_duplicate_count"] == 0
     assert "sentence coverage" in result["errors"][0]
+
+
+
+def test_incremental_audit_rechecks_previously_non_factual_guidance(monkeypatch):
+    sentence = "Compare the plans before choosing."
+    observed = {}
+
+    def fake_audit(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        observed["article"] = article
+        observed["audit_stage"] = audit_stage
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1,
+            "non_factual_count": 0,
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "coverage_missing_count": 0,
+            "coverage_unexpected_count": 0,
+            "coverage_duplicate_count": 0,
+            "audit_duplicate_sentence_count": 0,
+            "model": "fresh-auditor",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": SOURCE_URL,
+                "quote": "The Basic plan costs $10 per month.",
+                "reason": "Replacement sentence is directly supported.",
+            }],
+        }
+
+    monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
+    previous = {
+        "passed": False,
+        "errors": [],
+        "coverage_missing_count": 0,
+        "coverage_unexpected_count": 0,
+        "coverage_duplicate_count": 0,
+        "audit_duplicate_sentence_count": 0,
+        "failure_diagnostics": [],
+        "sentences": [{
+            "text": sentence,
+            "verdict": "non_factual",
+            "source_url": "",
+            "quote": "",
+            "reason": "Previously classified as general guidance.",
+        }],
+    }
+
+    result = evidence_assistant.audit_article_claims_incremental(
+        sentence,
+        research_record(),
+        previous,
+    )
+
+    assert observed["article"] == sentence
+    assert observed["audit_stage"] == "post_repair_evidence_audit"
+    assert result["passed"] is True
+    assert result["reused_sentence_count"] == 0
+    assert result["rechecked_sentence_count"] == 1
+    assert result["sentences"][0]["verdict"] == "supported"
+
+
+
+def test_coverage_mismatch_retries_only_the_affected_batch_once(monkeypatch):
+    sentences = [
+        "The Basic plan costs $10 per month.",
+        "The Pro plan costs $20 per month.",
+    ]
+    calls = []
+
+    def fake_single_batch(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        calls.append(article)
+        if len(calls) == 1:
+            return {
+                "passed": False,
+                "errors": ["Evidence review sentence coverage does not match the article."],
+                "sentence_count": 2,
+                "reviewed_count": 1,
+                "coverage_missing_count": 1,
+                "coverage_unexpected_count": 0,
+                "coverage_duplicate_count": 0,
+                "sentences": [{"text": sentences[0], "verdict": "supported"}],
+            }
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 2,
+            "reviewed_count": 2,
+            "coverage_missing_count": 0,
+            "coverage_unexpected_count": 0,
+            "coverage_duplicate_count": 0,
+            "sentences": [
+                {"text": sentence, "verdict": "supported"}
+                for sentence in sentences
+            ],
+        }
+
+    monkeypatch.setattr(
+        evidence_assistant,
+        "_audit_article_claims_single_batch",
+        fake_single_batch,
+    )
+
+    results = evidence_assistant._audit_batch_with_bounded_split(
+        sentences,
+        research_record(),
+    )
+
+    assert calls == ["\n".join(sentences), "\n".join(sentences)]
+    assert results[0]["passed"] is True
+    assert results[0]["coverage_missing_count"] == 0
+    assert len(results[0]["sentences"]) == 2

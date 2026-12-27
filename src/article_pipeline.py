@@ -1591,30 +1591,71 @@ def create_article(
         quality_result["pipeline_contract_id"] = pipeline_contract["contract_id"]
         quality_result["passed"] = gate_report["passed"]
 
-        # Allow up to two evidence-bounded correction passes. A first pass
-        # can legitimately leave a sentence unresolved or reject an unsafe
-        # patch; the next pass receives only the latest independently verified
-        # findings. Every pass is re-audited and the repair agent never approves
-        # its own output. Stop early when a pass makes no article change.
+        # Continue evidence-bounded correction passes until every independent gate
+        # passes or the repairer cannot make a safe, verifiable improvement.
+        # Each changed version is fully re-audited; no fixed pass ceiling applies.
         repair_history = []
-        for repair_attempt in range(1, 3):
-            if quality_result["passed"]:
-                break
+        repair_attempt = 0
+        while not quality_result["passed"]:
+            repair_attempt += 1
 
-            repair_report = repair_article(
-                article=article_record["article"],
-                research_record=assistant_research_record,
-                diagnostics={
-                    "quality": quality_result,
-                    "evidence_audit": evidence_audit,
-                    "fact_check_report": fact_check_report,
-                    "assistant_suite": assistant_report,
-                    "preflight": preflight_report,
-                },
-                title=article_record["title"],
-                primary_keyword=primary_keyword,
-                word_target=word_target,
-            )
+            try:
+                repair_report = repair_article(
+                    article=article_record["article"],
+                    research_record=assistant_research_record,
+                    diagnostics={
+                        "quality": quality_result,
+                        "evidence_audit": evidence_audit,
+                        "fact_check_report": fact_check_report,
+                        "assistant_suite": assistant_report,
+                        "preflight": preflight_report,
+                    },
+                    title=article_record["title"],
+                    primary_keyword=primary_keyword,
+                    word_target=word_target,
+                )
+            except Exception as error:
+                # A failed repair must not crash the entire article run or
+                # accidentally approve the draft. Preserve the original/current
+                # article, record the failure, and continue to the normal
+                # final checkpoint with every quality gate still closed.
+                failure_type = type(error).__name__[:100]
+                failure_message = str(error).replace("\\n", " ")[:400]
+                repair_history.append({
+                    "attempt": repair_attempt,
+                    "model": "repair-failed",
+                    "patch_count": 0,
+                    "failed": True,
+                    "failure_type": failure_type,
+                    "failure_message": failure_message,
+                    "approval_granted": False,
+                })
+                article_record = {
+                    **article_record,
+                    "repair": {
+                        "agent": "article_repair",
+                        "status": "failed",
+                        "attempts": repair_attempt,
+                        "history": repair_history,
+                        "approval_granted": False,
+                    },
+                }
+                quality_result["repair_agent"] = {
+                    "agent": "article_repair",
+                    "status": "failed",
+                    "attempts": repair_attempt,
+                    "history": repair_history,
+                    "approval_granted": False,
+                }
+                quality_result.setdefault("errors", []).append(
+                    "Targeted repair failed; the article was preserved for review and was not approved."
+                )
+                print(
+                    "[ARTICLE REPAIR FAILED SAFELY] "
+                    f"attempt={repair_attempt} type={failure_type} "
+                    f"message={failure_message[:200]}"
+                )
+                break
             if repair_report.get("repair_required") is False:
                 repair_history.append({
                     "attempt": repair_attempt,

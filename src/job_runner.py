@@ -20,12 +20,10 @@ from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target, build_
 
 MAX_JOB_JSON_BYTES = 20_000
 MAX_QUEUE_JSON_BYTES = 300_000
-MAX_QUEUE_JOBS = 120
 DEFAULT_JOB_QUEUE_PATH = (
     Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
 )
 MAX_APPROVED_DOMAINS = 10
-MAX_FAILURE_ATTEMPTS = 3
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -170,7 +168,7 @@ def load_article_job(raw_job=None):
 
 
 def load_article_jobs(raw_jobs=None):
-    """Load a bounded queue of distinct article jobs."""
+    """Load a queue of distinct article jobs."""
     if raw_jobs is None:
         raw_jobs = os.getenv("ARTICLE_JOBS_JSON") or os.getenv(
             "ARTICLE_JOB_JSON", ""
@@ -206,8 +204,8 @@ def load_article_jobs(raw_jobs=None):
 
     if isinstance(parsed, dict):
         parsed = [parsed]
-    if not isinstance(parsed, list) or not 1 <= len(parsed) <= MAX_QUEUE_JOBS:
-        raise ValueError("Article job queue must contain between 1 and 120 jobs.")
+    if not isinstance(parsed, list) or not parsed:
+        raise ValueError("Article job queue must contain at least one job.")
 
     jobs = [validate_article_job(item) for item in parsed]
     topic_ids = [job["topic_id"] for job in jobs]
@@ -342,9 +340,6 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
     ):
         jobs.extend(discover_comparison_jobs(jobs))
 
-    if len(jobs) > MAX_QUEUE_JOBS:
-        raise ValueError("Expanded article job queue exceeds the allowed job count.")
-
     # Generated comparison jobs must pass the same complete schema and
     # source-policy validation as manually configured jobs.
     jobs = [validate_article_job(job) for job in jobs]
@@ -389,7 +384,6 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
                 not isinstance(attempts, int)
                 or isinstance(attempts, bool)
                 or attempts < 1
-                or attempts >= MAX_FAILURE_ATTEMPTS
             ):
                 exhausted_topics.append(job["topic_id"])
                 continue

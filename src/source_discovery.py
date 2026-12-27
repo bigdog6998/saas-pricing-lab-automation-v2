@@ -145,7 +145,7 @@ def _publisher_urls_from_grounding_text(response_text, publisher_domains):
     found = []
     seen_urls = set()
     for match in re.findall(r"https://\S+", response_text):
-        candidate = match.rstrip(".,;:!?)]}")
+        candidate = match.rstrip(".,;:!?)]}`")
         try:
             parsed = validate_discovered_source_url(candidate)
         except (TypeError, ValueError):

@@ -1,4 +1,4 @@
-"""Pure, bounded selection of validated idea-to-job promotions.
+"""Pure selection of validated idea-to-job promotions.
 
 This module performs no discovery, network access, model calls, file writes, or
 WordPress actions. Inputs must already be converted to full article jobs and
@@ -7,7 +7,6 @@ validated against current official-source policy.
 import re
 
 from .job_runner import (
-    MAX_QUEUE_JOBS,
     validate_article_job,
     validate_queue_topic_distinctness,
 )
@@ -28,7 +27,7 @@ def replenish_queue(
     progress,
     target_size=DEFAULT_QUEUE_TARGET,
 ):
-    """Return a bounded queue proposal; never mutates inputs or persists state."""
+    """Return a queue proposal; never mutates inputs or persists state."""
     if not isinstance(current_jobs, list) or not isinstance(candidate_jobs, list):
         raise ValueError("Current and candidate article jobs must be lists.")
     if not isinstance(topics, dict) or not isinstance(topics.get("topics"), dict):
@@ -38,13 +37,11 @@ def replenish_queue(
     if (
         not isinstance(target_size, int)
         or isinstance(target_size, bool)
-        or not 1 <= target_size <= MAX_QUEUE_JOBS
+        or target_size < 1
     ):
-        raise ValueError("Queue target must be between 1 and the hard queue limit.")
+        raise ValueError("Queue target must be a positive integer.")
 
     queue = [validate_article_job(job) for job in current_jobs]
-    if len(queue) > MAX_QUEUE_JOBS:
-        raise ValueError("Current article queue exceeds the hard queue limit.")
     ids = [job["topic_id"] for job in queue]
     if len(ids) != len(set(ids)):
         raise ValueError("Current article queue contains duplicate topic IDs.")

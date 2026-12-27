@@ -10,6 +10,7 @@ import re
 
 from google import genai
 
+from .evidence_assistant import article_sentences
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
@@ -59,10 +60,13 @@ def _actionable_repair_targets(report):
         issue_type = item.get("issue_type", "")
         repair_action = item.get("repair_action", "")
         forced_repair = (
-            issue_type in {"quote_integrity_failure", "misclassified_factual_claim"}
-            or repair_action == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+            issue_type in {
+                "quote_integrity_failure", "misclassified_factual_claim",
+                "editorial_advice",
+            }
+            or repair_action == "replace_with_verified_relevant_fact_or_remove"
         )
-        if verdict in {"unsupported", "uncertain"} or forced_repair:
+        if verdict in {"unsupported", "uncertain", "non_factual"} or forced_repair:
             if not isinstance(sentence, str) or not sentence.strip():
                 raise ValueError("Actionable fact-check finding has no exact article sentence.")
             finding_number = item.get("sentence_number", index)
@@ -76,6 +80,7 @@ def _actionable_repair_targets(report):
             seen_numbers.add(finding_number)
             actionable.append({
                 "finding_number": finding_number,
+                "sentence_id": item.get("sentence_id", ""),
                 # Quote and misclassification diagnostics override an otherwise
                 # supported/non_factual model verdict: they must reach patch
                 # validation as actionable failures, never as KEEP instructions.
@@ -266,6 +271,7 @@ def _apply_repair_patches(
     if not isinstance(actionable_findings, list):
         raise ValueError("Repair agent requires numbered actionable fact-check findings.")
     targets = {}
+    target_ids = {}
     for item in actionable_findings:
         if (
             not isinstance(item, dict)
@@ -279,6 +285,13 @@ def _apply_repair_patches(
         ):
             raise ValueError("Repair agent received an invalid numbered fact-check target.")
         targets[item["finding_number"]] = item["sentence"]
+        sentence_id = item.get("sentence_id", "")
+        if sentence_id and (
+            not isinstance(sentence_id, str)
+            or not sentence_id.startswith("sentence-")
+        ):
+            raise ValueError("Repair agent received an invalid stable sentence ID.")
+        target_ids[item["finding_number"]] = sentence_id
     validated = []
     validated_numbers = set()
     if validated_finding_numbers is not None and not isinstance(validated_finding_numbers, set):
@@ -288,12 +301,18 @@ def _apply_repair_patches(
     first_rejection_message = None
     for patch_index, patch in enumerate(patches, start=1):
         try:
-            if not isinstance(patch, dict) or set(patch) != {
+            required_patch_fields = {
                 "finding_number", "original_text", "replacement_text", "reason"
-            }:
+            }
+            if (
+                not isinstance(patch, dict)
+                or not required_patch_fields.issubset(patch)
+                or set(patch) - (required_patch_fields | {"sentence_id"})
+            ):
                 raise ValueError("Repair agent returned an invalid patch entry.")
             finding_number = patch["finding_number"]
             original = patch["original_text"]
+            supplied_sentence_id = patch.get("sentence_id", "")
             replacement = patch["replacement_text"]
             reason = patch["reason"]
             if (
@@ -313,29 +332,69 @@ def _apply_repair_patches(
             if original == replacement:
                 raise ValueError("Repair agent returned a no-op patch.")
             normalized_original = _normalise_repair_target(original)
-            # Resolve the exact original span against the complete actionable
-            # set, not just the model's claimed number. It must identify one
-            # unique failed sentence; only then can a wrong number be corrected.
             matching_numbers = [
                 number for number, sentence in targets.items()
                 if normalized_original in _normalise_repair_target(sentence)
             ]
-            if len(matching_numbers) != 1:
+            if supplied_sentence_id:
+                id_matches = [
+                    number for number, sentence_id in target_ids.items()
+                    if sentence_id == supplied_sentence_id
+                ]
+                if len(id_matches) != 1:
+                    raise ValueError("Repair patch stable sentence ID is missing or ambiguous.")
+                matched_number = id_matches[0]
+                if normalized_original not in _normalise_repair_target(targets[matched_number]):
+                    raise ValueError("Repair patch text does not match its stable sentence ID.")
+            elif len(matching_numbers) == 1:
+                matched_number = matching_numbers[0]
+            else:
                 raise ValueError(
                     "Repair patch original text does not map uniquely to an actionable sentence."
                 )
-            matched_number = matching_numbers[0]
             if finding_number != matched_number:
                 print(
                     "[REPAIR PATCH REMAPPED] "
                     f"reported_finding={finding_number} matched_finding={matched_number}"
                 )
                 finding_number = matched_number
-            first = article.find(original)
-            if first < 0 or article.find(original, first + 1) >= 0:
+            # Resolve repeated sentence text by canonical article position.
+            # A stable ID identifies one occurrence even when identical prose
+            # appears more than once in the article.
+            target_normalized = _normalise_repair_target(targets[matched_number])
+            if normalized_original != target_normalized:
+                raise ValueError("Repair patch must replace the complete exact sentence.")
+            positions = []
+            cursor = 0
+            while True:
+                position = article.find(original, cursor)
+                if position < 0:
+                    break
+                positions.append(position)
+                cursor = position + len(original)
+            if supplied_sentence_id:
+                article_items = article_sentences(article)
+                if finding_number > len(article_items):
+                    raise ValueError("Repair patch sentence number is outside the original article.")
+                occurrence = sum(
+                    1 for sentence in article_items[:matched_number]
+                    if _normalise_repair_target(sentence) == target_normalized
+                ) - 1
+            else:
+                occurrence = sum(
+                    1 for number, sentence in targets.items()
+                    if number < matched_number
+                    and _normalise_repair_target(sentence) == target_normalized
+                )
+            if occurrence < 0 or occurrence >= len(positions):
+                raise ValueError(
+                    "Repair patch does not identify the exact article occurrence for its sentence ID."
+                )
+            if not supplied_sentence_id and len(positions) > 1:
                 raise ValueError(
                     "Repair patch does not identify one unique exact span in the original article."
                 )
+            first = positions[occurrence]
             end = first + len(original)
             # When a sentence is removed, consume one adjacent horizontal
             # space so the surviving sentences do not acquire a doubled gap.
@@ -532,8 +591,9 @@ REPAIR-SPECIFIC ORIGINAL-QUOTATION REPAIR RULE — STRICT:
   paraphrase that preserves the exact scope, conditions, and qualifications,
   and retain a clickable citation to the verified source.
 - If the underlying claim is not directly supported, or its source/meaning
-  cannot be established, replace it with relevant neutral connective prose
-  that adds no factual claim, or remove the sentence and misleading attribution.
+  cannot be established, replace it with another relevant factual statement
+  supported by a matching DIRECT ledger entry and exact fetched source, or
+  remove the sentence and misleading attribution when no suitable fact exists.
 - Never reconstruct, invent, or paraphrase source wording inside quotation marks.
   Never introduce a new quotation. Never turn a DIRECT ledger excerpt into a
   published quotation.
@@ -560,9 +620,10 @@ to rewrite, polish, or restructure unaffected content.
 
 - Read the safeguard audit and topic policy above as mandatory constraints.
 - Treat audit-integrity problems as hard stops. Do not change article wording to hide them.
-- Map every numbered actionable finding to its exact original sentence and the
-  supplied validated official source evidence. Non-actionable findings are
-  protected by the deterministic patch boundary and must remain unchanged.
+- Map every numbered actionable finding to its exact original sentence and its
+  stable sentence_id. Copy the sentence_id exactly into the corresponding patch;
+  never invent, reuse, or substitute an ID. Non-actionable findings are protected
+  by the deterministic patch boundary and must remain unchanged.
 - Use only supplied validated source records and DIRECT entries in the
   claim-level evidence ledger for vendor-specific factual corrections.
 - Correct only the smallest exact contiguous span needed, normally one sentence.
@@ -572,33 +633,27 @@ to rewrite, polish, or restructure unaffected content.
   narrower correction is directly established by the supplied evidence, replace
   only that exact span with the narrow verified wording. Never guess or use
   model memory, common practice, or inference as evidence.
-- REPLACEMENT-AND-READABILITY RULE — REQUIRED FOR EVERY FAILED SENTENCE:
-  You must return a valid patch for every numbered actionable finding. Do not
-  leave a failed factual sentence or invalid quotation unchanged merely because
-  deleting it makes the paragraph awkward. First remove the unsupported wording.
-  Then, only within that same exact actionable sentence, choose one of these outcomes:
-  (a) replace it with a concise, relevant factual sentence. It may state a
-      different fact from the failed claim when that fact is already established
-      by a supplied DIRECT claim-ledger entry and exact source excerpt. Preserve
-      the fact's complete meaning, scope, and qualifications; or
-  (b) replace it with genuinely non-factual connective/editorial prose that
-      only introduces, transitions between, or explains the surrounding
-      discussion and does not imply a product feature, price, date, statistic,
-      policy, outcome, cause, guarantee, or other verifiable fact; or
-  (c) remove the sentence with an empty replacement when neither safe option
-      fits naturally, and let the surrounding paragraph stand or be adjusted
-      only through separately reported actionable findings.
-  Prefer (a) when the evidence supplies a relevant fact, including a different
-  supported fact that helps the paragraph remain useful. If the original claim
-  cannot be fixed, look for a related DIRECT fact in the ledger before falling
-  back to (b) or (c). Use (b) only when it improves readability without adding
-  factual meaning. Never add generic padding, vague promotional claims, or
-  "fluff" that disguises an unsupported assertion.
-  Never use a non-factual transition to evade the fact-checker.
+- FACTUAL-REPLACEMENT-FIRST RULE — REQUIRED FOR EVERY ACTIONABLE SENTENCE:
+  You must return a valid patch for every numbered actionable finding, including
+  every sentence classified as non_factual/general guidance. Replace that exact
+  sentence with a concise, useful factual statement relevant to the same reader
+  question, supported by a matching DIRECT claim-ledger entry and exact fetched
+  source excerpt. The replacement may use a different fact from the original
+  sentence when that fact is genuinely relevant and directly established.
+  Preserve the fact's complete meaning, scope, conditions, and qualifications,
+  and attach the matching source citation. Do not leave non-factual guidance
+  in place as the final replacement and do not use generic advice, connective
+  prose, filler, promotional language, or "factual-sounding" unsupported text.
+  If the approved evidence contains no relevant factual replacement, remove
+  only that exact sentence with an empty replacement. Removal is the last
+  resort, after checking all supplied DIRECT entries for a relevant fact.
+  For failed quotations, use an original unquoted paraphrase only when the
+  underlying meaning is directly supported; otherwise find another relevant
+  DIRECT fact or remove the sentence. Never present a paraphrase as source wording.
   The downstream independent evidence audit and fact-checker must verify every
   replacement; a replacement is not approved because the repair model wrote it.
   Keep every patch inside the exact sentence belonging to its numbered finding.
-  Do not alter supported sentences or unrelated paragraph text.
+  Do not alter supported factual sentences or unrelated article text.
 - Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
   reorganize, regenerate, or create any article content outside those minimal
   patches. Do not create replacement sections or new explanations.
@@ -611,20 +666,22 @@ to rewrite, polish, or restructure unaffected content.
 - For original quotations, do not retain quotation marks in published prose.
   If the underlying claim is directly supported, replace the quote with an
   original, unquoted paraphrase that preserves the DIRECT evidence scope and
-  citation. If it is not supported, use neutral connective prose or remove the
-  sentence and misleading attribution. Never present paraphrase as source wording.
+  citation. If it is not supported, use another relevant DIRECT factual
+  replacement or remove the sentence and misleading attribution. Never present
+  paraphrase as source wording.
 - Return only the compact JSON patch object specified below. Every patch must
-  include finding_number, copied from the matching actionable finding. Every
-  original_text must be copied character-for-character from the original
-  article and occur exactly once. Keep patches non-overlapping and minimal.
-- Every patch must include the exact finding_number from the compact correction
-  brief. Its original_text must be an exact, unique span in the ORIGINAL ARTICLE
-  and must belong to that numbered unsupported or uncertain finding. Never patch
-  a supported or general-advice sentence.
+  include finding_number and sentence_id copied from the same actionable finding.
+  Every original_text must be copied character-for-character from the original
+  article and must equal the complete sentence identified by that sentence_id.
+  Keep patches non-overlapping and minimal.
+- Every patch must include the exact finding_number and sentence_id from the
+  compact correction brief. The stable ID identifies the sentence's exact
+  occurrence even when identical wording appears elsewhere in the article.
+  Never patch a supported factual sentence. Non-factual guidance is actionable.
 - Because this prompt is invoked only when actionable findings exist, return
   one or more valid targeted patches that collectively address EVERY numbered
-  actionable finding. If no DIRECT factual replacement exists, use useful neutral
-  non-factual connective prose or remove the failed sentence. Do not return an
+  actionable finding. If no relevant DIRECT factual replacement exists after
+  checking the supplied evidence, remove the failed sentence. Do not return an
   empty patches array while actionable findings remain. Do not return the
   original article, a revised article, a section, a summary, or commentary.
 - An unresolved finding must remain a failure for the independent downstream
@@ -637,15 +694,19 @@ diagnostics. You must process it before editing:
 1. Read every actionable finding in the compact report, including any auditor
    'Replacement candidate:' hint in its reason. Treat that hint as untrusted
    guidance, not evidence; verify the proposed fact against a matching DIRECT
-   ledger entry and exact source excerpt before using it. Supported and general-advice
-   findings are intentionally omitted from the model context: the Python patch
-   validator makes every sentence outside a numbered actionable finding immutable.
+   ledger entry and exact source excerpt before using it. Supported factual
+   findings are omitted from the model context; non-factual guidance findings
+   are actionable and must be replaced with factual information or removed
+   only when no suitable fact exists. The Python patch validator makes every
+   sentence outside a numbered actionable finding immutable.
 2. For every FIX finding, correct or remove only that exact sentence/claim using
    only the supplied validated official source records. If those records do
    not establish the claim, remove that sentence or narrow it only to what the supplied source
    establishes. Never guess.
-3. Supported and general-advice findings are not sent as editable targets; the
-   patch validator makes them immutable. Never change them.
+3. Supported factual findings are not sent as editable targets; the patch
+   validator makes them immutable. General-advice/non-factual findings are
+   actionable and must be replaced with relevant DIRECT factual information or
+   removed only when no suitable fact exists in the supplied evidence.
 4. Do not skip, dismiss, override, or relabel an actionable finding because it
    is awkward, reduces word count, or conflicts with your preferred wording.
 5. Before returning patches, account for every actionable finding and ensure
@@ -727,12 +788,13 @@ LEDGER CONSTRAINTS:
                         "type": "OBJECT",
                         "properties": {
                             "finding_number": {"type": "INTEGER"},
+                            "sentence_id": {"type": "STRING"},
                             "original_text": {"type": "STRING"},
                             "replacement_text": {"type": "STRING"},
                             "reason": {"type": "STRING"},
                         },
                         "required": [
-                            "finding_number", "original_text",
+                            "finding_number", "sentence_id", "original_text",
                             "replacement_text", "reason"
                         ],
                     },
@@ -741,9 +803,10 @@ LEDGER CONSTRAINTS:
             "required": ["patches"],
         }
         generation_config = genai_types.GenerateContentConfig(
-            # Patch JSON is intentionally small; reserve sufficient room for medium-level reasoning and the
-            # compact JSON patches; the prior 4096-token cap was consumed entirely by thinking.
-            max_output_tokens=4096,
+            # Leave a larger response budget for complete structured repair patches.
+            # A larger cap reduces truncation risk but is not the recovery mechanism:
+            # the pipeline records repair failures and safely continues to needs_review.
+            max_output_tokens=16384,
             response_mime_type="application/json",
             response_schema=repair_patch_schema,
             thinking_config=genai_types.ThinkingConfig(thinking_level="low"),

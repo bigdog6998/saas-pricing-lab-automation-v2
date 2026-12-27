@@ -263,12 +263,12 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert result["article"].endswith("A short draft with the verified correction.")
     assert result["patch_count"] == 1
     assert len(retry_settings) == 1
-    assert retry_settings[0]["config"].max_output_tokens == 4096
+    assert retry_settings[0]["config"].max_output_tokens == 16384
     assert retry_settings[0]["config"].response_mime_type == "application/json"
     schema = retry_settings[0]["config"].response_schema
     assert schema["required"] == ["patches"]
     assert schema["properties"]["patches"]["items"]["required"] == [
-        "finding_number", "original_text", "replacement_text", "reason"
+        "finding_number", "sentence_id", "original_text", "replacement_text", "reason"
     ]
     assert retry_settings[0]["config"].thinking_config.thinking_level.value == "LOW"
     assert retry_settings[0]["max_attempts"] == 2
@@ -276,10 +276,9 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["allow_fallback"] is False
     assert "BOUNDED SECOND-PASS REPAIR WRITER — TARGETED REPAIR, NOT A FULL-ARTICLE REWRITE" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
-    assert "REPLACEMENT-AND-READABILITY RULE" in prompts[0]
-    assert "genuinely non-factual connective/editorial prose" in prompts[0]
-    assert "Never add generic padding" in prompts[0]
-    assert "different fact from the failed claim" in prompts[0]
+    assert "FACTUAL-REPLACEMENT-FIRST RULE" in prompts[0]
+    assert "relevant DIRECT factual" in prompts[0]
+    assert "do not use generic advice, connective" in prompts[0].lower()
     assert "Replacement candidate:' hint" in prompts[0]
     assert "downstream independent evidence audit and fact-checker" in prompts[0]
     assert "empty patches array" in prompts[0]
@@ -306,41 +305,51 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
 
 
 
-def test_repair_is_not_required_when_fact_check_passes():
+def test_repair_is_not_required_when_fact_check_passes_with_supported_facts_only():
     report = {
         "passed": True,
         "findings": [
             {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
         ],
     }
     assert _actionable_repair_findings(report) == []
 
 
-def test_repair_is_not_required_when_failed_report_has_no_fix_sentence():
+def test_repair_targets_non_factual_guidance_when_report_requires_correction():
     report = {
         "passed": False,
         "findings": [
             {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
+            {
+                "sentence_number": 2,
+                "verdict": "non_factual",
+                "sentence": "A general recommendation.",
+                "repair_action": "replace_with_verified_relevant_fact_or_remove",
+            },
         ],
         "audit_issues": [{"type": "metadata_only"}],
     }
-    assert _actionable_repair_findings(report) == []
+    assert _actionable_repair_findings(report) == ["A general recommendation."]
 
 
-def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
+def test_repair_targets_unsupported_uncertain_and_non_factual_sentences():
     report = {
         "passed": False,
         "findings": [
             {"verdict": "supported", "sentence": "Keep this supported sentence."},
             {"verdict": "unsupported", "sentence": "This claim is unsupported."},
             {"verdict": "uncertain", "sentence": "This claim is uncertain."},
+            {
+                "verdict": "non_factual",
+                "sentence": "This is general advice.",
+                "repair_action": "replace_with_verified_relevant_fact_or_remove",
+            },
         ],
     }
     assert _actionable_repair_findings(report) == [
         "This claim is unsupported.",
         "This claim is uncertain.",
+        "This is general advice.",
     ]
 
 @pytest.mark.parametrize(
@@ -733,6 +742,7 @@ def test_repair_targets_preserve_fact_checker_sentence_numbers():
     }
     assert _actionable_repair_targets(report) == [{
         "finding_number": 8,
+        "sentence_id": "",
         "verdict": "unsupported",
         "reported_verdict": "unsupported",
         "issue_type": "",
@@ -945,3 +955,43 @@ def test_repair_patch_does_not_remap_ambiguous_or_non_actionable_text():
                 {"finding_number": 2, "verdict": "unsupported", "sentence": "Repeated claim."},
             ],
         )
+
+
+
+def test_stable_sentence_id_targets_second_identical_sentence():
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = "# Draft\n\nRepeated sentence.\n\nRepeated sentence."
+    items = article_sentences(article)
+    first_id = sentence_identity(1, items[0])
+    second_id = sentence_identity(2, items[1])
+
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 2,
+            "sentence_id": second_id,
+            "original_text": "Repeated sentence.",
+            "replacement_text": "Corrected second occurrence.",
+            "reason": "The second occurrence is replaced using its stable sentence ID.",
+        }]},
+        actionable_findings=[
+            {
+                "finding_number": 1,
+                "sentence_id": first_id,
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+            {
+                "finding_number": 2,
+                "sentence_id": second_id,
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+        ],
+    )
+
+    assert revised == (
+        "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
+    )
+    assert count == 1

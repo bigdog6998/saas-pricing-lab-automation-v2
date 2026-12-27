@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   smoke-test:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_article_pipeline_test == true
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/factual-replacement-first') && inputs.confirm_article_pipeline_test == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

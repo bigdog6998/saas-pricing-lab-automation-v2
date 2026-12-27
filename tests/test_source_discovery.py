@@ -879,3 +879,12 @@ def test_discovery_recovers_publisher_url_from_grounded_response_without_followi
     assert "https://techcrunch.com/research/saas-pricing" in result
     assert all("vertexaisearch.cloud.google.com" not in url for url in result)
     assert result.report["target_met"] is True
+
+def test_grounded_publisher_url_strips_trailing_markdown_backtick():
+    from src.source_discovery import _publisher_urls_from_grounding_text
+
+    result = _publisher_urls_from_grounding_text(
+        "See https://www.bain.com/insights/example/`",
+        {"bain.com"},
+    )
+    assert result == ["https://www.bain.com/insights/example/"]

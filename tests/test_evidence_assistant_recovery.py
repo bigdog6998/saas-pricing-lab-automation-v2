@@ -92,19 +92,17 @@ def test_malformed_json_batch_recovers_by_bounded_split(monkeypatch):
     )
 
     assert request_sizes == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
     assert len(result["sentences"]) == 4
 
 
-def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
+def test_malformed_json_recovery_splits_until_single_sentence(monkeypatch):
     sentences = [
-        "Compare plans before choosing a provider.",
-        "Review renewal terms before signing an agreement.",
-        "Check export options before selecting a service.",
-        "Ask for support terms in writing before purchase.",
+        f"Review provider pricing and service detail {index} carefully."
+        for index in range(16)
     ]
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(
@@ -130,9 +128,11 @@ def test_malformed_json_recovery_has_a_hard_split_depth_limit(monkeypatch):
             "\n".join(sentences), _record()
         )
 
-    # The root batch is split once; the first child is split once more.
-    assert request_sizes == [4, 2, 1]
-    assert len(request_sizes) <= 1 + 2 * evidence_assistant.MAX_AUDIT_SPLIT_DEPTH
+    # The left branch is repeatedly divided until the failing batch is one sentence.
+    assert len(request_sizes) > 3
+    assert set(request_sizes).issubset({1, 2, 4})
+    assert min(request_sizes) == 1
+    assert max(request_sizes) == 4
 
 
 

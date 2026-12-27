@@ -81,7 +81,7 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert report["findings"][1]["instruction"].startswith("FIX")
     assert report["findings"][1]["issue_type"] == "unsupported_fact"
     assert "relevant replacement fact" in report["findings"][1]["instruction"]
-    assert report["findings"][1]["repair_action"] == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+    assert report["findings"][1]["repair_action"] == "replace_with_verified_relevant_fact_or_remove"
     assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["repair_instructions"][-1]
     assert "rewriter_instructions" not in report
@@ -523,7 +523,7 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
     assert finding["failure_issue_codes"] == [issue_code]
     assert finding["issue_type"] == expected_issue_type
     assert finding["repair_action"] == (
-        "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+        "replace_with_verified_relevant_fact_or_remove"
     )
     assert finding["instruction"].startswith("FIX THIS EXACT SENTENCE")
     if issue_code in {
@@ -532,10 +532,75 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
         "supported_missing_source_or_quote",
     }:
         assert "DIRECT ledger entry" in finding["instruction"]
-        assert "neutral connective/editorial prose" in finding["instruction"]
+        assert "another relevant verified DIRECT fact" in finding["instruction"]
         assert "direct quotation marks" in finding["instruction"]
         assert "original, unquoted paraphrase" in finding["instruction"]
     else:
         assert "DIRECT ledger entry" in finding["instruction"]
-        assert "neutral connective prose" in finding["instruction"]
-    assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
+        assert "relevant supported fact" in finding["instruction"]
+    assert any("every unsupported, uncertain, misclassified" in item for item in report["repair_instructions"])
+
+
+
+def test_fact_checker_routes_non_factual_guidance_to_verified_fact_replacement():
+    sentence = "Businesses should compare pricing carefully."
+    report = build_fact_check_report(
+        sentence,
+        {
+            "passed": True,
+            "errors": [],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "non_factual",
+                "source_url": "",
+                "quote": "",
+                "reason": "General reader guidance.",
+            }],
+        },
+        {"sources": []},
+    )
+    finding = report["findings"][0]
+    assert finding["repair_action"] == "replace_with_verified_relevant_fact_or_remove"
+    assert finding["instruction"].startswith("REPLACE THIS EXACT NON-FACTUAL GUIDANCE")
+    assert "matching DIRECT claim-ledger entry" in finding["instruction"]
+    assert "remove this exact sentence" in finding["instruction"]
+
+
+
+def test_fact_checker_maps_reordered_audit_rows_to_canonical_article_sentence_ids():
+    from src.evidence_assistant import sentence_identity
+
+    first = "First sentence."
+    second = "Second sentence."
+    article = first + " " + second
+    report = build_fact_check_report(
+        article,
+        {
+            "passed": False,
+            "errors": ["Non-factual guidance requires factual replacement."],
+            "sentences": [
+                {
+                    "text": second,
+                    "verdict": "non_factual",
+                    "source_url": "",
+                    "quote": "",
+                    "reason": "General reader guidance.",
+                },
+                {
+                    "text": first,
+                    "verdict": "supported",
+                    "source_url": DEFAULT_URL,
+                    "quote": DEFAULT_SOURCE,
+                    "reason": "Direct source support.",
+                },
+            ],
+        },
+        {"sources": [{"source_url": DEFAULT_URL}]},
+    )
+
+    assert report["findings"][0]["sentence"] == second
+    assert report["findings"][0]["sentence_number"] == 2
+    assert report["findings"][0]["sentence_id"] == sentence_identity(2, second)
+    assert report["findings"][1]["sentence"] == first
+    assert report["findings"][1]["sentence_number"] == 1
+    assert report["findings"][1]["sentence_id"] == sentence_identity(1, first)

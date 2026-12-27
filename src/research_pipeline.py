@@ -46,7 +46,6 @@ MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 100000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
-MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
 
 
 class ClaimEvidenceQuoteMismatchError(ValueError):
@@ -66,7 +65,7 @@ class ClaimEvidenceQuoteMismatchError(ValueError):
             }
             for item in (diagnostics or [])
             if isinstance(item, dict)
-        ][:MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS]
+        ]
         summary = "; ".join(
             f"repair {item['attempt']}: {item['status']} ({item['detail']})"
             for item in self.diagnostics
@@ -94,6 +93,88 @@ def _quote_repair_recheck_diagnostic(previous_diagnostic, quote_error):
             "then failed deterministic source verification."
         ),
     }
+
+
+
+class ResearchSourceQualityError(ValueError):
+    """Fail-closed source quality gate with actionable, body-free diagnostics."""
+
+    def __init__(self, audit, summary):
+        self.audit_status = str((audit or {}).get("status", "unknown"))
+        self.diagnostics = audit if isinstance(audit, dict) else {}
+        self.summary = str(summary)[:8000]
+        super().__init__(
+            "Fetched source evidence is blocked or requires review before Gemini "
+            f"research and drafting. {self.summary}"
+        )
+
+
+
+def _exclude_stale_publisher_date_sources(source_records, audit):
+    """Exclude individually stale pricing pages; caller must re-audit all survivors."""
+    pricing = audit.get("pricing_verification", {}) if isinstance(audit, dict) else {}
+    stale_urls = {
+        str(url).strip() for url in pricing.get("stale_publisher_date_signal_sources", [])
+        if isinstance(url, str) and url.strip()
+    }
+    if not stale_urls:
+        return list(source_records), []
+    retained = [item for item in source_records if item.get("source_url") not in stale_urls]
+    excluded = [item.get("source_url") for item in source_records if item.get("source_url") in stale_urls]
+    return retained, excluded
+
+
+def _summarize_source_quality_audit(audit):
+    """Describe source-gate failures without logging fetched page text."""
+    audit = audit if isinstance(audit, dict) else {}
+    reasons = []
+    status = str(audit.get("status", "unknown"))
+    injection = audit.get("prompt_injection", {})
+    findings = injection.get("findings", []) if isinstance(injection, dict) else []
+    if findings:
+        urls = sorted({
+            str(item.get("source_url", ""))[:500]
+            for item in findings if isinstance(item, dict) and item.get("source_url")
+        })
+        reasons.append(
+            f"prompt_injection_findings={len(findings)}"
+            + (f" at {', '.join(urls[:5])}" if urls else "")
+        )
+
+    distinct = audit.get("distinct_domain_count")
+    minimum = audit.get("minimum_domain_count")
+    if isinstance(distinct, int) and isinstance(minimum, int) and distinct < minimum:
+        reasons.append(f"distinct_domains={distinct}/{minimum}")
+
+    independent = audit.get("independent_domain_count")
+    independent_minimum = audit.get("minimum_independent_domain_count")
+    if (isinstance(independent, int) and isinstance(independent_minimum, int)
+            and independent < independent_minimum):
+        reasons.append(f"independent_domains={independent}/{independent_minimum}")
+
+    contradictions = audit.get("contradictions", [])
+    if contradictions:
+        reasons.append(f"pricing_contradictions={len(contradictions)}")
+
+    pricing = audit.get("pricing_verification", {})
+    if isinstance(pricing, dict):
+        for key, label in (
+            ("stale_retrieval_sources", "stale_retrieval"),
+            ("stale_publisher_date_signal_sources", "stale_publisher_date"),
+            ("future_publisher_date_signal_sources", "future_publisher_date"),
+        ):
+            urls = pricing.get(key, [])
+            if urls:
+                reasons.append(f"{label}={len(urls)} ({', '.join(str(url)[:500] for url in urls[:5])})")
+
+    version = audit.get("product_version_verification", {})
+    if isinstance(version, dict) and version.get("conflict_detected"):
+        versions = version.get("versions_found", [])
+        reasons.append(f"product_version_conflict={', '.join(str(v)[:80] for v in versions[:8])}")
+
+    if not reasons:
+        reasons.append("audit returned a non-pass status without a recognized issue detail")
+    return f"status={status}; " + "; ".join(reasons)
 
 
 class InsufficientResearchEvidenceError(RuntimeError):
@@ -1404,8 +1485,35 @@ def research_official_source(
         "prompt": prompt,
         "vendor_domains": normalized_vendor_domains,
     })
+    # A stale publisher-date signal disqualifies that individual pricing
+    # page, not every other source in the research set. Re-audit the retained
+    # evidence from scratch; all normal policy checks remain mandatory.
+    source_records, excluded_stale_sources = _exclude_stale_publisher_date_sources(
+        source_records, source_quality_audit
+    )
+    if excluded_stale_sources:
+        print(
+            "[RESEARCH SOURCE EXCLUSION] Excluded "
+            f"{len(excluded_stale_sources)} source(s) with stale publisher-date "
+            "signals; reassessing all remaining evidence against the full policy. "
+            f"URLs: {', '.join(str(url)[:500] for url in excluded_stale_sources[:5])}"
+        )
+        source_quality_audit = evaluate_research_sources({
+            "sources": source_records,
+            "research_policy": research_policy,
+            "title": title,
+            "prompt": prompt,
+            "vendor_domains": normalized_vendor_domains,
+        })
     if source_quality_audit["status"] != "pass":
-        raise ValueError("Fetched source evidence is blocked or requires review before Gemini research and drafting.")
+        diagnostic_summary = _summarize_source_quality_audit(source_quality_audit)
+        if excluded_stale_sources:
+            diagnostic_summary = (
+                f"Excluded {len(excluded_stale_sources)} stale publisher-date source(s); "
+                f"remaining evidence still fails policy. {diagnostic_summary}"
+            )
+        print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
+        raise ResearchSourceQualityError(source_quality_audit, diagnostic_summary)
 
     source_content = "\n\n".join(
         f"VERIFIED SOURCE {index + 1}: {item['source_url']}\n"
@@ -1537,6 +1645,8 @@ def research_official_source(
 
     quote_repair_attempts = 0
     quote_repair_diagnostics = []
+    seen_quote_mismatches = set()
+    seen_rejected_repair_candidates = set()
     while True:
         try:
             claim_evidence_map = validate_claim_evidence_map(
@@ -1557,50 +1667,29 @@ def research_official_source(
                     **quote_repair_diagnostics[-1],
                     **recheck_diagnostic,
                 }
-            if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
-                # Do not spend more model calls or abort the entire research
-                # brief because one quotation remains unverifiable. Remove the
-                # quotation, downgrade only this claim to ABSENT, and let the
-                # normal evidence/readiness gates decide whether enough other
-                # verified claims remain to support a useful article.
-                result = dict(result)
-                result["research"] = result["research"]
-                downgraded_claim_count = 0
-                maximum_downgrades = len(
-                    re.findall(r"(?im)^Claim\s*:", result["research"])
+            mismatch_key = (
+                quote_error.claim,
+                quote_error.source_url,
+                quote_error.quotation,
+            )
+            if mismatch_key in seen_quote_mismatches:
+                # The model repeated the same unverifiable quotation. Stop
+                # retrying this exact no-progress defect, remove only that
+                # DIRECT quotation, and continue checking other claims.
+                result["research"] = _downgrade_unverified_direct_claim(
+                    result["research"], quote_error
                 )
-                for _ in range(maximum_downgrades):
-                    try:
-                        claim_evidence_map = validate_claim_evidence_map(
-                            result["research"], source_records
-                        )
-                        break
-                    except ClaimEvidenceQuoteMismatchError as remaining_quote_error:
-                        result["research"] = _downgrade_unverified_direct_claim(
-                            result["research"], remaining_quote_error
-                        )
-                        downgraded_claim_count += 1
-                else:
-                    # The final validation below gives the canonical no-DIRECT
-                    # evidence error if every claim had to be downgraded.
-                    claim_evidence_map = validate_claim_evidence_map(
-                        result["research"], source_records
-                    )
-                if quote_repair_diagnostics:
-                    quote_repair_diagnostics[-1] = {
-                        "attempt": quote_repair_diagnostics[-1]["attempt"],
-                        "status": "downgraded_to_absent",
-                        "detail": (
-                            f"{downgraded_claim_count} quotation(s) could not be verified after bounded repair; "
-                            "affected claims retained as unverified with no quotation."
-                        ),
-                    }
-                print(
-                    f"Removed {downgraded_claim_count} unverifiable research quotation(s) "
-                    "and downgraded the affected claim(s) to ABSENT. "
-                    "No replacement wording was invented."
-                )
-                break
+                quote_repair_diagnostics.append({
+                    "attempt": quote_repair_attempts,
+                    "status": "no_progress_downgraded_to_absent",
+                    "detail": (
+                        "The same unverifiable quotation was returned again; "
+                        "the affected claim was retained without a quotation."
+                    ),
+                    "claim": quote_error.claim,
+                    "source_url": quote_error.source_url,
+                })
+                continue
             quote_repair_attempts += 1
             quote_repair_diagnostics.append({
                 "attempt": quote_repair_attempts,
@@ -1609,13 +1698,12 @@ def research_official_source(
                 "claim": quote_error.claim,
                 "source_url": quote_error.source_url,
             })
-            # A bounded, targeted repair may correct more than one independent
-            # quote mismatch across successive responses. The deterministic
-            # source-text verifier remains authoritative after every attempt.
+            # Targeted quote repair may continue for as many distinct
+            # mismatches as needed. The deterministic source-text verifier
+            # remains authoritative after every response.
             repair_prompt = (
                 prompt + research_stage_prefix + policy_guidance
-                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
-                f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
+                + "\n\nTARGETED CLAIM-QUOTE REPAIR "
                 "The deterministic verifier identified this invalid DIRECT "
                 "entry in your previous response:\n"
                 f"Claim: {quote_error.claim}\n"
@@ -1647,6 +1735,26 @@ def research_official_source(
                 raise ValueError(
                     "The bounded claim-quote repair returned an invalid research result."
                 ) from quote_error
+            rejected_candidate_key = (
+                quote_error.claim,
+                quote_error.source_url,
+                repaired["research"],
+            )
+            if rejected_candidate_key in seen_rejected_repair_candidates:
+                result["research"] = _downgrade_unverified_direct_claim(
+                    result["research"], quote_error
+                )
+                quote_repair_diagnostics.append({
+                    "attempt": quote_repair_attempts,
+                    "status": "no_progress_downgraded_to_absent",
+                    "detail": (
+                        "The same rejected repair response was returned again; "
+                        "the affected claim was retained without a quotation."
+                    ),
+                    "claim": quote_error.claim,
+                    "source_url": quote_error.source_url,
+                })
+                continue
             # Keep the original, already validated readiness decision and
             # every unrelated research section intact. Merge only the one
             # corrected evidence entry, then re-run exact source verification.
@@ -1658,6 +1766,7 @@ def research_official_source(
                     source_records=source_records,
                 )
             except (TypeError, ValueError) as repair_error:
+                seen_rejected_repair_candidates.add(rejected_candidate_key)
                 quote_repair_diagnostics[-1] = {
                     "attempt": quote_repair_attempts,
                     "status": "replacement_rejected",
@@ -1672,6 +1781,7 @@ def research_official_source(
                 "status": "replacement_merged_recheck_pending",
                 "detail": "Replacement passed entry-shape checks; full evidence map is being revalidated.",
             }
+            seen_quote_mismatches.add(mismatch_key)
             result = dict(result)
             result["research"] = merged_research
             result["model"] = repaired["model"]

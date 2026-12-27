@@ -8,13 +8,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MAX_LEDGER_BYTES = 1_000_000
-# Four article runs/day x 20 expected request attempts/run, plus 25% headroom.
-MAX_REQUESTS_PER_DAY = 100
-MAX_REQUESTS_PER_MONTH = 3_100  # 100/day x 31 days
-# Estimated 1.6M prompt characters/run x four runs/day, plus 25% headroom.
-MAX_INPUT_CHARS_PER_REQUEST = 2_500_000
-MAX_INPUT_CHARS_PER_DAY = 8_000_000
-MAX_INPUT_CHARS_PER_MONTH = 248_000_000  # 8M/day x 31 days
+# Local Gemini request and input-character quotas are intentionally disabled.
+# The ledger records actual usage for visibility; Google's own API quotas and
+# billing remain in force.
 DEFAULT_SITE_ID = "saas-pricing-lab"
 SITE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
@@ -53,18 +49,6 @@ def assert_not_stopped():
 
 def _empty_bucket():
     return {"requests": 0, "input_chars": 0}
-
-
-def _assert_bucket_capacity(bucket, size, label, request_limit, character_limit):
-    """Fail closed before reserving a request that would exceed any usage cap."""
-    if bucket["requests"] >= request_limit:
-        raise GeminiBudgetExceeded(
-            f"Gemini {label} request limit reached ({request_limit})."
-        )
-    if bucket["input_chars"] + size > character_limit:
-        raise GeminiBudgetExceeded(
-            f"Gemini {label} input-character limit would be exceeded ({character_limit})."
-        )
 
 
 def _validate_bucket(bucket):
@@ -145,10 +129,6 @@ def reserve_gemini_request(model, prompt):
     now = datetime.now(timezone.utc)
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
     size = len(prompt)
-    if size > MAX_INPUT_CHARS_PER_REQUEST:
-        raise GeminiBudgetExceeded(
-            f"Gemini request exceeds the per-request input-character limit ({MAX_INPUT_CHARS_PER_REQUEST})."
-        )
     path = _reject_symlinked_path_components(
         os.getenv("GEMINI_USAGE_PATH", "data/gemini_usage.json"),
         "Gemini usage ledger path",
@@ -183,22 +163,6 @@ def reserve_gemini_request(model, prompt):
         site = data["sites"].setdefault(site_id, {"days": {}, "months": {}})
         site_daily = site["days"].get(day, _empty_bucket())
         site_monthly = site["months"].get(month, _empty_bucket())
-        _assert_bucket_capacity(
-            daily, size, "global daily",
-            MAX_REQUESTS_PER_DAY, MAX_INPUT_CHARS_PER_DAY,
-        )
-        _assert_bucket_capacity(
-            monthly, size, "global monthly",
-            MAX_REQUESTS_PER_MONTH, MAX_INPUT_CHARS_PER_MONTH,
-        )
-        _assert_bucket_capacity(
-            site_daily, size, "per-site daily",
-            MAX_REQUESTS_PER_DAY, MAX_INPUT_CHARS_PER_DAY,
-        )
-        _assert_bucket_capacity(
-            site_monthly, size, "per-site monthly",
-            MAX_REQUESTS_PER_MONTH, MAX_INPUT_CHARS_PER_MONTH,
-        )
         for bucket in (daily, monthly, site_daily, site_monthly):
             bucket["requests"] += 1
             bucket["input_chars"] += size

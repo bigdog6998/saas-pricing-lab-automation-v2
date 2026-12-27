@@ -1722,7 +1722,7 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     )
 
     assert len(attempt_prompts) == 2
-    assert "BOUNDED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
+    assert "TARGETED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
     assert "https://example.com/pricing" in attempt_prompts[1]
     assert "The Starter plan costs $25 per month." in attempt_prompts[1]
     assert "do not keep it DIRECT" in attempt_prompts[1]
@@ -1771,7 +1771,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
         prompts.append(prompt)
         if responses:
             return responses.pop(0)
-        raise AssertionError("The pipeline made more repair calls than its bounded limit.")
+        raise AssertionError("The pipeline should stop retrying an identical unverifiable quotation.")
 
     monkeypatch.setattr(research_pipeline, "research", research_with_rejected_repairs)
     result = research_pipeline.research_official_source(
@@ -1789,7 +1789,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     assert result["claim_evidence_map"][1]["quote"] == "Official pricing information."
     assert "The Starter plan costs $20 per month." in result["research"]
     assert "Exact quotation: " in result["research"]
-    assert result["claim_quote_repair_diagnostics"][-1]["status"] == "downgraded_to_absent"
+    assert result["claim_quote_repair_diagnostics"][-1]["status"] == "no_progress_downgraded_to_absent"
     assert len(fetch_calls) == 1
 
 
@@ -1911,7 +1911,7 @@ def test_quote_repair_merges_only_claim_and_preserves_validated_readiness(
     assert len(fetch_calls) == 1
 
 
-def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
+def test_research_allows_multiple_targeted_quote_repairs_for_separate_mismatches(
     tmp_path, monkeypatch
 ):
     _, fetch_calls, _ = setup_research_mocks(tmp_path, monkeypatch)
@@ -1949,8 +1949,8 @@ def test_research_allows_two_bounded_quote_repairs_for_separate_mismatches(
     )
 
     assert len(prompts) == 3
-    assert "BOUNDED CLAIM-QUOTE REPAIR (1/2)" in prompts[1]
-    assert "BOUNDED CLAIM-QUOTE REPAIR (2/2)" in prompts[2]
+    assert "TARGETED CLAIM-QUOTE REPAIR" in prompts[1]
+    assert "TARGETED CLAIM-QUOTE REPAIR" in prompts[2]
     assert result["claim_evidence_map"][0]["quote"] == (
         "The Starter plan costs $20 per month."
     )
@@ -2738,7 +2738,7 @@ def test_quote_repair_recheck_diagnostic_distinguishes_same_and_next_claim():
     assert next_result["status"] == "replacement_verified_next_claim_mismatch"
 
 
-def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
+def test_quote_mismatch_error_preserves_all_repair_diagnostics():
     error = research_pipeline.ClaimEvidenceQuoteMismatchError(
         "quote mismatch",
         claim="A supported claim.",
@@ -2757,17 +2757,107 @@ def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
             },
             {
                 "attempt": 3,
-                "status": "ignored",
-                "detail": "This entry exceeds the configured repair-attempt limit.",
+                "status": "no_progress_downgraded_to_absent",
+                "detail": "Repeated quote mismatch was downgraded.",
             },
         ],
     )
 
-    assert len(error.diagnostics) == research_pipeline.MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS
+    assert len(error.diagnostics) == 3
     assert [item["status"] for item in error.diagnostics] == [
         "replacement_rejected",
         "replacement_failed_exact_source_check",
+        "no_progress_downgraded_to_absent",
     ]
     assert "repair 1: replacement_rejected" in str(error)
     assert "repair 2: replacement_failed_exact_source_check" in str(error)
+    assert "repair 3: no_progress_downgraded_to_absent" in str(error)
+
+
+
+def test_source_quality_gate_exposes_reason_without_leaking_source_body(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    audit = {
+        "status": "review",
+        "distinct_domain_count": 1,
+        "minimum_domain_count": 2,
+        "independent_domain_count": 0,
+        "minimum_independent_domain_count": 1,
+        "contradictions": [],
+        "pricing_verification": {
+            "stale_retrieval_sources": [],
+            "stale_publisher_date_signal_sources": [],
+            "future_publisher_date_signal_sources": [],
+        },
+        "prompt_injection": {"detected": False, "findings": []},
+        "product_version_verification": {
+            "conflict_detected": False, "versions_found": [],
+        },
+    }
+    monkeypatch.setattr(
+        research_pipeline, "evaluate_research_sources", lambda record: audit
+    )
+
+    with pytest.raises(research_pipeline.ResearchSourceQualityError) as caught:
+        research_pipeline.research_official_source(
+            "source-quality-diagnostic-topic",
+            "Research official SaaS pricing facts.",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    message = str(caught.value)
+    assert "status=review" in message
+    assert "distinct_domains=1/2" in message
+    assert "independent_domains=0/1" in message
+    assert "Official pricing information." not in message
+    assert research_calls == []
+    assert len(fetch_calls) == 1
+
+
+def test_source_quality_summary_reports_blocked_injection_source_without_body():
+    summary = research_pipeline._summarize_source_quality_audit({
+        "status": "blocked",
+        "prompt_injection": {
+            "detected": True,
+            "findings": [{
+                "source_url": "https://publisher.example/article",
+                "matched_pattern": "ignore previous instructions",
+                "excerpt": "SECRET PAGE BODY MUST NOT APPEAR",
+            }],
+        },
+    })
+
+    assert "status=blocked" in summary
+    assert "prompt_injection_findings=1" in summary
+    assert "https://publisher.example/article" in summary
+    assert "SECRET PAGE BODY MUST NOT APPEAR" not in summary
+
+def test_stale_publisher_date_excludes_only_that_source_and_preserves_others():
+    records = [
+        {"source_url": "https://fresh.example/pricing", "content": "Fresh evidence."},
+        {"source_url": "https://stale.example/pricing", "content": "Old evidence."},
+        {"source_url": "https://other.example/report", "content": "Other evidence."},
+    ]
+    audit = {"pricing_verification": {
+        "stale_publisher_date_signal_sources": ["https://stale.example/pricing"]
+    }}
+    retained, excluded = research_pipeline._exclude_stale_publisher_date_sources(
+        records, audit
+    )
+    assert [item["source_url"] for item in retained] == [
+        "https://fresh.example/pricing", "https://other.example/report"
+    ]
+    assert excluded == ["https://stale.example/pricing"]
+
+
+def test_stale_publisher_date_with_no_flagged_sources_keeps_all_sources():
+    records = [{"source_url": "https://fresh.example/pricing"}]
+    retained, excluded = research_pipeline._exclude_stale_publisher_date_sources(
+        records, {"pricing_verification": {
+            "stale_publisher_date_signal_sources": []
+        }}
+    )
+    assert retained == records
+    assert excluded == []
 

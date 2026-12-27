@@ -46,7 +46,7 @@ def test_article_queue_accepts_full_120_job_monthly_capacity():
     assert len(job_runner.load_article_jobs(raw)) == 120
 
 
-def test_article_queue_rejects_more_than_120_jobs():
+def test_article_queue_accepts_more_than_120_jobs():
     jobs = [
         {
             **valid_job(),
@@ -56,8 +56,7 @@ def test_article_queue_rejects_more_than_120_jobs():
         }
         for index in range(121)
     ]
-    with pytest.raises(ValueError, match="between 1 and 120 jobs"):
-        job_runner.load_article_jobs(json.dumps(jobs))
+    assert len(job_runner.load_article_jobs(json.dumps(jobs))) == 121
 
 
 def passing_article():
@@ -140,7 +139,7 @@ def test_generated_comparison_jobs_receive_full_queue_validation(monkeypatch):
         job_runner.run_configured_job()
 
 
-def test_expanded_generated_queue_cannot_exceed_job_limit(monkeypatch):
+def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
@@ -152,25 +151,22 @@ def test_expanded_generated_queue_cannot_exceed_job_limit(monkeypatch):
         {
             **valid_job(),
             "topic_id": f"generated-{index}",
-            "title": f"Distinct Vendor {index} Pricing Guide",
-            "primary_keyword": f"Distinct Vendor {index} pricing",
+            "title": f"Qzxalpha{index} Mnrbeta{index} Pricing Guide",
+            "primary_keyword": f"Qzxalpha{index} Mnrbeta{index} pricing",
         }
-        for index in range(job_runner.MAX_QUEUE_JOBS)
+        for index in range(121)
     ]
+    monkeypatch.setattr(job_runner, "discover_comparison_jobs", lambda jobs: generated)
+    calls = []
     monkeypatch.setattr(
-        job_runner,
-        "discover_comparison_jobs",
-        lambda jobs: generated,
-    )
-    monkeypatch.setattr(
-        job_runner,
-        "create_article",
-        lambda **kwargs: pytest.fail("An oversized expanded queue must not run."),
+        job_runner, "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
 
-    with pytest.raises(ValueError, match="Expanded article job queue"):
-        job_runner.run_configured_job()
+    result = job_runner.run_configured_job()
 
+    assert result["status"] == "review_passed"
+    assert len(calls) == 1
 
 def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
     job = valid_job()
@@ -475,7 +471,7 @@ def test_update_and_outreach_flags_fail_closed(monkeypatch):
 
 
 
-def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
+def test_failed_topic_is_retried_without_an_attempt_ceiling(
     monkeypatch, tmp_path
 ):
     from src.progress_store import save_progress
@@ -493,7 +489,7 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
         [],
         status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "failure": {"attempt_count": 300},
             "pipeline_inputs": {
                 "title": first_job["title"],
                 "research_prompt": first_job["research_prompt"],
@@ -523,12 +519,12 @@ def test_exhausted_failed_topic_does_not_block_later_queue_jobs(
 
     result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
 
-    assert result["topic_id"] == "second-topic"
+    assert result["topic_id"] == "first-topic"
     assert len(calls) == 1
-    assert calls[0]["topic_id"] == "second-topic"
+    assert calls[0]["topic_id"] == "first-topic"
 
 
-def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
+def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
     from src.progress_store import save_progress
 
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
@@ -540,11 +536,9 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
     path = tmp_path / "progress.json"
     job = valid_job()
     save_progress(
-        "crm-pricing",
-        [],
-        status="failed",
+        "crm-pricing", [], status="failed",
         checkpoint_data={
-            "failure": {"attempt_count": job_runner.MAX_FAILURE_ATTEMPTS},
+            "failure": {"attempt_count": 300},
             "pipeline_inputs": {
                 "title": job["title"],
                 "research_prompt": job["research_prompt"],
@@ -561,12 +555,15 @@ def test_all_exhausted_failed_jobs_require_manual_review(monkeypatch, tmp_path):
         },
         path=path,
     )
-    result = job_runner.run_configured_job(
-        json.dumps([job]),
-        progress_path=path,
+    calls = []
+    monkeypatch.setattr(
+        job_runner, "create_article",
+        lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
-    assert result["status"] == "queue_needs_review"
-    assert result["exhausted_topics"] == ["crm-pricing"]
+    result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
+    assert result["status"] == "review_passed"
+    assert result["topic_id"] == "crm-pricing"
+    assert len(calls) == 1
     assert result["published"] is False
 
 
@@ -732,7 +729,7 @@ def test_default_curated_queue_loads_unique_official_source_jobs(monkeypatch):
 
     jobs = job_runner.load_article_jobs()
 
-    assert 19 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
+    assert len(jobs) >= 19
     assert len({job["topic_id"] for job in jobs}) == len(jobs)
     for job in jobs:
         for source_url in [job["source_url"]] + job.get("additional_source_urls", []):
@@ -921,7 +918,7 @@ def test_queue_topic_distinctness_ignores_generic_vendor_pricing_templates():
 
 def test_active_curated_topic_queue_passes_subject_overlap_gate():
     jobs = job_runner.load_article_jobs()
-    assert 1 <= len(jobs) <= job_runner.MAX_QUEUE_JOBS
+    assert len(jobs) >= 1
     assert job_runner.validate_queue_topic_distinctness(jobs) is True
 
 
