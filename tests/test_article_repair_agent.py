@@ -743,6 +743,7 @@ def test_repair_targets_preserve_fact_checker_sentence_numbers():
     }
     assert _actionable_repair_targets(report) == [{
         "finding_number": 8,
+        "sentence_id": "",
         "verdict": "unsupported",
         "reported_verdict": "unsupported",
         "issue_type": "",
@@ -955,3 +956,43 @@ def test_repair_patch_does_not_remap_ambiguous_or_non_actionable_text():
                 {"finding_number": 2, "verdict": "unsupported", "sentence": "Repeated claim."},
             ],
         )
+
+
+
+def test_stable_sentence_id_targets_second_identical_sentence():
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = "# Draft\\n\\nRepeated sentence.\\n\\nRepeated sentence."
+    items = article_sentences(article)
+    first_id = sentence_identity(1, items[0])
+    second_id = sentence_identity(2, items[1])
+
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 2,
+            "sentence_id": second_id,
+            "original_text": "Repeated sentence.",
+            "replacement_text": "Corrected second occurrence.",
+            "reason": "The second occurrence is replaced using its stable sentence ID.",
+        }]},
+        actionable_findings=[
+            {
+                "finding_number": 1,
+                "sentence_id": first_id,
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+            {
+                "finding_number": 2,
+                "sentence_id": second_id,
+                "verdict": "unsupported",
+                "sentence": "Repeated sentence.",
+            },
+        ],
+    )
+
+    assert revised == (
+        "# Draft\\n\\nRepeated sentence.\\n\\nCorrected second occurrence."
+    )
+    assert count == 1
