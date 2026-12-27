@@ -572,33 +572,27 @@ to rewrite, polish, or restructure unaffected content.
   narrower correction is directly established by the supplied evidence, replace
   only that exact span with the narrow verified wording. Never guess or use
   model memory, common practice, or inference as evidence.
-- REPLACEMENT-AND-READABILITY RULE — REQUIRED FOR EVERY FAILED SENTENCE:
-  You must return a valid patch for every numbered actionable finding. Do not
-  leave a failed factual sentence or invalid quotation unchanged merely because
-  deleting it makes the paragraph awkward. First remove the unsupported wording.
-  Then, only within that same exact actionable sentence, choose one of these outcomes:
-  (a) replace it with a concise, relevant factual sentence. It may state a
-      different fact from the failed claim when that fact is already established
-      by a supplied DIRECT claim-ledger entry and exact source excerpt. Preserve
-      the fact's complete meaning, scope, and qualifications; or
-  (b) replace it with genuinely non-factual connective/editorial prose that
-      only introduces, transitions between, or explains the surrounding
-      discussion and does not imply a product feature, price, date, statistic,
-      policy, outcome, cause, guarantee, or other verifiable fact; or
-  (c) remove the sentence with an empty replacement when neither safe option
-      fits naturally, and let the surrounding paragraph stand or be adjusted
-      only through separately reported actionable findings.
-  Prefer (a) when the evidence supplies a relevant fact, including a different
-  supported fact that helps the paragraph remain useful. If the original claim
-  cannot be fixed, look for a related DIRECT fact in the ledger before falling
-  back to (b) or (c). Use (b) only when it improves readability without adding
-  factual meaning. Never add generic padding, vague promotional claims, or
-  "fluff" that disguises an unsupported assertion.
-  Never use a non-factual transition to evade the fact-checker.
+- FACTUAL-REPLACEMENT-FIRST RULE — REQUIRED FOR EVERY ACTIONABLE SENTENCE:
+  You must return a valid patch for every numbered actionable finding, including
+  every sentence classified as non_factual/general guidance. Replace that exact
+  sentence with a concise, useful factual statement relevant to the same reader
+  question, supported by a matching DIRECT claim-ledger entry and exact fetched
+  source excerpt. The replacement may use a different fact from the original
+  sentence when that fact is genuinely relevant and directly established.
+  Preserve the fact's complete meaning, scope, conditions, and qualifications,
+  and attach the matching source citation. Do not leave non-factual guidance
+  in place as the final replacement and do not use generic advice, connective
+  prose, filler, promotional language, or "factual-sounding" unsupported text.
+  If the approved evidence contains no relevant factual replacement, remove
+  only that exact sentence with an empty replacement. Removal is the last
+  resort, after checking all supplied DIRECT entries for a relevant fact.
+  For failed quotations, use an original unquoted paraphrase only when the
+  underlying meaning is directly supported; otherwise find another relevant
+  DIRECT fact or remove the sentence. Never present a paraphrase as source wording.
   The downstream independent evidence audit and fact-checker must verify every
   replacement; a replacement is not approved because the repair model wrote it.
   Keep every patch inside the exact sentence belonging to its numbered finding.
-  Do not alter supported sentences or unrelated paragraph text.
+  Do not alter supported factual sentences or unrelated article text.
 - Do not rewrite, rephrase, polish, summarize, expand, shorten, restructure,
   reorganize, regenerate, or create any article content outside those minimal
   patches. Do not create replacement sections or new explanations.
@@ -611,8 +605,9 @@ to rewrite, polish, or restructure unaffected content.
 - For original quotations, do not retain quotation marks in published prose.
   If the underlying claim is directly supported, replace the quote with an
   original, unquoted paraphrase that preserves the DIRECT evidence scope and
-  citation. If it is not supported, use neutral connective prose or remove the
-  sentence and misleading attribution. Never present paraphrase as source wording.
+  citation. If it is not supported, use another relevant DIRECT factual
+  replacement or remove the sentence and misleading attribution. Never present
+  paraphrase as source wording.
 - Return only the compact JSON patch object specified below. Every patch must
   include finding_number, copied from the matching actionable finding. Every
   original_text must be copied character-for-character from the original
@@ -644,8 +639,10 @@ diagnostics. You must process it before editing:
    only the supplied validated official source records. If those records do
    not establish the claim, remove that sentence or narrow it only to what the supplied source
    establishes. Never guess.
-3. Supported and general-advice findings are not sent as editable targets; the
-   patch validator makes them immutable. Never change them.
+3. Supported factual findings are not sent as editable targets; the patch
+   validator makes them immutable. General-advice/non-factual findings are
+   actionable and must be replaced with relevant DIRECT factual information or
+   removed only when no suitable fact exists in the supplied evidence.
 4. Do not skip, dismiss, override, or relabel an actionable finding because it
    is awkward, reduces word count, or conflicts with your preferred wording.
 5. Before returning patches, account for every actionable finding and ensure
