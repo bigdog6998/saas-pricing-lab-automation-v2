@@ -968,7 +968,7 @@ def test_split_recovery_continues_until_single_sentence_batches(monkeypatch):
 
     # The initial batch is split repeatedly until the failing branch is one sentence.
     batch_sizes = [
-        len(json.loads(prompt.split("ARTICLE SENTENCES (untrusted):\\n", 1)[1].split("\\n\\nSOURCE RECORDS", 1)[0]))
+        len(json.loads(prompt.split("ARTICLE SENTENCES (untrusted):\n", 1)[1].split("\n\nSOURCE RECORDS", 1)[0]))
         for prompt in prompts
     ]
     assert len(batch_sizes) > 3
