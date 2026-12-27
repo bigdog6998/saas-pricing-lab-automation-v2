@@ -398,7 +398,7 @@ def build_fact_check_report(article, evidence_audit, research_record):
         "repair_instructions": [
             "Process every unsupported or uncertain finding, including misclassified factual claims and quotation-integrity failures, with a targeted repair patch; do not return a rewritten article.",
             "Every failed sentence must be corrected: prefer a relevant DIRECT-evidence fact, otherwise use genuinely neutral non-factual connective prose, otherwise remove the failed wording. Never leave a failed claim unchanged.",
-            "A quotation may remain only when its complete wording and attribution exactly match the same fetched source and matching DIRECT ledger excerpt; otherwise remove it.",
+            "Published prose must not retain direct quotations: convert a supported underlying claim into an original, cited paraphrase, or use neutral prose/remove it when unsupported.",
             "Patch only the smallest exact span inside the exact actionable sentence. Preserve every other character and all supported content.",
             "Do not try to fix reviewer coverage, duplicate-record, or audit-integrity errors by rewriting article prose; unresolved audit failures remain blocking.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",
