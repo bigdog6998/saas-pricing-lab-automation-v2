@@ -154,7 +154,33 @@ def _summarize_source_quality_audit(audit):
 
     contradictions = audit.get("contradictions", [])
     if contradictions:
-        reasons.append(f"pricing_contradictions={len(contradictions)}")
+        # Include actionable, body-free detail so a blocked run can be
+        # diagnosed without downloading or logging fetched publisher text.
+        details = []
+        for item in contradictions[:5]:
+            if not isinstance(item, dict):
+                continue
+            plan = str(item.get("plan", "unknown"))[:80]
+            currency = str(item.get("currency", ""))[:8]
+            period = str(item.get("billing_period", "unspecified"))[:24]
+            scope = str(item.get("product_scope", "unknown"))[:160]
+            amounts = item.get("amounts", [])
+            safe_amounts = [
+                str(amount)[:32] for amount in amounts[:8]
+            ] if isinstance(amounts, list) else []
+            urls = item.get("source_urls", [])
+            safe_urls = [
+                str(url)[:500] for url in urls[:5]
+            ] if isinstance(urls, list) else []
+            details.append(
+                f"plan={plan}; currency={currency}; period={period}; "
+                f"scope={scope}; amounts={','.join(safe_amounts)}; "
+                f"sources={','.join(safe_urls)}"
+            )
+        reasons.append(
+            f"pricing_contradictions={len(contradictions)}"
+            + (": " + " | ".join(details) if details else "")
+        )
 
     pricing = audit.get("pricing_verification", {})
     if isinstance(pricing, dict):
