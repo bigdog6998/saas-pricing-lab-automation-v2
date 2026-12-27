@@ -7,6 +7,7 @@ claim-appropriate source-quality review.
 import hashlib
 import ipaddress
 import os
+import re
 from urllib.parse import parse_qs, urlparse
 
 from google import genai
@@ -27,7 +28,8 @@ MAX_DISCOVERY_CANDIDATES = 30
 MAX_DISCOVERY_ATTEMPTS = 3
 MAX_DISCOVERY_PROVENANCE_RECORDS = MAX_DISCOVERY_CANDIDATES * MAX_DISCOVERY_ATTEMPTS
 BLOCKED_DISCOVERY_HOSTS = {
-    "google.com", "googleusercontent.com", "bing.com", "search.yahoo.com",
+    "google.com", "googleusercontent.com", "vertexaisearch.cloud.google.com",
+    "bing.com", "search.yahoo.com",
     "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
     "pinterest.com", "youtube.com", "youtu.be",
 }
@@ -141,8 +143,8 @@ def _publisher_urls_from_grounding_text(response_text, publisher_domains):
     allowed = set(publisher_domains)
     found = []
     seen_urls = set()
-    for match in re.findall(r"https://[^\\s<>\\\"']+", response_text):
-        candidate = match.rstrip(".,;:!?)\\]}")
+    for match in re.findall(r"https://\S+", response_text):
+        candidate = match.rstrip(".,;:!?)]}")
         try:
             parsed = validate_discovered_source_url(candidate)
         except (TypeError, ValueError):
