@@ -210,16 +210,18 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
         issue_codes = diagnostics_by_record.get(index, [])
         finding["failure_issue_codes"] = issue_codes
-        if any(
+        quote_failure = any(
             code in issue_codes
             for code in (
                 "quote_integrity_failure",
                 "quote_not_found_in_source",
                 "supported_missing_source_or_quote",
             )
-        ):
+        )
+        misclassified_fact = "factual_claim_mislabeled_non_factual" in issue_codes
+        if quote_failure:
             finding["issue_type"] = "quote_integrity_failure"
-        elif "factual_claim_mislabeled_non_factual" in issue_codes:
+        elif misclassified_fact:
             finding["issue_type"] = "misclassified_factual_claim"
         else:
             finding["issue_type"] = {
@@ -228,15 +230,33 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 "uncertain": "insufficient_or_ambiguous_evidence",
                 "non_factual": "editorial_advice",
             }[verdict]
+        actionable_failure = (
+            quote_failure
+            or misclassified_fact
+            or verdict in {"unsupported", "uncertain"}
+        )
         finding["repair_action"] = (
-            "preserve"
+            "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+            if actionable_failure
+            else "preserve"
             if verdict == "supported"
             else "retain_only_without_vendor_assertion"
-            if verdict == "non_factual"
-            else "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
         )
 
-        if verdict == "supported":
+        if quote_failure:
+            finding["instruction"] = (
+                "FIX THIS EXACT SENTENCE OR QUOTATION: remove direct quotation marks from published prose. "
+                "If the underlying meaning is directly supported, replace it with an original, unquoted paraphrase "
+                "and the matching citation. Otherwise use a verified DIRECT replacement fact, neutral connective "
+                "prose, or remove it. Never guess or present paraphrase as source wording."
+            )
+        elif misclassified_fact:
+            finding["instruction"] = (
+                "FIX THIS EXACT SENTENCE: it was labelled non_factual but the auditor detected a factual assertion. "
+                "Verify it against a matching DIRECT ledger entry and fetched source. Replace it with that supported "
+                "fact, neutral connective prose with no factual implication, or remove it."
+            )
+        elif verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
         elif verdict == "non_factual":
             finding["instruction"] = "KEEP AS GENERAL ADVICE only when it makes no vendor or product assertion; genuine neutral advice is not a repair defect."
