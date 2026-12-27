@@ -610,3 +610,27 @@ def test_citation_integrity_rejects_case_changed_source_excerpt():
         "quote": "the Pro plan costs $20 per month",
     }]}
     assert citation_integrity_assistant(audit, data)["status"] == "blocked"
+
+def test_source_quality_summary_reports_exact_pricing_conflict_details():
+    from src.research_pipeline import _summarize_source_quality_audit
+
+    summary = _summarize_source_quality_audit({
+        "status": "review",
+        "contradictions": [{
+            "plan": "Professional",
+            "currency": "$",
+            "billing_period": "monthly",
+            "product_scope": "vendor.example/pricing",
+            "amounts": [90.0, 450.0],
+            "source_urls": [
+                "https://vendor.example/pricing/sales",
+                "https://vendor.example/pricing/content",
+            ],
+        }],
+    })
+    assert "pricing_contradictions=1" in summary
+    assert "plan=Professional" in summary
+    assert "amounts=90,450" in summary
+    assert "https://vendor.example/pricing/sales" in summary
+    assert "https://vendor.example/pricing/content" in summary
+    assert "source text" not in summary.lower()
