@@ -791,3 +791,45 @@ def test_discovery_rejects_impossible_diversity_targets(
             target_domains=target_domains,
             target_independent_domains=target_independent_domains,
         )
+
+
+
+def test_grounding_redirect_host_is_not_followed_but_response_url_is_accepted_for_matching_domain():
+    redirect = (
+        "https://vertexaisearch.cloud.google.com/"
+        "grounding-api-redirect/AUZIYQH-example-token"
+    )
+    with pytest.raises(ValueError):
+        source_discovery._grounded_publisher_url(redirect)
+
+    web = SimpleNamespace(
+        uri=redirect,
+        title="techcrunch.com",
+        domain=None,
+    )
+    domain = source_discovery._grounding_publisher_domain(web)
+    assert domain == "techcrunch.com"
+    urls = source_discovery._publisher_urls_from_grounding_text(
+        "Publisher: https://techcrunch.com/research/saas-pricing",
+        {domain},
+    )
+    assert urls == ["https://techcrunch.com/research/saas-pricing"]
+
+
+def test_grounding_response_url_must_match_metadata_domain_and_pass_https_validation():
+    urls = source_discovery._publisher_urls_from_grounding_text(
+        (
+            "https://attacker.example/fake "
+            "https://techcrunch.com/real "
+            "http://techcrunch.com/insecure "
+            "https://127.0.0.1/private"
+        ),
+        {"techcrunch.com"},
+    )
+    assert urls == ["https://techcrunch.com/real"]
+
+
+def test_grounding_domain_hint_rejects_non_domain_titles():
+    assert source_discovery._grounding_publisher_domain(
+        SimpleNamespace(domain=None, title="Pricing research result")
+    ) is None
