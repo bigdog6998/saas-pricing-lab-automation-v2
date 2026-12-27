@@ -280,3 +280,91 @@ def test_readiness_recovery_rejects_malformed_plain_text(monkeypatch):
         )
 
     assert fake_client.closed is True
+
+
+
+def test_missing_evidence_sections_are_recovered_before_readiness(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class RecoveryResponse:
+        text = (
+            "## Features and Limitations\\n"
+            "The supplied sources document the listed features; no additional "
+            "limitations are stated.\\n"
+            "## Missing Information\\n"
+            "The sources do not state contract-specific enterprise terms.\\n"
+            "## Conflicting Information\\n"
+            "No conflicting statements were identified in the supplied evidence.\\n"
+            "## General Observations\\n"
+            "The documented plans can be compared using the published terms."
+        )
+
+    fake_client = FakeClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+    monkeypatch.setattr(
+        gemini_research,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (RecoveryResponse(), "gemini-test"),
+    )
+
+    original = (
+        "## Source-Based Findings\\nVerified source-backed findings.\\n"
+        "## Pricing and Plans\\nVerified pricing.\\n"
+        "## Research Readiness\\nDecision: READY\\n"
+        "Core questions covered: plan pricing\\nCritical gaps: none"
+    )
+    result = gemini_research.complete_missing_evidence_sections(
+        original,
+        "Fetched source evidence.",
+    )
+
+    assert result.index("## Features and Limitations") < result.index("## Research Readiness")
+    assert result.index("## Missing Information") < result.index("## Research Readiness")
+    assert result.index("## Conflicting Information") < result.index("## Research Readiness")
+    assert result.index("## General Observations") < result.index("## Research Readiness")
+    assert "Verified pricing." in result
+    assert fake_client.closed is True
+
+
+def test_missing_evidence_section_recovery_skips_complete_brief(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    complete = (
+        "## Features and Limitations\\nFeatures.\\n"
+        "## Missing Information\\nNot stated.\\n"
+        "## Conflicting Information\\nNo conflicts identified.\\n"
+        "## General Observations\\nEvidence-based observation."
+    )
+    assert gemini_research.complete_missing_evidence_sections(
+        complete,
+        "Fetched source evidence.",
+    ) == complete
+
+
+def test_missing_evidence_section_recovery_rejects_incomplete_model_output(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    class IncompleteResponse:
+        text = "## Features and Limitations\\nSupported features only."
+
+    fake_client = FakeClient("test-key")
+    monkeypatch.setattr(
+        gemini_research.genai,
+        "Client",
+        lambda api_key, **kwargs: fake_client,
+    )
+    monkeypatch.setattr(
+        gemini_research,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (IncompleteResponse(), "gemini-test"),
+    )
+
+    with pytest.raises(ValueError, match="every missing research section"):
+        gemini_research.complete_missing_evidence_sections(
+            "## Source-Based Findings\\nEvidence.",
+            "Fetched source evidence.",
+        )
+    assert fake_client.closed is True
