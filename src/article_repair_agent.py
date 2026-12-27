@@ -242,7 +242,9 @@ def _repair_response_diagnostics(response, article_text):
 
 
 
-def _apply_repair_patches(article, payload, actionable_findings=None):
+def _apply_repair_patches(
+    article, payload, actionable_findings=None, validated_finding_numbers=None
+):
     """Apply each exact, non-overlapping patch that passes its numbered FIX target."""
     if not isinstance(payload, dict) or set(payload) != {"patches"}:
         raise ValueError("Repair agent returned an invalid patch document.")
@@ -267,6 +269,8 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
         targets[item["finding_number"]] = item["sentence"]
     validated = []
     validated_numbers = set()
+    if validated_finding_numbers is not None and not isinstance(validated_finding_numbers, set):
+        raise ValueError("Repair agent patch-coverage output must be a set.")
     occupied = []
     rejected_count = 0
     first_rejection_message = None
@@ -360,6 +364,8 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
     revised = article
     for first, end, replacement in sorted(validated, reverse=True):
         revised = revised[:first] + replacement + revised[end:]
+    if validated_finding_numbers is not None:
+        validated_finding_numbers.update(validated_numbers)
     return revised, len(validated)
 
 
@@ -754,8 +760,12 @@ LEDGER CONSTRAINTS:
         except json.JSONDecodeError as error:
             raise RuntimeError("Repair agent did not return valid JSON patches.") from error
         try:
+            validated_numbers = set()
             revised, patch_count = _apply_repair_patches(
-                article, patch_payload, actionable_findings=actionable_findings
+                article,
+                patch_payload,
+                actionable_findings=actionable_findings,
+                validated_finding_numbers=validated_numbers,
             )
         except ValueError as error:
             target_by_number = {
