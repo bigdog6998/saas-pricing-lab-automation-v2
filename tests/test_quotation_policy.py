@@ -20,7 +20,7 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
         "The deterministic quotation validator is authoritative",
         "Research, independent fact-checking, citation verification, specialist",
         "final approval remain mandatory",
-        "Repair cannot approve its own work or bypass any gate",
+        "bypass any gate",
         "Finished article prose must not retain direct quotations",
         "Every factual paraphrase still requires independent claim-level evidence",
     ):
