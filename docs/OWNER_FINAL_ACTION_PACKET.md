@@ -73,6 +73,7 @@ Do not invent an owner's legal identity, address, jurisdiction, privacy practice
 Only after the preceding gates are complete:
 
 - [ ] Review the exact operating cadence. The six-hour cron is configured but skipped by default. Only set `SIX_HOUR_AUTOMATION_ENABLED=true` after all launch gates are complete. It is one run every six hours (UTC), not a promise that an article will be produced every run.
+- [ ] Pass a controlled live Gemini research/writing rehearsal before staging validation. The first owner-approved isolated run, [#112](https://github.com/bigdog6998/saas-pricing-lab-automation-v2/actions/runs/52065133714), completed research and drafting but failed the final evidence/fact-check gates; do not mark this gate complete. Any further paid live rehearsal requires separate owner approval.
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
 - [x] Set the local Gemini usage caps for four article runs/day plus 25% headroom: 100 request attempts/day, 3,100/month, 2,500,000 input characters/request, 8,000,000/day, and 248,000,000/month. Each retry/fallback attempt counts. Limits fail closed before network I/O. These are engineering estimates, not dollar or provider-token quotas; actual Google billing and provider quotas must still be monitored.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
