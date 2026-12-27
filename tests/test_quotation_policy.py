@@ -14,7 +14,7 @@ def test_shared_no_direct_quotation_contract_covers_all_pipeline_roles():
         "clickable citation to the matching source",
         "Ledger excerpts are internal evidence only.",
         "carefully paraphrase a claim",
-        "official source and matching DIRECT claim-ledger excerpt",
+        "matching validated official source and matching DIRECT ledger entry",
         "repair stage MUST re-read the complete ORIGINAL ARTICLE",
         "The deterministic quotation validator is authoritative",
         "Research, independent fact-checking, citation verification, specialist",
