@@ -1459,7 +1459,7 @@ def test_coverage_mismatch_retries_only_the_affected_batch_once(monkeypatch):
         research_record(),
     )
 
-    assert calls == ["\\n".join(sentences), "\\n".join(sentences)]
+    assert calls == ["\n".join(sentences), "\n".join(sentences)]
     assert results[0]["passed"] is True
     assert results[0]["coverage_missing_count"] == 0
     assert len(results[0]["sentences"]) == 2
