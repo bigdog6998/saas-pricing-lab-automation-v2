@@ -535,8 +535,9 @@ REPAIR-SPECIFIC ORIGINAL-QUOTATION REPAIR RULE — STRICT:
   paraphrase that preserves the exact scope, conditions, and qualifications,
   and retain a clickable citation to the verified source.
 - If the underlying claim is not directly supported, or its source/meaning
-  cannot be established, replace it with relevant neutral connective prose
-  that adds no factual claim, or remove the sentence and misleading attribution.
+  cannot be established, replace it with another relevant factual statement
+  supported by a matching DIRECT ledger entry and exact fetched source, or
+  remove the sentence and misleading attribution when no suitable fact exists.
 - Never reconstruct, invent, or paraphrase source wording inside quotation marks.
   Never introduce a new quotation. Never turn a DIRECT ledger excerpt into a
   published quotation.
@@ -621,8 +622,8 @@ to rewrite, polish, or restructure unaffected content.
   a supported or general-advice sentence.
 - Because this prompt is invoked only when actionable findings exist, return
   one or more valid targeted patches that collectively address EVERY numbered
-  actionable finding. If no DIRECT factual replacement exists, use useful neutral
-  non-factual connective prose or remove the failed sentence. Do not return an
+  actionable finding. If no relevant DIRECT factual replacement exists after
+  checking the supplied evidence, remove the failed sentence. Do not return an
   empty patches array while actionable findings remain. Do not return the
   original article, a revised article, a section, a summary, or commentary.
 - An unresolved finding must remain a failure for the independent downstream
