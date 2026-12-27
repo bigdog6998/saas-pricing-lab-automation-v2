@@ -50,6 +50,8 @@ def test_multiple_sites_share_global_caps_and_keep_site_attribution(monkeypatch,
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     assert saved["days"][day]["requests"] == 2
     assert set(saved["sites"]) == {"site-one", "site-two"}
+
+
 @pytest.mark.parametrize("site_id", ["", "UPPERCASE", "../other", "site with spaces", "x" * 65])
 def test_invalid_site_identifier_fails_closed(monkeypatch, tmp_path, site_id):
     path = ledger_file(tmp_path)
@@ -144,6 +146,7 @@ def test_daily_request_limit_blocks_before_ledger_write(monkeypatch, tmp_path):
 
     assert path.read_text(encoding="utf-8") == before
 
+
 def test_daily_input_character_limit_blocks_before_ledger_write(monkeypatch, tmp_path):
     from src import ai_controls
 
@@ -167,6 +170,7 @@ def test_monthly_request_limit_is_enforced(monkeypatch, tmp_path):
     reserve_gemini_request("model-a", "first")
     with pytest.raises(GeminiBudgetExceeded, match="global monthly request limit"):
         reserve_gemini_request("model-a", "second")
+
 
 def test_per_request_character_limit_is_enforced(monkeypatch, tmp_path):
     from src import ai_controls
