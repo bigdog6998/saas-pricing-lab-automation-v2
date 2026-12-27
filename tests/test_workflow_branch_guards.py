@@ -61,6 +61,9 @@ def test_six_hour_schedule_is_present_but_disabled_by_default():
     check_job = workflow.split("  check:", 1)[1].split("\n  ", 1)[0]
     assert "timeout-minutes: 330" in check_job
     assert "six-hour slot bounded" in check_job
+    runner_step = _step_block(workflow, "Run safe starter")
+    assert "timeout-minutes: 300" in runner_step
+    assert "recovery/artifact steps" in runner_step
     assert "vars.SIX_HOUR_AUTOMATION_ENABLED == 'true'" in workflow
     assert "if: (github.event_name != 'schedule' ||" in workflow
 
