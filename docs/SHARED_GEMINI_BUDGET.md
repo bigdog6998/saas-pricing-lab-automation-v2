@@ -48,3 +48,10 @@ Do not copy this repository into several independent repositories and assume the
 ## Safe verification
 
 Run the normal test suite with `python -m pytest -q`. The unit tests use temporary local ledgers and fake clients; they do not call Gemini or the website. The read-only report can be run with `python -m src.gemini_usage_report` after the ledger has been restored locally.
+
+
+## Permanent run-throughput behavior
+
+The application does not enforce local Gemini request-count or input-character quotas. The shared ledger records usage for visibility only. Transient Gemini API/network failures are retried until a request succeeds or the service returns a non-retryable error; the retry delay backs off to a stable ceiling, but there is no attempt-count ceiling. Failed article jobs with valid checkpoints remain eligible for later automatic retry rather than being permanently exhausted after a fixed number of attempts. The in-memory article queue no longer has a fixed 120-job ceiling.
+
+Technical and safety boundaries remain intentionally enforced: Google model/API quotas and maximum context/output sizes, per-request network timeouts, GitHub Actions maximum runtime, input/file-size validation, URL/domain validation, duplicate-topic checks, evidence sufficiency and factual audits, stop-switch checks, and the disabled WordPress publishing/update/outreach gates. These are service, security, data-integrity, or quality constraints—not local spending quotas. A run can still stop at the GitHub Actions job timeout or if the provider returns a permanent error.
