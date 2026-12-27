@@ -74,7 +74,7 @@ Only after the preceding gates are complete:
 
 - [ ] Review the exact operating cadence. The six-hour cron is configured but skipped by default. Only set `SIX_HOUR_AUTOMATION_ENABLED=true` after all launch gates are complete. It is one run every six hours (UTC), not a promise that an article will be produced every run.
 - [ ] Confirm alert destinations, stop conditions, retry behavior, and backup failure behavior.
-- [ ] Resolve the Gemini local-cap policy before launch. The current code and `SHARED_GEMINI_BUDGET.md` record requests/input characters but enforce **no local request-count or input-character caps**. This conflicts with the older 160/day and 3,200/month statement; those limits are not currently enforced. Do not enable the schedule until the owner explicitly chooses the policy. Provider quotas and billing controls remain separate.
+- [x] Set the local Gemini usage caps for four article runs/day plus 25% headroom: 100 request attempts/day, 3,100/month, 2,500,000 input characters/request, 8,000,000/day, and 248,000,000/month. Each retry/fallback attempt counts. Limits fail closed before network I/O. These are engineering estimates, not dollar or provider-token quotas; actual Google billing and provider quotas must still be monitored.
 - [ ] Confirm the exact approved action scope: research only, staging drafts, production publishing, old-content updates, IndexNow, and outreach are separate permissions.
 - [ ] Give a distinct final approval before setting the schedule activation variable, enabling staging drafts, or enabling production publishing. Production publishing additionally requires a manual `workflow_dispatch` on `main` with both `confirm_automation_run=true` and `confirm_production_publish=true` in the same run, both `ALLOW_AUTOPUBLISH` and `ALLOW_PRODUCTION_PUBLISHING` repository variables set to `true`, and protected production credentials. Scheduled runs cannot publish publicly. Production content updates remain unimplemented and disabled.
 
@@ -86,4 +86,4 @@ Only after the preceding gates are complete:
 - Auto-updates and outreach: disabled/not implemented.
 - Six-hour cron: configured; scheduled processing is skipped unless `SIX_HOUR_AUTOMATION_ENABLED=true`. No activation was performed by PR #299 or this documentation update.
 - IndexNow: disabled by default.
-- Gemini usage ledger: records attempted requests and input characters, but currently imposes no local caps. The 160/day and 3,200/month figures are not enforced by the current code. Resolve the policy before activation and monitor actual Google provider quotas and billing separately.
+- Gemini usage ledger: enforces 100 attempts/day and 3,100/month, plus 2.5M input characters/request, 8M/day, and 248M/month. These are estimates for four runs/day plus 25% headroom, not provider-billed token or dollar limits. Monitor actual Google quotas and billing separately.
