@@ -1348,3 +1348,66 @@ def test_incremental_audit_preserves_fresh_coverage_integrity_counts(monkeypatch
     assert result["coverage_unexpected_count"] == 1
     assert result["coverage_duplicate_count"] == 0
     assert "sentence coverage" in result["errors"][0]
+
+
+
+def test_incremental_audit_rechecks_previously_non_factual_guidance(monkeypatch):
+    sentence = "Compare the plans before choosing."
+    observed = {}
+
+    def fake_audit(article, research, preflight_report=None, audit_stage="independent_fact_check"):
+        observed["article"] = article
+        observed["audit_stage"] = audit_stage
+        return {
+            "passed": True,
+            "errors": [],
+            "sentence_count": 1,
+            "reviewed_count": 1,
+            "supported_count": 1,
+            "non_factual_count": 0,
+            "failure_diagnostics": [],
+            "failure_issue_counts": {},
+            "coverage_missing_count": 0,
+            "coverage_unexpected_count": 0,
+            "coverage_duplicate_count": 0,
+            "audit_duplicate_sentence_count": 0,
+            "model": "fresh-auditor",
+            "sentences": [{
+                "text": sentence,
+                "verdict": "supported",
+                "source_url": SOURCE_URL,
+                "quote": "The Basic plan costs $10 per month.",
+                "reason": "Replacement sentence is directly supported.",
+            }],
+        }
+
+    monkeypatch.setattr(evidence_assistant, "audit_article_claims", fake_audit)
+    previous = {
+        "passed": False,
+        "errors": [],
+        "coverage_missing_count": 0,
+        "coverage_unexpected_count": 0,
+        "coverage_duplicate_count": 0,
+        "audit_duplicate_sentence_count": 0,
+        "failure_diagnostics": [],
+        "sentences": [{
+            "text": sentence,
+            "verdict": "non_factual",
+            "source_url": "",
+            "quote": "",
+            "reason": "Previously classified as general guidance.",
+        }],
+    }
+
+    result = evidence_assistant.audit_article_claims_incremental(
+        sentence,
+        research_record(),
+        previous,
+    )
+
+    assert observed["article"] == sentence
+    assert observed["audit_stage"] == "post_repair_evidence_audit"
+    assert result["passed"] is True
+    assert result["reused_sentence_count"] == 0
+    assert result["rechecked_sentence_count"] == 1
+    assert result["sentences"][0]["verdict"] == "supported"
