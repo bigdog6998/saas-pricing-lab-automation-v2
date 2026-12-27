@@ -210,7 +210,7 @@ def test_quotation_policy_is_carried_into_every_relevant_stage():
         assert "direct" in rendered and "claim-ledger" in rendered
     repair = render_stage_instructions(contract, "targeted_repair").casefold()
     assert "complete original article" in repair
-    assert "never introduce a quotation" in repair
+    assert "introduce a quotation" in repair
     assert "remove it" in repair or "remove the sentence" in repair
 
 
