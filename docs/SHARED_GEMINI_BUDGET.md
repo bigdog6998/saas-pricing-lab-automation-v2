@@ -47,8 +47,7 @@ Do not copy this repository into several independent repositories and assume the
 - A hard runner termination can prevent artifact upload. Keep the last completed artifact and use the explicit initialization gate only after investigating the missing history.
 - GitHub concurrency serializes this repository's participating workflows; it does not coordinate other repositories, local computers, or external applications.
 - A Gemini request launched manually from a local checkout updates only that checkout's ledger; it does not automatically merge its counters into the GitHub Actions artifact. Do not run local Gemini diagnostics or article jobs concurrently with Actions, and do not treat the local report as the repository-wide total. Prefer the explicitly confirmed GitHub Actions diagnostics so requests participate in the shared artifact/concurrency contract.
-- The ledger counts attempted requests and input characters, not token usage, provider charges, or Search Grounding calls made outside this SDK path.
-- The ledger records attempted requests and input characters and enforces the limits above. It does not measure provider-billed tokens, dollar charges, or Search Grounding calls made outside this SDK path. Monitor actual Google usage and billing separately; local caps do not raise provider quotas or guarantee API availability.
+- The ledger counts attempted requests and input characters and enforces the limits above. It does not measure provider-billed tokens, dollar charges, or Search Grounding calls made outside this SDK path. Monitor actual Google usage and billing separately; local caps do not raise provider quotas or guarantee API availability.
 - The current article-pipeline smoke test remains manual and temporary-storage-only. It does not publish, create WordPress drafts, or activate a schedule.
 - No production schedule, public publishing, WordPress write permission, or automatic updates are enabled by this work.
 
