@@ -33,6 +33,11 @@ on:
         required: false
         type: boolean
         default: false
+      confirm_staging_draft:
+        description: "Approve one staging-only draft from this manual article run; does not enable scheduled drafts"
+        required: false
+        type: boolean
+        default: false
       confirm_production_publish:
         description: "Separately approve public production publishing for this one manual article run"
         required: false
@@ -104,7 +109,9 @@ jobs:
       # SIX_HOUR_AUTOMATION_ENABLED repository variable; manual runs require
       # confirm_automation_run on main. Push/PR safety checks never process jobs.
       AUTOMATION_ENABLED: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) }}
-      ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' }}
+      # A manual staging-draft confirmation grants this run only. Scheduled
+      # drafts still require the persistent owner-controlled repository variable.
+      ALLOW_WORDPRESS_DRAFTS: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true' && vars.ALLOW_WORDPRESS_DRAFTS == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && (vars.ALLOW_WORDPRESS_DRAFTS == 'true' || inputs.confirm_staging_draft == true))) }}
       # Production publishing is opt-in through BOTH repository variables.
       # Missing variables remain false; no live publishing is enabled by this change.
       ALLOW_AUTOPUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true && inputs.confirm_production_publish == true && vars.ALLOW_AUTOPUBLISH == 'true' && vars.ALLOW_PRODUCTION_PUBLISHING == 'true' }}
@@ -139,6 +146,7 @@ jobs:
         env:
           CONFIRM_AUTOMATION_RUN: ${{ inputs.confirm_automation_run }}
           CONFIRM_PRODUCTION_PUBLISH: ${{ inputs.confirm_production_publish }}
+          CONFIRM_STAGING_DRAFT: ${{ inputs.confirm_staging_draft }}
           INITIALIZE_STATE: ${{ inputs.initialize_state }}
           INITIALIZE_GEMINI_BUDGET: ${{ inputs.initialize_gemini_budget }}
           TEST_GEMINI_CONNECTION: ${{ inputs.test_gemini_connection }}
@@ -147,6 +155,14 @@ jobs:
           CONFIRM_DROPBOX_BACKUP: ${{ inputs.confirm_dropbox_backup }}
         run: |
           set -euo pipefail
+          if [ "$CONFIRM_STAGING_DRAFT" = "true" ] && [ "$CONFIRM_AUTOMATION_RUN" != "true" ]; then
+            echo "::error::A one-time staging draft requires an explicitly approved article-processing run in the same manual dispatch."
+            exit 1
+          fi
+          if [ "$CONFIRM_STAGING_DRAFT" = "true" ] && [ "$CONFIRM_PRODUCTION_PUBLISH" = "true" ]; then
+            echo "::error::A staging-only draft run cannot also approve public production publishing."
+            exit 1
+          fi
           if [ "$CONFIRM_PRODUCTION_PUBLISH" = "true" ] && [ "$CONFIRM_AUTOMATION_RUN" != "true" ]; then
             echo "::error::Production publishing approval requires a separately approved article-processing run in the same manual dispatch."
             exit 1
@@ -406,8 +422,8 @@ jobs:
         if: env.AUTOMATION_ENABLED == 'true'
         env:
           GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && secrets.GEMINI_API_KEY || '' }}
-          WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
-          WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_APP_PASSWORD || '' }}
+          WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && (vars.ALLOW_WORDPRESS_DRAFTS == 'true' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_draft == true)) && secrets.WP_USER || '' }}
+          WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && (vars.ALLOW_WORDPRESS_DRAFTS == 'true' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_draft == true)) && secrets.WP_APP_PASSWORD || '' }}
         run: |
           set -euo pipefail
           if [ "$ALLOW_AUTOPUBLISH" != "$ALLOW_PRODUCTION_PUBLISHING" ]; then
@@ -451,8 +467,8 @@ jobs:
         timeout-minutes: 300
         env:
           GEMINI_API_KEY: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && secrets.GEMINI_API_KEY || '' }}
-          WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_USER || '' }}
-          WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && vars.ALLOW_WORDPRESS_DRAFTS == 'true' && secrets.WP_APP_PASSWORD || '' }}
+          WP_USER: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && (vars.ALLOW_WORDPRESS_DRAFTS == 'true' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_draft == true)) && secrets.WP_USER || '' }}
+          WP_APP_PASSWORD: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.SIX_HOUR_AUTOMATION_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.confirm_automation_run == true)) && (vars.ALLOW_WORDPRESS_DRAFTS == 'true' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_draft == true)) && secrets.WP_APP_PASSWORD || '' }}
         run: python -m src.main
 
       - name: Test Gemini API connection without website actions

@@ -73,6 +73,11 @@ def test_article_processing_requires_explicit_manual_or_scheduled_activation():
     )
     assert "inputs.confirm_automation_run == true" in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
+    assert "confirm_staging_draft:" in workflow
+    assert "inputs.confirm_staging_draft == true" in workflow
+    assert "CONFIRM_STAGING_DRAFT:" in workflow
+    assert "A one-time staging draft requires an explicitly approved article-processing run" in workflow
+    assert "A staging-only draft run cannot also approve public production publishing." in workflow
     assert "INITIALIZE_STATE" in workflow
     assert "INITIALIZE_GEMINI_BUDGET" in workflow
     assert "State/budget initialization must be a separate manual run" in workflow
@@ -487,6 +492,8 @@ def test_main_workflow_scopes_credentials_to_authorized_operations():
         assert "inputs.confirm_automation_run == true" in wp_password
         assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in wp_user
         assert "vars.ALLOW_WORDPRESS_DRAFTS == 'true'" in wp_password
+        assert "inputs.confirm_staging_draft == true" in wp_user
+        assert "inputs.confirm_staging_draft == true" in wp_password
         assert "github.event_name != 'pull_request'" not in gemini
         assert "github.event_name != 'pull_request'" not in wp_user
 
