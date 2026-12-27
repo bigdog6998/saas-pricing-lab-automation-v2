@@ -166,7 +166,8 @@ def _summarize_source_quality_audit(audit):
             scope = str(item.get("product_scope", "unknown"))[:160]
             amounts = item.get("amounts", [])
             safe_amounts = [
-                str(amount)[:32] for amount in amounts[:8]
+                (format(amount, "g") if isinstance(amount, (int, float)) and not isinstance(amount, bool) else str(amount))[:32]
+                for amount in amounts[:8]
             ] if isinstance(amounts, list) else []
             urls = item.get("source_urls", [])
             safe_urls = [
