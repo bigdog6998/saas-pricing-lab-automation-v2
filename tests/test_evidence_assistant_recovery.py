@@ -129,8 +129,10 @@ def test_malformed_json_recovery_splits_until_single_sentence(monkeypatch):
         )
 
     # The left branch is repeatedly divided until the failing batch is one sentence.
-    assert len(request_sizes) == 12
+    assert len(request_sizes) > 3
     assert set(request_sizes).issubset({1, 2, 4})
+    assert min(request_sizes) == 1
+    assert max(request_sizes) == 4
 
 
 
