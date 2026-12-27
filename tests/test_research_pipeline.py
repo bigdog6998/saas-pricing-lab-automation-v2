@@ -2830,3 +2830,32 @@ def test_source_quality_summary_reports_blocked_injection_source_without_body():
     assert "prompt_injection_findings=1" in summary
     assert "https://publisher.example/article" in summary
     assert "SECRET PAGE BODY MUST NOT APPEAR" not in summary
+
+def test_stale_publisher_date_excludes_only_that_source_and_preserves_others():
+    records = [
+        {"source_url": "https://fresh.example/pricing", "content": "Fresh evidence."},
+        {"source_url": "https://stale.example/pricing", "content": "Old evidence."},
+        {"source_url": "https://other.example/report", "content": "Other evidence."},
+    ]
+    audit = {"pricing_verification": {
+        "stale_publisher_date_signal_sources": ["https://stale.example/pricing"]
+    }}
+    retained, excluded = research_pipeline._exclude_stale_publisher_date_sources(
+        records, audit
+    )
+    assert [item["source_url"] for item in retained] == [
+        "https://fresh.example/pricing", "https://other.example/report"
+    ]
+    assert excluded == ["https://stale.example/pricing"]
+
+
+def test_stale_publisher_date_with_no_flagged_sources_keeps_all_sources():
+    records = [{"source_url": "https://fresh.example/pricing"}]
+    retained, excluded = research_pipeline._exclude_stale_publisher_date_sources(
+        records, {"pricing_verification": {
+            "stale_publisher_date_signal_sources": []
+        }}
+    )
+    assert retained == records
+    assert excluded == []
+
