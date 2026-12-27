@@ -149,6 +149,22 @@ def build_fact_check_report(article, evidence_audit, research_record):
 
     findings = []
     finding_integrity_errors = []
+    diagnostics_by_record = {}
+    failure_diagnostics = evidence_audit.get("failure_diagnostics", [])
+    if isinstance(failure_diagnostics, list):
+        for diagnostic in failure_diagnostics:
+            if not isinstance(diagnostic, dict):
+                continue
+            record_index = diagnostic.get("audit_record_index")
+            issue_code = diagnostic.get("issue_code")
+            if (
+                isinstance(record_index, int)
+                and not isinstance(record_index, bool)
+                and record_index > 0
+                and isinstance(issue_code, str)
+                and issue_code.strip()
+            ):
+                diagnostics_by_record.setdefault(record_index, []).append(issue_code)
     for index, item in enumerate(reviewed, start=1):
         if not isinstance(item, dict):
             raise ValueError("Fact checker received a malformed sentence audit.")
@@ -192,32 +208,69 @@ def build_fact_check_report(article, evidence_audit, research_record):
                 f"Finding {index} remains {verdict} and cannot pass fact-check."
             )
 
-        finding["issue_type"] = {
-            "supported": "verified_fact",
-            "unsupported": "unsupported_fact",
-            "uncertain": "insufficient_or_ambiguous_evidence",
-            "non_factual": "editorial_advice",
-        }[verdict]
-        finding["repair_action"] = {
-            "supported": "preserve",
-            "unsupported": "remove_or_narrow_to_direct_evidence",
-            "uncertain": "verify_or_remove",
-            "non_factual": "retain_only_without_vendor_assertion",
-        }[verdict]
+        issue_codes = diagnostics_by_record.get(index, [])
+        finding["failure_issue_codes"] = issue_codes
+        quote_failure = any(
+            code in issue_codes
+            for code in (
+                "quote_integrity_failure",
+                "quote_not_found_in_source",
+                "supported_missing_source_or_quote",
+            )
+        )
+        misclassified_fact = "factual_claim_mislabeled_non_factual" in issue_codes
+        if quote_failure:
+            finding["issue_type"] = "quote_integrity_failure"
+        elif misclassified_fact:
+            finding["issue_type"] = "misclassified_factual_claim"
+        else:
+            finding["issue_type"] = {
+                "supported": "verified_fact",
+                "unsupported": "unsupported_fact",
+                "uncertain": "insufficient_or_ambiguous_evidence",
+                "non_factual": "editorial_advice",
+            }[verdict]
+        actionable_failure = (
+            quote_failure
+            or misclassified_fact
+            or verdict in {"unsupported", "uncertain"}
+        )
+        finding["repair_action"] = (
+            "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
+            if actionable_failure
+            else "preserve"
+            if verdict == "supported"
+            else "retain_only_without_vendor_assertion"
+        )
 
-        if verdict == "supported":
+        if quote_failure:
+            finding["instruction"] = (
+                "FIX THIS EXACT SENTENCE OR QUOTATION: remove direct quotation marks from published prose. "
+                "If the underlying meaning is directly supported, verify it against the matching DIRECT ledger entry "
+                "and fetched source, then replace it with an original, unquoted paraphrase and matching citation. "
+                "Otherwise use a verified DIRECT replacement fact, genuinely neutral connective/editorial prose, "
+                "or remove it. Never guess or present paraphrase as source wording."
+            )
+        elif misclassified_fact:
+            finding["instruction"] = (
+                "FIX THIS EXACT SENTENCE: it was labelled non_factual but the auditor detected a factual assertion. "
+                "Verify it against a matching DIRECT ledger entry and fetched source. Replace it with that supported "
+                "fact, neutral connective prose with no factual implication, or remove it."
+            )
+        elif verdict == "supported":
             finding["instruction"] = "KEEP: preserve the supported meaning and its qualifications; do not broaden the claim."
         elif verdict == "non_factual":
-            finding["instruction"] = "KEEP AS GENERAL ADVICE only if it does not imply a vendor or product fact."
+            finding["instruction"] = "KEEP AS GENERAL ADVICE only when it makes no vendor or product assertion; genuine neutral advice is not a repair defect."
         else:
             finding["instruction"] = (
-                "FIX THIS EXACT SENTENCE: use supplied official evidence to correct the claim. "
-                "If the original claim cannot be fixed, check whether another relevant "
-                "fact is directly established by a DIRECT ledger entry and exact source "
-                "excerpt. A replacement candidate in the auditor reason is only a hint; "
-                "verify it independently. Use that relevant fact if fully supported; "
-                "otherwise use safe non-factual connective wording or remove the claim. "
-                "Never guess or substitute an unrelated fact."
+                "FIX THIS EXACT SENTENCE: do not leave the failed wording unchanged. First seek a concise, relevant replacement "
+                "fact supported by a matching DIRECT ledger entry and the exact fetched source. If no suitable DIRECT fact exists, "
+                "replace the failed wording with genuinely neutral connective/editorial prose that adds no factual implication; "
+                "if neither is useful, remove the sentence. For quote failures, never retain direct quotation marks in published "
+                "prose. If the underlying claim is supported, replace the quote with an original, unquoted paraphrase that preserves "
+                "the DIRECT evidence scope and citation; otherwise use neutral prose or remove the sentence. Never present a paraphrase "
+                "as source wording. A replacement candidate in the auditor reason is only a hint and must be verified. "
+                "Never invent, infer, or reconstruct a fact or quotation."
             )
         findings.append(finding)
 
@@ -372,7 +425,9 @@ def build_fact_check_report(article, evidence_audit, research_record):
         "audit_issues": audit_issues,
         "audit_errors": audit_errors,
         "repair_instructions": [
-            "Process every unsupported or uncertain finding with the correction-only patch rules; do not return a rewritten article.",
+            "Process every unsupported or uncertain finding, including misclassified factual claims and quotation-integrity failures, with a targeted repair patch; do not return a rewritten article.",
+            "Every failed sentence must be corrected: prefer a relevant DIRECT-evidence fact, otherwise use genuinely neutral non-factual connective prose, otherwise remove the failed wording. Never leave a failed claim unchanged.",
+            "Published prose must not retain direct quotations: convert a supported underlying claim into an original, cited paraphrase, or use neutral prose/remove it when unsupported.",
             "Patch only the smallest exact span inside the exact actionable sentence. Preserve every other character and all supported content.",
             "Do not try to fix reviewer coverage, duplicate-record, or audit-integrity errors by rewriting article prose; unresolved audit failures remain blocking.",
             "Do not alter or expand a KEEP finding beyond what its cited evidence supports.",

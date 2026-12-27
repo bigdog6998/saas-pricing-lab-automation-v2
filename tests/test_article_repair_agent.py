@@ -274,7 +274,7 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert retry_settings[0]["max_attempts"] == 2
     assert retry_settings[0]["fallback_max_attempts"] == 1
     assert retry_settings[0]["allow_fallback"] is False
-    assert "CORRECTION-ONLY ROLE — NOT A SECOND WRITER" in prompts[0]
+    assert "BOUNDED SECOND-PASS REPAIR WRITER — TARGETED REPAIR, NOT A FULL-ARTICLE REWRITE" in prompts[0]
     assert "Do not rewrite, rephrase, polish, summarize, expand, shorten" in prompts[0]
     assert "REPLACEMENT-AND-READABILITY RULE" in prompts[0]
     assert "genuinely non-factual connective/editorial prose" in prompts[0]
@@ -282,13 +282,17 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
     assert "different fact from the failed claim" in prompts[0]
     assert "Replacement candidate:' hint" in prompts[0]
     assert "downstream independent evidence audit and fact-checker" in prompts[0]
-    assert "Return an empty patches array" in prompts[0]
+    assert "empty patches array" in prompts[0]
+    assert "actionable findings remain" in prompts[0]
+    assert "repairing every actionable defect" in prompts[0]
     assert "MANDATORY FACT-CHECKER CORRECTION BRIEF" in prompts[0]
-    assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION CORRECTION RULE" in prompts[0]
+    assert "REPAIR-SPECIFIC ORIGINAL-QUOTATION REPAIR RULE" in prompts[0]
     assert "re-read the complete ORIGINAL ARTICLE" in prompts[0]
-    assert "correct it to the exact" in prompts[0]
-    assert "matching DIRECT claim-ledger excerpt" in prompts[0]
-    assert "internal evidence for this correction" in prompts[0]
+    assert "Published article prose must not retain direct quotations" in prompts[0]
+    assert "original, unquoted paraphrase" in prompts[0]
+    assert "matching source URL and matching" in prompts[0]
+    assert "DIRECT ledger entry" in prompts[0]
+    assert "Exact source passages in the ledger are internal evidence only" in prompts[0]
     assert "Every patch must include the exact finding_number" in prompts[0]
     assert "Treat audit-integrity problems" in prompts[0]
     assert "do not change article wording to hide it" in prompts[0]
@@ -338,6 +342,33 @@ def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
         "This claim is unsupported.",
         "This claim is uncertain.",
     ]
+
+@pytest.mark.parametrize(
+    ("verdict", "issue_type"),
+    [
+        ("supported", "quote_integrity_failure"),
+        ("non_factual", "misclassified_factual_claim"),
+    ],
+)
+def test_quote_and_misclassified_fact_diagnostics_override_keep_verdicts(verdict, issue_type):
+    report = {
+        "passed": False,
+        "findings": [{
+            "sentence_number": 1,
+            "sentence": "A sentence flagged by an independent diagnostic.",
+            "verdict": verdict,
+            "issue_type": issue_type,
+            "failure_issue_codes": [issue_type],
+            "repair_action": "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove",
+        }],
+    }
+    targets = _actionable_repair_targets(report)
+    assert len(targets) == 1
+    assert targets[0]["finding_number"] == 1
+    assert targets[0]["verdict"] == "unsupported"
+    assert targets[0]["reported_verdict"] == verdict
+    assert targets[0]["issue_type"] == issue_type
+
 
 
 def test_repair_returns_original_article_without_calling_model_when_not_needed(monkeypatch):
@@ -703,6 +734,9 @@ def test_repair_targets_preserve_fact_checker_sentence_numbers():
     assert _actionable_repair_targets(report) == [{
         "finding_number": 8,
         "verdict": "unsupported",
+        "reported_verdict": "unsupported",
+        "issue_type": "",
+        "failure_issue_codes": [],
         "sentence": "Fix this claim.",
         "source_url": "",
         "evidence_quote": "",

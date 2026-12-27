@@ -768,7 +768,8 @@ Rules:
 - A source mentioning a feature somewhere does not prove that a particular plan includes it.
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
-- Keep each reason concise (up to 24 words). For an unsupported or uncertain sentence, inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the failed wording. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise explain why no supported replacement is available. This is only a handoff hint, never proof. The repair agent must independently verify the candidate against the exact DIRECT entry and source excerpt before using it.
+- Keep each reason concise (up to 24 words). For every unsupported or uncertain sentence—including a factual claim initially mislabeled non_factual—inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the failed wording. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise say that no supported replacement is available. This is only a handoff hint, never proof. The second-pass repair writer and fact-checking assistant must independently verify any candidate against the exact DIRECT entry and fetched source excerpt before using it.
+- A genuine non-factual advice or transition sentence is not itself a defect and should be preserved. If a sentence was incorrectly labelled non_factual despite asserting a vendor/product fact, classify it as unsupported or uncertain so it becomes an actionable repair target.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
 - POST-REPAIR CHECK:
   Apply the same evidence rules to every final sentence, including rewritten
