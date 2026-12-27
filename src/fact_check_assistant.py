@@ -54,18 +54,9 @@ def attach_deterministic_number_findings(report, article, quality_result):
         and item.get("verdict") in {"unsupported", "uncertain"}
         and isinstance(item.get("sentence"), str)
     }
-    next_number = max(
-        [
-            item.get("sentence_number", index)
-            for index, item in enumerate(existing, start=1)
-            if isinstance(item, dict)
-            and isinstance(item.get("sentence_number", index), int)
-            and not isinstance(item.get("sentence_number", index), bool)
-        ] or [0]
-    ) + 1
     supplemental = []
     seen = set()
-    for sentence in article_sentences(article):
+    for article_position, sentence in enumerate(article_sentences(article), start=1):
         normalized = " ".join(sentence.split()).casefold()
         if not sentence.strip() or normalized in already_actionable or normalized in seen:
             continue
@@ -77,7 +68,8 @@ def attach_deterministic_number_findings(report, article, quality_result):
             continue
         seen.add(normalized)
         supplemental.append({
-            "sentence_number": next_number + len(supplemental),
+            "sentence_number": article_position,
+            "sentence_id": sentence_identity(article_position, sentence),
             "sentence": sentence,
             "verdict": "unsupported",
             "source_url": "",
