@@ -81,7 +81,7 @@ def test_fact_checker_builds_actionable_sentence_level_repair_feedback():
     assert report["findings"][1]["instruction"].startswith("FIX")
     assert report["findings"][1]["issue_type"] == "unsupported_fact"
     assert "another relevant" in report["findings"][1]["instruction"]
-    assert report["findings"][1]["repair_action"] == "remove_or_narrow_to_direct_evidence"
+    assert report["findings"][1]["repair_action"] == "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
     assert report["summary"]["unsupported_facts"] == 1
     assert "independently fact-checked again" in report["repair_instructions"][-1]
     assert "rewriter_instructions" not in report
@@ -482,3 +482,47 @@ def test_deterministic_numeric_handoff_is_empty_when_no_numbers_fail():
     )
     assert result["passed"] is True
     assert result["deterministic_findings"] == []
+
+
+
+@pytest.mark.parametrize(
+    ("issue_code", "expected_issue_type"),
+    [
+        ("quote_integrity_failure", "quote_integrity_failure"),
+        ("quote_not_found_in_source", "quote_integrity_failure"),
+        ("factual_claim_mislabeled_non_factual", "misclassified_factual_claim"),
+    ],
+)
+def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair(
+    issue_code, expected_issue_type
+):
+    sentence = "The vendor guarantees uptime."
+    report = build_fact_check_report(
+        sentence,
+        {
+            "passed": False,
+            "errors": ["A sentence-level evidence check failed."],
+            "sentences": [{
+                "text": sentence,
+                "verdict": "unsupported",
+                "source_url": "",
+                "quote": "",
+                "reason": "The claim is not established.",
+            }],
+            "failure_diagnostics": [{
+                "sentence_index": 1,
+                "audit_record_index": 1,
+                "issue_code": issue_code,
+            }],
+        },
+        {"sources": []},
+    )
+
+    finding = report["findings"][0]
+    assert finding["failure_issue_codes"] == [issue_code]
+    assert finding["issue_type"] == expected_issue_type
+    assert finding["instruction"].startswith("FIX THIS EXACT SENTENCE")
+    assert "DIRECT ledger entry" in finding["instruction"]
+    assert "neutral connective/editorial prose" in finding["instruction"]
+    assert "remove the quotation" in finding["instruction"]
+    assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
