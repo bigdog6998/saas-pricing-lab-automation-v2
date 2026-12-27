@@ -46,7 +46,6 @@ MAX_RESEARCH_SOURCES = 10
 MAX_RESEARCH_CONTENT = 100000
 MAX_CACHE_BYTES = 1_000_000
 CACHE_MAX_AGE = timedelta(hours=24)
-MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS = 2
 
 
 class ClaimEvidenceQuoteMismatchError(ValueError):
@@ -66,7 +65,7 @@ class ClaimEvidenceQuoteMismatchError(ValueError):
             }
             for item in (diagnostics or [])
             if isinstance(item, dict)
-        ][:MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS]
+        ]
         summary = "; ".join(
             f"repair {item['attempt']}: {item['status']} ({item['detail']})"
             for item in self.diagnostics
@@ -1646,6 +1645,7 @@ def research_official_source(
 
     quote_repair_attempts = 0
     quote_repair_diagnostics = []
+    seen_quote_mismatches = set()
     while True:
         try:
             claim_evidence_map = validate_claim_evidence_map(
@@ -1666,50 +1666,30 @@ def research_official_source(
                     **quote_repair_diagnostics[-1],
                     **recheck_diagnostic,
                 }
-            if quote_repair_attempts >= MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS:
-                # Do not spend more model calls or abort the entire research
-                # brief because one quotation remains unverifiable. Remove the
-                # quotation, downgrade only this claim to ABSENT, and let the
-                # normal evidence/readiness gates decide whether enough other
-                # verified claims remain to support a useful article.
-                result = dict(result)
-                result["research"] = result["research"]
-                downgraded_claim_count = 0
-                maximum_downgrades = len(
-                    re.findall(r"(?im)^Claim\s*:", result["research"])
+            mismatch_key = (
+                quote_error.claim,
+                quote_error.source_url,
+                quote_error.quotation,
+            )
+            if mismatch_key in seen_quote_mismatches:
+                # The model repeated the same unverifiable quotation. Stop
+                # retrying this exact no-progress defect, remove only that
+                # DIRECT quotation, and continue checking other claims.
+                result["research"] = _downgrade_unverified_direct_claim(
+                    result["research"], quote_error
                 )
-                for _ in range(maximum_downgrades):
-                    try:
-                        claim_evidence_map = validate_claim_evidence_map(
-                            result["research"], source_records
-                        )
-                        break
-                    except ClaimEvidenceQuoteMismatchError as remaining_quote_error:
-                        result["research"] = _downgrade_unverified_direct_claim(
-                            result["research"], remaining_quote_error
-                        )
-                        downgraded_claim_count += 1
-                else:
-                    # The final validation below gives the canonical no-DIRECT
-                    # evidence error if every claim had to be downgraded.
-                    claim_evidence_map = validate_claim_evidence_map(
-                        result["research"], source_records
-                    )
-                if quote_repair_diagnostics:
-                    quote_repair_diagnostics[-1] = {
-                        "attempt": quote_repair_diagnostics[-1]["attempt"],
-                        "status": "downgraded_to_absent",
-                        "detail": (
-                            f"{downgraded_claim_count} quotation(s) could not be verified after bounded repair; "
-                            "affected claims retained as unverified with no quotation."
-                        ),
-                    }
-                print(
-                    f"Removed {downgraded_claim_count} unverifiable research quotation(s) "
-                    "and downgraded the affected claim(s) to ABSENT. "
-                    "No replacement wording was invented."
-                )
-                break
+                quote_repair_diagnostics.append({
+                    "attempt": quote_repair_attempts,
+                    "status": "no_progress_downgraded_to_absent",
+                    "detail": (
+                        "The same unverifiable quotation was returned again; "
+                        "the affected claim was retained without a quotation."
+                    ),
+                    "claim": quote_error.claim,
+                    "source_url": quote_error.source_url,
+                })
+                continue
+            seen_quote_mismatches.add(mismatch_key)
             quote_repair_attempts += 1
             quote_repair_diagnostics.append({
                 "attempt": quote_repair_attempts,
@@ -1718,13 +1698,12 @@ def research_official_source(
                 "claim": quote_error.claim,
                 "source_url": quote_error.source_url,
             })
-            # A bounded, targeted repair may correct more than one independent
-            # quote mismatch across successive responses. The deterministic
-            # source-text verifier remains authoritative after every attempt.
+            # Targeted quote repair may continue for as many distinct
+            # mismatches as needed. The deterministic source-text verifier
+            # remains authoritative after every response.
             repair_prompt = (
                 prompt + research_stage_prefix + policy_guidance
-                + "\n\nBOUNDED CLAIM-QUOTE REPAIR "
-                f"({quote_repair_attempts}/{MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS}): "
+                + "\n\nTARGETED CLAIM-QUOTE REPAIR "
                 "The deterministic verifier identified this invalid DIRECT "
                 "entry in your previous response:\n"
                 f"Claim: {quote_error.claim}\n"
