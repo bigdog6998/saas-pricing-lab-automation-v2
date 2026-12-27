@@ -306,41 +306,51 @@ def test_repair_agent_includes_safeguards_as_repair_blueprint(monkeypatch):
 
 
 
-def test_repair_is_not_required_when_fact_check_passes():
+def test_repair_is_not_required_when_fact_check_passes_with_supported_facts_only():
     report = {
         "passed": True,
         "findings": [
             {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
         ],
     }
     assert _actionable_repair_findings(report) == []
 
 
-def test_repair_is_not_required_when_failed_report_has_no_fix_sentence():
+def test_repair_targets_non_factual_guidance_when_report_requires_correction():
     report = {
         "passed": False,
         "findings": [
             {"verdict": "supported", "sentence": "A verified statement."},
-            {"verdict": "non_factual", "sentence": "A general recommendation."},
+            {
+                "sentence_number": 2,
+                "verdict": "non_factual",
+                "sentence": "A general recommendation.",
+                "repair_action": "replace_with_verified_relevant_fact_or_remove",
+            },
         ],
         "audit_issues": [{"type": "metadata_only"}],
     }
-    assert _actionable_repair_findings(report) == []
+    assert _actionable_repair_findings(report) == ["A general recommendation."]
 
 
-def test_repair_only_targets_explicit_unsupported_or_uncertain_sentences():
+def test_repair_targets_unsupported_uncertain_and_non_factual_sentences():
     report = {
         "passed": False,
         "findings": [
             {"verdict": "supported", "sentence": "Keep this supported sentence."},
             {"verdict": "unsupported", "sentence": "This claim is unsupported."},
             {"verdict": "uncertain", "sentence": "This claim is uncertain."},
+            {
+                "verdict": "non_factual",
+                "sentence": "This is general advice.",
+                "repair_action": "replace_with_verified_relevant_fact_or_remove",
+            },
         ],
     }
     assert _actionable_repair_findings(report) == [
         "This claim is unsupported.",
         "This claim is uncertain.",
+        "This is general advice.",
     ]
 
 @pytest.mark.parametrize(
