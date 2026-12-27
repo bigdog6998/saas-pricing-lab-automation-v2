@@ -1636,6 +1636,7 @@ def create_article(
                     "model": repair_report.get("model", "unknown"),
                     "word_count": repair_report.get("word_count", len(repaired_text.split())),
                     "patch_count": repair_report.get("patch_count", 0),
+                    "unresolved_finding_numbers": repair_report.get("unresolved_finding_numbers", []),
                     "no_progress": True,
                     "approval_granted": False,
                 })
@@ -1682,6 +1683,8 @@ def create_article(
                 "attempt": repair_attempt,
                 "model": repair_report["model"],
                 "word_count": repair_report["word_count"],
+                "patch_count": repair_report.get("patch_count", 0),
+                "unresolved_finding_numbers": repair_report.get("unresolved_finding_numbers", []),
                 "approval_granted": False,
             })
             article_record = {
