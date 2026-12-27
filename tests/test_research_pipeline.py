@@ -1722,7 +1722,7 @@ def test_research_retries_once_when_model_quote_is_not_verbatim(tmp_path, monkey
     )
 
     assert len(attempt_prompts) == 2
-    assert "BOUNDED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
+    assert "TARGETED CLAIM-QUOTE REPAIR" in attempt_prompts[1]
     assert "https://example.com/pricing" in attempt_prompts[1]
     assert "The Starter plan costs $25 per month." in attempt_prompts[1]
     assert "do not keep it DIRECT" in attempt_prompts[1]
@@ -1771,7 +1771,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
         prompts.append(prompt)
         if responses:
             return responses.pop(0)
-        raise AssertionError("The pipeline made more repair calls than its bounded limit.")
+        raise AssertionError("The pipeline should stop retrying an identical unverifiable quotation.")
 
     monkeypatch.setattr(research_pipeline, "research", research_with_rejected_repairs)
     result = research_pipeline.research_official_source(
@@ -1781,7 +1781,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
         ["example.com"],
     )
 
-    assert len(prompts) == 3
+    assert len(prompts) == 2
     assert [item["evidence_status"] for item in result["claim_evidence_map"]] == [
         "ABSENT", "DIRECT"
     ]
@@ -1789,7 +1789,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
     assert result["claim_evidence_map"][1]["quote"] == "Official pricing information."
     assert "The Starter plan costs $20 per month." in result["research"]
     assert "Exact quotation: " in result["research"]
-    assert result["claim_quote_repair_diagnostics"][-1]["status"] == "downgraded_to_absent"
+    assert result["claim_quote_repair_diagnostics"][-1]["status"] == "no_progress_downgraded_to_absent"
     assert len(fetch_calls) == 1
 
 
@@ -2738,7 +2738,7 @@ def test_quote_repair_recheck_diagnostic_distinguishes_same_and_next_claim():
     assert next_result["status"] == "replacement_verified_next_claim_mismatch"
 
 
-def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
+def test_quote_mismatch_error_preserves_all_repair_diagnostics():
     error = research_pipeline.ClaimEvidenceQuoteMismatchError(
         "quote mismatch",
         claim="A supported claim.",
@@ -2757,19 +2757,21 @@ def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
             },
             {
                 "attempt": 3,
-                "status": "ignored",
-                "detail": "This entry exceeds the configured repair-attempt limit.",
+                "status": "no_progress_downgraded_to_absent",
+                "detail": "Repeated quote mismatch was downgraded.",
             },
         ],
     )
 
-    assert len(error.diagnostics) == research_pipeline.MAX_CLAIM_QUOTE_REPAIR_ATTEMPTS
+    assert len(error.diagnostics) == 3
     assert [item["status"] for item in error.diagnostics] == [
         "replacement_rejected",
         "replacement_failed_exact_source_check",
+        "no_progress_downgraded_to_absent",
     ]
     assert "repair 1: replacement_rejected" in str(error)
     assert "repair 2: replacement_failed_exact_source_check" in str(error)
+    assert "repair 3: no_progress_downgraded_to_absent" in str(error)
 
 
 
