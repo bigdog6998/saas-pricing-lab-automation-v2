@@ -393,7 +393,7 @@ def complete_missing_evidence_sections(
     missing = [
         heading for heading in required_sections
         if not re.search(
-            r"^\\s*#{1,6}\\s*" + re.escape(heading) + r"\\s*$",
+            r"^\s*#{1,6}\s*" + re.escape(heading) + r"\s*$",
             research_text,
             flags=re.IGNORECASE | re.MULTILINE,
         )
@@ -451,7 +451,7 @@ END FETCHED SOURCE CONTENT.
     recovered = {}
     current = None
     for line in addition.strip().splitlines():
-        heading_match = re.match(r"^\\s*#{1,6}\\s*(.*?)\\s*#*\\s*$", line)
+        heading_match = re.match(r"^\s*#{1,6}\s*(.*?)\s*#*\s*$", line)
         if heading_match:
             heading = heading_match.group(1).strip()
             if heading not in missing or heading in recovered:
@@ -465,25 +465,25 @@ END FETCHED SOURCE CONTENT.
         raise ValueError("Gemini did not return every missing research section.")
     blocks = []
     for heading in missing:
-        body = "\\n".join(recovered[heading]).strip()
+        body = "\n".join(recovered[heading]).strip()
         if not body:
             raise ValueError(f"Gemini returned an empty {heading} section.")
-        blocks.append(f"## {heading}\\n{body}")
+        blocks.append(f"## {heading}\n{body}")
 
-    insertion = "\\n\\n".join(blocks)
+    insertion = "\n\n".join(blocks)
     readiness = re.search(
-        r"^\\s*#{1,6}\\s*Research Readiness\\s*$",
+        r"^\s*#{1,6}\s*Research Readiness\s*$",
         research_text,
         flags=re.IGNORECASE | re.MULTILINE,
     )
     if readiness:
         completed = (
             research_text[:readiness.start()].rstrip()
-            + "\\n\\n" + insertion + "\\n\\n"
+            + "\n\n" + insertion + "\n\n"
             + research_text[readiness.start():].lstrip()
         )
     else:
-        completed = research_text.rstrip() + "\\n\\n" + insertion
+        completed = research_text.rstrip() + "\n\n" + insertion
     if len(completed) > MAX_RESEARCH_LENGTH:
         raise ValueError("Recovered research brief exceeds the allowed size.")
     return completed
