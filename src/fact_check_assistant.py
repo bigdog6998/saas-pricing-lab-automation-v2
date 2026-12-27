@@ -405,7 +405,16 @@ def build_fact_check_report(article, evidence_audit, research_record):
         or reported_coverage_failures
         or finding_integrity_errors
     )
-    report_passed = evidence_audit["passed"] is True and integrity_passed
+    # General advice is not an acceptable final article sentence under the
+    # factual-replacement policy; route it through targeted repair.
+    requires_factual_replacement = any(
+        item.get("verdict") == "non_factual" for item in findings
+    )
+    report_passed = (
+        evidence_audit["passed"] is True
+        and integrity_passed
+        and not requires_factual_replacement
+    )
 
     return {
         "agent": "fact_check_feedback_bridge",
