@@ -361,16 +361,9 @@ def _apply_repair_patches(
             # Resolve repeated sentence text by canonical article position.
             # A stable ID identifies one occurrence even when identical prose
             # appears more than once in the article.
-            article_items = article_sentences(article)
-            if finding_number > len(article_items):
-                raise ValueError("Repair patch sentence number is outside the original article.")
             target_normalized = _normalise_repair_target(targets[matched_number])
             if normalized_original != target_normalized:
                 raise ValueError("Repair patch must replace the complete exact sentence.")
-            occurrence = sum(
-                1 for sentence in article_items[:matched_number]
-                if _normalise_repair_target(sentence) == target_normalized
-            ) - 1
             positions = []
             cursor = 0
             while True:
@@ -379,6 +372,20 @@ def _apply_repair_patches(
                     break
                 positions.append(position)
                 cursor = position + len(original)
+            if supplied_sentence_id:
+                article_items = article_sentences(article)
+                if finding_number > len(article_items):
+                    raise ValueError("Repair patch sentence number is outside the original article.")
+                occurrence = sum(
+                    1 for sentence in article_items[:matched_number]
+                    if _normalise_repair_target(sentence) == target_normalized
+                ) - 1
+            else:
+                occurrence = sum(
+                    1 for number, sentence in targets.items()
+                    if number < matched_number
+                    and _normalise_repair_target(sentence) == target_normalized
+                )
             if occurrence < 0 or occurrence >= len(positions):
                 raise ValueError(
                     "Repair patch does not identify the exact article occurrence for its sentence ID."
