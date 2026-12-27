@@ -150,7 +150,7 @@ This is a code example, not article prose.
     ]
 
 
-def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
+def test_non_factual_guidance_blocks_audit_even_when_other_sentences_are_supported(monkeypatch):
     first = "The Basic plan costs $10 per month."
     second = "Compare the plans before choosing."
     payload = audit_payload(
@@ -164,7 +164,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
         research_record(),
     )
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert "CLAIM-LEVEL RESEARCH LEDGER" in client.captured["prompt"]
     assert "POST-REPAIR CHECK" in client.captured["prompt"]
     assert "matching DIRECT claim-ledger entry" in client.captured["prompt"]
@@ -174,7 +174,7 @@ def test_all_sentences_pass_when_each_has_exact_source_evidence(monkeypatch):
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
     assert "including a factual claim initially mislabeled non_factual" in client.captured["prompt"]
-    assert "genuine non-factual advice or transition sentence is not itself a defect" in client.captured["prompt"]
+    assert "every non-factual guidance sentence requires a factual replacement" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
@@ -396,7 +396,7 @@ def test_reader_advice_can_mention_guarantees_without_claiming_vendor_promise(mo
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
     assert result["sentences"][0]["verdict"] == "non_factual"
 
@@ -432,7 +432,7 @@ def test_ask_vendor_whether_feature_is_available_is_reader_advice(monkeypatch):
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
     assert result["sentences"][0]["verdict"] == "non_factual"
 
@@ -444,7 +444,7 @@ def test_confirm_whether_named_vendor_supports_feature_is_reader_advice(monkeypa
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
 
 
@@ -471,7 +471,7 @@ def test_reader_advice_about_regulatory_topics_is_not_a_compliance_claim(monkeyp
 
     result = evidence_assistant.audit_article_claims(sentence, research_record())
 
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["advisory_count"] == 1
 
 
@@ -736,7 +736,7 @@ def test_long_article_is_audited_in_bounded_batches_with_complete_coverage(monke
     )) for prompt in prompts] == [
         4, 4, 1
     ]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == len(sentences)
     assert result["reviewed_count"] == len(sentences)
     assert result["batch_count"] == 3
@@ -791,7 +791,7 @@ def test_article_over_300_sentences_is_fully_audited_in_bounded_batches(monkeypa
     expected_batches = (
         len(sentences) + evidence_assistant.MAX_AUDIT_BATCH_SENTENCES - 1
     ) // evidence_assistant.MAX_AUDIT_BATCH_SENTENCES
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 301
     assert result["reviewed_count"] == 301
     assert result["batch_count"] == expected_batches
@@ -1176,7 +1176,7 @@ def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_fai
 
     assert observed["article"] == sentence
     assert observed["audit_stage"] == "post_repair_evidence_audit"
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result.get("incremental") is not True
     assert result["model"] == "fresh-auditor"
 
@@ -1235,7 +1235,7 @@ def test_incremental_final_audit_reuses_verified_sentences_and_rechecks_changed_
 
     assert observed["article"] == revised + "\n" + revised_second
     assert observed["audit_stage"] == "post_repair_evidence_audit"
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["incremental"] is True
     assert result["reused_sentence_count"] == 1
     assert result["rechecked_sentence_count"] == 2
