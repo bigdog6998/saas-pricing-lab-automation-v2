@@ -1781,7 +1781,7 @@ def test_unverifiable_quote_is_downgraded_without_losing_other_verified_claims(
         ["example.com"],
     )
 
-    assert len(prompts) == 2
+    assert len(prompts) == 3
     assert [item["evidence_status"] for item in result["claim_evidence_map"]] == [
         "ABSENT", "DIRECT"
     ]
