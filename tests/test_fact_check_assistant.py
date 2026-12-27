@@ -532,12 +532,12 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
         "supported_missing_source_or_quote",
     }:
         assert "DIRECT ledger entry" in finding["instruction"]
-        assert "another relevant DIRECT fact" in finding["instruction"]
+        assert "another relevant verified DIRECT fact" in finding["instruction"]
         assert "direct quotation marks" in finding["instruction"]
         assert "original, unquoted paraphrase" in finding["instruction"]
     else:
         assert "DIRECT ledger entry" in finding["instruction"]
-        assert "verified" in finding["instruction"]
+        assert "relevant supported fact" in finding["instruction"]
     assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
 
 
