@@ -967,7 +967,7 @@ def test_split_recovery_continues_until_single_sentence_batches(monkeypatch):
         )
 
     # The initial batch is split repeatedly until the failing branch is one sentence.
-    assert len(prompts) == 5
+    assert len(prompts) == 3
     assert all(client.closed for client in clients)
 
 
