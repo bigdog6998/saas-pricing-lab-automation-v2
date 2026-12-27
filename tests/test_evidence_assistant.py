@@ -174,7 +174,7 @@ def test_non_factual_guidance_blocks_audit_even_when_other_sentences_are_support
     assert "Replacement candidate:" in client.captured["prompt"]
     assert "This is only a handoff hint, never proof" in client.captured["prompt"]
     assert "including reader guidance that needs factual replacement" in client.captured["prompt"]
-    assert "every non-factual guidance sentence requires a factual replacement" in client.captured["prompt"]
+    assert "every non_factual sentence is nevertheless an actionable content defect" in client.captured["prompt"]
     assert client.captured["config"].response_mime_type == "application/json"
     assert client.captured["config"].max_output_tokens == 8192
     assert client.captured["max_attempts"] == 2
@@ -1136,8 +1136,8 @@ def test_incremental_audit_does_not_reuse_sentences_after_coverage_integrity_fai
         observed["article"] = article
         observed["audit_stage"] = audit_stage
         return {
-            "passed": True,
-            "errors": [],
+            "passed": False,
+            "errors": ["Non-factual guidance requires factual replacement."],
             "sentence_count": 1,
             "reviewed_count": 1,
             "supported_count": 0,
