@@ -51,7 +51,7 @@ def attach_deterministic_number_findings(report, article, quality_result):
         " ".join(item.get("sentence", "").split()).casefold()
         for item in existing
         if isinstance(item, dict)
-        and item.get("verdict") in {"unsupported", "uncertain"}
+        and item.get("verdict") in {"unsupported", "uncertain", "non_factual"}
         and isinstance(item.get("sentence"), str)
     }
     supplemental = []
