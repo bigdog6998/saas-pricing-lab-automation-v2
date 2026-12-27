@@ -46,7 +46,7 @@ def test_article_queue_accepts_full_120_job_monthly_capacity():
     assert len(job_runner.load_article_jobs(raw)) == 120
 
 
-def test_article_queue_rejects_more_than_120_jobs():
+def test_article_queue_accepts_more_than_120_jobs():
     jobs = [
         {
             **valid_job(),
@@ -56,8 +56,7 @@ def test_article_queue_rejects_more_than_120_jobs():
         }
         for index in range(121)
     ]
-    with pytest.raises(ValueError, match="between 1 and 120 jobs"):
-        job_runner.load_article_jobs(json.dumps(jobs))
+    assert len(job_runner.load_article_jobs(json.dumps(jobs))) == 121
 
 
 def passing_article():
@@ -152,8 +151,8 @@ def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
         {
             **valid_job(),
             "topic_id": f"generated-{index}",
-            "title": f"Distinct Vendor {index} Pricing Guide",
-            "primary_keyword": f"Distinct Vendor {index} pricing",
+            "title": f"Qzxalpha{index} Mnrbeta{index} Pricing Guide",
+            "primary_keyword": f"Qzxalpha{index} Mnrbeta{index} pricing",
         }
         for index in range(121)
     ]
