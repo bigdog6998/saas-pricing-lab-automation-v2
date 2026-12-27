@@ -261,11 +261,28 @@ def validate_queue_topic_distinctness(jobs):
                 == " ".join(re.findall(r"[a-z0-9]+", saved_keyword.casefold()))
             )
             shared_intent_terms = candidate_terms & intent_terms(saved_keyword)
-            # Title-only overlap between different vendors or a core pricing
-            # page and a distinct feature/usage guide is not sufficient. Require
-            # the primary query itself to match or share at least two meaningful
-            # subject terms before holding the queue for editorial review.
-            if same_keyword or len(shared_intent_terms) >= 2:
+            # A comparison query and a standalone vendor-pricing query serve
+            # different buyer intents. Shared vendor/product words alone must
+            # not block the entire queue (for example, "A vs B pricing" versus
+            # "B pricing"). Exact duplicate keywords are still rejected.
+            comparison_markers = {"vs", "versus", "comparison", "compare"}
+            candidate_is_comparison = bool(
+                comparison_markers
+                & set(re.findall(r"[a-z0-9]+", job["title"].casefold()))
+            )
+            saved_is_comparison = bool(
+                comparison_markers
+                & set(re.findall(r"[a-z0-9]+", saved_job["title"].casefold()))
+            )
+            different_intent_shape = (
+                candidate_is_comparison != saved_is_comparison
+            )
+            # Title-only overlap is insufficient. For matching query shapes,
+            # require an exact primary keyword or at least two meaningful
+            # subject terms; a comparison-vs-standalone pair is distinct.
+            if same_keyword or (
+                not different_intent_shape and len(shared_intent_terms) >= 2
+            ):
                 conflicts.append(f"{job['topic_id']} overlaps {saved_id}")
 
     if conflicts:
