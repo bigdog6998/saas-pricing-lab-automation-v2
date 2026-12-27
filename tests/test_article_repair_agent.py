@@ -962,7 +962,7 @@ def test_repair_patch_does_not_remap_ambiguous_or_non_actionable_text():
 def test_stable_sentence_id_targets_second_identical_sentence():
     from src.evidence_assistant import article_sentences, sentence_identity
 
-    article = "# Draft\\n\\nRepeated sentence.\\n\\nRepeated sentence."
+    article = "# Draft\n\nRepeated sentence.\n\nRepeated sentence."
     items = article_sentences(article)
     first_id = sentence_identity(1, items[0])
     second_id = sentence_identity(2, items[1])
@@ -993,6 +993,6 @@ def test_stable_sentence_id_targets_second_identical_sentence():
     )
 
     assert revised == (
-        "# Draft\\n\\nRepeated sentence.\\n\\nCorrected second occurrence."
+        "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
     )
     assert count == 1
