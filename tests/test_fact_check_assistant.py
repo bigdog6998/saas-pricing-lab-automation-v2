@@ -538,7 +538,7 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
     else:
         assert "DIRECT ledger entry" in finding["instruction"]
         assert "relevant supported fact" in finding["instruction"]
-    assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
+    assert any("every unsupported, uncertain, misclassified" in item for item in report["repair_instructions"])
 
 
 
