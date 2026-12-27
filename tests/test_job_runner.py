@@ -978,3 +978,54 @@ def test_runner_hands_reviewed_article_to_live_publisher_only_with_both_gates(
         "published": True,
         "wordpress_post_id": 789,
     }
+
+
+def test_comparison_topic_does_not_conflict_with_standalone_vendor_pricing():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "salesforce-sales-pricing",
+            "title": "Salesforce Sales Pricing: Plans and Costs",
+            "primary_keyword": "Salesforce sales pricing",
+        },
+        {
+            **valid_job(),
+            "topic_id": "hubspot-vs-salesforce-sales-pricing",
+            "title": "HubSpot vs Salesforce Sales: Pricing and Plan Comparison",
+            "primary_keyword": "HubSpot vs Salesforce sales pricing",
+        },
+        {
+            **valid_job(),
+            "topic_id": "zoho-crm-pricing",
+            "title": "Zoho CRM Pricing: Free Plan and Paid Tiers",
+            "primary_keyword": "Zoho CRM pricing",
+        },
+        {
+            **valid_job(),
+            "topic_id": "zoho-vs-pipedrive-pricing",
+            "title": "Zoho CRM vs Pipedrive: Pricing and Plan Comparison",
+            "primary_keyword": "Zoho CRM vs Pipedrive pricing",
+        },
+    ]
+
+    assert job_runner.validate_queue_topic_distinctness(jobs) is True
+
+
+def test_duplicate_comparison_keywords_are_still_rejected():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": "hubspot-vs-salesforce-a",
+            "title": "HubSpot vs Salesforce Pricing Comparison",
+            "primary_keyword": "HubSpot vs Salesforce pricing",
+        },
+        {
+            **valid_job(),
+            "topic_id": "hubspot-vs-salesforce-b",
+            "title": "HubSpot vs Salesforce Plans and Pricing",
+            "primary_keyword": "HubSpot vs Salesforce pricing",
+        },
+    ]
+
+    with pytest.raises(ValueError, match="topic overlaps"):
+        job_runner.validate_queue_topic_distinctness(jobs)
