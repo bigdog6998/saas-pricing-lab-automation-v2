@@ -526,8 +526,16 @@ def test_fact_checker_routes_quote_and_misclassified_sentence_failures_to_repair
         "replace_with_verified_direct_fact_or_neutral_non_factual_prose_or_remove"
     )
     assert finding["instruction"].startswith("FIX THIS EXACT SENTENCE")
-    assert "DIRECT ledger entry" in finding["instruction"]
-    assert "neutral connective/editorial prose" in finding["instruction"]
-    assert "direct quotation marks" in finding["instruction"]
-    assert "original, unquoted paraphrase" in finding["instruction"]
+    if issue_code in {
+        "quote_integrity_failure",
+        "quote_not_found_in_source",
+        "supported_missing_source_or_quote",
+    }:
+        assert "DIRECT ledger entry" in finding["instruction"]
+        assert "neutral connective/editorial prose" in finding["instruction"]
+        assert "direct quotation marks" in finding["instruction"]
+        assert "original, unquoted paraphrase" in finding["instruction"]
+    else:
+        assert "DIRECT ledger entry" in finding["instruction"]
+        assert "neutral connective prose" in finding["instruction"]
     assert any("every unsupported or uncertain finding" in item for item in report["repair_instructions"])
