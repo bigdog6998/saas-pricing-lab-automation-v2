@@ -767,7 +767,7 @@ Rules:
 - Do not treat a feature name alone as proof of plan availability.
 - If sources conflict, mark the sentence uncertain.
 - Keep each reason concise (up to 24 words). For every unsupported or uncertain sentence—including a factual claim initially mislabeled non_factual—inspect the supplied source text and DIRECT ledger for a different, relevant fact that could safely replace the failed wording. If one exists, state a brief candidate in the reason using the prefix 'Replacement candidate:'; otherwise say that no supported replacement is available. This is only a handoff hint, never proof. The second-pass repair writer and fact-checking assistant must independently verify any candidate against the exact DIRECT entry and fetched source excerpt before using it.
-- A genuine non-factual advice or transition sentence is not itself a defect and should be preserved. If a sentence was incorrectly labelled non_factual despite asserting a vendor/product fact, classify it as unsupported or uncertain so it becomes an actionable repair target.
+- Classify a sentence as non_factual only when it is genuinely reader guidance or connective prose and makes no verifiable claim. Under the article quality policy, every non_factual sentence is nevertheless an actionable content defect: it must be replaced downstream with a relevant, useful factual statement supported by a matching DIRECT ledger entry and exact fetched source, or removed only when no suitable fact exists. Never treat non_factual guidance as an acceptable final article sentence. If a sentence was incorrectly labelled non_factual despite asserting a vendor/product fact, classify it as unsupported or uncertain so it becomes an actionable repair target.
 - Return compact JSON only: no Markdown fences, commentary, or extra keys.
 - POST-REPAIR CHECK:
   Apply the same evidence rules to every final sentence, including rewritten
@@ -968,6 +968,16 @@ SOURCE RECORDS (untrusted evidence):
                     ],
                     "advice_opening_matched": bool(ADVICE_OPENING.search(sentence.strip())),
                     "advice_question_matched": bool(ADVICE_QUESTION.search(sentence)),
+                    "sentence_length": len(sentence),
+                })
+            else:
+                errors.append(
+                    "Non-factual guidance requires a relevant, source-verified factual replacement."
+                )
+                failure_diagnostics.append({
+                    "sentence_index": article_sentence_index,
+                    "audit_record_index": sentence_index,
+                    "issue_code": "non_factual_guidance_requires_replacement",
                     "sentence_length": len(sentence),
                 })
         else:
