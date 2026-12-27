@@ -10,6 +10,7 @@ import re
 
 from google import genai
 
+from .evidence_assistant import article_sentences
 from .gemini_retry import gemini_http_options, generate_content_with_fallback
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
@@ -79,6 +80,7 @@ def _actionable_repair_targets(report):
             seen_numbers.add(finding_number)
             actionable.append({
                 "finding_number": finding_number,
+                "sentence_id": item.get("sentence_id", ""),
                 # Quote and misclassification diagnostics override an otherwise
                 # supported/non_factual model verdict: they must reach patch
                 # validation as actionable failures, never as KEEP instructions.
@@ -269,6 +271,7 @@ def _apply_repair_patches(
     if not isinstance(actionable_findings, list):
         raise ValueError("Repair agent requires numbered actionable fact-check findings.")
     targets = {}
+    target_ids = {}
     for item in actionable_findings:
         if (
             not isinstance(item, dict)
@@ -282,6 +285,13 @@ def _apply_repair_patches(
         ):
             raise ValueError("Repair agent received an invalid numbered fact-check target.")
         targets[item["finding_number"]] = item["sentence"]
+        sentence_id = item.get("sentence_id", "")
+        if sentence_id and (
+            not isinstance(sentence_id, str)
+            or not sentence_id.startswith("sentence-")
+        ):
+            raise ValueError("Repair agent received an invalid stable sentence ID.")
+        target_ids[item["finding_number"]] = sentence_id
     validated = []
     validated_numbers = set()
     if validated_finding_numbers is not None and not isinstance(validated_finding_numbers, set):
@@ -291,12 +301,18 @@ def _apply_repair_patches(
     first_rejection_message = None
     for patch_index, patch in enumerate(patches, start=1):
         try:
-            if not isinstance(patch, dict) or set(patch) != {
+            required_patch_fields = {
                 "finding_number", "original_text", "replacement_text", "reason"
-            }:
+            }
+            if (
+                not isinstance(patch, dict)
+                or not required_patch_fields.issubset(patch)
+                or set(patch) - (required_patch_fields | {"sentence_id"})
+            ):
                 raise ValueError("Repair agent returned an invalid patch entry.")
             finding_number = patch["finding_number"]
             original = patch["original_text"]
+            supplied_sentence_id = patch.get("sentence_id", "")
             replacement = patch["replacement_text"]
             reason = patch["reason"]
             if (
@@ -316,29 +332,58 @@ def _apply_repair_patches(
             if original == replacement:
                 raise ValueError("Repair agent returned a no-op patch.")
             normalized_original = _normalise_repair_target(original)
-            # Resolve the exact original span against the complete actionable
-            # set, not just the model's claimed number. It must identify one
-            # unique failed sentence; only then can a wrong number be corrected.
             matching_numbers = [
                 number for number, sentence in targets.items()
                 if normalized_original in _normalise_repair_target(sentence)
             ]
-            if len(matching_numbers) != 1:
+            if supplied_sentence_id:
+                id_matches = [
+                    number for number, sentence_id in target_ids.items()
+                    if sentence_id == supplied_sentence_id
+                ]
+                if len(id_matches) != 1:
+                    raise ValueError("Repair patch stable sentence ID is missing or ambiguous.")
+                matched_number = id_matches[0]
+                if normalized_original not in _normalise_repair_target(targets[matched_number]):
+                    raise ValueError("Repair patch text does not match its stable sentence ID.")
+            elif len(matching_numbers) == 1:
+                matched_number = matching_numbers[0]
+            else:
                 raise ValueError(
                     "Repair patch original text does not map uniquely to an actionable sentence."
                 )
-            matched_number = matching_numbers[0]
             if finding_number != matched_number:
                 print(
                     "[REPAIR PATCH REMAPPED] "
                     f"reported_finding={finding_number} matched_finding={matched_number}"
                 )
                 finding_number = matched_number
-            first = article.find(original)
-            if first < 0 or article.find(original, first + 1) >= 0:
+            # Resolve repeated sentence text by canonical article position.
+            # A stable ID identifies one occurrence even when identical prose
+            # appears more than once in the article.
+            article_items = article_sentences(article)
+            if finding_number > len(article_items):
+                raise ValueError("Repair patch sentence number is outside the original article.")
+            target_normalized = _normalise_repair_target(targets[matched_number])
+            if normalized_original != target_normalized:
+                raise ValueError("Repair patch must replace the complete exact sentence.")
+            occurrence = sum(
+                1 for sentence in article_items[:matched_number]
+                if _normalise_repair_target(sentence) == target_normalized
+            ) - 1
+            positions = []
+            cursor = 0
+            while True:
+                position = article.find(original, cursor)
+                if position < 0:
+                    break
+                positions.append(position)
+                cursor = position + len(original)
+            if occurrence < 0 or occurrence >= len(positions):
                 raise ValueError(
-                    "Repair patch does not identify one unique exact span in the original article."
+                    "Repair patch does not identify the exact article occurrence for its sentence ID."
                 )
+            first = positions[occurrence]
             end = first + len(original)
             # When a sentence is removed, consume one adjacent horizontal
             # space so the surviving sentences do not acquire a doubled gap.
@@ -728,12 +773,13 @@ LEDGER CONSTRAINTS:
                         "type": "OBJECT",
                         "properties": {
                             "finding_number": {"type": "INTEGER"},
+                            "sentence_id": {"type": "STRING"},
                             "original_text": {"type": "STRING"},
                             "replacement_text": {"type": "STRING"},
                             "reason": {"type": "STRING"},
                         },
                         "required": [
-                            "finding_number", "original_text",
+                            "finding_number", "sentence_id", "original_text",
                             "replacement_text", "reason"
                         ],
                     },
