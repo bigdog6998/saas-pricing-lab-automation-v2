@@ -364,21 +364,24 @@ def test_hubspot_prices_are_compared_within_product_scope():
 
 
 
-def test_gemini_request_tracking_continues_past_former_daily_and_monthly_caps(monkeypatch, tmp_path):
+def test_gemini_request_tracking_stops_at_enforced_daily_cap(monkeypatch, tmp_path):
+    from src import ai_controls
+
     ledger_path = tmp_path / "default-budget.json"
     ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
     monkeypatch.setenv("GEMINI_USAGE_PATH", str(ledger_path))
-    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_DAY", "1")
-    monkeypatch.setenv("GEMINI_MAX_REQUESTS_PER_MONTH", "1")
+    monkeypatch.setattr(ai_controls, "MAX_REQUESTS_PER_DAY", 2)
 
-    for index in range(505):
-        reserve_gemini_request("fake-model", f"request {index}")
+    reserve_gemini_request("fake-model", "request 1")
+    reserve_gemini_request("fake-model", "request 2")
+    with pytest.raises(GeminiBudgetExceeded, match="global daily request limit"):
+        reserve_gemini_request("fake-model", "request 3")
 
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    assert ledger["days"][day]["requests"] == 505
-    assert ledger["months"][month]["requests"] == 505
+    assert ledger["days"][day]["requests"] == 2
+    assert ledger["months"][month]["requests"] == 2
 
 
 def test_recent_publisher_modified_date_is_reported_but_not_verified():
