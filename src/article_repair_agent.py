@@ -659,13 +659,14 @@ to rewrite, polish, or restructure unaffected content.
   replacement or remove the sentence and misleading attribution. Never present
   paraphrase as source wording.
 - Return only the compact JSON patch object specified below. Every patch must
-  include finding_number, copied from the matching actionable finding. Every
-  original_text must be copied character-for-character from the original
-  article and occur exactly once. Keep patches non-overlapping and minimal.
-- Every patch must include the exact finding_number from the compact correction
-  brief. Its original_text must be an exact, unique span in the ORIGINAL ARTICLE
-  and must belong to that numbered unsupported or uncertain finding. Never patch
-  a supported or general-advice sentence.
+  include finding_number and sentence_id copied from the same actionable finding.
+  Every original_text must be copied character-for-character from the original
+  article and must equal the complete sentence identified by that sentence_id.
+  Keep patches non-overlapping and minimal.
+- Every patch must include the exact finding_number and sentence_id from the
+  compact correction brief. The stable ID identifies the sentence's exact
+  occurrence even when identical wording appears elsewhere in the article.
+  Never patch a supported factual sentence. Non-factual guidance is actionable.
 - Because this prompt is invoked only when actionable findings exist, return
   one or more valid targeted patches that collectively address EVERY numbered
   actionable finding. If no relevant DIRECT factual replacement exists after
