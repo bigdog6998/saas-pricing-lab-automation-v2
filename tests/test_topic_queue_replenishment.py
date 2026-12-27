@@ -76,23 +76,23 @@ def test_replenishment_holds_likely_registry_intent_overlap():
     assert result["held"][0]["reason"] == "topic_registry_overlap"
 
 
-def test_replenishment_never_exceeds_hard_queue_limit():
+def test_replenishment_can_exceed_previous_hard_queue_limit():
     topics, progress = empty_state()
     result = replenish_queue(
         [],
         [job(f"vendor-{i}", f"Vendor {i} Pricing Guide", f"Vendor {i} pricing")
-         for i in range(MAX_QUEUE)],
+         for i in range(125)],
         topics,
         progress,
-        target_size=MAX_QUEUE,
+        target_size=125,
     )
-    assert len(result["jobs"]) == MAX_QUEUE
-    assert len(result["added"]) == MAX_QUEUE
+    assert len(result["jobs"]) == 125
+    assert len(result["added"]) == 125
 
 
 def test_replenishment_rejects_invalid_target():
     topics, progress = empty_state()
-    for target in (0, 121, True):
+    for target in (0, True):
         try:
             replenish_queue([], [], topics, progress, target_size=target)
         except ValueError:
@@ -100,5 +100,3 @@ def test_replenishment_rejects_invalid_target():
         else:
             raise AssertionError("Invalid target should be rejected")
 
-
-MAX_QUEUE = 120
