@@ -2771,3 +2771,62 @@ def test_quote_mismatch_error_exposes_bounded_repair_diagnostics():
     assert "repair 1: replacement_rejected" in str(error)
     assert "repair 2: replacement_failed_exact_source_check" in str(error)
 
+
+
+def test_source_quality_gate_exposes_reason_without_leaking_source_body(tmp_path, monkeypatch):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    audit = {
+        "status": "review",
+        "distinct_domain_count": 1,
+        "minimum_domain_count": 2,
+        "independent_domain_count": 0,
+        "minimum_independent_domain_count": 1,
+        "contradictions": [],
+        "pricing_verification": {
+            "stale_retrieval_sources": [],
+            "stale_publisher_date_signal_sources": [],
+            "future_publisher_date_signal_sources": [],
+        },
+        "prompt_injection": {"detected": False, "findings": []},
+        "product_version_verification": {
+            "conflict_detected": False, "versions_found": [],
+        },
+    }
+    monkeypatch.setattr(
+        research_pipeline, "evaluate_research_sources", lambda record: audit
+    )
+
+    with pytest.raises(research_pipeline.ResearchSourceQualityError) as caught:
+        research_pipeline.research_official_source(
+            "source-quality-diagnostic-topic",
+            "Research official SaaS pricing facts.",
+            "https://example.com/pricing",
+            ["example.com"],
+        )
+
+    message = str(caught.value)
+    assert "status=review" in message
+    assert "distinct_domains=1/2" in message
+    assert "independent_domains=0/1" in message
+    assert "Official pricing information." not in message
+    assert research_calls == []
+    assert len(fetch_calls) == 1
+
+
+def test_source_quality_summary_reports_blocked_injection_source_without_body():
+    summary = research_pipeline._summarize_source_quality_audit({
+        "status": "blocked",
+        "prompt_injection": {
+            "detected": True,
+            "findings": [{
+                "source_url": "https://publisher.example/article",
+                "matched_pattern": "ignore previous instructions",
+                "excerpt": "SECRET PAGE BODY MUST NOT APPEAR",
+            }],
+        },
+    })
+
+    assert "status=blocked" in summary
+    assert "prompt_injection_findings=1" in summary
+    assert "https://publisher.example/article" in summary
+    assert "SECRET PAGE BODY MUST NOT APPEAR" not in summary
