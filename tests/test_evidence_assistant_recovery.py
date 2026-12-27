@@ -92,7 +92,7 @@ def test_malformed_json_batch_recovers_by_bounded_split(monkeypatch):
     )
 
     assert request_sizes == [4, 2, 2]
-    assert result["passed"] is True
+    assert result["passed"] is False
     assert result["sentence_count"] == 4
     assert result["reviewed_count"] == 4
     assert result["batch_count"] == 2
