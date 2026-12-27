@@ -266,6 +266,7 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             raise ValueError("Repair agent received an invalid numbered fact-check target.")
         targets[item["finding_number"]] = item["sentence"]
     validated = []
+    validated_numbers = set()
     occupied = []
     rejected_count = 0
     first_rejection_message = None
@@ -344,26 +345,13 @@ def _apply_repair_patches(article, payload, actionable_findings=None):
             continue
         occupied.append((first, end))
         validated.append((first, end, replacement))
+        validated_numbers.add(finding_number)
     if patches and not validated:
         raise ValueError(
             first_rejection_message
             or f"No repair patches passed validation; rejected_patch_count={rejected_count}."
         )
-    patched_numbers = {
-        number
-        for number, sentence in targets.items()
-        if any(
-            _normalise_repair_target(original)
-            in _normalise_repair_target(sentence)
-            for original, patch_number in (
-                (patch.get("original_text"), patch.get("finding_number"))
-                for patch in patches
-                if isinstance(patch, dict)
-            )
-            if patch_number == number and isinstance(original, str)
-        )
-    }
-    missing_numbers = sorted(set(targets) - patched_numbers)
+    missing_numbers = sorted(set(targets) - validated_numbers)
     if missing_numbers:
         raise ValueError(
             "Repair response did not provide a valid patch for every actionable finding; "
