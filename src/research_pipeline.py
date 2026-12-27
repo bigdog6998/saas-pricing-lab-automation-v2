@@ -1646,6 +1646,7 @@ def research_official_source(
     quote_repair_attempts = 0
     quote_repair_diagnostics = []
     seen_quote_mismatches = set()
+    seen_rejected_repair_candidates = set()
     while True:
         try:
             claim_evidence_map = validate_claim_evidence_map(
@@ -1734,6 +1735,26 @@ def research_official_source(
                 raise ValueError(
                     "The bounded claim-quote repair returned an invalid research result."
                 ) from quote_error
+            rejected_candidate_key = (
+                quote_error.claim,
+                quote_error.source_url,
+                repaired["research"],
+            )
+            if rejected_candidate_key in seen_rejected_repair_candidates:
+                result["research"] = _downgrade_unverified_direct_claim(
+                    result["research"], quote_error
+                )
+                quote_repair_diagnostics.append({
+                    "attempt": quote_repair_attempts,
+                    "status": "no_progress_downgraded_to_absent",
+                    "detail": (
+                        "The same rejected repair response was returned again; "
+                        "the affected claim was retained without a quotation."
+                    ),
+                    "claim": quote_error.claim,
+                    "source_url": quote_error.source_url,
+                })
+                continue
             # Keep the original, already validated readiness decision and
             # every unrelated research section intact. Merge only the one
             # corrected evidence entry, then re-run exact source verification.
@@ -1745,6 +1766,7 @@ def research_official_source(
                     source_records=source_records,
                 )
             except (TypeError, ValueError) as repair_error:
+                seen_rejected_repair_candidates.add(rejected_candidate_key)
                 quote_repair_diagnostics[-1] = {
                     "attempt": quote_repair_attempts,
                     "status": "replacement_rejected",
