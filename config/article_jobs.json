@@ -1740,5 +1740,80 @@
     "additional_source_urls": [],
     "primary_keyword": "GitHub Copilot pricing",
     "word_target": 2200
+  },
+  {
+    "topic_id": "snowflake-data-cloud-consumption-pricing-8a3d7f21",
+    "title": "Snowflake Pricing: Consumption Credits, Storage, and Data Transfer Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Snowflake Pricing: Consumption Credits, Storage, and Data Transfer Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented products and editions, USD prices or consumption rates, billing frequency, exact billing units, minimum commitments, free allowances or trial terms, included usage, storage and data transfer limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly estimates from actual consumption charges and explain the relevant metering units. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked and identify any region or cloud-provider dependencies. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each option appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://www.snowflake.com/en/pricing-options/",
+    "approved_domains": [
+      "snowflake.com"
+    ],
+    "vendor_domains": [
+      "snowflake.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Snowflake pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "databricks-data-ai-platform-pricing-4c9e2b65",
+    "title": "Databricks Pricing: DBU Rates, Workloads, and Committed-Use Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Databricks Pricing: DBU Rates, Workloads, and Committed-Use Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented products and editions, USD prices or consumption rates, billing frequency, exact billing units, minimum commitments, free allowances or trial terms, included usage, storage and data transfer limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly estimates from actual consumption charges and explain the relevant metering units. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked and identify any region or cloud-provider dependencies. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each option appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://www.databricks.com/product/pricing",
+    "approved_domains": [
+      "databricks.com"
+    ],
+    "vendor_domains": [
+      "databricks.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Databricks pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "amplitude-product-analytics-pricing-6f1a8d34",
+    "title": "Amplitude Pricing: Free, Plus, Growth, and Event-Based Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Amplitude Pricing: Free, Plus, Growth, and Event-Based Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented products and editions, USD prices or consumption rates, billing frequency, exact billing units, minimum commitments, free allowances or trial terms, included usage, storage and data transfer limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly estimates from actual consumption charges and explain the relevant metering units. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked and identify any region or cloud-provider dependencies. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each option appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://www.amplitude.com/pricing",
+    "approved_domains": [
+      "amplitude.com"
+    ],
+    "vendor_domains": [
+      "amplitude.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Amplitude pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "posthog-product-analytics-pricing-2b7e5c91",
+    "title": "PostHog Pricing: Free Allowances, Pay-As-You-Go, and Usage Rates",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for PostHog Pricing: Free Allowances, Pay-As-You-Go, and Usage Rates. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented products and editions, USD prices or consumption rates, billing frequency, exact billing units, minimum commitments, free allowances or trial terms, included usage, storage and data transfer limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly estimates from actual consumption charges and explain the relevant metering units. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked and identify any region or cloud-provider dependencies. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each option appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://posthog.com/pricing",
+    "approved_domains": [
+      "posthog.com"
+    ],
+    "vendor_domains": [
+      "posthog.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "PostHog pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "clickhouse-cloud-database-pricing-9d2f4a68",
+    "title": "ClickHouse Cloud Pricing: Compute, Storage, and Data Transfer Rates",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for ClickHouse Cloud Pricing: Compute, Storage, and Data Transfer Rates. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented products and editions, USD prices or consumption rates, billing frequency, exact billing units, minimum commitments, free allowances or trial terms, included usage, storage and data transfer limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly estimates from actual consumption charges and explain the relevant metering units. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked and identify any region or cloud-provider dependencies. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each option appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://clickhouse.com/pricing",
+    "approved_domains": [
+      "clickhouse.com"
+    ],
+    "vendor_domains": [
+      "clickhouse.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "ClickHouse Cloud pricing",
+    "word_target": 2200
   }
 ]
