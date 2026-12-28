@@ -10,6 +10,7 @@ import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import datetime, timezone
 
 from google import genai
@@ -322,15 +323,24 @@ def _audit_batches_concurrently(
     """Run bounded independent audit batches and preserve their input order."""
     if not batches:
         return []
+    contexts = [copy_context() for _ in batches]
+
+    def run_in_context(context_and_batch):
+        context, batch = context_and_batch
+        return context.run(
+            _audit_batch_with_bounded_split,
+            batch,
+            research_record,
+            preflight_report=preflight_report,
+            audit_stage=audit_stage,
+        )
+
     with ThreadPoolExecutor(
         max_workers=min(MAX_AUDIT_CONCURRENCY, len(batches))
     ) as executor:
         grouped_results = list(executor.map(
-            lambda batch: _audit_batch_with_bounded_split(
-                batch, research_record, preflight_report=preflight_report,
-                audit_stage=audit_stage,
-            ),
-            batches,
+            run_in_context,
+            zip(contexts, batches),
         ))
     return [result for group in grouped_results for result in group]
 
