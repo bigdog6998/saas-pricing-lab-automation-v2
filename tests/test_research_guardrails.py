@@ -698,12 +698,10 @@ def test_single_third_party_article_price_variants_are_not_false_contradictions(
 
 def test_two_independent_sources_agreeing_on_price_exclude_single_nonvendor_outlier():
     sources = [
-        source("https://review-a.example/pricing", "The Professional plan costs $50 per month."),
-        source("https://review-b.example/pricing", "The Professional plan costs $50 per month."),
-        source("https://review-c.example/pricing", "The Professional plan costs $75 per month."),
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month."),
+        source("https://g2.com/pricing", "The Professional plan costs $75 per month."),
     ]
-    for item in sources:
-        item["source_role"] = "independent_review"
     result = evaluate_research_sources(record(*sources))
     assert result["status"] == "pass"
     assert result["contradictions"] == []
@@ -711,22 +709,20 @@ def test_two_independent_sources_agreeing_on_price_exclude_single_nonvendor_outl
     resolution = result["pricing_consensus_resolutions"][0]
     assert resolution["agreed_amount"] == 50.0
     assert resolution["supporting_independent_domains"] == [
-        "review-a.example", "review-b.example"
+        "techcrunch.com", "techradar.com"
     ]
     assert resolution["excluded_outlier_source_urls"] == [
-        "https://review-c.example/pricing"
+        "https://g2.com/pricing"
     ]
 
 
 def test_two_independent_sources_do_not_outvote_vendor_primary_price():
     sources = [
-        source("https://review-a.example/pricing", "The Professional plan costs $50 per month."),
-        source("https://review-b.example/pricing", "The Professional plan costs $50 per month."),
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month."),
         source("https://vendor.example/pricing", "The Professional plan costs $75 per month.",
                vendor_domains=["vendor.example"]),
     ]
-    for item in sources[:2]:
-        item["source_role"] = "independent_review"
     result = evaluate_research_sources(record(*sources, vendor_domains=["vendor.example"]))
     assert result["status"] == "review"
     assert result["contradictions"]
@@ -735,12 +731,10 @@ def test_two_independent_sources_do_not_outvote_vendor_primary_price():
 
 def test_two_sources_from_same_domain_do_not_count_as_independent_price_consensus():
     sources = [
-        source("https://review.example/pricing-a", "The Professional plan costs $50 per month."),
-        source("https://review.example/pricing-b", "The Professional plan costs $50 per month."),
-        source("https://other.example/pricing", "The Professional plan costs $75 per month."),
+        source("https://techcrunch.com/pricing-a", "The Professional plan costs $50 per month. Reviewed for teams."),
+        source("https://techcrunch.com/pricing-b", "The Professional plan costs $50 per month. Reviewed for agencies."),
+        source("https://techradar.com/pricing", "The Professional plan costs $75 per month."),
     ]
-    for item in sources:
-        item["source_role"] = "independent_review"
     result = evaluate_research_sources(record(*sources))
     assert result["status"] == "review"
     assert result["contradictions"]
@@ -749,15 +743,13 @@ def test_two_sources_from_same_domain_do_not_count_as_independent_price_consensu
 
 def test_same_page_with_both_majority_and_outlier_prices_is_not_auto_resolved():
     sources = [
-        source("https://review-a.example/pricing", "The Professional plan costs $50 per month."),
-        source("https://review-b.example/pricing", "The Professional plan costs $50 per month."),
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month."),
         source(
-            "https://review-c.example/pricing",
+            "https://g2.com/pricing",
             "The Professional plan costs $50 per month. The Professional plan costs $75 per month.",
         ),
     ]
-    for item in sources:
-        item["source_role"] = "independent_review"
     result = evaluate_research_sources(record(*sources))
     assert result["status"] == "review"
     assert result["contradictions"]
