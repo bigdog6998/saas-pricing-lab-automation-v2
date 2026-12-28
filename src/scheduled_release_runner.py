@@ -259,6 +259,7 @@ def run_scheduled_release(
             progress_path=progress_path,
             include_article_result=True,
             skip_topic_ids=set(skipped_topics),
+            persist_article_failures=True,
         )
         status = result.get("status") if isinstance(result, dict) else None
         result_topic_id = result.get("topic_id") if isinstance(result, dict) else None
