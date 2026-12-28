@@ -403,8 +403,21 @@ def evaluate_research_sources(record):
             # Professional/Enterprise prices. Keep those product scopes apart;
             # for other publishers, compare same-named plans across the domain.
             product_scope = host
-            if host.endswith("hubspot.com") and len(path_parts) >= 2 and path_parts[0] == "pricing":
-                product_scope = f"{host}/{path_parts[1]}"
+            if host.endswith("hubspot.com"):
+                if len(path_parts) >= 2 and path_parts[0] == "pricing":
+                    product_scope = f"{host}/{path_parts[1]}"
+                else:
+                    # HubSpot's legal catalog lists several seat types on
+                    # one page. Their Professional prices are distinct
+                    # purchasable scopes, not contradictory plan prices.
+                    seat_context = content[max(0, match.start() - 220):match.start()]
+                    seat_matches = list(re.finditer(
+                        r"(?i)\b(core|sales|service|revenue)\s+seat\b",
+                        seat_context,
+                    ))
+                    if seat_matches:
+                        seat_type = seat_matches[-1].group(1).lower()
+                        product_scope = f"{host}/seat/{seat_type}"
             price_facts.append((
                 match.group("plan").lower(),
                 money.group("currency"),
