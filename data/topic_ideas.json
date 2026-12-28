@@ -16150,14 +16150,14 @@
       "primary_keyword": "aws pricing calculator now generally available supports",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
       "official_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
@@ -17096,6 +17096,19 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://mparticle.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sql-server-pricing-explained-plans-costs-2026-e5fcde4b52e2",
+      "title": "SQL Server Pricing Explained: Plans & Costs (2026)",
+      "primary_keyword": "sql server pricing explained plans costs 2026",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T14:04:25.210427+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/sql-server-pricing"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
