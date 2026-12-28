@@ -56,6 +56,8 @@ def _article(job):
 
 
 def _set_live_environment(monkeypatch):
+    # Keep scheduler behavior tests small; a dedicated test verifies the production 550-idea gate.
+    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 1)
     monkeypatch.setenv("AUTOMATION_ENABLED", "true")
     monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "true")
     monkeypatch.setenv("SPL_SCHEDULED_RELEASE_CONFIRMATION", runner.SCHEDULE_APPROVAL_TOKEN)
@@ -118,6 +120,9 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 120
     assert result["queue_capacity"] == 550
+    assert result["minimum_live_queue_ideas"] == 550
+    assert result["live_queue_capacity_ready"] is False
+    assert result["live_queue_capacity_shortfall"] == 430
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
@@ -510,6 +515,9 @@ def test_preflight_accepts_up_to_550_ideas_without_paid_calls_or_wordpress(monke
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 550
     assert result["queue_capacity"] == 550
+    assert result["minimum_live_queue_ideas"] == 550
+    assert result["live_queue_capacity_ready"] is True
+    assert result["live_queue_capacity_shortfall"] == 0
     assert result["idea_shortfall"] == 0
     assert result["paid_model_calls"] == 0
     assert result["wordpress_actions"] == 0
@@ -522,3 +530,25 @@ def test_preflight_rejects_idea_queue_over_550(monkeypatch, tmp_path):
     monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
     with pytest.raises(RuntimeError, match="between 1 and 550"):
         runner.prepare_scheduled_release()
+
+
+def test_live_generation_is_blocked_before_paid_calls_until_550_ideas_exist(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(130)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 550)
+    generation_calls = []
+    monkeypatch.setattr(
+        runner.job_runner, "run_configured_job",
+        lambda **kwargs: generation_calls.append(kwargs),
+    )
+
+    with pytest.raises(RuntimeError, match="at least 550 distinct, validated ideas"):
+        runner.run_scheduled_release(
+            progress_path=progress,
+            schedule_path=tmp_path / "calendar.json",
+            client_factory=lambda: pytest.fail("WordPress must not be contacted"),
+        )
+
+    assert generation_calls == []
+    assert not (tmp_path / "calendar.json").exists()
