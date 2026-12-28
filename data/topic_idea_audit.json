@@ -41565,6 +41565,182 @@
       },
       "previous_hash": "e4b4a7114a3ee340cea9653a4ded04909d5ace6caf1d99b8305c304991481a55",
       "event_hash": "13dfdd84add343d88c5dfccd9902ab2fd3146d6c4537f2f189fee0bccfd4c1b5"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "replit-development-platform-pricing-3b0c71e1f003",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "13dfdd84add343d88c5dfccd9902ab2fd3146d6c4537f2f189fee0bccfd4c1b5",
+      "event_hash": "77fd336e5b6f1758c4c4cb76ef9bb4a0c48c09b1174829b780d7b3d495e40ebd"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "github-copilot-plans-pricing-8df1eae7663f",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "77fd336e5b6f1758c4c4cb76ef9bb4a0c48c09b1174829b780d7b3d495e40ebd",
+      "event_hash": "84cc6be62d226082149d8c70e59e65f9654a9fafd2f37d3691294c252b960029"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "helpscout-help-scout-support-pricing-d0b5363970c4",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "84cc6be62d226082149d8c70e59e65f9654a9fafd2f37d3691294c252b960029",
+      "event_hash": "079af64a4f0e461bfd299aa15ca5c68d8c40ce0677bdb7f4c864c22a21ac2a43"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "079af64a4f0e461bfd299aa15ca5c68d8c40ce0677bdb7f4c864c22a21ac2a43",
+      "event_hash": "c2475e19d133d4d1da6afc050a544641f010796de39a1403fd049847d17340b7"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "kustomer-customer-service-pricing-2a71f0668c68",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "c2475e19d133d4d1da6afc050a544641f010796de39a1403fd049847d17340b7",
+      "event_hash": "4ac8cfb927ff559611fc8cc872d76a8b98420d209d1e09ba52120499e886dc29"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "gladly-customer-service-pricing-4685013e6ca1",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "4ac8cfb927ff559611fc8cc872d76a8b98420d209d1e09ba52120499e886dc29",
+      "event_hash": "2381e587f814ac36992dad5420d2df8f1143e742eb526f1ad84d5dca3f9c105b"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "tidio-customer-support-pricing-48bf694a2c99",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "2381e587f814ac36992dad5420d2df8f1143e742eb526f1ad84d5dca3f9c105b",
+      "event_hash": "f2e9512bcab13084563f8ac90264193be10c2feb8065fedd8743e5f0e9d64dad"
+    },
+    {
+      "event": {
+        "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+        "event_type": "idea_discovered",
+        "idea_id": "crisp-customer-messaging-pricing-ad76412354b3",
+        "source_status": "unverified_candidate"
+      },
+      "previous_hash": "f2e9512bcab13084563f8ac90264193be10c2feb8065fedd8743e5f0e9d64dad",
+      "event_hash": "c62e4fd13904fd1c71e264ba5e66e35c8d81687d20ef0bfc626abd9e0cb671e1"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "replit.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:replit.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://replit.com/pricing"
+      },
+      "previous_hash": "c62e4fd13904fd1c71e264ba5e66e35c8d81687d20ef0bfc626abd9e0cb671e1",
+      "event_hash": "e6f1841ce718c549ca016c2860b74148ad36dff246405d95955a5c007b0c00cb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "github.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:github.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://github.com/features/copilot/plans"
+      },
+      "previous_hash": "e6f1841ce718c549ca016c2860b74148ad36dff246405d95955a5c007b0c00cb",
+      "event_hash": "f535dd5e6b39f02412491f14ac79f0f26652a0180058447d8fde5ff669c34909"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "helpscout.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:helpscout.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://helpscout.com/pricing"
+      },
+      "previous_hash": "f535dd5e6b39f02412491f14ac79f0f26652a0180058447d8fde5ff669c34909",
+      "event_hash": "d97e1aaaf07d961ece9132c03bbf8940990a1271a47c6150806c61e127c50c76"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "gorgias.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:gorgias.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://gorgias.com/pricing"
+      },
+      "previous_hash": "d97e1aaaf07d961ece9132c03bbf8940990a1271a47c6150806c61e127c50c76",
+      "event_hash": "2146167419c9642a851f2584121d78ca970e6c355fefa31d387f6ee87bbca17f"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "kustomer.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:kustomer.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://kustomer.com/pricing"
+      },
+      "previous_hash": "2146167419c9642a851f2584121d78ca970e6c355fefa31d387f6ee87bbca17f",
+      "event_hash": "f02b916cde81b5b32d0a6bfc937d5de97d62de18ee5d0e428d677e230743fce8"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "gladly.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:gladly.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://gladly.com/pricing"
+      },
+      "previous_hash": "f02b916cde81b5b32d0a6bfc937d5de97d62de18ee5d0e428d677e230743fce8",
+      "event_hash": "071a5c43e585bd908a484973a668c2bccfb1f1db0365c11b50145297e059f0af"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "tidio.com",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:tidio.com pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://tidio.com/pricing"
+      },
+      "previous_hash": "071a5c43e585bd908a484973a668c2bccfb1f1db0365c11b50145297e059f0af",
+      "event_hash": "b8b21528778ce0f8558e27bcd70d48bb371a27886469a35a950a9372b023d49b"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:08:42.623017+00:00",
+        "domain": "crisp.chat",
+        "event_type": "curated_seed_url_fallback",
+        "query": "site:crisp.chat pricing changes, discounts, and plan comparisons -jobs -careers -apply",
+        "source_status": "unverified_candidate",
+        "url": "https://crisp.chat/en/pricing"
+      },
+      "previous_hash": "b8b21528778ce0f8558e27bcd70d48bb371a27886469a35a950a9372b023d49b",
+      "event_hash": "916280068806c5ed155e1548076e5c9c0efecef415596eab0a76c5da8b967d51"
     }
   ]
 }

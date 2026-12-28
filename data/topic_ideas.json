@@ -13087,6 +13087,110 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "replit-development-platform-pricing-3b0c71e1f003",
+      "title": "Replit development platform pricing",
+      "primary_keyword": "replit development platform pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://replit.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "github-copilot-plans-pricing-8df1eae7663f",
+      "title": "GitHub Copilot plans pricing",
+      "primary_keyword": "github copilot plans pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://github.com/features/copilot/plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "helpscout-help-scout-support-pricing-d0b5363970c4",
+      "title": "Helpscout Help Scout support pricing",
+      "primary_keyword": "helpscout help scout support pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://helpscout.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
+      "title": "Gorgias ecommerce helpdesk pricing",
+      "primary_keyword": "gorgias ecommerce helpdesk pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://gorgias.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "kustomer-customer-service-pricing-2a71f0668c68",
+      "title": "Kustomer customer service pricing",
+      "primary_keyword": "kustomer customer service pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://kustomer.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "gladly-customer-service-pricing-4685013e6ca1",
+      "title": "Gladly customer service pricing",
+      "primary_keyword": "gladly customer service pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://gladly.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "tidio-customer-support-pricing-48bf694a2c99",
+      "title": "Tidio customer support pricing",
+      "primary_keyword": "tidio customer support pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://tidio.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "crisp-customer-messaging-pricing-ad76412354b3",
+      "title": "Crisp customer messaging pricing",
+      "primary_keyword": "crisp customer messaging pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T04:08:42.623017+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://crisp.chat/en/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
