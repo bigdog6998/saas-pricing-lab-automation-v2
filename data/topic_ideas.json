@@ -13262,6 +13262,253 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hubspot-14-day-free-trial-content-marketing-software-1c5816dbc59f",
+      "title": "HubSpot 14 Day Free Trial | Content Marketing Software",
+      "primary_keyword": "hubspot 14 day free trial content marketing software",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://offers.hubspot.com/free-trial"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "hubspot-14-day-free-trial-marketing-software-e42e012dde20",
+      "title": "HubSpot 14-Day Free Trial | Marketing Software",
+      "primary_keyword": "hubspot 14 day free trial marketing software",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://offers.hubspot.com/free-trial-cr128"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "hubspot-s-marketing-hub-pricing-guide-ai-powered-software-cbd753bbfd3b",
+      "title": "HubSpot’s Marketing Hub pricing guide — AI-powered software ...",
+      "primary_keyword": "hubspot s marketing hub pricing guide ai powered software",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://blog.hubspot.com/marketing/hubspot-marketing-hub-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "crm-free-trial-start-salesforce-for-free-salesforce-061b1755e369",
+      "title": "CRM Free Trial: Start Salesforce for free | Salesforce",
+      "primary_keyword": "crm free trial start salesforce for free salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/crm/free-trial/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "create-a-tiered-pricing-plan-for-your-app-listing-trailheadsalesforce--cdd7c165ab2c",
+      "title": "Create a tiered pricing plan for your app listing - TrailheadSalesforce DevelopersFinancial Services Cloud Free Trials - Salesforce Developers",
+      "primary_keyword": "create a tiered pricing plan for your app listing trailheadsalesforce developersfinancial services",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/appexchange-pricing-strategy-for-partners/create-pricing-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "zoho-flow-pricing-compare-plans-and-start-15-day-free-trial-fd5136a0c0da",
+      "title": "Zoho Flow Pricing: Compare plans and start 15-day free trial",
+      "primary_keyword": "zoho flow pricing compare plans and start 15 day free trial",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.zoho.com/flow/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "subscription-and-licensing-zoho-corporation-8c239c431655",
+      "title": "Subscription and Licensing - Zoho Corporation",
+      "primary_keyword": "subscription and licensing zoho corporation",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.zoho.com/portal/en/kb/contracts/introduction/articles/subscription-and-licensing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "zoho-desk-pricing-editions-flexible-free-trial-124c71d1cb60",
+      "title": "Zoho Desk Pricing & Editions | Flexible free trial",
+      "primary_keyword": "zoho desk pricing editions flexible free trial",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.zoho.com/desk/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "platform-pricing-features-activecampaign-6550b7712edf",
+      "title": "Platform Pricing & Features | ActiveCampaign",
+      "primary_keyword": "platform pricing features activecampaign",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.activecampaign.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "free-trial-capabilities-activecampaign-help-center-970bbb8efb3c",
+      "title": "Free trial capabilities - ActiveCampaign Help Center",
+      "primary_keyword": "free trial capabilities activecampaign help center",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.activecampaign.com/hc/en-us/articles/218789987-Free-trial-capabilities"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "minimum-advertised-price-policy-activecampaign-help-center-b78060758114",
+      "title": "Minimum Advertised Price Policy – ActiveCampaign Help Center",
+      "primary_keyword": "minimum advertised price policy activecampaign help center",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.activecampaign.com/hc/en-us/articles/115001616584-Minimum-Advertised-Price-Policy"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "what-s-included-in-zapier-s-free-plan-zapier-bffd8d7cd886",
+      "title": "What’s included in Zapier's Free plan? – Zapier",
+      "primary_keyword": "what s included in zapier s free plan zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.zapier.com/hc/en-us/articles/32337438839565-What-s-included-in-Zapier-s-Free-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "zapier-pricing-why-zapier-is-a-better-value-for-automation-bdd78087ee20",
+      "title": "Zapier pricing: Why Zapier is a better value for automation",
+      "primary_keyword": "zapier pricing why zapier is a better value for automation",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://zapier.com/blog/zapier-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "free-trial-limits-zapier-community-723b660fe524",
+      "title": "Free trial limits | Zapier Community",
+      "primary_keyword": "free trial limits zapier community",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://community.zapier.com/how-do-i-3/free-trial-limits-44253"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "zapier-pricing-plan-changes-zapierexciting-updates-to-your-zapier-plan-366bc29c199d",
+      "title": "Zapier pricing plan changes | ZapierExciting updates to your Zapier plan! | Zapier CommunityPlans – Zapier",
+      "primary_keyword": "zapier pricing plan changes zapierexciting updates to your zapier plan zapier communityplans",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://zapier.com/blog/zapier-plan-improvements-2024/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "subscription-pricing-experimentation-chargebee-cb53be1dd7f6",
+      "title": "Subscription Pricing Experimentation | Chargebee",
+      "primary_keyword": "subscription pricing experimentation chargebee",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/solutions/usecases/roll-new-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "build-your-plans-pricing-learn-chargebee-com-5bb0105a0ef8",
+      "title": "Build Your Plans & Pricing - learn.chargebee.com",
+      "primary_keyword": "build your plans pricing learn chargebee com",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.chargebee.com/0hDPz13sIlQ-build-your-plans-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "what-pricing-models-are-available-for-plans-add-ons-and-7fed162a3f4c",
+      "title": "What pricing models are available for plans, add-ons, and ...",
+      "primary_keyword": "what pricing models are available for plans add ons and",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/kb/product-catalog/what-are-pricing-models-available-for-plans-addons-charges-in-chargebee"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "find-the-price-that-converts-free-users-chargebee-docs-618ae8d4e4bd",
+      "title": "Find the price that converts free users - Chargebee Docs",
+      "primary_keyword": "find the price that converts free users chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T05:17:44.124332+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/growth/use-cases/price-to-convert-free-users"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
