@@ -16104,6 +16104,755 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-pricing-calculator-25b14526b0fe",
+      "title": "AWS Pricing Calculator",
+      "primary_keyword": "aws pricing calculator",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "getting-started-aws-pricing-calculator-a72f096b4c05",
+      "title": "Getting started - AWS Pricing Calculator",
+      "primary_keyword": "getting started aws pricing calculator",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/getting-started.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "generate-an-estimate-in-aws-pricing-calculator-34a094aa1b13",
+      "title": "Generate an estimate in AWS Pricing Calculator",
+      "primary_keyword": "generate an estimate in aws pricing calculator",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/generate-estimate.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-pricing-calculator-now-generally-available-supports-e9ea11816d7f",
+      "title": "AWS Pricing Calculator, now generally available, supports ...",
+      "primary_keyword": "aws pricing calculator now generally available supports",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
+      "title": "AWS Pricing Calculator Pricing - Amazon Web Services",
+      "primary_keyword": "aws pricing calculator pricing amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-pricing-calculator-documentation-066ff06bde08",
+      "title": "AWS Pricing Calculator Documentation",
+      "primary_keyword": "aws pricing calculator documentation",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/pricing-calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "password-manager-pricing-for-individuals-families-1password-6c34c4b69af0",
+      "title": "Password Manager Pricing for Individuals & Families | 1Password",
+      "primary_keyword": "password manager pricing for individuals families 1password",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://1password.com/pricing/personal"
+      ],
+      "official_source_urls": [
+        "https://1password.com/pricing/personal"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-pricing-plans-1password-d533683b7d6f",
+      "title": "Enterprise Pricing & Plans | 1Password",
+      "primary_keyword": "enterprise pricing plans 1password",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://1password.com/pricing/enterprise"
+      ],
+      "official_source_urls": [
+        "https://1password.com/pricing/enterprise"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-on-vercel-vercel-documentation-2d90b429c3db",
+      "title": "Pricing on Vercel | Vercel Documentation",
+      "primary_keyword": "pricing on vercel vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vercel-functions-pricing-with-fluid-compute-176f49fd77ba",
+      "title": "Vercel Functions Pricing with Fluid compute",
+      "primary_keyword": "vercel functions pricing with fluid compute",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/functions/usage-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vercel-services-pricing-and-limits-vercel-documentation-72684d690901",
+      "title": "Vercel Services Pricing and Limits | Vercel Documentation",
+      "primary_keyword": "vercel services pricing and limits vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/services/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pro-vs-free-plan-comparison-netlify-62ea4be0fde6",
+      "title": "Pro vs Free Plan Comparison | Netlify",
+      "primary_keyword": "pro vs free plan comparison netlify",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.netlify.com/pricing/pro-vs-free/"
+      ],
+      "official_source_urls": [
+        "https://www.netlify.com/pricing/pro-vs-free/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "credit-based-pricing-plans-netlify-docs-a2a331b52b4f",
+      "title": "Credit-based pricing plans | Netlify Docs",
+      "primary_keyword": "credit based pricing plans netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/"
+      ],
+      "official_source_urls": [
+        "https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-and-plans-overview-netlify-docs-306f2ea5fc68",
+      "title": "Billing and plans overview | Netlify Docs",
+      "primary_keyword": "billing and plans overview netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/overview/"
+      ],
+      "official_source_urls": [
+        "https://docs.netlify.com/manage/billing/overview/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-faq-netlify-68bd8ced446e",
+      "title": "Pricing FAQ | Netlify",
+      "primary_keyword": "pricing faq netlify",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.netlify.com/pricing/faq/"
+      ],
+      "official_source_urls": [
+        "https://www.netlify.com/pricing/faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "personal-vs-free-plan-comparison-netlify-0d34aa244250",
+      "title": "Personal vs Free Plan Comparison | Netlify",
+      "primary_keyword": "personal vs free plan comparison netlify",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.netlify.com/pricing/personal-vs-free/"
+      ],
+      "official_source_urls": [
+        "https://www.netlify.com/pricing/personal-vs-free/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "understanding-openai-api-billing-and-usage-openai-help-center-8eca0374f0d6",
+      "title": "Understanding OpenAI API Billing and Usage - OpenAI Help Center",
+      "primary_keyword": "understanding openai api billing and usage openai help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.openai.com/en/collections/3675945-understanding-openai-api-billing-and-usage"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tokens-and-characters-and-pricing-api-openai-developer-290aa64f0d25",
+      "title": "Tokens and Characters and Pricing - API - OpenAI Developer ...",
+      "primary_keyword": "tokens and characters and pricing api openai developer",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/tokens-and-characters-and-pricing/742957"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "codex-now-offers-pay-as-you-go-pricing-for-teams-openai-7edb6706e625",
+      "title": "Codex now offers pay-as-you-go pricing for teams - OpenAI",
+      "primary_keyword": "codex now offers pay as you go pricing for teams openai",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://openai.com/index/codex-flexible-pricing-for-teams/"
+      ],
+      "official_source_urls": [
+        "https://openai.com/index/codex-flexible-pricing-for-teams/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "perplexity-pricing-plans-for-individuals-and-enterprise-b77c49e06f49",
+      "title": "Perplexity Pricing: Plans for Individuals and Enterprise",
+      "primary_keyword": "perplexity pricing plans for individuals and enterprise",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/hub/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "api-pricing-sonar-general-perplexity-api-platform-forum-3426290e5a74",
+      "title": "API Pricing- Sonar - General - Perplexity API Platform Forum",
+      "primary_keyword": "api pricing sonar general perplexity api platform forum",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:40.780109+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.perplexity.ai/t/api-pricing-sonar/2158"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-total-cost-of-ai-ownership-ai-tco-cohere-784f1ab07baf",
+      "title": "The Total Cost of AI Ownership (AI TCO) | Cohere",
+      "primary_keyword": "the total cost of ai ownership ai tco cohere",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://cohere.com/blog/blog/the-total-cost-of-ai-ownership"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "scaled-pricing-for-subscriptions-do-price-scales-work-for-a49d24f242b3",
+      "title": "Scaled pricing for subscriptions: Do price scales work for ...",
+      "primary_keyword": "scaled pricing for subscriptions do price scales work for",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/resources/scaled-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-pricing-strategy-definition-examples-benefits-paddle-594ccce758f1",
+      "title": "Tiered pricing strategy: Definition, examples & benefits - Paddle",
+      "primary_keyword": "tiered pricing strategy definition examples benefits paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/tiered-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/tiered-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "saas-pricing-models-and-strategies-paddle-8696e7ca3a4b",
+      "title": "SaaS Pricing Models and Strategies | Paddle",
+      "primary_keyword": "saas pricing models and strategies paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/saas-pricing-models-strategies-fltr"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/saas-pricing-models-strategies-fltr"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "subscription-pricing-models-4-strategies-for-growth-paddle-c77577992a4d",
+      "title": "Subscription Pricing Models: 4 Strategies for Growth - Paddle",
+      "primary_keyword": "subscription pricing models 4 strategies for growth paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/subscription-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/subscription-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-strategy-guide-7-types-examples-how-to-choose-384aa5121a52",
+      "title": "Pricing strategy guide: 7 types, examples, & how to choose",
+      "primary_keyword": "pricing strategy guide 7 types examples how to choose",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/resources/pricing-strategy"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-usage-based-pricing-ubp-and-why-is-it-paddle-3bd10b24f953",
+      "title": "What is Usage-Based Pricing (UBP) and why is it ... - Paddle",
+      "primary_keyword": "what is usage based pricing ubp and why is it paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/why-usage-based-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/why-usage-based-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "intelligent-pricing-and-packaging-software-zuora-a0b748c75677",
+      "title": "Intelligent Pricing and Packaging Software | Zuora",
+      "primary_keyword": "intelligent pricing and packaging software zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zuora.com/solutions/intelligent-pricing-and-packaging/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-tiered-pricing-with-an-overage-usage-charge-zuora-455d659206f3",
+      "title": "Create tiered pricing with an overage usage charge | Zuora ...",
+      "primary_keyword": "create tiered pricing with an overage usage charge zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/set-up-products-and-prices/set-up-product-catalog/create-a-product-rate-plan-charge/create-tiered-pricing-with-an-overage-usage-charge"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "deprecated-update-a-price-plan-togai-documentation-a420f4aba2e0",
+      "title": "(DEPRECATED) Update a price plan - Togai documentation",
+      "primary_keyword": "deprecated update a price plan togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/price-plans/update-a-price-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "business-subscription-pricing-slack-e7804e94ddcb",
+      "title": "Business+ subscription | Pricing | Slack",
+      "primary_keyword": "business subscription pricing slack",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/intl/en-in/pricing/businessplus"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-updates-slack-pricing-df7fc23ee437",
+      "title": "Salesforce updates Slack pricing",
+      "primary_keyword": "salesforce updates slack pricing",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://slack.com/blog/news/june-2025-pricing-and-packaging-announcement"
+      ],
+      "official_source_urls": [
+        "https://slack.com/blog/news/june-2025-pricing-and-packaging-announcement"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "new-subscription-types-pricing-tiers-figma-forum-cf0d7befe047",
+      "title": "New Subscription Types / Pricing Tiers | Figma Forum",
+      "primary_keyword": "new subscription types pricing tiers figma forum",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/suggest-a-feature-11/new-subscription-types-pricing-tiers-36124"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "figma-pricing-template-b36ccecf47c3",
+      "title": "Figma Pricing Template",
+      "primary_keyword": "figma pricing template",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1443539199915923716/figma-pricing-template"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "50-pricing-pages-inspiration-figma-89ad36c2e4eb",
+      "title": "50+ Pricing Pages Inspiration - Figma",
+      "primary_keyword": "50 pricing pages inspiration figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1303327755818580219/50-pricing-pages-inspiration"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learn-about-billing-frequency-for-canva-plans-2680d650667d",
+      "title": "Learn about billing frequency for Canva plans",
+      "primary_keyword": "learn about billing frequency for canva plans",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/subscription-options/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-and-customizable-price-list-templates-canva-2f0d1ad2ae03",
+      "title": "Free and customizable price list templates | Canva",
+      "primary_keyword": "free and customizable price list templates canva",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T12:05:48.066678+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/templates/s/price-list/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "product-volume-pricing-easily-add-per-product-volume-c5b4e1e25ab5",
+      "title": "Product Volume Pricing - Easily add per-product volume ...",
+      "primary_keyword": "product volume pricing easily add per product volume",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://apps.shopify.com/product-volume-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "product-pricing-calculator-to-find-effective-pricing-shopify-d809bf15017c",
+      "title": "Product Pricing Calculator to Find Effective Pricing - Shopify",
+      "primary_keyword": "product pricing calculator to find effective pricing shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.shopify.com/first-sale/product-pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-can-i-modify-cart-page-prices-for-volume-discounts-95fa9e253c98",
+      "title": "How can I modify cart page prices for volume discounts?",
+      "primary_keyword": "how can i modify cart page prices for volume discounts",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/how-can-i-modify-cart-page-prices-for-volume-discounts/122230"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "help-with-app-for-volume-discounts-and-specialized-pricing-324090e2cc12",
+      "title": "Help with app for volume discounts and specialized pricing ...",
+      "primary_keyword": "help with app for volume discounts and specialized pricing",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/help-with-app-for-volume-discounts-and-specialized-pricing-for-large-volume-production/98406"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategy-guide-10-types-and-examples-2026-shopify-e24793c758b6",
+      "title": "Pricing Strategy Guide: 10 Types and Examples (2026) - Shopify",
+      "primary_keyword": "pricing strategy guide 10 types and examples 2026 shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.shopify.com/blog/pricing-strategies"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ecommerce-pricing-strategies-types-comparison-8f422a323ab7",
+      "title": "Ecommerce Pricing Strategies: Types + Comparison",
+      "primary_keyword": "ecommerce pricing strategies types comparison",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bigcommerce.com/articles/ecommerce/pricing-strategy/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "workday-s-journey-to-usage-based-ai-pricing-workday-us-f8e38996e527",
+      "title": "Workday’s Journey to Usage-Based AI Pricing | Workday US",
+      "primary_keyword": "workday s journey to usage based ai pricing workday us",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://blog.workday.com/en-us/usage-based-ai-pricing.html"
+      ],
+      "official_source_urls": [
+        "https://blog.workday.com/en-us/usage-based-ai-pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "workday-adaptive-planning-pricing-packaging-workday-us-fae4a1f4102b",
+      "title": "Workday Adaptive Planning Pricing & Packaging | Workday US",
+      "primary_keyword": "workday adaptive planning pricing packaging workday us",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.workday.com/en-us/products/adaptive-planning/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.workday.com/en-us/products/adaptive-planning/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "the-real-value-of-workday-how-to-evaluate-costs-13a254c411ce",
+      "title": "The Real Value of Workday: How to Evaluate Costs",
+      "primary_keyword": "the real value of workday how to evaluate costs",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.workday.com/en-us/real-value-workday-how-valuate-costs.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learn-about-discounts-and-pricing-quickbooks-31146c4d6538",
+      "title": "Learn about discounts and pricing - QuickBooks",
+      "primary_keyword": "learn about discounts and pricing quickbooks",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-discounts/learn-proadvisor-discounts-pricing/L1W08tx82_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "turbotax-expert-full-service-tax-return-pricing-tiers-de1f916a8f0e",
+      "title": "TurboTax Expert Full Service Tax Return Pricing Tiers",
+      "primary_keyword": "turbotax expert full service tax return pricing tiers",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ttlc.intuit.com/community/tax-articles-34/turbotax-expert-full-service-tax-return-pricing-tiers-1241923"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-use-the-azure-pricing-calculator-effectively-a-step-98466878b886",
+      "title": "How to Use the Azure Pricing Calculator Effectively – A Step ...",
+      "primary_keyword": "how to use the azure pricing calculator effectively a step",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://techcommunity.microsoft.com/discussions/azure/how-to-use-the-azure-pricing-calculator-effectively-–-a-step-by‐step-guide/4469351"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-enterprise-compare-plans-and-pricing-53e20338bd86",
+      "title": "Microsoft 365 Enterprise: Compare Plans and Pricing",
+      "primary_keyword": "microsoft 365 enterprise compare plans and pricing",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-plans-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-pricing-for-business-plans-with-teams-fe52dd7e5928",
+      "title": "Microsoft 365 Pricing for Business: Plans with Teams",
+      "primary_keyword": "microsoft 365 pricing for business plans with teams",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/business/with-teams-plans-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "know-the-real-cost-to-hire-with-our-free-employee-cost-calculator-f08e89e0a8ae",
+      "title": "Know the real cost-to-hire with our free Employee Cost Calculator",
+      "primary_keyword": "know the real cost to hire with our free employee cost calculator",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.deel.com/employee-cost-calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "5-ways-to-reduce-it-costs-in-2026-deel-com-8c151a819070",
+      "title": "5 Ways to Reduce IT Costs in 2026 - deel.com",
+      "primary_keyword": "5 ways to reduce it costs in 2026 deel com",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T12:05:55.116719+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/blog/how-to-reduce-it-costs/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/blog/how-to-reduce-it-costs/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "greenhouse-recruiting-software-pricing-7a819e4b804e",
+      "title": "Greenhouse recruiting software pricing",
+      "primary_keyword": "greenhouse recruiting software pricing",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T12:06:01.875031+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://greenhouse.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
