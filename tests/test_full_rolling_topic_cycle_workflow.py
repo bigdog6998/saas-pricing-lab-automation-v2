@@ -20,7 +20,7 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     assert "validated >= 1000" in workflow
     assert "subprocess.run(" in workflow
     assert "Continue after a one-minute pause until 1,000 ideas are validated" in workflow
-    assert workflow.index("Upload cycle report") < workflow.index("Continue after a one-minute pause")
+    assert workflow.index("Upload cycle report") < workflow.index("Fail if a pipeline stage failed") < workflow.index("Continue after a one-minute pause")
     assert workflow.count("for pass in 1 2 3 4 5 6 7 8; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
@@ -88,3 +88,12 @@ def test_cycle_summary_uses_actual_queue_replenishment_report():
 def test_replenishment_keeps_wordpress_drafts_disabled():
     workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
     assert 'ALLOW_WORDPRESS_DRAFTS: "false"' in workflow
+
+
+
+def test_failed_cycle_guard_runs_before_auto_continuation():
+    workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
+    failure_guard = workflow.index("Fail if a pipeline stage failed")
+    continuation = workflow.index("Continue after a one-minute pause until 1,000 ideas are validated")
+    assert failure_guard < continuation
+    assert "if: success()" in workflow[continuation:continuation + 160]
