@@ -332,7 +332,7 @@ def _job_inputs_match(job, checkpoint):
         for key, value in expected.items()
     )
 
-def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False):
+def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None):
     """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
@@ -374,10 +374,13 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
     # runs before any research, network access, or Gemini reservation.
     validate_queue_topic_distinctness(jobs)
 
+    skipped_for_this_run = set(skip_topic_ids or ())
     selected_job = None
     exhausted_topics = []
     manual_review_topics = []
     for job in jobs:
+        if job["topic_id"] in skipped_for_this_run:
+            continue
         saved = progress["topics"].get(job["topic_id"])
         if not isinstance(saved, dict):
             selected_job = job
@@ -441,10 +444,23 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
             "published": False,
         }
 
-    article_result = create_article(
-        **selected_job,
-        progress_path=progress_path,
-    )
+    try:
+        article_result = create_article(
+            **selected_job,
+            progress_path=progress_path,
+        )
+    except ValueError as error:
+        # Isolate only this known per-article checkpoint-size failure. Other
+        # validation, state, credential, and infrastructure errors remain fatal.
+        if str(error) != "Article content record exceeds the allowed size.":
+            raise
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "article_checkpoint_too_large",
+            "draft_created": False,
+            "published": False,
+        }
 
     if not isinstance(article_result, dict):
         raise RuntimeError("Article pipeline returned an invalid result.")
