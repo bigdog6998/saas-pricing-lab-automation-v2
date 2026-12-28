@@ -12,13 +12,14 @@ from google import genai
 from google.genai import types
 
 from scripts.verify_topic_ideas import _matching_vendor_terms
-from src.ai_controls import assert_not_stopped
+from src.ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped
 from src.approved_sources import (
     KNOWN_VENDOR_PUBLISHER_DOMAINS,
     VENDOR_DOMAIN_BRAND_ALIASES,
     vendor_brand_terms,
 )
 from src.gemini_retry import (
+    GeminiAuthenticationError,
     GeminiConfigurationError,
     generate_content_with_fallback,
     gemini_http_options,
@@ -225,6 +226,9 @@ def run_paid_search(batch_size=20, catalog_path=CATALOG_PATH,
                 if urls:
                     item["outcome"] = "grounded_candidate_found"
                     grounded_count += len(urls)
+            except (EmergencyStopError, GeminiBudgetExceeded,
+                    GeminiAuthenticationError, GeminiConfigurationError):
+                raise
             except Exception as error:
                 item["outcome"] = "search_error"
                 item["error_type"] = type(error).__name__[:100]
