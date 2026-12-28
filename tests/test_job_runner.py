@@ -555,12 +555,12 @@ def test_failed_topic_is_retried_without_an_attempt_ceiling(
 
     result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
 
-    assert result["topic_id"] == "first-topic"
+    assert result["topic_id"] == "second-topic"
     assert len(calls) == 1
-    assert calls[0]["topic_id"] == "first-topic"
+    assert calls[0]["topic_id"] == "second-topic"
 
 
-def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
+def test_previously_failed_job_at_attempt_ceiling_is_held_for_review(monkeypatch, tmp_path):
     from src.progress_store import save_progress
 
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
@@ -597,9 +597,9 @@ def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
         lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
     result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
-    assert result["status"] == "review_passed"
-    assert result["topic_id"] == "crm-pricing"
-    assert len(calls) == 1
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == ["crm-pricing"]
+    assert calls == []
     assert result["published"] is False
 
 
