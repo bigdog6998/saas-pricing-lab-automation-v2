@@ -25,6 +25,11 @@ def idea(status="needs_sources"):
 
 def test_vendor_root_is_derived_from_topic_not_model_output():
     assert _vendor_roots_for_idea(idea()) == ["mailchimp.com"]
+    adobe = {
+        "title": "Adobe Creative Cloud Plans and Pricing",
+        "primary_keyword": "adobe creative cloud plans pricing",
+    }
+    assert _vendor_roots_for_idea(adobe) == ["adobe.com"]
     generic = {
         "title": "Live Chat Software Pricing in 2026",
         "primary_keyword": "live chat software pricing in 2026",
