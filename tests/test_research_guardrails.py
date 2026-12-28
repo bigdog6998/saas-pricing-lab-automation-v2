@@ -743,3 +743,22 @@ def test_ambiguous_third_party_price_variants_require_review_not_pass():
     )))
     assert result["status"] == "review"
     assert result["same_source_price_variants"]
+
+
+def test_source_quality_summary_reports_ambiguous_price_variants_without_page_text():
+    from src.research_pipeline import _summarize_source_quality_audit
+
+    summary = _summarize_source_quality_audit({
+        "status": "review",
+        "same_source_price_variants": [{
+            "plan": "Professional",
+            "billing_period": "monthly",
+            "product_scope": "techcrunch.com",
+            "amounts": [20, 50],
+            "source_urls": ["https://techcrunch.com/pricing"],
+        }],
+    })
+    assert "ambiguous_unqualified_price_variants=1" in summary
+    assert "amounts=20,50" in summary
+    assert "https://techcrunch.com/pricing" in summary
+    assert "fetched page text" not in summary.lower()
