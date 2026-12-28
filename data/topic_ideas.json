@@ -14838,6 +14838,410 @@
         "https://help.crisp.chat/en/article/how-does-hugo-ai-pricing-and-billing-works-h78hkv/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-much-does-zendesk-cost-zendesk-help-e33d54437f3a",
+      "title": "How much does Zendesk cost? – Zendesk help",
+      "primary_keyword": "how much does zendesk cost zendesk help",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:27:53.817850+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/4408835883802-How-much-does-Zendesk-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lose-it-membership-tiers-pricing-lose-it-support-cb63cd543068",
+      "title": "Lose It! Membership Tiers & Pricing – Lose It! Support",
+      "primary_keyword": "lose it membership tiers pricing lose it support",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:27:53.817850+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://loseit.zendesk.com/hc/en-us/articles/51906523474708-Lose-It-Membership-Tiers-Pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "does-it-cost-money-to-use-multiple-workspaces-in-intercom-14d89b5d0c5a",
+      "title": "Does it cost money to use multiple workspaces in Intercom?",
+      "primary_keyword": "does it cost money to use multiple workspaces in intercom",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:27:53.817850+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.intercom.com/settings-security-permissions-22/does-it-cost-money-to-use-multiple-workspaces-in-intercom-1375"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "app-engine-pricing-servicenow-732af2c0a16d",
+      "title": "App Engine Pricing - ServiceNow",
+      "primary_keyword": "app engine pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:27:53.817850+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/now-platform-app-engine/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "december-7-2022-expanded-free-plan-new-business-plan-f3ad782f891c",
+      "title": "December 7, 2022 – Expanded Free Plan & new Business Plan",
+      "primary_keyword": "december 7 2022 expanded free plan new business plan",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/releases/2022-12-07"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "loom-pricing-free-and-paid-plans-atlassian-476945f92a89",
+      "title": "Loom Pricing: Free and Paid Plans | Atlassian",
+      "primary_keyword": "loom pricing free and paid plans atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/software/loom/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "jira-pricing-licensing-atlassian-b7df49b17484",
+      "title": "Jira Pricing & Licensing - Atlassian",
+      "primary_keyword": "jira pricing licensing atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/licensing/jira"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-the-free-plan-supportmonday-service-pricing-find-the-pla-932b305986b3",
+      "title": "Understanding the Free Plan – Supportmonday Service Pricing: Find The Plan That Works For YouAll about the monday.com free trial - SupportHow much does monday.com cost? Pricing plans explainedPlans & billing – Support",
+      "primary_keyword": "understanding the free plan supportmonday service pricing find the plan that works",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.monday.com/hc/en-us/articles/360010487220-Understanding-the-Free-Plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "all-about-the-monday-com-free-trial-support-da84d30e43c2",
+      "title": "All about the monday.com free trial - Support",
+      "primary_keyword": "all about the monday com free trial support",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.monday.com/hc/en-us/articles/360010594079-All-about-the-monday-com-free-trial"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introducing-the-mural-free-plan-d9c818e5f86e",
+      "title": "Introducing the Mural Free plan",
+      "primary_keyword": "introducing the mural free plan",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/introducing-the-mural-free-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "faq-billing-and-plans-mural-1abb26d950dd",
+      "title": "FAQ: Billing and plans - Mural",
+      "primary_keyword": "faq billing and plans mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/faq-billing-and-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "announcing-the-mural-free-plan-for-every-team-mural-168d50e960d0",
+      "title": "Announcing the Mural Free plan for every team | Mural",
+      "primary_keyword": "announcing the mural free plan for every team mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.mural.co/blog/mural-free"
+      ],
+      "official_source_urls": [
+        "https://www.mural.co/blog/mural-free"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "sign-up-for-free-trial-xero-c172eec9287c",
+      "title": "Sign up for free trial | Xero",
+      "primary_keyword": "sign up for free trial xero",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:28:01.315508+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.xero.com/signup/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cloudflare-hyperdrive-docs-c57865ebebf9",
+      "title": "Pricing · Cloudflare Hyperdrive docs",
+      "primary_keyword": "pricing cloudflare hyperdrive docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:28:15.305404+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/hyperdrive/platform/pricing/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/hyperdrive/platform/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "cdn-pricing-plans-free-tier-amazon-cloudfront-aws-19d22b807f16",
+      "title": "CDN Pricing, Plans & Free Tier - Amazon CloudFront - AWS",
+      "primary_keyword": "cdn pricing plans free tier amazon cloudfront aws",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:28:15.305404+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/cloudfront/pricing/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/cloudfront/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "okta-integrator-free-plan-org-configurations-cecc7fc6eb94",
+      "title": "Okta Integrator Free Plan org configurations",
+      "primary_keyword": "okta integrator free plan org configurations",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.okta.com/docs/reference/org-defaults/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "okta-free-trial-202ed271386f",
+      "title": "Okta free trial",
+      "primary_keyword": "okta free trial",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.okta.com/oie/en-us/content/topics/miscellaneous/okta-free-trial.htm"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "updated-v0-pricing-vercel-188a42a908db",
+      "title": "Updated v0 pricing - Vercel",
+      "primary_keyword": "updated v0 pricing vercel",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://vercel.com/blog/updated-v0-pricing"
+      ],
+      "official_source_urls": [
+        "https://vercel.com/blog/updated-v0-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "introducing-netlify-s-free-plan-2e008bce0968",
+      "title": "Introducing Netlify’s Free plan",
+      "primary_keyword": "introducing netlify s free plan",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.netlify.com/blog/introducing-netlify-free-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-the-difference-between-paid-and-free-trial-apis-ff4086963ddb",
+      "title": "What is the difference between paid and free (trial) APIs?",
+      "primary_keyword": "what is the difference between paid and free trial apis",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/what-is-the-difference-between-paid-and-free-trial-apis/451391"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-plans-billing-perplexity-help-center-71f005731a5e",
+      "title": "Subscription Plans & Billing - Perplexity Help Center",
+      "primary_keyword": "subscription plans billing perplexity help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T21:28:23.550398+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/help-center/en/collections/18799292-subscription-plans-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-products-and-prices-paddle-developer-docs-b0ad4fc5fefe",
+      "title": "Create products and prices | Paddle Developer Docs",
+      "primary_keyword": "create products and prices paddle developer docs",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.paddle.com/build/products/create-products-prices/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-freemium-pricing-how-to-get-the-freemium-paddle-0e5cca90fd20",
+      "title": "What is freemium pricing? How to get the freemium ... - Paddle",
+      "primary_keyword": "what is freemium pricing how to get the freemium paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/resources/freemium"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-shakes-up-pricing-is-it-justified-bc1342dedd0f",
+      "title": "Shopify Shakes Up Pricing: Is It Justified?",
+      "primary_keyword": "shopify shakes up pricing is it justified",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pricingvault.togai.com/p/shopify-shakes-up-pricing-is-it-justified"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "end-your-free-trial-canva-help-center-4c52e223e6bd",
+      "title": "End your free trial - Canva Help Center",
+      "primary_keyword": "end your free trial canva help center",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/skip-trial/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "start-a-shopify-free-trial-94d3515da098",
+      "title": "Start a Shopify Free Trial",
+      "primary_keyword": "start a shopify free trial",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.shopify.com/free-trial-offer"
+      ],
+      "official_source_urls": [
+        "https://www.shopify.com/free-trial-offer"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "shopify-help-center-pricing-plans-e1d3ef4030d1",
+      "title": "Shopify Help Center | Pricing plans",
+      "primary_keyword": "shopify help center pricing plans",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans"
+      ],
+      "official_source_urls": [
+        "https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pos-system-pricing-shopify-c2e6a0560072",
+      "title": "POS System Pricing - Shopify",
+      "primary_keyword": "pos system pricing shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.shopify.com/pos/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.shopify.com/pos/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "is-free-plan-available-the-same-as-a-free-trial-fca89984a2d2",
+      "title": "Is 'free plan available' the same as a free trial?",
+      "primary_keyword": "is free plan available the same as a free trial",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/is-free-plan-available-the-same-as-a-free-trial/93830"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-long-is-shopify-free-trial-and-can-i-extend-it-if-i-need-5fa1b8dfbd28",
+      "title": "How long is shopify free trial and can I extend it if I need ...",
+      "primary_keyword": "how long is shopify free trial and can i extend it if",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:28:31.142287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/how-long-is-shopify-free-trial-and-can-i-extend-it-if-i-need-more-time/390577"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
