@@ -280,14 +280,14 @@ def run_scheduled_release(
     attempted_topic_ids = set()
     already_reviewed_ids = set(preflight.get("already_reviewed_topic_ids", []))
 
-    def save_generation_checkpoint():
+    def save_generation_checkpoint(result_state="generation_in_progress", stop_reason=None):
         accounted = (
             attempted_topic_ids
             | set(skipped_topics)
             | already_reviewed_ids
         )
         snapshot = {
-            "result": "generation_in_progress",
+            "result": result_state,
             "target_articles": TARGET_ARTICLES,
             "idea_queue_size": len(jobs),
             "articles_passing_review": passing_count,
@@ -307,6 +307,8 @@ def run_scheduled_release(
             "release_window_days": 30,
             "preflight": preflight,
         }
+        if stop_reason:
+            snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(
             json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
@@ -318,14 +320,21 @@ def run_scheduled_release(
         if passing_count >= TARGET_ARTICLES:
             break
         if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
+            save_generation_checkpoint(
+                "stopped_runtime_limit", "overall_generation_deadline_reached"
+            )
             raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
-        result = job_runner.run_configured_job(
-            raw_job=raw_jobs,
-            progress_path=progress_path,
-            include_article_result=True,
-            skip_topic_ids=set(skipped_topics) | attempted_topic_ids,
-            persist_article_failures=True,
-        )
+        try:
+            result = job_runner.run_configured_job(
+                raw_job=raw_jobs,
+                progress_path=progress_path,
+                include_article_result=True,
+                skip_topic_ids=set(skipped_topics) | attempted_topic_ids,
+                persist_article_failures=True,
+            )
+        except Exception as error:
+            save_generation_checkpoint("stopped_global_error", type(error).__name__)
+            raise
         status = result.get("status") if isinstance(result, dict) else None
         result_topic_id = result.get("topic_id") if isinstance(result, dict) else None
         if isinstance(result_topic_id, str) and result_topic_id in known_topic_ids:
