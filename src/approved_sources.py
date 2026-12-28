@@ -39,7 +39,8 @@ KNOWN_VENDOR_PUBLISHER_DOMAINS = frozenset({
     "intuit.com", "xero.com", "gusto.com", "rippling.com",
     "pipedrive.com", "mailchimp.com", "activecampaign.com", "zapier.com",
     "semrush.com", "maxio.com", "klaviyo.com", "livechat.com",
-    "1password.com", "okta.com",
+    "1password.com", "okta.com", "datadoghq.com", "mongodb.com",
+    "clickhouse.com", "posthog.com", "clerk.com", "sentry.io", "grafana.com",
     "360learning.com",
     "ada.cx",
     "airbyte.com",
@@ -135,6 +136,13 @@ VENDOR_DOMAIN_BRAND_ALIASES = {
     "ironcladapp.com": frozenset({"ironclad", "ironcladapp"}),
     "konghq.com": frozenset({"kong", "konghq"}),
     "amazon.com": frozenset({"amazon", "aws"}),
+    "datadoghq.com": frozenset({"datadog"}),
+    "mongodb.com": frozenset({"mongodb"}),
+    "clickhouse.com": frozenset({"clickhouse"}),
+    "posthog.com": frozenset({"posthog"}),
+    "clerk.com": frozenset({"clerk"}),
+    "sentry.io": frozenset({"sentry"}),
+    "grafana.com": frozenset({"grafana"}),
 }
 
 
