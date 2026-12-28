@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 
 DEFAULT_CATALOG_PATH = Path("data/topic_ideas.json")
-MAX_CATALOG_BYTES = 1_000_000
+MAX_CATALOG_BYTES = 5_000_000
 MAX_IDEAS = 5_000
 MAX_TEXT_LENGTH = 500
 MAX_SOURCE_URLS = 10
