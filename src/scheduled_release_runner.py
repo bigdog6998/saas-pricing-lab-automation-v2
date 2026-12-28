@@ -33,7 +33,7 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 TARGET_ARTICLES = 120
 MAX_QUEUE_IDEAS = 550
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
-MAX_CONTINUATION_DEPTH = 12
+MAX_CONTINUATION_DEPTH = 11
 SCHEDULE_APPROVAL_TOKEN = "APPROVE_550_IDEA_120_ARTICLE_RELEASE"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
