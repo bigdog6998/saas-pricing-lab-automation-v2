@@ -2635,5 +2635,295 @@
     "additional_source_urls": [],
     "primary_keyword": "app platform pricing digitalocean",
     "word_target": 2200
+  },
+  {
+    "topic_id": "licensing-and-subscription-faq-gitlab-16eadd6023d1",
+    "title": "Licensing and subscription FAQ - GitLab",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Licensing and subscription FAQ - GitLab. Category: security-devops. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://about.gitlab.com/pricing/licensing-faq/",
+    "approved_domains": [
+      "about.gitlab.com",
+      "gitlab.com"
+    ],
+    "vendor_domains": [
+      "gitlab.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "licensing and subscription faq gitlab",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "zoho-workplace-comparison-of-pricing-plans-7bc610c6877b",
+    "title": "Zoho Workplace - Comparison of pricing plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Zoho Workplace - Comparison of pricing plans. Category: vendor-pricing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.zoho.com/workplace/plan-comparison.html",
+    "approved_domains": [
+      "zoho.com"
+    ],
+    "vendor_domains": [
+      "zoho.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "zoho workplace comparison of pricing plans",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "package-pricing-chargebee-docs-34c73a9ce971",
+    "title": "Package Pricing - Chargebee Docs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Package Pricing - Chargebee Docs. Category: vendor-pricing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.chargebee.com/docs/billing/2.0/product-catalog/package-pricing",
+    "approved_domains": [
+      "chargebee.com"
+    ],
+    "vendor_domains": [
+      "chargebee.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "package pricing chargebee docs",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "semrush-subscription-plans-toolkits-fa7db07bdcba",
+    "title": "Semrush Subscription plans & Toolkits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Semrush Subscription plans & Toolkits. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.semrush.com/knowledge-base/en/articles/18180311-subscriptions-and-toolkits",
+    "approved_domains": [
+      "semrush.com"
+    ],
+    "vendor_domains": [
+      "semrush.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "semrush subscription plans toolkits",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "zendesk-s-2023-pricing-update-what-you-need-to-know-8b6b2c28d17c",
+    "title": "Zendesk’s 2023 Pricing Update: What You Need To Know",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Zendesk’s 2023 Pricing Update: What You Need To Know. Category: customer-support. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://support.zendesk.com/hc/en-us/articles/5555300573850-Zendesk-s-2023-Pricing-Update-What-You-Need-To-Know",
+    "approved_domains": [
+      "support.zendesk.com",
+      "zendesk.com"
+    ],
+    "vendor_domains": [
+      "zendesk.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "zendesk s 2023 pricing update what you need to know",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "clickup-faqs-pricing-features-ai-security-more-498120a1675e",
+    "title": "Clickup Faqs Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Clickup Faqs Pricing: Plans, Costs, and Limits. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://clickup.com/faqs",
+    "approved_domains": [
+      "clickup.com"
+    ],
+    "vendor_domains": [
+      "clickup.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "clickup faqs pricing features ai security more",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "notion-sites-availability-pricing-notion-help-639042947861",
+    "title": "Notion Help Sites Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Notion Help Sites Pricing: Plans, Costs, and Limits. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.notion.com/help/notion-sites-availability-and-pricing",
+    "approved_domains": [
+      "notion.com"
+    ],
+    "vendor_domains": [
+      "notion.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "notion sites availability pricing notion help",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "notion-introduces-expanded-free-plan-new-business-planmay-13-2025-noti-b39a1c05b6af",
+    "title": "Notion Blog Introduces Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Notion Blog Introduces Pricing: Plans, Costs, and Limits. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.notion.com/blog/notion-introduces-business-plan-and-expanded-free-plan",
+    "approved_domains": [
+      "notion.com"
+    ],
+    "vendor_domains": [
+      "notion.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "notion introduces expanded free plan new business planmay 13 2025 notion 2",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "monday-service-pricing-find-the-plan-that-works-for-you-dc0fc2a41df7",
+    "title": "monday Service Pricing: Find The Plan That Works For You",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for monday Service Pricing: Find The Plan That Works For You. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://monday.com/service/pricing",
+    "approved_domains": [
+      "monday.com"
+    ],
+    "vendor_domains": [
+      "monday.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "monday service pricing find the plan that works for you",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "how-much-does-monday-com-cost-pricing-plans-explained-2250c1e3e928",
+    "title": "How much does monday.com cost? Pricing plans explained",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How much does monday.com cost? Pricing plans explained. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://monday.com/blog/updates/how-much-does-monday-com-cost/",
+    "approved_domains": [
+      "monday.com"
+    ],
+    "vendor_domains": [
+      "monday.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "how much does monday com cost pricing plans explained",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "luma-elevate-service-plan-program-terms-archive-mural-c68a842af03c",
+    "title": "Mural Terms Luma Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Mural Terms Luma Pricing: Plans, Costs, and Limits. Category: work-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.mural.co/terms/luma-elevate-service-plan",
+    "approved_domains": [
+      "mural.co"
+    ],
+    "vendor_domains": [
+      "mural.co"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "luma elevate service plan program terms archive mural",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "standard-pricing-plan-detail-xero-ca-d5b304f8777a",
+    "title": "Xero Ca Standard Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Xero Ca Standard Pricing: Plans, Costs, and Limits. Category: finance-operations. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.xero.com/ca/pricing-plans/standard/",
+    "approved_domains": [
+      "xero.com"
+    ],
+    "vendor_domains": [
+      "xero.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "standard pricing plan detail xero ca",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "subscription-pricing-strategy-playbook-recurly-com-02ea5e7fce97",
+    "title": "Subscription Pricing Strategy Playbook - recurly.com",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Subscription Pricing Strategy Playbook - recurly.com. Category: finance-operations. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://recurly.com/blog/subscription-pricing-strategy-playbook/",
+    "approved_domains": [
+      "recurly.com"
+    ],
+    "vendor_domains": [
+      "recurly.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "subscription pricing strategy playbook recurly com",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "model-serving-pricing-databricks-c85c0c1c1e23",
+    "title": "Databricks Product Model Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Databricks Product Model Pricing: Plans, Costs, and Limits. Category: analytics-data. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.databricks.com/product/pricing/model-serving",
+    "approved_domains": [
+      "databricks.com"
+    ],
+    "vendor_domains": [
+      "databricks.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "model serving pricing databricks",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "choose-a-pricing-model-and-service-tier-foundry-iq-azure-0bda83c7c53a",
+    "title": "Microsoft En Search Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Microsoft En Search Pricing: Plans, Costs, and Limits. Category: security-compliance. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://learn.microsoft.com/en-us/azure/search/search-sku-tier",
+    "approved_domains": [
+      "learn.microsoft.com",
+      "microsoft.com"
+    ],
+    "vendor_domains": [
+      "microsoft.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "choose a pricing model and service tier foundry iq azure",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "aws-support-pricing-aws-support-features-aws-f387c6e046fb",
+    "title": "AWS Support pricing – AWS Support features – AWS",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for AWS Support pricing – AWS Support features – AWS. Category: security-compliance. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://aws.amazon.com/premiumsupport/pricing/",
+    "approved_domains": [
+      "amazon.com",
+      "aws.amazon.com"
+    ],
+    "vendor_domains": [
+      "amazon.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "aws support pricing aws support features aws",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "amazon-lightsail-pricing-64e9de9169eb",
+    "title": "Amazon Lightsail Pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Amazon Lightsail Pricing. Category: security-compliance. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://aws.amazon.com/lightsail/pricing/",
+    "approved_domains": [
+      "amazon.com",
+      "aws.amazon.com"
+    ],
+    "vendor_domains": [
+      "amazon.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "amazon lightsail pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "improved-infrastructure-pricing-vercel-f95eb80f5985",
+    "title": "Improved infrastructure pricing - Vercel",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Improved infrastructure pricing - Vercel. Category: developer-tools. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://vercel.com/blog/improved-infrastructure-pricing",
+    "approved_domains": [
+      "vercel.com"
+    ],
+    "vendor_domains": [
+      "vercel.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "improved infrastructure pricing vercel",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "netlify-pricing-update-introducing-credit-based-plans-f02775465274",
+    "title": "Netlify pricing update: Introducing credit-based plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Netlify pricing update: Introducing credit-based plans. Category: developer-tools. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/",
+    "approved_domains": [
+      "netlify.com"
+    ],
+    "vendor_domains": [
+      "netlify.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "netlify pricing update introducing credit based plans",
+    "word_target": 2200
   }
 ]

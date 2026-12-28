@@ -18496,6 +18496,1038 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-gitlab-447de92d4d10",
+      "title": "Pricing - GitLab",
+      "primary_keyword": "pricing gitlab",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://about.gitlab.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "licensing-and-subscription-faq-gitlab-16eadd6023d1",
+      "title": "Licensing and subscription FAQ - GitLab",
+      "primary_keyword": "licensing and subscription faq gitlab",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://about.gitlab.com/pricing/licensing-faq/"
+      ],
+      "official_source_urls": [
+        "https://about.gitlab.com/pricing/licensing-faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "github-plans-and-pricing-379b9954b0d3",
+      "title": "GitHub plans and pricing",
+      "primary_keyword": "github plans and pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://github.com/pricing/?azure-portal=true"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hubspot-for-marketers-software-pricing-hubspot-4b216e828147",
+      "title": "HubSpot for Marketers Software Pricing | HubSpot",
+      "primary_keyword": "hubspot for marketers software pricing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/pricing/marketing-plus"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "upcoming-changes-to-hubspot-s-pricing-baeb1c2cde9a",
+      "title": "Upcoming changes to HubSpot's pricing",
+      "primary_keyword": "upcoming changes to hubspot s pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/company-news/announcing-upcoming-changes-to-hubspots-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "standard-user-licenses-salesforce-help-6baf4b79a006",
+      "title": "Standard User Licenses | Salesforce Help",
+      "primary_keyword": "standard user licenses salesforce help",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesforce.com/s/articleView?id=platform.users_license_types_available.htm&language=en_US&type=5"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zoho-workplace-comparison-of-pricing-plans-7bc610c6877b",
+      "title": "Zoho Workplace - Comparison of pricing plans",
+      "primary_keyword": "zoho workplace comparison of pricing plans",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/workplace/plan-comparison.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/workplace/plan-comparison.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "subscription-pricing-model-billing-catalyst-docs-zoho-de6a5362c9b3",
+      "title": "Subscription Pricing Model | Billing | Catalyst Docs - Zoho",
+      "primary_keyword": "subscription pricing model billing catalyst docs zoho",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/subscription-model/"
+      ],
+      "official_source_urls": [
+        "https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/subscription-model/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "compare-zoho-workdrive-pricing-plans-choose-the-right-plan-9a9de68ced03",
+      "title": "Compare Zoho WorkDrive Pricing Plans - Choose the right plan ...",
+      "primary_keyword": "compare zoho workdrive pricing plans choose the right plan",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:06.653287+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/workdrive/plan-comparison.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-select-your-zapier-planai-by-zapier-model-tier-pricingzapier-pr-49c3ea64613c",
+      "title": "How to select your Zapier planAI by Zapier model tier pricingZapier pricing plan changes | ZapierPlans – ZapierWhat’s included in Zapier's Free plan? – ZapierWe're making some big improvements to Zapier plans! – Zapier",
+      "primary_keyword": "how to select your zapier planai by zapier model tier pricingzapier pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zapier.com/hc/en-us/articles/16051471305357-How-to-select-your-Zapier-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-by-zapier-model-tier-pricing-4cfbd2921d11",
+      "title": "AI by Zapier model tier pricing",
+      "primary_keyword": "ai by zapier model tier pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-variants-chargebee-api-documentation-da85649885d6",
+      "title": "Price variants | Chargebee API documentation",
+      "primary_keyword": "price variants chargebee api documentation",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://apidocs.chargebee.com/docs/api/price_variants"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "package-pricing-chargebee-docs-34c73a9ce971",
+      "title": "Package Pricing - Chargebee Docs",
+      "primary_keyword": "package pricing chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/product-catalog/package-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/product-catalog/package-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-twilio-help-center-7fed7b366fe4",
+      "title": "Pricing - Twilio Help Center",
+      "primary_keyword": "pricing twilio help center",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.twilio.com/sections/205113067"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-how-twilio-s-pricing-works-twilio-help-center-23618b941410",
+      "title": "Understanding How Twilio's Pricing Works - Twilio Help Center",
+      "primary_keyword": "understanding how twilio s pricing works twilio help center",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.twilio.com/articles/223183228-How-Does-Twilio-s-Pricing-Work"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pro-plan-price-and-feature-updates-twilio-9d0cc783dc13",
+      "title": "Pro Plan Price and Feature Updates - Twilio",
+      "primary_keyword": "pro plan price and feature updates twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.twilio.com/en-us/changelog/pro-plan-price-and-feature-updates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-photoshop-pricing-membership-plans-adobe-1a84d3dd52e5",
+      "title": "Adobe Photoshop pricing & membership plans | Adobe",
+      "primary_keyword": "adobe photoshop pricing membership plans adobe",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/products/photoshop/plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "semrush-subscription-plans-toolkits-fa7db07bdcba",
+      "title": "Semrush Subscription plans & Toolkits",
+      "primary_keyword": "semrush subscription plans toolkits",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/kb/1011-subscriptions"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18180311-subscriptions-and-toolkits"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "social-toolkit-pricing-and-plans-semrush-knowledge-base-d52602206b8e",
+      "title": "Social Toolkit Pricing and Plans | Semrush Knowledge Base",
+      "primary_keyword": "social toolkit pricing and plans semrush knowledge base",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18184144-social-toolkit-pricing-and-plans"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18184144-social-toolkit-pricing-and-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "klaviyo-advanced-pricing-what-s-included-and-how-it-s-priced-9a8cf42c50e8",
+      "title": "Klaviyo Advanced pricing: what's included and how it's priced",
+      "primary_keyword": "klaviyo advanced pricing what s included and how it s priced",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:41:17.347134+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.klaviyo.com/products/advanced-cdp/pricing-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-s-2023-pricing-update-what-you-need-to-know-8b6b2c28d17c",
+      "title": "Zendesk’s 2023 Pricing Update: What You Need To Know",
+      "primary_keyword": "zendesk s 2023 pricing update what you need to know",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/5555300573850-Zendesk-s-2023-Pricing-Update-What-You-Need-To-Know"
+      ],
+      "official_source_urls": [
+        "https://support.zendesk.com/hc/en-us/articles/5555300573850-Zendesk-s-2023-Pricing-Update-What-You-Need-To-Know"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "freshdesk-omni-customer-support-software-pricing-plans-d3117a6710b8",
+      "title": "Freshdesk Omni Customer Support Software Pricing & Plans ...",
+      "primary_keyword": "freshdesk omni customer support software pricing plans",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshdesk/omni/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "confused-by-servicenow-licensing-servicenow-community-cae35024bef2",
+      "title": "Confused by ServiceNow licensing? - ServiceNow Community",
+      "primary_keyword": "confused by servicenow licensing servicenow community",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/developer-articles/confused-by-servicenow-licensing/ta-p/3383194"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "april-2026-servicenow-csm-license-packaging-redesi-2a285de6bcbb",
+      "title": "April 2026 ServiceNow CSM License Packaging Redesi ...",
+      "primary_keyword": "april 2026 servicenow csm license packaging redesi",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/architect-articles/april-2026-servicenow-csm-license-packaging-redesign-what/ta-p/3562359"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-per-user-role-and-plan-clickup-help-5b15373c1751",
+      "title": "Pricing per user role and plan - ClickUp Help",
+      "primary_keyword": "pricing per user role and plan clickup help",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clickup.com/hc/en-us/articles/6303244318999-Pricing-per-user-role-and-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "intro-to-pricing-clickup-help-32a0e3290432",
+      "title": "Intro to pricing - ClickUp Help",
+      "primary_keyword": "intro to pricing clickup help",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clickup.com/hc/en-us/articles/10129535087383-Intro-to-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clickup-faqs-pricing-features-ai-security-more-498120a1675e",
+      "title": "ClickUp FAQs | Pricing, Features, AI, Security & More",
+      "primary_keyword": "clickup faqs pricing features ai security more",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://clickup.com/faqs"
+      ],
+      "official_source_urls": [
+        "https://clickup.com/faqs"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "notion-sites-availability-pricing-notion-help-639042947861",
+      "title": "Notion Sites availability & pricing | Notion Help",
+      "primary_keyword": "notion sites availability pricing notion help",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.notion.com/help/notion-sites-availability-and-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.notion.com/help/notion-sites-availability-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "notion-introduces-expanded-free-plan-new-business-planmay-13-2025-noti-b39a1c05b6af",
+      "title": "Notion introduces expanded Free Plan & new Business PlanMay 13, 2025 – Notion 2.51: AI Meeting Notes, Enterprise ...Planes y precios de Notion: gratuito, Plus, Business y ...NotionWhat is Notion AI? FAQs | Notion Help",
+      "primary_keyword": "notion introduces expanded free plan new business planmay 13 2025 notion 2",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:24.952736+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.notion.com/blog/notion-introduces-business-plan-and-expanded-free-plan"
+      ],
+      "official_source_urls": [
+        "https://www.notion.com/blog/notion-introduces-business-plan-and-expanded-free-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "jira-pricing-how-much-does-jira-cost-in-2026-atlassian-047e478554eb",
+      "title": "Jira Pricing: How Much Does Jira Cost in 2026? - Atlassian",
+      "primary_keyword": "jira pricing how much does jira cost in 2026 atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.atlassian.com/forums/discussion/3284604/jira-pricing-how-much-does-jira-cost-in-2026"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plans-and-pricing-for-monday-com-support-0db40a7421ba",
+      "title": "Plans and pricing for monday.com - Support",
+      "primary_keyword": "plans and pricing for monday com support",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.monday.com/hc/en-us/articles/4405633151634-Plans-and-pricing-for-monday-com"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monday-service-pricing-find-the-plan-that-works-for-you-dc0fc2a41df7",
+      "title": "monday Service Pricing: Find The Plan That Works For You",
+      "primary_keyword": "monday service pricing find the plan that works for you",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://monday.com/service/pricing"
+      ],
+      "official_source_urls": [
+        "https://monday.com/service/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "plans-and-pricing-apps-framework-7bb199f81d95",
+      "title": "Plans and pricing - Apps Framework",
+      "primary_keyword": "plans and pricing apps framework",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.monday.com/apps/docs/plans-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-does-monday-com-cost-pricing-plans-explained-2250c1e3e928",
+      "title": "How much does monday.com cost? Pricing plans explained",
+      "primary_keyword": "how much does monday com cost pricing plans explained",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://monday.com/blog/product/how-much-does-monday-com-cost/"
+      ],
+      "official_source_urls": [
+        "https://monday.com/blog/updates/how-much-does-monday-com-cost/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mural-s-tiered-member-pricing-plan-4efd46115c35",
+      "title": "Mural's tiered Member pricing plan",
+      "primary_keyword": "mural s tiered member pricing plan",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/Murals-evolved-Member-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "member-pricing-mural-3e0703c5d62e",
+      "title": "Member pricing - Mural",
+      "primary_keyword": "member pricing mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/member-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-member-pricing-plan-support-mural-co-1aac9b064838",
+      "title": "Tiered Member pricing plan - support.mural.co",
+      "primary_keyword": "tiered member pricing plan support mural co",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/topic/0TOTN000000BM8U4AW/tiered-member-pricing-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-page-tiered-member-pricing-support-mural-co-43e84225116f",
+      "title": "Billing page (tiered Member pricing) - support.mural.co",
+      "primary_keyword": "billing page tiered member pricing support mural co",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/Billing-page-new-member-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "upgrade-from-the-free-plan-to-a-paid-plan-mural-23c3d734788e",
+      "title": "Upgrade from the Free plan to a paid plan - Mural",
+      "primary_keyword": "upgrade from the free plan to a paid plan mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/upgrade-from-the-free-plan-to-a-paid-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "luma-elevate-service-plan-program-terms-archive-mural-c68a842af03c",
+      "title": "LUMA Elevate Service Plan: program terms archive | Mural",
+      "primary_keyword": "luma elevate service plan program terms archive mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.mural.co/terms/luma-elevate-service-plan"
+      ],
+      "official_source_urls": [
+        "https://www.mural.co/terms/luma-elevate-service-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "compare-quickbooks-products-pricing-quickbooks-9371bbf3bd57",
+      "title": "Compare QuickBooks Products & Pricing | QuickBooks",
+      "primary_keyword": "compare quickbooks products pricing quickbooks",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/products/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "premium-pricing-plan-detail-xero-d6e7e90f555c",
+      "title": "Premium Pricing Plan: Detail | Xero",
+      "primary_keyword": "premium pricing plan detail xero",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.xero.com/pricing-plans/premium/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "standard-pricing-plan-detail-xero-ca-d5b304f8777a",
+      "title": "Standard Pricing Plan: Detail | Xero CA",
+      "primary_keyword": "standard pricing plan detail xero ca",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/ca/pricing-plans/standard/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/ca/pricing-plans/standard/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "compare-health-plan-options-and-costs-rippling-com-c2e3584dedc4",
+      "title": "Compare health plan options and costs - rippling.com",
+      "primary_keyword": "compare health plan options and costs rippling com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:32.525052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rippling.com/ai-use-cases/health-plan-comparison"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "changes-to-the-stripe-billing-starter-and-scale-plans-7a3c9fba0964",
+      "title": "Changes to the Stripe Billing Starter and Scale plans",
+      "primary_keyword": "changes to the stripe billing starter and scale plans",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.stripe.com/questions/changes-to-the-stripe-billing-starter-and-scale-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-personalise-subscription-pricing-for-success-06c2aaf761e3",
+      "title": "How to Personalise Subscription Pricing for Success",
+      "primary_keyword": "how to personalise subscription pricing for success",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/prioritising-pricing-personalisation-for-subscription-success/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-pricing-strategy-playbook-recurly-com-02ea5e7fce97",
+      "title": "Subscription Pricing Strategy Playbook - recurly.com",
+      "primary_keyword": "subscription pricing strategy playbook recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/subscription-pricing-strategy-playbook/"
+      ],
+      "official_source_urls": [
+        "https://recurly.com/blog/subscription-pricing-strategy-playbook/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-plans-201-review-resources-docs-recurly-com-2fec39f99784",
+      "title": "Pricing & plans 201: Review & resources - docs.recurly.com",
+      "primary_keyword": "pricing plans 201 review resources docs recurly com",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-201-review"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-201-review"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "plans-pricing-and-promotions-analytics-34c4a287c160",
+      "title": "Plans, pricing and promotions analytics",
+      "primary_keyword": "plans pricing and promotions analytics",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2021-02-25/docs/plans-pricing-and-promotions-analytics"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-relic-pricing-data-sheet-new-relic-6741fa86929c",
+      "title": "New Relic Pricing Data Sheet | New Relic",
+      "primary_keyword": "new relic pricing data sheet new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/resources/datasheets/new-relic-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "product-based-pricing-usage-and-new-relic-platform-pricing-4e3da9e8c959",
+      "title": "Product-based pricing usage and New Relic Platform Pricing ...",
+      "primary_keyword": "product based pricing usage and new relic platform pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.newrelic.com/docs/licenses/license-information/usage-plans/product-based-pricing-usage-new-relic-platform-pricing-usage-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "overview-of-our-pricing-models-new-relic-documentation-39c6e43e6464",
+      "title": "Overview of our pricing models | New Relic Documentation",
+      "primary_keyword": "overview of our pricing models new relic documentation",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.newrelic.com/docs/accounts/original-accounts-billing/original-product-based-pricing/overview-pricing-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "apm-free-tiers-and-paid-plan-pricing-what-to-expect-and-how-dbd5b3201508",
+      "title": "APM Free Tiers and Paid Plan Pricing: What to Expect and How ...",
+      "primary_keyword": "apm free tiers and paid plan pricing what to expect and how",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/info/blog/explainer/apm-free-tiers-and-paid-plan-pricing-what-to-expect-and-how-new-relic-compares"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-relic-cost-breakdown-how-to-estimate-your-bill-and-pick-8114ed77d97a",
+      "title": "New Relic Cost Breakdown: How to Estimate Your Bill and Pick ...",
+      "primary_keyword": "new relic cost breakdown how to estimate your bill and pick",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/info/blog/decision-guide/new-relic-cost-breakdown-how-to-estimate-your-bill-and-pick-the-right-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "model-serving-pricing-databricks-c85c0c1c1e23",
+      "title": "Model Serving Pricing | Databricks",
+      "primary_keyword": "model serving pricing databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:40.324789+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/pricing/model-serving"
+      ],
+      "official_source_urls": [
+        "https://www.databricks.com/product/pricing/model-serving"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "define-subscription-pricing-metronome-828b75f4f3e4",
+      "title": "Define subscription pricing - Metronome",
+      "primary_keyword": "define subscription pricing metronome",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.metronome.com/guides/pricing-packaging/subscription/define-subscription-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-only-product-led-growth-pricing-strategy-guide-you-need-4c9016f9a43d",
+      "title": "The Only Product-Led Growth Pricing Strategy Guide You Need",
+      "primary_keyword": "the only product led growth pricing strategy guide you need",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/plg-pricing-strategy-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-services-plans-programs-licenses-and-478a8f1b9603",
+      "title": "Microsoft 365 services, plans, programs, licenses, and ...",
+      "primary_keyword": "microsoft 365 services plans programs licenses and",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/commerce/plan-subscription-model-reference?view=o365-worldwide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "product-names-and-service-plan-identifiers-for-licensing-196c2157ec09",
+      "title": "Product names and service plan identifiers for licensing",
+      "primary_keyword": "product names and service plan identifiers for licensing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "choose-a-pricing-model-and-service-tier-foundry-iq-azure-0bda83c7c53a",
+      "title": "Choose a pricing model and service tier - Foundry IQ (Azure ...",
+      "primary_keyword": "choose a pricing model and service tier foundry iq azure",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/search/search-sku-tier"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/search/search-sku-tier"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-support-pricing-aws-support-features-aws-f387c6e046fb",
+      "title": "AWS Support pricing – AWS Support features – AWS",
+      "primary_keyword": "aws support pricing aws support features aws",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/premiumsupport/pricing/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/premiumsupport/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-quick-plans-and-pricing-760479f8a62b",
+      "title": "AWS Quick plans and pricing",
+      "primary_keyword": "aws quick plans and pricing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/quick/latest/userguide/standalone-plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "amazon-lightsail-pricing-64e9de9169eb",
+      "title": "Amazon Lightsail Pricing",
+      "primary_keyword": "amazon lightsail pricing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/lightsail/pricing/"
+      ],
+      "official_source_urls": [
+        "https://aws.amazon.com/lightsail/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-aws-pricing-works-b31ccbbf0a04",
+      "title": "How AWS Pricing Works",
+      "primary_keyword": "how aws pricing works",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:41:48.061967+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/whitepapers/latest/how-aws-pricing-works/abstract-and-introduction.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vercel-pricing-vercel-documentation-d8c55aecae2a",
+      "title": "vercel pricing | Vercel Documentation",
+      "primary_keyword": "vercel pricing vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/cli/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "improved-infrastructure-pricing-vercel-f95eb80f5985",
+      "title": "Improved infrastructure pricing - Vercel",
+      "primary_keyword": "improved infrastructure pricing vercel",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://vercel.com/blog/improved-infrastructure-pricing"
+      ],
+      "official_source_urls": [
+        "https://vercel.com/blog/improved-infrastructure-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "change-your-pricing-plan-netlify-docs-d85eb1197031",
+      "title": "Change your pricing plan | Netlify Docs",
+      "primary_keyword": "change your pricing plan netlify docs",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.netlify.com/manage/billing/change-your-pricing-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "netlify-pricing-update-introducing-credit-based-plans-f02775465274",
+      "title": "Netlify pricing update: Introducing credit-based plans",
+      "primary_keyword": "netlify pricing update introducing credit based plans",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/"
+      ],
+      "official_source_urls": [
+        "https://www.netlify.com/changelog/netlify-pricing-update-introducing-credit-based-plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-pricing-and-billing-frequently-asked-questions-2f0c77e651a0",
+      "title": "Enterprise pricing and billing: Frequently asked questions",
+      "primary_keyword": "enterprise pricing and billing frequently asked questions",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-does-cohere-s-pricing-work-5f114614857e",
+      "title": "How Does Cohere's Pricing Work?",
+      "primary_keyword": "how does cohere s pricing work",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.cohere.com/docs/how-does-cohere-pricing-work"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "prices-paddle-developer-docs-93e8478d57aa",
+      "title": "Prices | Paddle Developer Docs",
+      "primary_keyword": "prices paddle developer docs",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.paddle.com/api-reference/prices/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-pricing-strategy-with-real-world-examples-and-tips-50ea5cc86ac5",
+      "title": "Tiered Pricing Strategy with Real-World Examples and Tips",
+      "primary_keyword": "tiered pricing strategy with real world examples and tips",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:41:56.284933+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zuora.com/guides/maximizing-revenue-through-tiered-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-a-price-plan-togai-documentation-eaadbf3530f2",
+      "title": "Create a price plan - Togai documentation",
+      "primary_keyword": "create a price plan togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:42:04.519380+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/priceplanv2/create-a-price-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "list-rate-cards-of-a-price-plan-togai-documentation-218c981d0f8b",
+      "title": "List rate cards of a price plan - Togai documentation",
+      "primary_keyword": "list rate cards of a price plan togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:42:04.519380+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/priceplanv2/list-rate-cards-of-a-price-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-did-an-industrial-designer-teach-the-world-of-billing-f42726e2459e",
+      "title": "What did an Industrial Designer Teach the World of Billing?",
+      "primary_keyword": "what did an industrial designer teach the world of billing",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:42:04.519380+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pricingvault.togai.com/p/what-did-an-industrial-designer-teach"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pro-subscription-pricing-slack-cf397460a144",
+      "title": "Pro subscription | Pricing | Slack",
+      "primary_keyword": "pro subscription pricing slack",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T19:42:04.519380+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/intl/en-gb/pricing/pro"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
