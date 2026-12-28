@@ -31,9 +31,10 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 
 TARGET_ARTICLES = 120
-MAX_QUEUE_IDEAS = 130
+MAX_QUEUE_IDEAS = 550
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
-SCHEDULE_APPROVAL_TOKEN = "APPROVE_130_IDEA_120_ARTICLE_RELEASE"
+MAX_CONTINUATION_DEPTH = 12
+SCHEDULE_APPROVAL_TOKEN = "APPROVE_550_IDEA_120_ARTICLE_RELEASE"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
 QUEUE_PATH = Path("config/article_jobs.json")
@@ -55,6 +56,12 @@ def _validate_safety(require_live):
     if any(_enabled(name) for name in forbidden):
         raise PermissionError("Drafting, immediate publishing, production publishing, updates, and outreach must remain disabled.")
     scheduling = _enabled("ALLOW_WORDPRESS_SCHEDULING")
+    try:
+        continuation_depth = int(os.getenv("SPL_CONTINUATION_DEPTH", "0"))
+    except (TypeError, ValueError) as error:
+        raise PermissionError("The automatic continuation depth is invalid.") from error
+    if not 0 <= continuation_depth <= MAX_CONTINUATION_DEPTH:
+        raise PermissionError("The automatic continuation depth is outside the allowed limit.")
     if require_live:
         if not _enabled("AUTOMATION_ENABLED") or not scheduling:
             raise PermissionError("Live article generation and future-post scheduling are not enabled for this run.")
@@ -306,6 +313,15 @@ def run_scheduled_release(
             "release_interval_hours": 6,
             "release_window_days": 30,
             "preflight": preflight,
+            "continuation_depth": int(os.getenv("SPL_CONTINUATION_DEPTH", "0")),
+            "continuation_source_run_id": os.getenv("GITHUB_RUN_ID"),
+            "continuation_approved": _enabled("SPL_CONTINUATION_APPROVED"),
+            "continuation_requested": (
+                result_state == "stopped_runtime_limit"
+                and _enabled("SPL_CONTINUATION_APPROVED")
+                and int(os.getenv("SPL_CONTINUATION_DEPTH", "0")) < MAX_CONTINUATION_DEPTH
+            ),
+            "continuation_max_depth": MAX_CONTINUATION_DEPTH,
         }
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
@@ -327,7 +343,9 @@ def run_scheduled_release(
             save_generation_checkpoint(
                 "stopped_runtime_limit", "overall_generation_deadline_reached"
             )
-            raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
+            return save_generation_checkpoint(
+                "stopped_runtime_limit", "overall_generation_deadline_reached"
+            )
         article_timeout_seconds = min(
             job_runner.MAX_ARTICLE_PROCESSING_SECONDS,
             remaining_generation_seconds,
@@ -403,7 +421,9 @@ def run_scheduled_release(
         save_generation_checkpoint(
             "stopped_runtime_limit", "overall_generation_deadline_reached"
         )
-        raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
+        return save_generation_checkpoint(
+            "stopped_runtime_limit", "overall_generation_deadline_reached"
+        )
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
     if not articles:
