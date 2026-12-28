@@ -425,15 +425,46 @@ def evaluate_research_sources(record):
                 amount,
                 url,
                 product_scope,
+                role,
             ))
     grouped = {}
-    for plan, currency, period, amount, url, product_scope in price_facts:
-        grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url))
+    for plan, currency, period, amount, url, product_scope, role in price_facts:
+        grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url, role))
     contradictions = []
+    same_source_price_variants = []
     for (plan, currency, period, product_scope), values in grouped.items():
         amounts = sorted({value[0] for value in values})
+        source_urls = sorted({value[1] for value in values})
+        roles = {value[2] for value in values}
         if len(amounts) > 1:
-            contradictions.append({"plan": plan, "currency": currency, "billing_period": period, "product_scope": product_scope, "amounts": amounts, "source_urls": sorted({value[1] for value in values})})
+            # A single third-party article often compares distinct seat counts,
+            # hubs, bundles, discounts, or billing options in nearby prose.
+            # The lightweight extractor cannot safely infer those dimensions.
+            # Keep the variants visible for review, but do not call them a
+            # contradiction unless another page corroborates the discrepancy.
+            # Vendor-primary pages remain strict: conflicting prices on the
+            # vendor's own page still require review.
+            if len(source_urls) == 1 and "vendor_primary" not in roles:
+                same_source_price_variants.append({
+                    "plan": plan,
+                    "currency": currency,
+                    "billing_period": period,
+                    "product_scope": product_scope,
+                    "amounts": amounts,
+                    "source_urls": source_urls,
+                    "source_role": sorted(roles),
+                    "assessment": "multiple prices on one non-vendor page; scope requires claim-level interpretation",
+                })
+            else:
+                contradictions.append({
+                    "plan": plan,
+                    "currency": currency,
+                    "billing_period": period,
+                    "product_scope": product_scope,
+                    "amounts": amounts,
+                    "source_urls": source_urls,
+                    "source_roles": sorted(roles),
+                })
     domain_count = len(domains)
     independent_domain_count = len(independent_domains)
     corroboration = (
@@ -513,6 +544,7 @@ def evaluate_research_sources(record):
             "content_publication_date_verified": False,
         },
         "contradictions": contradictions,
+        "same_source_price_variants": same_source_price_variants,
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],
