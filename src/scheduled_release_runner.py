@@ -435,14 +435,14 @@ def run_scheduled_release(
     scheduled_now = 0
     recovered = 0
 
-    def save_schedule_checkpoint():
+    def save_schedule_checkpoint(result_state="wordpress_scheduling_in_progress", stop_reason=None):
         accounted = (
             attempted_topic_ids
             | set(skipped_topics)
             | already_reviewed_ids
         )
         snapshot = {
-            "result": "wordpress_scheduling_in_progress",
+            "result": result_state,
             "target_articles": TARGET_ARTICLES,
             "idea_queue_size": len(jobs),
             "articles_passing_review": len(articles),
@@ -471,6 +471,8 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": manifest["revision"],
         }
+        if stop_reason:
+            snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(
             json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
@@ -483,23 +485,27 @@ def run_scheduled_release(
             continue
         article = by_topic[slot["topic_id"]]
         release_at = datetime.fromisoformat(slot["release_at"].replace("Z", "+00:00"))
-        result = client.create_scheduled_post(
-            slot["topic_id"],
-            article["title"],
-            article["article"]["article"],
-            release_at,
-        )
-        confirm_slot_scheduled(
-            manifest,
-            slot["slot_id"],
-            result["post_id"],
-            release_at,
-        )
-        manifest = save_release_calendar(
-            manifest,
-            schedule_path,
-            expected_revision=manifest["revision"],
-        )
+        try:
+            result = client.create_scheduled_post(
+                slot["topic_id"],
+                article["title"],
+                article["article"]["article"],
+                release_at,
+            )
+            confirm_slot_scheduled(
+                manifest,
+                slot["slot_id"],
+                result["post_id"],
+                release_at,
+            )
+            manifest = save_release_calendar(
+                manifest,
+                schedule_path,
+                expected_revision=manifest["revision"],
+            )
+        except Exception as error:
+            save_schedule_checkpoint("stopped_wordpress_error", type(error).__name__)
+            raise
         scheduled_now += 1
         recovered += int(result.get("recovered") is True)
         save_schedule_checkpoint()
