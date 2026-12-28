@@ -43,8 +43,10 @@ def build_release_calendar(articles, start_at):
         if not isinstance(article, dict):
             raise ValueError("Every calendar article must be an object.")
         topic_id = article.get("topic_id")
+        article_record = article.get("article")
+        quality = article.get("quality")
         title = article.get("title")
-        content = article.get("content")
+        content = article_record.get("article") if isinstance(article_record, dict) else None
         if (
             not isinstance(topic_id, str)
             or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id)
@@ -53,14 +55,22 @@ def build_release_calendar(articles, start_at):
             raise ValueError("Calendar article topic IDs must be valid and distinct.")
         if (
             not isinstance(title, str) or not title.strip() or len(title) > 300
+            or not isinstance(article_record, dict)
+            or article_record.get("title") != title
             or not isinstance(content, str) or not content.strip() or len(content) > 100_000
         ):
             raise ValueError("Calendar article title or content is invalid.")
-        if article.get("approved_for_review") is not True:
-            raise ValueError("Every calendar article must have passed the article quality gate.")
+        if (
+            article.get("approved_for_review") is not True
+            or not isinstance(quality, dict)
+            or quality.get("passed") is not True
+        ):
+            raise ValueError("Every calendar article must carry a passing pipeline quality report.")
         seen_topics.add(topic_id)
         release_at = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
         digest = _article_digest(title.strip(), content)
+        if article.get("article_sha256") != digest:
+            raise ValueError("Pipeline article content hash does not match its approved payload.")
         slots.append({
             "slot_number": index + 1,
             "slot_id": f"{index + 1:03d}-{topic_id}",
