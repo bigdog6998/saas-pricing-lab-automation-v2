@@ -332,10 +332,15 @@ def _job_inputs_match(job, checkpoint):
         for key, value in expected.items()
     )
 
-def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
+def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False):
     """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
+
+    if not isinstance(include_article_result, bool):
+        raise ValueError("Article result handoff flag must be a boolean.")
+    if include_article_result and (config.ALLOW_WORDPRESS_DRAFTS or config.ALLOW_AUTOPUBLISH):
+        raise PermissionError("Article result handoff requires WordPress draft and publishing gates to remain disabled.")
 
     if config.ALLOW_AUTOPUBLISH and not config.ALLOW_PRODUCTION_PUBLISHING:
         raise PermissionError(
@@ -467,12 +472,15 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None):
         }
 
     if not config.ALLOW_WORDPRESS_DRAFTS:
-        return {
+        result = {
             "topic_id": selected_job["topic_id"],
             "status": "review_passed",
             "draft_created": False,
             "published": False,
         }
+        if include_article_result:
+            result["article_result"] = article_result
+        return result
 
     draft = create_wordpress_draft(
         selected_job["topic_id"],
