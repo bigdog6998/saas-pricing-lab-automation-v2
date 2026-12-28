@@ -390,7 +390,9 @@ def test_hubspot_same_seat_professional_prices_still_flag_conflict():
         ),
         source(
             "https://www.hubspot.com/legal/catalog-copy",
-            "Revenue Seat provides Revenue Hub Professional functionality $100/month per seat.",
+            "Independent catalog note: Revenue Seat is assigned to users who need advanced configure-price-quote tools, " 
+            "and its Professional subscription rate is $100/month per seat. This separate reference describes seat assignment, " 
+            "included Core Seat access, billing administration, and the monthly per-user subscription charge in detail.",
         ),
     ))
     assert result["status"] == "review"
