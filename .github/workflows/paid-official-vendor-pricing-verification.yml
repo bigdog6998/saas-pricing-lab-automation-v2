@@ -1,0 +1,191 @@
+name: Paid official vendor pricing verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_paid_catalogue_verification:
+        description: "I approve a bounded paid Gemini Google Search batch for catalogue source discovery. Provider charges may apply."
+        required: true
+        type: boolean
+        default: false
+      batch_size:
+        description: "Maximum number of topic searches in this run (1–25)"
+        required: true
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  paid-search:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_paid_catalogue_verification == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: gemini-global-usage-ledger-v2
+      cancel-in-progress: false
+    env:
+      GEMINI_SITE_ID: saas-pricing-lab
+      GEMINI_USAGE_PATH: data/gemini_usage.json
+      AUTOMATION_ENABLED: "false"
+      ALLOW_WORDPRESS_DRAFTS: "false"
+      ALLOW_AUTOPUBLISH: "false"
+      ALLOW_AUTOUPDATE: "false"
+      ALLOW_OUTREACH: "false"
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run offline tests before paid search
+        env:
+          GEMINI_API_KEY: ""
+          GEMINI_USAGE_PATH: \${{ runner.temp }}/offline-gemini-usage.json
+        run: |
+          printf '{"version":1,"days":{},"months":{}}\n' > "$GEMINI_USAGE_PATH"
+          python -m pytest -q
+
+      - name: Restore newest valid shared Gemini usage ledger
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gemini-usage-state&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
+            | awk '!seen[$0]++')
+          RESTORED_LEDGER=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
+                  python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
+          try:
+              raw = json.loads(
+                  Path(sys.argv[1]).read_text(encoding="utf-8"),
+                  parse_constant=_reject_json_constant,
+              )
+              _normalize_ledger(raw)
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
+              print(f"Candidate Gemini ledger is invalid: {type(error).__name__}")
+              raise SystemExit(1)
+          PY
+                then
+                  cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                  echo "Restored validated Gemini usage counters from run $RUN_ID."
+                  RESTORED_LEDGER=true
+                  break
+                fi
+                echo "::warning::Run $RUN_ID contained an invalid Gemini ledger; trying an older completed run."
+              fi
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED_LEDGER" != "true" ]; then
+            echo "::error::No valid shared Gemini usage ledger was found. Refusing to initialize or spend against an empty ledger."
+            exit 1
+          fi
+
+      - name: Run bounded grounded vendor pricing searches
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m scripts.paid_vendor_pricing_search \
+            --batch-size "\${{ inputs.batch_size }}" \
+            --output artifacts/paid_vendor_pricing_candidates.json
+
+      - name: Upload grounded candidate leads
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paid-vendor-pricing-candidates
+          path: artifacts/paid_vendor_pricing_candidates.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save shared Gemini usage ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
+          retention-days: 90
+          if-no-files-found: ignore
+
+  deterministic-verification:
+    needs: paid-search
+    if: needs.paid-search.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: topic-catalogue-state
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    env:
+      AUTOMATION_ENABLED: "false"
+      ALLOW_WORDPRESS_DRAFTS: "false"
+      ALLOW_AUTOPUBLISH: "false"
+      ALLOW_AUTOUPDATE: "false"
+      ALLOW_OUTREACH: "false"
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download paid-search candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: paid-vendor-pricing-candidates
+          path: artifacts
+
+      - name: Independently fetch and verify official pricing pages
+        run: python -m scripts.apply_paid_vendor_pricing_candidates
+
+      - name: Persist catalogue and audit updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/topic_ideas.json data/topic_idea_audit.json
+          if git diff --cached --quiet; then
+            echo "No independently verified catalogue changes to save."
+          else
+            git commit -m "Verify official vendor pricing sources from paid search"
+            git push origin HEAD:main
+          fi
