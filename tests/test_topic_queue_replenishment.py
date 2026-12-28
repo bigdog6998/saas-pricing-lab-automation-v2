@@ -107,3 +107,25 @@ def test_replenishment_rejects_invalid_target():
         else:
             raise AssertionError("Invalid target should be rejected")
 
+
+
+
+def test_replenishment_holds_active_queue_same_intent_overlap():
+    topics, progress = empty_state()
+    current = [
+        job(
+            "acme-enterprise-analytics",
+            "Acme Analytics Enterprise Pricing Guide",
+            "Acme Analytics enterprise pricing",
+        )
+    ]
+    candidates = [
+        job(
+            "acme-enterprise-analytics-integrations",
+            "Acme Analytics Enterprise Integrations Pricing Guide",
+            "Acme Analytics enterprise integrations pricing",
+        )
+    ]
+    result = replenish_queue(current, candidates, topics, progress, target_size=2)
+    assert result["added"] == []
+    assert result["held"][0]["reason"] == "active_queue_intent_overlap"
