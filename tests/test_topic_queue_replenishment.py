@@ -1,6 +1,6 @@
 import copy
 
-from src.topic_queue_replenishment import replenish_queue
+from src.topic_queue_replenishment import DEFAULT_QUEUE_TARGET, replenish_queue
 
 
 def job(topic_id, title, keyword):
@@ -18,6 +18,10 @@ def job(topic_id, title, keyword):
 
 def empty_state():
     return {"version": 1, "topics": {}}, {"version": 1, "topics": {}}
+
+
+def test_default_queue_target_is_130_ideas():
+    assert DEFAULT_QUEUE_TARGET == 130
 
 
 def test_replenishment_adds_only_valid_jobs_to_target():
