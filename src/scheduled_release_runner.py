@@ -85,7 +85,9 @@ def _prepare_state(target=TARGET_ARTICLES):
             f"The validated idea queue must contain between 1 and {MAX_QUEUE_IDEAS} jobs; found {len(jobs)}."
         )
     job_runner.validate_queue_topic_distinctness(jobs)
-    progress = load_progress(PROGRESS_PATH, include_content=False)
+    progress = load_progress(
+        PROGRESS_PATH, include_content=False, recover_invalid_topics=True
+    )
     completed = 0
     for job in jobs:
         record = progress["topics"].get(job["topic_id"])
@@ -105,6 +107,8 @@ def _prepare_state(target=TARGET_ARTICLES):
         "idea_shortfall": max(0, target - len(jobs)),
         "buffer_ideas": max(0, len(jobs) - target),
         "diagnostics_healthy": True,
+        "quarantined_topic_ids": sorted(progress.get("invalid_topics", {})),
+        "quarantined_topic_count": len(progress.get("invalid_topics", {})),
         "wordpress_actions": 0,
         "paid_model_calls": 0,
     }
@@ -200,9 +204,13 @@ def run_scheduled_release(
     # Complete article work before the first WordPress request. Skip isolated
     # article failures, but keep safety, state, and infrastructure errors fatal.
     generation_started = time.monotonic()
-    skipped_topics = {}
-    passing_count = preflight["already_reviewed"]
     known_topic_ids = {job["topic_id"] for job in jobs}
+    skipped_topics = {
+        topic_id: "quarantined_progress_record"
+        for topic_id in preflight.get("quarantined_topic_ids", [])
+        if topic_id in known_topic_ids
+    }
+    passing_count = preflight["already_reviewed"]
     for _ in range(len(jobs)):
         if passing_count >= TARGET_ARTICLES:
             break
@@ -218,7 +226,11 @@ def run_scheduled_release(
         if status == "queue_empty":
             break
         if status == "queue_needs_review":
-            held_ids = result.get("manual_review_topics", []) + result.get("exhausted_topics", [])
+            held_ids = (
+                result.get("manual_review_topics", [])
+                + result.get("exhausted_topics", [])
+                + result.get("quarantined_topics", [])
+            )
             if not held_ids or any(topic_id not in known_topic_ids for topic_id in held_ids):
                 raise RuntimeError("The queue returned an invalid manual-review handoff; stopping safely.")
             for topic_id in held_ids:
