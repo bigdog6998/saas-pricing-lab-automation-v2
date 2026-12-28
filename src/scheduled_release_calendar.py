@@ -32,12 +32,12 @@ def _article_digest(title, content):
 
 
 def build_release_calendar(articles, start_at):
-    """Build exactly 120 six-hour UTC slots from 120 reviewed articles."""
+    """Build up to 120 six-hour UTC slots from reviewed articles."""
     start = _utc_datetime(start_at, "Release start")
     if start <= datetime.now(timezone.utc).replace(microsecond=0):
         raise ValueError("Release start must be in the future.")
-    if not isinstance(articles, list) or len(articles) != RELEASE_SLOT_COUNT:
-        raise ValueError("The 30-day calendar requires exactly 120 reviewed articles.")
+    if not isinstance(articles, list) or not 1 <= len(articles) <= RELEASE_SLOT_COUNT:
+        raise ValueError("The 30-day calendar requires between 1 and 120 reviewed articles.")
 
     seen_topics = set()
     slots = []
@@ -99,7 +99,7 @@ def build_release_calendar(articles, start_at):
         "version": 1,
         "window_days": RELEASE_WINDOW_DAYS,
         "interval_hours": RELEASE_INTERVAL_HOURS,
-        "slot_count": RELEASE_SLOT_COUNT,
+        "slot_count": len(slots),
         "starts_at": start.isoformat().replace("+00:00", "Z"),
         "ends_at": (start + timedelta(days=RELEASE_WINDOW_DAYS)).isoformat().replace("+00:00", "Z"),
         "slots": slots,
@@ -116,9 +116,11 @@ def validate_release_calendar(manifest):
         manifest.get("version") != 1
         or manifest.get("window_days") != RELEASE_WINDOW_DAYS
         or manifest.get("interval_hours") != RELEASE_INTERVAL_HOURS
-        or manifest.get("slot_count") != RELEASE_SLOT_COUNT
+        or isinstance(manifest.get("slot_count"), bool)
+        or not isinstance(manifest.get("slot_count"), int)
+        or not 1 <= manifest.get("slot_count") <= RELEASE_SLOT_COUNT
         or not isinstance(manifest.get("slots"), list)
-        or len(manifest["slots"]) != RELEASE_SLOT_COUNT
+        or len(manifest["slots"]) != manifest.get("slot_count")
     ):
         raise ValueError("Release calendar must contain exactly 120 six-hour slots over 30 days.")
     start = _utc_datetime(
