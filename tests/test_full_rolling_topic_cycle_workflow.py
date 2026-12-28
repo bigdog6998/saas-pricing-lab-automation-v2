@@ -11,8 +11,8 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
 
     assert "workflow_dispatch:" in workflow
     assert "schedule:" in workflow
-    assert '- cron: "23 4 * * *"' in workflow
-    assert "Daily keyless discovery" in workflow
+    assert '- cron: "23 4,10,16,22 * * *"' in workflow
+    assert "Four keyless discovery cycles per day" in workflow
     assert "timeout-minutes: 55" in workflow
     assert workflow.count("for pass in 1 2 3 4; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow

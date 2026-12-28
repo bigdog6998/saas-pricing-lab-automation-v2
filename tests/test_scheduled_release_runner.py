@@ -56,7 +56,7 @@ def _article(job):
 
 
 def _set_live_environment(monkeypatch):
-    # Keep scheduler behavior tests small; a dedicated test verifies the production 550-idea gate.
+    # Keep scheduler behavior tests small; a dedicated test verifies the production 500-idea gate.
     monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 1)
     monkeypatch.setenv("AUTOMATION_ENABLED", "true")
     monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "true")
@@ -118,10 +118,10 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: calls.append(kwargs))
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 120
-    assert result["queue_capacity"] == 550
-    assert result["minimum_live_queue_ideas"] == 550
+    assert result["queue_capacity"] == 500
+    assert result["minimum_live_queue_ideas"] == 500
     assert result["live_queue_capacity_ready"] is False
-    assert result["live_queue_capacity_shortfall"] == 430
+    assert result["live_queue_capacity_shortfall"] == 380
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
@@ -248,7 +248,7 @@ def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypat
 
 
 def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calendar(monkeypatch, tmp_path):
-    jobs = [_job(index) for index in range(550)]
+    jobs = [_job(index) for index in range(500)]
     progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
     completed_ids = [job["topic_id"] for job in jobs[:119]]
@@ -270,7 +270,7 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
         runner,
         "_prepare_state",
         lambda target: {
-            "queue_size": 550,
+            "queue_size": 500,
             "already_reviewed": 119,
             "already_reviewed_topic_ids": completed_ids,
             "manual_review_topic_ids": [],
@@ -315,7 +315,7 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
 
 
 def test_incomplete_reviewed_article_handoff_fails_before_calendar_or_wordpress(monkeypatch, tmp_path):
-    jobs = [_job(index) for index in range(550)]
+    jobs = [_job(index) for index in range(500)]
     progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
     completed_ids = [job["topic_id"] for job in jobs[:120]]
@@ -323,7 +323,7 @@ def test_incomplete_reviewed_article_handoff_fails_before_calendar_or_wordpress(
         runner,
         "_prepare_state",
         lambda target: {
-            "queue_size": 550,
+            "queue_size": 500,
             "already_reviewed": 120,
             "already_reviewed_topic_ids": completed_ids,
             "manual_review_topic_ids": [],
@@ -626,15 +626,15 @@ def test_runtime_limit_returns_checkpoint_and_only_authorizes_bounded_continuati
     assert persisted == report
 
 
-def test_preflight_accepts_up_to_550_ideas_without_paid_calls_or_wordpress(monkeypatch, tmp_path):
-    jobs = [_job(index) for index in range(550)]
+def test_preflight_accepts_up_to_500_ideas_without_paid_calls_or_wordpress(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(500)]
     _prepare_paths(monkeypatch, tmp_path, jobs)
     monkeypatch.setenv("AUTOMATION_ENABLED", "false")
     monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
     result = runner.prepare_scheduled_release()
-    assert result["queue_size"] == 550
-    assert result["queue_capacity"] == 550
-    assert result["minimum_live_queue_ideas"] == 550
+    assert result["queue_size"] == 500
+    assert result["queue_capacity"] == 500
+    assert result["minimum_live_queue_ideas"] == 500
     assert result["live_queue_capacity_ready"] is True
     assert result["live_queue_capacity_shortfall"] == 0
     assert result["idea_shortfall"] == 0
@@ -642,27 +642,27 @@ def test_preflight_accepts_up_to_550_ideas_without_paid_calls_or_wordpress(monke
     assert result["wordpress_actions"] == 0
 
 
-def test_preflight_rejects_idea_queue_over_550(monkeypatch, tmp_path):
+def test_preflight_rejects_idea_queue_over_500(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(551)]
     _prepare_paths(monkeypatch, tmp_path, jobs)
     monkeypatch.setenv("AUTOMATION_ENABLED", "false")
     monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
-    with pytest.raises(RuntimeError, match="between 1 and 550"):
+    with pytest.raises(RuntimeError, match="between 1 and 500"):
         runner.prepare_scheduled_release()
 
 
-def test_live_generation_is_blocked_before_paid_calls_until_550_ideas_exist(monkeypatch, tmp_path):
+def test_live_generation_is_blocked_before_paid_calls_until_500_ideas_exist(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(130)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
-    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 550)
+    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 500)
     generation_calls = []
     monkeypatch.setattr(
         runner.job_runner, "run_configured_job",
         lambda **kwargs: generation_calls.append(kwargs),
     )
 
-    with pytest.raises(RuntimeError, match="at least 550 distinct, validated ideas"):
+    with pytest.raises(RuntimeError, match="at least 500 distinct, validated ideas"):
         runner.run_scheduled_release(
             progress_path=progress,
             schedule_path=tmp_path / "calendar.json",

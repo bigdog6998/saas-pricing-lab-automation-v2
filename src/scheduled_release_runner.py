@@ -31,11 +31,11 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 
 TARGET_ARTICLES = 120
-MAX_QUEUE_IDEAS = 550
-MINIMUM_LIVE_QUEUE_IDEAS = 550
+MAX_QUEUE_IDEAS = 500
+MINIMUM_LIVE_QUEUE_IDEAS = 500
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
 MAX_CONTINUATION_DEPTH = 11
-SCHEDULE_APPROVAL_TOKEN = "APPROVE_550_IDEA_120_ARTICLE_RELEASE"
+SCHEDULE_APPROVAL_TOKEN = "APPROVE_500_IDEA_120_ARTICLE_RELEASE"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
 QUEUE_PATH = Path("config/article_jobs.json")
@@ -304,7 +304,7 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_
         })
     if len({item["topic_id"] for item in articles}) != len(articles):
         raise RuntimeError("Reviewed articles contain duplicate topic IDs.")
-    # Keep the 120-article release cap even when the idea queue has 130 entries.
+    # Keep the 120-article release cap even when the idea queue has 500 entries.
     return articles[:TARGET_ARTICLES]
 
 
