@@ -3,6 +3,11 @@ name: Live 30-day article backtest (120 opportunities)
 on:
   workflow_dispatch:
     inputs:
+      run_preflight_only:
+        description: "Run the no-cost readiness check only; do not call Gemini or process articles."
+        required: true
+        type: boolean
+        default: true
       confirm_paid_live_backtest:
         description: "I approve up to 120 live Gemini research and article opportunities. API usage may incur charges. No WordPress actions."
         required: true
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   live-backtest:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_paid_live_backtest == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.confirm_paid_live_backtest == true || inputs.run_preflight_only == true)
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
@@ -164,6 +169,7 @@ jobs:
         run: python -m src.live_backtest --preflight-only
 
       - name: Run the full live 30-day backtest
+        if: inputs.confirm_paid_live_backtest == true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SPL_LIVE_BACKTEST_CONFIRMATION: "APPROVE_30_DAY_120_LIVE_ARTICLE_OPPORTUNITIES"
@@ -206,7 +212,7 @@ jobs:
         run: |
           {
             echo "## Live 30-day backtest"
-            echo "- Paid live test requires the explicit manual confirmation above."
+            echo "- Paid live test requires the explicit manual confirmation above; preflight-only runs make no paid model calls."
             echo "- Article processing is isolated from WordPress."
             echo "- Drafts, public publishing, automatic updates, and outreach are disabled."
             echo "- The six-hour schedule is not enabled or modified."
