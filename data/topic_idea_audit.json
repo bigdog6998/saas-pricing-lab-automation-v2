@@ -41741,6 +41741,204 @@
       },
       "previous_hash": "b8b21528778ce0f8558e27bcd70d48bb371a27886469a35a950a9372b023d49b",
       "event_hash": "916280068806c5ed155e1548076e5c9c0efecef415596eab0a76c5da8b967d51"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "crisp-customer-messaging-pricing-ad76412354b3",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "916280068806c5ed155e1548076e5c9c0efecef415596eab0a76c5da8b967d51",
+      "event_hash": "42c27d6eacb84e56e39598d6502f00d641427093b3e256311083444cb118a8df"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://crisp.chat/en/pricing"
+          }
+        ],
+        "idea_id": "crisp-customer-messaging-pricing-ad76412354b3"
+      },
+      "previous_hash": "42c27d6eacb84e56e39598d6502f00d641427093b3e256311083444cb118a8df",
+      "event_hash": "aa8cdc09cfa8627660bb0f5469fa13b48d054878a0f3e65ef43d6c08d43f8128"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "github-copilot-plans-pricing-8df1eae7663f",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "aa8cdc09cfa8627660bb0f5469fa13b48d054878a0f3e65ef43d6c08d43f8128",
+      "event_hash": "0609cb22c7a46025792ea8303a56f474b6b16adcdf01eed459d20cbd864cc87c"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "The page is larger than the allowed download size.",
+            "url": "https://github.com/features/copilot/plans"
+          }
+        ],
+        "idea_id": "github-copilot-plans-pricing-8df1eae7663f"
+      },
+      "previous_hash": "0609cb22c7a46025792ea8303a56f474b6b16adcdf01eed459d20cbd864cc87c",
+      "event_hash": "49951c8ed107421ba0fb3867d9340e2978cfaf5ae32ee6baa3411d5af1c56e62"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "gladly-customer-service-pricing-4685013e6ca1",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "49951c8ed107421ba0fb3867d9340e2978cfaf5ae32ee6baa3411d5af1c56e62",
+      "event_hash": "b04393b793baa26c2438e4ed9a999a5fd4ecd6b25488153d1c4c9161dc865753"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "This website is not on the approved source list.",
+            "url": "https://gladly.com/pricing"
+          }
+        ],
+        "idea_id": "gladly-customer-service-pricing-4685013e6ca1"
+      },
+      "previous_hash": "b04393b793baa26c2438e4ed9a999a5fd4ecd6b25488153d1c4c9161dc865753",
+      "event_hash": "5ab2de670017327016da9757f9e4c6ca305e83ceb1d606cfe05be9859fcf7b47"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "5ab2de670017327016da9757f9e4c6ca305e83ceb1d606cfe05be9859fcf7b47",
+      "event_hash": "cd855a1468a8bba4ea05de040f3c653360bb6f27dfe4e397adabc4fad3c82b2b"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "needs_sources",
+        "idea_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
+        "reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks.",
+        "to_status": "validated"
+      },
+      "previous_hash": "cd855a1468a8bba4ea05de040f3c653360bb6f27dfe4e397adabc4fad3c82b2b",
+      "event_hash": "2de861e3604f86a2774ad4c27b59859ee70c081fecc7d98f47b501be8c5a2c9c"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "helpscout-help-scout-support-pricing-d0b5363970c4",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "2de861e3604f86a2774ad4c27b59859ee70c081fecc7d98f47b501be8c5a2c9c",
+      "event_hash": "674711173be1fd8f8cf0effb358c665447f7891a992013f19dcfb80403f7432d"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched page does not identify the candidate vendor.",
+            "url": "https://helpscout.com/pricing"
+          }
+        ],
+        "idea_id": "helpscout-help-scout-support-pricing-d0b5363970c4"
+      },
+      "previous_hash": "674711173be1fd8f8cf0effb358c665447f7891a992013f19dcfb80403f7432d",
+      "event_hash": "02d232e253818c9e397353cd85ebf53b75e49c1534a05a911f59db2fc64135a4"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "kustomer-customer-service-pricing-2a71f0668c68",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "02d232e253818c9e397353cd85ebf53b75e49c1534a05a911f59db2fc64135a4",
+      "event_hash": "55dee9cfe43ad714c6215d5679f6964d919de05908aedabb7559600cd88751bb"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page lacks explicit pricing evidence such as a price, billing unit, plan term, or sales quote.",
+            "url": "https://kustomer.com/pricing"
+          }
+        ],
+        "idea_id": "kustomer-customer-service-pricing-2a71f0668c68"
+      },
+      "previous_hash": "55dee9cfe43ad714c6215d5679f6964d919de05908aedabb7559600cd88751bb",
+      "event_hash": "fd5f2a604b5222103d2aa6c40fb9b394835e66718c39844c055368a5bf87c394"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "replit-development-platform-pricing-3b0c71e1f003",
+        "reason": "Previous source check did not meet the current authoritative vendor-source policy.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "fd5f2a604b5222103d2aa6c40fb9b394835e66718c39844c055368a5bf87c394",
+      "event_hash": "cb931e844a548339caa8f832462bcc1a25f7ec8565801a8382db33d531b60d9e"
+    },
+    {
+      "event": {
+        "checked_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_source_verification_failed",
+        "failures": [
+          {
+            "reason": "Fetched vendor page does not contain enough topic-specific terms.",
+            "url": "https://replit.com/pricing"
+          }
+        ],
+        "idea_id": "replit-development-platform-pricing-3b0c71e1f003"
+      },
+      "previous_hash": "cb931e844a548339caa8f832462bcc1a25f7ec8565801a8382db33d531b60d9e",
+      "event_hash": "c9582bcbe6c80a2e120b52fe21b88dd6fd0d12dfc594b69d6057d2a2f5c35fb0"
+    },
+    {
+      "event": {
+        "changed_at": "2026-12-28T04:09:31.493394+00:00",
+        "event_type": "idea_status_transition",
+        "from_status": "proposed",
+        "idea_id": "tidio-customer-support-pricing-48bf694a2c99",
+        "reason": "Candidate matched a trusted vendor root; fetched page is undergoing official-source validation.",
+        "to_status": "needs_sources"
+      },
+      "previous_hash": "c9582bcbe6c80a2e120b52fe21b88dd6fd0d12dfc594b69d6057d2a2f5c35fb0",
+      "event_hash": "b66b42bc9052534daf4d0198225fa231512b49b985507fef28a5afe68a5b54d3"
     }
   ]
 }

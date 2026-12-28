@@ -13094,12 +13094,12 @@
       "primary_keyword": "replit development platform pricing",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://replit.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "github-copilot-plans-pricing-8df1eae7663f",
@@ -13107,12 +13107,12 @@
       "primary_keyword": "github copilot plans pricing",
       "category": "api-developer-platforms",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://github.com/features/copilot/plans"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "helpscout-help-scout-support-pricing-d0b5363970c4",
@@ -13120,12 +13120,12 @@
       "primary_keyword": "helpscout help scout support pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://helpscout.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
@@ -13133,12 +13133,14 @@
       "primary_keyword": "gorgias ecommerce helpdesk pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://gorgias.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.gorgias.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "kustomer-customer-service-pricing-2a71f0668c68",
@@ -13146,12 +13148,12 @@
       "primary_keyword": "kustomer customer service pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://kustomer.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "gladly-customer-service-pricing-4685013e6ca1",
@@ -13159,12 +13161,12 @@
       "primary_keyword": "gladly customer service pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://gladly.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "tidio-customer-support-pricing-48bf694a2c99",
@@ -13172,12 +13174,14 @@
       "primary_keyword": "tidio customer support pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://tidio.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.tidio.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "crisp-customer-messaging-pricing-ad76412354b3",
@@ -13185,12 +13189,12 @@
       "primary_keyword": "crisp customer messaging pricing",
       "category": "support-tools",
       "discovered_at": "2026-12-28T04:08:42.623017+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://crisp.chat/en/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
