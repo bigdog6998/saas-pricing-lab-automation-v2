@@ -671,3 +671,36 @@ def test_source_quality_summary_reports_exact_pricing_conflict_details():
     assert "https://vendor.example/pricing/sales" in summary
     assert "https://vendor.example/pricing/content" in summary
     assert "source text" not in summary.lower()
+
+def test_single_third_party_article_price_variants_are_not_false_contradictions():
+    content = (
+        "Marketing Hub Starter costs $9 per seat monthly or $7 per seat annually. "
+        "Marketing Hub Professional costs $800 per month on annual billing "
+        "or $890 month to month. Sales Hub Professional seats cost $90 per month "
+        "on annual billing or $100 monthly. Service Hub Professional seats cost "
+        "$90 per month on annual billing. A three-seat Sales Hub Pro setup costs "
+        "$270 monthly, while a five-seat bundle costs $450 monthly."
+    )
+    result = evaluate_research_sources(record(source(
+        "https://nethunt.com/blog/hidden-hubspot-costs/",
+        content,
+    )))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+    assert result["same_source_price_variants"]
+    assert all(
+        item["assessment"].startswith("multiple prices on one non-vendor page")
+        for item in result["same_source_price_variants"]
+    )
+
+
+def test_vendor_primary_same_page_price_conflicts_still_require_review():
+    result = evaluate_research_sources(record(source(
+        "https://vendor.example/pricing",
+        "The Pro plan costs $20 per month. The Pro plan costs $30 per month.",
+        vendor_domains=["vendor.example"],
+    ), vendor_domains=["vendor.example"]))
+    assert result["status"] == "review"
+    assert result["contradictions"]
+    assert result["contradictions"][0]["source_roles"] == ["vendor_primary"]
+
