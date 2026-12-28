@@ -125,20 +125,27 @@ def _exclude_stale_publisher_date_sources(source_records, audit):
 
 
 def _exclude_ambiguous_same_source_price_pages(source_records, audit):
-    """Drop non-vendor pages with unresolved same-page price variants, then re-audit survivors.
+    """Exclude ambiguous pages and corroborated non-vendor price outliers, then re-audit.
 
-    The auditor emits these variants only for non-vendor sources. Removing the
-    whole page prevents its ambiguous figures from entering the model's evidence,
-    while the subsequent full audit ensures the remaining sources still satisfy
-    every source-count, independence, freshness, and contradiction requirement.
+    Only the audit may designate an outlier: it requires two distinct independent
+    publisher domains to agree on the exact comparable price. Vendor-primary
+    dissent and same-page multi-price cases remain unresolved.
     """
     variants = audit.get("same_source_price_variants", []) if isinstance(audit, dict) else []
+    consensus = audit.get("pricing_consensus_resolutions", []) if isinstance(audit, dict) else []
     ambiguous_urls = {
         str(url).strip()
         for item in variants if isinstance(item, dict)
         for url in (item.get("source_urls", []) if isinstance(item.get("source_urls"), list) else [])
         if isinstance(url, str) and url.strip()
     }
+    consensus_outlier_urls = {
+        str(url).strip()
+        for item in consensus if isinstance(item, dict)
+        for url in (item.get("excluded_outlier_source_urls", []) if isinstance(item.get("excluded_outlier_source_urls"), list) else [])
+        if isinstance(url, str) and url.strip()
+    }
+    ambiguous_urls.update(consensus_outlier_urls)
     if not ambiguous_urls:
         return list(source_records), []
     retained = [
