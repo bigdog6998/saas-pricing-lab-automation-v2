@@ -47,7 +47,7 @@ class PageTextExtractor(HTMLParser):
         # Preserve HTML table-row boundaries so downstream pricing checks do
         # not carry a seat/plan label from one catalog row into the next.
         if tag in {"tr", "br"} and not self.skip_stack:
-            self.parts.append("\\n")
+            self.parts.append("\n")
         attributes = {
             str(key).lower(): str(value).strip()
             for key, value in attrs
@@ -80,7 +80,7 @@ class PageTextExtractor(HTMLParser):
         tag = tag.lower()
 
         if tag == "tr" and not self.skip_stack:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
         if tag in self.skip_stack:
             index = len(self.skip_stack) - 1 - self.skip_stack[::-1].index(tag)
