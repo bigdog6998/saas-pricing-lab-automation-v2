@@ -1062,3 +1062,61 @@ def test_duplicate_comparison_keywords_are_still_rejected():
 
     with pytest.raises(ValueError, match="topic overlaps"):
         job_runner.validate_queue_topic_distinctness(jobs)
+
+
+
+def test_scheduler_can_exclude_failed_topics_for_the_current_batch(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    first = valid_job()
+    second = {
+        **valid_job(),
+        "topic_id": "second-crm-pricing",
+        "title": "Project Management Software Pricing Guide",
+        "primary_keyword": "Project management software pricing",
+    }
+    calls = []
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: calls.append(kwargs) or passing_article())
+    result = job_runner.run_configured_job(
+        json.dumps([first, second]),
+        skip_topic_ids={first["topic_id"]},
+    )
+    assert result["topic_id"] == second["topic_id"]
+    assert calls[0]["topic_id"] == second["topic_id"]
+
+
+def test_oversized_article_checkpoint_is_returned_as_an_isolated_article_failure(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    def fail_oversized(**kwargs):
+        raise ValueError("Article content record exceeds the allowed size.")
+    monkeypatch.setattr(job_runner, "create_article", fail_oversized)
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "article_failed",
+        "failure_reason": "article_checkpoint_too_large",
+        "draft_created": False,
+        "published": False,
+    }
+
+
+def test_unrelated_pipeline_value_errors_remain_fatal(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(ValueError("Saved progress has an invalid format.")),
+    )
+    with pytest.raises(ValueError, match="invalid format"):
+        job_runner.run_configured_job(json.dumps(valid_job()))

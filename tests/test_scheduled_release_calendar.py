@@ -69,11 +69,16 @@ def test_builds_exactly_120_slots_over_30_days_at_six_hour_intervals():
     assert validate_release_calendar(calendar) is True
 
 
-def test_rejects_short_or_long_article_lists():
-    with pytest.raises(ValueError, match="exactly 120"):
-        build_release_calendar(articles()[:-1], start_time())
-    with pytest.raises(ValueError, match="exactly 120"):
-        build_release_calendar(articles() + [articles()[0]], start_time())
+def test_accepts_a_shorter_calendar_after_article_skips_and_rejects_more_than_120():
+    start = start_time()
+    calendar = build_release_calendar(articles()[:-1], start)
+    assert calendar["slot_count"] == 119
+    assert len(calendar["slots"]) == 119
+    assert calendar["slots"][-1]["release_at"] == (start + timedelta(hours=708)).isoformat().replace("+00:00", "Z")
+    assert calendar["ends_at"] == (start + timedelta(days=30)).isoformat().replace("+00:00", "Z")
+    assert validate_release_calendar(calendar) is True
+    with pytest.raises(ValueError, match="between 1 and 120"):
+        build_release_calendar(articles() + [articles()[0]], start)
 
 
 def test_rejects_duplicate_topic_and_unapproved_article():

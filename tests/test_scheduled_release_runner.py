@@ -180,27 +180,54 @@ def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(mo
     assert report_path.is_file()
 
 
-def test_quality_failure_stops_before_any_wordpress_request(monkeypatch, tmp_path):
+def test_quality_failure_is_skipped_and_remaining_articles_are_scheduled(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(120)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
-    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: {
-        "topic_id": jobs[0]["topic_id"],
-        "status": "review_failed",
-    })
-    calls = []
+    payloads = {job["topic_id"]: _article(job) for job in jobs}
+    monkeypatch.setattr(runner.job_runner, "_job_inputs_match", lambda job, checkpoint: True)
+    monkeypatch.setattr(
+        runner,
+        "get_topic_progress",
+        lambda topic_id, path: {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payloads[topic_id]["article"],
+                "quality": payloads[topic_id]["quality"],
+            },
+        },
+    )
+    calls_to_generate = []
+    def generate(**kwargs):
+        calls_to_generate.append(kwargs)
+        topic_id = jobs[len(calls_to_generate) - 1]["topic_id"]
+        if len(calls_to_generate) == 1:
+            return {"topic_id": topic_id, "status": "review_failed"}
+        return {"topic_id": topic_id, "status": "review_passed", "article_result": payloads[topic_id]}
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
     class FakeClient:
-        def create_scheduled_post(self, *args, **kwargs):
-            calls.append(args)
-            return {"post_id": 500, "recovered": False}
-    with pytest.raises(RuntimeError, match="failed article quality review"):
-        runner.run_scheduled_release(
-            progress_path=progress,
-            schedule_path=tmp_path / "calendar.json",
-            client_factory=FakeClient,
-        )
-    assert calls == []
-    assert not (tmp_path / "calendar.json").exists()
+        def __init__(self):
+            self.calls = []
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            self.calls.append((topic_id, title, content, scheduled_at))
+            return {"post_id": 500 + len(self.calls), "recovered": False}
+    client = FakeClient()
+    report_path = tmp_path / "artifacts" / "report.json"
+    monkeypatch.setattr(runner, "REPORT_PATH", report_path)
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+    )
+    assert len(calls_to_generate) == 120
+    assert len(client.calls) == 119
+    assert report["result"] == "scheduled_with_skips"
+    assert report["articles_passing_review"] == 119
+    assert report["articles_skipped"] == 1
+    assert report["total_posts_scheduled"] == 119
+    assert report["skipped_topics"][0]["topic_id"] == jobs[0]["topic_id"]
+    assert report_path.is_file()
 
 
 def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypatch):

@@ -110,9 +110,12 @@ def prepare_scheduled_release(target=TARGET_ARTICLES):
     return _prepare_state(target)
 
 
-def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH):
+def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_ids=None):
     articles = []
+    skipped = set(skipped_topic_ids or ())
     for job in jobs:
+        if job["topic_id"] in skipped:
+            continue
         record = get_topic_progress(job["topic_id"], progress_path)
         if not isinstance(record, dict) or record.get("status") != "completed":
             raise RuntimeError(f"Topic {job['topic_id']} has not completed the article quality pipeline.")
@@ -153,8 +156,8 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH):
             "approved_for_review": True,
             "article_sha256": digest,
         })
-    if len(articles) != TARGET_ARTICLES or len({item["topic_id"] for item in articles}) != TARGET_ARTICLES:
-        raise RuntimeError("Exactly 120 distinct, quality-approved articles are required before scheduling.")
+    if not articles or len({item["topic_id"] for item in articles}) != len(articles):
+        raise RuntimeError("At least one distinct, quality-approved article is required before scheduling.")
     return articles
 
 
@@ -187,9 +190,10 @@ def run_scheduled_release(
     jobs = job_runner.load_article_jobs()
     raw_jobs = json.dumps(jobs, ensure_ascii=False)
 
-    # Complete all article work before the first WordPress request. Any review
-    # failure or runtime limit stops the run; no partial calendar is scheduled.
+    # Complete article work before the first WordPress request. Skip isolated
+    # article failures, but keep safety, state, and infrastructure errors fatal.
     generation_started = time.monotonic()
+    skipped_topics = {}
     for _ in range(TARGET_ARTICLES):
         if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
             raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
@@ -197,16 +201,23 @@ def run_scheduled_release(
             raw_job=raw_jobs,
             progress_path=progress_path,
             include_article_result=True,
+            skip_topic_ids=set(skipped_topics),
         )
         status = result.get("status") if isinstance(result, dict) else None
         if status == "queue_empty":
             break
         if status == "queue_needs_review":
-            raise RuntimeError("The queue contains topics requiring manual review; no WordPress posts were scheduled.")
-        if status == "review_failed":
-            raise RuntimeError(f"Topic {result.get('topic_id')} failed article quality review; no WordPress posts were scheduled.")
+            for topic_id in result.get("manual_review_topics", []) + result.get("exhausted_topics", []):
+                skipped_topics[topic_id] = "held_for_manual_review"
+            break
+        if status in {"review_failed", "article_failed"}:
+            topic_id = result.get("topic_id")
+            if not isinstance(topic_id, str) or not topic_id:
+                raise RuntimeError("A failed article did not identify its topic; stopping safely.")
+            skipped_topics[topic_id] = result.get("failure_reason") or "quality_review_failed"
+            continue
         if status != "review_passed":
-            raise RuntimeError("Article generation did not return a passing review result; no WordPress posts were scheduled.")
+            raise RuntimeError("Article generation returned an unexpected status; stopping safely.")
         article_result = result.get("article_result")
         if (
             not isinstance(article_result, dict)
@@ -214,9 +225,33 @@ def run_scheduled_release(
             or not isinstance(article_result.get("quality"), dict)
             or article_result["quality"].get("passed") is not True
         ):
-            raise RuntimeError("The exact reviewed article handoff is missing or failed; no WordPress posts were scheduled.")
+            topic_id = result.get("topic_id")
+            if not isinstance(topic_id, str) or not topic_id:
+                raise RuntimeError("An invalid article handoff did not identify its topic; stopping safely.")
+            skipped_topics[topic_id] = "invalid_review_handoff"
+            continue
 
-    articles = _collect_reviewed_articles(jobs, progress_path)
+    articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
+    if not articles:
+        report = {
+            "result": "completed_no_approved_articles",
+            "target_articles": TARGET_ARTICLES,
+            "articles_passing_review": 0,
+            "articles_skipped": len(skipped_topics),
+            "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
+            "wordpress_posts_scheduled_this_run": 0,
+            "existing_posts_recovered": 0,
+            "total_posts_scheduled": 0,
+            "release_interval_hours": 6,
+            "release_window_days": 30,
+            "wordpress_status": "future",
+            "immediate_publications": 0,
+            "preflight": preflight,
+            "calendar_revision": None,
+        }
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        return report
     manifest = _load_or_create_calendar(articles, schedule_path, now=now)
     by_topic = {item["topic_id"]: item for item in articles}
 
@@ -255,9 +290,11 @@ def run_scheduled_release(
         recovered += int(result.get("recovered") is True)
 
     report = {
-        "result": "scheduled" if all(slot["status"] == "scheduled" for slot in manifest["slots"]) else "incomplete",
+        "result": ("scheduled" if len(articles) == TARGET_ARTICLES else "scheduled_with_skips") if all(slot["status"] == "scheduled" for slot in manifest["slots"]) else "incomplete",
         "target_articles": TARGET_ARTICLES,
         "articles_passing_review": len(articles),
+        "articles_skipped": len(skipped_topics),
+        "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
         "wordpress_posts_scheduled_this_run": scheduled_now,
         "existing_posts_recovered": recovered,
         "total_posts_scheduled": sum(slot["status"] == "scheduled" for slot in manifest["slots"]),
@@ -272,8 +309,8 @@ def run_scheduled_release(
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if report["result"] != "scheduled":
-        raise RuntimeError("The 120-post future schedule did not complete.")
+    if report["result"] not in {"scheduled", "scheduled_with_skips"}:
+        raise RuntimeError("The approved future-post schedule did not complete.")
     return report
 
 
