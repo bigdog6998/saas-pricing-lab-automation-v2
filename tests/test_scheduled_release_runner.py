@@ -759,3 +759,57 @@ def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attemp
     assert report["ideas_retryable_failed_total"] == 2
     assert report["articles_passing_review"] == 0
     assert report["wordpress_posts_scheduled_this_run"] == 0
+
+
+
+def test_explicit_short_queue_approval_allows_generation_but_not_partial_release(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(3)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.setenv("SPL_ALLOW_SHORT_QUEUE_LIVE_RUN", "true")
+    monkeypatch.setattr(runner, "_prepare_state", lambda target: {
+        "queue_size": 3,
+        "already_reviewed": 0,
+        "already_reviewed_topic_ids": [],
+        "manual_review_topic_ids": [],
+        "invalid_completed_topic_ids": [],
+        "already_published_topic_ids": [],
+        "quarantined_topic_ids": [],
+    })
+    attempts = []
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: (
+        attempts.append(kwargs) or {"status": "review_failed"}
+    ))
+    report_path = tmp_path / "artifacts" / "report.json"
+    schedule_path = tmp_path / "calendar.json"
+    monkeypatch.setattr(runner, "REPORT_PATH", report_path)
+
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=schedule_path,
+        client_factory=lambda: pytest.fail("WordPress must not be contacted without 120 passing articles"),
+    )
+
+    assert len(attempts) == 3
+    assert report["result"] == "stopped_queue_exhausted"
+    assert report["articles_passing_review"] == 0
+    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert not schedule_path.exists()
+
+
+def test_short_queue_override_is_off_by_default(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(3)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.delenv("SPL_ALLOW_SHORT_QUEUE_LIVE_RUN", raising=False)
+    monkeypatch.setattr(runner, "MINIMUM_LIVE_QUEUE_IDEAS", 500)
+    attempts = []
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: attempts.append(kwargs))
+
+    with pytest.raises(RuntimeError, match="requires at least 500"):
+        runner.run_scheduled_release(
+            progress_path=progress,
+            schedule_path=tmp_path / "calendar.json",
+            client_factory=lambda: pytest.fail("WordPress must not be contacted"),
+        )
+    assert attempts == []

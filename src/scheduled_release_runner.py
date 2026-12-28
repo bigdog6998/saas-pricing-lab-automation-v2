@@ -334,11 +334,13 @@ def run_scheduled_release(
     """Generate/recover 120 reviewed articles, then create 120 future WordPress posts."""
     _validate_safety(require_live=True)
     preflight = _prepare_state(TARGET_ARTICLES)
-    if preflight["queue_size"] < MINIMUM_LIVE_QUEUE_IDEAS:
+    allow_short_queue = os.environ.get("SPL_ALLOW_SHORT_QUEUE_LIVE_RUN", "false").strip().lower() == "true"
+    minimum_for_this_run = 1 if allow_short_queue else MINIMUM_LIVE_QUEUE_IDEAS
+    if preflight["queue_size"] < minimum_for_this_run:
         raise RuntimeError(
-            f"Live generation is blocked until at least {MINIMUM_LIVE_QUEUE_IDEAS} distinct, validated ideas are queued; "
-            f"the current queue has {preflight['queue_size']} ideas. This guard prevents spending on a queue "
-            "that is too small to reasonably target 120 passing articles at the observed pass rate."
+            f"Live generation requires at least {minimum_for_this_run} distinct, validated ideas for this run; "
+            f"the current queue has {preflight['queue_size']} ideas. "
+            "A short-queue run must be explicitly approved; the 120-approved-article release gate remains unchanged."
         )
     jobs = job_runner.load_article_jobs()
     raw_jobs = json.dumps(jobs, ensure_ascii=False)
