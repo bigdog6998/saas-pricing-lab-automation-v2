@@ -1140,7 +1140,7 @@ def test_any_article_processing_value_error_is_an_isolated_failure(monkeypatch):
     monkeypatch.setattr(
         job_runner,
         "create_article",
-        lambda **kwargs: (_ for _ in ()).throw(ValueError("Saved progress has an invalid format.")),
+        lambda **kwargs: (_ for _ in ()).throw(ValueError("article-specific malformed output")),
     )
     result = job_runner.run_configured_job(json.dumps(valid_job()))
     assert result["topic_id"] == "crm-pricing"
@@ -1246,3 +1246,19 @@ def test_topic_at_maximum_attempt_count_is_held_for_manual_review(monkeypatch, t
     )
     assert result["status"] == "queue_needs_review"
     assert result["exhausted_topics"] == [job["topic_id"]]
+ 
+def test_corrupted_global_progress_format_stops_instead_of_skipping_topic(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(
+            ValueError("Saved progress has an invalid format.")
+        ),
+    )
+    with pytest.raises(ValueError, match="Saved progress has an invalid format"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
