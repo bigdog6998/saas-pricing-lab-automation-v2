@@ -460,7 +460,7 @@ def test_preserves_table_row_boundaries_in_readable_source_text(monkeypatch):
 
     result = fetch_official_page(
         "https://legal.hubspot.com/hubspot-product-and-services-catalog",
-        ["hubspot.com"],
+        ["legal.hubspot.com"],
     )
 
     assert "Core Seat" in result["content"]
