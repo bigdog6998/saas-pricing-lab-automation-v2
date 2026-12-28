@@ -398,7 +398,8 @@ def test_hubspot_same_seat_professional_prices_still_flag_conflict():
     ))
     assert result["status"] == "review"
     assert len(result["contradictions"]) == 1
-    assert result["contradictions"][0]["product_scope"].endswith("/seat/revenue")
+    assert "/seat/revenue" in result["contradictions"][0]["product_scope"]
+    assert result["contradictions"][0]["product_scope"].endswith("/basis/per_seat")
     assert result["contradictions"][0]["amounts"] == [95.0, 100.0]
 
 
