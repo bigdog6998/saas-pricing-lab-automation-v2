@@ -262,7 +262,7 @@ def run_scheduled_release(
             raw_job=raw_jobs,
             progress_path=progress_path,
             include_article_result=True,
-            skip_topic_ids=set(skipped_topics),
+            skip_topic_ids=set(skipped_topics) | attempted_topic_ids,
             persist_article_failures=True,
         )
         status = result.get("status") if isinstance(result, dict) else None
