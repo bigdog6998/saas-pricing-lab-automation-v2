@@ -10,10 +10,14 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     ).read_text(encoding="utf-8")
 
     assert "workflow_dispatch:" in workflow
-    assert "schedule:" in workflow
-    assert '- cron: "23 * * * *"' in workflow
-    assert "one keyless discovery cycle starts each hour" in workflow
+    assert "schedule:" not in workflow
+    assert "one keyless discovery cycle starts after a 60-second pause" in workflow
     assert "timeout-minutes: 90" in workflow
+    assert "actions: write" in workflow
+    assert "sleep 60" in workflow
+    assert "gh workflow run full-rolling-topic-cycle.yml --ref main" in workflow
+    assert "validated >= 1000" in workflow
+    assert "Continue after a one-minute pause until 1,000 ideas are validated" in workflow
     assert workflow.count("for pass in 1 2 3 4 5 6 7 8; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
