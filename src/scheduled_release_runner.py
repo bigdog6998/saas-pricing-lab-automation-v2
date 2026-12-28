@@ -304,7 +304,7 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_
         })
     if len({item["topic_id"] for item in articles}) != len(articles):
         raise RuntimeError("Reviewed articles contain duplicate topic IDs.")
-    # Keep the 120-article release cap even when the idea queue has 130 entries.
+    # Keep the 120-article release cap even when the idea queue has 500 entries.
     return articles[:TARGET_ARTICLES]
 
 
