@@ -89,6 +89,21 @@ def _price_qualification(context, money_match):
         return "conditional_price"
     return None
 
+
+def _is_transactional_pricing_example(content, amount_start, amount_end):
+    """Ignore seat-swap arithmetic and totals; they are not recurring list prices."""
+    if not isinstance(content, str):
+        return False
+    start = max(0, amount_start - 180)
+    end = min(len(content), amount_end + 180)
+    nearby = content[start:end].casefold()
+    return bool(re.search(
+        r"\\b(?:swap(?:ped|ping)?|bill increases|total value|"
+        r"difference at checkout|cost of the new seats minus|"
+        r"value of the swapped seat)\\b",
+        nearby,
+    ))
+
 def source_content_is_duplicate(content, existing_contents, threshold=0.90):
     """Detect exact or near-identical page text using bounded token shingles."""
     if not isinstance(content, str) or not content.strip():
@@ -454,6 +469,10 @@ def evaluate_research_sources(record):
             except ValueError:
                 continue
             context = match.group("context").lower()
+            amount_start = match.start("context") + money.start()
+            amount_end = match.start("context") + money.end()
+            if _is_transactional_pricing_example(content, amount_start, amount_end):
+                continue
             period = _billing_period_for_amount(context, money)
             pricing_basis = _pricing_basis_for_amount(context, money)
             parsed_source = urlparse(url)
