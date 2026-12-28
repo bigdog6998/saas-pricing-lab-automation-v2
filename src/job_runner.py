@@ -7,6 +7,9 @@ from pathlib import Path
 from . import config
 from .article_pipeline import create_article
 from .progress_store import DEFAULT_PATH, load_progress
+from .ai_controls import EmergencyStopError, GeminiBudgetExceeded
+from .gemini_retry import GeminiAuthenticationError, GeminiRunUnavailableError
+from .run_deadline import ArticleDeadlineExceeded, article_deadline
 from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import InsufficientResearchEvidenceError, validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
@@ -24,6 +27,7 @@ DEFAULT_JOB_QUEUE_PATH = (
     Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
 )
 MAX_APPROVED_DOMAINS = 10
+MAX_ARTICLE_PROCESSING_SECONDS = 30 * 60
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -356,7 +360,9 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         )
 
     jobs = load_article_jobs(raw_job)
-    progress = load_progress(progress_path, include_content=False)
+    progress = load_progress(
+        progress_path, include_content=False, recover_invalid_topics=True
+    )
     if raw_job is None and not (
         os.getenv("ARTICLE_JOBS_JSON") or os.getenv("ARTICLE_JOB_JSON")
     ):
@@ -378,8 +384,12 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
     selected_job = None
     exhausted_topics = []
     manual_review_topics = []
+    quarantined_topics = []
     for job in jobs:
         if job["topic_id"] in skipped_for_this_run:
+            continue
+        if job["topic_id"] in progress.get("invalid_topics", {}):
+            quarantined_topics.append(job["topic_id"])
             continue
         saved = progress["topics"].get(job["topic_id"])
         if not isinstance(saved, dict):
@@ -434,21 +444,41 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         break
 
     if selected_job is None:
-        held_topics = exhausted_topics + manual_review_topics
+        held_topics = exhausted_topics + manual_review_topics + quarantined_topics
         return {
             "topic_id": None,
             "status": "queue_needs_review" if held_topics else "queue_empty",
             "exhausted_topics": exhausted_topics,
             "manual_review_topics": manual_review_topics,
+            "quarantined_topics": quarantined_topics,
             "draft_created": False,
             "published": False,
         }
 
     try:
-        article_result = create_article(
-            **selected_job,
-            progress_path=progress_path,
-        )
+        with article_deadline(MAX_ARTICLE_PROCESSING_SECONDS):
+            article_result = create_article(
+                **selected_job,
+                progress_path=progress_path,
+            )
+    except (
+        EmergencyStopError,
+        GeminiBudgetExceeded,
+        GeminiAuthenticationError,
+        GeminiRunUnavailableError,
+        PermissionError,
+    ):
+        # These indicate a run-wide safety, billing, authentication, or service
+        # failure. Do not disguise them as a bad topic and continue spending.
+        raise
+    except ArticleDeadlineExceeded:
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "article_processing_timeout",
+            "draft_created": False,
+            "published": False,
+        }
     except InsufficientResearchEvidenceError:
         # Insufficient source evidence is an isolated topic failure. Preserve
         # the evidence gate and let the scheduler try another validated idea.
