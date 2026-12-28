@@ -2,14 +2,12 @@ name: Full rolling topic discovery and queue proposal
 
 on:
   workflow_dispatch:
-  # Four keyless discovery cycles per day, spaced six hours apart. Each cycle
-  # runs four discovery and four source-verification passes; it never runs
-  # paid article generation or WordPress publishing.
-  schedule:
-    - cron: "23 4,10,16,22 * * *"
+  # Start once manually. Successful runs chain the next cycle after a 60-second pause
+  # until the independently validated reserve reaches 1,000 ideas.
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: topic-catalogue-state
@@ -18,7 +16,7 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -54,7 +52,7 @@ jobs:
           set +e
           failed=0
           successful=0
-          for pass in 1 2 3 4; do
+          for pass in 1 2 3 4 5 6 7 8; do
             if python -m scripts.discover_topic_ideas > "artifacts/discovery_pass_$pass.json"; then
               echo "Discovery pass $pass completed."
               successful=$((successful + 1))
@@ -86,7 +84,7 @@ jobs:
               default=0,
           )
           summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 4
+          summary["pass_limit"] = 8
           summary["all_queries_failed"] = bool(reports) and all(
               report.get("all_queries_failed") is True for report in reports
           )
@@ -98,7 +96,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
+            echo "::error::All eight passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
@@ -113,7 +111,7 @@ jobs:
           set +e
           failed=0
           successful=0
-          for pass in 1 2 3 4; do
+          for pass in 1 2 3 4 5 6 7 8; do
             if python -m scripts.verify_topic_ideas > "artifacts/verification_pass_$pass.json"; then
               echo "Verification pass $pass completed."
               successful=$((successful + 1))
@@ -145,7 +143,7 @@ jobs:
               default=0,
           )
           summary["passes_completed"] = len(reports)
-          summary["pass_limit"] = 4
+          summary["pass_limit"] = 8
           summary["article_jobs_created"] = 0
           summary["article_queue_written"] = False
           summary["paid_model_calls"] = 0
@@ -155,7 +153,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
+            echo "::error::All eight passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
@@ -168,19 +166,11 @@ jobs:
         continue-on-error: true
         run: python -m scripts.prepare_topic_queue_proposal
 
-      - name: Apply validated queue replenishment when explicitly enabled
-        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'
+      - name: Automatically replenish the validated article queue toward 1,000
         env:
-          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
-          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
+          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"
+          ALLOW_WORDPRESS_DRAFTS: "false"
         run: python -m scripts.apply_topic_queue_replenishment --apply
-
-      - name: Prepare queue replenishment dry-run report
-        if: vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED != 'true'
-        env:
-          TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: ${{ vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED }}
-          ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}
-        run: python -m scripts.apply_topic_queue_replenishment
 
       - name: Write combined cycle summary
         if: always()
@@ -202,13 +192,13 @@ jobs:
           queue_replenishment = read_json("artifacts/topic_queue_replenishment.json")
           summary = [
               "## Full rolling topic cycle",
-              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 4",
+              f"- Discovery passes completed: {discovery.get('passes_completed', 0)} of 8",
               f"- Search queries attempted: {discovery.get('queries_attempted', 'not available')}",
               f"- Search queries succeeded: {discovery.get('queries_succeeded', 'not available')}",
               f"- New ideas added: {discovery.get('ideas_added', 'not available')}",
               f"- Non-pricing candidates filtered before catalogue admission: {discovery.get('pricing_intent_rejections', 'not available')}",
               f"- Catalogue size: {verification.get('catalogue_size', discovery.get('catalogue_size', 'not available'))}",
-              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 4",
+              f"- Verification passes completed: {verification.get('passes_completed', 0)} of 8",
               f"- Ideas checked: {verification.get('ideas_checked', 'not available')}",
               f"- Ideas validated: {verification.get('ideas_validated', 'not available')}",
               f"- Ideas awaiting sources: {verification.get('ideas_awaiting_sources', 'not available')}",
@@ -219,13 +209,13 @@ jobs:
               f"- Proposed queue size: {queue_replenishment.get('proposed_queue_count', proposal.get('proposed_queue_count', 'not available'))}",
               f"- Completed jobs proposed for retirement: {len(queue_replenishment.get('proposed_retired_topic_ids', []))}",
               f"- Active queue written: {str(queue_replenishment.get('active_queue_written', False)).lower()}",
-              "- Active queue write: controlled by TOPIC_QUEUE_AUTO_REPLENISH_ENABLED",
+              "- Active queue replenishment: enabled for validated ideas only; WordPress drafts remain disabled",
               "- Article jobs executed: 0",
               "- Paid model calls: 0",
               "- WordPress or publishing actions: 0",
               "",
               "Only audited, currently validated vendor ideas can become article jobs.",
-              "The active queue is changed only when TOPIC_QUEUE_AUTO_REPLENISH_ENABLED is exactly true; otherwise this run is dry-run only.",
+              "The active queue is automatically replenished toward 1,000 using only independently verified ideas; article generation and WordPress actions are not run.",
           ]
           Path("artifacts/summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n", encoding="utf-8")
@@ -244,6 +234,7 @@ jobs:
             git push origin HEAD:main
           fi
 
+
       - name: Upload cycle report
         if: always()
         uses: actions/upload-artifact@v4
@@ -259,6 +250,36 @@ jobs:
             artifacts/summary.md
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Continue after a one-minute pause until 1,000 ideas are validated
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import time
+          from pathlib import Path
+
+          catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
+          validated = sum(
+              1 for idea in catalog.get("ideas", [])
+              if isinstance(idea, dict) and idea.get("status") == "validated"
+          )
+          print(f"Independently validated reserve: {validated}/1000")
+          if validated >= 1000:
+              print("The 1,000-idea validated reserve is complete. No further cycle will be queued.")
+          else:
+              print("Waiting 60 seconds before queuing exactly one next cycle.")
+              time.sleep(60)
+              subprocess.run(
+                  ["gh", "workflow", "run", "full-rolling-topic-cycle.yml", "--ref", "main"],
+                  check=True,
+                  env=os.environ.copy(),
+              )
+          PY
 
       - name: Fail if a pipeline stage failed
         if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'

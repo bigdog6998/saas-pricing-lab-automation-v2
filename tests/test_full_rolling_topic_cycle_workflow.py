@@ -10,17 +10,25 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     ).read_text(encoding="utf-8")
 
     assert "workflow_dispatch:" in workflow
-    assert "schedule:" in workflow
-    assert '- cron: "23 4,10,16,22 * * *"' in workflow
-    assert "Four keyless discovery cycles per day" in workflow
-    assert "timeout-minutes: 55" in workflow
-    assert workflow.count("for pass in 1 2 3 4; do") == 2
+    assert "schedule:" not in workflow
+    assert "Successful runs chain the next cycle after a 60-second pause" in workflow
+    assert "timeout-minutes: 90" in workflow
+    assert "actions: write" in workflow
+    assert "time.sleep(60)" in workflow
+    # The command is intentionally split across shell/Python source lines.
+    assert '"gh", "workflow", "run", "full-rolling-topic-cycle.yml", "--ref", "main"' in workflow
+    assert "validated >= 1000" in workflow
+    assert "subprocess.run(" in workflow
+    assert "Continue after a one-minute pause until 1,000 ideas are validated" in workflow
+    assert workflow.index("Upload cycle report") < workflow.index("Continue after a one-minute pause")
+    assert workflow.count("for pass in 1 2 3 4 5 6 7 8; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
     assert "python -m scripts.prepare_topic_queue_proposal" in workflow
-    assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
+    assert 'TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"' in workflow
+    assert 'ALLOW_WORDPRESS_DRAFTS: "false"' in workflow
     assert "scripts.apply_topic_queue_replenishment --apply" in workflow
-    assert "scripts.apply_topic_queue_replenishment\n" in workflow
+    assert "python -m scripts.apply_topic_queue_replenishment --apply" in workflow
     assert "config/article_jobs.json" in workflow
     assert "- Article jobs executed: 0" in workflow
     assert 'summary["paid_model_calls"] = 0' in workflow
@@ -49,22 +57,26 @@ def test_topic_cycle_tolerates_partial_pass_failures_but_not_total_outage():
         ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
     ).read_text(encoding="utf-8")
 
-    # Each phase counts successful passes. A partial provider/search outage is
-    # reported as a warning, while zero successful passes remains a hard fail.
+    # Each phase counts successful passes. Partial provider/search outages are
+    # warnings; zero successful passes remains a hard failure.
     assert workflow.count("successful=0") == 2
     assert workflow.count('if [ "$successful" -eq 0 ]; then') == 2
     assert workflow.count('echo "::warning::One or more passes failed') == 2
-    assert workflow.count('echo "::error::All four passes failed') == 2
-    assert workflow.count('exit 0') >= 2
+    assert workflow.count('echo "::error::All four passes failed') == 0
+    assert workflow.count('echo "::error::All eight passes failed') == 2
+    assert workflow.count("exit 0") >= 2
 
-def test_active_queue_replenishment_requires_dedicated_opt_in_and_keeps_jobs_unexecuted():
+
+def test_active_queue_replenishment_is_automatic_and_keeps_jobs_unexecuted():
     workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
     script = (ROOT / "scripts" / "apply_topic_queue_replenishment.py").read_text(encoding="utf-8")
-    assert "vars.TOPIC_QUEUE_AUTO_REPLENISH_ENABLED == 'true'" in workflow
+    assert 'TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"' in workflow
+    assert 'ALLOW_WORDPRESS_DRAFTS: "false"' in workflow
     assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED=true" in script
     assert 'article_jobs_executed": 0' in script
     assert 'wordpress_actions": 0' in script
     assert 'paid_model_calls": 0' in script
+
 
 def test_cycle_summary_uses_actual_queue_replenishment_report():
     workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
@@ -73,6 +85,6 @@ def test_cycle_summary_uses_actual_queue_replenishment_report():
     assert "proposed_retired_topic_ids" in workflow
 
 
-def test_replenishment_respects_wordpress_draft_gate_when_retiring_completed_jobs():
+def test_replenishment_keeps_wordpress_drafts_disabled():
     workflow = (ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml").read_text(encoding="utf-8")
-    assert "ALLOW_WORDPRESS_DRAFTS: ${{ vars.ALLOW_WORDPRESS_DRAFTS }}" in workflow
+    assert 'ALLOW_WORDPRESS_DRAFTS: "false"' in workflow
