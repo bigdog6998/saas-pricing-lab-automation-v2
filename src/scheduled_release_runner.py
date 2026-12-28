@@ -31,8 +31,9 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 
 TARGET_ARTICLES = 120
+MAX_QUEUE_IDEAS = 130
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
-SCHEDULE_APPROVAL_TOKEN = "APPROVE_120_LIVE_SCHEDULED_ARTICLES"
+SCHEDULE_APPROVAL_TOKEN = "APPROVE_130_IDEA_120_ARTICLE_RELEASE"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
 QUEUE_PATH = Path("config/article_jobs.json")
@@ -79,8 +80,10 @@ def _prepare_state(target=TARGET_ARTICLES):
     if not isinstance(diagnostics, dict) or diagnostics.get("healthy") is not True:
         raise RuntimeError("Restored project state failed diagnostics.")
     jobs = job_runner.load_article_jobs()
-    if len(jobs) != target:
-        raise RuntimeError(f"Exactly {target} validated queue jobs are required; found {len(jobs)}.")
+    if not 1 <= len(jobs) <= MAX_QUEUE_IDEAS:
+        raise RuntimeError(
+            f"The validated idea queue must contain between 1 and {MAX_QUEUE_IDEAS} jobs; found {len(jobs)}."
+        )
     job_runner.validate_queue_topic_distinctness(jobs)
     progress = load_progress(PROGRESS_PATH, include_content=False)
     completed = 0
@@ -95,9 +98,12 @@ def _prepare_state(target=TARGET_ARTICLES):
                 completed += 1
     return {
         "queue_size": len(jobs),
+        "queue_capacity": MAX_QUEUE_IDEAS,
         "target_articles": target,
-        "already_reviewed": completed,
-        "remaining_to_generate": target - completed,
+        "already_reviewed": min(completed, target),
+        "remaining_to_generate": max(0, target - completed),
+        "idea_shortfall": max(0, target - len(jobs)),
+        "buffer_ideas": max(0, len(jobs) - target),
         "diagnostics_healthy": True,
         "wordpress_actions": 0,
         "paid_model_calls": 0,
@@ -156,9 +162,10 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_
             "approved_for_review": True,
             "article_sha256": digest,
         })
-    if not articles or len({item["topic_id"] for item in articles}) != len(articles):
-        raise RuntimeError("At least one distinct, quality-approved article is required before scheduling.")
-    return articles
+    if len({item["topic_id"] for item in articles}) != len(articles):
+        raise RuntimeError("Reviewed articles contain duplicate topic IDs.")
+    # Keep the 120-article release cap even when the idea queue has 130 entries.
+    return articles[:TARGET_ARTICLES]
 
 
 def _load_or_create_calendar(articles, schedule_path=DEFAULT_SCHEDULE_PATH, now=None):
@@ -194,7 +201,11 @@ def run_scheduled_release(
     # article failures, but keep safety, state, and infrastructure errors fatal.
     generation_started = time.monotonic()
     skipped_topics = {}
-    for _ in range(TARGET_ARTICLES):
+    passing_count = preflight["already_reviewed"]
+    known_topic_ids = {job["topic_id"] for job in jobs}
+    for _ in range(len(jobs)):
+        if passing_count >= TARGET_ARTICLES:
+            break
         if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
             raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
         result = job_runner.run_configured_job(
@@ -207,13 +218,18 @@ def run_scheduled_release(
         if status == "queue_empty":
             break
         if status == "queue_needs_review":
-            for topic_id in result.get("manual_review_topics", []) + result.get("exhausted_topics", []):
+            held_ids = result.get("manual_review_topics", []) + result.get("exhausted_topics", [])
+            if not held_ids or any(topic_id not in known_topic_ids for topic_id in held_ids):
+                raise RuntimeError("The queue returned an invalid manual-review handoff; stopping safely.")
+            for topic_id in held_ids:
                 skipped_topics[topic_id] = "held_for_manual_review"
-            break
+            continue
         if status in {"review_failed", "article_failed"}:
             topic_id = result.get("topic_id")
             if not isinstance(topic_id, str) or not topic_id:
                 raise RuntimeError("A failed article did not identify its topic; stopping safely.")
+            if topic_id not in known_topic_ids:
+                raise RuntimeError("A failed article referenced a topic outside the approved queue.")
             skipped_topics[topic_id] = result.get("failure_reason") or "quality_review_failed"
             continue
         if status != "review_passed":
@@ -228,15 +244,20 @@ def run_scheduled_release(
             topic_id = result.get("topic_id")
             if not isinstance(topic_id, str) or not topic_id:
                 raise RuntimeError("An invalid article handoff did not identify its topic; stopping safely.")
+            if topic_id not in known_topic_ids:
+                raise RuntimeError("An invalid article handoff referenced a topic outside the approved queue.")
             skipped_topics[topic_id] = "invalid_review_handoff"
             continue
+        passing_count += 1
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
     if not articles:
         report = {
             "result": "completed_no_approved_articles",
             "target_articles": TARGET_ARTICLES,
+            "idea_queue_size": len(jobs),
             "articles_passing_review": 0,
+            "articles_shortfall": TARGET_ARTICLES,
             "articles_skipped": len(skipped_topics),
             "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
             "wordpress_posts_scheduled_this_run": 0,
@@ -292,7 +313,9 @@ def run_scheduled_release(
     report = {
         "result": ("scheduled" if len(articles) == TARGET_ARTICLES else "scheduled_with_skips") if all(slot["status"] == "scheduled" for slot in manifest["slots"]) else "incomplete",
         "target_articles": TARGET_ARTICLES,
+        "idea_queue_size": len(jobs),
         "articles_passing_review": len(articles),
+        "articles_shortfall": max(0, TARGET_ARTICLES - len(articles)),
         "articles_skipped": len(skipped_topics),
         "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
         "wordpress_posts_scheduled_this_run": scheduled_now,
