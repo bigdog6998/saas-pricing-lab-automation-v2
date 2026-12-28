@@ -53,7 +53,11 @@ def _nearest_pricing_dimension(context, money_match, patterns):
                 abs(match.start() - amount_start),
             )
             candidates.append((distance, label))
-    return min(candidates)[1] if candidates else "unspecified"
+    if not candidates:
+        return "unspecified"
+    nearest_distance = min(item[0] for item in candidates)
+    nearest_labels = {label for distance, label in candidates if distance == nearest_distance}
+    return nearest_labels.pop() if len(nearest_labels) == 1 else "unspecified"
 
 
 def _billing_period_for_amount(context, money_match):
