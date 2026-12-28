@@ -13924,6 +13924,663 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "creative-cloud-changes-in-plans-prices-community-8c2bee9be61b",
+      "title": "Creative Cloud - changes in plans & prices | Community",
+      "primary_keyword": "creative cloud changes in plans prices community",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.adobe.com/questions-6/creative-cloud-changes-in-plans-prices-443019"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-innovations-and-photography-pricing-updates-in-2025-3ca93fd55d9e",
+      "title": "New innovations and Photography pricing updates in 2025 ...",
+      "primary_keyword": "new innovations and photography pricing updates in 2025",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.adobe.com/en/publish/2024/12/15/all-new-photography-innovations-pricing-updates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-pr-toolkit-plans-and-pricing-semrush-7e2be071f25b",
+      "title": "AI PR Toolkit Plans and Pricing | Semrush",
+      "primary_keyword": "ai pr toolkit plans and pricing semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.semrush.com/pricing/pr/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "local-toolkit-pricing-and-plans-semrush-knowledge-base-f65495209043",
+      "title": "Local Toolkit Pricing and Plans | Semrush Knowledge Base",
+      "primary_keyword": "local toolkit pricing and plans semrush knowledge base",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18624160-local-toolkit-pricing-and-plans"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18624160-local-toolkit-pricing-and-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "discount-pricing-strategies-the-ultimate-guide-with-examples-6fc93ad14080",
+      "title": "Discount Pricing Strategies: The Ultimate Guide with Examples ...",
+      "primary_keyword": "discount pricing strategies the ultimate guide with examples",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.klaviyo.com/uk/blog/discount-pricing-strategies"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bfcm-2025-why-smarter-pricing-strategies-outperformed-deep-46164a92a9f8",
+      "title": "BFCM 2025: Why Smarter Pricing Strategies Outperformed Deep ...",
+      "primary_keyword": "bfcm 2025 why smarter pricing strategies outperformed deep",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.klaviyo.com/blog/why-big-results-dont-need-big-discounts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-recent-price-changes-and-available-discounts-8f218c418efe",
+      "title": "Understanding Recent Price Changes and Available Discounts",
+      "primary_keyword": "understanding recent price changes and available discounts",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://onebox1.zendesk.com/hc/en-us/articles/47347783521051-Understanding-Recent-Price-Changes-and-Available-Discounts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-check-your-pricing-plans-and-discounts-in-remote-7c372f90931f",
+      "title": "How to check your pricing plans and discounts in Remote",
+      "primary_keyword": "how to check your pricing plans and discounts in remote",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://remote.zendesk.com/hc/en-us/articles/42179543523981-How-to-check-your-pricing-plans-and-discounts-in-Remote"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-service-software-pricing-intercom-3428a887b87f",
+      "title": "Customer Service Software Pricing | Intercom",
+      "primary_keyword": "customer service software pricing intercom",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intercom.com/learning-center/category/pricing-roi"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-pricing-2026-is-it-worth-the-cost-intercom-com-1ce52adc8b2f",
+      "title": "Zendesk Pricing 2026: Is it Worth the Cost? - intercom.com",
+      "primary_keyword": "zendesk pricing 2026 is it worth the cost intercom com",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intercom.com/learning-center/zendesk-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-ai-agents-what-does-value-based-pricing-really-addd49854450",
+      "title": "Pricing AI agents: What does ‘value-based pricing’ really ...",
+      "primary_keyword": "pricing ai agents what does value based pricing really",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T21:18:36.962794+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intercom.com/blog/pricing-ai-agents"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "standard-pricing-plan-detail-xero-f82bd17f65c0",
+      "title": "Standard Pricing Plan: Detail | Xero",
+      "primary_keyword": "standard pricing plan detail xero",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.xero.com/pricing-plans/standard/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ignite-pricing-plan-details-xero-au-0ad113b5ec07",
+      "title": "Ignite Pricing Plan Details | Xero AU",
+      "primary_keyword": "ignite pricing plan details xero au",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/au/pricing-plans/ignite/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/au/pricing-plans/ignite/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-xero-developer-dd5e935b5438",
+      "title": "Pricing — Xero Developer",
+      "primary_keyword": "pricing xero developer",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.xero.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rippling-vs-gusto-compare-pricing-product-features-and-more-a0a1e0e6976f",
+      "title": "Rippling vs Gusto: Compare Pricing, Product Features and More ...",
+      "primary_keyword": "rippling vs gusto compare pricing product features and more",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/product/compare/gusto-vs-rippling"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gusto-vs-homebase-compare-pricing-product-features-and-more-a037d12fef9a",
+      "title": "Gusto vs Homebase: Compare Pricing, Product Features and More",
+      "primary_keyword": "gusto vs homebase compare pricing product features and more",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/product/compare/gusto-vs-homebase"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "addressing-2027-s-rising-benefits-costs-rippling-33fdfb3e56cf",
+      "title": "Addressing 2027’s rising benefits costs - Rippling+",
+      "primary_keyword": "addressing 2027 s rising benefits costs rippling",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rippling.com/resources/benefits-switch-deck"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategies-how-to-build-and-improve-your-pricing-0e1d5d6e5365",
+      "title": "Pricing strategies: How to build and improve your pricing ...",
+      "primary_keyword": "pricing strategies how to build and improve your pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/strategy-of-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-review-framework-a-guide-stripe-e9d77de1fe88",
+      "title": "Pricing review framework: A guide | Stripe",
+      "primary_keyword": "pricing review framework a guide stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/pricing-review-framework"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/resources/more/pricing-review-framework"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "optimize-subscription-revenue-with-flexible-pricing-promos-9de864127236",
+      "title": "Optimize Subscription Revenue with Flexible Pricing & Promos",
+      "primary_keyword": "optimize subscription revenue with flexible pricing promos",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/product/plans-pricing-promotions/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "plan-price-increase-communicating-the-change-d37da20e1099",
+      "title": "Plan price increase: Communicating the change",
+      "primary_keyword": "plan price increase communicating the change",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-plan-price-increase-communicate"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-complete-guide-to-customer-acquisition-cost-amplitude-comzoning-in-b3ee40a40b48",
+      "title": "The Complete Guide to Customer Acquisition Cost - amplitude.comZoning Insights — Amplitude ChangelogAmplitude | Product Analytics & Event Tracking Platform ...",
+      "primary_keyword": "the complete guide to customer acquisition cost amplitude comzoning insights amplitude changelogamplitude",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:18:55.454324+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://amplitude.com/explore/metrics/guide-to-customer-acquisition-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "switch-to-our-newer-usage-based-pricing-model-new-relic-786bc89ebd46",
+      "title": "Switch to our newer usage-based pricing model - New Relic",
+      "primary_keyword": "switch to our newer usage based pricing model new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.newrelic.com/docs/accounts/original-accounts-billing/original-product-based-pricing/switch-new-models/"
+      ],
+      "official_source_urls": [
+        "https://docs.newrelic.com/docs/accounts/original-accounts-billing/original-product-based-pricing/switch-new-models/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "new-relic-standard-vs-pro-per-user-pricing-d579cfb52f92",
+      "title": "New Relic Standard vs. Pro Per-User Pricing",
+      "primary_keyword": "new relic standard vs pro per user pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://newrelic.com/info/faq/what-is-new-relic-per-user-pricing-for-standard-versus-pro-6499e8"
+      ],
+      "official_source_urls": [
+        "https://newrelic.com/info/faq/what-is-new-relic-per-user-pricing-for-standard-versus-pro-6499e8"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "request-pricing-new-relic-f1941284ff67",
+      "title": "Request Pricing | New Relic",
+      "primary_keyword": "request pricing new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/request-pricing?is_us=true"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "databricks-genie-pricing-91594fd64313",
+      "title": "Databricks Genie Pricing",
+      "primary_keyword": "databricks genie pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.databricks.com/t5/mvp-articles/databricks-genie-pricing/td-p/158515"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "6-pricing-trends-for-the-value-era-what-monetization-leaders-edf3eb825f08",
+      "title": "6 Pricing Trends for the Value Era: What Monetization Leaders ...",
+      "primary_keyword": "6 pricing trends for the value era what monetization leaders",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/pricing-trends-value-era-2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-happens-when-pricing-breaks-the-product-and-the-ba95ae6fbaf5",
+      "title": "What Happens When Pricing Breaks the Product (and the ...",
+      "primary_keyword": "what happens when pricing breaks the product and the",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/what-happens-when-pricing-breaks-the-product-and-the-customer-experience"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cloudflare-registrar-upcoming-domain-extension-price-changes-dcace559ad72",
+      "title": "Cloudflare Registrar - Upcoming Domain Extension Price Changes",
+      "primary_keyword": "cloudflare registrar upcoming domain extension price changes",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pricing.registrar.cloudflare.com/price-changes"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "request-pricing-for-network-services-cloudflare-6d52dcb9acab",
+      "title": "Request Pricing for Network Services | Cloudflare",
+      "primary_keyword": "request pricing for network services cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/network-services/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-domain-plan-cloudflare-billing-docs-ba08e112c507",
+      "title": "Change domain plan · Cloudflare Billing docs",
+      "primary_keyword": "change domain plan cloudflare billing docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/billing/manage/change-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-benefits-overview-microsoft-cost-management-4cf6b6d8745b",
+      "title": "Billing Benefits Overview - Microsoft Cost Management",
+      "primary_keyword": "billing benefits overview microsoft cost management",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/benefits/overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learn-about-changing-the-prices-of-offers-in-microsoft-59d4d205be9c",
+      "title": "Learn about changing the prices of offers in Microsoft ...",
+      "primary_keyword": "learn about changing the prices of offers in microsoft",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:19:02.991142+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/partner-center/marketplace-offers/price-changes"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/partner-center/marketplace-offers/price-changes"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "discount-pricing-strategy-examples-pros-cons-when-to-use-it-4689672fe0d4",
+      "title": "Discount Pricing Strategy: Examples, Pros, Cons & When To Use It",
+      "primary_keyword": "discount pricing strategy examples pros cons when to use it",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/discount-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cards-paddle-developer-docs-98db8f668984",
+      "title": "Pricing cards | Paddle Developer Docs",
+      "primary_keyword": "pricing cards paddle developer docs",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.paddle.com/sdks/components/pricing-cards/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-change-your-saas-product-pricing-paddle-2a7a7e6a657a",
+      "title": "How to change your SaaS product pricing - Paddle",
+      "primary_keyword": "how to change your saas product pricing paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/changing-saas-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/changing-saas-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "product-led-growth-pricing-and-monetizing-your-saas-business-21e989b18678",
+      "title": "Product-led growth: Pricing and monetizing your SaaS business ...",
+      "primary_keyword": "product led growth pricing and monetizing your saas business",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/offers/plg-pricing-and-monetization"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "discount-pricing-zuora-product-documentation-d9d00ed4b00c",
+      "title": "Discount pricing | Zuora Product Documentation",
+      "primary_keyword": "discount pricing zuora product documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/set-up-zuora-billing/build-product-and-prices/charge-models---configure-any-pricing/discount-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategy-types-examples-and-how-to-choose-zuora-82e5ed1098c1",
+      "title": "Pricing Strategy: Types, Examples and How to Choose | Zuora",
+      "primary_keyword": "pricing strategy types examples and how to choose zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zuora.com/glossary/pricing-strategies/"
+      ],
+      "official_source_urls": [
+        "https://www.zuora.com/glossary/pricing-strategies/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-plan-figma-f804bd947b70",
+      "title": "Pricing Plan - Figma",
+      "primary_keyword": "pricing plan figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1351870860664087565/pricing-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-plans-list-mobile-ui-pricing-figma-e80ba4f89673",
+      "title": "Subscription Plans List Mobile UI – Pricing ... - Figma",
+      "primary_keyword": "subscription plans list mobile ui pricing figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T21:19:26.548246+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.figma.com/community/file/1601162254828118468/subscription-plans-list-mobile-ui-pricing-upgrade-screen-free-figma-template"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-help-center-managing-pricing-plans-8b3d067c4bf3",
+      "title": "Shopify Help Center | Managing pricing plans",
+      "primary_keyword": "shopify help center managing pricing plans",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-pricing-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "custom-pricing-wholesale-b2b-wholesale-b2b-vip-customer-rockit-discoun-e480d240aab0",
+      "title": "Custom Pricing: Wholesale B2B - Wholesale B2B, VIP + Customer ...Rockit Discounts & Sales App - Do Flash Sales & Scheduled ...Promotional Pricing: Definition, Types, and Tips - Shopify",
+      "primary_keyword": "custom pricing wholesale b2b wholesale b2b vip customer rockit discounts sales app",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://apps.shopify.com/customer-pricing"
+      ],
+      "official_source_urls": [
+        "https://apps.shopify.com/customer-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "promotional-pricing-definition-types-and-tips-shopify-fab16d76ea14",
+      "title": "Promotional Pricing: Definition, Types, and Tips - Shopify",
+      "primary_keyword": "promotional pricing definition types and tips shopify",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.shopify.com/ph/blog/promotional-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "reference-compensation-plan-comparisons-6f20c0b8e64b",
+      "title": "Reference: Compensation Plan Comparisons",
+      "primary_keyword": "reference compensation plan comparisons",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://stage.doc.workday.com/admin-guide/en-us/human-capital-management/compensation/manage-compensation/sxc1493931581795.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-your-quickbooks-subscription-price-updates-7d41c10de34a",
+      "title": "Understand your QuickBooks Subscription price updates",
+      "primary_keyword": "understand your quickbooks subscription price updates",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-ca/help-article/intuit-account-billing/understand-quickbooks-subscription-price-updates/L7IOAz60l_CA_en_CA"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lacerte-pricing-and-tax-planning-packages-intuit-accountants-b380c1d2f6d9",
+      "title": "Lacerte Pricing and Tax Planning Packages | Intuit Accountants",
+      "primary_keyword": "lacerte pricing and tax planning packages intuit accountants",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://accountants.intuit.com/tax-software/lacerte/pricing/"
+      ],
+      "official_source_urls": [
+        "https://accountants.intuit.com/tax-software/lacerte/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "microsoft-365-pricing-and-packaging-updates-microsoft-8b43103ecfbf",
+      "title": "Microsoft 365 Pricing and Packaging Updates | Microsoft ...",
+      "primary_keyword": "microsoft 365 pricing and packaging updates microsoft",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/licensing/news/2026-M365-Packaging-Pricing-Updates"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "act-now-lock-in-current-pricing-on-microsoft-365-copilot-6df24a373194",
+      "title": "Act Now: Lock in Current Pricing on Microsoft 365 Copilot ...",
+      "primary_keyword": "act now lock in current pricing on microsoft 365 copilot",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:19:34.545644+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/act-now-lock-in-current-pricing-on-microsoft-365-copilot-business-bundles/4502628"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }

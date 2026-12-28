@@ -3275,5 +3275,66 @@
     "additional_source_urls": [],
     "primary_keyword": "make com pricing is it worth it 2026 zapier",
     "word_target": 2200
+  },
+  {
+    "topic_id": "ignite-pricing-plan-details-xero-au-0ad113b5ec07",
+    "title": "Xero Au Ignite Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Xero Au Ignite Pricing: Plans, Costs, and Limits. Category: finance-operations. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.xero.com/au/pricing-plans/ignite/",
+    "approved_domains": [
+      "xero.com"
+    ],
+    "vendor_domains": [
+      "xero.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "ignite pricing plan details xero au",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "pricing-review-framework-a-guide-stripe-e9d77de1fe88",
+    "title": "Stripe Resources Review Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Stripe Resources Review Pricing: Plans, Costs, and Limits. Category: finance-operations. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://stripe.com/resources/more/pricing-review-framework",
+    "approved_domains": [
+      "stripe.com"
+    ],
+    "vendor_domains": [
+      "stripe.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "pricing review framework a guide stripe",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "how-to-change-your-saas-product-pricing-paddle-2a7a7e6a657a",
+    "title": "How to change your SaaS product pricing - Paddle",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for How to change your SaaS product pricing - Paddle. Category: automation-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.paddle.com/blog/changing-saas-pricing",
+    "approved_domains": [
+      "paddle.com"
+    ],
+    "vendor_domains": [
+      "paddle.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "how to change your saas product pricing paddle",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "custom-pricing-wholesale-b2b-wholesale-b2b-vip-customer-rockit-discoun-e480d240aab0",
+    "title": "Shopify Customer Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Shopify Customer Pricing: Plans, Costs, and Limits. Category: commerce. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://apps.shopify.com/customer-pricing",
+    "approved_domains": [
+      "apps.shopify.com",
+      "shopify.com"
+    ],
+    "vendor_domains": [
+      "shopify.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "custom pricing wholesale b2b wholesale b2b vip customer rockit discounts sales app",
+    "word_target": 2200
   }
 ]
