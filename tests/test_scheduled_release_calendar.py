@@ -84,7 +84,7 @@ def test_rejects_duplicate_topic_and_unapproved_article():
 
     items = articles()
     items[0]["approved_for_review"] = False
-    with pytest.raises(ValueError, match="passing pipeline quality"):
+    with pytest.raises(ValueError, match="passing, versioned pipeline quality"):
         build_release_calendar(items, start_time())
 
     items = articles()
