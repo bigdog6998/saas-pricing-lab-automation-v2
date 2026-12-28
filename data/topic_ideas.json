@@ -14870,6 +14870,296 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "dbt-cloud-pricing-dc78dd9f4184",
+      "title": "dbt Cloud pricing",
+      "primary_keyword": "dbt cloud pricing",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://dbt.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "airbyte-pricing-open-source-data-integration-ai-context-bbb97d58dfd6",
+      "title": "Airbyte Pricing | Open-Source Data Integration & AI Context",
+      "primary_keyword": "airbyte pricing open source data integration ai context",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://airbyte.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://airbyte.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "google-firestore-pricing-explained-plans-costs-037a936b6609",
+      "title": "Google Firestore Pricing Explained: Plans & Costs",
+      "primary_keyword": "google firestore pricing explained plans costs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/google-firestore-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cockroachdb-pricing-explained-plans-and-costs-2026-7e4734bbd392",
+      "title": "CockroachDB Pricing Explained: Plans and Costs (2026 ...",
+      "primary_keyword": "cockroachdb pricing explained plans and costs 2026",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/cockroachdb-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-dataverse-pricing-2026-plans-costs-4dd4c7287f18",
+      "title": "Microsoft Dataverse Pricing 2026: Plans & Costs",
+      "primary_keyword": "microsoft dataverse pricing 2026 plans costs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/microsoft-dataverse-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-hightouch-c94756d8ab54",
+      "title": "Pricing | Hightouch",
+      "primary_keyword": "pricing hightouch",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://hightouch.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "self-serve-pricing-hightouch-docs-a5fb5dea94f8",
+      "title": "Self-serve pricing - Hightouch Docs",
+      "primary_keyword": "self serve pricing hightouch docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://hightouch.com/docs/pricing/ss-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "business-tier-pricing-hightouch-docs-4ce97c13edd7",
+      "title": "Business tier pricing - Hightouch Docs",
+      "primary_keyword": "business tier pricing hightouch docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://hightouch.com/docs/pricing/bt-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "census-data-activation-pricing-3c3f859f1378",
+      "title": "Census data activation pricing",
+      "primary_keyword": "census data activation pricing",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T10:54:11.994608+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://census.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "digitalocean-cloud-pricing-5e27cd0e9db3",
+      "title": "DigitalOcean cloud pricing",
+      "primary_keyword": "digitalocean cloud pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T10:54:21.720320+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://digitalocean.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "render-cloud-hosting-pricing-321199c507dc",
+      "title": "Render cloud hosting pricing",
+      "primary_keyword": "render cloud hosting pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T10:54:21.720320+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://render.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fly-io-cloud-pricing-cea9c0aa970a",
+      "title": "Fly.io cloud pricing",
+      "primary_keyword": "fly io cloud pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T10:54:21.720320+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fly.io/docs/about/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "heroku-platform-pricing-b692396d1061",
+      "title": "Heroku platform pricing",
+      "primary_keyword": "heroku platform pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T10:54:21.720320+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://heroku.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-create-a-best-in-class-free-trial-experience-4a0458084864",
+      "title": "How to Create a Best-In-Class Free Trial Experience",
+      "primary_keyword": "how to create a best in class free trial experience",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T10:54:30.261068+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gainsight.com/blog/how-to-create-a-best-in-class-free-trial-experience/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-improve-saas-free-trial-to-paid-conversions-churnzero2026-custo-ed1e5f968aee",
+      "title": "How to improve SaaS free trial to paid conversions - ChurnZero2026 Customer Success Leadership Study Launch - ChurnZeroHow to Drive Conversions from Trial to Paid SubscriptionsCustomer Success Resources - ChurnZeroWhy CSP - ChurnZeroPremium Package Tailored implementation for definitive success.",
+      "primary_keyword": "how to improve saas free trial to paid conversions churnzero2026 customer success",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T10:54:30.261068+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://churnzero.com/blog/how-to-improve-saas-free-trial-paid-conversion/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clientsuccess-customer-success-pricing-123462a7f2dc",
+      "title": "ClientSuccess customer success pricing",
+      "primary_keyword": "clientsuccess customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clientsuccess.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "talentlms-pricing-d042a0608a0a",
+      "title": "TalentLMS pricing",
+      "primary_keyword": "talentlms pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://talentlms.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "docebo-lms-pricing-529bfafa77eb",
+      "title": "Docebo LMS pricing",
+      "primary_keyword": "docebo lms pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docebo.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "thinkific-course-platform-pricing-900e0cefb2ce",
+      "title": "Thinkific course platform pricing",
+      "primary_keyword": "thinkific course platform pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://thinkific.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "teachable-course-platform-pricing-241650c2615f",
+      "title": "Teachable course platform pricing",
+      "primary_keyword": "teachable course platform pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://teachable.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.teachable.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "kajabi-creator-platform-pricing-4e5ddb107780",
+      "title": "Kajabi creator platform pricing",
+      "primary_keyword": "kajabi creator platform pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://kajabi.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learnupon-lms-pricing-f1ae3a09ca80",
+      "title": "LearnUpon LMS pricing",
+      "primary_keyword": "learnupon lms pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T10:54:39.390317+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learnupon.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
