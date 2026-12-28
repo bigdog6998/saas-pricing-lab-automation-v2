@@ -412,7 +412,7 @@ def evaluate_research_sources(record):
                     # purchasable scopes, not contradictory plan prices.
                     seat_context = content[max(0, match.start() - 220):match.start()]
                     seat_matches = list(re.finditer(
-                        r"(?i)\\b(core|sales|service|revenue)\\s+seat\\b",
+                        r"(?i)\b(core|sales|service|revenue)\s+seat\b",
                         seat_context,
                     ))
                     if seat_matches:
