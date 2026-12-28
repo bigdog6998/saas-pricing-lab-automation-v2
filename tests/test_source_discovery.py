@@ -418,10 +418,17 @@ def test_discovery_retry_prompts_use_distinct_targeted_search_strategies():
     assert "RECOVERY SEARCH STRATEGY — PASS 2" in second
     assert "Break the research scope into its most important" in second
     assert "RECOVERY SEARCH STRATEGY — PASS 3" in third
-    assert "Change both" in third
-    assert "grounding metadata" in third
+    assert "alternative names, plan" in third
+    assert "official pricing" in third
+    fourth = source_discovery._build_discovery_prompt(attempt=4, **common)
+    fifth = source_discovery._build_discovery_prompt(attempt=5, **common)
+    assert "RECOVERY SEARCH STRATEGY — PASS 4" in fourth
+    assert "help-center" in fourth
+    assert "RECOVERY SEARCH STRATEGY — PASS 5" in fifth
+    assert "independent articles" in fifth
+    assert "grounding metadata" in fifth
     assert "RECOVERY SEARCH STRATEGY" not in first
-    assert second != third
+    assert len({first, second, third, fourth, fifth}) == 5
 
 
 def test_discovery_prompt_explains_vendor_and_independent_publisher_roles():
@@ -503,9 +510,9 @@ def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_sho
         target_independent_domains=3,
     )
 
-    assert len(calls) == 3
+    assert len(calls) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result == ["https://vendor.example/pricing"]
-    assert len(result.report["attempts"]) == 3
+    assert len(result.report["attempts"]) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result.report["target_met"] is False
 
 

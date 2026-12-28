@@ -24,9 +24,9 @@ from .approved_sources import (
 )
 
 
-DISCOVERY_POLICY_VERSION = 6
-MAX_DISCOVERY_CANDIDATES = 30
-MAX_DISCOVERY_ATTEMPTS = 3
+DISCOVERY_POLICY_VERSION = 7
+MAX_DISCOVERY_CANDIDATES = 40
+MAX_DISCOVERY_ATTEMPTS = 5
 MAX_DISCOVERY_PROVENANCE_RECORDS = MAX_DISCOVERY_CANDIDATES * MAX_DISCOVERY_ATTEMPTS
 BLOCKED_DISCOVERY_HOSTS = {
     "google.com", "googleusercontent.com", "vertexaisearch.cloud.google.com",
@@ -258,20 +258,35 @@ industry surveys, specialist reporting, and transparent datasets. Return only
 pages that directly help answer a named subquestion. Avoid every seed publisher
 and every URL already surfaced in earlier passes where alternatives exist.
 """
-    elif attempt >= 3:
+    elif attempt == 3:
         retry_guidance = """
 RECOVERY SEARCH STRATEGY — PASS 3:
-Earlier passes did not produce enough grounded publisher pages. Change both
-the search wording and the publisher mix; do not repeat earlier broad queries.
-Search for the topic's core concepts using alternate terminology and narrower
-question phrases. Where relevant, try distinct source categories such as
-government or standards publications, university research, named industry
-surveys, analyst reports, independent product research, and specialist
-publications. Prefer a directly relevant page from a new publisher over
-another page from a publisher already represented. Do not pad results with
-generic home pages, weak commentary, or unrelated pages. Return only URLs
-present in Google Search grounding metadata; search snippets and ungrounded
-model-suggested URLs are not candidates.
+Search the exact product and pricing subject using alternative names, plan
+labels, billing terms, and documentation terminology. Prefer direct official
+pricing, billing, plan-comparison, help-center, and product-catalog pages when
+they contain relevant claims. Also seek independent reporting or research
+articles that discuss the same specific pricing question.
+"""
+    elif attempt == 4:
+        retry_guidance = """
+RECOVERY SEARCH STRATEGY — PASS 4:
+Search for accessible primary-source alternatives: official help-center
+articles, product and services catalogs, pricing FAQs, release notes, billing
+documentation, and plan-comparison pages. Search by exact product, plan, seat,
+and billing-period terms. Do not repeat any URL from earlier passes. Avoid
+review-directory landing pages and generic product listings unless they
+contain directly relevant, readable evidence.
+"""
+    elif attempt >= 5:
+        retry_guidance = """
+RECOVERY SEARCH STRATEGY — PASS 5:
+Use a different publisher mix and narrower question-specific searches. Find
+directly relevant independent articles, analyst material, specialist
+publications, public datasets, or official documentation not already surfaced.
+Prioritize actual article/document pages over review directories, category
+pages, and generic product listings. Do not repeat earlier URLs. Return only
+URLs present in Google Search grounding metadata; search snippets and
+ungrounded model-suggested URLs are not candidates.
 """
     return f"""
 Find additional directly relevant research pages across the open web for the specific research topic.
@@ -300,7 +315,11 @@ across at least {target_domains} publisher domains, including {target_independen
 independent publisher domains. These are discovery targets,
 not permission to select weak or irrelevant pages. Use grounded web search to
 identify up to {MAX_DISCOVERY_CANDIDATES} additional, distinct, directly
-relevant pages from any suitable public publisher.
+relevant pages from any suitable public publisher. Return a broad reserve of
+specific page URLs across available publisher types because some pages may
+block automated retrieval or contain too little readable text. Candidate
+selection is not evidence acceptance; the application fetches every selected
+page and counts only successfully retrieved, quality-checked content.
 
 Infer which source types the topic actually needs. Depending on the subject,
 these may include primary documents, government and regulatory material,
@@ -310,7 +329,13 @@ market analysis. Select only categories that help answer the actual questions.
 
 Use the source type with direct authority for each claim. Do not use commentary
 as proof of a current contract, legal requirement, scientific result, or product
-entitlement when a primary source is available. Do not treat multiple pages
+entitlement when a primary source is available. For software pricing topics,
+prefer readable official pricing pages, plan-comparison pages, product catalogs,
+billing documentation, and help-center articles. Supplement these with
+directly relevant independent reporting and research. Review-directory pages
+(G2, Capterra, TrustRadius, and similar) are lower-priority fallback candidates,
+not the default independent evidence: avoid selecting multiple directory
+landing pages when substantive articles or documentation are available. Do not treat multiple pages
 from one publisher as independent corroboration. Prefer distinct publishers,
 avoid more than {MAX_SOURCES_PER_DOMAIN} selected pages per publisher where
 possible, and skip irrelevant sources rather than filling a quota.
@@ -501,7 +526,7 @@ def discover_official_source_urls(
                 fallback_model,
                 config=types.GenerateContentConfig(
                     tools=[types.Tool(google_search=types.GoogleSearch())],
-                    max_output_tokens=1200,
+                    max_output_tokens=2400,
                 ),
             )
 
