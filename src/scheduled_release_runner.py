@@ -334,7 +334,7 @@ def run_scheduled_release(
             "calendar_revision": None,
         }
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return report
     manifest = _load_or_create_calendar(articles, schedule_path, now=now)
     by_topic = {item["topic_id"]: item for item in articles}
