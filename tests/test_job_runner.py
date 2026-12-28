@@ -1131,7 +1131,7 @@ def test_insufficient_research_evidence_is_an_isolated_article_failure(monkeypat
     }
 
 
-def test_unrelated_pipeline_value_errors_remain_fatal(monkeypatch):
+def test_any_article_processing_value_error_is_an_isolated_failure(monkeypatch):
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
@@ -1142,5 +1142,25 @@ def test_unrelated_pipeline_value_errors_remain_fatal(monkeypatch):
         "create_article",
         lambda **kwargs: (_ for _ in ()).throw(ValueError("Saved progress has an invalid format.")),
     )
-    with pytest.raises(ValueError, match="invalid format"):
-        job_runner.run_configured_job(json.dumps(valid_job()))
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["topic_id"] == "crm-pricing"
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_value_error"
+
+
+def test_unexpected_article_processing_exception_is_an_isolated_failure(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError("temporary source failure")),
+    )
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["topic_id"] == "crm-pricing"
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_error"
+    assert result["failure_type"] == "RuntimeError"
