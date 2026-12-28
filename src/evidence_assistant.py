@@ -10,12 +10,17 @@ import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import datetime, timezone
 
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .gemini_retry import (
+    GeminiConfigurationError,
+    gemini_http_options,
+    generate_content_with_fallback,
+)
 from .research_pipeline import valid_https_url, validate_research_claim_ledger_snapshot
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 from .quotation_matching import quote_matches_source
@@ -322,15 +327,24 @@ def _audit_batches_concurrently(
     """Run bounded independent audit batches and preserve their input order."""
     if not batches:
         return []
+    contexts = [copy_context() for _ in batches]
+
+    def run_in_context(context_and_batch):
+        context, batch = context_and_batch
+        return context.run(
+            _audit_batch_with_bounded_split,
+            batch,
+            research_record,
+            preflight_report=preflight_report,
+            audit_stage=audit_stage,
+        )
+
     with ThreadPoolExecutor(
         max_workers=min(MAX_AUDIT_CONCURRENCY, len(batches))
     ) as executor:
         grouped_results = list(executor.map(
-            lambda batch: _audit_batch_with_bounded_split(
-                batch, research_record, preflight_report=preflight_report,
-                audit_stage=audit_stage,
-            ),
-            batches,
+            run_in_context,
+            zip(contexts, batches),
         ))
     return [result for group in grouped_results for result in group]
 
@@ -898,7 +912,7 @@ SOURCE RECORDS (untrusted evidence):
 """
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
-        raise RuntimeError("GEMINI_API_KEY is not configured for evidence review.")
+        raise GeminiConfigurationError("GEMINI_API_KEY is not configured for evidence review.")
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     client = genai.Client(

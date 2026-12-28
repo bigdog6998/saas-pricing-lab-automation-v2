@@ -85,26 +85,79 @@ def _prepare_state(target=TARGET_ARTICLES):
             f"The validated idea queue must contain between 1 and {MAX_QUEUE_IDEAS} jobs; found {len(jobs)}."
         )
     job_runner.validate_queue_topic_distinctness(jobs)
-    progress = load_progress(PROGRESS_PATH, include_content=False)
+    progress = load_progress(
+        PROGRESS_PATH, include_content=True, recover_invalid_topics=True
+    )
     completed = 0
+    already_reviewed_topic_ids = []
+    manual_review_topic_ids = []
+    invalid_completed_topic_ids = []
+    already_published_topic_ids = []
     for job in jobs:
         record = progress["topics"].get(job["topic_id"])
-        if not isinstance(record, dict) or record.get("status") != "completed":
+        if not isinstance(record, dict):
             continue
         checkpoint = record.get("checkpoint_data", {})
-        if isinstance(checkpoint, dict) and job_runner._job_inputs_match(job, checkpoint):
-            quality = checkpoint.get("quality")
-            if isinstance(quality, dict) and quality.get("passed") is True:
-                completed += 1
+        if not isinstance(checkpoint, dict):
+            continue
+        inputs_match = job_runner._job_inputs_match(job, checkpoint)
+        if record.get("status") == "published":
+            already_published_topic_ids.append(job["topic_id"])
+            continue
+        if record.get("status") == "needs_review" and inputs_match:
+            manual_review_topic_ids.append(job["topic_id"])
+            continue
+        if record.get("status") != "completed" or not inputs_match:
+            continue
+
+        article_record = checkpoint.get("article")
+        quality = checkpoint.get("quality")
+        if (
+            not isinstance(article_record, dict)
+            or article_record.get("title") != job["title"]
+            or not isinstance(article_record.get("article"), str)
+            or not isinstance(quality, dict)
+            or quality.get("passed") is not True
+        ):
+            invalid_completed_topic_ids.append(job["topic_id"])
+            continue
+
+        contract = build_pipeline_contract(
+            job["title"],
+            job["research_prompt"],
+            job.get("word_target", DEFAULT_WORD_TARGET),
+        )
+        digest = hashlib.sha256(
+            article_record["title"].encode("utf-8")
+            + b"\0"
+            + article_record["article"].encode("utf-8")
+        ).hexdigest()
+        try:
+            validate_quality_result(
+                quality,
+                expected_contract_id=contract["contract_id"],
+                expected_article_sha256=digest,
+            )
+        except (TypeError, ValueError, KeyError):
+            invalid_completed_topic_ids.append(job["topic_id"])
+            continue
+        completed += 1
+        already_reviewed_topic_ids.append(job["topic_id"])
     return {
         "queue_size": len(jobs),
         "queue_capacity": MAX_QUEUE_IDEAS,
         "target_articles": target,
         "already_reviewed": min(completed, target),
+        "already_reviewed_topic_ids": sorted(already_reviewed_topic_ids),
+        "manual_review_topic_ids": sorted(manual_review_topic_ids),
+        "invalid_completed_topic_ids": sorted(invalid_completed_topic_ids),
+        "already_published_topic_ids": sorted(already_published_topic_ids),
         "remaining_to_generate": max(0, target - completed),
         "idea_shortfall": max(0, target - len(jobs)),
         "buffer_ideas": max(0, len(jobs) - target),
         "diagnostics_healthy": True,
+        "quarantined_topic_ids": sorted(progress.get("invalid_topics", {})),
+        "quarantined_topic_count": len(progress.get("invalid_topics", {})),
         "wordpress_actions": 0,
         "paid_model_calls": 0,
     }
@@ -120,6 +173,8 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_
     articles = []
     skipped = set(skipped_topic_ids or ())
     for job in jobs:
+        if len(articles) >= TARGET_ARTICLES:
+            break
         if job["topic_id"] in skipped:
             continue
         record = get_topic_progress(job["topic_id"], progress_path)
@@ -200,29 +255,120 @@ def run_scheduled_release(
     # Complete article work before the first WordPress request. Skip isolated
     # article failures, but keep safety, state, and infrastructure errors fatal.
     generation_started = time.monotonic()
-    skipped_topics = {}
-    passing_count = preflight["already_reviewed"]
     known_topic_ids = {job["topic_id"] for job in jobs}
+    skipped_topics = {
+        topic_id: "quarantined_progress_record"
+        for topic_id in preflight.get("quarantined_topic_ids", [])
+        if topic_id in known_topic_ids
+    }
+    skipped_topics.update({
+        topic_id: "held_for_manual_review"
+        for topic_id in preflight.get("manual_review_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
+    skipped_topics.update({
+        topic_id: "completed_checkpoint_failed_quality"
+        for topic_id in preflight.get("invalid_completed_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
+    skipped_topics.update({
+        topic_id: "already_published_not_rescheduled"
+        for topic_id in preflight.get("already_published_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
+    passing_count = preflight["already_reviewed"]
+    attempted_topic_ids = set()
+    already_reviewed_ids = set(preflight.get("already_reviewed_topic_ids", []))
+
+    def save_generation_checkpoint(result_state="generation_in_progress", stop_reason=None):
+        accounted = (
+            attempted_topic_ids
+            | set(skipped_topics)
+            | already_reviewed_ids
+        )
+        snapshot = {
+            "result": result_state,
+            "target_articles": TARGET_ARTICLES,
+            "idea_queue_size": len(jobs),
+            "articles_passing_review": passing_count,
+            "articles_shortfall": max(0, TARGET_ARTICLES - passing_count),
+            "articles_skipped": len(skipped_topics),
+            "skipped_topics": [
+                {"topic_id": topic_id, "reason": reason}
+                for topic_id, reason in sorted(skipped_topics.items())
+            ],
+            "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
+            "ideas_remaining_unattempted": max(0, len(jobs) - len(accounted)),
+            "ideas_remaining_unattempted_ids": sorted(known_topic_ids - accounted),
+            "wordpress_posts_scheduled_this_run": 0,
+            "total_posts_scheduled": 0,
+            "release_interval_hours": 6,
+            "release_window_days": 30,
+            "preflight": preflight,
+        }
+        if stop_reason:
+            snapshot["stop_reason"] = stop_reason
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(
+            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    save_generation_checkpoint()
     for _ in range(len(jobs)):
         if passing_count >= TARGET_ARTICLES:
             break
-        if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
-            raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
-        result = job_runner.run_configured_job(
-            raw_job=raw_jobs,
-            progress_path=progress_path,
-            include_article_result=True,
-            skip_topic_ids=set(skipped_topics),
+        remaining_generation_seconds = (
+            MAX_GENERATION_RUNTIME_SECONDS
+            - (time.monotonic() - generation_started)
         )
+        if remaining_generation_seconds <= 0:
+            save_generation_checkpoint(
+                "stopped_runtime_limit", "overall_generation_deadline_reached"
+            )
+            raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
+        article_timeout_seconds = min(
+            job_runner.MAX_ARTICLE_PROCESSING_SECONDS,
+            remaining_generation_seconds,
+        )
+        try:
+            result = job_runner.run_configured_job(
+                raw_job=raw_jobs,
+                progress_path=progress_path,
+                include_article_result=True,
+                skip_topic_ids=set(skipped_topics) | attempted_topic_ids,
+                persist_article_failures=True,
+                article_timeout_seconds=article_timeout_seconds,
+            )
+        except Exception as error:
+            save_generation_checkpoint("stopped_global_error", type(error).__name__)
+            raise
         status = result.get("status") if isinstance(result, dict) else None
+        result_topic_id = result.get("topic_id") if isinstance(result, dict) else None
+        if isinstance(result_topic_id, str) and result_topic_id in known_topic_ids:
+            attempted_topic_ids.add(result_topic_id)
         if status == "queue_empty":
+            save_generation_checkpoint()
             break
         if status == "queue_needs_review":
-            held_ids = result.get("manual_review_topics", []) + result.get("exhausted_topics", [])
-            if not held_ids or any(topic_id not in known_topic_ids for topic_id in held_ids):
+            manual_ids = result.get("manual_review_topics", [])
+            exhausted_ids = result.get("exhausted_topics", [])
+            quarantined_ids = result.get("quarantined_topics", [])
+            held_ids = manual_ids + exhausted_ids + quarantined_ids
+            if (
+                not held_ids
+                or any(topic_id not in known_topic_ids for topic_id in held_ids)
+                or len(held_ids) != len(set(held_ids))
+            ):
                 raise RuntimeError("The queue returned an invalid manual-review handoff; stopping safely.")
-            for topic_id in held_ids:
+            for topic_id in manual_ids:
                 skipped_topics[topic_id] = "held_for_manual_review"
+            for topic_id in exhausted_ids:
+                skipped_topics[topic_id] = "maximum_topic_attempts_reached"
+            for topic_id in quarantined_ids:
+                skipped_topics[topic_id] = "quarantined_progress_record"
+            save_generation_checkpoint()
             continue
         if status in {"review_failed", "article_failed"}:
             topic_id = result.get("topic_id")
@@ -231,6 +377,7 @@ def run_scheduled_release(
             if topic_id not in known_topic_ids:
                 raise RuntimeError("A failed article referenced a topic outside the approved queue.")
             skipped_topics[topic_id] = result.get("failure_reason") or "quality_review_failed"
+            save_generation_checkpoint()
             continue
         if status != "review_passed":
             raise RuntimeError("Article generation returned an unexpected status; stopping safely.")
@@ -247,8 +394,16 @@ def run_scheduled_release(
             if topic_id not in known_topic_ids:
                 raise RuntimeError("An invalid article handoff referenced a topic outside the approved queue.")
             skipped_topics[topic_id] = "invalid_review_handoff"
+            save_generation_checkpoint()
             continue
         passing_count += 1
+        save_generation_checkpoint()
+
+    if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
+        save_generation_checkpoint(
+            "stopped_runtime_limit", "overall_generation_deadline_reached"
+        )
+        raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
     if not articles:
@@ -260,6 +415,15 @@ def run_scheduled_release(
             "articles_shortfall": TARGET_ARTICLES,
             "articles_skipped": len(skipped_topics),
             "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
+            "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
+            "ideas_remaining_unattempted": max(
+                0,
+                len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
+            ),
+            "ideas_remaining_unattempted_ids": sorted(
+                known_topic_ids - attempted_topic_ids - set(skipped_topics) - already_reviewed_ids
+            ),
             "wordpress_posts_scheduled_this_run": 0,
             "existing_posts_recovered": 0,
             "total_posts_scheduled": 0,
@@ -271,7 +435,7 @@ def run_scheduled_release(
             "calendar_revision": None,
         }
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return report
     manifest = _load_or_create_calendar(articles, schedule_path, now=now)
     by_topic = {item["topic_id"]: item for item in articles}
@@ -285,30 +449,81 @@ def run_scheduled_release(
     client = client_factory()
     scheduled_now = 0
     recovered = 0
+
+    def save_schedule_checkpoint(result_state="wordpress_scheduling_in_progress", stop_reason=None):
+        accounted = (
+            attempted_topic_ids
+            | set(skipped_topics)
+            | already_reviewed_ids
+        )
+        snapshot = {
+            "result": result_state,
+            "target_articles": TARGET_ARTICLES,
+            "idea_queue_size": len(jobs),
+            "articles_passing_review": len(articles),
+            "articles_shortfall": max(0, TARGET_ARTICLES - len(articles)),
+            "articles_skipped": len(skipped_topics),
+            "skipped_topics": [
+                {"topic_id": topic_id, "reason": reason}
+                for topic_id, reason in sorted(skipped_topics.items())
+            ],
+            "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
+            "ideas_remaining_unattempted": max(0, len(jobs) - len(accounted)),
+            "ideas_remaining_unattempted_ids": sorted(known_topic_ids - accounted),
+            "wordpress_posts_scheduled_this_run": scheduled_now,
+            "existing_posts_recovered": recovered,
+            "total_posts_scheduled": sum(
+                slot_item["status"] == "scheduled"
+                for slot_item in manifest["slots"]
+            ),
+            "release_interval_hours": 6,
+            "release_window_days": 30,
+            "first_release_at": manifest["starts_at"],
+            "last_release_at": manifest["slots"][-1]["release_at"],
+            "wordpress_status": "future",
+            "immediate_publications": 0,
+            "preflight": preflight,
+            "calendar_revision": manifest["revision"],
+        }
+        if stop_reason:
+            snapshot["stop_reason"] = stop_reason
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(
+            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    save_schedule_checkpoint()
     for slot in manifest["slots"]:
         if slot["status"] == "scheduled":
             continue
         article = by_topic[slot["topic_id"]]
         release_at = datetime.fromisoformat(slot["release_at"].replace("Z", "+00:00"))
-        result = client.create_scheduled_post(
-            slot["topic_id"],
-            article["title"],
-            article["article"]["article"],
-            release_at,
-        )
-        confirm_slot_scheduled(
-            manifest,
-            slot["slot_id"],
-            result["post_id"],
-            release_at,
-        )
-        manifest = save_release_calendar(
-            manifest,
-            schedule_path,
-            expected_revision=manifest["revision"],
-        )
+        try:
+            result = client.create_scheduled_post(
+                slot["topic_id"],
+                article["title"],
+                article["article"]["article"],
+                release_at,
+            )
+            confirm_slot_scheduled(
+                manifest,
+                slot["slot_id"],
+                result["post_id"],
+                release_at,
+            )
+            manifest = save_release_calendar(
+                manifest,
+                schedule_path,
+                expected_revision=manifest["revision"],
+            )
+        except Exception as error:
+            save_schedule_checkpoint("stopped_wordpress_error", type(error).__name__)
+            raise
         scheduled_now += 1
         recovered += int(result.get("recovered") is True)
+        save_schedule_checkpoint()
 
     report = {
         "result": ("scheduled" if len(articles) == TARGET_ARTICLES else "scheduled_with_skips") if all(slot["status"] == "scheduled" for slot in manifest["slots"]) else "incomplete",
@@ -318,6 +533,15 @@ def run_scheduled_release(
         "articles_shortfall": max(0, TARGET_ARTICLES - len(articles)),
         "articles_skipped": len(skipped_topics),
         "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
+        "ideas_attempted_this_run": len(attempted_topic_ids),
+        "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
+        "ideas_remaining_unattempted": max(
+            0,
+            len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
+        ),
+        "ideas_remaining_unattempted_ids": sorted(
+            known_topic_ids - attempted_topic_ids - set(skipped_topics) - already_reviewed_ids
+        ),
         "wordpress_posts_scheduled_this_run": scheduled_now,
         "existing_posts_recovered": recovered,
         "total_posts_scheduled": sum(slot["status"] == "scheduled" for slot in manifest["slots"]),

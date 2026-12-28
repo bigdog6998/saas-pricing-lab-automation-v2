@@ -21,7 +21,9 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
     topics = None
 
     try:
-        progress = load_progress(Path(progress_path), include_content=False)
+        progress = load_progress(
+            Path(progress_path), include_content=False, recover_invalid_topics=True
+        )
         verify_progress_content(progress, Path(progress_path))
     except Exception as error:
         progress = None
@@ -74,9 +76,22 @@ def run_diagnostics(progress_path=DEFAULT_PATH, topics_path=TOPICS_PATH) -> dict
                     item["attempt_count"] = attempts
             failures.append(item)
 
+    quarantined_topics = (
+        progress.get("invalid_topics", {}) if isinstance(progress, dict) else {}
+    )
+    warnings = []
+    if quarantined_topics:
+        warnings.append({
+            "code": "individual_topic_records_quarantined",
+            "topic_ids": sorted(quarantined_topics),
+            "count": len(quarantined_topics),
+        })
+
     return {
         "healthy": not errors,
         "errors": errors,
+        "warnings": warnings,
+        "quarantined_topic_ids": sorted(quarantined_topics),
         "progress_store_available": progress is not None,
         "topic_registry_available": topics is not None,
         "saved_topic_count": len(progress_topics),

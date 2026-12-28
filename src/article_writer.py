@@ -9,7 +9,11 @@ from urllib.parse import urlparse
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .gemini_retry import (
+    GeminiConfigurationError,
+    gemini_http_options,
+    generate_content_with_fallback,
+)
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
@@ -952,7 +956,7 @@ Do not include commentary about these instructions.
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured.")
+        raise GeminiConfigurationError("GEMINI_API_KEY is not configured.")
 
     client = genai.Client(api_key=api_key, http_options=gemini_http_options())
 

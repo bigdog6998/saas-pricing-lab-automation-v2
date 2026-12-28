@@ -128,8 +128,20 @@ def _validate_topic_record(record):
             ) from error
 
 
-def load_progress(path=DEFAULT_PATH, include_content=True):
-    """Load and validate saved project progress."""
+def load_progress(
+    path=DEFAULT_PATH,
+    include_content=True,
+    recover_invalid_topics=False,
+):
+    """Load progress; optionally quarantine malformed individual topic records.
+
+    Invalid JSON, invalid top-level structure, unsafe paths, and invalid topic
+    identifiers remain fatal. Quarantined records are preserved verbatim in
+    the invalid_topics map so completed history is never silently discarded.
+    """
+
+    if not isinstance(recover_invalid_topics, bool):
+        raise ValueError("recover_invalid_topics must be true or false.")
 
     path = _reject_symlinked_path_components(path, "Progress path")
 
@@ -165,18 +177,68 @@ def load_progress(path=DEFAULT_PATH, include_content=True):
     ):
         raise ValueError("Saved progress has an invalid format.")
 
+    invalid_topics = data.get("invalid_topics", {})
+    if not isinstance(invalid_topics, dict):
+        raise ValueError("Saved progress quarantine has an invalid format.")
+    for topic_id in invalid_topics:
+        if not isinstance(topic_id, str) or not topic_id.strip():
+            raise ValueError("Saved progress quarantine contains an invalid topic ID.")
+        if topic_id in data["topics"]:
+            raise ValueError("A topic cannot be both active and quarantined.")
+
+    valid_topics = {}
+    quarantined = dict(invalid_topics)
     for topic_id, record in data["topics"].items():
         if not isinstance(topic_id, str) or not topic_id.strip():
             raise ValueError("Saved progress contains an invalid topic record.")
+        try:
+            _validate_topic_record(record)
+            checkpoint = record.get("checkpoint_data", {})
+            content_ref = checkpoint.get("content_ref") if isinstance(checkpoint, dict) else None
+            if recover_invalid_topics and content_ref is not None:
+                content_directory = Path(path).parent / "content"
+                if not content_directory.is_dir():
+                    raise ValueError("Saved progress content directory is unavailable.")
+                _read_topic_content(topic_id, content_ref, path)
+        except ValueError as error:
+            if (
+                not recover_invalid_topics
+                or "symbolic link" in str(error).casefold()
+                or str(error).startswith("Saved progress content directory")
+            ):
+                raise
+            quarantined[topic_id] = record
+            continue
+        valid_topics[topic_id] = record
 
-        _validate_topic_record(record)
+    data["topics"] = valid_topics
+    if quarantined:
+        data["invalid_topics"] = quarantined
+    else:
+        data.pop("invalid_topics", None)
 
     if include_content:
+        rehydrated_topics = {}
         for topic_id, record in data["topics"].items():
-            _rehydrate_topic_record(topic_id, record, path)
-            checkpoint = record.get("checkpoint_data", {})
-            if isinstance(checkpoint, dict):
-                _validate_checkpoint_data(checkpoint)
+            try:
+                _rehydrate_topic_record(topic_id, record, path)
+                checkpoint = record.get("checkpoint_data", {})
+                if isinstance(checkpoint, dict):
+                    _validate_checkpoint_data(checkpoint)
+            except ValueError as error:
+                if (
+                    not recover_invalid_topics
+                    or "symbolic link" in str(error).casefold()
+                ):
+                    raise
+                quarantined[topic_id] = record
+                continue
+            rehydrated_topics[topic_id] = record
+        data["topics"] = rehydrated_topics
+        if quarantined:
+            data["invalid_topics"] = quarantined
+        else:
+            data.pop("invalid_topics", None)
 
     return data
 
@@ -309,7 +371,9 @@ def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
     """Load just one topic's research/article payload for streaming checks."""
     _validate_topic_id(topic_id)
     if record is None:
-        data = load_progress(progress_path, include_content=False)
+        data = load_progress(
+            progress_path, include_content=False, recover_invalid_topics=True
+        )
         record = data["topics"].get(topic_id)
     if not isinstance(record, dict):
         return {}
@@ -362,8 +426,12 @@ def _cleanup_orphaned_content(data, progress_path):
     if not content_dir.exists():
         return
     referenced = set()
-    for topic_id, record in data["topics"].items():
-        checkpoint = record.get("checkpoint_data", {})
+    all_records = {
+        **data["topics"],
+        **data.get("invalid_topics", {}),
+    }
+    for topic_id, record in all_records.items():
+        checkpoint = record.get("checkpoint_data", {}) if isinstance(record, dict) else {}
         content_ref = (
             checkpoint.get("content_ref")
             if isinstance(checkpoint, dict) else None
@@ -496,7 +564,11 @@ def save_progress(
 
     path = Path(path)
     with _progress_lock(path):
-        data = load_progress(path, include_content=False)
+        data = load_progress(
+            path, include_content=False, recover_invalid_topics=True
+        )
+        if topic_id in data.get("invalid_topics", {}):
+            raise ValueError("This topic has a quarantined progress record and requires review.")
         existing = data["topics"].get(topic_id, {})
         if existing:
             _rehydrate_topic_record(topic_id, existing, path)
@@ -559,7 +631,11 @@ def get_topic_progress(topic_id, path=DEFAULT_PATH):
     """Return saved progress for one topic."""
 
     _validate_topic_id(topic_id)
-    data = load_progress(path, include_content=False)
+    data = load_progress(
+        path, include_content=False, recover_invalid_topics=True
+    )
+    if topic_id in data.get("invalid_topics", {}):
+        return None
     record = data["topics"].get(topic_id)
     if record is not None:
         _rehydrate_topic_record(topic_id, record, path)
@@ -585,7 +661,11 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     path = Path(path)
     with _progress_lock(path):
-        data = load_progress(path, include_content=False)
+        data = load_progress(
+            path, include_content=False, recover_invalid_topics=True
+        )
+        if topic_id in data.get("invalid_topics", {}):
+            raise ValueError("This topic has a quarantined progress record and requires review.")
         existing = data["topics"].get(topic_id, {})
         if existing:
             _rehydrate_topic_record(topic_id, existing, path)

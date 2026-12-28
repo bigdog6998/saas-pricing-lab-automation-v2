@@ -346,3 +346,117 @@ def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypat
     monkeypatch.setenv("ALLOW_AUTOPUBLISH", "true")
     with pytest.raises(PermissionError, match="must remain disabled"):
         runner._validate_safety(require_live=True)
+
+def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempted(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(130)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    payloads = {job["topic_id"]: _article(job) for job in jobs}
+    monkeypatch.setattr(runner.job_runner, "_job_inputs_match", lambda job, checkpoint: True)
+
+    def load_completed(topic_id, path):
+        index = int(topic_id.split("-")[1])
+        if index >= 120:
+            pytest.fail("The ten unused backup ideas must not be inspected.")
+        return {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payloads[topic_id]["article"],
+                "quality": payloads[topic_id]["quality"],
+            },
+        }
+
+    monkeypatch.setattr(runner, "get_topic_progress", load_completed)
+    calls = []
+
+    def generate(**kwargs):
+        calls.append(kwargs)
+        job = jobs[len(calls) - 1]
+        return {
+            "topic_id": job["topic_id"],
+            "status": "review_passed",
+            "article_result": payloads[job["topic_id"]],
+        }
+
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            self.calls.append(topic_id)
+            return {"post_id": 2000 + len(self.calls), "recovered": False}
+
+    client = FakeClient()
+    monkeypatch.setattr(runner, "REPORT_PATH", tmp_path / "artifacts" / "report.json")
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+    )
+
+    assert len(calls) == 120
+    assert len(client.calls) == 120
+    assert report["articles_passing_review"] == 120
+    assert report["ideas_remaining_unattempted"] == 10
+    assert report["ideas_attempted_this_run"] == 120
+    assert report["ideas_remaining_unattempted_ids"] == [
+        job["topic_id"] for job in jobs[120:]
+    ]
+
+def test_preflight_counts_only_completed_articles_with_verified_content_and_quality(monkeypatch, tmp_path):
+    jobs = [_job(0), _job(1)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    valid_payload = _article(jobs[0])
+    invalid_payload = _article(jobs[1])
+    invalid_payload["quality"] = {**invalid_payload["quality"], "passed": False}
+
+    def saved_record(job, payload):
+        contract = build_pipeline_contract(
+            job["title"], job["research_prompt"], job["word_target"]
+        )
+        pipeline_inputs = {
+            "title": job["title"],
+            "research_prompt": job["research_prompt"],
+            "source_url": job["source_url"],
+            "additional_source_urls": job["additional_source_urls"],
+            "approved_domains": sorted(
+                runner.job_runner.expand_approved_domains(job["approved_domains"])
+            ),
+            "vendor_domains": sorted(
+                runner.job_runner.normalize_approved_domains(job["vendor_domains"])
+            ),
+            "source_role_version": runner.job_runner.SOURCE_ROLE_VERSION,
+            "discovery_policy_version": runner.job_runner.DISCOVERY_POLICY_VERSION,
+            "primary_keyword": job["primary_keyword"],
+            "word_target": job["word_target"],
+            "pipeline_contract_id": contract["contract_id"],
+            "research_policy_id": contract["research_policy_id"],
+            "editorial_policy_id": contract["editorial_policy_id"],
+        }
+        return {
+            "status": "completed",
+            "checkpoint_data": {
+                "pipeline_inputs": pipeline_inputs,
+                "article": payload["article"],
+                "quality": payload["quality"],
+            },
+        }
+
+    monkeypatch.setattr(
+        runner,
+        "load_progress",
+        lambda *args, **kwargs: {
+            "version": 1,
+            "topics": {
+                jobs[0]["topic_id"]: saved_record(jobs[0], valid_payload),
+                jobs[1]["topic_id"]: saved_record(jobs[1], invalid_payload),
+            },
+        },
+    )
+    result = runner._prepare_state(runner.TARGET_ARTICLES)
+    assert result["already_reviewed"] == 1
+    assert result["already_reviewed_topic_ids"] == [jobs[0]["topic_id"]]
+    assert result["invalid_completed_topic_ids"] == [jobs[1]["topic_id"]]

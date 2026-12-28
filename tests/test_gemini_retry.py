@@ -99,13 +99,14 @@ def test_does_not_retry_permanent_error():
         attempts.append(1)
         raise FakeAPIError(401)
 
-    with pytest.raises(FakeAPIError):
+    from src.gemini_retry import GeminiAuthenticationError
+    with pytest.raises(GeminiAuthenticationError):
         run_with_retry(operation, sleep=lambda delay: None)
 
     assert len(attempts) == 1
 
 
-def test_retries_past_five_transient_failures_until_success():
+def test_stops_after_bounded_transient_retries():
     attempts = []
     waits = []
 
@@ -115,11 +116,12 @@ def test_retries_past_five_transient_failures_until_success():
             raise FakeAPIError(503)
         return "success"
 
-    result = run_with_retry(operation, sleep=waits.append)
+    from src.gemini_retry import GeminiRunUnavailableError
+    with pytest.raises(GeminiRunUnavailableError):
+        run_with_retry(operation, sleep=waits.append)
 
-    assert result == "success"
-    assert len(attempts) == 8
-    assert waits == [5, 10, 20, 30, 30, 30, 30]
+    assert len(attempts) == 5
+    assert waits == [5, 10, 20, 30]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -132,7 +134,8 @@ def test_retry_delay_does_not_exceed_maximum():
             raise FakeAPIError(503)
         raise FakeAPIError(401)
 
-    with pytest.raises(FakeAPIError):
+    from src.gemini_retry import GeminiRunUnavailableError
+    with pytest.raises(GeminiRunUnavailableError):
         run_with_retry(
             operation,
             max_attempts=5,
@@ -141,11 +144,11 @@ def test_retry_delay_does_not_exceed_maximum():
             sleep=waits.append,
         )
 
-    assert len(attempts) == 6
-    assert waits == [10, 15, 15, 15, 15]
+    assert len(attempts) == 5
+    assert waits == [10, 15, 15, 15]
 
 
-def test_attempt_count_argument_does_not_limit_retries():
+def test_attempt_count_argument_limits_retries():
     attempts = []
 
     def operation():
@@ -154,8 +157,10 @@ def test_attempt_count_argument_does_not_limit_retries():
             raise FakeAPIError(503)
         return "success"
 
-    assert run_with_retry(operation, max_attempts=1, sleep=lambda delay: None) == "success"
-    assert len(attempts) == 3
+    from src.gemini_retry import GeminiRunUnavailableError
+    with pytest.raises(GeminiRunUnavailableError):
+        run_with_retry(operation, max_attempts=1, sleep=lambda delay: None)
+    assert len(attempts) == 1
 
 
 @pytest.mark.parametrize("setting", [
@@ -167,8 +172,9 @@ def test_rejects_excessive_retry_delays(setting):
         run_with_retry(lambda: "success", **setting)
 
 
-def test_legacy_boolean_attempt_count_does_not_limit_retries():
-    assert run_with_retry(lambda: "success", max_attempts=True) == "success"
+def test_boolean_attempt_count_is_rejected():
+    with pytest.raises(ValueError, match="between 1 and 5"):
+        run_with_retry(lambda: "success", max_attempts=True)
 
 
 def test_retries_temporary_connection_error():
@@ -313,7 +319,7 @@ def test_custom_generation_config_cannot_exceed_output_token_cap():
         )
 
 
-def test_primary_model_recovers_after_more_than_five_transient_errors():
+def test_primary_and_fallback_stop_after_bounded_transient_errors():
     from src.gemini_retry import generate_content_with_fallback
 
     class FakeModels:
@@ -332,15 +338,15 @@ def test_primary_model_recovers_after_more_than_five_transient_errors():
 
     client = FakeClient()
     waits = []
-    response, used_model = generate_content_with_fallback(
-        client, "test prompt", "primary-model", "fallback-model",
-        sleep=waits.append,
-    )
+    from src.gemini_retry import GeminiRunUnavailableError
+    with pytest.raises(GeminiRunUnavailableError):
+        generate_content_with_fallback(
+            client, "test prompt", "primary-model", "fallback-model",
+            sleep=waits.append,
+        )
 
-    assert response.text == "primary response"
-    assert used_model == "primary-model"
-    assert client.models.models_called == ["primary-model"] * 8
-    assert waits == [5, 10, 20, 30, 30, 30, 30]
+    assert client.models.models_called == ["primary-model"] * 5 + ["fallback-model"] * 2
+    assert waits == [5, 10, 20, 30, 5]
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
@@ -359,7 +365,8 @@ def test_does_not_fall_back_for_permanent_primary_error():
             self.models = FakeModels()
 
     client = FakeClient()
-    with pytest.raises(FakeAPIError):
+    from src.gemini_retry import GeminiAuthenticationError
+    with pytest.raises(GeminiAuthenticationError):
         generate_content_with_fallback(
             client,
             "test prompt",
@@ -408,14 +415,14 @@ def test_strict_stage_disables_fallback_but_keeps_transient_retries():
             self.models = FakeModels()
 
     client = FakeClient()
-    response, model = generate_content_with_fallback(
-        client, "small evidence audit prompt", "primary-model", "fallback-model",
-        max_attempts=1, fallback_max_attempts=1, allow_fallback=False,
-        sleep=lambda delay: None,
-    )
-    assert response.text == "recovered"
-    assert model == "primary-model"
-    assert client.models.calls == ["primary-model", "primary-model"]
+    from src.gemini_retry import GeminiRunUnavailableError
+    with pytest.raises(GeminiRunUnavailableError):
+        generate_content_with_fallback(
+            client, "small evidence audit prompt", "primary-model", "fallback-model",
+            max_attempts=1, fallback_max_attempts=1, allow_fallback=False,
+            sleep=lambda delay: None,
+        )
+    assert client.models.calls == ["primary-model"]
 
 def test_retries_gateway_deadline_timeout_504():
     attempts = []
@@ -459,7 +466,7 @@ def test_retries_additional_google_documented_transient_status_codes(status_code
 def test_shared_gemini_http_options_disable_nested_sdk_retries():
     options = gemini_http_options()
 
-    assert options.timeout == 15 * 60 * 1000
+    assert options.timeout == 5 * 60 * 1000
     assert options.retry_options.attempts == 1
 
 
@@ -569,3 +576,24 @@ def test_successful_generation_reports_missing_usage_metadata(capsys):
     output = capsys.readouterr().out
 
     assert "[GEMINI USAGE] model=primary-model metadata=missing" in output
+
+def test_article_deadline_caps_model_http_timeout_and_expires():
+    import time
+    from src.run_deadline import ArticleDeadlineExceeded, article_deadline
+    from src.gemini_retry import GEMINI_REQUEST_TIMEOUT_MS
+
+    with article_deadline(0.5):
+        options = gemini_http_options()
+        assert 0 < options.timeout <= GEMINI_REQUEST_TIMEOUT_MS
+    with pytest.raises(ArticleDeadlineExceeded):
+        with article_deadline(0.01):
+            time.sleep(0.02)
+
+def test_gemini_usage_ledger_storage_error_is_a_global_budget_stop(monkeypatch, tmp_path):
+    from src.ai_controls import GeminiBudgetExceeded, reserve_gemini_request
+
+    blocker = tmp_path / "not-a-directory"
+    blocker.write_text("file", encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(blocker / "ledger.json"))
+    with pytest.raises(GeminiBudgetExceeded, match="storage is unavailable"):
+        reserve_gemini_request("test-model", "test prompt")

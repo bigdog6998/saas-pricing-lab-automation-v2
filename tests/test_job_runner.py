@@ -555,12 +555,12 @@ def test_failed_topic_is_retried_without_an_attempt_ceiling(
 
     result = job_runner.run_configured_job(json.dumps(jobs), progress_path=path)
 
-    assert result["topic_id"] == "first-topic"
+    assert result["topic_id"] == "second-topic"
     assert len(calls) == 1
-    assert calls[0]["topic_id"] == "first-topic"
+    assert calls[0]["topic_id"] == "second-topic"
 
 
-def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
+def test_previously_failed_job_at_attempt_ceiling_is_held_for_review(monkeypatch, tmp_path):
     from src.progress_store import save_progress
 
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
@@ -597,9 +597,9 @@ def test_previously_failed_job_is_retried_automatically(monkeypatch, tmp_path):
         lambda **kwargs: calls.append(kwargs) or passing_article(),
     )
     result = job_runner.run_configured_job(json.dumps([job]), progress_path=path)
-    assert result["status"] == "review_passed"
-    assert result["topic_id"] == "crm-pricing"
-    assert len(calls) == 1
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == ["crm-pricing"]
+    assert calls == []
     assert result["published"] is False
 
 
@@ -1131,7 +1131,7 @@ def test_insufficient_research_evidence_is_an_isolated_article_failure(monkeypat
     }
 
 
-def test_unrelated_pipeline_value_errors_remain_fatal(monkeypatch):
+def test_any_article_processing_value_error_is_an_isolated_failure(monkeypatch):
     monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
     monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
     monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
@@ -1140,7 +1140,177 @@ def test_unrelated_pipeline_value_errors_remain_fatal(monkeypatch):
     monkeypatch.setattr(
         job_runner,
         "create_article",
-        lambda **kwargs: (_ for _ in ()).throw(ValueError("Saved progress has an invalid format.")),
+        lambda **kwargs: (_ for _ in ()).throw(ValueError("article-specific malformed output")),
     )
-    with pytest.raises(ValueError, match="invalid format"):
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["topic_id"] == "crm-pricing"
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_value_error"
+
+
+def test_unexpected_article_processing_exception_is_an_isolated_failure(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError("temporary source failure")),
+    )
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["topic_id"] == "crm-pricing"
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_error"
+    assert result["failure_type"] == "RuntimeError"
+
+def test_gemini_budget_failure_stops_run_instead_of_skipping_topic(monkeypatch):
+    from src.ai_controls import GeminiBudgetExceeded
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner, "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(GeminiBudgetExceeded("ledger unavailable")),
+    )
+    with pytest.raises(GeminiBudgetExceeded):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+def test_article_deadline_is_reported_as_a_topic_failure_and_can_continue(monkeypatch):
+    import time
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner, "MAX_ARTICLE_PROCESSING_SECONDS", 0.01)
+
+    def slow_article(**kwargs):
+        time.sleep(0.02)
+        return passing_article()
+
+    monkeypatch.setattr(job_runner, "create_article", slow_article)
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_timeout"
+
+def test_topic_at_maximum_attempt_count_is_held_for_manual_review(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    job = valid_job()
+    path = tmp_path / "progress.json"
+    save_progress(
+        job["topic_id"],
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_TOPIC_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "additional_source_urls": job.get("additional_source_urls", []),
+                "approved_domains": sorted(
+                    job_runner.expand_approved_domains(job["approved_domains"])
+                ),
+                "vendor_domains": sorted(job["vendor_domains"]),
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
+            },
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("A topic at its attempt limit must not retry."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([job]), progress_path=path
+    )
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == [job["topic_id"]]
+ 
+def test_corrupted_global_progress_format_stops_instead_of_skipping_topic(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(
+            ValueError("Saved progress has an invalid format.")
+        ),
+    )
+    with pytest.raises(ValueError, match="Saved progress has an invalid format"):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+def test_scheduler_persists_each_failed_attempt_and_holds_after_three(monkeypatch, tmp_path):
+    from src.progress_store import get_topic_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    job = valid_job()
+    path = tmp_path / "progress.json"
+
+    def fail_topic(**kwargs):
+        raise RuntimeError("topic-specific research failure")
+
+    monkeypatch.setattr(job_runner, "create_article", fail_topic)
+    for expected_attempt in (1, 2, 3):
+        result = job_runner.run_configured_job(
+            json.dumps([job]),
+            progress_path=path,
+            persist_article_failures=True,
+        )
+        assert result["status"] == "article_failed"
+        saved = get_topic_progress(job["topic_id"], path)
+        assert saved["status"] == "failed"
+        assert saved["checkpoint_data"]["failure"]["attempt_count"] == expected_attempt
+
+    held = job_runner.run_configured_job(
+        json.dumps([job]),
+        progress_path=path,
+        persist_article_failures=True,
+    )
+    assert held["status"] == "queue_needs_review"
+    assert held["exhausted_topics"] == [job["topic_id"]]
+
+def test_live_wordpress_inventory_failure_stops_the_whole_run(monkeypatch):
+    from src.wordpress_inventory import WordPressInventoryError
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(
+            WordPressInventoryError("public site inventory unavailable")
+        ),
+    )
+    with pytest.raises(WordPressInventoryError):
         job_runner.run_configured_job(json.dumps(valid_job()))

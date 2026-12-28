@@ -14,7 +14,11 @@ from urllib.parse import parse_qs, urlparse
 from google import genai
 from google.genai import types
 
-from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .gemini_retry import (
+    GeminiConfigurationError,
+    gemini_http_options,
+    generate_content_with_fallback,
+)
 from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
 from .approved_sources import (
     MAX_SOURCES_PER_DOMAIN,
@@ -500,7 +504,7 @@ def discover_official_source_urls(
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
-        raise RuntimeError("GEMINI_API_KEY is not configured for source discovery.")
+        raise GeminiConfigurationError("GEMINI_API_KEY is not configured for source discovery.")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")

@@ -7,6 +7,10 @@ import tempfile
 from pathlib import Path
 
 
+class TopicRegistryError(RuntimeError):
+    """The shared topic registry cannot be safely read or written."""
+
+
 TOPICS_PATH = Path("data/topics.json")
 
 MAX_TOPICS_FILE_BYTES = 5_000_000
@@ -295,7 +299,7 @@ def _write_topics(data, path):
             temporary_path.unlink()
 
 
-def register_topic(title: str, path=TOPICS_PATH) -> dict:
+def _register_topic(title: str, path=TOPICS_PATH) -> dict:
     """Register a new topic atomically, including across concurrent runs."""
 
     if not isinstance(title, str) or not title.strip():
@@ -336,5 +340,13 @@ def register_topic(title: str, path=TOPICS_PATH) -> dict:
         finally:
             fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
-
-
+def register_topic(title: str, path=TOPICS_PATH) -> dict:
+    """Register a topic, treating shared registry I/O failures as run-wide."""
+    try:
+        return _register_topic(title, path)
+    except TopicRegistryError:
+        raise
+    except OSError as error:
+        raise TopicRegistryError(
+            "The shared topic registry is unavailable; refusing to continue."
+        ) from error

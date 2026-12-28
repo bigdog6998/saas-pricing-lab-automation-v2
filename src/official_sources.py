@@ -7,6 +7,8 @@ import ssl
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
+from .run_deadline import remaining_timeout_seconds
+
 from urllib.request import (
     HTTPRedirectHandler,
     HTTPSHandler,
@@ -325,7 +327,9 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
         ApprovedRedirectHandler(approved),
     )
 
-    with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+    with opener.open(
+        request, timeout=remaining_timeout_seconds(TIMEOUT_SECONDS)
+    ) as response:
         final_url = response.geturl()
         last_modified = response.headers.get("Last-Modified", "").strip()[:128]
 

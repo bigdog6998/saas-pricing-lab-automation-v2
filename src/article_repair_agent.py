@@ -11,7 +11,11 @@ import re
 from google import genai
 
 from .evidence_assistant import article_sentences
-from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .gemini_retry import (
+    GeminiConfigurationError,
+    gemini_http_options,
+    generate_content_with_fallback,
+)
 from .research_guardrails import build_safeguard_writing_guidance
 from .pipeline_contract import minimum_article_words, required_section_headings, validate_pipeline_contract, validate_word_target, render_stage_instructions
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
@@ -757,7 +761,7 @@ LEDGER CONSTRAINTS:
 """
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
-        raise RuntimeError("GEMINI_API_KEY is not configured for article repair.")
+        raise GeminiConfigurationError("GEMINI_API_KEY is not configured for article repair.")
     # Repair emits compact exact-span patches, not a replacement article.
     # Keep the frontier repair model; Flash remains a transient-error fallback.
     # Exact-span patch validation and the independent re-audit remain mandatory.

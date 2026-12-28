@@ -1,14 +1,29 @@
 """One-job-per-run orchestrator with explicit, fail-closed activation gates."""
+import copy
 import json
 import re
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config
 from .article_pipeline import create_article
-from .progress_store import DEFAULT_PATH, load_progress
+from .progress_store import (
+    DEFAULT_PATH,
+    get_topic_progress,
+    load_progress,
+    save_progress,
+)
+from .ai_controls import EmergencyStopError, GeminiBudgetExceeded
+from .gemini_retry import (
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+)
+from .run_deadline import ArticleDeadlineExceeded, article_deadline
 from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import InsufficientResearchEvidenceError, validate_topic_id
+from .wordpress_inventory import WordPressInventoryError
 from .wordpress_publisher import create_wordpress_draft
 from .wordpress_live_publisher import create_wordpress_published_post
 from .topic_discovery import discover_comparison_jobs
@@ -24,6 +39,24 @@ DEFAULT_JOB_QUEUE_PATH = (
     Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
 )
 MAX_APPROVED_DOMAINS = 10
+MAX_ARTICLE_PROCESSING_SECONDS = 30 * 60
+MAX_TOPIC_ATTEMPTS = 3
+GLOBAL_PROGRESS_ERROR_PREFIXES = (
+    "Saved progress could not be read.",
+    "Saved progress file exceeds",
+    "Saved progress content directory is unavailable.",
+    "Saved progress has an invalid format.",
+    "Saved progress contains an invalid topic record.",
+    "Saved progress quarantine",
+    "Progress path must not",
+    "Progress content path must not",
+    "Progress content directory must not",
+    "Progress lock path must not",
+    "This topic has a quarantined progress record",
+    "A WordPress site URL is required.",
+    "WordPress inventory URL",
+    "WordPress inventory timeout",
+)
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -332,13 +365,105 @@ def _job_inputs_match(job, checkpoint):
         for key, value in expected.items()
     )
 
-def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None):
+
+def _record_article_failure(topic_id, job, reason, error, progress_path, started_at):
+    """Persist one failed topic attempt without overwriting a newer pipeline marker."""
+    record = get_topic_progress(topic_id, progress_path)
+    if isinstance(record, dict) and record.get("status") == "published":
+        raise RuntimeError("A published topic cannot be marked as a failed article.")
+
+    checkpoint = (
+        copy.deepcopy(record.get("checkpoint_data", {}))
+        if isinstance(record, dict) else {}
+    )
+    if not isinstance(checkpoint, dict):
+        raise ValueError("The selected article checkpoint cannot be safely updated.")
+
+    previous_failure = checkpoint.get("failure", {})
+    previous_time = (
+        previous_failure.get("occurred_at")
+        if isinstance(previous_failure, dict) else None
+    )
+    if isinstance(previous_time, str):
+        try:
+            parsed_time = datetime.fromisoformat(previous_time.replace("Z", "+00:00"))
+            if parsed_time.tzinfo is not None and parsed_time >= started_at:
+                # The article pipeline already persisted this exact attempt.
+                return
+        except ValueError:
+            pass
+
+    contract = build_pipeline_contract(
+        job["title"], job["research_prompt"], job["word_target"]
+    )
+    pipeline_inputs = {
+        "title": job["title"],
+        "research_prompt": job["research_prompt"],
+        "source_url": job["source_url"],
+        "additional_source_urls": job.get("additional_source_urls", []),
+        "approved_domains": sorted(expand_approved_domains(job["approved_domains"])),
+        "vendor_domains": sorted(
+            normalize_approved_domains(job.get("vendor_domains", []))
+            if job.get("vendor_domains", []) else set()
+        ),
+        "source_role_version": SOURCE_ROLE_VERSION,
+        "discovery_policy_version": DISCOVERY_POLICY_VERSION,
+        "primary_keyword": job["primary_keyword"],
+        "word_target": job["word_target"],
+        "pipeline_contract_id": contract["contract_id"],
+        "research_policy_id": contract["research_policy_id"],
+        "editorial_policy_id": contract["editorial_policy_id"],
+    }
+    same_inputs = checkpoint.get("pipeline_inputs") == pipeline_inputs
+    previous_attempts = (
+        previous_failure.get("attempt_count", 0)
+        if same_inputs and isinstance(previous_failure, dict) else 0
+    )
+    if (
+        not isinstance(previous_attempts, int)
+        or isinstance(previous_attempts, bool)
+        or previous_attempts < 0
+    ):
+        previous_attempts = 0
+    checkpoint["pipeline_inputs"] = pipeline_inputs
+    checkpoint["failure"] = {
+        "stage": "job_runner",
+        "error_type": type(error).__name__[:100],
+        "reason": str(reason)[:120],
+        "occurred_at": datetime.now(timezone.utc).isoformat(),
+        "attempt_count": previous_attempts + 1,
+    }
+    completed_steps = (
+        record.get("completed_steps", [])
+        if isinstance(record, dict) else []
+    )
+    save_progress(
+        topic_id,
+        completed_steps,
+        status="failed",
+        path=progress_path,
+        checkpoint_data=checkpoint,
+        replace_checkpoint=True,
+    )
+
+
+def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None, persist_article_failures=False, article_timeout_seconds=None):
     """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
 
     if not isinstance(include_article_result, bool):
         raise ValueError("Article result handoff flag must be a boolean.")
+    if not isinstance(persist_article_failures, bool):
+        raise ValueError("Article failure persistence flag must be a boolean.")
+    if article_timeout_seconds is None:
+        article_timeout_seconds = MAX_ARTICLE_PROCESSING_SECONDS
+    if (
+        not isinstance(article_timeout_seconds, (int, float))
+        or isinstance(article_timeout_seconds, bool)
+        or article_timeout_seconds <= 0
+    ):
+        raise ValueError("Article timeout must be a positive number of seconds.")
     if include_article_result and (config.ALLOW_WORDPRESS_DRAFTS or config.ALLOW_AUTOPUBLISH):
         raise PermissionError("Article result handoff requires WordPress draft and publishing gates to remain disabled.")
 
@@ -356,7 +481,9 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         )
 
     jobs = load_article_jobs(raw_job)
-    progress = load_progress(progress_path, include_content=False)
+    progress = load_progress(
+        progress_path, include_content=False, recover_invalid_topics=True
+    )
     if raw_job is None and not (
         os.getenv("ARTICLE_JOBS_JSON") or os.getenv("ARTICLE_JOB_JSON")
     ):
@@ -378,8 +505,12 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
     selected_job = None
     exhausted_topics = []
     manual_review_topics = []
+    quarantined_topics = []
     for job in jobs:
         if job["topic_id"] in skipped_for_this_run:
+            continue
+        if job["topic_id"] in progress.get("invalid_topics", {}):
+            quarantined_topics.append(job["topic_id"])
             continue
         saved = progress["topics"].get(job["topic_id"])
         if not isinstance(saved, dict):
@@ -409,6 +540,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
                 not isinstance(attempts, int)
                 or isinstance(attempts, bool)
                 or attempts < 1
+                or attempts >= MAX_TOPIC_ATTEMPTS
             ):
                 exhausted_topics.append(job["topic_id"])
                 continue
@@ -434,24 +566,57 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         break
 
     if selected_job is None:
-        held_topics = exhausted_topics + manual_review_topics
+        held_topics = exhausted_topics + manual_review_topics + quarantined_topics
         return {
             "topic_id": None,
             "status": "queue_needs_review" if held_topics else "queue_empty",
             "exhausted_topics": exhausted_topics,
             "manual_review_topics": manual_review_topics,
+            "quarantined_topics": quarantined_topics,
             "draft_created": False,
             "published": False,
         }
 
+    article_started_at = datetime.now(timezone.utc)
     try:
-        article_result = create_article(
-            **selected_job,
-            progress_path=progress_path,
-        )
-    except InsufficientResearchEvidenceError:
+        with article_deadline(article_timeout_seconds):
+            article_result = create_article(
+                **selected_job,
+                progress_path=progress_path,
+            )
+    except (
+        EmergencyStopError,
+        GeminiBudgetExceeded,
+        GeminiAuthenticationError,
+        GeminiConfigurationError,
+        GeminiRunUnavailableError,
+        WordPressInventoryError,
+        PermissionError,
+    ):
+        # These indicate a run-wide safety, billing, authentication, or service
+        # failure. Do not disguise them as a bad topic and continue spending.
+        raise
+    except ArticleDeadlineExceeded as error:
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "article_processing_timeout",
+                error, progress_path, article_started_at,
+            )
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "article_processing_timeout",
+            "draft_created": False,
+            "published": False,
+        }
+    except InsufficientResearchEvidenceError as error:
         # Insufficient source evidence is an isolated topic failure. Preserve
         # the evidence gate and let the scheduler try another validated idea.
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "insufficient_research_evidence",
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
@@ -460,20 +625,57 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
             "published": False,
         }
     except ValueError as error:
-        # Isolate only this known per-article checkpoint-size failure. Other
-        # validation, state, credential, and infrastructure errors remain fatal.
-        if str(error) != "Article content record exceeds the allowed size.":
+        if str(error).startswith(GLOBAL_PROGRESS_ERROR_PREFIXES):
             raise
+        if str(error) == "Article content record exceeds the allowed size.":
+            reason = "article_checkpoint_too_large"
+        else:
+            # The selected topic itself may contain invalid or unusable inputs.
+            reason = "article_processing_value_error"
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, reason,
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
-            "failure_reason": "article_checkpoint_too_large",
+            "failure_reason": reason,
+            "draft_created": False,
+            "published": False,
+        }
+    except Exception as error:
+        # Any exception raised while processing this selected article is
+        # isolated to that topic. The scheduler records the failure and tries
+        # the next unused idea; research and quality gates are not relaxed.
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "article_processing_error",
+                error, progress_path, article_started_at,
+            )
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "article_processing_error",
+            "failure_type": type(error).__name__,
             "draft_created": False,
             "published": False,
         }
 
     if not isinstance(article_result, dict):
-        raise RuntimeError("Article pipeline returned an invalid result.")
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "invalid_article_pipeline_result",
+                TypeError("Article pipeline returned a non-object result."),
+                progress_path, article_started_at,
+            )
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "invalid_article_pipeline_result",
+            "draft_created": False,
+            "published": False,
+        }
 
     if article_result.get("approved_for_review") is not True:
         return {

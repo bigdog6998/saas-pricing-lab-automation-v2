@@ -5,6 +5,7 @@ import time
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
+from .run_deadline import ArticleDeadlineExceeded, check_article_deadline, remaining_timeout_seconds
 from google.genai import types as genai_types
 
 
@@ -12,15 +13,34 @@ T = TypeVar("T")
 
 RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
 MAX_RETRY_DELAY_SECONDS = 60
+
+
+class GeminiRunUnavailableError(RuntimeError):
+    """Gemini remained unavailable after its bounded retry and failover policy."""
+
+
+class GeminiAuthenticationError(RuntimeError):
+    """Gemini rejected the configured credentials or project permissions."""
+
+
+class GeminiConfigurationError(RuntimeError):
+    """Required Gemini configuration is missing or invalid."""
+
+
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
-# Per-request Gemini HTTP deadline: 15 minutes (milliseconds).
-GEMINI_REQUEST_TIMEOUT_MS = 15 * 60 * 1000
+# Per-request network deadline: five minutes, further capped by the article deadline.
+GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
+
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
+    timeout_ms = max(
+        1,
+        int(remaining_timeout_seconds(GEMINI_REQUEST_TIMEOUT_MS / 1000) * 1000),
+    )
     return genai_types.HttpOptions(
-        timeout=GEMINI_REQUEST_TIMEOUT_MS,
+        timeout=timeout_ms,
         retry_options=genai_types.HttpRetryOptions(attempts=1),
     )
 
@@ -68,7 +88,8 @@ def get_status_code(error: Exception):
 def is_retryable_error(error: Exception) -> bool:
     """Return whether an API/network error is safe to retry or fail over."""
     return (
-        get_status_code(error) in RETRYABLE_STATUS_CODES
+        isinstance(error, GeminiRunUnavailableError)
+        or get_status_code(error) in RETRYABLE_STATUS_CODES
         or isinstance(error, RETRYABLE_NETWORK_ERRORS)
     )
 
@@ -97,7 +118,7 @@ def run_with_retry(
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Retry transient Gemini API/network failures until success or a permanent error."""
+    """Retry transient Gemini API/network failures a finite number of times."""
     validate_delay("base_delay", base_delay)
     validate_delay("max_delay", max_delay)
     if base_delay > MAX_RETRY_DELAY_SECONDS or max_delay > MAX_RETRY_DELAY_SECONDS:
@@ -109,20 +130,52 @@ def run_with_retry(
     if not callable(sleep):
         raise ValueError("sleep must be callable.")
 
-    attempt = 0
-    while True:
-        attempt += 1
+    if (
+        not isinstance(max_attempts, int)
+        or isinstance(max_attempts, bool)
+        or not 1 <= max_attempts <= 5
+    ):
+        raise ValueError("max_attempts must be an integer between 1 and 5.")
+
+    for attempt in range(1, max_attempts + 1):
+        check_article_deadline()
         try:
-            return operation()
+            result = operation()
+            check_article_deadline()
+            return result
+        except ArticleDeadlineExceeded:
+            raise
         except Exception as error:
+            status = get_status_code(error)
+            detail = str(error).casefold()
+            if status in {401, 403} or any(
+                marker in detail
+                for marker in ("api key not valid", "invalid api key", "api_key_invalid")
+            ):
+                raise GeminiAuthenticationError(
+                    "Gemini authentication or project permission was rejected."
+                ) from error
+            if status == 404 or any(
+                marker in detail
+                for marker in ("model not found", "unknown model", "not supported for generatecontent")
+            ):
+                raise GeminiConfigurationError(
+                    "The configured Gemini model or API endpoint is unavailable."
+                ) from error
             if not is_retryable_error(error):
                 raise
-            delay = min(base_delay * (2 ** min(attempt - 1, 10)), max_delay)
+            if attempt >= max_attempts:
+                raise GeminiRunUnavailableError(
+                    "Gemini remained unavailable after bounded retries."
+                ) from error
+            delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
+            remaining = remaining_timeout_seconds(delay)
+            delay = min(delay, remaining)
             print(
                 "Temporary Gemini API/network error "
                 f"({_safe_error_label(error)}). "
-                f"Retrying in {delay} seconds "
-                f"(attempt {attempt + 1}; retrying until the service recovers)."
+                f"Retrying in {delay:.1f} seconds "
+                f"(attempt {attempt + 1}/{max_attempts})."
             )
             sleep(delay)
 
@@ -217,7 +270,16 @@ def generate_content_with_fallback(
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
-    """Generate with unlimited transient retries; failover remains caller-controlled."""
+    """Generate with bounded transient retries; failover remains caller-controlled."""
+    if (
+        not isinstance(primary_model, str)
+        or not primary_model.strip()
+        or not isinstance(fallback_model, str)
+        or not fallback_model.strip()
+    ):
+        raise GeminiConfigurationError(
+            "Primary and fallback Gemini model names must be configured."
+        )
     primary_model = primary_model.strip()
     fallback_model = fallback_model.strip()
 

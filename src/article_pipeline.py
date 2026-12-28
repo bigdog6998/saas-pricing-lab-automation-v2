@@ -65,7 +65,17 @@ from .fact_check_assistant import (
 from .article_preflight_agent import analyze_article_draft
 from .article_repair_agent import repair_article
 from .assistant_suite import run_assistant_suite
-from .ai_controls import assert_not_stopped
+from .ai_controls import (
+    EmergencyStopError,
+    GeminiBudgetExceeded,
+    assert_not_stopped,
+)
+from .gemini_retry import (
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+)
+from .run_deadline import ArticleDeadlineExceeded
 from .quality_checks import check_article_for_publication
 from .topic_manager import (
     find_duplicate_topic,
@@ -73,6 +83,7 @@ from .topic_manager import (
     get_registered_topic,
     normalize_text,
     register_topic,
+    TopicRegistryError,
 )
 from .progress_store import (
     DEFAULT_PATH,
@@ -86,6 +97,44 @@ from .progress_store import (
 MAX_ARTICLE_CONTENT = 100_000
 MIN_RESEARCH_SOURCES = 1
 MAX_RESEARCH_SOURCES = 10
+
+
+RUN_WIDE_PIPELINE_ERRORS = (
+    EmergencyStopError,
+    GeminiBudgetExceeded,
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+    ArticleDeadlineExceeded,
+    TopicRegistryError,
+    PermissionError,
+)
+GLOBAL_PIPELINE_STATE_ERROR_PREFIXES = (
+    "Saved progress could not be read.",
+    "Saved progress file exceeds",
+    "Saved progress content directory is unavailable.",
+    "Saved progress has an invalid format.",
+    "Saved progress contains an invalid topic record.",
+    "Saved progress quarantine",
+    "Progress path must not",
+    "Progress content path must not",
+    "Progress content directory must not",
+    "Progress lock path must not",
+    "This topic has a quarantined progress record",
+    "The topic registry",
+    "A saved topic",
+    "Topic registry path must not",
+    "Topic registry lock path must not",
+)
+
+
+def _is_run_wide_pipeline_error(error):
+    if isinstance(error, RUN_WIDE_PIPELINE_ERRORS):
+        return True
+    return (
+        isinstance(error, ValueError)
+        and str(error).startswith(GLOBAL_PIPELINE_STATE_ERROR_PREFIXES)
+    )
 
 
 def _validate_article_quote_integrity(article_text, research_record):
@@ -769,6 +818,7 @@ def find_duplicate_progress_titles(title, current_topic_id, progress_path):
     saved_progress = load_progress(
         progress_path,
         include_content=False,
+        recover_invalid_topics=True,
     )
     duplicate_ids = []
 
@@ -1337,6 +1387,8 @@ def create_article(
             if research_record.get("pipeline_contract_id") != pipeline_contract["contract_id"]:
                 raise ValueError("Research stage did not preserve the mandatory pipeline contract ID.")
         except Exception as error:
+            if _is_run_wide_pipeline_error(error):
+                raise
             _record_stage_failure(
                 topic_id, "research", error, checkpoint,
                 current_inputs, progress_path,
@@ -1420,6 +1472,8 @@ def create_article(
                 research_record,
             )
         except Exception as error:
+            if _is_run_wide_pipeline_error(error):
+                raise
             _record_stage_failure(
                 topic_id, "draft", error, checkpoint,
                 current_inputs, progress_path,
@@ -1462,6 +1516,7 @@ def create_article(
         saved_progress = load_progress(
             progress_path,
             include_content=False,
+            recover_invalid_topics=True,
         )
 
         def iter_existing_articles():
@@ -1615,6 +1670,8 @@ def create_article(
                     word_target=word_target,
                 )
             except Exception as error:
+                if _is_run_wide_pipeline_error(error):
+                    raise
                 # A failed repair must not crash the entire article run or
                 # accidentally approve the draft. Preserve the original/current
                 # article, record the failure, and continue to the normal
@@ -1851,6 +1908,8 @@ def create_article(
             expected_article_sha256=quality_result["article_sha256"],
         )
     except Exception as error:
+        if _is_run_wide_pipeline_error(error):
+            raise
         _record_stage_failure(
             topic_id, "quality_check", error, checkpoint,
             current_inputs, progress_path,
@@ -1873,6 +1932,8 @@ def create_article(
 
             validate_registration(registration, title)
         except Exception as error:
+            if _is_run_wide_pipeline_error(error):
+                raise
             _record_stage_failure(
                 topic_id, "registration", error, checkpoint,
                 current_inputs, progress_path,

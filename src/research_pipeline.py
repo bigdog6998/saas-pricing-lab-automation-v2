@@ -16,7 +16,13 @@ from urllib.parse import urlparse
 
 from .gemini_research import research, complete_research_readiness, complete_missing_evidence_sections
 from .research_policy import build_research_policy
-from .ai_controls import EmergencyStopError, assert_not_stopped
+from .ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped
+from .gemini_retry import (
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+)
+from .run_deadline import ArticleDeadlineExceeded
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .quotation_matching import quote_matches_source
 from .approved_sources import (
@@ -354,7 +360,7 @@ def _fetch_source_with_retry(requested_url, fetch_domains):
     for attempt in range(1, MAX_SOURCE_FETCH_ATTEMPTS + 1):
         try:
             return fetch_official_page(requested_url, fetch_domains)
-        except EmergencyStopError:
+        except (EmergencyStopError, ArticleDeadlineExceeded):
             raise
         except Exception as error:
             # Slow publishers get one retry, then discovery can move to
@@ -1303,7 +1309,7 @@ def research_official_source(
                 return "duplicate_request"
             attempted_requested_urls.add(canonical_requested_url)
             source = _fetch_source_with_retry(requested_url, fetch_domains)
-        except EmergencyStopError:
+        except (EmergencyStopError, ArticleDeadlineExceeded):
             raise
         except Exception as error:
             fetch_failure_count += 1
@@ -1439,7 +1445,14 @@ def research_official_source(
                 vendor_domains=normalized_vendor_domains,
             )
             discovery_report = getattr(discovered_urls, "report", {}) or {}
-        except EmergencyStopError:
+        except (
+            EmergencyStopError,
+            GeminiBudgetExceeded,
+            GeminiAuthenticationError,
+            GeminiConfigurationError,
+            GeminiRunUnavailableError,
+            ArticleDeadlineExceeded,
+        ):
             raise
         except Exception as error:
             # Discovery is an enhancement, not a reason to discard evidence
