@@ -1199,3 +1199,50 @@ def test_article_deadline_is_reported_as_a_topic_failure_and_can_continue(monkey
     result = job_runner.run_configured_job(json.dumps(valid_job()))
     assert result["status"] == "article_failed"
     assert result["failure_reason"] == "article_processing_timeout"
+
+def test_topic_at_maximum_attempt_count_is_held_for_manual_review(monkeypatch, tmp_path):
+    from src.progress_store import save_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+
+    job = valid_job()
+    path = tmp_path / "progress.json"
+    save_progress(
+        job["topic_id"],
+        [],
+        status="failed",
+        checkpoint_data={
+            "failure": {"attempt_count": job_runner.MAX_TOPIC_ATTEMPTS},
+            "pipeline_inputs": {
+                "title": job["title"],
+                "research_prompt": job["research_prompt"],
+                "source_url": job["source_url"],
+                "additional_source_urls": job.get("additional_source_urls", []),
+                "approved_domains": sorted(
+                    job_runner.expand_approved_domains(job["approved_domains"])
+                ),
+                "vendor_domains": sorted(job["vendor_domains"]),
+                "source_role_version": job_runner.SOURCE_ROLE_VERSION,
+                "discovery_policy_version": job_runner.DISCOVERY_POLICY_VERSION,
+                "primary_keyword": job["primary_keyword"],
+                "word_target": job["word_target"],
+                **pipeline_contract_inputs(job),
+            },
+        },
+        path=path,
+    )
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: pytest.fail("A topic at its attempt limit must not retry."),
+    )
+
+    result = job_runner.run_configured_job(
+        json.dumps([job]), progress_path=path
+    )
+    assert result["status"] == "queue_needs_review"
+    assert result["exhausted_topics"] == [job["topic_id"]]
