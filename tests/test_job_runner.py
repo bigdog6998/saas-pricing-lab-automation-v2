@@ -1314,3 +1314,20 @@ def test_live_wordpress_inventory_failure_stops_the_whole_run(monkeypatch):
     )
     with pytest.raises(WordPressInventoryError):
         job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+
+def test_article_queue_accepts_550_idea_capacity():
+    jobs = [
+        {
+            **valid_job(),
+            "topic_id": f"crm-pricing-{index}",
+            "title": f"CRM Vendor {index} Pricing Guide",
+            "primary_keyword": f"CRM Vendor {index} pricing",
+            "research_prompt": "Research official vendor pricing and product documentation. " * 25,
+        }
+        for index in range(550)
+    ]
+    raw = json.dumps(jobs)
+    assert len(raw.encode("utf-8")) <= job_runner.MAX_QUEUE_JSON_BYTES
+    assert len(job_runner.load_article_jobs(raw)) == 550
