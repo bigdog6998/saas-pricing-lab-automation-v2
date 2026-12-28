@@ -8,7 +8,7 @@ from . import config
 from .article_pipeline import create_article
 from .progress_store import DEFAULT_PATH, load_progress
 from .official_sources import normalize_approved_domains, validate_source_url
-from .research_pipeline import validate_topic_id
+from .research_pipeline import InsufficientResearchEvidenceError, validate_topic_id
 from .wordpress_publisher import create_wordpress_draft
 from .wordpress_live_publisher import create_wordpress_published_post
 from .topic_discovery import discover_comparison_jobs
@@ -449,6 +449,16 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
             **selected_job,
             progress_path=progress_path,
         )
+    except InsufficientResearchEvidenceError:
+        # Insufficient source evidence is an isolated topic failure. Preserve
+        # the evidence gate and let the scheduler try another validated idea.
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "insufficient_research_evidence",
+            "draft_created": False,
+            "published": False,
+        }
     except ValueError as error:
         # Isolate only this known per-article checkpoint-size failure. Other
         # validation, state, credential, and infrastructure errors remain fatal.
