@@ -447,7 +447,7 @@ def _record_article_failure(topic_id, job, reason, error, progress_path, started
     )
 
 
-def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None, persist_article_failures=False):
+def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None, persist_article_failures=False, article_timeout_seconds=None):
     """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
@@ -456,6 +456,14 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         raise ValueError("Article result handoff flag must be a boolean.")
     if not isinstance(persist_article_failures, bool):
         raise ValueError("Article failure persistence flag must be a boolean.")
+    if article_timeout_seconds is None:
+        article_timeout_seconds = MAX_ARTICLE_PROCESSING_SECONDS
+    if (
+        not isinstance(article_timeout_seconds, (int, float))
+        or isinstance(article_timeout_seconds, bool)
+        or article_timeout_seconds <= 0
+    ):
+        raise ValueError("Article timeout must be a positive number of seconds.")
     if include_article_result and (config.ALLOW_WORDPRESS_DRAFTS or config.ALLOW_AUTOPUBLISH):
         raise PermissionError("Article result handoff requires WordPress draft and publishing gates to remain disabled.")
 
@@ -571,7 +579,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
 
     article_started_at = datetime.now(timezone.utc)
     try:
-        with article_deadline(MAX_ARTICLE_PROCESSING_SECONDS):
+        with article_deadline(article_timeout_seconds):
             article_result = create_article(
                 **selected_job,
                 progress_path=progress_path,
