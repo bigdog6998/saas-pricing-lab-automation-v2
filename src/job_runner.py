@@ -439,13 +439,15 @@ def _record_article_failure(topic_id, job, reason, error, progress_path, started
     )
 
 
-def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None):
+def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, include_article_result=False, skip_topic_ids=None, persist_article_failures=False):
     """Run one queued article; live publishing requires both explicit production gates."""
     if not config.AUTOMATION_ENABLED:
         raise PermissionError("Article automation is disabled.")
 
     if not isinstance(include_article_result, bool):
         raise ValueError("Article result handoff flag must be a boolean.")
+    if not isinstance(persist_article_failures, bool):
+        raise ValueError("Article failure persistence flag must be a boolean.")
     if include_article_result and (config.ALLOW_WORDPRESS_DRAFTS or config.ALLOW_AUTOPUBLISH):
         raise PermissionError("Article result handoff requires WordPress draft and publishing gates to remain disabled.")
 
@@ -578,10 +580,11 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         # failure. Do not disguise them as a bad topic and continue spending.
         raise
     except ArticleDeadlineExceeded as error:
-        _record_article_failure(
-            selected_job["topic_id"], selected_job, "article_processing_timeout",
-            error, progress_path, article_started_at,
-        )
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "article_processing_timeout",
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
@@ -592,10 +595,11 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
     except InsufficientResearchEvidenceError as error:
         # Insufficient source evidence is an isolated topic failure. Preserve
         # the evidence gate and let the scheduler try another validated idea.
-        _record_article_failure(
-            selected_job["topic_id"], selected_job, "insufficient_research_evidence",
-            error, progress_path, article_started_at,
-        )
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "insufficient_research_evidence",
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
@@ -611,10 +615,11 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         else:
             # The selected topic itself may contain invalid or unusable inputs.
             reason = "article_processing_value_error"
-        _record_article_failure(
-            selected_job["topic_id"], selected_job, reason,
-            error, progress_path, article_started_at,
-        )
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, reason,
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
@@ -626,10 +631,11 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         # Any exception raised while processing this selected article is
         # isolated to that topic. The scheduler records the failure and tries
         # the next unused idea; research and quality gates are not relaxed.
-        _record_article_failure(
-            selected_job["topic_id"], selected_job, "article_processing_error",
-            error, progress_path, article_started_at,
-        )
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "article_processing_error",
+                error, progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
@@ -640,11 +646,12 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         }
 
     if not isinstance(article_result, dict):
-        _record_article_failure(
-            selected_job["topic_id"], selected_job, "invalid_article_pipeline_result",
-            TypeError("Article pipeline returned a non-object result."),
-            progress_path, article_started_at,
-        )
+        if persist_article_failures:
+            _record_article_failure(
+                selected_job["topic_id"], selected_job, "invalid_article_pipeline_result",
+                TypeError("Article pipeline returned a non-object result."),
+                progress_path, article_started_at,
+            )
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
