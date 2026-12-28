@@ -27,7 +27,7 @@ def _utc_datetime(value, field_name):
 
 def _article_digest(title, content):
     return hashlib.sha256(
-        title.encode("utf-8") + b"\\0" + content.encode("utf-8")
+        title.encode("utf-8") + b"\0" + content.encode("utf-8")
     ).hexdigest()
 
 
