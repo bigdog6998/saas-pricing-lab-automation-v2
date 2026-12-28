@@ -1365,21 +1365,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "klaviyo-pricing-start-free-with-email-sms-2a7445760dfe",
-    "title": "Klaviyo Pricing: Email, SMS Plans, and Usage Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Klaviyo Pricing: Email, SMS Plans, and Usage Limits. Category: marketing. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.klaviyo.com/pricing",
-    "additional_source_urls": [],
-    "approved_domains": [
-      "klaviyo.com"
-    ],
-    "vendor_domains": [
-      "klaviyo.com"
-    ],
-    "primary_keyword": "Klaviyo email SMS pricing",
-    "word_target": 2200
-  },
-  {
     "topic_id": "stripe-payments-pricing-and-fees-06cf8c113b82",
     "title": "Stripe Payments Pricing: Transaction Fees and Add-On Costs",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Stripe Payments Pricing: Transaction Fees and Add-On Costs. Category: finance-operations. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
