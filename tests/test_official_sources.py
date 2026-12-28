@@ -444,6 +444,42 @@ def test_extracts_readable_page_text(monkeypatch):
 
 
 
+def test_preserves_table_row_boundaries_in_readable_source_text(monkeypatch):
+    install_fake_fetch(
+        monkeypatch,
+        b"""
+        <html><body>
+          <table>
+            <tr><td>Core Seat</td><td>Professional subscriptions $50/month per seat.</td></tr>
+            <tr><td>Sales Seat</td><td>Sales Hub Professional functionality $100/month per seat.</td></tr>
+            <tr><td>Revenue Seat</td><td>Revenue Hub Professional functionality $95/month per seat.</td></tr>
+          </table>
+        </body></html>
+        """,
+    )
+
+    result = fetch_official_page(
+        "https://legal.hubspot.com/hubspot-product-and-services-catalog",
+        ["hubspot.com"],
+    )
+
+    assert "Core Seat" in result["content"]
+    assert "Sales Seat" in result["content"]
+    assert "Revenue Seat" in result["content"]
+    assert "Core Seat" in result["content"].splitlines()[0] or any(
+        "Core Seat" in line and "Sales Seat" not in line
+        for line in result["content"].splitlines()
+    )
+    assert any(
+        "Sales Seat" in line and "Core Seat" not in line
+        for line in result["content"].splitlines()
+    )
+    assert any(
+        "Revenue Seat" in line and "Sales Seat" not in line
+        for line in result["content"].splitlines()
+    )
+
+
 def test_rejects_readable_source_text_over_evidence_limit(monkeypatch):
     body = ("<html><body>" + ("pricing evidence " * 2000) + "</body></html>").encode()
     install_fake_fetch(monkeypatch, body)
