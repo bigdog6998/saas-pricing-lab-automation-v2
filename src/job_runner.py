@@ -23,6 +23,7 @@ from .gemini_retry import (
 from .run_deadline import ArticleDeadlineExceeded, article_deadline
 from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import InsufficientResearchEvidenceError, validate_topic_id
+from .wordpress_inventory import WordPressInventoryError
 from .wordpress_publisher import create_wordpress_draft
 from .wordpress_live_publisher import create_wordpress_published_post
 from .topic_discovery import discover_comparison_jobs
@@ -51,6 +52,9 @@ GLOBAL_PROGRESS_ERROR_PREFIXES = (
     "Progress content directory must not",
     "Progress lock path must not",
     "This topic has a quarantined progress record",
+    "A WordPress site URL is required.",
+    "WordPress inventory URL",
+    "WordPress inventory timeout",
 )
 REQUIRED_JOB_FIELDS = {
     "topic_id",
@@ -577,6 +581,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         GeminiAuthenticationError,
         GeminiConfigurationError,
         GeminiRunUnavailableError,
+        WordPressInventoryError,
         PermissionError,
     ):
         # These indicate a run-wide safety, billing, authentication, or service
