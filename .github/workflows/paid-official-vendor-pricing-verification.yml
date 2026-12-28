@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       batch_size:
-        description: "Maximum number of topic searches in this run (1–25)"
+        description: "Maximum number of topic searches in this run (1–500)"
         required: true
         type: number
         default: 20
