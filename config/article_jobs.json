@@ -2925,5 +2925,51 @@
     "additional_source_urls": [],
     "primary_keyword": "netlify pricing update introducing credit based plans",
     "word_target": 2200
+  },
+  {
+    "topic_id": "proconnect-tax-pricing-for-individuals-businesses-intuit-bf22afcdfe67",
+    "title": "Intuit Tax Software Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Intuit Tax Software Pricing: Plans, Costs, and Limits. Category: industry-specific. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://accountants.intuit.com/tax-software/tax-online/pricing/",
+    "approved_domains": [
+      "accountants.intuit.com",
+      "intuit.com"
+    ],
+    "vendor_domains": [
+      "intuit.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "proconnect tax pricing for individuals businesses intuit",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "juro-vs-oneflow-feature-comparison-pricing-and-alternatives-5378064a0dd6",
+    "title": "Juro vs Oneflow: Feature comparison, pricing and alternatives",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Juro vs Oneflow: Feature comparison, pricing and alternatives. Category: legal-contracts. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://juro.com/alternatives/oneflow",
+    "approved_domains": [
+      "juro.com"
+    ],
+    "vendor_domains": [
+      "juro.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "juro vs oneflow feature comparison pricing and alternatives",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "lms-pricing-how-much-does-a-learning-management-system-cost-billing-an-4c7441bc33c7",
+    "title": "LMS Pricing: How Much Does a Learning Management System Cost?Billing and invoices (Team plan) - 360Learning Supportfrictionless.360learning.comSign in - Equipe C&PCustom reports – 360Learning SupportSign in - postu.360learning.com",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for LMS Pricing: How Much Does a Learning Management System Cost?Billing and invoices (Team plan) - 360Learning Supportfrictionless.360learning.comSign in - Equipe C&PCustom reports – 360Learning SupportSign in - postu.360learning.com. Category: learning-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://360learning.com/blog/lms-pricing/",
+    "approved_domains": [
+      "360learning.com"
+    ],
+    "vendor_domains": [
+      "360learning.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "lms pricing how much does a learning management system cost billing and",
+    "word_target": 2200
   }
 ]

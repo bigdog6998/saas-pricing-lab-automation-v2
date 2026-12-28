@@ -19528,6 +19528,365 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-does-expert-full-service-cost-intuit-df89943c3901",
+      "title": "How much does Expert Full Service cost? - Intuit",
+      "primary_keyword": "how much does expert full service cost intuit",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T19:45:07.430185+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ttlc.intuit.com/turbotax-support/en-us/help-article/customer-full-service-product/much-full-service-cost/L4Oc0BDAm_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "proconnect-tax-pricing-for-individuals-businesses-intuit-bf22afcdfe67",
+      "title": "ProConnect Tax Pricing for Individuals & Businesses | Intuit ...",
+      "primary_keyword": "proconnect tax pricing for individuals businesses intuit",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T19:45:07.430185+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://accountants.intuit.com/tax-software/tax-online/pricing/"
+      ],
+      "official_source_urls": [
+        "https://accountants.intuit.com/tax-software/tax-online/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "office-365-enterprise-compare-plans-and-pricing-microsoft-com-320b6201ef62",
+      "title": "Office 365 Enterprise: Compare Plans and Pricing - microsoft.com",
+      "primary_keyword": "office 365 enterprise compare plans and pricing microsoft com",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T19:45:07.430185+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/enterprise/office-365-plans-and-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "kaspr-review-2027-features-pricing-and-alternatives-6126a40b7759",
+      "title": "Kaspr Review 2027: Features, Pricing and Alternatives",
+      "primary_keyword": "kaspr review 2027 features pricing and alternatives",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T19:45:16.933871+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pipeline.zoominfo.com/sales/kaspr"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "data-merge-for-pricing-tables-via-api-pandadoc-for-developers-6d53361f8395",
+      "title": "Data merge for pricing tables via API - PandaDoc for Developers",
+      "primary_keyword": "data merge for pricing tables via api pandadoc for developers",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:45:22.668816+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.pandadoc.com/changelog/data-merge-for-pricing-tables-via-api"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "juro-vs-oneflow-feature-comparison-pricing-and-alternatives-5378064a0dd6",
+      "title": "Juro vs Oneflow: Feature comparison, pricing and alternatives",
+      "primary_keyword": "juro vs oneflow feature comparison pricing and alternatives",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:45:22.668816+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://juro.com/alternatives/oneflow"
+      ],
+      "official_source_urls": [
+        "https://juro.com/alternatives/oneflow"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-set-default-case-specific-billing-rates-for-firm-e49327ee2139",
+      "title": "How to set default & case-specific billing rates for firm ...",
+      "primary_keyword": "how to set default case specific billing rates for firm",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:45:22.668816+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.lawpay.com/en/articles/9343145-how-to-set-default-case-specific-billing-rates-for-firm-employees"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-free-component-for-framer-61d7f2107010",
+      "title": "Pricing Plans — Free Component for Framer",
+      "primary_keyword": "pricing plans free component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/pricing-plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "premium-pricing-card-component-for-framer-5e8654853964",
+      "title": "Premium Pricing Card — Component for Framer",
+      "primary_keyword": "premium pricing card component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/premium-pricing-card/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "archived-free-plan-terms-fivetran-com-1d8ea1795e4f",
+      "title": "Archived Free Plan Terms - fivetran.com",
+      "primary_keyword": "archived free plan terms fivetran com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/legal/free-plan-terms-effective-date-march-2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-pricing-airbyte-docs-7824b461c551",
+      "title": "Billing and pricing | Airbyte Docs",
+      "primary_keyword": "billing and pricing airbyte docs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.airbyte.com/ai-agents/admin/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "convexdb-pricing-explained-plans-tiers-costs-7e2fb0496a6e",
+      "title": "ConvexDB Pricing Explained: Plans, Tiers & Costs",
+      "primary_keyword": "convexdb pricing explained plans tiers costs",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/data-engineering-resources/convexdb-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-capacity-based-pricing-at-airbyte-4ab99c56af84",
+      "title": "Enterprise Capacity-Based Pricing at Airbyte",
+      "primary_keyword": "enterprise capacity based pricing at airbyte",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/blog/introducing-capacity-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ibm-db2-pricing-2026-plans-tiers-costs-explained-6f6579510e51",
+      "title": "IBM Db2 Pricing 2026: Plans, Tiers & Costs Explained",
+      "primary_keyword": "ibm db2 pricing 2026 plans tiers costs explained",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:45:28.606253+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/ibm-db2-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "spaces-pricing-digitalocean-documentation-34a95f56e5ca",
+      "title": "Spaces Pricing | DigitalOcean Documentation",
+      "primary_keyword": "spaces pricing digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:45:35.098363+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/products/spaces/details/pricing/"
+      ],
+      "official_source_urls": [
+        "https://docs.digitalocean.com/products/spaces/details/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-strategies-for-your-saas-and-how-to-pick-one-589e7e889360",
+      "title": "Pricing Strategies for Your SaaS and How To Pick One",
+      "primary_keyword": "pricing strategies for your saas and how to pick one",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:45:47.918741+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://staging.custify.com/pricing-strategies-for-your-saas-and-how-to-pick-one"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-talentlms-subscription-plans-work-67ba8c714b8c",
+      "title": "How TalentLMS subscription plans work",
+      "primary_keyword": "how talentlms subscription plans work",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:47.918741+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.talentlms.com/hc/en-us/articles/9652402239516-How-TalentLMS-subscription-plans-work"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "set-your-product-pricing-guide-thinkific-a43b3d604e56",
+      "title": "Set Your Product Pricing (Guide) - Thinkific",
+      "primary_keyword": "set your product pricing guide thinkific",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:47.918741+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.thinkific.com/hc/en-us/articles/360030356354-Set-Your-Product-Pricing-Guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-price-an-online-course-a-creator-s-guide-teachablehomepage-lear-7043ad128e79",
+      "title": "How to Price an Online Course: A Creator's Guide - TeachableHomepage | learnqtC_ABAPD_2309 - SAP Certified Associate - Back-End Developer ...PEAK Basics I | Emergent Learning Academy",
+      "primary_keyword": "how to price an online course a creator s guide teachablehomepage learnqtc",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.teachable.com/blog/how-to-price-your-online-course"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "create-an-offer-checkout-page-with-different-pricing-28dfbb8f855b",
+      "title": "Create an offer checkout page with different pricing",
+      "primary_keyword": "create an offer checkout page with different pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.kajabi.com/en/articles/17174643-create-an-offer-checkout-page-with-different-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lms-pricing-how-much-does-a-learning-management-system-cost-billing-an-4c7441bc33c7",
+      "title": "LMS Pricing: How Much Does a Learning Management System Cost?Billing and invoices (Team plan) - 360Learning Supportfrictionless.360learning.comSign in - Equipe C&PCustom reports – 360Learning SupportSign in - postu.360learning.com",
+      "primary_keyword": "lms pricing how much does a learning management system cost billing and",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://360learning.com/blog/lms-pricing/"
+      ],
+      "official_source_urls": [
+        "https://360learning.com/blog/lms-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-and-invoices-team-plan-360learning-support-955997bcb74d",
+      "title": "Billing and invoices (Team plan) - 360Learning Support",
+      "primary_keyword": "billing and invoices team plan 360learning support",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.360learning.com/hc/en-us/articles/204171529-Billing-and-invoices-Team-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "litmos-plans-pricing-lms-plans-05ca5862d42d",
+      "title": "Litmos Plans & Pricing | LMS Plans",
+      "primary_keyword": "litmos plans pricing lms plans",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.litmos.com/plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lms-migration-cost-15-line-items-your-vendor-s-proposal-447b67e3e444",
+      "title": "LMS Migration Cost: 15 Line Items Your Vendor’s Proposal ...",
+      "primary_keyword": "lms migration cost 15 line items your vendor s proposal",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.litmos.com/blog/articles/lms-migration-cost/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-your-postman-ai-credits-postman-docs-0e5a436de188",
+      "title": "Manage your Postman AI credits | Postman Docs",
+      "primary_keyword": "manage your postman ai credits postman docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learning.postman.com/docs/billing/agent-mode-usage/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-analytics-metering-billing-kong-docs-fa5010b5d28c",
+      "title": "Cost Analytics - Metering & Billing | Kong Docs",
+      "primary_keyword": "cost analytics metering billing kong docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/metering-and-billing/cost-analytics/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mulesoft-products-and-licensing-mulesoft-developers-d3f0a94f01d3",
+      "title": "MuleSoft Products and Licensing - MuleSoft Developers",
+      "primary_keyword": "mulesoft products and licensing mulesoft developers",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:45:53.693515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.mulesoft.com/mulesoft-products-and-licensing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
