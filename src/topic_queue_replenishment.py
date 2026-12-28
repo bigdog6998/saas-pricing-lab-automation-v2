@@ -13,7 +13,7 @@ from .job_runner import (
 from .topic_manager import find_topic_overlaps
 
 
-DEFAULT_QUEUE_TARGET = 550
+DEFAULT_QUEUE_TARGET = 500
 
 GENERIC_KEYWORD_TERMS = {
     "a", "an", "and", "best", "compare", "comparison", "explained",
