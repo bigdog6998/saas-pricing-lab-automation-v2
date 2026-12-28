@@ -123,3 +123,21 @@ def test_diagnostics_detect_missing_external_article_content(tmp_path):
     assert result["healthy"] is False
     assert result["progress_store_available"] is False
     assert result["errors"][0]["code"] == "progress_store_unreadable"
+
+def test_diagnostics_quarantine_one_malformed_topic_without_failing_global_state(tmp_path):
+    progress_path = tmp_path / "progress.json"
+    topics_path = tmp_path / "topics.json"
+    progress_path.write_text(json.dumps({
+        "version": 1,
+        "topics": {
+            "good-topic": {"status": "completed", "completed_steps": ["research"]},
+            "bad-topic": {"status": "unknown", "completed_steps": []},
+        },
+    }), encoding="utf-8")
+    topics_path.write_text(json.dumps({"version": 1, "topics": {}}), encoding="utf-8")
+
+    result = run_diagnostics(progress_path, topics_path)
+    assert result["healthy"] is True
+    assert result["saved_topic_count"] == 1
+    assert result["quarantined_topic_ids"] == ["bad-topic"]
+    assert result["warnings"][0]["code"] == "individual_topic_records_quarantined"
