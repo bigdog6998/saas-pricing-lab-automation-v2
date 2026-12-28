@@ -403,7 +403,7 @@ def run_scheduled_release(
         }
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(
-            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
