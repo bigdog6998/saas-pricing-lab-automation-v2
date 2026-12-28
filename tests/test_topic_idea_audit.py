@@ -44,8 +44,8 @@ def test_audit_log_compacts_existing_pretty_history_when_appending(tmp_path):
     )
 
     compact_size = path.stat().st_size
-    expected_compact = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\\n"
-    expected_pretty = json.dumps(updated, indent=2, ensure_ascii=False) + "\\n"
+    expected_compact = json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n"
+    expected_pretty = json.dumps(updated, indent=2, ensure_ascii=False) + "\n"
     assert compact_size == len(expected_compact.encode("utf-8"))
     assert compact_size < len(expected_pretty.encode("utf-8"))
     assert len(updated["events"]) == 3
