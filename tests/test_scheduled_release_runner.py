@@ -117,7 +117,7 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: calls.append(kwargs))
     result = runner.prepare_scheduled_release()
     assert result["queue_size"] == 120
-    assert result["queue_capacity"] == 130
+    assert result["queue_capacity"] == 550
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
@@ -460,3 +460,65 @@ def test_preflight_counts_only_completed_articles_with_verified_content_and_qual
     assert result["already_reviewed"] == 1
     assert result["already_reviewed_topic_ids"] == [jobs[0]["topic_id"]]
     assert result["invalid_completed_topic_ids"] == [jobs[1]["topic_id"]]
+
+
+
+@pytest.mark.parametrize("depth,expected", [(0, True), (runner.MAX_CONTINUATION_DEPTH, False)])
+def test_runtime_limit_returns_checkpoint_and_only_authorizes_bounded_continuation(
+    monkeypatch, tmp_path, depth, expected
+):
+    jobs = [_job(0)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.setenv("SPL_CONTINUATION_APPROVED", "true")
+    monkeypatch.setenv("SPL_CONTINUATION_DEPTH", str(depth))
+    monkeypatch.setenv("GITHUB_RUN_ID", "987654")
+    ticks = iter([100.0, 101.0])
+    monkeypatch.setattr(runner.time, "monotonic", lambda: next(ticks))
+    monkeypatch.setattr(runner, "MAX_GENERATION_RUNTIME_SECONDS", 0.5)
+    monkeypatch.setattr(runner, "REPORT_PATH", tmp_path / "artifacts" / "report.json")
+    generated = []
+    monkeypatch.setattr(
+        runner.job_runner, "run_configured_job",
+        lambda **kwargs: generated.append(kwargs),
+    )
+
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: pytest.fail("WordPress must not be contacted before generation completes"),
+    )
+
+    assert report["result"] == "stopped_runtime_limit"
+    assert report["stop_reason"] == "overall_generation_deadline_reached"
+    assert report["continuation_requested"] is expected
+    assert report["continuation_approved"] is True
+    assert report["continuation_depth"] == depth
+    assert report["continuation_source_run_id"] == "987654"
+    assert report["articles_passing_review"] == 0
+    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert generated == []
+    persisted = json.loads((tmp_path / "artifacts" / "report.json").read_text(encoding="utf-8"))
+    assert persisted == report
+
+
+def test_preflight_accepts_up_to_550_ideas_without_paid_calls_or_wordpress(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(550)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    monkeypatch.setenv("AUTOMATION_ENABLED", "false")
+    monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
+    result = runner.prepare_scheduled_release()
+    assert result["queue_size"] == 550
+    assert result["queue_capacity"] == 550
+    assert result["idea_shortfall"] == 0
+    assert result["paid_model_calls"] == 0
+    assert result["wordpress_actions"] == 0
+
+
+def test_preflight_rejects_idea_queue_over_550(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(551)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    monkeypatch.setenv("AUTOMATION_ENABLED", "false")
+    monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
+    with pytest.raises(RuntimeError, match="between 1 and 550"):
+        runner.prepare_scheduled_release()
