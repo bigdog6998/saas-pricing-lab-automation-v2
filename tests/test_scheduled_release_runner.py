@@ -407,7 +407,7 @@ def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch,
     assert report["total_posts_scheduled"] == 120
 
 
-def test_short_queue_schedules_only_available_passing_articles(monkeypatch, tmp_path):
+def test_short_queue_with_fewer_than_120_articles_never_schedules_partial_release(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(118)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
     _set_live_environment(monkeypatch)
@@ -452,11 +452,13 @@ def test_short_queue_schedules_only_available_passing_articles(monkeypatch, tmp_
         now=datetime.now(timezone.utc).replace(microsecond=0),
     )
     assert len(calls) == 118
-    assert len(client.calls) == 118
+    assert len(client.calls) == 0
     assert report["articles_passing_review"] == 118
     assert report["articles_shortfall"] == 2
-    assert report["total_posts_scheduled"] == 118
-    assert report["result"] == "scheduled_with_skips"
+    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert report["continuation_requested"] is False
+    assert report["result"] == "stopped_queue_exhausted"
+    assert not (tmp_path / "calendar.json").exists()
 
 
 def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypatch):
