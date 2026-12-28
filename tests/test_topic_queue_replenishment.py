@@ -86,12 +86,15 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
         for i in range(120)
     ]
-    candidate = job("vendor-120", "Qzx120 Mnr120 Pricing Guide", "Qzx120 Mnr120 pricing")
+    candidates = [
+        job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
+        for i in range(120, 130)
+    ]
     result = replenish_queue(
-        current, [candidate], topics, progress, target_size=121
+        current, candidates, topics, progress, target_size=130
     )
-    assert len(result["jobs"]) == 121
-    assert len(result["added"]) == 1
+    assert len(result["jobs"]) == 130
+    assert len(result["added"]) == 10
     assert result["target_reached"] is True
 
 def test_replenishment_rejects_invalid_target():
