@@ -15160,6 +15160,950 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-questions-4e0f7279dfd3",
+      "title": "Billing Questions",
+      "primary_keyword": "billing questions",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:58:56.431537+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.gladly.com/docs/billing-questions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tidio-faq-features-billing-security-and-integrations-7732508f9e97",
+      "title": "Tidio FAQ: Features, Billing, Security, and Integrations",
+      "primary_keyword": "tidio faq features billing security and integrations",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:58:56.431537+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.tidio.com/faq/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-subscription-faq-tidio-help-center-a087797fb66b",
+      "title": "Billing and subscription FAQ | Tidio Help Center",
+      "primary_keyword": "billing and subscription faq tidio help center",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:58:56.431537+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.tidio.com/articles/billing-faq/"
+      ],
+      "official_source_urls": [
+        "https://help.tidio.com/articles/billing-faq/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "lyro-ai-customer-service-agent-for-better-cx-free-trial-67a255bc49e8",
+      "title": "Lyro - AI Customer Service Agent for Better CX (Free Trial)",
+      "primary_keyword": "lyro ai customer service agent for better cx free trial",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:58:56.431537+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.tidio.com/ai-agent/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "getting-started-with-the-free-plan-crisp-knowledge-base-ad15c8fe4b04",
+      "title": "Getting started with the Free plan | Crisp Knowledge Base",
+      "primary_keyword": "getting started with the free plan crisp knowledge base",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:58:56.431537+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.crisp.chat/en/article/getting-started-with-the-free-plan-1rjhsh5/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ada-ai-customer-service-pricing-434808c9b2f0",
+      "title": "Ada AI customer service pricing",
+      "primary_keyword": "ada ai customer service pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ada.cx/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "crowdstrike-security-pricing-1f6263c567b1",
+      "title": "CrowdStrike security pricing",
+      "primary_keyword": "crowdstrike security pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crowdstrike.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "snyk-developer-security-pricing-57d4e42bed39",
+      "title": "Snyk developer security pricing",
+      "primary_keyword": "snyk developer security pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://snyk.io/plans"
+      ],
+      "official_source_urls": [
+        "https://snyk.io/plans/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "wiz-cloud-security-pricing-655dc4af2d7d",
+      "title": "Wiz cloud security pricing",
+      "primary_keyword": "wiz cloud security pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://wiz.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lacework-cloud-security-pricing-6cae38459cf2",
+      "title": "Lacework cloud security pricing",
+      "primary_keyword": "lacework cloud security pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lacework.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-sales-pricing-calculator-and-strategy-template-hubspot-ca92ecec1318",
+      "title": "Free Sales Pricing Calculator and Strategy Template ... - HubSpot",
+      "primary_keyword": "free sales pricing calculator and strategy template hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://offers.hubspot.com/sales-pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-pricing-meeting-a-range-of-customers-at-prices-that-3051b8f6d18f",
+      "title": "Tiered Pricing: Meeting a Range of Customers at Prices That ...",
+      "primary_keyword": "tiered pricing meeting a range of customers at prices that",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.hubspot.com/sales/tiered-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "hubspot-credits-pricing-usage-and-spend-limits-490398525fca",
+      "title": "HubSpot Credits | Pricing, Usage, and Spend Limits",
+      "primary_keyword": "hubspot credits pricing usage and spend limits",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T11:59:02.727860+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/products/artificial-intelligence/credits"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zoho-expense-management-pricing-25b7edaacb63",
+      "title": "Zoho expense management pricing",
+      "primary_keyword": "zoho expense management pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T11:59:09.232928+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://zoho.com/expense/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/expense/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mailchimp-official-email-marketing-pricing-a393920639cb",
+      "title": "Mailchimp official email marketing pricing",
+      "primary_keyword": "mailchimp official email marketing pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T11:59:09.232928+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/pricing/marketing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zapier-official-automation-pricing-tasks-and-limits-16b108a1a516",
+      "title": "Zapier official automation pricing tasks and limits",
+      "primary_keyword": "zapier official automation pricing tasks and limits",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T11:59:09.232928+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://zapier.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "twilio-sendgrid-email-pricing-76a019cdbd4f",
+      "title": "Twilio SendGrid email pricing",
+      "primary_keyword": "twilio sendgrid email pricing",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T11:59:09.232928+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://twilio.com/en-us/sendgrid/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adobe-acrobat-business-pricing-2177eefb7802",
+      "title": "Adobe Acrobat business pricing",
+      "primary_keyword": "adobe acrobat business pricing",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://adobe.com/acrobat/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "semrush-marketing-platform-pricing-tiers-c3d82ee6cfab",
+      "title": "Semrush marketing platform pricing tiers",
+      "primary_keyword": "semrush marketing platform pricing tiers",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://semrush.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/pricing/seo-ai-search/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "intercom-customer-service-pricing-a119242ffc8d",
+      "title": "Intercom customer service pricing",
+      "primary_keyword": "intercom customer service pricing",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://intercom.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshsales-suite-pricing-plans-freshsales-suite-freshworks-2aa131d5abb8",
+      "title": "Freshsales Suite Pricing & Plans | Freshsales Suite - Freshworks",
+      "primary_keyword": "freshsales suite pricing plans freshsales suite freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/crm/suite/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshservice-itam-on-premises-by-freshworks-pricing-4e744a2301b7",
+      "title": "Freshservice ITAM On-premises by Freshworks | Pricing",
+      "primary_keyword": "freshservice itam on premises by freshworks pricing",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshservice/itam/on-premises/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "phone-system-call-center-software-freshcaller-pricing-0934beefd121",
+      "title": "Phone System & Call Center Software | Freshcaller Pricing ...",
+      "primary_keyword": "phone system call center software freshcaller pricing",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.freshworks.com/freshcaller-cloud-pbx/pricing/compare/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-servicenow-c5b9a10754fd",
+      "title": "Pricing - ServiceNow",
+      "primary_keyword": "pricing servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/uk/lpgp/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-servicenow-licensing-packaging-tiers-4ca2e0569548",
+      "title": "Understanding ServiceNow Licensing Packaging Tiers ...",
+      "primary_keyword": "understanding servicenow licensing packaging tiers",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/architect-articles/understanding-servicenow-licensing-packaging-tiers-standard/ta-p/3532073"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "itom-ot-su-licensing-and-subscriptions-product-servicenow-3619a97eb6d9",
+      "title": "ITOM/OT SU Licensing and subscriptions - Product ... - ServiceNow",
+      "primary_keyword": "itom ot su licensing and subscriptions product servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB1844166"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "about-servicenow-licensing-guide-servicenow-community-54f2e6b10df1",
+      "title": "About ServiceNow Licensing Guide - ServiceNow Community",
+      "primary_keyword": "about servicenow licensing guide servicenow community",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/servicenow-ai-platform-articles/about-servicenow-licensing-guide/ta-p/3512215"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "guide-to-servicenow-s-licensing-change-april-2026-cac402eb86ff",
+      "title": "Guide to ServiceNow's Licensing change April 2026",
+      "primary_keyword": "guide to servicenow s licensing change april 2026",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/servicenow-ai-platform-articles/guide-to-servicenow-s-licensing-change-april-2026/ta-p/3610010"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "itsm-licensing-in-april-2026-foundation-advanced-487e79ab7876",
+      "title": "ITSM Licensing in April 2026: Foundation, Advanced ...",
+      "primary_keyword": "itsm licensing in april 2026 foundation advanced",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T11:59:14.251182+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/itsm-articles/itsm-licensing-in-april-2026-foundation-advanced-and-prime-in/ta-p/3544380"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "trinet-vs-gusto-compare-pricing-product-features-and-more-aa26012d167d",
+      "title": "TriNet vs Gusto: Compare Pricing, Product Features and More ...",
+      "primary_keyword": "trinet vs gusto compare pricing product features and more",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/product/compare/gusto-vs-trinet"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "5-step-simple-service-pricing-strategy-for-beginners-and-1e676a173a5e",
+      "title": "5-Step Simple Service Pricing Strategy for Beginners (And ...",
+      "primary_keyword": "5 step simple service pricing strategy for beginners and",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/resources/articles/business-finance/pricing-services"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "recurring-pricing-models-stripe-documentation-fa21295d84cc",
+      "title": "Recurring pricing models | Stripe Documentation",
+      "primary_keyword": "recurring pricing models stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/products-prices/pricing-models"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "set-up-tiered-pricing-stripe-documentation-235a27dec010",
+      "title": "Set up tiered pricing | Stripe Documentation",
+      "primary_keyword": "set up tiered pricing stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pay-per-use-pricing-a-practical-guide-for-businesses-stripe-643cd0dbf1ca",
+      "title": "Pay-Per-Use Pricing: A Practical Guide for Businesses | Stripe",
+      "primary_keyword": "pay per use pricing a practical guide for businesses stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/pay-per-use-pricing"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/resources/more/pay-per-use-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "subscription-pricing-which-model-is-the-right-one-stripe-9eecdfbedc5e",
+      "title": "Subscription Pricing: Which Model Is the Right One? | Stripe",
+      "primary_keyword": "subscription pricing which model is the right one stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/subscription-pricing-models-a-guide-for-businesses"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/resources/more/subscription-pricing-models-a-guide-for-businesses"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "stripe-billing-recurring-payments-subscription-solutions-9fdc573a1d42",
+      "title": "Stripe Billing | Recurring Payments & Subscription Solutions",
+      "primary_keyword": "stripe billing recurring payments subscription solutions",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://pay.stripe.com/billing/usage-based-billing"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "products-and-price-stripe-documentation-700d28f2cd2d",
+      "title": "Products and price | Stripe Documentation",
+      "primary_keyword": "products and price stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/products-prices"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "model-usage-based-pricing-stripe-documentation-041e7fd00339",
+      "title": "Model usage-based pricing | Stripe Documentation",
+      "primary_keyword": "model usage based pricing stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-volume-and-stairstep-pricing-recurly-documentation-d41a3f304df0",
+      "title": "Tiered, volume and stairstep pricing - Recurly Documentation",
+      "primary_keyword": "tiered volume and stairstep pricing recurly documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/-tiered-stairstep-and-volume-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/-tiered-stairstep-and-volume-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "quantity-based-pricing-recurly-documentation-df60656dc7e4",
+      "title": "Quantity-based pricing - Recurly Documentation",
+      "primary_keyword": "quantity based pricing recurly documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/quantity-based-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/quantity-based-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "announcing-3-new-quantity-based-pricing-models-recurly-inc-bce6aaa905b1",
+      "title": "Announcing 3 New Quantity-Based Pricing Models - Recurly, Inc.",
+      "primary_keyword": "announcing 3 new quantity based pricing models recurly inc",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/recurly-announces-three-new-quantity-based-pricing-models/"
+      ],
+      "official_source_urls": [
+        "https://recurly.com/blog/recurly-announces-three-new-quantity-based-pricing-models/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "usage-based-pricing-guide-3864737c5797",
+      "title": "Usage-based pricing guide",
+      "primary_keyword": "usage based pricing guide",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/usage-based-pricing-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-models-recurly-documentation-adb62a69538c",
+      "title": "Pricing models - Recurly Documentation",
+      "primary_keyword": "pricing models recurly documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/billing-models"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/billing-models"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "tiered-stairstep-and-volume-pricing-0e98901fd693",
+      "title": "Tiered, stairstep and volume pricing",
+      "primary_keyword": "tiered stairstep and volume pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2021-02-25/docs/-tiered-stairstep-and-volume-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quantity-based-pricing-8392f36c8b36",
+      "title": "Quantity-based pricing",
+      "primary_keyword": "quantity based pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/quantity-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mtu-billing-mixpanel-ed82dd8cd4a5",
+      "title": "MTU billing - Mixpanel",
+      "primary_keyword": "mtu billing mixpanel",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mixpanel.com/docs/pricing/legacy-mtu-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monthly-tracked-users-mtus-billing-guide-amplitude-docsamplitudeproduc-7731b8fef21e",
+      "title": "Monthly tracked users (MTUs) billing guide | Amplitude DocsAmplitudeProduct AnalyticsAmplitude Brings Full Power of Digital Analytics to Every ...Platform Overview | Unlock Customer Understanding with the #1 ...Amplitude: Digital Analytics Platform for User Acquisition Growth",
+      "primary_keyword": "monthly tracked users mtus billing guide amplitude docsamplitudeproduct analyticsamplitude brings full power",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:00:14.144769+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.amplitude.com/docs/admin/billing-use/mtu-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cost-billing-snowflake-documentation-bec84764da26",
+      "title": "Cost & billing | Snowflake Documentation",
+      "primary_keyword": "cost billing snowflake documentation",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/guides-overview-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "5-things-you-can-do-with-the-snowflake-pricing-calculator-3f33765303d2",
+      "title": "5 Things You Can Do with the Snowflake Pricing Calculator",
+      "primary_keyword": "5 things you can do with the snowflake pricing calculator",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/blog/pricing-calculator-guide/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-contact-sales-snowflake-668401e839a0",
+      "title": "Pricing Calculator - Contact Sales - Snowflake",
+      "primary_keyword": "pricing calculator contact sales snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/pricing-options/calculator/contact-sales/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "azure-databricks-pricing-databricks-88c2711c4a1e",
+      "title": "Azure Databricks Pricing | Databricks",
+      "primary_keyword": "azure databricks pricing databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/azure-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-pricing-by-databricks-databricks-22d5567dd970",
+      "title": "AWS Pricing by Databricks | Databricks",
+      "primary_keyword": "aws pricing by databricks databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/aws-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-system-table-reference-databricks-on-aws-49b971455732",
+      "title": "Pricing system table reference - Databricks on AWS",
+      "primary_keyword": "pricing system table reference databricks on aws",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.databricks.com/aws/en/admin/system-tables/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "databricks-lakebase-cost-calculation-with-system-tables-9d5476af3b31",
+      "title": "Databricks Lakebase Cost Calculation with System Tables ...",
+      "primary_keyword": "databricks lakebase cost calculation with system tables",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.databricks.com/t5/lakebase-blogs/partner-databricks-lakebase-costing-compute-storage-amp-reusable/ba-p/127945"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "solved-databricks-all-purpose-compute-pricing-databricks-897d3741b1da",
+      "title": "Solved: Databricks All-purpose compute Pricing - Databricks ...",
+      "primary_keyword": "solved databricks all purpose compute pricing databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.databricks.com/t5/administration-architecture/databricks-all-purpose-compute-pricing/td-p/101172"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "genie-cost-and-budgets-faq-databricks-on-aws-409f0661da55",
+      "title": "Genie cost and budgets FAQ | Databricks on AWS",
+      "primary_keyword": "genie cost and budgets faq databricks on aws",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.databricks.com/aws/en/genie/genie-cost-budgets-faq"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "saas-pricing-in-the-value-era-why-flexible-infrastructure-be4bbb86a923",
+      "title": "SaaS Pricing in the Value Era: Why Flexible Infrastructure ...",
+      "primary_keyword": "saas pricing in the value era why flexible infrastructure",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/value-era-saas-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-only-guide-you-ll-ever-need-to-saas-pricing-models-5fbf5a32f942",
+      "title": "The Only Guide You'll Ever Need to SaaS Pricing Models",
+      "primary_keyword": "the only guide you ll ever need to saas pricing models",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/saas-pricing-models-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "state-of-usage-based-pricing-2025-report-metronome-com-f0d2daccc52a",
+      "title": "State of Usage-Based Pricing 2025 Report - metronome.com",
+      "primary_keyword": "state of usage based pricing 2025 report metronome com",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://metronome.com/state-of-usage-based-pricing-2025"
+      ],
+      "official_source_urls": [
+        "https://metronome.com/state-of-usage-based-pricing-2025"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ai-pricing-in-practice-2025-field-report-from-leading-saas-b61b3657dcb0",
+      "title": "AI Pricing in Practice: 2025 Field Report from Leading SaaS ...",
+      "primary_keyword": "ai pricing in practice 2025 field report from leading saas",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/ai-pricing-in-practice-2025-field-report-from-leading-saas-teams"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-proven-playbook-for-shifting-to-usage-based-pricing-a91a72d8bf8c",
+      "title": "The Proven Playbook for Shifting to Usage-Based Pricing",
+      "primary_keyword": "the proven playbook for shifting to usage based pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/the-proven-playbook-for-shifting-to-usage-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "2026-trends-from-cataloging-50-ai-pricing-models-db0ca8d06251",
+      "title": "2026 Trends From Cataloging 50+ AI Pricing Models",
+      "primary_keyword": "2026 trends from cataloging 50 ai pricing models",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/2026-trends-from-cataloging-50-ai-pricing-models"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cloudflare-containers-docs-1e6b7451c95b",
+      "title": "Pricing · Cloudflare Containers docs",
+      "primary_keyword": "pricing cloudflare containers docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/containers/platform/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cloudflare-r2-pricing-calculator-1e794d34ebd9",
+      "title": "Cloudflare R2 - Pricing Calculator",
+      "primary_keyword": "cloudflare r2 pricing calculator",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://r2-calculator.cloudflare.com/en/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "limits-pricing-cloudflare-workers-docs-6794ccb379d6",
+      "title": "Limits & pricing · Cloudflare Workers docs",
+      "primary_keyword": "limits pricing cloudflare workers docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/"
+      ],
+      "official_source_urls": [
+        "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mpsa-pricing-microsoft-learn-fcfaf65f6641",
+      "title": "MPSA pricing | Microsoft Learn",
+      "primary_keyword": "mpsa pricing microsoft learn",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/pricing/mpsa-pricing-and-billing"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/volume-licensing-central/learning/pricing/mpsa-pricing-and-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "change-pricing-tier-for-log-analytics-workspace-azure-baee82e6ee11",
+      "title": "Change pricing tier for Log Analytics workspace - Azure ...",
+      "primary_keyword": "change pricing tier for log analytics workspace azure",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/change-pricing-tier"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-a-savings-plan-discount-is-applied-microsoft-cost-8ebe0b67e879",
+      "title": "How a savings plan discount is applied - Microsoft Cost ...",
+      "primary_keyword": "how a savings plan discount is applied microsoft cost",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/discount-application"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "optimize-costs-with-a-prepurchase-plan-microsoft-sentinel-a1b96242d3b3",
+      "title": "Optimize Costs with a Prepurchase Plan - Microsoft Sentinel",
+      "primary_keyword": "optimize costs with a prepurchase plan microsoft sentinel",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/sentinel/billing-pre-purchase-plan"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/sentinel/billing-pre-purchase-plan"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "terms-in-your-enterprise-agreement-price-sheet-azure-422cfaa945a3",
+      "title": "Terms in your Enterprise Agreement price sheet - Azure ...",
+      "primary_keyword": "terms in your enterprise agreement price sheet azure",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T12:01:41.286497+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/ea-understand-pricesheet"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
