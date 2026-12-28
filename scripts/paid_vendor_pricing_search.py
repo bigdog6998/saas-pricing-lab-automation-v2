@@ -39,6 +39,7 @@ AUDIT_PATH = Path("data/topic_idea_audit.json")
 OUTPUT_PATH = Path("artifacts/paid_vendor_pricing_candidates.json")
 MAX_BATCH_SIZE = 25
 SEARCH_COOLDOWN = timedelta(days=7)
+GENERIC_VENDOR_ALIASES = {"cloud"}
 
 
 def _vendor_roots_for_idea(idea):
@@ -47,7 +48,10 @@ def _vendor_roots_for_idea(idea):
     explicit = {
         normalize_hostname(domain)
         for domain, aliases in VENDOR_DOMAIN_BRAND_ALIASES.items()
-        if _matching_vendor_terms(aliases, topic_text)
+        if _matching_vendor_terms(
+            {term for term in aliases if term.casefold() not in GENERIC_VENDOR_ALIASES},
+            topic_text,
+        )
     }
     if explicit:
         return sorted(explicit)
@@ -55,7 +59,11 @@ def _vendor_roots_for_idea(idea):
     matches = set()
     for domain in KNOWN_VENDOR_PUBLISHER_DOMAINS:
         root = normalize_hostname(domain)
-        if _matching_vendor_terms(vendor_brand_terms(root), topic_text):
+        if _matching_vendor_terms(
+            {term for term in vendor_brand_terms(root)
+             if term.casefold() not in GENERIC_VENDOR_ALIASES},
+            topic_text,
+        ):
             matches.add(root)
     return sorted(matches)
 
