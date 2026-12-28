@@ -246,6 +246,71 @@ def test_quality_failure_is_skipped_but_119_articles_are_not_scheduled(monkeypat
     assert report_path.is_file()
 
 
+
+def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calendar(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(550)]
+    progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    completed_ids = [job["topic_id"] for job in jobs[:119]]
+    records = {
+        topic_id: {"status": "completed", "completed_steps": []}
+        for topic_id in completed_ids
+    }
+    records.update({
+        job["topic_id"]: {
+            "status": "failed",
+            "completed_steps": [],
+            "checkpoint_data": {
+                "failure": {"attempt_count": runner.job_runner.MAX_TOPIC_ATTEMPTS}
+            },
+        }
+        for job in jobs[119:]
+    })
+    monkeypatch.setattr(
+        runner,
+        "_prepare_state",
+        lambda target: {
+            "queue_size": 550,
+            "already_reviewed": 119,
+            "already_reviewed_topic_ids": completed_ids,
+            "manual_review_topic_ids": [],
+            "invalid_completed_topic_ids": [],
+            "already_published_topic_ids": [],
+            "quarantined_topic_ids": [],
+        },
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_progress",
+        lambda *args, **kwargs: {"version": 1, "topics": records},
+    )
+    monkeypatch.setattr(
+        runner.job_runner,
+        "run_configured_job",
+        lambda **kwargs: {"status": "queue_empty"},
+    )
+    report_path = tmp_path / "artifacts" / "report.json"
+    schedule_path = tmp_path / "calendar.json"
+    monkeypatch.setattr(runner, "REPORT_PATH", report_path)
+
+    report = runner.run_scheduled_release(
+        progress_path=progress_path,
+        schedule_path=schedule_path,
+        client_factory=lambda: pytest.fail("WordPress must not be contacted for a partial release"),
+    )
+
+    assert report["result"] == "stopped_queue_exhausted"
+    assert report["articles_passing_review"] == 119
+    assert report["articles_shortfall"] == 1
+    assert report["ideas_unattempted_total"] == 0
+    assert report["ideas_retryable_failed_total"] == 0
+    assert report["continuation_requested"] is False
+    assert report["wordpress_posts_scheduled_this_run"] == 0
+    assert not schedule_path.exists()
+    assert report_path.is_file()
+
+
+
 def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(130)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
