@@ -31,9 +31,9 @@ VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
 
 QUALIFIED_PRICE_PATTERNS = (
-    ("price_range", re.compile(r"(?i)\\$?\\s*\\d[\\d,.]*\\s*(?:-|–|—|to)\\s*\\$?\\s*\\d[\\d,.]*")),
-    ("starting_price", re.compile(r"(?i)\\b(?:starting at|starts at|start at|starting from|from as little as|as low as|from)\\b")),
-    ("conditional_price", re.compile(r"(?i)\\b(?:depending on|based on|varies by|varies with|may be higher|up to)\\b")),
+    ("price_range", re.compile(r"(?i)\$?\s*\d[\d,.]*\s*(?:-|–|—|to)\s*\$?\s*\d[\d,.]*")),
+    ("starting_price", re.compile(r"(?i)\b(?:starting at|starts at|start at|starting from|from as little as|as low as|from)\b")),
+    ("conditional_price", re.compile(r"(?i)\b(?:depending on|based on|varies by|varies with|may be higher|up to)\b")),
 )
 
 
@@ -174,7 +174,7 @@ def _records(record):
         if (
             not raw_url
             or any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in raw_url)
-            or "\\" in raw_url
+            or "\" in raw_url
         ):
             raise ValueError("Source review requires a well-formed HTTPS source URL.")
         try:
