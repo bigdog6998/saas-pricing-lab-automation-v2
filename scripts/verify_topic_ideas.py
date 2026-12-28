@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 from src.approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, vendor_brand_terms
 from src.official_sources import normalize_hostname
-from src.topic_idea_audit import append_audit_event, load_audit_log
+from src.topic_idea_audit import append_audit_events, load_audit_log
 from src.topic_idea_catalog import load_catalog, save_catalog
 from src.topic_idea_lifecycle import transition_idea_status
 from src.topic_idea_verification import (
@@ -250,8 +250,8 @@ def run_verification_pass(
             })
 
     save_catalog(catalog, catalog_path)
-    for event in events:
-        append_audit_event(event, audit_path)
+    if events:
+        append_audit_events(events, audit_path)
 
     return {
         "ideas_checked": checked,
