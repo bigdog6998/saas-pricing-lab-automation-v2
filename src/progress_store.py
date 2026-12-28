@@ -214,11 +214,27 @@ def load_progress(
         data.pop("invalid_topics", None)
 
     if include_content:
+        rehydrated_topics = {}
         for topic_id, record in data["topics"].items():
-            _rehydrate_topic_record(topic_id, record, path)
-            checkpoint = record.get("checkpoint_data", {})
-            if isinstance(checkpoint, dict):
-                _validate_checkpoint_data(checkpoint)
+            try:
+                _rehydrate_topic_record(topic_id, record, path)
+                checkpoint = record.get("checkpoint_data", {})
+                if isinstance(checkpoint, dict):
+                    _validate_checkpoint_data(checkpoint)
+            except ValueError as error:
+                if (
+                    not recover_invalid_topics
+                    or "symbolic link" in str(error).casefold()
+                ):
+                    raise
+                quarantined[topic_id] = record
+                continue
+            rehydrated_topics[topic_id] = record
+        data["topics"] = rehydrated_topics
+        if quarantined:
+            data["invalid_topics"] = quarantined
+        else:
+            data.pop("invalid_topics", None)
 
     return data
 
