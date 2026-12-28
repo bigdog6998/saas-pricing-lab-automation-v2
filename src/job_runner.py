@@ -47,6 +47,8 @@ GLOBAL_PROGRESS_ERROR_PREFIXES = (
     "Saved progress contains an invalid topic record.",
     "Saved progress quarantine",
     "Progress path must not",
+    "Progress content path must not",
+    "Progress content directory must not",
     "Progress lock path must not",
     "This topic has a quarantined progress record",
 )
