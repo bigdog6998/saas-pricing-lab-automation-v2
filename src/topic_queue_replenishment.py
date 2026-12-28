@@ -153,7 +153,8 @@ def replenish_queue(
         }
         queued_jobs_by_id[topic_id] = job
 
-    validate_queue_topic_distinctness(queue)
+    if queue:
+        validate_queue_topic_distinctness(queue)
     return {
         "jobs": queue,
         "added": added,
