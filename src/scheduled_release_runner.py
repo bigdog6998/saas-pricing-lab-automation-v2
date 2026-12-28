@@ -125,7 +125,7 @@ def _prepare_state(target=TARGET_ARTICLES):
         )
         digest = hashlib.sha256(
             article_record["title"].encode("utf-8")
-            + b"\\0"
+            + b"\0"
             + article_record["article"].encode("utf-8")
         ).hexdigest()
         try:
