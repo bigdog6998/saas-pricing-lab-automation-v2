@@ -120,9 +120,10 @@ def test_diagnostics_detect_missing_external_article_content(tmp_path):
     content_path.unlink()
 
     result = run_diagnostics(progress_path, topics_path)
-    assert result["healthy"] is False
-    assert result["progress_store_available"] is False
-    assert result["errors"][0]["code"] == "progress_store_unreadable"
+    assert result["healthy"] is True
+    assert result["progress_store_available"] is True
+    assert result["quarantined_topic_ids"] == ["crm-pricing"]
+    assert result["warnings"][0]["code"] == "individual_topic_records_quarantined"
 
 def test_diagnostics_quarantine_one_malformed_topic_without_failing_global_state(tmp_path):
     progress_path = tmp_path / "progress.json"
