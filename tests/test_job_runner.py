@@ -1164,3 +1164,38 @@ def test_unexpected_article_processing_exception_is_an_isolated_failure(monkeypa
     assert result["status"] == "article_failed"
     assert result["failure_reason"] == "article_processing_error"
     assert result["failure_type"] == "RuntimeError"
+
+def test_gemini_budget_failure_stops_run_instead_of_skipping_topic(monkeypatch):
+    from src.ai_controls import GeminiBudgetExceeded
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner, "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(GeminiBudgetExceeded("ledger unavailable")),
+    )
+    with pytest.raises(GeminiBudgetExceeded):
+        job_runner.run_configured_job(json.dumps(valid_job()))
+
+
+def test_article_deadline_is_reported_as_a_topic_failure_and_can_continue(monkeypatch):
+    import time
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(job_runner, "MAX_ARTICLE_PROCESSING_SECONDS", 0.01)
+
+    def slow_article(**kwargs):
+        time.sleep(0.02)
+        return passing_article()
+
+    monkeypatch.setattr(job_runner, "create_article", slow_article)
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result["status"] == "article_failed"
+    assert result["failure_reason"] == "article_processing_timeout"
