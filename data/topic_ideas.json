@@ -13008,6 +13008,235 @@
         "https://slack.com/help/articles/218915077-Slacks-Fair-Billing-Policy"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-meter-and-bill-active-users-with-metering-billing-11fc0e53289e",
+      "title": "How to: Meter and bill active users with Metering & Billing ...",
+      "primary_keyword": "how to meter and bill active users with metering billing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T20:59:55.894493+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/how-to/meter-and-bill-active-users/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "people-who-consume-a-license-in-an-organization-github-docs-304b1d6aa266",
+      "title": "People who consume a license in an organization - GitHub Docs",
+      "primary_keyword": "people who consume a license in an organization github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T21:00:07.516230+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/reference/github-license-users"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "upcoming-changes-to-hubspot-s-pricing-hubspot-4a602bd77db3",
+      "title": "Upcoming changes to HubSpot's pricing | HubSpot",
+      "primary_keyword": "upcoming changes to hubspot s pricing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ir.hubspot.com/news-releases/news-release-details/upcoming-changes-hubspots-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "number-of-core-seats-after-being-transitioned-to-new-pricing-b981b603c784",
+      "title": "Number of core seats after being transitioned to new pricing ...",
+      "primary_keyword": "number of core seats after being transitioned to new pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.hubspot.com/t/number-of-core-seats-after-being-transitioned-to-new-pricing-model/134967"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "flexible-buying-models-salesforce-pricing-6ea616766c24",
+      "title": "Flexible Buying Models | Salesforce Pricing",
+      "primary_keyword": "flexible buying models salesforce pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/pricing/flexible-buying-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sales-engagement-pricing-salesforce-25f42df2993b",
+      "title": "Sales Engagement Pricing | Salesforce",
+      "primary_keyword": "sales engagement pricing salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/engagement-platform/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.salesforce.com/sales/engagement-platform/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "salesforce-pricing-setup-price-books-and-selling-models-31452afb727f",
+      "title": "Salesforce Pricing: Setup, Price Books, and Selling Models",
+      "primary_keyword": "salesforce pricing setup price books and selling models",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/price-management-with-revenue-cloud/explore-salesforce-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "configure-product-pricing-with-salesforce-pricing-tools-886ba23846bc",
+      "title": "Configure Product Pricing with Salesforce Pricing Tools",
+      "primary_keyword": "configure product pricing with salesforce pricing tools",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/revenue-cloud-design/configure-pricing-for-products"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ulaa-enterprise-pricing-2b0ee2e0807d",
+      "title": "Ulaa Enterprise Pricing",
+      "primary_keyword": "ulaa enterprise pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://ulaa.zoho.com/enterprise/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-zoho-billing-enterprise-edition-c82889c0bea9",
+      "title": "Pricing | Zoho Billing Enterprise Edition",
+      "primary_keyword": "pricing zoho billing enterprise edition",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/enterprise/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/enterprise/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-comparison-best-hr-software-for-every-business-d4fb12179dbc",
+      "title": "Pricing comparison | Best HR software for every business ...",
+      "primary_keyword": "pricing comparison best hr software for every business",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/people/pricing-comparison.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "flexible-pricing-strategies-for-any-market-mailchimp-fdc5a73b3415",
+      "title": "Flexible Pricing Strategies for Any Market | Mailchimp",
+      "primary_keyword": "flexible pricing strategies for any market mailchimp",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/flexible-pricing/"
+      ],
+      "official_source_urls": [
+        "https://mailchimp.com/resources/flexible-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "linking-pricing-for-metered-features-chargebee-docs-e615bcf80961",
+      "title": "Linking Pricing for Metered Features - Chargebee Docs",
+      "primary_keyword": "linking pricing for metered features chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/usage-based-billing/link-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/usage-based-billing/link-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "tiered-pricing-model-definition-strategy-and-saas-examplespricing-stra-53d3789d45d9",
+      "title": "Tiered Pricing Model: Definition, Strategy, and SaaS ExamplesPricing Strategies and Billing Models in the World of SaaSCoda Pricing - RepositoryMonday.com Pricing - RepositoryEnterprise Usage-Based Pricing: Inside Splunks Successful ...",
+      "primary_keyword": "tiered pricing model definition strategy and saas examplespricing strategies and billing models",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/resources/glossaries/tiered-pricing-model-strategy/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "coda-pricing-repository-854803e55b05",
+      "title": "Coda Pricing - Repository",
+      "primary_keyword": "coda pricing repository",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/billing/pricing-repository/coda/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monday-com-pricing-repository-a5c39d82500d",
+      "title": "Monday.com Pricing - Repository",
+      "primary_keyword": "monday com pricing repository",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/billing/pricing-repository/monday/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-usage-based-pricing-inside-splunks-successful-47ac5f3dc790",
+      "title": "Enterprise Usage-Based Pricing: Inside Splunks Successful ...",
+      "primary_keyword": "enterprise usage based pricing inside splunks successful",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:00:26.459643+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/resources/pricing-labs/splunk-usage-based-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
