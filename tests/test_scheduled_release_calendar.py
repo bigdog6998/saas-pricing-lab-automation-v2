@@ -32,7 +32,7 @@ def articles():
                 "duplicate_article_ids": [],
                 "article_sha256": hashlib.sha256(
                     f"Pricing guide {index}".encode("utf-8")
-                    + b"\\0"
+                    + b"\0"
                     + f"<p>Verified article content {index}</p>".encode("utf-8")
                 ).hexdigest(),
                 "pipeline_contract_id": "a" * 64,
