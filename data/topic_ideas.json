@@ -12926,6 +12926,73 @@
         "https://www.apollo.io/pricing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "lms-pricing-guide-how-much-does-an-lms-cost-litmos-7cb13f04713d",
+      "title": "LMS Pricing Guide: How Much Does an LMS Cost? | Litmos",
+      "primary_keyword": "lms pricing guide how much does an lms cost litmos",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T20:43:38.352955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.litmos.com/blog/articles/lms-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.litmos.com/blog/articles/lms-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ai-credits-faq-postman-faed5c5c68ee",
+      "title": "AI Credits FAQ – Postman",
+      "primary_keyword": "ai credits faq postman",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T20:43:38.352955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.postman.com/hc/en-us/articles/36477089888791-AI-Credits-FAQ"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "m2m-tokens-pricing-auth0-community-484c18b1391b",
+      "title": "M2M Tokens pricing - Auth0 Community",
+      "primary_keyword": "m2m tokens pricing auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T20:43:38.352955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/m2m-tokens-pricing/98636"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-happens-to-my-billing-when-i-add-a-user-in-pipedrive-9b86ca2d8ed0",
+      "title": "What happens to my billing when I add a user in Pipedrive?",
+      "primary_keyword": "what happens to my billing when i add a user in pipedrive",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T20:44:04.114128+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.pipedrive.com/en/article/what-happens-to-my-billing-when-i-add-a-user-in-pipedrive"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategies-and-billing-models-in-the-world-of-saas-83ce129501f5",
+      "title": "Pricing Strategies and Billing Models in the World of SaaS",
+      "primary_keyword": "pricing strategies and billing models in the world of saas",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T20:44:12.318098+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/resources/guides/subscription-pricing-trial-strategy/find-the-right-pricing-model/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
