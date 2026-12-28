@@ -1,0 +1,214 @@
+import hashlib
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from src import scheduled_release_runner as runner
+from src.pipeline_contract import REQUIRED_GATES, aggregate_gate_results, build_pipeline_contract, make_gate_result
+
+
+def _job(index):
+    return {
+        "topic_id": f"vendor-{index:03d}-pricing",
+        "title": f"Vendor {index:03d} Pricing Guide",
+        "research_prompt": f"Research the official pricing and usage terms for vendor {index:03d}.",
+        "source_url": f"https://vendor{index:03d}.example/pricing",
+        "approved_domains": [f"vendor{index:03d}.example"],
+        "vendor_domains": [f"vendor{index:03d}.example"],
+        "additional_source_urls": [],
+        "primary_keyword": f"Vendor {index:03d} pricing",
+        "word_target": 800,
+    }
+
+
+def _article(job):
+    content = f"<p>Verified and reviewed pricing details for {job['topic_id']}.</p>"
+    digest = hashlib.sha256(
+        job["title"].encode("utf-8") + b"\0" + content.encode("utf-8")
+    ).hexdigest()
+    contract = build_pipeline_contract(job["title"], job["research_prompt"], job["word_target"])
+    quality = {
+        "passed": True,
+        "errors": [],
+        "warnings": [],
+        "unsupported_numbers": [],
+        "unsupported_claim_phrases": [],
+        "missing_evidence_sections": [],
+        "duplicate_article_ids": [],
+        "article_sha256": digest,
+        "pipeline_contract_id": contract["contract_id"],
+        "gate_report": aggregate_gate_results(
+            [make_gate_result(name, "PASS", required=True) for name in REQUIRED_GATES]
+        ),
+    }
+    article_record = {"title": job["title"], "article": content}
+    payload = {
+        "topic_id": job["topic_id"],
+        "title": job["title"],
+        "article": article_record,
+        "quality": quality,
+        "pipeline_contract": contract,
+        "approved_for_review": True,
+        "article_sha256": digest,
+    }
+    return payload
+
+
+def _set_live_environment(monkeypatch):
+    monkeypatch.setenv("AUTOMATION_ENABLED", "true")
+    monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "true")
+    monkeypatch.setenv("SPL_SCHEDULED_RELEASE_CONFIRMATION", runner.SCHEDULE_APPROVAL_TOKEN)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("WP_PRODUCTION_URL", "https://saaspricinglab.com")
+    monkeypatch.setenv("WP_PRODUCTION_USERNAME", "saas_publisher")
+    monkeypatch.setenv("WP_PRODUCTION_APP_PASSWORD", "test-only-not-a-real-password")
+    for name in (
+        "ALLOW_WORDPRESS_DRAFTS",
+        "ALLOW_AUTOPUBLISH",
+        "ALLOW_PRODUCTION_PUBLISHING",
+        "ALLOW_AUTOUPDATE",
+        "ALLOW_OUTREACH",
+    ):
+        monkeypatch.setenv(name, "false")
+
+
+def _prepare_paths(monkeypatch, tmp_path, jobs):
+    progress = tmp_path / "data" / "progress.json"
+    ledger = tmp_path / "data" / "gemini_usage.json"
+    progress.parent.mkdir(parents=True)
+    progress.write_text('{"version":1,"topics":{}}', encoding="utf-8")
+    ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
+    monkeypatch.setattr(runner, "PROGRESS_PATH", progress)
+    monkeypatch.setattr(runner, "LEDGER_PATH", ledger)
+    queue_path = tmp_path / "config" / "article_jobs.json"
+    queue_path.parent.mkdir(parents=True, exist_ok=True)
+    queue_path.write_text(json.dumps(jobs), encoding="utf-8")
+    monkeypatch.setattr(runner, "QUEUE_PATH", queue_path)
+    monkeypatch.setattr(runner.job_runner, "load_article_jobs", lambda: jobs)
+    monkeypatch.setattr(runner.job_runner, "validate_queue_topic_distinctness", lambda selected: True)
+    monkeypatch.setattr(runner, "run_diagnostics", lambda: {"healthy": True})
+    monkeypatch.setattr(runner, "load_progress", lambda *args, **kwargs: {"version": 1, "topics": {}})
+    return progress, ledger
+
+
+def test_preflight_requires_exactly_120_and_never_runs_articles_or_wordpress(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(119)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    monkeypatch.setenv("AUTOMATION_ENABLED", "false")
+    monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
+    calls = []
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: calls.append(kwargs))
+    with pytest.raises(RuntimeError, match="Exactly 120"):
+        runner.prepare_scheduled_release()
+    assert calls == []
+
+
+def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(120)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    monkeypatch.setenv("AUTOMATION_ENABLED", "false")
+    monkeypatch.setenv("ALLOW_WORDPRESS_SCHEDULING", "false")
+    calls = []
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: calls.append(kwargs))
+    result = runner.prepare_scheduled_release()
+    assert result["queue_size"] == 120
+    assert result["remaining_to_generate"] == 120
+    assert result["paid_model_calls"] == 0
+    assert result["wordpress_actions"] == 0
+    assert calls == []
+
+
+def test_live_scheduler_generates_all_articles_before_scheduling_future_posts(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(120)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    payloads = {job["topic_id"]: _article(job) for job in jobs}
+    monkeypatch.setattr(
+        runner.job_runner,
+        "_job_inputs_match",
+        lambda job, checkpoint: True,
+    )
+    monkeypatch.setattr(
+        runner,
+        "get_topic_progress",
+        lambda topic_id, path: {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payloads[topic_id]["article"],
+                "quality": payloads[topic_id]["quality"],
+            },
+        },
+    )
+    generation_calls = []
+    def generate(**kwargs):
+        generation_calls.append(kwargs)
+        return {
+            "topic_id": jobs[len(generation_calls) - 1]["topic_id"],
+            "status": "review_passed",
+            "article_result": payloads[jobs[len(generation_calls) - 1]["topic_id"]],
+        }
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            assert scheduled_at > datetime.now(timezone.utc)
+            self.calls.append((topic_id, title, content, scheduled_at))
+            return {"post_id": 1000 + len(self.calls), "recovered": False}
+    client = FakeClient()
+    schedule_path = tmp_path / "data" / "scheduled_release_calendar.json"
+    report_path = tmp_path / "artifacts" / "report.json"
+    monkeypatch.setattr(runner, "REPORT_PATH", report_path)
+
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=schedule_path,
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+    )
+
+    assert len(generation_calls) == 120
+    assert all(call["include_article_result"] is True for call in generation_calls)
+    assert len(client.calls) == 120
+    assert report["result"] == "scheduled"
+    assert report["articles_passing_review"] == 120
+    assert report["total_posts_scheduled"] == 120
+    assert report["immediate_publications"] == 0
+    assert report["release_interval_hours"] == 6
+    assert report_path.is_file()
+
+
+def test_quality_failure_stops_before_any_wordpress_request(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(120)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", lambda **kwargs: {
+        "topic_id": jobs[0]["topic_id"],
+        "status": "review_failed",
+    })
+    calls = []
+    class FakeClient:
+        def create_scheduled_post(self, *args, **kwargs):
+            calls.append(args)
+            return {"post_id": 500, "recovered": False}
+    with pytest.raises(RuntimeError, match="failed article quality review"):
+        runner.run_scheduled_release(
+            progress_path=progress,
+            schedule_path=tmp_path / "calendar.json",
+            client_factory=FakeClient,
+        )
+    assert calls == []
+    assert not (tmp_path / "calendar.json").exists()
+
+
+def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypatch):
+    _set_live_environment(monkeypatch)
+    monkeypatch.setenv("SPL_SCHEDULED_RELEASE_CONFIRMATION", "yes")
+    with pytest.raises(PermissionError, match="Exact owner approval"):
+        runner._validate_safety(require_live=True)
+    monkeypatch.setenv("SPL_SCHEDULED_RELEASE_CONFIRMATION", runner.SCHEDULE_APPROVAL_TOKEN)
+    monkeypatch.setenv("ALLOW_AUTOPUBLISH", "true")
+    with pytest.raises(PermissionError, match="must remain disabled"):
+        runner._validate_safety(require_live=True)
