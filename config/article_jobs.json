@@ -1470,5 +1470,110 @@
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Cloudflare Durable Objects Pricing: Requests, Storage, and Usage Costs. Category: cloud-infrastructure. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
     "additional_source_urls": [],
     "word_target": 2200
+  },
+  {
+    "topic_id": "workato-automation-platform-pricing-2d9a4a8b",
+    "title": "Workato Pricing: Plans, Usage Credits, and Enterprise Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Workato Pricing: Plans, Usage Credits, and Enterprise Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.workato.com/pricing",
+    "approved_domains": [
+      "workato.com"
+    ],
+    "vendor_domains": [
+      "workato.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Workato pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "gitlab-devsecops-platform-pricing-5f4c2a91",
+    "title": "GitLab Pricing: Free, Premium, Ultimate, and Usage Add-Ons",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for GitLab Pricing: Free, Premium, Ultimate, and Usage Add-Ons. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://about.gitlab.com/pricing/",
+    "approved_domains": [
+      "gitlab.com"
+    ],
+    "vendor_domains": [
+      "gitlab.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "GitLab pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "datadog-observability-platform-pricing-81b2c6d4",
+    "title": "Datadog Pricing: Infrastructure, DevSecOps, and Usage-Based Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Datadog Pricing: Infrastructure, DevSecOps, and Usage-Based Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.datadoghq.com/pricing/",
+    "approved_domains": [
+      "datadoghq.com"
+    ],
+    "vendor_domains": [
+      "datadoghq.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Datadog pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "bamboohr-hr-software-pricing-42b7d8e1",
+    "title": "BambooHR Pricing: Core, Pro, Elite, and Per-Employee Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for BambooHR Pricing: Core, Pro, Elite, and Per-Employee Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.bamboohr.com/pricing",
+    "approved_domains": [
+      "bamboohr.com"
+    ],
+    "vendor_domains": [
+      "bamboohr.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "BambooHR pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "gusto-payroll-hr-pricing-6a1e9d3f",
+    "title": "Gusto Pricing: Payroll Plans, Base Fees, and Per-Person Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Gusto Pricing: Payroll Plans, Base Fees, and Per-Person Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://gusto.com/product/pricing",
+    "approved_domains": [
+      "gusto.com"
+    ],
+    "vendor_domains": [
+      "gusto.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Gusto pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "rippling-workforce-platform-pricing-9c3f2b71",
+    "title": "Rippling Pricing: Workforce Products, Base Fees, and Per-Employee Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Rippling Pricing: Workforce Products, Base Fees, and Per-Employee Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.rippling.com/pricing",
+    "approved_domains": [
+      "rippling.com"
+    ],
+    "vendor_domains": [
+      "rippling.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Rippling pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "linear-project-management-pricing-7d2c5a90",
+    "title": "Linear Pricing: Free, Basic, Business, and Enterprise Plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Linear Pricing: Free, Basic, Business, and Enterprise Plans. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://linear.app/pricing",
+    "approved_domains": [
+      "linear.app"
+    ],
+    "vendor_domains": [
+      "linear.app"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Linear pricing",
+    "word_target": 2200
   }
 ]
