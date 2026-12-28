@@ -405,3 +405,58 @@ def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempte
     assert report["ideas_remaining_unattempted_ids"] == [
         job["topic_id"] for job in jobs[120:]
     ]
+
+def test_preflight_counts_only_completed_articles_with_verified_content_and_quality(monkeypatch, tmp_path):
+    jobs = [_job(0), _job(1)]
+    _prepare_paths(monkeypatch, tmp_path, jobs)
+    valid_payload = _article(jobs[0])
+    invalid_payload = _article(jobs[1])
+    invalid_payload["quality"] = {**invalid_payload["quality"], "passed": False}
+
+    def saved_record(job, payload):
+        contract = build_pipeline_contract(
+            job["title"], job["research_prompt"], job["word_target"]
+        )
+        pipeline_inputs = {
+            "title": job["title"],
+            "research_prompt": job["research_prompt"],
+            "source_url": job["source_url"],
+            "additional_source_urls": job["additional_source_urls"],
+            "approved_domains": sorted(
+                runner.job_runner.expand_approved_domains(job["approved_domains"])
+            ),
+            "vendor_domains": sorted(
+                runner.job_runner.normalize_approved_domains(job["vendor_domains"])
+            ),
+            "source_role_version": runner.job_runner.SOURCE_ROLE_VERSION,
+            "discovery_policy_version": runner.job_runner.DISCOVERY_POLICY_VERSION,
+            "primary_keyword": job["primary_keyword"],
+            "word_target": job["word_target"],
+            "pipeline_contract_id": contract["contract_id"],
+            "research_policy_id": contract["research_policy_id"],
+            "editorial_policy_id": contract["editorial_policy_id"],
+        }
+        return {
+            "status": "completed",
+            "checkpoint_data": {
+                "pipeline_inputs": pipeline_inputs,
+                "article": payload["article"],
+                "quality": payload["quality"],
+            },
+        }
+
+    monkeypatch.setattr(
+        runner,
+        "load_progress",
+        lambda *args, **kwargs: {
+            "version": 1,
+            "topics": {
+                jobs[0]["topic_id"]: saved_record(jobs[0], valid_payload),
+                jobs[1]["topic_id"]: saved_record(jobs[1], invalid_payload),
+            },
+        },
+    )
+    result = runner._prepare_state(runner.TARGET_ARTICLES)
+    assert result["already_reviewed"] == 1
+    assert result["already_reviewed_topic_ids"] == [jobs[0]["topic_id"]]
+    assert result["invalid_completed_topic_ids"] == [jobs[1]["topic_id"]]
