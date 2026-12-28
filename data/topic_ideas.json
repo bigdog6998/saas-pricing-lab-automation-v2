@@ -13195,6 +13195,71 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "front-pricing-and-plans-front-c42aaa801b41",
+      "title": "Front Pricing and Plans | Front",
+      "primary_keyword": "front pricing and plans front",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T05:12:17.907989+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://front.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "front-s-plans-and-pricing-dc60fd1ecdc5",
+      "title": "Front's plans and pricing",
+      "primary_keyword": "front s plans and pricing",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T05:12:17.907989+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.front.com/en/articles/2178"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pricing-crowdstrike-falcon-identity-protection-d922e8dab51d",
+      "title": "Pricing | CrowdStrike Falcon® Identity Protection",
+      "primary_keyword": "pricing crowdstrike falcon identity protection",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T05:12:17.907989+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/platform/next-gen-identity-security/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "azure-vs-aws-pricing-2026-cloud-cost-comparison-wiz-f168eac784b6",
+      "title": "Azure vs. AWS Pricing: 2026 Cloud Cost Comparison | Wiz",
+      "primary_keyword": "azure vs aws pricing 2026 cloud cost comparison wiz",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T05:12:17.907989+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.wiz.io/academy/cloud-cost/azure-vs-aws-cloud-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pricing-changes-topics-gitlab-20950752db0d",
+      "title": "pricing-changes · Topics · GitLab",
+      "primary_keyword": "pricing changes topics gitlab",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T05:12:17.907989+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://gitlab.com/explore/projects/topics/pricing-changes"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
