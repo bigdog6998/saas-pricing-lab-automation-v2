@@ -348,7 +348,9 @@ def load_topic_content(topic_id, progress_path=DEFAULT_PATH, record=None):
     """Load just one topic's research/article payload for streaming checks."""
     _validate_topic_id(topic_id)
     if record is None:
-        data = load_progress(progress_path, include_content=False)
+        data = load_progress(
+            progress_path, include_content=False, recover_invalid_topics=True
+        )
         record = data["topics"].get(topic_id)
     if not isinstance(record, dict):
         return {}
