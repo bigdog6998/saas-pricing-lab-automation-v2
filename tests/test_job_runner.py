@@ -171,6 +171,39 @@ def test_expanded_generated_queue_can_exceed_previous_job_limit(monkeypatch):
     assert result["status"] == "review_passed"
     assert len(calls) == 1
 
+def test_scheduler_handoff_returns_exact_pipeline_result_without_wordpress_writes(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    article = passing_article()
+    monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: article)
+    monkeypatch.setattr(
+        job_runner, "create_wordpress_draft",
+        lambda *args, **kwargs: pytest.fail("Scheduler handoff must not write to WordPress."),
+    )
+    result = job_runner.run_configured_job(
+        json.dumps(valid_job()),
+        include_article_result=True,
+    )
+    assert result["status"] == "review_passed"
+    assert result["article_result"] is article
+    assert result["draft_created"] is False
+    assert result["published"] is False
+
+
+def test_scheduler_handoff_refuses_wordpress_draft_or_publish_gates(monkeypatch):
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", True)
+    with pytest.raises(PermissionError, match="WordPress draft and publishing gates"):
+        job_runner.run_configured_job(
+            json.dumps(valid_job()),
+            include_article_result=True,
+        )
+
+
 def test_completed_job_checkpoint_is_invalidated_when_pipeline_contract_changes():
     job = valid_job()
     checkpoint = {
