@@ -1378,5 +1378,97 @@
     ],
     "primary_keyword": "Stripe Payments pricing",
     "word_target": 2200
+  },
+  {
+    "topic_id": "aws-cloud-service-pricing-e6c9938ee9fb",
+    "title": "AWS Pricing: Cloud Service Rates, Free Tier, and Cost Factors",
+    "source_url": "https://aws.amazon.com/pricing/",
+    "approved_domains": [
+      "amazon.com",
+      "aws.amazon.com"
+    ],
+    "vendor_domains": [
+      "amazon.com"
+    ],
+    "primary_keyword": "AWS cloud service pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for AWS Pricing: Cloud Service Rates, Free Tier, and Cost Factors. Category: cloud-infrastructure. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "1password-business-pricing-1eaed7826b20",
+    "title": "1Password Business Pricing: Plans, Seats, and Admin Features",
+    "source_url": "https://1password.com/pricing/business",
+    "approved_domains": [
+      "1password.com"
+    ],
+    "vendor_domains": [
+      "1password.com"
+    ],
+    "primary_keyword": "1Password business pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for 1Password Business Pricing: Plans, Seats, and Admin Features. Category: security-compliance. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "netlify-build-and-bandwidth-pricing-39ab4b9629ef",
+    "title": "Netlify Pricing: Plans, Build Minutes, and Bandwidth Limits",
+    "source_url": "https://www.netlify.com/pricing/",
+    "approved_domains": [
+      "netlify.com"
+    ],
+    "vendor_domains": [
+      "netlify.com"
+    ],
+    "primary_keyword": "Netlify pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Netlify Pricing: Plans, Build Minutes, and Bandwidth Limits. Category: cloud-infrastructure. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "openai-api-token-pricing-edf2881e17a2",
+    "title": "OpenAI API Pricing: Token Rates, Models, and Usage Costs",
+    "source_url": "https://openai.com/business/pricing/#api",
+    "approved_domains": [
+      "openai.com"
+    ],
+    "vendor_domains": [
+      "openai.com"
+    ],
+    "primary_keyword": "OpenAI API pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for OpenAI API Pricing: Token Rates, Models, and Usage Costs. Category: ai-software. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "free-plan-overview-cloudflare-ff7b197719f8",
+    "title": "Cloudflare Free Plan: Features, Limits, and Upgrade Costs",
+    "source_url": "https://www.cloudflare.com/plans/free/",
+    "approved_domains": [
+      "cloudflare.com"
+    ],
+    "vendor_domains": [
+      "cloudflare.com"
+    ],
+    "primary_keyword": "Cloudflare free plan pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Cloudflare Free Plan: Features, Limits, and Upgrade Costs. Category: cloud-infrastructure. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
+  },
+  {
+    "topic_id": "pricing-cloudflare-durable-objects-docs-683abdffd406",
+    "title": "Cloudflare Durable Objects Pricing: Requests, Storage, and Usage Costs",
+    "source_url": "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+    "approved_domains": [
+      "cloudflare.com",
+      "developers.cloudflare.com"
+    ],
+    "vendor_domains": [
+      "cloudflare.com"
+    ],
+    "primary_keyword": "Cloudflare Durable Objects pricing",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Cloudflare Durable Objects Pricing: Requests, Storage, and Usage Costs. Category: cloud-infrastructure. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices or usage rates, billing frequency, per-user or per-seat basis where applicable, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, rate, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "additional_source_urls": [],
+    "word_target": 2200
   }
 ]
