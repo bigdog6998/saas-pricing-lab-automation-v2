@@ -466,7 +466,7 @@ def test_retries_additional_google_documented_transient_status_codes(status_code
 def test_shared_gemini_http_options_disable_nested_sdk_retries():
     options = gemini_http_options()
 
-    assert options.timeout == 15 * 60 * 1000
+    assert options.timeout == 5 * 60 * 1000
     assert options.retry_options.attempts == 1
 
 
