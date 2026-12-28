@@ -1303,5 +1303,80 @@
     "additional_source_urls": [],
     "primary_keyword": "auth0 identity platform pricing",
     "word_target": 2200
+  },
+  {
+    "topic_id": "gorgias-ecommerce-helpdesk-pricing-732d9d6c1965",
+    "title": "Gorgias Pricing: Plans, Costs, and Ecommerce Helpdesk Features",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Gorgias Pricing: Plans, Costs, and Ecommerce Helpdesk Features. Category: customer-support. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.gorgias.com/pricing",
+    "additional_source_urls": [],
+    "approved_domains": [
+      "gorgias.com"
+    ],
+    "vendor_domains": [
+      "gorgias.com"
+    ],
+    "primary_keyword": "Gorgias ecommerce helpdesk pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "pricing-crowdstrike-falcon-identity-protection-d922e8dab51d",
+    "title": "CrowdStrike Next-Gen Identity Security Pricing: Plans and Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for CrowdStrike Next-Gen Identity Security Pricing: Plans and Costs. Category: security-devops. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.crowdstrike.com/en-us/platform/next-gen-identity-security/pricing/",
+    "additional_source_urls": [],
+    "approved_domains": [
+      "crowdstrike.com"
+    ],
+    "vendor_domains": [
+      "crowdstrike.com"
+    ],
+    "primary_keyword": "CrowdStrike next-gen identity security pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "zoho-flow-pricing-compare-plans-and-start-15-day-free-trial-fd5136a0c0da",
+    "title": "Zoho Flow Pricing: Plans, Costs, and Free Trial",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Zoho Flow Pricing: Plans, Costs, and Free Trial. Category: automation-integration. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.zoho.com/flow/pricing.html",
+    "additional_source_urls": [],
+    "approved_domains": [
+      "zoho.com"
+    ],
+    "vendor_domains": [
+      "zoho.com"
+    ],
+    "primary_keyword": "Zoho Flow pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "programmable-voice-pricing-in-united-states-twilio-562337ee2308",
+    "title": "Twilio Programmable Voice Pricing: US Rates and Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Twilio Programmable Voice Pricing: US Rates and Costs. Category: api-developer-platforms. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.twilio.com/en-us/voice/pricing/us",
+    "additional_source_urls": [],
+    "approved_domains": [
+      "twilio.com"
+    ],
+    "vendor_domains": [
+      "twilio.com"
+    ],
+    "primary_keyword": "Twilio Programmable Voice pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "stripe-payments-pricing-and-fees-06cf8c113b82",
+    "title": "Stripe Payments Pricing: Transaction Fees and Add-On Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Stripe Payments Pricing: Transaction Fees and Add-On Costs. Category: finance-operations. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://stripe.com/payments/pricing",
+    "additional_source_urls": [],
+    "approved_domains": [
+      "stripe.com"
+    ],
+    "vendor_domains": [
+      "stripe.com"
+    ],
+    "primary_keyword": "Stripe Payments pricing",
+    "word_target": 2200
   }
 ]
