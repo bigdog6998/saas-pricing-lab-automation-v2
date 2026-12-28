@@ -5,7 +5,11 @@ import re
 from google import genai
 from google.genai import types as genai_types
 
-from .gemini_retry import gemini_http_options, generate_content_with_fallback
+from .gemini_retry import (
+    GeminiConfigurationError,
+    gemini_http_options,
+    generate_content_with_fallback,
+)
 from .quotation_policy import QUOTATION_INTEGRITY_POLICY
 
 
@@ -31,13 +35,13 @@ def research(prompt: str, source_content: str = "") -> dict:
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not isinstance(api_key, str) or not api_key.strip():
-        raise RuntimeError("GEMINI_API_KEY is not configured.")
+        raise GeminiConfigurationError("GEMINI_API_KEY is not configured.")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
     if not isinstance(model, str) or not model.strip():
-        raise RuntimeError("GEMINI_MODEL is invalid.")
+        raise GeminiConfigurationError("GEMINI_MODEL is invalid.")
 
     # research_pipeline appends the authoritative topic-specific evidence floor.
     # Keep this shared prompt free of a universal source-count minimum.
