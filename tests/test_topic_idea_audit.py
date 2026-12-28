@@ -36,7 +36,7 @@ def test_audit_log_compacts_existing_pretty_history_when_appending(tmp_path):
 
     # Existing repositories contain indented JSON. Appending should rewrite the
     # same verified events compactly, without changing the hash chain.
-    pretty = json.dumps(load_audit_log(path), indent=2, ensure_ascii=False) + "\\n"
+    pretty = json.dumps(load_audit_log(path), indent=2, ensure_ascii=False) + "\n"
     path.write_text(pretty, encoding="utf-8")
     pretty_size = path.stat().st_size
 
