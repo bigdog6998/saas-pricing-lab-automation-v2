@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from src.pipeline_contract import REQUIRED_GATES, aggregate_gate_results, make_gate_result
 from src.scheduled_release_calendar import (
     build_release_calendar,
     confirm_slot_published,
@@ -21,7 +22,25 @@ def articles():
                 "title": f"Pricing guide {index}",
                 "article": f"<p>Verified article content {index}</p>",
             },
-            "quality": {"passed": True},
+            "quality": {
+                "passed": True,
+                "errors": [],
+                "warnings": [],
+                "unsupported_numbers": [],
+                "unsupported_claim_phrases": [],
+                "missing_evidence_sections": [],
+                "duplicate_article_ids": [],
+                "article_sha256": hashlib.sha256(
+                    f"Pricing guide {index}".encode("utf-8")
+                    + b"\\0"
+                    + f"<p>Verified article content {index}</p>".encode("utf-8")
+                ).hexdigest(),
+                "pipeline_contract_id": "a" * 64,
+                "gate_report": aggregate_gate_results(
+                    [make_gate_result(name, "PASS", required=True) for name in REQUIRED_GATES]
+                ),
+            },
+            "pipeline_contract": {"contract_id": "a" * 64},
             "approved_for_review": True,
             "article_sha256": hashlib.sha256(
                 f"Pricing guide {index}".encode("utf-8")
@@ -70,7 +89,17 @@ def test_rejects_duplicate_topic_and_unapproved_article():
 
     items = articles()
     items[0]["quality"]["passed"] = False
-    with pytest.raises(ValueError, match="passing pipeline quality"):
+    with pytest.raises(ValueError, match="passing, versioned"):
+        build_release_calendar(items, start_time())
+
+    items = articles()
+    items[0]["quality"]["gate_report"]["passed"] = False
+    with pytest.raises(ValueError, match="incomplete or inconsistent gate results"):
+        build_release_calendar(items, start_time())
+
+    items = articles()
+    items[0]["pipeline_contract"]["contract_id"] = "b" * 64
+    with pytest.raises(ValueError, match="stale pipeline contract"):
         build_release_calendar(items, start_time())
 
     items = articles()
