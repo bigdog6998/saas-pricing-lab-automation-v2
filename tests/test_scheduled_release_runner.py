@@ -90,7 +90,6 @@ def _prepare_paths(monkeypatch, tmp_path, jobs):
     monkeypatch.setattr(runner.job_runner, "load_article_jobs", lambda: jobs)
     monkeypatch.setattr(runner.job_runner, "validate_queue_topic_distinctness", lambda selected: True)
     monkeypatch.setattr(runner, "run_diagnostics", lambda: {"healthy": True})
-    monkeypatch.setattr(runner, "load_progress", lambda *args, **kwargs: {"version": 1, "topics": {}})
     return progress, ledger
 
 
