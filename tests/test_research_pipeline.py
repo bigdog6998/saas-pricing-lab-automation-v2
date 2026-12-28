@@ -2862,6 +2862,25 @@ def test_stale_publisher_date_with_no_flagged_sources_keeps_all_sources():
     assert excluded == []
 
 
+def test_consensus_outlier_page_is_excluded_but_matching_sources_are_kept():
+    records = [
+        {"source_url": "https://review-a.example/pricing", "content": "Price $50."},
+        {"source_url": "https://review-b.example/pricing", "content": "Price $50."},
+        {"source_url": "https://review-c.example/pricing", "content": "Price $75."},
+    ]
+    audit = {"pricing_consensus_resolutions": [{
+        "agreed_amount": 50,
+        "excluded_outlier_source_urls": ["https://review-c.example/pricing"],
+    }]}
+    retained, excluded = research_pipeline._exclude_ambiguous_same_source_price_pages(
+        records, audit
+    )
+    assert [item["source_url"] for item in retained] == [
+        "https://review-a.example/pricing", "https://review-b.example/pricing"
+    ]
+    assert excluded == ["https://review-c.example/pricing"]
+
+
 def test_ambiguous_same_source_price_page_is_excluded_without_dropping_other_evidence():
     records = [
         {"source_url": "https://syncgtm.com/blog/hubspot-review", "content": "Ambiguous prices."},
