@@ -319,11 +319,19 @@ def run_scheduled_release(
     for _ in range(len(jobs)):
         if passing_count >= TARGET_ARTICLES:
             break
-        if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
+        remaining_generation_seconds = (
+            MAX_GENERATION_RUNTIME_SECONDS
+            - (time.monotonic() - generation_started)
+        )
+        if remaining_generation_seconds <= 0:
             save_generation_checkpoint(
                 "stopped_runtime_limit", "overall_generation_deadline_reached"
             )
             raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
+        article_timeout_seconds = min(
+            job_runner.MAX_ARTICLE_PROCESSING_SECONDS,
+            remaining_generation_seconds,
+        )
         try:
             result = job_runner.run_configured_job(
                 raw_job=raw_jobs,
@@ -331,6 +339,7 @@ def run_scheduled_release(
                 include_article_result=True,
                 skip_topic_ids=set(skipped_topics) | attempted_topic_ids,
                 persist_article_failures=True,
+                article_timeout_seconds=article_timeout_seconds,
             )
         except Exception as error:
             save_generation_checkpoint("stopped_global_error", type(error).__name__)
@@ -389,6 +398,12 @@ def run_scheduled_release(
             continue
         passing_count += 1
         save_generation_checkpoint()
+
+    if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
+        save_generation_checkpoint(
+            "stopped_runtime_limit", "overall_generation_deadline_reached"
+        )
+        raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
     if not articles:
