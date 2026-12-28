@@ -346,3 +346,58 @@ def test_live_run_requires_exact_approval_and_separate_scheduling_gate(monkeypat
     monkeypatch.setenv("ALLOW_AUTOPUBLISH", "true")
     with pytest.raises(PermissionError, match="must remain disabled"):
         runner._validate_safety(require_live=True)
+
+def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempted(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(130)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    payloads = {job["topic_id"]: _article(job) for job in jobs}
+    monkeypatch.setattr(runner.job_runner, "_job_inputs_match", lambda job, checkpoint: True)
+
+    def load_completed(topic_id, path):
+        index = int(topic_id.split("-")[1])
+        if index >= 120:
+            pytest.fail("The ten unused backup ideas must not be inspected.")
+        return {
+            "status": "completed",
+            "checkpoint_data": {
+                "article": payloads[topic_id]["article"],
+                "quality": payloads[topic_id]["quality"],
+            },
+        }
+
+    monkeypatch.setattr(runner, "get_topic_progress", load_completed)
+    calls = []
+
+    def generate(**kwargs):
+        calls.append(kwargs)
+        job = jobs[len(calls) - 1]
+        return {
+            "topic_id": job["topic_id"],
+            "status": "review_passed",
+            "article_result": payloads[job["topic_id"]],
+        }
+
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+
+        def create_scheduled_post(self, topic_id, title, content, scheduled_at):
+            self.calls.append(topic_id)
+            return {"post_id": 2000 + len(self.calls), "recovered": False}
+
+    client = FakeClient()
+    monkeypatch.setattr(runner, "REPORT_PATH", tmp_path / "artifacts" / "report.json")
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: client,
+        now=datetime.now(timezone.utc).replace(microsecond=0),
+    )
+
+    assert len(calls) == 120
+    assert len(client.calls) == 120
+    assert report["articles_passing_review"] == 120
+    assert report["ideas_remaining_unattempted"] == 10
