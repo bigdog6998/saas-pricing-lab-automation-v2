@@ -235,7 +235,7 @@ def run_scheduled_release(
                 for topic_id, reason in sorted(skipped_topics.items())
             ],
             "ideas_attempted_this_run": len(attempted_topic_ids),
-            "ideas_remaining_unaccounted": max(0, len(jobs) - len(accounted)),
+            "ideas_remaining_unattempted": max(0, len(jobs) - len(accounted)),
             "wordpress_posts_scheduled_this_run": 0,
             "total_posts_scheduled": 0,
             "release_interval_hours": 6,
@@ -320,7 +320,7 @@ def run_scheduled_release(
             "articles_skipped": len(skipped_topics),
             "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
             "ideas_attempted_this_run": len(attempted_topic_ids),
-            "ideas_remaining_unaccounted": max(
+            "ideas_remaining_unattempted": max(
                 0,
                 len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
             ),
@@ -383,7 +383,7 @@ def run_scheduled_release(
         "articles_skipped": len(skipped_topics),
         "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
         "ideas_attempted_this_run": len(attempted_topic_ids),
-        "ideas_remaining_unaccounted": max(
+        "ideas_remaining_unattempted": max(
             0,
             len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
         ),
