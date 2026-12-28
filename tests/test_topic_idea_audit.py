@@ -50,3 +50,16 @@ def test_audit_log_compacts_existing_pretty_history_when_appending(tmp_path):
     assert compact_size < len(expected_pretty.encode("utf-8"))
     assert len(updated["events"]) == 3
     assert verify_audit_log(path) == updated
+
+
+def test_audit_log_accepts_history_above_previous_two_megabyte_cap(tmp_path):
+    path = tmp_path / "audit.json"
+    expected = append_audit_event({"event_type": "idea_added", "idea_id": "alpha"}, path)
+
+    # JSON permits trailing whitespace. This simulates an existing, valid
+    # history whose serialized file is larger than the old 2 MB guard.
+    with path.open("ab") as handle:
+        handle.write(b" " * 2_100_000)
+
+    assert path.stat().st_size > 2_000_000
+    assert load_audit_log(path) == expected
