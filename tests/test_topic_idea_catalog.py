@@ -89,3 +89,23 @@ def test_catalogue_file_size_is_bounded(tmp_path):
 def test_idea_catalogue_does_not_accept_article_job_fields_as_permission():
     with pytest.raises(ValueError, match="unsupported fields"):
         catalog.validate_idea(idea(source_url="https://vendor.example/pricing"))
+
+
+def test_catalogue_round_trips_above_previous_one_megabyte_limit(tmp_path):
+    ideas = [
+        idea(
+            idea_id=f"large-catalogue-topic-{index}",
+            title=f"Large catalogue pricing topic {index}",
+            primary_keyword=f"large catalogue keyword {index}",
+            candidate_source_urls=[f"https://vendor-{index}.example/pricing"],
+            status_reason="x" * 400,
+        )
+        for index in range(1_600)
+    ]
+    value = {"version": 1, "ideas": ideas}
+    path = tmp_path / "topic_ideas.json"
+
+    catalog.save_catalog(value, path)
+
+    assert path.stat().st_size > 1_000_000
+    assert catalog.load_catalog(path) == catalog.validate_catalog(value)
