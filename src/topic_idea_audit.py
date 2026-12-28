@@ -63,7 +63,7 @@ def append_audit_event(event, path=DEFAULT_AUDIT_PATH):
         "event_hash": _event_hash(previous, encoded_event),
     }
     updated = {"version": 1, "events": current["events"] + [record]}
-    encoded = (json.dumps(updated, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    encoded = (json.dumps(updated, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
     if len(encoded) > MAX_AUDIT_BYTES:
         raise ValueError("Topic idea audit log exceeds its file-size limit.")
     target = Path(path)
