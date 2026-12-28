@@ -2,12 +2,12 @@ name: Full rolling topic discovery and queue proposal
 
 on:
   workflow_dispatch:
-  # TEMPORARY: one keyless discovery cycle starts each hour while building the
+  # TEMPORARY: one keyless discovery cycle starts every 30 minutes while building the
   # 1,000-idea reserve. Restore the six-hour cron after this project. Each cycle
   # runs eight discovery and eight source-verification passes; it never runs
   # paid article generation or WordPress publishing.
   schedule:
-    - cron: "23 * * * *"
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: write
