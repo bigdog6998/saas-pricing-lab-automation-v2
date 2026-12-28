@@ -20581,6 +20581,45 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gitlab-devsecops-pricing-3745b79f3c42",
+      "title": "GitLab DevSecOps pricing",
+      "primary_keyword": "gitlab devsecops pricing",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T20:03:38.758637+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gitlab.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-relic-usage-based-pricing-definitions-eab9b695467c",
+      "title": "New Relic usage-based pricing: Definitions",
+      "primary_keyword": "new relic usage based pricing definitions",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T20:07:16.671128+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.newrelic.com/docs/licenses/license-information/product-definitions/new-relic-one-pricing-definitions/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-relic-pricing-free-tier-100gb-monthly-data-ingest-045027b6f6fe",
+      "title": "New Relic Pricing: Free Tier, 100GB Monthly Data Ingest",
+      "primary_keyword": "new relic pricing free tier 100gb monthly data ingest",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T20:07:16.671128+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/info/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
