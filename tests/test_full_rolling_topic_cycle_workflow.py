@@ -15,7 +15,8 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     assert "timeout-minutes: 90" in workflow
     assert "actions: write" in workflow
     assert "time.sleep(60)" in workflow
-    assert "gh workflow run full-rolling-topic-cycle.yml --ref main" in workflow
+    # The command is intentionally split across shell/Python source lines.
+    assert '"gh", "workflow", "run", "full-rolling-topic-cycle.yml", "--ref", "main"' in workflow
     assert "validated >= 1000" in workflow
     assert "subprocess.run(" in workflow
     assert "Continue after a one-minute pause until 1,000 ideas are validated" in workflow
