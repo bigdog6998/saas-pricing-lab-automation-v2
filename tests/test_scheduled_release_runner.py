@@ -556,14 +556,21 @@ def test_live_generation_is_blocked_before_paid_calls_until_550_ideas_exist(monk
 
 
 def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ideas(tmp_path):
-    jobs = [_job(index) for index in range(7)]
+    jobs = [_job(index) for index in range(8)]
     progress_path = tmp_path / "progress.json"
     records = {
         jobs[0]["topic_id"]: {"status": "completed", "completed_steps": []},
-        jobs[1]["topic_id"]: {"status": "failed", "completed_steps": []},
+        jobs[1]["topic_id"]: {
+            "status": "failed", "completed_steps": [],
+            "checkpoint_data": {"failure": {"attempt_count": 1}},
+        },
         jobs[2]["topic_id"]: {"status": "needs_review", "completed_steps": []},
         jobs[3]["topic_id"]: {"status": "in_progress", "completed_steps": []},
         jobs[4]["topic_id"]: {"status": "published", "article_id": "post-5", "completed_steps": []},
+        jobs[6]["topic_id"]: {
+            "status": "failed", "completed_steps": [],
+            "checkpoint_data": {"failure": {"attempt_count": runner.job_runner.MAX_TOPIC_ATTEMPTS}},
+        },
     }
     progress_path.write_text(
         json.dumps({
@@ -576,17 +583,17 @@ def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ide
 
     report = runner._progress_accounting(jobs, progress_path, articles_passing_review=1)
 
-    assert report["ideas_attempted_total"] == 5
-    assert report["ideas_failed_total"] == 2
+    assert report["ideas_attempted_total"] == 6
+    assert report["ideas_failed_total"] == 3
     assert report["ideas_retryable_failed_total"] == 1
     assert report["ideas_retryable_failed_topic_ids"] == [jobs[1]["topic_id"]]
     assert report["ideas_in_progress_total"] == 1
     assert report["ideas_published_total"] == 1
     assert report["ideas_quarantined_total"] == 1
     assert report["ideas_unattempted_total"] == 1
-    assert report["ideas_unattempted_topic_ids"] == [jobs[6]["topic_id"]]
+    assert report["ideas_unattempted_topic_ids"] == [jobs[7]["topic_id"]]
     assert report["pipeline_successful_topics_total"] == 2
-    assert report["observed_pass_rate"] == 0.4
+    assert report["observed_pass_rate"] == round(2 / 6, 4)
 
 
 
