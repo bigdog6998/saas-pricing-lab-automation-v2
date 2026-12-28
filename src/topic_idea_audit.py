@@ -7,7 +7,9 @@ from pathlib import Path
 
 
 DEFAULT_AUDIT_PATH = Path("data/topic_idea_audit.json")
-MAX_AUDIT_BYTES = 2_000_000
+# The 1,000-idea discovery reserve produces a multi-megabyte audit history.
+# Keep a generous bounded limit while retaining the independent event cap.
+MAX_AUDIT_BYTES = 16_000_000
 MAX_AUDIT_EVENTS = 25_000
 ZERO_HASH = "0" * 64
 
