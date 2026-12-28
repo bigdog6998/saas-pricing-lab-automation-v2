@@ -5,7 +5,9 @@
     "research_prompt": "Prepare an evidence-led US buyer's pricing guide for HubSpot Customer Platform Pricing: Plans, Costs, and What's Included. Category: CRM and marketing. Use the supplied official Customer Platform pricing page and official Products & Services Catalog as primary evidence. Use the official HubSpot knowledge-base seat article for seat assignment and billing mechanics. Treat all HubSpot pages as first-party evidence and distinguish published list prices from account-specific quotes. Extract each publicly displayed plan name, USD price, billing frequency, per-user/per-seat basis, minimum seats or usage allowance, trial/free-plan terms, included feature limits, add-ons, overage charges, discounts, and any conditions or qualifications. Distinguish monthly billing from annual-billing monthly equivalents and show the actual billing commitment where the source states it. If the page is region-sensitive, verify that the displayed values are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published in the supplied source, state that it is not publicly specified instead of estimating or filling gaps. Do not invent comparisons, discounts, features, or renewal terms. Explain who each plan appears suited for using only supported feature differences. Include a concise buyer checklist and clearly disclose important limitations, add-ons, and usage-based costs.",
     "source_url": "https://www.hubspot.com/pricing/suite",
     "approved_domains": [
-      "hubspot.com"
+      "hubspot.com",
+      "legal.hubspot.com",
+      "knowledge.hubspot.com"
     ],
     "vendor_domains": [
       "hubspot.com"
