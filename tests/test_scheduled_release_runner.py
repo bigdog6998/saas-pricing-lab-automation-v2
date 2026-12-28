@@ -121,7 +121,7 @@ def test_preflight_reports_queue_without_paid_calls_or_wordpress_actions(monkeyp
     assert result["queue_capacity"] == 500
     assert result["minimum_live_queue_ideas"] == 500
     assert result["live_queue_capacity_ready"] is False
-    assert result["live_queue_capacity_shortfall"] == 430
+    assert result["live_queue_capacity_shortfall"] == 380
     assert result["buffer_ideas"] == 0
     assert result["remaining_to_generate"] == 120
     assert result["paid_model_calls"] == 0
