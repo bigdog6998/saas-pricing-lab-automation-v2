@@ -12993,6 +12993,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "slack-s-fair-billing-policy-8f1172c841de",
+      "title": "Slack's Fair Billing Policy",
+      "primary_keyword": "slack s fair billing policy",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T20:51:05.932213+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://slack.com/help/articles/218915077-Slacks-Fair-Billing-Policy"
+      ],
+      "official_source_urls": [
+        "https://slack.com/help/articles/218915077-Slacks-Fair-Billing-Policy"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
