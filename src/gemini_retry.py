@@ -25,10 +25,13 @@ class GeminiAuthenticationError(RuntimeError):
 
 class GeminiConfigurationError(RuntimeError):
     """Required Gemini configuration is missing or invalid."""
+
+
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
 # Per-request network deadline: five minutes, further capped by the article deadline.
 GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
+
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
@@ -114,7 +117,7 @@ def run_with_retry(
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
-    """Retry transient Gemini API/network failures until success or a permanent error."""
+    """Retry transient Gemini API/network failures a finite number of times."""
     validate_delay("base_delay", base_delay)
     validate_delay("max_delay", max_delay)
     if base_delay > MAX_RETRY_DELAY_SECONDS or max_delay > MAX_RETRY_DELAY_SECONDS:
@@ -252,6 +255,15 @@ def generate_content_with_fallback(
     allow_fallback=True,
 ):
     """Generate with unlimited transient retries; failover remains caller-controlled."""
+    if (
+        not isinstance(primary_model, str)
+        or not primary_model.strip()
+        or not isinstance(fallback_model, str)
+        or not fallback_model.strip()
+    ):
+        raise GeminiConfigurationError(
+            "Primary and fallback Gemini model names must be configured."
+        )
     primary_model = primary_model.strip()
     fallback_model = fallback_model.strip()
 
