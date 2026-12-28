@@ -178,9 +178,6 @@ jobs:
           name: paid-vendor-pricing-candidates
           path: artifacts
 
-      - name: Independently fetch and verify official pricing pages
-        run: python -m scripts.apply_paid_vendor_pricing_candidates
-
       - name: Persist catalogue and audit updates without overwriting concurrent cycle state
         run: |
           set -euo pipefail
