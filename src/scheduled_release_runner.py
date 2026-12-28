@@ -229,6 +229,26 @@ def run_scheduled_release(
             continue
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
+    if not articles:
+        report = {
+            "result": "completed_no_approved_articles",
+            "target_articles": TARGET_ARTICLES,
+            "articles_passing_review": 0,
+            "articles_skipped": len(skipped_topics),
+            "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
+            "wordpress_posts_scheduled_this_run": 0,
+            "existing_posts_recovered": 0,
+            "total_posts_scheduled": 0,
+            "release_interval_hours": 6,
+            "release_window_days": 30,
+            "wordpress_status": "future",
+            "immediate_publications": 0,
+            "preflight": preflight,
+            "calendar_revision": None,
+        }
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        return report
     manifest = _load_or_create_calendar(articles, schedule_path, now=now)
     by_topic = {item["topic_id"]: item for item in articles}
 
