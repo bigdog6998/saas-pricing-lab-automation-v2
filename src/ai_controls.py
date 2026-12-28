@@ -112,7 +112,7 @@ def _normalize_ledger(data):
     return {"version": 2, "days": days, "months": months, "sites": normalized_sites}
 
 
-def reserve_gemini_request(model, prompt):
+def _reserve_gemini_request(model, prompt):
     """Reserve one request attempt globally and attribute it to one site before network I/O.
 
     All Gemini-enabled GitHub workflows in this repository must use the same
@@ -208,3 +208,16 @@ def reserve_gemini_request(model, prompt):
         "global_daily_requests": daily["requests"],
         "global_monthly_requests": monthly["requests"],
     }
+
+
+def reserve_gemini_request(model, prompt):
+    """Convert usage-ledger storage failures into a run-wide budget stop."""
+    try:
+        return _reserve_gemini_request(model, prompt)
+    except GeminiBudgetExceeded:
+        raise
+    except OSError as error:
+        raise GeminiBudgetExceeded(
+            "Gemini usage ledger storage is unavailable; refusing API calls."
+        ) from error
+
