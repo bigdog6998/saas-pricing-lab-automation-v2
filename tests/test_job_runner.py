@@ -46,7 +46,7 @@ def test_article_queue_accepts_full_120_job_monthly_capacity():
     assert len(job_runner.load_article_jobs(raw)) == 120
 
 
-def test_article_queue_accepts_more_than_120_jobs():
+def test_article_queue_accepts_130_idea_buffer():
     jobs = [
         {
             **valid_job(),
@@ -54,9 +54,9 @@ def test_article_queue_accepts_more_than_120_jobs():
             "title": f"CRM Vendor {index} Pricing Guide",
             "primary_keyword": f"CRM Vendor {index} pricing",
         }
-        for index in range(121)
+        for index in range(130)
     ]
-    assert len(job_runner.load_article_jobs(json.dumps(jobs))) == 121
+    assert len(job_runner.load_article_jobs(json.dumps(jobs))) == 130
 
 
 def passing_article():
@@ -1102,6 +1102,30 @@ def test_oversized_article_checkpoint_is_returned_as_an_isolated_article_failure
         "topic_id": "crm-pricing",
         "status": "article_failed",
         "failure_reason": "article_checkpoint_too_large",
+        "draft_created": False,
+        "published": False,
+    }
+
+
+
+def test_insufficient_research_evidence_is_an_isolated_article_failure(monkeypatch):
+    from src.research_pipeline import InsufficientResearchEvidenceError
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+
+    def fail_research(**kwargs):
+        raise InsufficientResearchEvidenceError({"summary": "Fetched 0/1 required sources."})
+
+    monkeypatch.setattr(job_runner, "create_article", fail_research)
+    result = job_runner.run_configured_job(json.dumps(valid_job()))
+    assert result == {
+        "topic_id": "crm-pricing",
+        "status": "article_failed",
+        "failure_reason": "insufficient_research_evidence",
         "draft_created": False,
         "published": False,
     }
