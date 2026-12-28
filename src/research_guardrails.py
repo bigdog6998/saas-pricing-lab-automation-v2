@@ -410,7 +410,12 @@ def evaluate_research_sources(record):
                     # HubSpot's legal catalog lists several seat types on
                     # one page. Their Professional prices are distinct
                     # purchasable scopes, not contradictory plan prices.
-                    seat_context = content[max(0, match.start() - 220):match.start()]
+                    # Scope a price to a seat label only when that label is
+                    # in the same extracted table row / text line as the plan.
+                    # A rolling character window can carry a previous row's
+                    # Core Seat label onto Sales, Service, or Revenue pricing.
+                    row_start = content.rfind("\n", 0, match.start()) + 1
+                    seat_context = content[row_start:match.start()]
                     seat_matches = list(re.finditer(
                         r"(?i)\b(core|sales|service|revenue)\s+seat\b",
                         seat_context,
