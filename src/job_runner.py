@@ -460,20 +460,39 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
             "published": False,
         }
     except ValueError as error:
-        # Isolate only this known per-article checkpoint-size failure. Other
-        # validation, state, credential, and infrastructure errors remain fatal.
-        if str(error) != "Article content record exceeds the allowed size.":
-            raise
+        if str(error) == "Article content record exceeds the allowed size.":
+            reason = "article_checkpoint_too_large"
+        else:
+            # The selected topic itself may contain invalid or unusable inputs.
+            reason = "article_processing_value_error"
         return {
             "topic_id": selected_job["topic_id"],
             "status": "article_failed",
-            "failure_reason": "article_checkpoint_too_large",
+            "failure_reason": reason,
+            "draft_created": False,
+            "published": False,
+        }
+    except Exception as error:
+        # Any exception raised while processing this selected article is
+        # isolated to that topic. The scheduler records the failure and tries
+        # the next unused idea; research and quality gates are not relaxed.
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "article_processing_error",
+            "failure_type": type(error).__name__,
             "draft_created": False,
             "published": False,
         }
 
     if not isinstance(article_result, dict):
-        raise RuntimeError("Article pipeline returned an invalid result.")
+        return {
+            "topic_id": selected_job["topic_id"],
+            "status": "article_failed",
+            "failure_reason": "invalid_article_pipeline_result",
+            "draft_created": False,
+            "published": False,
+        }
 
     if article_result.get("approved_for_review") is not True:
         return {
