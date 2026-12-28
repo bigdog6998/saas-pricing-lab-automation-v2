@@ -134,7 +134,7 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH):
         )
         digest = hashlib.sha256(
             article_record["title"].encode("utf-8")
-            + b"\\0"
+            + b"\0"
             + article_record["article"].encode("utf-8")
         ).hexdigest()
         validate_quality_result(
@@ -266,7 +266,7 @@ def run_scheduled_release(
         "calendar_revision": manifest["revision"],
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if report["result"] != "scheduled":
         raise RuntimeError("The 120-post future schedule did not complete.")
     return report
