@@ -769,6 +769,7 @@ def find_duplicate_progress_titles(title, current_topic_id, progress_path):
     saved_progress = load_progress(
         progress_path,
         include_content=False,
+        recover_invalid_topics=True,
     )
     duplicate_ids = []
 
@@ -1462,6 +1463,7 @@ def create_article(
         saved_progress = load_progress(
             progress_path,
             include_content=False,
+            recover_invalid_topics=True,
         )
 
         def iter_existing_articles():
