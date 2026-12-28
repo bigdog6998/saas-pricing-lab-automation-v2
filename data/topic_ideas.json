@@ -14396,6 +14396,97 @@
       ],
       "official_source_urls": [],
       "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "aws-cloud-service-pricing-e6c9938ee9fb",
+      "title": "AWS cloud service pricing",
+      "primary_keyword": "aws cloud service pricing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "1password-business-pricing-1eaed7826b20",
+      "title": "1Password business pricing",
+      "primary_keyword": "1password business pricing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://1password.com/business/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "okta-identity-pricing-plans-076eef47fb4e",
+      "title": "Okta identity pricing plans",
+      "primary_keyword": "okta identity pricing plans",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://okta.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "vercel-developer-platform-pricing-8de8208522e3",
+      "title": "Vercel developer platform pricing",
+      "primary_keyword": "vercel developer platform pricing",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://vercel.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "netlify-build-and-bandwidth-pricing-39ab4b9629ef",
+      "title": "Netlify build and bandwidth pricing",
+      "primary_keyword": "netlify build and bandwidth pricing",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://netlify.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "openai-api-token-pricing-edf2881e17a2",
+      "title": "OpenAI API token pricing",
+      "primary_keyword": "openai api token pricing",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://openai.com/api/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "anthropic-api-pricing-419b65a5d838",
+      "title": "Anthropic API pricing",
+      "primary_keyword": "anthropic api pricing",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T05:38:27.404363+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://anthropic.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
