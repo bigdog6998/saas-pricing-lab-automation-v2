@@ -66,6 +66,8 @@ def _recent_paid_search_ids(audit_log, now):
         event = record.get("event", {})
         if event.get("event_type") != "idea_paid_vendor_pricing_search":
             continue
+        if event.get("outcome") == "search_error":
+            continue
         value = event.get("searched_at")
         if not isinstance(value, str):
             continue
