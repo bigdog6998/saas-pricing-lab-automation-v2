@@ -528,7 +528,19 @@ def run_scheduled_release(
             "stopped_runtime_limit", "overall_generation_deadline_reached"
         )
 
+    # Never create a partial release calendar. The live release contract is
+    # exactly 120 independently reviewed articles, even when every idea has
+    # been attempted or exhausted and no continuation is possible.
+    if passing_count < TARGET_ARTICLES:
+        return save_generation_checkpoint(
+            "stopped_queue_exhausted", "no_eligible_ideas_remaining"
+        )
+
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
+    if len(articles) != TARGET_ARTICLES:
+        raise RuntimeError(
+            "The reviewed-article handoff did not contain exactly 120 approved articles; refusing to create a partial release calendar."
+        )
     if not articles:
         report = {
             "result": "completed_no_approved_articles",
