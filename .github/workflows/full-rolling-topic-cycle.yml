@@ -235,6 +235,22 @@ jobs:
           fi
 
 
+      - name: Upload cycle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-rolling-topic-cycle-report
+          path: |
+            artifacts/discovery_summary.json
+            artifacts/discovery_pass_*.json
+            artifacts/verification_summary.json
+            artifacts/verification_pass_*.json
+            artifacts/topic_queue_proposal.json
+            artifacts/topic_queue_replenishment.json
+            artifacts/summary.md
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Continue after a one-minute pause until 1,000 ideas are validated
         if: success()
         env:
@@ -264,22 +280,6 @@ jobs:
                   env=os.environ.copy(),
               )
           PY
-
-      - name: Upload cycle report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: full-rolling-topic-cycle-report
-          path: |
-            artifacts/discovery_summary.json
-            artifacts/discovery_pass_*.json
-            artifacts/verification_summary.json
-            artifacts/verification_pass_*.json
-            artifacts/topic_queue_proposal.json
-            artifacts/topic_queue_replenishment.json
-            artifacts/summary.md
-          if-no-files-found: warn
-          retention-days: 14
 
       - name: Fail if a pipeline stage failed
         if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'
