@@ -243,6 +243,22 @@ jobs:
             tests/test_scheduled_release_store.py \
             tests/test_wordpress_scheduled_production_client.py
 
+      - name: Verify HubSpot official sources before any paid generation
+        env:
+          AUTOMATION_ENABLED: "false"
+          ALLOW_WORDPRESS_DRAFTS: "false"
+          ALLOW_AUTOPUBLISH: "false"
+          ALLOW_PRODUCTION_PUBLISHING: "false"
+          ALLOW_WORDPRESS_SCHEDULING: "false"
+          ALLOW_AUTOUPDATE: "false"
+          ALLOW_OUTREACH: "false"
+          GEMINI_API_KEY: ""
+          SPL_SCHEDULED_RELEASE_CONFIRMATION: ""
+          WP_PRODUCTION_URL: ""
+          WP_PRODUCTION_USERNAME: ""
+          WP_PRODUCTION_APP_PASSWORD: ""
+        run: python -m src.hubspot_source_preflight
+
       - name: Run no-cost scheduler preflight
         if: inputs.run_preflight_only == true
         run: python -m src.scheduled_release_runner --preflight-only
