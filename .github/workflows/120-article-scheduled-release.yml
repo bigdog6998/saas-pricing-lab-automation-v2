@@ -16,8 +16,8 @@ on:
       continuation_depth:
         description: "Internal continuation counter; leave at 0 for a new approved release."
         required: true
-        type: number
-        default: 0
+        type: string
+        default: "0"
       confirm_live_scheduling:
         description: "I separately approve creating up to 120 future posts on the live SaaS Pricing Lab website, six hours apart over 30 days."
         required: true
@@ -48,7 +48,7 @@ jobs:
       GEMINI_API_KEY: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && secrets.GEMINI_API_KEY || '' }}
       SPL_SCHEDULED_RELEASE_CONFIRMATION: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && 'APPROVE_550_IDEA_120_ARTICLE_RELEASE' || '' }}
       SPL_CONTINUATION_APPROVED: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true }}
-      SPL_CONTINUATION_DEPTH: ${{ inputs.continuation_depth || 0 }}
+      SPL_CONTINUATION_DEPTH: ${{ inputs.continuation_depth || '0' }}
       WP_PRODUCTION_URL: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_URL || '' }}
       WP_PRODUCTION_USERNAME: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_USERNAME || '' }}
       WP_PRODUCTION_APP_PASSWORD: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
