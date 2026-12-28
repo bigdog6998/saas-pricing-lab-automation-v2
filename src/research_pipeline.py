@@ -124,6 +124,34 @@ def _exclude_stale_publisher_date_sources(source_records, audit):
     return retained, excluded
 
 
+def _exclude_ambiguous_same_source_price_pages(source_records, audit):
+    """Drop non-vendor pages with unresolved same-page price variants, then re-audit survivors.
+
+    The auditor emits these variants only for non-vendor sources. Removing the
+    whole page prevents its ambiguous figures from entering the model's evidence,
+    while the subsequent full audit ensures the remaining sources still satisfy
+    every source-count, independence, freshness, and contradiction requirement.
+    """
+    variants = audit.get("same_source_price_variants", []) if isinstance(audit, dict) else []
+    ambiguous_urls = {
+        str(url).strip()
+        for item in variants if isinstance(item, dict)
+        for url in (item.get("source_urls", []) if isinstance(item.get("source_urls"), list) else [])
+        if isinstance(url, str) and url.strip()
+    }
+    if not ambiguous_urls:
+        return list(source_records), []
+    retained = [
+        item for item in source_records
+        if item.get("source_url") not in ambiguous_urls
+    ]
+    excluded = [
+        item.get("source_url") for item in source_records
+        if item.get("source_url") in ambiguous_urls
+    ]
+    return retained, excluded
+
+
 def _summarize_source_quality_audit(audit):
     """Describe source-gate failures without logging fetched page text."""
     audit = audit if isinstance(audit, dict) else {}
@@ -1543,13 +1571,24 @@ def research_official_source(
     source_records, excluded_stale_sources = _exclude_stale_publisher_date_sources(
         source_records, source_quality_audit
     )
-    if excluded_stale_sources:
-        print(
-            "[RESEARCH SOURCE EXCLUSION] Excluded "
-            f"{len(excluded_stale_sources)} source(s) with stale publisher-date "
-            "signals; reassessing all remaining evidence against the full policy. "
-            f"URLs: {', '.join(str(url)[:500] for url in excluded_stale_sources[:5])}"
-        )
+    source_records, excluded_ambiguous_price_sources = _exclude_ambiguous_same_source_price_pages(
+        source_records, source_quality_audit
+    )
+    if excluded_stale_sources or excluded_ambiguous_price_sources:
+        if excluded_stale_sources:
+            print(
+                "[RESEARCH SOURCE EXCLUSION] Excluded "
+                f"{len(excluded_stale_sources)} source(s) with stale publisher-date signals."
+            )
+        if excluded_ambiguous_price_sources:
+            print(
+                "[RESEARCH SOURCE EXCLUSION] Excluded "
+                f"{len(excluded_ambiguous_price_sources)} non-vendor source(s) "
+                "with ambiguous same-page pricing variants; their figures will not "
+                "be used as evidence. Reassessing all remaining evidence against "
+                "the full policy. "
+                f"URLs: {', '.join(str(url)[:500] for url in excluded_ambiguous_price_sources[:5])}"
+            )
         source_quality_audit = evaluate_research_sources({
             "sources": source_records,
             "research_policy": research_policy,
@@ -1559,9 +1598,14 @@ def research_official_source(
         })
     if source_quality_audit["status"] != "pass":
         diagnostic_summary = _summarize_source_quality_audit(source_quality_audit)
+        excluded_reasons = []
         if excluded_stale_sources:
+            excluded_reasons.append(f"{len(excluded_stale_sources)} stale publisher-date")
+        if excluded_ambiguous_price_sources:
+            excluded_reasons.append(f"{len(excluded_ambiguous_price_sources)} ambiguous-price")
+        if excluded_reasons:
             diagnostic_summary = (
-                f"Excluded {len(excluded_stale_sources)} stale publisher-date source(s); "
+                f"Excluded {', '.join(excluded_reasons)} source(s); "
                 f"remaining evidence still fails policy. {diagnostic_summary}"
             )
         print(f"[RESEARCH SOURCE QUALITY GATE] {diagnostic_summary}")
