@@ -34,7 +34,7 @@ from .pipeline_contract import DEFAULT_WORD_TARGET, validate_word_target, build_
 
 
 MAX_JOB_JSON_BYTES = 20_000
-MAX_QUEUE_JSON_BYTES = 300_000
+MAX_QUEUE_JSON_BYTES = 2_000_000
 DEFAULT_JOB_QUEUE_PATH = (
     Path(__file__).resolve().parent.parent / "config" / "article_jobs.json"
 )
