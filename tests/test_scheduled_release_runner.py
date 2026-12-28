@@ -578,6 +578,8 @@ def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ide
 
     assert report["ideas_attempted_total"] == 5
     assert report["ideas_failed_total"] == 2
+    assert report["ideas_retryable_failed_total"] == 1
+    assert report["ideas_retryable_failed_topic_ids"] == [jobs[1]["topic_id"]]
     assert report["ideas_in_progress_total"] == 1
     assert report["ideas_published_total"] == 1
     assert report["ideas_quarantined_total"] == 1
@@ -585,3 +587,50 @@ def test_progress_accounting_reports_cumulative_attempts_failures_and_unused_ide
     assert report["ideas_unattempted_topic_ids"] == [jobs[6]["topic_id"]]
     assert report["pipeline_successful_topics_total"] == 2
     assert report["observed_pass_rate"] == 0.4
+
+
+
+def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attempts_left(
+    monkeypatch, tmp_path
+):
+    jobs = [_job(0), _job(1)]
+    progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    monkeypatch.setenv("SPL_CONTINUATION_APPROVED", "true")
+    monkeypatch.setenv("SPL_CONTINUATION_DEPTH", "0")
+    monkeypatch.setenv("GITHUB_RUN_ID", "987655")
+    monkeypatch.setattr(runner, "REPORT_PATH", tmp_path / "artifacts" / "report.json")
+    calls = []
+
+    def fail_one_topic(**kwargs):
+        topic_id = jobs[len(calls)]["topic_id"]
+        calls.append(topic_id)
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][topic_id] = {
+            "status": "failed",
+            "completed_steps": [],
+            "checkpoint_data": {"failure": {"attempt_count": 1}},
+        }
+        progress.write_text(json.dumps(saved), encoding="utf-8")
+        return {
+            "topic_id": topic_id,
+            "status": "article_failed",
+            "failure_reason": "test_source_failure",
+        }
+
+    monkeypatch.setattr(runner.job_runner, "run_configured_job", fail_one_topic)
+
+    report = runner.run_scheduled_release(
+        progress_path=progress,
+        schedule_path=tmp_path / "calendar.json",
+        client_factory=lambda: pytest.fail("WordPress must wait until generation is complete"),
+    )
+
+    assert calls == [job["topic_id"] for job in jobs]
+    assert report["result"] == "stopped_retryable_topics"
+    assert report["stop_reason"] == "retryable_topics_remain"
+    assert report["continuation_requested"] is True
+    assert report["ideas_unattempted_total"] == 0
+    assert report["ideas_retryable_failed_total"] == 2
+    assert report["articles_passing_review"] == 0
+    assert report["wordpress_posts_scheduled_this_run"] == 0
