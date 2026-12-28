@@ -13237,6 +13237,475 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quickbooks-terms-of-service-and-license-agreement-4ad575c7eb86",
+      "title": "QuickBooks terms of service and license agreement",
+      "primary_keyword": "quickbooks terms of service and license agreement",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/license-information/quickbooks-terms-service-license-agreement/L2I294UXd_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "faq-quickbooks-desktop-software-license-agreement-b60e3f6b07e0",
+      "title": "FAQ: QuickBooks Desktop software license agreement",
+      "primary_keyword": "faq quickbooks desktop software license agreement",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-ca/help-article/license-information/faq-quickbooks-desktop-software-license-agreement/L35CAQEIZ_CA_en_CA"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "add-a-user-license-to-your-quickbooks-software-in-quickbooks-eacb2b58d44e",
+      "title": "Add a user license to your QuickBooks software in QuickBooks ...",
+      "primary_keyword": "add a user license to your quickbooks software in quickbooks",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounting-bookkeeping/add-user-license-quickbooks-software/L8uRFMlj4_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "add-xero-payroll-to-your-pricing-plan-xero-central-5cc44f9f2b15",
+      "title": "Add Xero Payroll to your pricing plan – Xero Central",
+      "primary_keyword": "add xero payroll to your pricing plan xero central",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://central.xero.com/0/article/Add-Xero-Payroll-to-your-pricing-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-does-a-401-k-cost-an-employer-gusto-6fd5d0ce39c9",
+      "title": "How much does a 401 (k) cost an employer? - Gusto",
+      "primary_keyword": "how much does a 401 k cost an employer gusto",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/resources/articles/benefits/401k/how-much-does-a-401k-cost-an-employer"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "employee-cost-calculator-hire-in-different-countries-rippling-29568860fed8",
+      "title": "Employee Cost Calculator - Hire in Different Countries | Rippling",
+      "primary_keyword": "employee cost calculator hire in different countries rippling",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.rippling.com/employee-cost-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "b2b-pricing-strategies-to-drive-long-term-growth-stripe-abfeccf8ba34",
+      "title": "B2B pricing strategies to drive long-term growth | Stripe",
+      "primary_keyword": "b2b pricing strategies to drive long term growth stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/b2b-pricing-strategy-how-to-design-models-that-drive-long-term-growth"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/resources/more/b2b-pricing-strategy-how-to-design-models-that-drive-long-term-growth"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "set-up-per-seat-pricing-stripe-documentation-203cc24fe479",
+      "title": "Set up per-seat pricing | Stripe Documentation",
+      "primary_keyword": "set up per seat pricing stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/subscriptions/pricing-models/per-seat-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "quantity-based-pricing-guide-0e29f05cfa2b",
+      "title": "Quantity-based pricing guide",
+      "primary_keyword": "quantity based pricing guide",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/quantity-based-pricing-guide"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "per-seat-pricing-recurly-glossary-terms-327e4a3b6a0d",
+      "title": "Per-seat pricing - Recurly glossary terms",
+      "primary_keyword": "per seat pricing recurly glossary terms",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://recurly.com/glossary/per-seat-pricing/"
+      ],
+      "official_source_urls": [
+        "https://recurly.com/glossary/per-seat-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "flat-rate-pricing-recurly-glossary-terms-571054186670",
+      "title": "Flat-rate pricing - Recurly glossary terms",
+      "primary_keyword": "flat rate pricing recurly glossary terms",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T21:07:17.925672+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://recurly.com/glossary/flat-rate-pricing/"
+      ],
+      "official_source_urls": [
+        "https://recurly.com/glossary/flat-rate-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-product-and-service-pricing-amazon-web-services-578b818588cf",
+      "title": "AWS Product and Service Pricing | Amazon Web Services",
+      "primary_keyword": "aws product and service pricing amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/pricing/enterprise/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "contract-pricing-aws-marketplace-dcc3cef51daf",
+      "title": "Contract pricing - AWS Marketplace",
+      "primary_keyword": "contract pricing aws marketplace",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/marketplace/latest/userguide/contract-pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "custom-terms-and-pricing-aws-marketplace-bebf7233a8d2",
+      "title": "Custom terms and pricing | AWS Marketplace",
+      "primary_keyword": "custom terms and pricing aws marketplace",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/marketplace/features/custom-terms-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "calling-aws-services-and-prices-using-the-aws-price-list-3cf66bd20aff",
+      "title": "Calling AWS services and prices using the AWS Price List",
+      "primary_keyword": "calling aws services and prices using the aws price list",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-models-aws-marketplace-4ef9a7a2b664",
+      "title": "Pricing models - AWS Marketplace",
+      "primary_keyword": "pricing models aws marketplace",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/marketplace/latest/userguide/pricing-models.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-miu-pricing-vercel-documentation-a8ad930acd65",
+      "title": "Enterprise MIU Pricing | Vercel Documentation",
+      "primary_keyword": "enterprise miu pricing vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/pricing/miu"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-flexible-commitment-pricing-vercel-documentation-3e81badcc90f",
+      "title": "Enterprise Flexible Commitment Pricing | Vercel Documentation",
+      "primary_keyword": "enterprise flexible commitment pricing vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/pricing/flex-commit"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-faq-for-enterprise-plan-vercel-documentation-947546017629",
+      "title": "Billing FAQ for Enterprise Plan | Vercel Documentation",
+      "primary_keyword": "billing faq for enterprise plan vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/plans/enterprise/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "any-responses-back-regarding-enterprise-licenses-fb7332b72697",
+      "title": "Any responses back regarding Enterprise Licenses?",
+      "primary_keyword": "any responses back regarding enterprise licenses",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T21:07:35.309699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/any-responses-back-regarding-enterprise-licenses/505662"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learn-how-pricing-and-billing-work-for-canva-business-0f4fc79c636d",
+      "title": "Learn how pricing and billing work for Canva Business",
+      "primary_keyword": "learn how pricing and billing work for canva business",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/canva-business-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "canva-pricing-compare-free-pro-business-and-enterprise-plans-eb6b0bb1bf08",
+      "title": "Canva Pricing: Compare Free, Pro, Business and Enterprise plans",
+      "primary_keyword": "canva pricing compare free pro business and enterprise plans",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/ff_sn/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "volume-pricing-and-minimum-order-quantity-problem-2a07b674eec8",
+      "title": "Volume pricing AND minimum order quantity problem",
+      "primary_keyword": "volume pricing and minimum order quantity problem",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/volume-pricing-and-minimum-order-quantity-problem/84327"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aod-map-pricing-boost-sales-with-add-product-to-cart-to-54d0e60e6869",
+      "title": "AOD ‑ MAP Pricing - Boost Sales with Add Product to cart to ...",
+      "primary_keyword": "aod map pricing boost sales with add product to cart to",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://apps.shopify.com/minimum-advertised-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-pricing-faqs-bigcommerce-489405c2e76c",
+      "title": "Enterprise Pricing FAQs | BigCommerce",
+      "primary_keyword": "enterprise pricing faqs bigcommerce",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.bigcommerce.com/enterprise-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.bigcommerce.com/enterprise-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "legal-information-intuit-i-product-licenses-and-terms-of-e0920173c6c7",
+      "title": "Legal Information | Intuit I Product Licenses and Terms of ...",
+      "primary_keyword": "legal information intuit i product licenses and terms of",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.intuit.com/legal/terms/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "licensing-resources-and-documents-microsoft-com-62bc3b37dffe",
+      "title": "Licensing Resources and Documents - microsoft.com",
+      "primary_keyword": "licensing resources and documents microsoft com",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/licensing/docs/view/Enterprise-Agreement-EA-EAS-SCE"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "enterprise-agreement-microsoft-volume-licensing-a00cee821cc5",
+      "title": "Enterprise Agreement | Microsoft Volume Licensing",
+      "primary_keyword": "enterprise agreement microsoft volume licensing",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/licensing/licensing-programs/enterprise"
+      ],
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/licensing/licensing-programs/enterprise"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "terms-in-your-microsoft-customer-agreement-price-sheet-c3b11e8e8503",
+      "title": "Terms in your Microsoft Customer Agreement price sheet",
+      "primary_keyword": "terms in your microsoft customer agreement price sheet",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T21:07:50.992321+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/mca-understand-pricesheet"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "company-expense-policy-template-workablecalculating-cost-per-hire-metr-d4d5141f67a7",
+      "title": "Company Expense Policy Template | WorkableCalculating cost-per-hire metrics, demystified | WorkableCompany travel policy - Workable4 effective salary negotiation tips for employers - WorkableEmployee resignation policy template - Workable",
+      "primary_keyword": "company expense policy template workablecalculating cost per hire metrics demystified workablecompany travel",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T21:07:57.289471+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://resources.workable.com/employee-expense-company-policy"
+      ],
+      "official_source_urls": [
+        "https://resources.workable.com/employee-expense-company-policy"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "calculating-cost-per-hire-metrics-demystified-workable-09fba66b80d5",
+      "title": "Calculating cost-per-hire metrics, demystified | Workable",
+      "primary_keyword": "calculating cost per hire metrics demystified workable",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T21:07:57.289471+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://resources.workable.com/stories-and-insights/cost-per-hire"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-price-services-for-your-law-firm-clio-de6d14d7bcbd",
+      "title": "How to Price Services for Your Law Firm | Clio",
+      "primary_keyword": "how to price services for your law firm clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T21:08:11.100220+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/blog/law-firm-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-should-i-charge-as-a-lawyer-in-california-clioa-guide-to-ever-92c672e9d0b9",
+      "title": "How Much Should I Charge as a Lawyer in California? - ClioA Guide to Evergreen Retainers for Law Firms - ClioRead the 2025 Legal Trends for Mid-Sized Law Firms Report - Clio",
+      "primary_keyword": "how much should i charge as a lawyer in california clioa guide",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T21:08:11.100220+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/resources/legal-trends/compare-lawyer-rates/ca/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-does-it-cost-to-start-a-law-firm-examples-and-tips-6e1da3114696",
+      "title": "How Much Does It Cost To Start a Law Firm? Examples and Tips",
+      "primary_keyword": "how much does it cost to start a law firm examples and",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T21:08:11.100220+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.lawpay.com/about/blog/how-much-does-it-cost-to-start-law-firm/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "24-beautifully-designed-pricing-page-examples-in-2023-webflowbest-gard-16ced3505f56",
+      "title": "24 beautifully designed pricing page examples in 2023 - WebflowBest Garden Websites | Free Examples & Designs - Webflow",
+      "primary_keyword": "24 beautifully designed pricing page examples in 2023 webflowbest garden websites free",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T21:08:11.100220+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://webflow.com/blog/pricing-page-examples"
+      ],
+      "official_source_urls": [
+        "https://webflow.com/blog/pricing-page-examples"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
