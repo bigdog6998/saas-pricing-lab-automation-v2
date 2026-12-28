@@ -231,7 +231,27 @@ jobs:
             echo "No catalogue or audit changes to persist."
           else
             git commit -m "Run full rolling topic discovery and verification cycle"
-            git push origin HEAD:main
+            # A documentation or code PR may merge while this long cycle is running.
+            # Rebase the completed state snapshot onto the newest main before pushing.
+            # If the same catalogue files changed concurrently, stop safely and retain
+            # the uploaded report rather than overwriting newer state.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git merge-base --is-ancestor origin/main HEAD; then
+                if ! git rebase origin/main; then
+                  echo "::error::Could not safely rebase cycle state onto latest main; no remote state was overwritten."
+                  git rebase --abort || true
+                  exit 1
+                fi
+              fi
+              if git push origin HEAD:main; then
+                echo "Cycle state saved to latest main."
+                exit 0
+              fi
+              echo "::warning::Main moved during push attempt $attempt; retrying with a fresh fetch and rebase."
+            done
+            echo "::error::Could not save cycle state after three safe push attempts."
+            exit 1
           fi
 
 
