@@ -1262,3 +1262,37 @@ def test_corrupted_global_progress_format_stops_instead_of_skipping_topic(monkey
     )
     with pytest.raises(ValueError, match="Saved progress has an invalid format"):
         job_runner.run_configured_job(json.dumps(valid_job()))
+
+def test_scheduler_persists_each_failed_attempt_and_holds_after_three(monkeypatch, tmp_path):
+    from src.progress_store import get_topic_progress
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    job = valid_job()
+    path = tmp_path / "progress.json"
+
+    def fail_topic(**kwargs):
+        raise RuntimeError("topic-specific research failure")
+
+    monkeypatch.setattr(job_runner, "create_article", fail_topic)
+    for expected_attempt in (1, 2, 3):
+        result = job_runner.run_configured_job(
+            json.dumps([job]),
+            progress_path=path,
+            persist_article_failures=True,
+        )
+        assert result["status"] == "article_failed"
+        saved = get_topic_progress(job["topic_id"], path)
+        assert saved["status"] == "failed"
+        assert saved["checkpoint_data"]["failure"]["attempt_count"] == expected_attempt
+
+    held = job_runner.run_configured_job(
+        json.dumps([job]),
+        progress_path=path,
+        persist_article_failures=True,
+    )
+    assert held["status"] == "queue_needs_review"
+    assert held["exhausted_topics"] == [job["topic_id"]]
