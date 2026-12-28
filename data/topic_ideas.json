@@ -13923,12 +13923,12 @@
       "primary_keyword": "xero pricing plans xero central",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://central.xero.com/0/article/Xero-pricing-plans-US"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "starter-pricing-plan-detail-xero-ad8f0425f4fd",
@@ -13962,12 +13962,12 @@
       "primary_keyword": "time attendance plus free trial promotion gusto",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://gusto.com/legal/promotions/time-free-trial"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-built-to-grow-with-your-business-6238c4a34306",
@@ -14003,12 +14003,14 @@
       "primary_keyword": "use free trial periods on subscriptions stripe documentation",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.stripe.com/billing/subscriptions/trials/free-trials"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://docs.stripe.com/billing/subscriptions/trials/free-trials"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "freemium-pricing-strategy-explained-stripe-4388a5923db0",
@@ -14130,12 +14132,12 @@
       "primary_keyword": "top 10 metrics to measure freemium and free trial performance",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://amplitude.com/blog/freemium-free-trial-metrics"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "datadog-observability-pricing-8400832631ed",
@@ -14143,12 +14145,12 @@
       "primary_keyword": "datadog observability pricing",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://datadog.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "newrelic-new-relic-observability-pricing-207f5c44d783",
@@ -14156,12 +14158,12 @@
       "primary_keyword": "newrelic new relic observability pricing",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://newrelic.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "snowflake-pricing-choose-the-right-edition-for-your-data-needs-8ab3a7af3085",
@@ -14169,12 +14171,12 @@
       "primary_keyword": "snowflake pricing choose the right edition for your data needs",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.snowflake.com/en/pricing-options/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "snowflake-pricing-calculator-estimate-snowflake-cost-d00ddcae71fe",
@@ -14182,12 +14184,12 @@
       "primary_keyword": "snowflake pricing calculator estimate snowflake cost",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.snowflake.com/en/pricing-options/calculator/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "snowflake-pricing-calculator-overview-5fcade38ff90",
@@ -14195,12 +14197,12 @@
       "primary_keyword": "snowflake pricing calculator overview",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.snowflake.com/en/pricing-options/calculator/overview/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "understanding-overall-cost-snowflake-documentation-313f531b9c2b",
@@ -14208,12 +14210,14 @@
       "primary_keyword": "understanding overall cost snowflake documentation",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.snowflake.com/en/user-guide/cost-understanding-overall"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://docs.snowflake.com/en/user-guide/cost-understanding-overall"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "cancel-or-end-a-free-trial-of-a-paid-listing-on-the-snowflake-fb87368de7de",
@@ -14221,12 +14225,12 @@
       "primary_keyword": "cancel or end a free trial of a paid listing on the",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://community.snowflake.com/s/article/How-to-cancel-a-trial-or-end-free-trial-of-a-paid-listing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-index-2f597993db32",
@@ -14234,12 +14238,12 @@
       "primary_keyword": "pricing index",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://metronome.com/pricing-index"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "a-guide-to-hybrid-pricing-models-metronome-blog-0bf9f1e78077",
@@ -14247,12 +14251,14 @@
       "primary_keyword": "a guide to hybrid pricing models metronome blog",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://metronome.com/blog/a-guide-to-hybrid-pricing-models"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://metronome.com/blog/a-guide-to-hybrid-pricing-models"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "free-plan-overview-cloudflare-ff7b197719f8",
@@ -14260,12 +14266,14 @@
       "primary_keyword": "free plan overview cloudflare",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.cloudflare.com/plans/free/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.cloudflare.com/plans/free/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "our-plans-pricing-cloudflare-c58df44d07f9",
@@ -14273,12 +14281,12 @@
       "primary_keyword": "our plans pricing cloudflare",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.cloudflare.com/en-gb/plans/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-cloudflare-pages-docs-fdaa976fda61",
@@ -14286,12 +14294,12 @@
       "primary_keyword": "pricing cloudflare pages docs",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://developers.cloudflare.com/pages/functions/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pricing-cloudflare-durable-objects-docs-683abdffd406",
@@ -14299,12 +14307,14 @@
       "primary_keyword": "pricing cloudflare durable objects docs",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://developers.cloudflare.com/durable-objects/platform/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "cloudflare-pages-limits-free-plan-09249cb2be06",
@@ -14312,12 +14322,12 @@
       "primary_keyword": "cloudflare pages limits free plan",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://community.cloudflare.com/t/cloudflare-pages-limits-free-plan/431961"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "pro-plan-overview-features-pricing-cloudflare-22f84eda047a",
@@ -14325,12 +14335,12 @@
       "primary_keyword": "pro plan overview features pricing cloudflare",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.cloudflare.com/plans/pro/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "licensing-overview-for-microsoft-power-platform-d1ddf8189f73",
@@ -14338,12 +14348,12 @@
       "primary_keyword": "licensing overview for microsoft power platform",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "billing-and-metering-questions-power-automate-6c41105f0513",
@@ -14351,12 +14361,12 @@
       "primary_keyword": "billing and metering questions power automate",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/power-automate/billing-questions"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "avoid-charges-with-your-azure-free-account-microsoft-cost-49ab8b37b602",
@@ -14364,12 +14374,12 @@
       "primary_keyword": "avoid charges with your azure free account microsoft cost",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/avoid-charges-free-account"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "check-the-status-of-your-free-trial-microsoft-defender-for-c66dac61a471",
@@ -14377,12 +14387,14 @@
       "primary_keyword": "check the status of your free trial microsoft defender for",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/azure/defender-for-cloud/free-trial"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/free-trial"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "types-of-power-automate-licenses-power-platform-46c25dc31d9d",
@@ -14390,12 +14402,12 @@
       "primary_keyword": "types of power automate licenses power platform",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:21:54.517962+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/types"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "aws-cloud-service-pricing-e6c9938ee9fb",
@@ -14403,12 +14415,14 @@
       "primary_keyword": "aws cloud service pricing",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://aws.amazon.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "1password-business-pricing-1eaed7826b20",
@@ -14416,12 +14430,14 @@
       "primary_keyword": "1password business pricing",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://1password.com/business/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://1password.com/pricing/business"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "okta-identity-pricing-plans-076eef47fb4e",
@@ -14429,12 +14445,12 @@
       "primary_keyword": "okta identity pricing plans",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://okta.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "vercel-developer-platform-pricing-8de8208522e3",
@@ -14455,12 +14471,14 @@
       "primary_keyword": "netlify build and bandwidth pricing",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://netlify.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.netlify.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "openai-api-token-pricing-edf2881e17a2",
@@ -14468,12 +14486,14 @@
       "primary_keyword": "openai api token pricing",
       "category": "ai-software",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://openai.com/api/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://openai.com/business/pricing/#api"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "anthropic-api-pricing-419b65a5d838",
@@ -14481,12 +14501,12 @@
       "primary_keyword": "anthropic api pricing",
       "category": "ai-software",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://anthropic.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "perplexity-business-pricing-15bc7eb4bf9a",
