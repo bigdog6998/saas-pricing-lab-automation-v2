@@ -167,6 +167,20 @@ def test_slot_is_published_only_after_wordpress_readback_confirms_publish():
     assert validate_release_calendar(calendar) is True
 
 
+def test_calendar_validation_detects_tampered_slot_identity_or_article_hash():
+    calendar = build_release_calendar(articles(), start_time())
+
+    corrupted = deepcopy(calendar)
+    corrupted["slots"][4]["slot_id"] = "005-another-topic"
+    with pytest.raises(ValueError, match="identity"):
+        validate_release_calendar(corrupted)
+
+    corrupted = deepcopy(calendar)
+    corrupted["slots"][4]["article_sha256"] = "not-a-hash"
+    with pytest.raises(ValueError, match="content hash"):
+        validate_release_calendar(corrupted)
+
+
 def test_calendar_validation_detects_a_changed_release_interval():
     calendar = build_release_calendar(articles(), start_time())
     corrupted = deepcopy(calendar)
