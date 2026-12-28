@@ -35,8 +35,9 @@ GEMINI_REQUEST_TIMEOUT_MS = 5 * 60 * 1000
 
 def gemini_http_options():
     """Use one bounded application retry layer, not nested SDK retries."""
-    timeout_ms = int(
-        remaining_timeout_seconds(GEMINI_REQUEST_TIMEOUT_MS / 1000) * 1000
+    timeout_ms = max(
+        1,
+        int(remaining_timeout_seconds(GEMINI_REQUEST_TIMEOUT_MS / 1000) * 1000),
     )
     return genai_types.HttpOptions(
         timeout=timeout_ms,
