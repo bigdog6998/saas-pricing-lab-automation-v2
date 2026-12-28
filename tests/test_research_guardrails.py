@@ -696,6 +696,66 @@ def test_single_third_party_article_price_variants_are_not_false_contradictions(
     )
 
 
+def test_two_independent_sources_agreeing_on_price_exclude_single_nonvendor_outlier():
+    sources = [
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month. This review explains onboarding, customer support, implementation services, and account administration."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month. Our analysis covers integrations, feature limits, user permissions, and deployment options."),
+        source("https://g2.com/pricing", "The Professional plan costs $75 per month. Customer feedback discusses dashboards, reporting, usability, and service responsiveness."),
+    ]
+    result = evaluate_research_sources(record(*sources))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+    assert len(result["pricing_consensus_resolutions"]) == 1
+    resolution = result["pricing_consensus_resolutions"][0]
+    assert resolution["agreed_amount"] == 50.0
+    assert resolution["supporting_independent_domains"] == [
+        "techcrunch.com", "techradar.com"
+    ]
+    assert resolution["excluded_outlier_source_urls"] == [
+        "https://g2.com/pricing"
+    ]
+
+
+def test_two_independent_sources_do_not_outvote_vendor_primary_price():
+    sources = [
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month. This review covers setup, migration, and account management for larger teams."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month. The comparison evaluates integrations, user roles, support, and service availability."),
+        source("https://vendor.example/pricing", "The Professional plan costs $75 per month. Official vendor terms explain billing and contract options.",
+               vendor_domains=["vendor.example"]),
+    ]
+    result = evaluate_research_sources(record(*sources, vendor_domains=["vendor.example"]))
+    assert result["status"] == "review"
+    assert result["contradictions"]
+    assert result["pricing_consensus_resolutions"] == []
+
+
+def test_two_sources_from_same_domain_do_not_count_as_independent_price_consensus():
+    sources = [
+        source("https://techcrunch.com/pricing-a", "The Professional plan costs $50 per month. This report focuses on team onboarding, administration, support, migration, and account controls."),
+        source("https://techcrunch.com/pricing-b", "The Professional plan costs $50 per month. This separate analysis covers agency workflows, campaign management, integrations, and permissions."),
+        source("https://techradar.com/pricing", "The Professional plan costs $75 per month. The review discusses security, analytics, reporting, and service reliability."),
+    ]
+    result = evaluate_research_sources(record(*sources))
+    assert result["status"] == "review"
+    assert result["contradictions"]
+    assert result["pricing_consensus_resolutions"] == []
+
+
+def test_same_page_with_both_majority_and_outlier_prices_is_not_auto_resolved():
+    sources = [
+        source("https://techcrunch.com/pricing", "The Professional plan costs $50 per month. This article reviews onboarding, migration, support, account controls, and the setup process."),
+        source("https://techradar.com/pricing", "The Professional plan costs $50 per month. This comparison explains integrations, feature availability, permissions, and service options."),
+        source(
+            "https://g2.com/pricing",
+            "The Professional plan costs $50 per month. The Professional plan costs $75 per month. The customer review discusses usability, reporting, dashboard design, and support.",
+        ),
+    ]
+    result = evaluate_research_sources(record(*sources))
+    assert result["status"] == "review"
+    assert result["contradictions"]
+    assert result["pricing_consensus_resolutions"] == []
+
+
 def test_vendor_primary_same_page_price_conflicts_still_require_review():
     result = evaluate_research_sources(record(source(
         "https://vendor.example/pricing",
