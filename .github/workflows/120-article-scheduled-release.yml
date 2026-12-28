@@ -1,0 +1,243 @@
+name: 120-article six-hour live scheduled release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_preflight_only:
+        description: "Run the no-cost readiness check only; no Gemini calls or WordPress requests."
+        required: true
+        type: boolean
+        default: true
+      confirm_paid_live_generation:
+        description: "I approve up to 120 live Gemini research and article-generation opportunities. API usage may incur charges."
+        required: true
+        type: boolean
+        default: false
+      confirm_live_scheduling:
+        description: "I separately approve creating up to 120 future posts on the live SaaS Pricing Lab website, six hours apart over 30 days."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: gemini-global-usage-ledger-v2
+  cancel-in-progress: false
+
+jobs:
+  scheduled-release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      AUTOMATION_ENABLED: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true }}
+      ALLOW_WORDPRESS_DRAFTS: "false"
+      ALLOW_AUTOPUBLISH: "false"
+      ALLOW_PRODUCTION_PUBLISHING: "false"
+      ALLOW_WORDPRESS_SCHEDULING: ${{ inputs.run_preflight_only == false && inputs.confirm_live_scheduling == true }}
+      ALLOW_AUTOUPDATE: "false"
+      ALLOW_OUTREACH: "false"
+      GEMINI_API_KEY: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && secrets.GEMINI_API_KEY || '' }}
+      SPL_SCHEDULED_RELEASE_CONFIRMATION: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && 'APPROVE_120_LIVE_SCHEDULED_ARTICLES' || '' }}
+      WP_PRODUCTION_URL: ${{ inputs.run_preflight_only == false && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_URL || '' }}
+      WP_PRODUCTION_USERNAME: ${{ inputs.run_preflight_only == false && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_USERNAME || '' }}
+      WP_PRODUCTION_APP_PASSWORD: ${{ inputs.run_preflight_only == false && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Validate one-run approvals
+        env:
+          PREFLIGHT_ONLY: ${{ inputs.run_preflight_only }}
+          CONFIRM_PAID: ${{ inputs.confirm_paid_live_generation }}
+          CONFIRM_SCHEDULING: ${{ inputs.confirm_live_scheduling }}
+        run: |
+          set -euo pipefail
+          if [ "$PREFLIGHT_ONLY" = "true" ]; then
+            if [ "$CONFIRM_PAID" = "true" ] || [ "$CONFIRM_SCHEDULING" = "true" ]; then
+              echo "::error::Preflight-only cannot be combined with paid generation or live scheduling approvals."
+              exit 1
+            fi
+          elif [ "$CONFIRM_PAID" != "true" ] || [ "$CONFIRM_SCHEDULING" != "true" ]; then
+            echo "::error::A live run requires separate approval for paid generation and live WordPress scheduling."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Restore newest complete progress checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p data artifacts
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=progress-state&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
+            | awk '!seen[$0]++')
+          RESTORED=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name progress-state --dir "$RESTORE_DIR"; then
+                if [ -f "$RESTORE_DIR/progress.json" ] && [ -f "$RESTORE_DIR/topics.json" ] && \
+                  python -c 'import sys; from src.diagnostics import run_diagnostics; result=run_diagnostics(sys.argv[1], sys.argv[2]); sys.exit(0 if result["healthy"] else 1)' \
+                    "$RESTORE_DIR/progress.json" "$RESTORE_DIR/topics.json"; then
+                  cp -a "$RESTORE_DIR/." data/
+                  echo "Restored verified progress from run $RUN_ID."
+                  RESTORED=true
+                  break
+                fi
+              fi
+              echo "::warning::Progress artifact from run $RUN_ID was incomplete or invalid; trying an older one."
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED" != "true" ]; then
+            echo "::error::No complete, verified progress artifact was found. Refusing to initialize state."
+            exit 1
+          fi
+
+      - name: Restore newest valid shared Gemini usage ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RESTORE_DIR=$(mktemp -d)
+          RUN_IDS=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gemini-usage-state&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' \
+            | awk '!seen[$0]++')
+          RESTORED=false
+          if [ -n "$RUN_IDS" ]; then
+            while IFS= read -r RUN_ID; do
+              [ -n "$RUN_ID" ] || continue
+              rm -rf "$RESTORE_DIR"
+              mkdir -p "$RESTORE_DIR"
+              if gh run download "$RUN_ID" --name gemini-usage-state --dir "$RESTORE_DIR" && \
+                [ -f "$RESTORE_DIR/gemini_usage.json" ] && \
+                python - "$RESTORE_DIR/gemini_usage.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          from src.ai_controls import GeminiBudgetExceeded, _normalize_ledger, _reject_json_constant
+          try:
+              value = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
+              _normalize_ledger(value)
+          except (OSError, UnicodeDecodeError, ValueError, RecursionError, GeminiBudgetExceeded) as error:
+              print(f"Invalid candidate usage ledger: {type(error).__name__}")
+              raise SystemExit(1)
+          PY
+              then
+                cp "$RESTORE_DIR/gemini_usage.json" data/gemini_usage.json
+                echo "Restored validated shared usage ledger from run $RUN_ID."
+                RESTORED=true
+                break
+              fi
+              echo "::warning::Usage ledger from run $RUN_ID was invalid; trying an older one."
+            done <<< "$RUN_IDS"
+          fi
+          rm -rf "$RESTORE_DIR"
+          if [ "$RESTORED" != "true" ]; then
+            echo "::error::No valid shared Gemini usage ledger was found. Refusing to reset or initialize usage history."
+            exit 1
+          fi
+
+      - name: Verify restored project state
+        run: |
+          set -euo pipefail
+          test -f data/progress.json
+          test -f data/topics.json
+          test -f data/gemini_usage.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src.ai_controls import _normalize_ledger, _reject_json_constant
+          from src.diagnostics import run_diagnostics
+          ledger = json.loads(Path("data/gemini_usage.json").read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
+          _normalize_ledger(ledger)
+          result = run_diagnostics()
+          if not result["healthy"]:
+              raise SystemExit("Restored project state failed diagnostics.")
+          print("Restored progress and shared Gemini usage history passed validation.")
+          PY
+          echo "state_ready=true" >> "$GITHUB_OUTPUT"
+        id: verify_state
+
+      - name: Run scheduler and WordPress regression tests
+        run: |
+          python -m pytest -q \
+            tests/test_scheduled_release_runner.py \
+            tests/test_scheduled_release_calendar.py \
+            tests/test_scheduled_release_store.py \
+            tests/test_wordpress_scheduled_production_client.py
+
+      - name: Run no-cost scheduler preflight
+        if: inputs.run_preflight_only == true
+        run: python -m src.scheduled_release_runner --preflight-only
+
+      - name: Generate 120 reviewed articles and schedule 120 live future posts
+        if: inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true
+        run: python -m src.scheduled_release_runner --run
+
+      - name: Save verified progress and article checkpoints
+        if: always() && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress-state
+          path: |
+            data/progress.json
+            data/topics.json
+            data/content/
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Save shared Gemini usage ledger
+        if: always() && steps.verify_state.outputs.state_ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-usage-state
+          path: data/gemini_usage.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Save scheduled release calendar and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduled-release-state
+          path: |
+            data/scheduled_release_calendar.json
+            artifacts/scheduled_release_report.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Write final safety summary
+        if: always()
+        run: |
+          {
+            echo "## 120-article six-hour scheduled release"
+            echo "- Preflight-only default: no paid model calls and no WordPress requests."
+            echo "- Live execution requires separate paid-generation and live-scheduling confirmations."
+            echo "- Future WordPress posts only; immediate publishing remains disabled."
+            echo "- Target: 120 reviewed articles, six-hour intervals, 30-day release window."
+            echo "- Automatic updates and outreach: disabled."
+          } >> "$GITHUB_STEP_SUMMARY"
