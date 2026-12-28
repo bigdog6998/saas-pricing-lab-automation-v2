@@ -364,6 +364,41 @@ def test_hubspot_prices_are_compared_within_product_scope():
 
 
 
+
+def test_hubspot_legal_catalog_seat_prices_are_separate_product_scopes():
+    catalog = (
+        "Core Seat grants access to Professional subscriptions $50/month per seat. "
+        "Sales Seat grants complete access to Sales Hub Professional functionality "
+        "$100/month per seat. "
+        "Service Seat grants complete access to Service Hub Professional functionality "
+        "$100/month per seat. "
+        "Revenue Seat grants complete access to Revenue Hub Professional functionality "
+        "$95/month per seat."
+    )
+    result = evaluate_research_sources(record(
+        source("https://legal.hubspot.com/hubspot-product-and-services-catalog", catalog),
+    ))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+
+
+def test_hubspot_same_seat_professional_prices_still_flag_conflict():
+    result = evaluate_research_sources(record(
+        source(
+            "https://legal.hubspot.com/hubspot-product-and-services-catalog",
+            "Revenue Seat provides Revenue Hub Professional functionality $95/month per seat.",
+        ),
+        source(
+            "https://www.hubspot.com/legal/catalog-copy",
+            "Revenue Seat provides Revenue Hub Professional functionality $100/month per seat.",
+        ),
+    ))
+    assert result["status"] == "review"
+    assert len(result["contradictions"]) == 1
+    assert result["contradictions"][0]["product_scope"].endswith("/seat/revenue")
+    assert result["contradictions"][0]["amounts"] == [95.0, 100.0]
+
+
 def test_gemini_request_tracking_has_no_local_daily_cap(monkeypatch, tmp_path):
     ledger_path = tmp_path / "usage.json"
     ledger_path.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
