@@ -386,21 +386,10 @@ def _record_article_failure(topic_id, job, reason, error, progress_path, started
         except ValueError:
             pass
 
-    previous_attempts = (
-        previous_failure.get("attempt_count", 0)
-        if isinstance(previous_failure, dict) else 0
-    )
-    if (
-        not isinstance(previous_attempts, int)
-        or isinstance(previous_attempts, bool)
-        or previous_attempts < 0
-    ):
-        previous_attempts = 0
-
     contract = build_pipeline_contract(
         job["title"], job["research_prompt"], job["word_target"]
     )
-    checkpoint["pipeline_inputs"] = {
+    pipeline_inputs = {
         "title": job["title"],
         "research_prompt": job["research_prompt"],
         "source_url": job["source_url"],
@@ -418,6 +407,18 @@ def _record_article_failure(topic_id, job, reason, error, progress_path, started
         "research_policy_id": contract["research_policy_id"],
         "editorial_policy_id": contract["editorial_policy_id"],
     }
+    same_inputs = checkpoint.get("pipeline_inputs") == pipeline_inputs
+    previous_attempts = (
+        previous_failure.get("attempt_count", 0)
+        if same_inputs and isinstance(previous_failure, dict) else 0
+    )
+    if (
+        not isinstance(previous_attempts, int)
+        or isinstance(previous_attempts, bool)
+        or previous_attempts < 0
+    ):
+        previous_attempts = 0
+    checkpoint["pipeline_inputs"] = pipeline_inputs
     checkpoint["failure"] = {
         "stage": "job_runner",
         "error_type": type(error).__name__[:100],
