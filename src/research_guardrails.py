@@ -37,6 +37,39 @@ QUALIFIED_PRICE_PATTERNS = (
 )
 
 
+def _nearest_pricing_dimension(context, money_match, patterns):
+    """Resolve the nearest explicit billing term around one extracted amount."""
+    if not isinstance(context, str) or money_match is None:
+        return "unspecified"
+    window_start = max(0, money_match.start() - 55)
+    window_end = min(len(context), money_match.end() + 55)
+    window = context[window_start:window_end]
+    amount_start = money_match.start() - window_start
+    candidates = []
+    for label, pattern in patterns:
+        for match in pattern.finditer(window):
+            distance = 0 if match.start() <= amount_start <= match.end() else min(
+                abs(match.end() - amount_start),
+                abs(match.start() - amount_start),
+            )
+            candidates.append((distance, label))
+    return min(candidates)[1] if candidates else "unspecified"
+
+
+def _billing_period_for_amount(context, money_match):
+    return _nearest_pricing_dimension(context, money_match, (
+        ("annual", re.compile(r"(?i)\b(?:annual|annually|year|yearly|per year|billed annually)\b")),
+        ("monthly", re.compile(r"(?i)\b(?:monthly|month|per month|month-to-month)\b")),
+    ))
+
+
+def _pricing_basis_for_amount(context, money_match):
+    return _nearest_pricing_dimension(context, money_match, (
+        ("per_seat", re.compile(r"(?i)\bper\s+(?:seat|user|license|agent)\b")),
+        ("per_account", re.compile(r"(?i)\bper\s+(?:account|workspace|organization|org)\b")),
+    ))
+
+
 def _price_qualification(context, money_match):
     """Bind qualifiers to the extracted amount; ignore distant nearby wording."""
     if not isinstance(context, str) or money_match is None:
@@ -417,7 +450,8 @@ def evaluate_research_sources(record):
             except ValueError:
                 continue
             context = match.group("context").lower()
-            period = "annual" if re.search(r"\b(?:annual|annually|year|yearly)\b", context) else ("monthly" if re.search(r"\b(?:monthly|month)\b", context) else "unspecified")
+            period = _billing_period_for_amount(context, money)
+            pricing_basis = _pricing_basis_for_amount(context, money)
             parsed_source = urlparse(url)
             host = (parsed_source.hostname or "").lower().removeprefix("www.")
             path_parts = [part for part in parsed_source.path.split("/") if part]
@@ -445,6 +479,8 @@ def evaluate_research_sources(record):
                     if seat_matches:
                         seat_type = seat_matches[-1].group(1).lower()
                         product_scope = f"{host}/seat/{seat_type}"
+            if pricing_basis != "unspecified":
+                product_scope = f"{product_scope}/basis/{pricing_basis}"
             qualification = _price_qualification(context, money)
             price_facts.append((
                 match.group("plan").lower(),
