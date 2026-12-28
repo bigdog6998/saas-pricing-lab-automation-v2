@@ -264,6 +264,12 @@ def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch,
         generation_calls.append(kwargs)
         index = len(generation_calls) - 1
         topic_id = jobs[index]["topic_id"]
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][topic_id] = {
+            "status": "needs_review" if index < 10 else "completed",
+            "completed_steps": [],
+        }
+        progress.write_text(json.dumps(saved), encoding="utf-8")
         if index < 10:
             return {"topic_id": topic_id, "status": "review_failed"}
         return {"topic_id": topic_id, "status": "review_passed", "article_result": payloads[topic_id]}
@@ -315,6 +321,9 @@ def test_short_queue_schedules_only_available_passing_articles(monkeypatch, tmp_
         calls.append(kwargs)
         index = len(calls) - 1
         topic_id = jobs[index]["topic_id"]
+        saved = json.loads(progress.read_text(encoding="utf-8"))
+        saved["topics"][topic_id] = {"status": "completed", "completed_steps": []}
+        progress.write_text(json.dumps(saved), encoding="utf-8")
         return {"topic_id": topic_id, "status": "review_passed", "article_result": payloads[topic_id]}
 
     monkeypatch.setattr(runner.job_runner, "run_configured_job", generate)
@@ -616,7 +625,6 @@ def test_queue_exhaustion_automatically_continues_when_failed_topics_have_attemp
         saved["topics"][topic_id] = {
             "status": "failed",
             "completed_steps": [],
-            "checkpoint_data": {"failure": {"attempt_count": 1}},
         }
         progress.write_text(json.dumps(saved), encoding="utf-8")
         return {
