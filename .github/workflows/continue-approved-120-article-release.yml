@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p continuation-report
-          if ! gh run download "$PARENT_RUN_ID" --name scheduled-release-state --dir continuation-report; then
+          if ! gh run download "$PARENT_RUN_ID" --repo "$GITHUB_REPOSITORY" --name scheduled-release-state --dir continuation-report; then
             echo "No continuation checkpoint artifact was available; no new run will be dispatched."
             exit 0
           fi
@@ -74,6 +74,7 @@ jobs:
           fi
           DEPTH=$(cat continuation-report/dispatch-depth.txt)
           gh workflow run 120-article-scheduled-release.yml \
+            --repo "$GITHUB_REPOSITORY" \
             --ref main \
             -f run_preflight_only=false \
             -f confirm_paid_live_generation=true \
