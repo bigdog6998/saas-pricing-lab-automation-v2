@@ -271,15 +271,22 @@ def run_scheduled_release(
             save_generation_checkpoint()
             break
         if status == "queue_needs_review":
-            held_ids = (
-                result.get("manual_review_topics", [])
-                + result.get("exhausted_topics", [])
-                + result.get("quarantined_topics", [])
-            )
-            if not held_ids or any(topic_id not in known_topic_ids for topic_id in held_ids):
+            manual_ids = result.get("manual_review_topics", [])
+            exhausted_ids = result.get("exhausted_topics", [])
+            quarantined_ids = result.get("quarantined_topics", [])
+            held_ids = manual_ids + exhausted_ids + quarantined_ids
+            if (
+                not held_ids
+                or any(topic_id not in known_topic_ids for topic_id in held_ids)
+                or len(held_ids) != len(set(held_ids))
+            ):
                 raise RuntimeError("The queue returned an invalid manual-review handoff; stopping safely.")
-            for topic_id in held_ids:
+            for topic_id in manual_ids:
                 skipped_topics[topic_id] = "held_for_manual_review"
+            for topic_id in exhausted_ids:
+                skipped_topics[topic_id] = "maximum_topic_attempts_reached"
+            for topic_id in quarantined_ids:
+                skipped_topics[topic_id] = "quarantined_progress_record"
             save_generation_checkpoint()
             continue
         if status in {"review_failed", "article_failed"}:
