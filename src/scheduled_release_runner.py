@@ -406,6 +406,8 @@ def run_scheduled_release(
         if result_state != "generation_in_progress":
             accounting = _progress_accounting(jobs, progress_path, passing_count)
             snapshot.update(accounting)
+            snapshot["ideas_remaining_unattempted"] = accounting["ideas_unattempted_total"]
+            snapshot["ideas_remaining_unattempted_ids"] = accounting["ideas_unattempted_topic_ids"]
             snapshot["continuation_requested"] = (
                 result_state in {"stopped_runtime_limit", "stopped_retryable_topics"}
                 and passing_count < TARGET_ARTICLES
