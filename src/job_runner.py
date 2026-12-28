@@ -33,6 +33,16 @@ DEFAULT_JOB_QUEUE_PATH = (
 MAX_APPROVED_DOMAINS = 10
 MAX_ARTICLE_PROCESSING_SECONDS = 30 * 60
 MAX_TOPIC_ATTEMPTS = 3
+GLOBAL_PROGRESS_ERROR_PREFIXES = (
+    "Saved progress could not be read.",
+    "Saved progress file exceeds",
+    "Saved progress has an invalid format.",
+    "Saved progress contains an invalid topic record.",
+    "Saved progress quarantine",
+    "Progress path must not",
+    "Progress lock path must not",
+    "This topic has a quarantined progress record",
+)
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -497,6 +507,8 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
             "published": False,
         }
     except ValueError as error:
+        if str(error).startswith(GLOBAL_PROGRESS_ERROR_PREFIXES):
+            raise
         if str(error) == "Article content record exceeds the allowed size.":
             reason = "article_checkpoint_too_large"
         else:
