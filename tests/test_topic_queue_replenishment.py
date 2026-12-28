@@ -20,8 +20,8 @@ def empty_state():
     return {"version": 1, "topics": {}}, {"version": 1, "topics": {}}
 
 
-def test_default_queue_target_is_550_ideas():
-    assert DEFAULT_QUEUE_TARGET == 550
+def test_default_queue_target_is_500_ideas():
+    assert DEFAULT_QUEUE_TARGET == 500
 
 
 def test_replenishment_adds_only_valid_jobs_to_target():
@@ -88,12 +88,12 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
     ]
     candidates = [
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
-        for i in range(130, 550)
+        for i in range(130, 500)
     ]
     result = replenish_queue(
-        current, candidates, topics, progress, target_size=550
+        current, candidates, topics, progress, target_size=500
     )
-    assert len(result["jobs"]) == 550
+    assert len(result["jobs"]) == 500
     assert len(result["added"]) == 420
     assert result["target_reached"] is True
 
