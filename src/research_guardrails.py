@@ -30,6 +30,65 @@ MAX_RESEARCH_SOURCES = 10
 VERSION_PATTERN = re.compile(r"(?i)\b(?:version|release)\s*v?(\d+(?:\.\d+){1,3})\b")
 PRICING_PATTERN = re.compile(r"(?i)\b(?:pricing|price|per month|per year|monthly|annually|annual billing|billed annually|subscription)\b")
 
+QUALIFIED_PRICE_PATTERNS = (
+    ("price_range", re.compile(r"(?i)\$?\s*\d[\d,.]*\s*(?:-|–|—|to)\s*\$?\s*\d[\d,.]*")),
+    ("starting_price", re.compile(r"(?i)\b(?:starting at|starts at|start at|starting from|from as little as|as low as|from)\b")),
+    ("conditional_price", re.compile(r"(?i)\b(?:depending on|based on|varies by|varies with|may be higher|up to)\b")),
+)
+
+
+def _nearest_pricing_dimension(context, money_match, patterns):
+    """Resolve the nearest explicit billing term around one extracted amount."""
+    if not isinstance(context, str) or money_match is None:
+        return "unspecified"
+    window_start = max(0, money_match.start() - 55)
+    window_end = min(len(context), money_match.end() + 55)
+    window = context[window_start:window_end]
+    amount_start = money_match.start() - window_start
+    candidates = []
+    for label, pattern in patterns:
+        for match in pattern.finditer(window):
+            distance = 0 if match.start() <= amount_start <= match.end() else min(
+                abs(match.end() - amount_start),
+                abs(match.start() - amount_start),
+            )
+            candidates.append((distance, label))
+    if not candidates:
+        return "unspecified"
+    nearest_distance = min(item[0] for item in candidates)
+    nearest_labels = {label for distance, label in candidates if distance == nearest_distance}
+    return nearest_labels.pop() if len(nearest_labels) == 1 else "unspecified"
+
+
+def _billing_period_for_amount(context, money_match):
+    return _nearest_pricing_dimension(context, money_match, (
+        ("annual", re.compile(r"(?i)\b(?:annual|annually|year|yearly|per year|billed annually)\b")),
+        ("monthly", re.compile(r"(?i)\b(?:monthly|month|per month|month-to-month)\b")),
+    ))
+
+
+def _pricing_basis_for_amount(context, money_match):
+    return _nearest_pricing_dimension(context, money_match, (
+        ("per_seat", re.compile(r"(?i)\bper\s+(?:seat|user|license|agent)\b")),
+        ("per_account", re.compile(r"(?i)\bper\s+(?:account|workspace|organization|org)\b")),
+    ))
+
+
+def _price_qualification(context, money_match):
+    """Bind qualifiers to the extracted amount; ignore distant nearby wording."""
+    if not isinstance(context, str) or money_match is None:
+        return None
+    before = context[max(0, money_match.start() - 55):money_match.start()]
+    after = context[money_match.end():money_match.end() + 55]
+    range_pattern = QUALIFIED_PRICE_PATTERNS[0][1]
+    if range_pattern.match(context[money_match.start():]):
+        return "price_range"
+    if QUALIFIED_PRICE_PATTERNS[1][1].search(before):
+        return "starting_price"
+    if QUALIFIED_PRICE_PATTERNS[2][1].search(after):
+        return "conditional_price"
+    return None
+
 def source_content_is_duplicate(content, existing_contents, threshold=0.90):
     """Detect exact or near-identical page text using bounded token shingles."""
     if not isinstance(content, str) or not content.strip():
@@ -395,7 +454,8 @@ def evaluate_research_sources(record):
             except ValueError:
                 continue
             context = match.group("context").lower()
-            period = "annual" if re.search(r"\b(?:annual|annually|year|yearly)\b", context) else ("monthly" if re.search(r"\b(?:monthly|month)\b", context) else "unspecified")
+            period = _billing_period_for_amount(context, money)
+            pricing_basis = _pricing_basis_for_amount(context, money)
             parsed_source = urlparse(url)
             host = (parsed_source.hostname or "").lower().removeprefix("www.")
             path_parts = [part for part in parsed_source.path.split("/") if part]
@@ -423,6 +483,9 @@ def evaluate_research_sources(record):
                     if seat_matches:
                         seat_type = seat_matches[-1].group(1).lower()
                         product_scope = f"{host}/seat/{seat_type}"
+            if pricing_basis != "unspecified":
+                product_scope = f"{product_scope}/basis/{pricing_basis}"
+            qualification = _price_qualification(context, money)
             price_facts.append((
                 match.group("plan").lower(),
                 money.group("currency"),
@@ -431,9 +494,23 @@ def evaluate_research_sources(record):
                 url,
                 product_scope,
                 role,
+                qualification,
             ))
     grouped = {}
-    for plan, currency, period, amount, url, product_scope, role in price_facts:
+    qualified_price_statements = []
+    for plan, currency, period, amount, url, product_scope, role, qualification in price_facts:
+        if qualification:
+            qualified_price_statements.append({
+                "plan": plan,
+                "currency": currency,
+                "amount": amount,
+                "billing_period": period,
+                "product_scope": product_scope,
+                "source_url": url,
+                "qualification": qualification,
+                "assessment": "qualified pricing statement; not compared as a fixed universal price",
+            })
+            continue
         grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url, role))
     contradictions = []
     same_source_price_variants = []
@@ -442,13 +519,6 @@ def evaluate_research_sources(record):
         source_urls = sorted({value[1] for value in values})
         roles = {value[2] for value in values}
         if len(amounts) > 1:
-            # A single third-party article often compares distinct seat counts,
-            # hubs, bundles, discounts, or billing options in nearby prose.
-            # The lightweight extractor cannot safely infer those dimensions.
-            # Keep the variants visible for review, but do not call them a
-            # contradiction unless another page corroborates the discrepancy.
-            # Vendor-primary pages remain strict: conflicting prices on the
-            # vendor's own page still require review.
             if len(source_urls) == 1 and "vendor_primary" not in roles:
                 same_source_price_variants.append({
                     "plan": plan,
@@ -458,7 +528,7 @@ def evaluate_research_sources(record):
                     "amounts": amounts,
                     "source_urls": source_urls,
                     "source_role": sorted(roles),
-                    "assessment": "multiple prices on one non-vendor page; scope requires claim-level interpretation",
+                    "assessment": "ambiguous multiple unqualified prices on one non-vendor page; manual claim-level review required",
                 })
             else:
                 contradictions.append({
@@ -488,6 +558,7 @@ def evaluate_research_sources(record):
         "review"
         if (
             contradictions
+            or same_source_price_variants
             or stale
             or stale_publisher_date_sources
             or future_publisher_date_sources
@@ -550,6 +621,7 @@ def evaluate_research_sources(record):
         },
         "contradictions": contradictions,
         "same_source_price_variants": same_source_price_variants,
+        "qualified_price_statements": qualified_price_statements,
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
         "source_hashes": [{"source_url": item["source_url"], "sha256": hashlib.sha256(item["content"].encode()).hexdigest()} for item in rows],

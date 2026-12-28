@@ -44,6 +44,15 @@ class PageTextExtractor(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
+        # Preserve HTML table-row boundaries so downstream pricing checks do
+        # not carry a seat/plan label from one catalog row into the next.
+        if not self.skip_stack and tag in {
+            "tr", "br", "p", "div", "li",
+            "h1", "h2", "h3", "h4", "h5", "h6",
+        }:
+            self.parts.append("\n")
+        elif not self.skip_stack and tag in {"td", "th"}:
+            self.parts.append(" | ")
         attributes = {
             str(key).lower(): str(value).strip()
             for key, value in attrs
@@ -74,6 +83,14 @@ class PageTextExtractor(HTMLParser):
 
     def handle_endtag(self, tag):
         tag = tag.lower()
+
+        if not self.skip_stack and tag in {
+            "tr", "p", "div", "li",
+            "h1", "h2", "h3", "h4", "h5", "h6",
+        }:
+            self.parts.append("\n")
+        elif not self.skip_stack and tag in {"td", "th"}:
+            self.parts.append(" | ")
 
         if tag in self.skip_stack:
             index = len(self.skip_stack) - 1 - self.skip_stack[::-1].index(tag)
@@ -344,7 +361,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
     page.feed(html.decode("utf-8", errors="replace"))
     page.close()
 
-    text = " ".join(page.parts)
+    text = re.sub(r"[ \t]*\n[ \t]*", "\n", " ".join(page.parts))
 
     date_signals = list(page.date_signals)
     if last_modified:

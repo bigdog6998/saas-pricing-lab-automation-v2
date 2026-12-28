@@ -398,7 +398,8 @@ def test_hubspot_same_seat_professional_prices_still_flag_conflict():
     ))
     assert result["status"] == "review"
     assert len(result["contradictions"]) == 1
-    assert result["contradictions"][0]["product_scope"].endswith("/seat/revenue")
+    assert "/seat/revenue" in result["contradictions"][0]["product_scope"]
+    assert result["contradictions"][0]["product_scope"].endswith("/basis/per_seat")
     assert result["contradictions"][0]["amounts"] == [95.0, 100.0]
 
 
@@ -686,11 +687,11 @@ def test_single_third_party_article_price_variants_are_not_false_contradictions(
         "https://nethunt.com/blog/hidden-hubspot-costs/",
         content,
     )))
-    assert result["status"] == "pass"
+    assert result["status"] == "review"
     assert result["contradictions"] == []
     assert result["same_source_price_variants"]
     assert all(
-        item["assessment"].startswith("multiple prices on one non-vendor page")
+        item["assessment"].startswith("ambiguous multiple unqualified prices")
         for item in result["same_source_price_variants"]
     )
 
@@ -705,3 +706,79 @@ def test_vendor_primary_same_page_price_conflicts_still_require_review():
     assert result["contradictions"]
     assert result["contradictions"][0]["source_roles"] == ["vendor_primary"]
 
+
+
+def test_explicit_price_range_is_qualified_and_not_a_contradiction():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "The Professional plan costs $20-$50 per month.",
+    )))
+    assert result["status"] == "pass"
+    assert result["qualified_price_statements"]
+    assert result["qualified_price_statements"][0]["qualification"] == "price_range"
+    assert result["contradictions"] == []
+
+
+def test_starting_price_is_qualified_and_not_conflicted_by_higher_exact_price():
+    result = evaluate_research_sources(record(
+        source(
+            "https://techcrunch.com/pricing",
+            "The Professional plan starts at $20 per month, but may be higher.",
+        ),
+        source(
+            "https://vendor.example/pricing",
+            "The Professional plan costs $50 per month.",
+            vendor_domains=["vendor.example"],
+        ),
+        vendor_domains=["vendor.example"],
+    ))
+    assert result["status"] == "pass"
+    assert result["qualified_price_statements"]
+    assert result["contradictions"] == []
+
+
+def test_ambiguous_third_party_price_variants_require_review_not_pass():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "The Professional plan costs $20 per month. The Professional plan costs $50 per month.",
+    )))
+    assert result["status"] == "review"
+    assert result["same_source_price_variants"]
+
+
+def test_source_quality_summary_reports_ambiguous_price_variants_without_page_text():
+    from src.research_pipeline import _summarize_source_quality_audit
+
+    summary = _summarize_source_quality_audit({
+        "status": "review",
+        "same_source_price_variants": [{
+            "plan": "Professional",
+            "billing_period": "monthly",
+            "product_scope": "techcrunch.com",
+            "amounts": [20, 50],
+            "source_urls": ["https://techcrunch.com/pricing"],
+        }],
+    })
+    assert "ambiguous_unqualified_price_variants=1" in summary
+    assert "amounts=20,50" in summary
+    assert "https://techcrunch.com/pricing" in summary
+    assert "fetched page text" not in summary.lower()
+
+
+def test_monthly_and_annual_prices_for_same_plan_are_separate_claims():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "Professional plan costs $20 per month. Professional plan costs $200 per year.",
+    )))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+
+
+def test_per_user_and_per_account_prices_are_separate_bases():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "Professional plan costs $20 per user per month. "
+        "Professional plan costs $50 per account per month.",
+    )))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
