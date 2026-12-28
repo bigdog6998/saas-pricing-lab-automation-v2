@@ -311,6 +311,43 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
 
 
 
+
+def test_incomplete_reviewed_article_handoff_fails_before_calendar_or_wordpress(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(550)]
+    progress_path, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
+    _set_live_environment(monkeypatch)
+    completed_ids = [job["topic_id"] for job in jobs[:120]]
+    monkeypatch.setattr(
+        runner,
+        "_prepare_state",
+        lambda target: {
+            "queue_size": 550,
+            "already_reviewed": 120,
+            "already_reviewed_topic_ids": completed_ids,
+            "manual_review_topic_ids": [],
+            "invalid_completed_topic_ids": [],
+            "already_published_topic_ids": [],
+            "quarantined_topic_ids": [],
+        },
+    )
+    monkeypatch.setattr(
+        runner,
+        "_collect_reviewed_articles",
+        lambda *args, **kwargs: [{"topic_id": topic_id} for topic_id in completed_ids[:119]],
+    )
+    schedule_path = tmp_path / "calendar.json"
+
+    with pytest.raises(RuntimeError, match="exactly 120 approved articles"):
+        runner.run_scheduled_release(
+            progress_path=progress_path,
+            schedule_path=schedule_path,
+            client_factory=lambda: pytest.fail("WordPress must not be contacted"),
+        )
+
+    assert not schedule_path.exists()
+
+
+
 def test_130_ideas_allow_ten_failures_and_still_schedule_120_passes(monkeypatch, tmp_path):
     jobs = [_job(index) for index in range(130)]
     progress, _ = _prepare_paths(monkeypatch, tmp_path, jobs)
