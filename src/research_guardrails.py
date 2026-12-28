@@ -182,7 +182,7 @@ def _records(record):
         if (
             not raw_url
             or any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in raw_url)
-            or "\" in raw_url
+            or "\\" in raw_url
         ):
             raise ValueError("Source review requires a well-formed HTTPS source URL.")
         try:
