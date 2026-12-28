@@ -15,7 +15,7 @@ def calendar():
         title = f"Article {index}"
         content = f"Verified body {index}"
         digest = hashlib.sha256(
-            title.encode("utf-8") + b"\\0" + content.encode("utf-8")
+            title.encode("utf-8") + b"\0" + content.encode("utf-8")
         ).hexdigest()
         quality = {
             "passed": True,
