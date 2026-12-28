@@ -13534,12 +13534,12 @@
       "primary_keyword": "twilio pricing twilio",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.twilio.com/en-us/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "an-overview-of-how-twilio-s-free-trial-works-93d8425c789c",
@@ -13573,12 +13573,14 @@
       "primary_keyword": "programmable voice pricing in united states twilio",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.twilio.com/en-us/voice/pricing/us"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/voice/pricing/us"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "free-trial-account-restrictions-and-limitations-twilio-0c27ff343db8",
@@ -13625,12 +13627,12 @@
       "primary_keyword": "semrush free trial try semrush free for 7 days",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.semrush.com/semrush-free-trial/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "seo-toolkit-pricing-and-limits-semrush-0301580661d9",
@@ -13638,12 +13640,14 @@
       "primary_keyword": "seo toolkit pricing and limits semrush",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.semrush.com/kb/1547-seo-toolkit-pricing-and-plans"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18184146-seo-toolkit-pricing-and-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "klaviyo-pricing-start-free-with-email-sms-2a7445760dfe",
@@ -13666,12 +13670,14 @@
       "primary_keyword": "understanding how free and paid plans differ klaviyo help klaviyo pricing klaviyo",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.klaviyo.com/hc/en-us/articles/360050759151"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://help.klaviyo.com/hc/en-us/articles/360050759151"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "klaviyo-pricing-klaviyo-uk-bad2f6c0a298",
@@ -13692,12 +13698,14 @@
       "primary_keyword": "understanding free plan limits and upgrading with klaviyo in",
       "category": "marketing",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.klaviyo.com/hc/en-us/articles/56142459211675"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://help.klaviyo.com/hc/en-us/articles/56142459211675"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "make-the-most-of-klaviyo-s-flexible-pricing-options-141fb5d0956b",
@@ -13720,12 +13728,12 @@
       "primary_keyword": "zendesk free trial ai customer employee service",
       "category": "customer-support",
       "discovered_at": "2026-12-28T05:18:12.227014+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.zendesk.com/Free-Trial/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "plans-pricing-intercom-help-82e3c6e56a93",
@@ -13772,12 +13780,12 @@
       "primary_keyword": "asana project management pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://asana.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "clickup-pricing-plans-and-limits-30e516fa40cb",
@@ -13785,12 +13793,12 @@
       "primary_keyword": "clickup pricing plans and limits",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://clickup.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "notion-team-pricing-plans-45a16ead7bae",
@@ -13798,12 +13806,12 @@
       "primary_keyword": "notion team pricing plans",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://notion.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "atlassian-jira-cloud-pricing-01a61740e053",
@@ -13811,12 +13819,12 @@
       "primary_keyword": "atlassian jira cloud pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://atlassian.com/software/jira/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "monday-com-work-management-pricing-5dd1aa5bca77",
@@ -13824,12 +13832,12 @@
       "primary_keyword": "monday com work management pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://monday.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "linear-team-pricing-1231d5bc250a",
@@ -13837,12 +13845,12 @@
       "primary_keyword": "linear team pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://linear.app/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "mural-collaboration-pricing-ddeb98273595",
@@ -13850,12 +13858,12 @@
       "primary_keyword": "mural collaboration pricing",
       "category": "work-management",
       "discovered_at": "2026-12-28T05:18:59.904236+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://mural.co/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "account-plan-comparison-quickbooksquickbooks-online-pricing-quickbooks-7387c1740f8f",
@@ -13863,12 +13871,12 @@
       "primary_keyword": "account plan comparison quickbooksquickbooks online pricing quickbooks globalquickbooks online free trialquickbooks onli",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://quickbooks.intuit.com/global/online-compare/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "quickbooks-online-pricing-quickbooks-globalquickbooks-online-free-tria-c1c3fa8ac335",
@@ -13876,12 +13884,12 @@
       "primary_keyword": "quickbooks online pricing quickbooks globalquickbooks online free trialquickbooks online essentials pricing featuresquic",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://quickbooks.intuit.com/global/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "quickbooks-online-free-trial-a669c3beca42",
@@ -13889,12 +13897,12 @@
       "primary_keyword": "quickbooks online free trial",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://quickbooks.intuit.com/global/resources/running-a-business/free-trial/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "quickbooks-online-essentials-pricing-features-c4fe42d62c85",
@@ -13902,12 +13910,12 @@
       "primary_keyword": "quickbooks online essentials pricing features",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://quickbooks.intuit.com/online/essentials/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "xero-pricing-plans-xero-central-b81e62e22c29",
@@ -13928,12 +13936,12 @@
       "primary_keyword": "starter pricing plan detail xero",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.xero.com/pricing-plans/starter/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "lite-pricing-plan-details-xero-2882f2e11ec3",
@@ -13941,12 +13949,12 @@
       "primary_keyword": "lite pricing plan details xero",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.xero.com/pricing-plans/lite/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "time-attendance-plus-free-trial-promotion-gusto-aa9631dc8119",
@@ -13967,12 +13975,12 @@
       "primary_keyword": "pricing built to grow with your business",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.rippling.com/en-GB/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "stripe-payments-pricing-and-fees-06cf8c113b82",
@@ -13980,12 +13988,14 @@
       "primary_keyword": "stripe payments pricing and fees",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://stripe.com/payments/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://stripe.com/payments/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "use-free-trial-periods-on-subscriptions-stripe-documentation-7d634ecd6195",
@@ -14006,12 +14016,14 @@
       "primary_keyword": "freemium pricing strategy explained stripe",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://stripe.com/resources/more/freemium-pricing-explained"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://stripe.com/resources/more/freemium-pricing-explained"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-stripe-help-support-1119ea663727",
@@ -14019,12 +14031,12 @@
       "primary_keyword": "pricing stripe help support",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://support.stripe.com/topics/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "stripe-subscriptions-pricing-and-fees-1dfc85de1121",
@@ -14032,12 +14044,14 @@
       "primary_keyword": "stripe subscriptions pricing and fees",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://stripe.com/billing/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://stripe.com/billing/subscriptions/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "recurly-pricing-and-plans-recurly-5a97c4982955",
@@ -14045,12 +14059,12 @@
       "primary_keyword": "recurly pricing and plans recurly",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://recurly.com/pricing/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "plans-pricing-and-promotions-analytics-docs-recurly-com-a5e3705d6d59",
@@ -14058,12 +14072,14 @@
       "primary_keyword": "plans pricing and promotions analytics docs recurly com",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/plans-pricing-and-promotions-analytics"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/v2.29/docs/plans-pricing-and-promotions-analytics"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-plans-201-price-segmentation-docs-recurly-com-899dc9bec4bd",
@@ -14071,12 +14087,14 @@
       "primary_keyword": "pricing plans 201 price segmentation docs recurly com",
       "category": "finance-operations",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-201-segmentation"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/navigate-acquire-pricing-plans-201-segmentation"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-mixpanel-f6584a2f1963",
@@ -14084,12 +14102,12 @@
       "primary_keyword": "pricing mixpanel",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://docs.mixpanel.com/docs/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "free-plan-mixpanel-839a5f619249",
@@ -14097,12 +14115,14 @@
       "primary_keyword": "free plan mixpanel",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T05:20:55.748773+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mixpanel.com/sem-lander-ent-free-plan/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://mixpanel.com/sem-lander-ent-free-plan/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "top-10-metrics-to-measure-freemium-and-free-trial-performance-58e77f36ded4",
