@@ -576,3 +576,15 @@ def test_successful_generation_reports_missing_usage_metadata(capsys):
     output = capsys.readouterr().out
 
     assert "[GEMINI USAGE] model=primary-model metadata=missing" in output
+
+def test_article_deadline_caps_model_http_timeout_and_expires():
+    import time
+    from src.run_deadline import ArticleDeadlineExceeded, article_deadline
+    from src.gemini_retry import GEMINI_REQUEST_TIMEOUT_MS
+
+    with article_deadline(0.5):
+        options = gemini_http_options()
+        assert 0 < options.timeout <= GEMINI_REQUEST_TIMEOUT_MS
+    with pytest.raises(ArticleDeadlineExceeded):
+        with article_deadline(0.01):
+            time.sleep(0.02)
