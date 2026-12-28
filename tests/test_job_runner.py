@@ -1075,8 +1075,8 @@ def test_scheduler_can_exclude_failed_topics_for_the_current_batch(monkeypatch):
     second = {
         **valid_job(),
         "topic_id": "second-crm-pricing",
-        "title": "Second CRM Pricing Guide",
-        "primary_keyword": "Second CRM pricing",
+        "title": "Project Management Software Pricing Guide",
+        "primary_keyword": "Project management software pricing",
     }
     calls = []
     monkeypatch.setattr(job_runner, "create_article", lambda **kwargs: calls.append(kwargs) or passing_article())
