@@ -503,9 +503,9 @@ def test_discovery_uses_third_grounded_search_attempt_when_coverage_is_still_sho
         target_independent_domains=3,
     )
 
-    assert len(calls) == 3
+    assert len(calls) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result == ["https://vendor.example/pricing"]
-    assert len(result.report["attempts"]) == 3
+    assert len(result.report["attempts"]) == source_discovery.MAX_DISCOVERY_ATTEMPTS
     assert result.report["target_met"] is False
 
 
