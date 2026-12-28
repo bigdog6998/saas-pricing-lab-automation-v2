@@ -364,6 +364,50 @@ def run_scheduled_release(
     client = client_factory()
     scheduled_now = 0
     recovered = 0
+
+    def save_schedule_checkpoint():
+        accounted = (
+            attempted_topic_ids
+            | set(skipped_topics)
+            | already_reviewed_ids
+        )
+        snapshot = {
+            "result": "wordpress_scheduling_in_progress",
+            "target_articles": TARGET_ARTICLES,
+            "idea_queue_size": len(jobs),
+            "articles_passing_review": len(articles),
+            "articles_shortfall": max(0, TARGET_ARTICLES - len(articles)),
+            "articles_skipped": len(skipped_topics),
+            "skipped_topics": [
+                {"topic_id": topic_id, "reason": reason}
+                for topic_id, reason in sorted(skipped_topics.items())
+            ],
+            "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
+            "ideas_remaining_unattempted": max(0, len(jobs) - len(accounted)),
+            "ideas_remaining_unattempted_ids": sorted(known_topic_ids - accounted),
+            "wordpress_posts_scheduled_this_run": scheduled_now,
+            "existing_posts_recovered": recovered,
+            "total_posts_scheduled": sum(
+                slot_item["status"] == "scheduled"
+                for slot_item in manifest["slots"]
+            ),
+            "release_interval_hours": 6,
+            "release_window_days": 30,
+            "first_release_at": manifest["starts_at"],
+            "last_release_at": manifest["slots"][-1]["release_at"],
+            "wordpress_status": "future",
+            "immediate_publications": 0,
+            "preflight": preflight,
+            "calendar_revision": manifest["revision"],
+        }
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(
+            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+
+    save_schedule_checkpoint()
     for slot in manifest["slots"]:
         if slot["status"] == "scheduled":
             continue
@@ -388,6 +432,7 @@ def run_scheduled_release(
         )
         scheduled_now += 1
         recovered += int(result.get("recovered") is True)
+        save_schedule_checkpoint()
 
     report = {
         "result": ("scheduled" if len(articles) == TARGET_ARTICLES else "scheduled_with_skips") if all(slot["status"] == "scheduled" for slot in manifest["slots"]) else "incomplete",
