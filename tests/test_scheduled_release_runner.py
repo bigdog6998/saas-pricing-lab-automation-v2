@@ -401,3 +401,7 @@ def test_130_idea_queue_stops_after_120_passes_and_leaves_ten_backups_unattempte
     assert len(client.calls) == 120
     assert report["articles_passing_review"] == 120
     assert report["ideas_remaining_unattempted"] == 10
+    assert report["ideas_attempted_this_run"] == 120
+    assert report["ideas_remaining_unattempted_ids"] == [
+        job["topic_id"] for job in jobs[120:]
+    ]
