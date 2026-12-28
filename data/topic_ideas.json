@@ -19887,6 +19887,538 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "best-practices-for-pricing-embedded-integrations-workato-665b235335d9",
+      "title": "Best Practices for Pricing Embedded Integrations - Workato",
+      "primary_keyword": "best practices for pricing embedded integrations workato",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.workato.com/the-connector/pricing-embedded-integrations/"
+      ],
+      "official_source_urls": [
+        "https://www.workato.com/the-connector/pricing-embedded-integrations/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "auth0-flexible-pricing-and-feature-add-on-auth0-community-4e682cd0b6c1",
+      "title": "Auth0 flexible pricing and feature add-on - Auth0 Community",
+      "primary_keyword": "auth0 flexible pricing and feature add on auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/auth0-flexible-pricing-and-feature-add-on/182063"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-megathread-and-q-a-release-discussions-grok-bef24e6b0e47",
+      "title": "Pricing Megathread and Q&A - Release Discussions - Grok ...",
+      "primary_keyword": "pricing megathread and q a release discussions grok",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/pricing-megathread-and-q-a/116395"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-replit-115c2b25f583",
+      "title": "Billing - Replit",
+      "primary_keyword": "billing replit",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.replit.com/category/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "effort-based-pricing-recap-replit-c26785c1f13c",
+      "title": "Effort-Based Pricing Recap - Replit",
+      "primary_keyword": "effort based pricing recap replit",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://replit.com/blog/effort-based-pricing-recap"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "richpanel-pricing-2026-plans-portal-fees-real-costs-06c1dc4ba51f",
+      "title": "Richpanel Pricing 2026: Plans, Portal Fees & Real Costs",
+      "primary_keyword": "richpanel pricing 2026 plans portal fees real costs",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gorgias.com/blog/richpanel-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "help-scout-pricing-how-much-does-it-really-cost-gorgias-23ee081b0b4b",
+      "title": "Help Scout Pricing: How Much Does It Really Cost? - Gorgias",
+      "primary_keyword": "help scout pricing how much does it really cost gorgias",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gorgias.com/blog/help-scout-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-does-zendesk-really-cost-in-2026-kustomer-ceafbedec0b9",
+      "title": "How Much Does Zendesk Really Cost in 2026? | Kustomer",
+      "primary_keyword": "how much does zendesk really cost in 2026 kustomer",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:48:04.323466+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.kustomer.com/resources/blog/how-much-does-zendesk-cost/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "learn-cloud-cost-concepts-drivers-and-risks-wiz-50dea8ad76f1",
+      "title": "Learn Cloud Cost Concepts, Drivers, and Risks | Wiz",
+      "primary_keyword": "learn cloud cost concepts drivers and risks wiz",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.wiz.io/academy/cloud-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-hubspot-order-totals-billing-and-charges-c76aa14558aa",
+      "title": "Understand HubSpot order totals, billing, and charges ...",
+      "primary_keyword": "understand hubspot order totals billing and charges",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://knowledge.hubspot.com/account-management/understand-hubspot-order-totals-billing-and-charges-frequently-asked-questions"
+      ],
+      "official_source_urls": [
+        "https://knowledge.hubspot.com/account-management/understand-hubspot-order-totals-billing-and-charges-frequently-asked-questions"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-frequency-and-terms-on-hubspot-quotes-e5a0b4d4cf73",
+      "title": "Billing frequency and terms on HubSpot Quotes",
+      "primary_keyword": "billing frequency and terms on hubspot quotes",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.hubspot.com/t/billing-frequency-and-terms-on-hubspot-quotes/59662"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-revenue-management-developer-guide-salesforce-3ec22261248e",
+      "title": "Billing | Revenue Management Developer Guide | Salesforce ...",
+      "primary_keyword": "billing revenue management developer guide salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.salesforce.com/docs/revenue/revenue-management/guide/billing-overview.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "best-practices-for-managing-recurring-billing-bf3b0db75e44",
+      "title": "Best practices for MANAGING RECURRING BILLING",
+      "primary_keyword": "best practices for managing recurring billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://appexchange.salesforce.com/partners/servlet/servlet.FileDownload?file=00P3A00000aazcgUAA"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "cpq-renewal-pricing-method-field-mapping-behavior-salesforce-7fcc2fc0c8fd",
+      "title": "CPQ Renewal Pricing Method field mapping behavior - Salesforce",
+      "primary_keyword": "cpq renewal pricing method field mapping behavior salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesforce.com/s/articleView?id=000382486&language=en_US&type=1"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-recurring-billing-definition-types-advantages-9af7eee6e474",
+      "title": "What is Recurring Billing? | Definition, Types Advantages ...",
+      "primary_keyword": "what is recurring billing definition types advantages",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/billing/academy/billing-basics/recurring-billing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-models-help-zoho-billing-dfd089f5033b",
+      "title": "Pricing Models | Help | Zoho Billing",
+      "primary_keyword": "pricing models help zoho billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/help/product-catalog/plans/pricing-models.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/help/product-catalog/plans/pricing-models.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "subscription-plan-upgrade-plan-downgrade-update-card-and-c7a53be7bbe4",
+      "title": "Subscription, plan upgrade, plan downgrade update card and ...",
+      "primary_keyword": "subscription plan upgrade plan downgrade update card and",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/help/settings/organization/subscription.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "best-recurring-billing-software-zoho-7352b6f93f44",
+      "title": "Best Recurring Billing Software - Zoho",
+      "primary_keyword": "best recurring billing software zoho",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:25.728957+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/recurring-billing/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/recurring-billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-do-i-view-and-update-my-billing-information-397947ecb213",
+      "title": "How do I view and update my billing information?",
+      "primary_keyword": "how do i view and update my billing information",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.activecampaign.com/hc/en-us/articles/115000919184-How-do-I-view-and-update-my-billing-information"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "account-billing-upgrade-activecampaign-help-center-458a5eedbca9",
+      "title": "Account Billing & Upgrade – ActiveCampaign Help Center",
+      "primary_keyword": "account billing upgrade activecampaign help center",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.activecampaign.com/hc/en-us/sections/204120818-Account-Billing-Upgrade"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monthly-billing-automation-zapier-4d0e3548bb43",
+      "title": "Monthly Billing Automation - Zapier",
+      "primary_keyword": "monthly billing automation zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://zapier.com/automation/billing-automation/monthly-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "automated-monthly-billing-zapier-c7064136cde6",
+      "title": "Automated monthly billing - Zapier",
+      "primary_keyword": "automated monthly billing zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://zapier.com/automation/use-case/automate-the-monthly-billing-process-and-recordkeeping"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "send-renewal-emails-in-gmail-for-updated-zoho-billing-renewals-8be225fbf7f1",
+      "title": "Send renewal emails in Gmail for updated Zoho Billing renewals",
+      "primary_keyword": "send renewal emails in gmail for updated zoho billing renewals",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://zapier.com/apps/gmail/integrations/zoho-billing/1243569/send-renewal-emails-in-gmail-for-updated-zoho-billing-renewals"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "monthly-and-annual-billing-periods-and-when-to-use-what-4d83ffe0734b",
+      "title": "Monthly and Annual Billing Periods and When to Use What",
+      "primary_keyword": "monthly and annual billing periods and when to use what",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/resources/guides/subscription-pricing-trial-strategy/set-billing-period/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "where-should-i-set-the-billing-cycle-plan-or-subscription-level-b358c310d2bc",
+      "title": "Where should I set the billing cycle: plan or subscription level?",
+      "primary_keyword": "where should i set the billing cycle plan or subscription level",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/kb/billing/where-should-i-set-the-billing-cycle-plan-or-subscription-level"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "recurring-billing-for-saas-models-hybrid-ai-native-5a5ba5059eb8",
+      "title": "Recurring Billing for SaaS: Models, Hybrid & AI-Native",
+      "primary_keyword": "recurring billing for saas models hybrid ai native",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/blog/recurring-billing-saas/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-recurring-billing-definition-examples-and-types-a387dc45bddf",
+      "title": "What Is Recurring Billing? Definition, Examples And Types",
+      "primary_keyword": "what is recurring billing definition examples and types",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/blog/what-is-recurring-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-business-models-types-pricing-and-the-shift-50cbdd7a4947",
+      "title": "Subscription Business Models: Types, Pricing, and the Shift ...",
+      "primary_keyword": "subscription business models types pricing and the shift",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/blog/subscription-business-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-account-faqs-twilio-271cb8512bed",
+      "title": "Billing and Account FAQs - Twilio",
+      "primary_keyword": "billing and account faqs twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.twilio.com/docs/segment/guides/usage-and-billing/billing"
+      ],
+      "official_source_urls": [
+        "https://www.twilio.com/docs/segment/guides/usage-and-billing/billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-much-does-a-short-code-cost-twilio-help-center-fdf55ecd85ca",
+      "title": "How much does a Short Code cost? - Twilio Help Center",
+      "primary_keyword": "how much does a short code cost twilio help center",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.twilio.com/articles/226460288-How-much-does-a-Short-Code-cost-"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understanding-automatic-volume-pricing-tiers-for-twilio-ecf49e63f14d",
+      "title": "Understanding Automatic Volume Pricing Tiers for ... - Twilio",
+      "primary_keyword": "understanding automatic volume pricing tiers for twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.twilio.com/articles/223183328"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-set-up-billing-by-invoice-for-your-twilio-account-d0ed6bedeb4e",
+      "title": "How to Set Up Billing by Invoice for Your Twilio Account",
+      "primary_keyword": "how to set up billing by invoice for your twilio account",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.twilio.com/articles/223135647-Can-I-set-up-billing-by-invoice-for-my-Twilio-project-"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "compare-pricing-plans-adobe-creative-cloud-photography-plan-2ca9a4c119f5",
+      "title": "Compare pricing & plans | Adobe Creative Cloud Photography Plan",
+      "primary_keyword": "compare pricing plans adobe creative cloud photography plan",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/creativecloud/photography/compare-plans.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-faq-semrush-knowledge-base-15f5d8793e07",
+      "title": "Billing FAQ | Semrush Knowledge Base",
+      "primary_keyword": "billing faq semrush knowledge base",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18180322-billing-faq"
+      ],
+      "official_source_urls": [
+        "https://www.semrush.com/knowledge-base/en/articles/18180322-billing-faq"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "seo-pricing-what-does-seo-cost-what-affects-it-semrush-7424680116ff",
+      "title": "SEO Pricing: What Does SEO Cost & What Affects It? - Semrush",
+      "primary_keyword": "seo pricing what does seo cost what affects it semrush",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.semrush.com/blog/seo-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-active-profiles-vs-recipients-a-month-klaviyo-16b4f66a2c21",
+      "title": "Billing: Active Profiles vs Recipients a month. - Klaviyo",
+      "primary_keyword": "billing active profiles vs recipients a month klaviyo",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.klaviyo.com/marketing-30/billing-active-profiles-vs-recipients-a-month-1231"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sample-article-monthly-vs-annual-billing-rigol-6bdf2e9a3b40",
+      "title": "SAMPLE ARTICLE: Monthly vs. Annual Billing – RIGOL",
+      "primary_keyword": "sample article monthly vs annual billing rigol",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://rigol.zendesk.com/hc/en-us/articles/11966798001679-SAMPLE-ARTICLE-Monthly-vs-Annual-Billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "sample-article-monthly-vs-annual-billing-bunzl-canada-1f1c7f04b033",
+      "title": "SAMPLE ARTICLE: Monthly vs. Annual Billing – Bunzl Canada",
+      "primary_keyword": "sample article monthly vs annual billing bunzl canada",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://bunzlcanada.zendesk.com/hc/en-us/articles/27781562566291-SAMPLE-ARTICLE-Monthly-vs-Annual-Billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-term-on-monthly-billing-new-commerce-experience-nce-d148372f3b08",
+      "title": "Annual Term on Monthly Billing - New Commerce Experience (NCE)",
+      "primary_keyword": "annual term on monthly billing new commerce experience nce",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:48:34.432023+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://operations-apac-knowledgebase.zendesk.com/hc/en-us/articles/8160536341660-Annual-Term-on-Monthly-Billing-New-Commerce-Experience-NCE"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "amplitude-analytics-pricing-6bd8a4ae7674",
+      "title": "Amplitude analytics pricing",
+      "primary_keyword": "amplitude analytics pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:49:03.536449+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://amplitude.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
