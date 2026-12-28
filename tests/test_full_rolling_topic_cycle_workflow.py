@@ -11,8 +11,8 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
 
     assert "workflow_dispatch:" in workflow
     assert "schedule:" in workflow
-    assert '- cron: "23 4,10,16,22 * * *"' in workflow
-    assert "Four keyless discovery cycles per day" in workflow
+    assert '- cron: "23 * * * *"' in workflow
+    assert "one keyless discovery cycle starts each hour" in workflow
     assert "timeout-minutes: 90" in workflow
     assert workflow.count("for pass in 1 2 3 4 5 6 7 8; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
@@ -21,7 +21,7 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     assert 'TOPIC_QUEUE_AUTO_REPLENISH_ENABLED: "true"' in workflow
     assert 'ALLOW_WORDPRESS_DRAFTS: "false"' in workflow
     assert "scripts.apply_topic_queue_replenishment --apply" in workflow
-    assert "scripts.apply_topic_queue_replenishment\\n" in workflow
+    assert "python -m scripts.apply_topic_queue_replenishment --apply" in workflow
     assert "config/article_jobs.json" in workflow
     assert "- Article jobs executed: 0" in workflow
     assert 'summary["paid_model_calls"] = 0' in workflow
