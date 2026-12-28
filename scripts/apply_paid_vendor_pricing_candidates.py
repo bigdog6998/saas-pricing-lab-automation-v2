@@ -32,8 +32,8 @@ def apply_candidates(input_path=INPUT_PATH, catalog_path=CATALOG_PATH,
     payload = json.loads(Path(input_path).read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
         raise ValueError("Paid vendor candidate artifact has an invalid structure.")
-    if len(payload["items"]) > 25:
-        raise ValueError("Paid vendor candidate artifact exceeds the 25-topic limit.")
+    if len(payload["items"]) > 500:
+        raise ValueError("Paid vendor candidate artifact exceeds the 500-topic limit.")
 
     catalog = load_catalog(catalog_path)
     by_id = {
