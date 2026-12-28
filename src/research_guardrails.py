@@ -478,14 +478,13 @@ def evaluate_research_sources(record):
                 if len(path_parts) >= 2 and path_parts[0] == "pricing":
                     product_scope = f"hubspot/{path_parts[1]}"
                 else:
-                    # HubSpot's legal catalog lists several seat types on
-                    # one page. Their Professional prices are distinct
-                    # purchasable scopes, not contradictory plan prices.
-                    # Scope a price to a seat label only when that label is
-                    # in the same extracted table row / text line as the plan.
+                    # Preserve the seat label immediately preceding this
+                    # plan occurrence in the same extracted text row.
+                    # Do not let a later seat label in that row leak backward.
+                    seat_context = content[row_start:match.start()]
                     seat_matches = list(re.finditer(
                         r"(?i)\b(core|sales|service|revenue)\s+seat\b",
-                        row_context,
+                        seat_context,
                     ))
                     if seat_matches:
                         seat_type = seat_matches[-1].group(1).lower()
