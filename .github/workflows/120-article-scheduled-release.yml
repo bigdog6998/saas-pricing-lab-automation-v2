@@ -181,7 +181,6 @@ jobs:
           RESTORED=false
           FOUND_ARTIFACT=false
           if [ -n "$RUN_IDS" ]; then
-            FOUND_ARTIFACT=true
             while IFS= read -r RUN_ID; do
               [ -n "$RUN_ID" ] || continue
               rm -rf "$RESTORE_DIR"
