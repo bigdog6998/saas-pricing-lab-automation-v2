@@ -1,22 +1,45 @@
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from src.pipeline_contract import REQUIRED_GATES, aggregate_gate_results, make_gate_result
 from src.scheduled_release_calendar import build_release_calendar
 from src.scheduled_release_store import load_release_calendar, save_release_calendar
 
 
 def calendar():
     start = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=2)
-    articles = [
-        {
-            "topic_id": f"topic-{index:03d}",
-            "title": f"Article {index}",
-            "content": f"Verified body {index}",
-            "approved_for_review": True,
+    articles = []
+    for index in range(120):
+        title = f"Article {index}"
+        content = f"Verified body {index}"
+        digest = hashlib.sha256(
+            title.encode("utf-8") + b"\\0" + content.encode("utf-8")
+        ).hexdigest()
+        quality = {
+            "passed": True,
+            "errors": [],
+            "warnings": [],
+            "unsupported_numbers": [],
+            "unsupported_claim_phrases": [],
+            "missing_evidence_sections": [],
+            "duplicate_article_ids": [],
+            "article_sha256": digest,
+            "pipeline_contract_id": "a" * 64,
+            "gate_report": aggregate_gate_results(
+                [make_gate_result(name, "PASS", required=True) for name in REQUIRED_GATES]
+            ),
         }
-        for index in range(120)
-    ]
+        articles.append({
+            "topic_id": f"topic-{index:03d}",
+            "title": title,
+            "article": {"title": title, "article": content},
+            "quality": quality,
+            "pipeline_contract": {"contract_id": "a" * 64},
+            "approved_for_review": True,
+            "article_sha256": digest,
+        })
     return build_release_calendar(articles, start)
 
 
