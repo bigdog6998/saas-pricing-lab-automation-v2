@@ -196,11 +196,15 @@ def load_progress(
             checkpoint = record.get("checkpoint_data", {})
             content_ref = checkpoint.get("content_ref") if isinstance(checkpoint, dict) else None
             if recover_invalid_topics and content_ref is not None:
+                content_directory = Path(path).parent / "content"
+                if not content_directory.is_dir():
+                    raise ValueError("Saved progress content directory is unavailable.")
                 _read_topic_content(topic_id, content_ref, path)
         except ValueError as error:
             if (
                 not recover_invalid_topics
                 or "symbolic link" in str(error).casefold()
+                or str(error).startswith("Saved progress content directory")
             ):
                 raise
             quarantined[topic_id] = record
