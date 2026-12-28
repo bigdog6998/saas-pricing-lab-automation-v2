@@ -426,10 +426,10 @@ def run_scheduled_release(
         passing_count += 1
         save_generation_checkpoint()
 
-    if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
-        save_generation_checkpoint(
-            "stopped_runtime_limit", "overall_generation_deadline_reached"
-        )
+    if (
+        passing_count < TARGET_ARTICLES
+        and time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS
+    ):
         return save_generation_checkpoint(
             "stopped_runtime_limit", "overall_generation_deadline_reached"
         )
