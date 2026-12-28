@@ -1448,7 +1448,8 @@
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for GitLab Pricing: Free, Premium, Ultimate, and Usage Add-Ons. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or employee basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. For usage-priced products, explain the exact billing unit and avoid invented usage examples. For custom-quote products, state clearly which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
     "source_url": "https://about.gitlab.com/pricing/",
     "approved_domains": [
-      "gitlab.com"
+      "gitlab.com",
+      "about.gitlab.com"
     ],
     "vendor_domains": [
       "gitlab.com"
@@ -1688,7 +1689,8 @@
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for GitHub Copilot Pricing: Individual, Business, and Enterprise Plans. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
     "source_url": "https://docs.github.com/en/copilot/get-started/plans",
     "approved_domains": [
-      "github.com"
+      "github.com",
+      "docs.github.com"
     ],
     "vendor_domains": [
       "github.com"
