@@ -17,7 +17,7 @@ from src.topic_idea_verification import (
 
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
-MAX_IDEAS_PER_PASS = 30
+MAX_IDEAS_PER_PASS = 60
 FAILED_RETRY_AFTER = timedelta(days=7)
 VALIDATED_RECHECK_AFTER = timedelta(days=30)
 GENERIC_TERMS = {
@@ -168,7 +168,7 @@ def run_verification_pass(
     fetcher=None,
     checked_at=None,
 ):
-    """Validate or revalidate up to 30 ideas; persist only catalogue and audit state."""
+    """Validate or revalidate up to 60 ideas; persist only catalogue and audit state."""
     catalog = load_catalog(catalog_path)
     audit_log = load_audit_log(audit_path)
     trusted_domains = _trusted_vendor_domains()
