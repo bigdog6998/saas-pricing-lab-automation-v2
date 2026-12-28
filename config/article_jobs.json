@@ -1383,9 +1383,10 @@
   {
     "topic_id": "openai-api-token-pricing-edf2881e17a2",
     "title": "OpenAI API Pricing: Token Rates, Models, and Usage Costs",
-    "source_url": "https://openai.com/business/pricing/#api",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
     "approved_domains": [
-      "openai.com"
+      "openai.com",
+      "developers.openai.com"
     ],
     "vendor_domains": [
       "openai.com"
@@ -1398,7 +1399,7 @@
   {
     "topic_id": "free-plan-overview-cloudflare-ff7b197719f8",
     "title": "Cloudflare Free Plan: Features, Limits, and Upgrade Costs",
-    "source_url": "https://www.cloudflare.com/plans/free/",
+    "source_url": "https://www.cloudflare.com/plans/",
     "approved_domains": [
       "cloudflare.com"
     ],
