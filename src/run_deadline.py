@@ -45,7 +45,7 @@ def remaining_timeout_seconds(default_seconds):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise ArticleDeadlineExceeded("Article processing exceeded its time limit.")
-    return max(0.05, min(float(default_seconds), remaining))
+    return min(float(default_seconds), remaining)
 
 
 def check_article_deadline():
