@@ -54,14 +54,14 @@ jobs:
       - name: Run offline tests before paid search
         env:
           GEMINI_API_KEY: ""
-          GEMINI_USAGE_PATH: \${{ runner.temp }}/offline-gemini-usage.json
+          GEMINI_USAGE_PATH: ${{ runner.temp }}/offline-gemini-usage.json
         run: |
           printf '{"version":1,"days":{},"months":{}}\n' > "$GEMINI_USAGE_PATH"
           python -m pytest -q
 
       - name: Restore newest valid shared Gemini usage ledger
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p data
@@ -111,10 +111,10 @@ jobs:
 
       - name: Run bounded grounded vendor pricing searches
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python -m scripts.paid_vendor_pricing_search \
-            --batch-size "\${{ inputs.batch_size }}" \
+            --batch-size "${{ inputs.batch_size }}" \
             --output artifacts/paid_vendor_pricing_candidates.json
 
       - name: Upload grounded candidate leads
