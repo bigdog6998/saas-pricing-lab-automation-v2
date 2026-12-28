@@ -1596,6 +1596,23 @@ def research_official_source(
                 "the full policy. "
                 f"URLs: {', '.join(str(url)[:500] for url in excluded_ambiguous_price_sources[:5])}"
             )
+        if len(source_records) < research_policy["minimum_sources"]:
+            diagnostic_summary = (
+                "Evidence exclusions left "
+                f"{len(source_records)}/{research_policy['minimum_sources']} "
+                "required fetched source(s); research was held before synthesis."
+            )
+            raise InsufficientResearchEvidenceError({
+                "summary": diagnostic_summary,
+                "topic_id": topic_id,
+                "required_sources": research_policy["minimum_sources"],
+                "actual_sources": len(source_records),
+                "excluded_stale_sources": excluded_stale_sources,
+                "excluded_ambiguous_price_sources": excluded_ambiguous_price_sources,
+                "discovery_candidates_attempted": discovery_candidate_count,
+                "discovery_sources_accepted": additional_sources_accepted,
+                "source_discovery": discovery_report,
+            })
         source_quality_audit = evaluate_research_sources({
             "sources": source_records,
             "research_policy": research_policy,
