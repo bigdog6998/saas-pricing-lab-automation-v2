@@ -395,7 +395,7 @@ def test_invalid_existing_checkpoint_cannot_be_overwritten(
 
     path.write_text(original_text, encoding="utf-8")
 
-    with pytest.raises(ValueError, match="invalid checkpoint data"):
+    with pytest.raises(ValueError, match="quarantined"):
         save_progress(
             "hubspot-pricing",
             ["draft"],
@@ -403,6 +403,8 @@ def test_invalid_existing_checkpoint_cannot_be_overwritten(
             path=path,
         )
 
+    recovered = load_progress(path, recover_invalid_topics=True)
+    assert recovered["invalid_topics"]["hubspot-pricing"] == original_data["topics"]["hubspot-pricing"]
     assert path.read_text(encoding="utf-8") == original_text
 
 
