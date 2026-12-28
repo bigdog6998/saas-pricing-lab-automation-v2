@@ -77,6 +77,7 @@ def _relevance_checked_fetcher(idea, fetcher):
             raise ValueError("Idea title or keyword does not identify the candidate vendor.")
         page = fetcher(url, approved_domains)
         content = page.get("content", "")
+        lowered = content.casefold() if isinstance(content, str) else ""
         if not _matching_vendor_terms(matched_vendor_terms, content):
             raise ValueError("Fetched page does not identify the candidate vendor.")
         vendor_tokens = {
