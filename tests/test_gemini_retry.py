@@ -120,8 +120,8 @@ def test_stops_after_bounded_transient_retries():
     with pytest.raises(GeminiRunUnavailableError):
         run_with_retry(operation, sleep=waits.append)
 
-    assert len(attempts) == 3
-    assert waits == [5, 10]
+    assert len(attempts) == 5
+    assert waits == [5, 10, 20, 30]
 
 
 def test_retry_delay_does_not_exceed_maximum():
@@ -345,8 +345,8 @@ def test_primary_and_fallback_stop_after_bounded_transient_errors():
             sleep=waits.append,
         )
 
-    assert client.models.models_called == ["primary-model"] * 3 + ["fallback-model"] * 2
-    assert waits == [5, 10, 5]
+    assert client.models.models_called == ["primary-model"] * 5 + ["fallback-model"] * 2
+    assert waits == [5, 10, 20, 30, 5]
 
 
 def test_does_not_fall_back_for_permanent_primary_error():
