@@ -1575,5 +1575,170 @@
     "additional_source_urls": [],
     "primary_keyword": "Linear pricing",
     "word_target": 2200
+  },
+  {
+    "topic_id": "snyk-security-platform-pricing-8b7a2d61",
+    "title": "Snyk Pricing: Free, Team, and Enterprise Platform Credits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Snyk Pricing: Free, Team, and Enterprise Platform Credits. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://snyk.io/plans/",
+    "approved_domains": [
+      "snyk.io"
+    ],
+    "vendor_domains": [
+      "snyk.io"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Snyk pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "new-relic-observability-pricing-1d6f9c34",
+    "title": "New Relic Pricing: User Tiers, Data Ingest, and Compute Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for New Relic Pricing: User Tiers, Data Ingest, and Compute Costs. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://newrelic.com/pricing",
+    "approved_domains": [
+      "newrelic.com"
+    ],
+    "vendor_domains": [
+      "newrelic.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "New Relic pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "vercel-developer-platform-pricing-6f2c8a19",
+    "title": "Vercel Pricing: Hobby, Pro, Enterprise, and Usage Charges",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Vercel Pricing: Hobby, Pro, Enterprise, and Usage Charges. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://vercel.com/pricing",
+    "approved_domains": [
+      "vercel.com"
+    ],
+    "vendor_domains": [
+      "vercel.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Vercel pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "postman-api-platform-pricing-4a9d3e72",
+    "title": "Postman Pricing: Free, Solo, Team, Enterprise, and AI Credits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Postman Pricing: Free, Solo, Team, Enterprise, and AI Credits. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.postman.com/pricing/",
+    "approved_domains": [
+      "postman.com"
+    ],
+    "vendor_domains": [
+      "postman.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Postman pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "okta-workforce-identity-pricing-7c1b5e90",
+    "title": "Okta Workforce Identity Pricing: Suites, Seats, and Add-Ons",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Okta Workforce Identity Pricing: Suites, Seats, and Add-Ons. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.okta.com/pricing/",
+    "approved_domains": [
+      "okta.com"
+    ],
+    "vendor_domains": [
+      "okta.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Okta Workforce Identity pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "figma-design-collaboration-pricing-2e8a6d51",
+    "title": "Figma Pricing: Design, Dev, and Collaboration Seat Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Figma Pricing: Design, Dev, and Collaboration Seat Costs. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.figma.com/pricing/",
+    "approved_domains": [
+      "figma.com"
+    ],
+    "vendor_domains": [
+      "figma.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Figma pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "canva-design-platform-pricing-5b3f9a20",
+    "title": "Canva Pricing: Free, Pro, Business, and Enterprise Plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Canva Pricing: Free, Pro, Business, and Enterprise Plans. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.canva.com/pricing/",
+    "approved_domains": [
+      "canva.com"
+    ],
+    "vendor_domains": [
+      "canva.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Canva pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "mongodb-atlas-cloud-database-pricing-9d4c1f68",
+    "title": "MongoDB Atlas Pricing: Free, Flex, and Dedicated Cluster Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for MongoDB Atlas Pricing: Free, Flex, and Dedicated Cluster Costs. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.mongodb.com/pricing",
+    "approved_domains": [
+      "mongodb.com"
+    ],
+    "vendor_domains": [
+      "mongodb.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "MongoDB Atlas pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "sentinelone-singularity-pricing-3a7e2c95",
+    "title": "SentinelOne Pricing: Singularity Endpoint Security Packages",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for SentinelOne Pricing: Singularity Endpoint Security Packages. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.sentinelone.com/platform-packages/",
+    "approved_domains": [
+      "sentinelone.com"
+    ],
+    "vendor_domains": [
+      "sentinelone.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "SentinelOne pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "mixpanel-product-analytics-pricing-6c9b2d14",
+    "title": "Mixpanel Pricing: Free, Usage Tiers, and Product Analytics Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Mixpanel Pricing: Free, Usage Tiers, and Product Analytics Costs. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://mixpanel.com/pricing/",
+    "approved_domains": [
+      "mixpanel.com"
+    ],
+    "vendor_domains": [
+      "mixpanel.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Mixpanel pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "github-copilot-subscription-pricing-1f5a8c63",
+    "title": "GitHub Copilot Pricing: Individual, Business, and Enterprise Plans",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for GitHub Copilot Pricing: Individual, Business, and Enterprise Plans. Use the supplied official vendor pricing page or official documentation as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, seat or usage basis, minimum commitments, free plan or trial terms, included features and limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain the exact usage billing unit where relevant. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://docs.github.com/en/copilot/get-started/plans",
+    "approved_domains": [
+      "github.com"
+    ],
+    "vendor_domains": [
+      "github.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "GitHub Copilot pricing",
+    "word_target": 2200
   }
 ]
