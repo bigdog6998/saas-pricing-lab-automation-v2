@@ -37,11 +37,19 @@ QUALIFIED_PRICE_PATTERNS = (
 )
 
 
-def _price_qualification(context):
-    """Identify explicit price qualifiers without treating vague text as proof."""
-    for label, pattern in QUALIFIED_PRICE_PATTERNS:
-        if pattern.search(context or ""):
-            return label
+def _price_qualification(context, money_match):
+    """Bind qualifiers to the extracted amount; ignore distant nearby wording."""
+    if not isinstance(context, str) or money_match is None:
+        return None
+    before = context[max(0, money_match.start() - 55):money_match.start()]
+    after = context[money_match.end():money_match.end() + 55]
+    range_pattern = QUALIFIED_PRICE_PATTERNS[0][1]
+    if range_pattern.match(context[money_match.start():]):
+        return "price_range"
+    if QUALIFIED_PRICE_PATTERNS[1][1].search(before):
+        return "starting_price"
+    if QUALIFIED_PRICE_PATTERNS[2][1].search(after):
+        return "conditional_price"
     return None
 
 def source_content_is_duplicate(content, existing_contents, threshold=0.90):
@@ -437,7 +445,7 @@ def evaluate_research_sources(record):
                     if seat_matches:
                         seat_type = seat_matches[-1].group(1).lower()
                         product_scope = f"{host}/seat/{seat_type}"
-            qualification = _price_qualification(context)
+            qualification = _price_qualification(context, money)
             price_facts.append((
                 match.group("plan").lower(),
                 money.group("currency"),
