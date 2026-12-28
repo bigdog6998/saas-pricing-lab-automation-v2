@@ -236,13 +236,15 @@ jobs:
 
 
       - name: Continue after a one-minute pause until 1,000 ideas are validated
-        id: continue
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
           import json
+          import os
+          import subprocess
+          import time
           from pathlib import Path
 
           catalog = json.loads(Path("data/topic_ideas.json").read_text(encoding="utf-8"))
@@ -251,16 +253,17 @@ jobs:
               if isinstance(idea, dict) and idea.get("status") == "validated"
           )
           print(f"Independently validated reserve: {validated}/1000")
-          with open(Path(__import__("os").environ["GITHUB_OUTPUT"]), "a", encoding="utf-8") as output:
-              output.write(f"target_reached={'true' if validated >= 1000 else 'false'}\\n")
+          if validated >= 1000:
+              print("The 1,000-idea validated reserve is complete. No further cycle will be queued.")
+          else:
+              print("Waiting 60 seconds before queuing exactly one next cycle.")
+              time.sleep(60)
+              subprocess.run(
+                  ["gh", "workflow", "run", "full-rolling-topic-cycle.yml", "--ref", "main"],
+                  check=True,
+                  env=os.environ.copy(),
+              )
           PY
-          if [ "${{ steps.continue.outputs.target_reached }}" = "true" ]; then
-            echo "The 1,000-idea validated reserve is complete. No further cycle will be queued."
-            exit 0
-          fi
-          echo "The target is not reached. Waiting 60 seconds before queuing exactly one next cycle."
-          sleep 60
-          gh workflow run full-rolling-topic-cycle.yml --ref main
 
       - name: Upload cycle report
         if: always()
