@@ -16,7 +16,13 @@ from urllib.parse import urlparse
 
 from .gemini_research import research, complete_research_readiness, complete_missing_evidence_sections
 from .research_policy import build_research_policy
-from .ai_controls import EmergencyStopError, assert_not_stopped
+from .ai_controls import EmergencyStopError, GeminiBudgetExceeded, assert_not_stopped
+from .gemini_retry import (
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+)
+from .run_deadline import ArticleDeadlineExceeded
 from .research_guardrails import evaluate_research_sources, source_content_is_duplicate
 from .quotation_matching import quote_matches_source
 from .approved_sources import (
@@ -1439,7 +1445,14 @@ def research_official_source(
                 vendor_domains=normalized_vendor_domains,
             )
             discovery_report = getattr(discovered_urls, "report", {}) or {}
-        except EmergencyStopError:
+        except (
+            EmergencyStopError,
+            GeminiBudgetExceeded,
+            GeminiAuthenticationError,
+            GeminiConfigurationError,
+            GeminiRunUnavailableError,
+            ArticleDeadlineExceeded,
+        ):
             raise
         except Exception as error:
             # Discovery is an enhancement, not a reason to discard evidence
