@@ -13,7 +13,7 @@ from .job_runner import (
 from .topic_manager import find_topic_overlaps
 
 
-DEFAULT_QUEUE_TARGET = 120
+DEFAULT_QUEUE_TARGET = 130
 
 
 def _keyword_key(value):

@@ -1,6 +1,6 @@
 import copy
 
-from src.topic_queue_replenishment import replenish_queue
+from src.topic_queue_replenishment import DEFAULT_QUEUE_TARGET, replenish_queue
 
 
 def job(topic_id, title, keyword):
@@ -18,6 +18,10 @@ def job(topic_id, title, keyword):
 
 def empty_state():
     return {"version": 1, "topics": {}}, {"version": 1, "topics": {}}
+
+
+def test_default_queue_target_is_130_ideas():
+    assert DEFAULT_QUEUE_TARGET == 130
 
 
 def test_replenishment_adds_only_valid_jobs_to_target():
@@ -82,12 +86,15 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
         for i in range(120)
     ]
-    candidate = job("vendor-120", "Qzx120 Mnr120 Pricing Guide", "Qzx120 Mnr120 pricing")
+    candidates = [
+        job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
+        for i in range(120, 130)
+    ]
     result = replenish_queue(
-        current, [candidate], topics, progress, target_size=121
+        current, candidates, topics, progress, target_size=130
     )
-    assert len(result["jobs"]) == 121
-    assert len(result["added"]) == 1
+    assert len(result["jobs"]) == 130
+    assert len(result["added"]) == 10
     assert result["target_reached"] is True
 
 def test_replenishment_rejects_invalid_target():
