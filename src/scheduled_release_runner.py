@@ -237,7 +237,9 @@ def run_scheduled_release(
                 for topic_id, reason in sorted(skipped_topics.items())
             ],
             "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
             "ideas_remaining_unattempted": max(0, len(jobs) - len(accounted)),
+            "ideas_remaining_unattempted_ids": sorted(known_topic_ids - accounted),
             "wordpress_posts_scheduled_this_run": 0,
             "total_posts_scheduled": 0,
             "release_interval_hours": 6,
@@ -329,9 +331,13 @@ def run_scheduled_release(
             "articles_skipped": len(skipped_topics),
             "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
             "ideas_attempted_this_run": len(attempted_topic_ids),
+            "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
             "ideas_remaining_unattempted": max(
                 0,
                 len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
+            ),
+            "ideas_remaining_unattempted_ids": sorted(
+                known_topic_ids - attempted_topic_ids - set(skipped_topics) - already_reviewed_ids
             ),
             "wordpress_posts_scheduled_this_run": 0,
             "existing_posts_recovered": 0,
@@ -392,9 +398,13 @@ def run_scheduled_release(
         "articles_skipped": len(skipped_topics),
         "skipped_topics": [{"topic_id": topic_id, "reason": reason} for topic_id, reason in sorted(skipped_topics.items())],
         "ideas_attempted_this_run": len(attempted_topic_ids),
+        "ideas_attempted_topic_ids": sorted(attempted_topic_ids),
         "ideas_remaining_unattempted": max(
             0,
             len(jobs) - len(attempted_topic_ids | set(skipped_topics) | already_reviewed_ids),
+        ),
+        "ideas_remaining_unattempted_ids": sorted(
+            known_topic_ids - attempted_topic_ids - set(skipped_topics) - already_reviewed_ids
         ),
         "wordpress_posts_scheduled_this_run": scheduled_now,
         "existing_posts_recovered": recovered,
