@@ -59,7 +59,7 @@ def _atomic_json(path, value):
 
 def _matches_site_seed_domain(candidate_url, query):
     """Keep site-scoped search results on the vendor host named by the seed."""
-    match = re.search(r"(?:^|\\s)site:([^\\s]+)", query, flags=re.IGNORECASE)
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
     if not match:
         return True
     expected_host = match.group(1).split("/", 1)[0].casefold().rstrip(".")
