@@ -155,3 +155,38 @@ def test_runner_accepts_quickbooks_product_alias_on_intuit_vendor_domain(tmp_pat
     assert result["ideas_validated"] == 1
     assert saved["ideas"][0]["status"] == "validated"
     assert saved["ideas"][0]["official_source_urls"] == [url]
+
+
+
+def test_runner_accepts_multiword_new_relic_vendor_alias(tmp_path):
+    catalog_path = tmp_path / "catalog.json"
+    audit_path = tmp_path / "audit.json"
+    url = "https://docs.newrelic.com/docs/licenses/license-information/product-definitions/new-relic-one-pricing-definitions/"
+    idea = _idea(url)
+    idea["idea_id"] = "new-relic-usage-based-pricing-123456789abc"
+    idea["title"] = "New Relic usage-based pricing definitions"
+    idea["primary_keyword"] = "New Relic usage based pricing definitions"
+    idea["category"] = "analytics-data"
+    save_catalog({"version": 1, "ideas": [idea]}, catalog_path)
+
+    def new_relic_fetch(source_url, approved_domains):
+        return {
+            "source_url": source_url,
+            "checked_at": "2026-12-28T20:00:00Z",
+            "content": (
+                "New Relic usage-based pricing definitions describe the platform. "
+                "Plans include monthly billing. Usage costs $0.30 per GB per month, "
+                "and a free plan is available for eligible users."
+            ),
+        }
+
+    result = run_verification_pass(
+        catalog_path, audit_path, fetcher=new_relic_fetch,
+        checked_at="2026-12-28T20:00:00Z",
+    )
+
+    saved = load_catalog(catalog_path)
+    assert result["ideas_checked"] == 1
+    assert result["ideas_validated"] == 1
+    assert saved["ideas"][0]["status"] == "validated"
+    assert saved["ideas"][0]["official_source_urls"] == [url]

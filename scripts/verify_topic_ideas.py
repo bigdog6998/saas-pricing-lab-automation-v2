@@ -40,6 +40,20 @@ def _topic_terms(idea):
     return {word for word in words if len(word) >= 3 and word not in GENERIC_TERMS}
 
 
+def _matching_vendor_terms(vendor_terms, value):
+    """Match single- and multi-word vendor aliases as whole normalized phrases."""
+    normalized_value = " ".join(re.findall(r"[a-z0-9]+", str(value or "").casefold()))
+    matches = set()
+    for term in vendor_terms:
+        normalized_term = " ".join(re.findall(r"[a-z0-9]+", term.casefold()))
+        if normalized_term and re.search(
+            rf"(?<![a-z0-9]){re.escape(normalized_term)}(?![a-z0-9])",
+            normalized_value,
+        ):
+            matches.add(normalized_term)
+    return matches
+
+
 def _vendor_root_for_url(url):
     hostname = normalize_hostname(urlparse(url).hostname or "")
     matches = [
@@ -53,19 +67,23 @@ def _vendor_root_for_url(url):
 
 def _relevance_checked_fetcher(idea, fetcher):
     terms = _topic_terms(idea)
+    topic_text = idea.get("title", "") + " " + idea.get("primary_keyword", "")
 
     def fetch(url, approved_domains):
         vendor_root = _vendor_root_for_url(url)
         vendor_terms = vendor_brand_terms(vendor_root)
-        matched_vendor_terms = vendor_terms.intersection(terms)
+        matched_vendor_terms = _matching_vendor_terms(vendor_terms, topic_text)
         if not matched_vendor_terms:
             raise ValueError("Idea title or keyword does not identify the candidate vendor.")
         page = fetcher(url, approved_domains)
         content = page.get("content", "")
         lowered = content.casefold() if isinstance(content, str) else ""
-        if not any(term in lowered for term in matched_vendor_terms):
+        if not _matching_vendor_terms(matched_vendor_terms, content):
             raise ValueError("Fetched page does not identify the candidate vendor.")
-        subject_terms = terms - vendor_terms
+        vendor_tokens = {
+            token for term in matched_vendor_terms for token in term.split()
+        }
+        subject_terms = terms - vendor_tokens
         matched_subject_terms = {term for term in subject_terms if term in lowered}
         path_terms = set(re.findall(r"[a-z0-9]+", urlparse(url).path.casefold()))
         if len(matched_subject_terms) < 2 and not (matched_subject_terms & path_terms):
