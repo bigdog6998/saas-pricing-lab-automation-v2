@@ -113,7 +113,7 @@ def validate_delay(name: str, value: float) -> None:
 
 def run_with_retry(
     operation: Callable[[], T],
-    max_attempts: int = 3,
+    max_attempts: int = 5,
     base_delay: float = 5,
     max_delay: float = 30,
     sleep: Callable[[float], None] = time.sleep,
@@ -266,7 +266,7 @@ def generate_content_with_fallback(
     fallback_model: str,
     sleep: Callable[[float], None] = time.sleep,
     config=None,
-    max_attempts=3,
+    max_attempts=5,
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
