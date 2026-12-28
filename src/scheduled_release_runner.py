@@ -330,6 +330,7 @@ def run_scheduled_release(
             json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        return snapshot
 
     save_generation_checkpoint()
     for _ in range(len(jobs)):
@@ -340,9 +341,6 @@ def run_scheduled_release(
             - (time.monotonic() - generation_started)
         )
         if remaining_generation_seconds <= 0:
-            save_generation_checkpoint(
-                "stopped_runtime_limit", "overall_generation_deadline_reached"
-            )
             return save_generation_checkpoint(
                 "stopped_runtime_limit", "overall_generation_deadline_reached"
             )
