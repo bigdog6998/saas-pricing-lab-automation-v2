@@ -225,7 +225,10 @@ def run_scheduled_release(
             or not isinstance(article_result.get("quality"), dict)
             or article_result["quality"].get("passed") is not True
         ):
-            skipped_topics[result.get("topic_id", "unknown-topic")] = "invalid_review_handoff"
+            topic_id = result.get("topic_id")
+            if not isinstance(topic_id, str) or not topic_id:
+                raise RuntimeError("An invalid article handoff did not identify its topic; stopping safely.")
+            skipped_topics[topic_id] = "invalid_review_handoff"
             continue
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
