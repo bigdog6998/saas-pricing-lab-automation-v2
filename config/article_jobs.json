@@ -2605,5 +2605,35 @@
     "additional_source_urls": [],
     "primary_keyword": "adaptive planning pricing packaging workday aus nz",
     "word_target": 2200
+  },
+  {
+    "topic_id": "free-trial-faqs-fivetran-com-405bfe8e4aab",
+    "title": "Free Trial FAQs - fivetran.com",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Free Trial FAQs - fivetran.com. Category: data-integration. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.fivetran.com/pricing/free-trial-faq",
+    "approved_domains": [
+      "fivetran.com"
+    ],
+    "vendor_domains": [
+      "fivetran.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "free trial faqs fivetran com",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "app-platform-pricing-digitalocean-fd48897a1368",
+    "title": "Digitalocean App Platform Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Digitalocean App Platform Pricing: Plans, Costs, and Limits. Category: cloud-infrastructure. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.digitalocean.com/pricing/app-platform",
+    "approved_domains": [
+      "digitalocean.com"
+    ],
+    "vendor_domains": [
+      "digitalocean.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "app platform pricing digitalocean",
+    "word_target": 2200
   }
 ]

@@ -18360,6 +18360,142 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "canadian-pricing-lawpay-bb2bb8f0f78f",
+      "title": "Canadian Pricing - LawPay",
+      "primary_keyword": "canadian pricing lawpay",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:34:32.309343+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.lawpay.com/pricing/canada/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-plan-fivetran-eea9c32f971f",
+      "title": "Free Plan - Fivetran",
+      "primary_keyword": "free plan fivetran",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:34:43.136016+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/pricing/free-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-trial-faqs-fivetran-com-405bfe8e4aab",
+      "title": "Free Trial FAQs - fivetran.com",
+      "primary_keyword": "free trial faqs fivetran com",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T19:34:43.136016+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.fivetran.com/pricing/free-trial-faq"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/pricing/free-trial-faq"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "app-platform-pricing-digitalocean-fd48897a1368",
+      "title": "App Platform Pricing | DigitalOcean",
+      "primary_keyword": "app platform pricing digitalocean",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:34:53.302429+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/pricing/app-platform"
+      ],
+      "official_source_urls": [
+        "https://www.digitalocean.com/pricing/app-platform"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "virtual-network-pricing-microsoft-azure-1591fb8b7849",
+      "title": "Virtual Network Pricing | Microsoft Azure",
+      "primary_keyword": "virtual network pricing microsoft azure",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:35:04.242669+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://azure.microsoft.com/pricing/details/virtual-network/"
+      ],
+      "official_source_urls": [
+        "https://azure.microsoft.com/en-us/pricing/details/virtual-network/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "churnzero-customer-success-pricing-0c8fcfd9f47c",
+      "title": "ChurnZero customer success pricing",
+      "primary_keyword": "churnzero customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:35:04.242669+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://churnzero.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "totango-customer-success-pricing-afecb26d4394",
+      "title": "Totango customer success pricing",
+      "primary_keyword": "totango customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:35:04.242669+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://totango.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "planhat-customer-platform-pricing-b0bb6bd39be3",
+      "title": "Planhat customer platform pricing",
+      "primary_keyword": "planhat customer platform pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:35:15.268120+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://planhat.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vitally-customer-success-pricing-686ab1caca7b",
+      "title": "Vitally customer success pricing",
+      "primary_keyword": "vitally customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:35:15.268120+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vitally.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "custify-customer-success-pricing-4601e6d267f6",
+      "title": "Custify customer success pricing",
+      "primary_keyword": "custify customer success pricing",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:35:15.268120+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://custify.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
