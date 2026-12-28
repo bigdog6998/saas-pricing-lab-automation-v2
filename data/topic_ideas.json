@@ -14487,6 +14487,227 @@
       ],
       "official_source_urls": [],
       "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "perplexity-business-pricing-15bc7eb4bf9a",
+      "title": "Perplexity business pricing",
+      "primary_keyword": "perplexity business pricing",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://perplexity.ai/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "cohere-api-pricing-3f499ec72ed6",
+      "title": "Cohere API pricing",
+      "primary_keyword": "cohere api pricing",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://cohere.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "paddle-billing-pricing-457f2775b514",
+      "title": "Paddle billing pricing",
+      "primary_keyword": "paddle billing pricing",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://paddle.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "saas-pricing-models-types-and-how-to-choose-zuora-8f436518b586",
+      "title": "SaaS Pricing Models: Types and How to Choose | Zuora",
+      "primary_keyword": "saas pricing models types and how to choose zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.zuora.com/guides/saas-pricing-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "usage-billing-overview-zuora-product-documentation-75fb2e3e2306",
+      "title": "Usage billing overview | Zuora Product Documentation",
+      "primary_keyword": "usage billing overview zuora product documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/usage-based-billing/usage-billing/usage-billing-overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "subscription-pricing-models-types-and-examples-zuora-c3547beeb8e6",
+      "title": "Subscription Pricing Models: Types and Examples | Zuora",
+      "primary_keyword": "subscription pricing models types and examples zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.zuora.com/glossary/subscription-pricing-model/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "orb-usage-based-billing-pricing-861a98c38488",
+      "title": "Orb usage-based billing pricing",
+      "primary_keyword": "orb usage based billing pricing",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://orb.dev/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "price-plan-overrides-togai-documentation-bfd0c49a2bb7",
+      "title": "Price plan overrides - Togai documentation",
+      "primary_keyword": "price plan overrides togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.togai.com/docs/price-plan-overrides"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "archive-pricing-vault-27ef8ae2fdb2",
+      "title": "Archive - Pricing Vault",
+      "primary_keyword": "archive pricing vault",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://pricingvault.togai.com/archive"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "deprecated-activate-a-price-plan-togai-documentation-9cf6d7e285bf",
+      "title": "(DEPRECATED) Activate a price plan - Togai documentation",
+      "primary_keyword": "deprecated activate a price plan togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/price-plans/activate-a-price-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "deprecated-list-price-plans-togai-documentation-454bc8a7303d",
+      "title": "(DEPRECATED) List price plans - Togai documentation",
+      "primary_keyword": "deprecated list price plans togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/price-plans/list-price-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "deprecated-list-pricing-schedules-of-an-account-fbc046f527cb",
+      "title": "(DEPRECATED) List pricing schedules of an account",
+      "primary_keyword": "deprecated list pricing schedules of an account",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.togai.com/api-reference/accounts/plan-association/list-pricing-schedules-of-an-account"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "free-plan-slack-479f4a4405ed",
+      "title": "Free Plan | Slack",
+      "primary_keyword": "free plan slack",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://slack.com/pricing/free"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "free-subscription-pricing-slack-ac4fe37d639d",
+      "title": "Free subscription | Pricing | Slack",
+      "primary_keyword": "free subscription pricing slack",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://slack.com/intl/en-in/pricing/free"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "updates-to-feature-availability-and-pricing-for-slack-plans-4e8a6f3180da",
+      "title": "Updates to feature availability and pricing for Slack plans",
+      "primary_keyword": "updates to feature availability and pricing for slack plans",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://slack.com/help/articles/39264531104275-Updates-to-feature-availability-and-pricing-for-Slack-plans"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "professional-plan-pricing-features-figma-1e7b55d35677",
+      "title": "Professional Plan - Pricing & Features | Figma",
+      "primary_keyword": "professional plan pricing features figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.figma.com/professional/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "guide-to-billing-at-figma-figma-learn-help-center-783d7599a0b0",
+      "title": "Guide to billing at Figma – Figma Learn - Help Center",
+      "primary_keyword": "guide to billing at figma figma learn help center",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T05:39:27.055545+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://help.figma.com/hc/en-us/articles/29717597009431-Guide-to-billing-at-Figma"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
