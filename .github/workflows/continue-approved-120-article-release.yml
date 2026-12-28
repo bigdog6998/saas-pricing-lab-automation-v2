@@ -44,8 +44,8 @@ jobs:
           expected_run_id = str(sys.argv[2])
           depth = report.get("continuation_depth")
           valid = (
-              report.get("result") == "stopped_runtime_limit"
-              and report.get("stop_reason") == "overall_generation_deadline_reached"
+              report.get("result") in {"stopped_runtime_limit", "stopped_retryable_topics"}
+              and report.get("stop_reason") in {"overall_generation_deadline_reached", "retryable_topics_remain"}
               and report.get("continuation_requested") is True
               and report.get("continuation_approved") is True
               and str(report.get("continuation_source_run_id")) == expected_run_id
@@ -53,7 +53,11 @@ jobs:
               and not isinstance(depth, bool)
               and 0 <= depth < report.get("continuation_max_depth", 0)
               and report.get("articles_passing_review", 0) < report.get("target_articles", 120)
-              and report.get("ideas_remaining_unattempted", 0) > 0
+              and (
+                  report.get("ideas_unattempted_total", 0) > 0
+                  or report.get("ideas_retryable_failed_total", 0) > 0
+                  or report.get("ideas_in_progress_total", 0) > 0
+              )
           )
           if not valid:
               print("Checkpoint does not authorize automatic continuation; no run will be dispatched.")
