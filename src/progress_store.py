@@ -197,8 +197,11 @@ def load_progress(
             content_ref = checkpoint.get("content_ref") if isinstance(checkpoint, dict) else None
             if recover_invalid_topics and content_ref is not None:
                 _read_topic_content(topic_id, content_ref, path)
-        except ValueError:
-            if not recover_invalid_topics:
+        except ValueError as error:
+            if (
+                not recover_invalid_topics
+                or "symbolic link" in str(error).casefold()
+            ):
                 raise
             quarantined[topic_id] = record
             continue
