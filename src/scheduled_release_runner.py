@@ -202,6 +202,20 @@ def _progress_accounting(jobs, progress_path, articles_passing_review):
         topic_id for topic_id, status in status_by_topic.items()
         if status in {"failed", "needs_review"}
     }
+    retryable_failed_ids = set()
+    for topic_id in failed_ids:
+        if status_by_topic[topic_id] != "failed":
+            continue
+        record = records.get(topic_id, {})
+        checkpoint = record.get("checkpoint_data", {}) if isinstance(record, dict) else {}
+        failure = checkpoint.get("failure", {}) if isinstance(checkpoint, dict) else {}
+        attempts = failure.get("attempt_count", 0) if isinstance(failure, dict) else 0
+        if (
+            isinstance(attempts, int)
+            and not isinstance(attempts, bool)
+            and 0 <= attempts < job_runner.MAX_TOPIC_ATTEMPTS
+        ):
+            retryable_failed_ids.add(topic_id)
     in_progress_ids = {
         topic_id for topic_id, status in status_by_topic.items()
         if status == "in_progress"
@@ -224,6 +238,8 @@ def _progress_accounting(jobs, progress_path, articles_passing_review):
         "ideas_attempted_topic_ids": sorted(attempted_ids),
         "ideas_failed_total": len(failed_ids),
         "ideas_failed_topic_ids": sorted(failed_ids),
+        "ideas_retryable_failed_total": len(retryable_failed_ids),
+        "ideas_retryable_failed_topic_ids": sorted(retryable_failed_ids),
         "ideas_in_progress_total": len(in_progress_ids),
         "ideas_in_progress_topic_ids": sorted(in_progress_ids),
         "ideas_published_total": len(published_ids),
@@ -384,16 +400,22 @@ def run_scheduled_release(
             "continuation_depth": int(os.getenv("SPL_CONTINUATION_DEPTH", "0")),
             "continuation_source_run_id": os.getenv("GITHUB_RUN_ID"),
             "continuation_approved": _enabled("SPL_CONTINUATION_APPROVED"),
-            "continuation_requested": (
-                result_state == "stopped_runtime_limit"
-                and _enabled("SPL_CONTINUATION_APPROVED")
-                and int(os.getenv("SPL_CONTINUATION_DEPTH", "0")) < MAX_CONTINUATION_DEPTH
-            ),
+            "continuation_requested": False,
             "continuation_max_depth": MAX_CONTINUATION_DEPTH,
         }
         if result_state != "generation_in_progress":
-            snapshot.update(
-                _progress_accounting(jobs, progress_path, passing_count)
+            accounting = _progress_accounting(jobs, progress_path, passing_count)
+            snapshot.update(accounting)
+            snapshot["continuation_requested"] = (
+                result_state in {"stopped_runtime_limit", "stopped_retryable_topics"}
+                and passing_count < TARGET_ARTICLES
+                and _enabled("SPL_CONTINUATION_APPROVED")
+                and int(os.getenv("SPL_CONTINUATION_DEPTH", "0")) < MAX_CONTINUATION_DEPTH
+                and (
+                    accounting["ideas_unattempted_total"] > 0
+                    or accounting["ideas_retryable_failed_total"] > 0
+                    or accounting["ideas_in_progress_total"] > 0
+                )
             )
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
@@ -486,6 +508,17 @@ def run_scheduled_release(
             continue
         passing_count += 1
         save_generation_checkpoint()
+
+    if passing_count < TARGET_ARTICLES:
+        accounting = _progress_accounting(jobs, progress_path, passing_count)
+        if (
+            accounting["ideas_unattempted_total"] > 0
+            or accounting["ideas_retryable_failed_total"] > 0
+            or accounting["ideas_in_progress_total"] > 0
+        ):
+            return save_generation_checkpoint(
+                "stopped_retryable_topics", "retryable_topics_remain"
+            )
 
     if (
         passing_count < TARGET_ARTICLES
