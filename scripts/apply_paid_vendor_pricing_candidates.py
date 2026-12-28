@@ -15,6 +15,7 @@ from src.topic_idea_audit import append_audit_events
 from src.topic_idea_catalog import load_catalog, save_catalog
 from src.topic_idea_lifecycle import transition_idea_status
 from src.topic_idea_verification import verify_idea_vendor_sources
+from src.source_discovery import validate_discovered_source_url
 from scripts.paid_vendor_pricing_search import _vendor_roots_for_idea
 from scripts.verify_topic_ideas import (
     _relevance_checked_fetcher,
@@ -82,8 +83,9 @@ def apply_candidates(input_path=INPUT_PATH, catalog_path=CATALOG_PATH,
         item_failures = []
         for url in candidate_urls:
             try:
+                parsed = validate_discovered_source_url(url)
                 actual_root = _vendor_root_for_url(url)
-                host = normalize_hostname(urlparse(url).hostname or "")
+                host = normalize_hostname(parsed.hostname or "")
                 if actual_root != expected_root or not (
                     host == expected_root or host.endswith("." + expected_root)
                 ):
