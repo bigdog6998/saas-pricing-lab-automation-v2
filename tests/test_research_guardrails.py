@@ -383,6 +383,27 @@ def test_hubspot_legal_catalog_seat_prices_are_separate_product_scopes():
     assert result["same_source_price_variants"] == []
 
 
+
+def test_hubspot_seat_swap_arithmetic_is_not_treated_as_recurring_plan_price():
+    content = (
+        "For example, if you swap one Core Professional Seat valued at $45.00/month, "
+        "that $45.00 becomes your available budget to put toward HubSpot Credits or a different seat type. "
+        "If the seats you're adding cost more than the seats you're swapping, you'll be charged the "
+        "difference at checkout. For example, if you swap one Core Professional Seat valued at "
+        "$45.00/month, for two Sales Seats, valued at $90.00/month each, your bill increases by "
+        "$135.00/month, the cost of the new seats minus the value of the swapped seat. "
+        "For example, if you swap one Core Professional Seat and one Sales Professional Seat "
+        "for a total value of $135.00, you can apply $90.00 toward a different Seat type."
+    )
+    result = evaluate_research_sources(record(source(
+        "https://knowledge.hubspot.com/account-management/manage-seats",
+        content,
+        vendor_domains=["hubspot.com"],
+    ), vendor_domains=["hubspot.com"]))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+    assert result["same_source_price_variants"] == []
+
 def test_hubspot_same_seat_professional_prices_still_flag_conflict():
     catalog = (
         "Revenue Seat provides Revenue Hub Professional functionality at $95/month per seat. "
