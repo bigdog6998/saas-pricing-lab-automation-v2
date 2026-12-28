@@ -989,3 +989,46 @@ def test_checkpoint_compare_and_swap_accepts_current_snapshot(tmp_path):
     )
 
     assert get_topic_progress("crm-pricing", path)["checkpoint_data"] == replacement
+
+def test_recovery_quarantines_one_bad_topic_and_preserves_it_on_next_save(tmp_path):
+    path = tmp_path / "progress.json"
+    original_bad_record = {"status": "not-a-status", "completed_steps": []}
+    path.write_text(json.dumps({
+        "version": 1,
+        "topics": {
+            "good-topic": {"status": "completed", "completed_steps": ["research"]},
+            "bad-topic": original_bad_record,
+        },
+    }), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid topic record"):
+        load_progress(path)
+
+    recovered = load_progress(path, recover_invalid_topics=True)
+    assert "good-topic" in recovered["topics"]
+    assert recovered["invalid_topics"]["bad-topic"] == original_bad_record
+
+    save_progress("next-topic", ["research"], path=path)
+    saved = load_progress(path, recover_invalid_topics=True)
+    assert saved["topics"]["next-topic"]["completed_steps"] == ["research"]
+    assert saved["invalid_topics"]["bad-topic"] == original_bad_record
+
+
+def test_recovery_does_not_accept_corrupt_global_progress_json(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_text("{not valid json", encoding="utf-8")
+    with pytest.raises(ValueError, match="could not be read"):
+        load_progress(path, recover_invalid_topics=True)
+
+
+def test_quarantined_topic_cannot_be_overwritten_or_marked_published(tmp_path):
+    path = tmp_path / "progress.json"
+    path.write_text(json.dumps({
+        "version": 1,
+        "topics": {"bad-topic": {"status": "invalid", "completed_steps": []}},
+    }), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="quarantined"):
+        save_progress("bad-topic", ["research"], path=path)
+    with pytest.raises(ValueError, match="quarantined"):
+        mark_published("bad-topic", 123, path=path)
