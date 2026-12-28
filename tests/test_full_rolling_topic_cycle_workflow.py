@@ -19,6 +19,7 @@ def test_full_topic_cycle_is_daily_keyless_bounded_and_review_only():
     assert "validated >= 1000" in workflow
     assert "subprocess.run(" in workflow
     assert "Continue after a one-minute pause until 1,000 ideas are validated" in workflow
+    assert workflow.index("Upload cycle report") < workflow.index("Continue after a one-minute pause")
     assert workflow.count("for pass in 1 2 3 4 5 6 7 8; do") == 2
     assert "python -m scripts.discover_topic_ideas" in workflow
     assert "python -m scripts.verify_topic_ideas" in workflow
