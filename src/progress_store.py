@@ -401,8 +401,12 @@ def _cleanup_orphaned_content(data, progress_path):
     if not content_dir.exists():
         return
     referenced = set()
-    for topic_id, record in data["topics"].items():
-        checkpoint = record.get("checkpoint_data", {})
+    all_records = {
+        **data["topics"],
+        **data.get("invalid_topics", {}),
+    }
+    for topic_id, record in all_records.items():
+        checkpoint = record.get("checkpoint_data", {}) if isinstance(record, dict) else {}
         content_ref = (
             checkpoint.get("content_ref")
             if isinstance(checkpoint, dict) else None
@@ -632,7 +636,11 @@ def mark_published(topic_id, article_id, path=DEFAULT_PATH):
 
     path = Path(path)
     with _progress_lock(path):
-        data = load_progress(path, include_content=False)
+        data = load_progress(
+            path, include_content=False, recover_invalid_topics=True
+        )
+        if topic_id in data.get("invalid_topics", {}):
+            raise ValueError("This topic has a quarantined progress record and requires review.")
         existing = data["topics"].get(topic_id, {})
         if existing:
             _rehydrate_topic_record(topic_id, existing, path)
