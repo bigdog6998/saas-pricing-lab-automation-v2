@@ -540,6 +540,9 @@ def run_scheduled_release(
     client = client_factory()
     scheduled_now = 0
     recovered = 0
+    progress_accounting = _progress_accounting(
+        jobs, progress_path, len(articles)
+    )
 
     def save_schedule_checkpoint(result_state="wordpress_scheduling_in_progress", stop_reason=None):
         accounted = (
@@ -577,9 +580,7 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": manifest["revision"],
         }
-        snapshot.update(
-            _progress_accounting(jobs, progress_path, len(articles))
-        )
+        snapshot.update(progress_accounting)
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
