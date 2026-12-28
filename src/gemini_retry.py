@@ -154,6 +154,13 @@ def run_with_retry(
                 raise GeminiAuthenticationError(
                     "Gemini authentication or project permission was rejected."
                 ) from error
+            if status == 404 or any(
+                marker in detail
+                for marker in ("model not found", "unknown model", "not supported for generatecontent")
+            ):
+                raise GeminiConfigurationError(
+                    "The configured Gemini model or API endpoint is unavailable."
+                ) from error
             if not is_retryable_error(error):
                 raise
             if attempt >= max_attempts:
