@@ -2,10 +2,11 @@ name: Full rolling topic discovery and queue proposal
 
 on:
   workflow_dispatch:
-  # Daily keyless discovery targets five validated additions per day against
-  # four daily article opportunities; it never runs the article pipeline.
+  # Four keyless discovery cycles per day, spaced six hours apart. Each cycle
+  # runs four discovery and four source-verification passes; it never runs
+  # paid article generation or WordPress publishing.
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 4,10,16,22 * * *"
 
 permissions:
   contents: write
