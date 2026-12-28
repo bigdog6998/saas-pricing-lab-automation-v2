@@ -14458,12 +14458,12 @@
       "primary_keyword": "vercel developer platform pricing",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T05:38:27.404363+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://vercel.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "netlify-build-and-bandwidth-pricing-39ab4b9629ef",
@@ -14514,12 +14514,12 @@
       "primary_keyword": "perplexity business pricing",
       "category": "ai-software",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://perplexity.ai/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "cohere-api-pricing-3f499ec72ed6",
@@ -14527,12 +14527,12 @@
       "primary_keyword": "cohere api pricing",
       "category": "ai-software",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://cohere.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "paddle-billing-pricing-457f2775b514",
@@ -14540,12 +14540,12 @@
       "primary_keyword": "paddle billing pricing",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://paddle.com/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "saas-pricing-models-types-and-how-to-choose-zuora-8f436518b586",
@@ -14553,12 +14553,12 @@
       "primary_keyword": "saas pricing models types and how to choose zuora",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.zuora.com/guides/saas-pricing-models/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "usage-billing-overview-zuora-product-documentation-75fb2e3e2306",
@@ -14566,12 +14566,14 @@
       "primary_keyword": "usage billing overview zuora product documentation",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.zuora.com/en/zuora-billing/usage-based-billing/usage-billing/usage-billing-overview"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/usage-based-billing/usage-billing/usage-billing-overview"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "subscription-pricing-models-types-and-examples-zuora-c3547beeb8e6",
@@ -14579,12 +14581,14 @@
       "primary_keyword": "subscription pricing models types and examples zuora",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zuora.com/glossary/subscription-pricing-model/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "official_source_urls": [
+        "https://www.zuora.com/glossary/subscription-pricing-model/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "orb-usage-based-billing-pricing-861a98c38488",
@@ -14592,12 +14596,12 @@
       "primary_keyword": "orb usage based billing pricing",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://orb.dev/pricing"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "price-plan-overrides-togai-documentation-bfd0c49a2bb7",
@@ -14605,12 +14609,12 @@
       "primary_keyword": "price plan overrides togai documentation",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://docs.togai.com/docs/price-plan-overrides"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "archive-pricing-vault-27ef8ae2fdb2",
@@ -14618,12 +14622,12 @@
       "primary_keyword": "archive pricing vault",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://pricingvault.togai.com/archive"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "deprecated-activate-a-price-plan-togai-documentation-9cf6d7e285bf",
@@ -14631,12 +14635,12 @@
       "primary_keyword": "deprecated activate a price plan togai documentation",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://docs.togai.com/api-reference/price-plans/activate-a-price-plan"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "deprecated-list-price-plans-togai-documentation-454bc8a7303d",
@@ -14644,12 +14648,12 @@
       "primary_keyword": "deprecated list price plans togai documentation",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://docs.togai.com/api-reference/price-plans/list-price-plans"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "deprecated-list-pricing-schedules-of-an-account-fbc046f527cb",
@@ -14657,12 +14661,12 @@
       "primary_keyword": "deprecated list pricing schedules of an account",
       "category": "automation-integration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://docs.togai.com/api-reference/accounts/plan-association/list-pricing-schedules-of-an-account"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "free-plan-slack-479f4a4405ed",
@@ -14670,12 +14674,12 @@
       "primary_keyword": "free plan slack",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://slack.com/pricing/free"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "free-subscription-pricing-slack-ac4fe37d639d",
@@ -14683,12 +14687,12 @@
       "primary_keyword": "free subscription pricing slack",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://slack.com/intl/en-in/pricing/free"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "updates-to-feature-availability-and-pricing-for-slack-plans-4e8a6f3180da",
@@ -14696,12 +14700,12 @@
       "primary_keyword": "updates to feature availability and pricing for slack plans",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://slack.com/help/articles/39264531104275-Updates-to-feature-availability-and-pricing-for-Slack-plans"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "professional-plan-pricing-features-figma-1e7b55d35677",
@@ -14709,12 +14713,12 @@
       "primary_keyword": "professional plan pricing features figma",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.figma.com/professional/"
       ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "guide-to-billing-at-figma-figma-learn-help-center-783d7599a0b0",
@@ -14722,12 +14726,150 @@
       "primary_keyword": "guide to billing at figma figma learn help center",
       "category": "documents-collaboration",
       "discovered_at": "2026-12-28T05:39:27.055545+00:00",
-      "status": "proposed",
+      "status": "validated",
       "candidate_source_urls": [
         "https://help.figma.com/hc/en-us/articles/29717597009431-Guide-to-billing-at-Figma"
       ],
+      "official_source_urls": [
+        "https://help.figma.com/hc/en-us/articles/29717597009431-Guide-to-billing-at-Figma"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "canva-teams-pricing-69a84d3f63aa",
+      "title": "Canva Teams pricing",
+      "primary_keyword": "canva teams pricing",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T08:51:13.020434+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://canva.com/pricing"
+      ],
       "official_source_urls": [],
-      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-ecommerce-pricing-plans-d726fc198c52",
+      "title": "Shopify ecommerce pricing plans",
+      "primary_keyword": "shopify ecommerce pricing plans",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T08:51:13.020434+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://shopify.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bigcommerce-pricing-b0d0cd51102a",
+      "title": "BigCommerce pricing",
+      "primary_keyword": "bigcommerce pricing",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T08:51:13.020434+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://bigcommerce.com/essentials/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "lever-recruiting-pricing-d2b0246e7560",
+      "title": "Lever recruiting pricing",
+      "primary_keyword": "lever recruiting pricing",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T08:51:26.559173+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://lever.co/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clari-revenue-platform-pricing-2b66eb1da647",
+      "title": "Clari revenue platform pricing",
+      "primary_keyword": "clari revenue platform pricing",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T08:51:34.015238+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clari.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "docusign-esignature-pricing-328dbe319951",
+      "title": "DocuSign eSignature pricing",
+      "primary_keyword": "docusign esignature pricing",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T08:51:34.015238+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docusign.com/products/electronic-signature/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pandadoc-document-automation-pricing-70be6aac07fc",
+      "title": "PandaDoc document automation pricing",
+      "primary_keyword": "pandadoc document automation pricing",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T08:51:34.015238+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://pandadoc.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.pandadoc.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "lawpay-payment-processing-pricing-e9ff3bf6e6d8",
+      "title": "LawPay payment processing pricing",
+      "primary_keyword": "lawpay payment processing pricing",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T08:51:44.389635+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://lawpay.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.lawpay.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "contractbook-contract-management-pricing-f1f0d8236541",
+      "title": "Contractbook contract management pricing",
+      "primary_keyword": "contractbook contract management pricing",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T08:51:44.389635+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://contractbook.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://contractbook.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "webflow-website-builder-pricing-266c7d303c97",
+      "title": "Webflow website builder pricing",
+      "primary_keyword": "webflow website builder pricing",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T08:51:44.389635+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://webflow.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
