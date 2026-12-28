@@ -3032,5 +3032,52 @@
     "additional_source_urls": [],
     "primary_keyword": "billing faq semrush knowledge base",
     "word_target": 2200
+  },
+  {
+    "topic_id": "billing-kajabi-help-center-406d69b832e7",
+    "title": "Kajabi En Collections Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Kajabi En Collections Pricing: Plans, Costs, and Limits. Category: learning-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://help.kajabi.com/en/collections/19761098-billing",
+    "approved_domains": [
+      "help.kajabi.com",
+      "kajabi.com"
+    ],
+    "vendor_domains": [
+      "kajabi.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "billing kajabi help center",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "update-billing-dates-for-kajabi-payments-subscriptions-6d286cb2eac2",
+    "title": "Update billing dates for Kajabi Payments subscriptions",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Update billing dates for Kajabi Payments subscriptions. Category: learning-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://help.kajabi.com/en/articles/17174609-update-billing-dates-for-kajabi-payments-subscriptions",
+    "approved_domains": [
+      "help.kajabi.com",
+      "kajabi.com"
+    ],
+    "vendor_domains": [
+      "kajabi.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "update billing dates for kajabi payments subscriptions",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "membership-pricing-strategy-4-ways-to-price-your-kajabi-4e4322c1d785",
+    "title": "Kajabi Blog Right Pricing: Plans, Costs, and Limits",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Kajabi Blog Right Pricing: Plans, Costs, and Limits. Category: learning-management. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
+    "source_url": "https://www.kajabi.com/blog/the-right-price-for-your-membership-site",
+    "approved_domains": [
+      "kajabi.com"
+    ],
+    "vendor_domains": [
+      "kajabi.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "membership pricing strategy 4 ways to price your kajabi",
+    "word_target": 2200
   }
 ]

@@ -20445,6 +20445,142 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-api-reference-digitalocean-documentation-d971c43e9f59",
+      "title": "Billing API Reference | DigitalOcean Documentation",
+      "primary_keyword": "billing api reference digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:59:28.965839+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/platform/billing/reference/api/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "if-i-understand-correctly-the-billing-is-done-monthly-60538a4739b9",
+      "title": "If I understand correctly, the billing is done monthly.",
+      "primary_keyword": "if i understand correctly the billing is done monthly",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:59:28.965839+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/questions/if-i-understand-correctly-the-billing-is-done-monthly"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "paas-pricing-compared-what-vercel-render-and-heroku-463961bdf23f",
+      "title": "PaaS Pricing Compared: What Vercel, Render and Heroku ...",
+      "primary_keyword": "paas pricing compared what vercel render and heroku",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:59:28.965839+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fly.io/learn/paas-pricing-compared/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-compliance-training-with-mandatory-ed-billing-4057c99007d8",
+      "title": "Annual Compliance Training with Mandatory ED Billing ...",
+      "primary_keyword": "annual compliance training with mandatory ed billing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:59:48.702896+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://cpmpuniversity.thinkific.com/courses/ARTwithEDMRTCC2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-kajabi-help-center-406d69b832e7",
+      "title": "Billing | Kajabi Help Center",
+      "primary_keyword": "billing kajabi help center",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.kajabi.com/en/collections/19761098-billing"
+      ],
+      "official_source_urls": [
+        "https://help.kajabi.com/en/collections/19761098-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "update-billing-dates-for-kajabi-payments-subscriptions-6d286cb2eac2",
+      "title": "Update billing dates for Kajabi Payments subscriptions",
+      "primary_keyword": "update billing dates for kajabi payments subscriptions",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.kajabi.com/en/articles/17174609-update-billing-dates-for-kajabi-payments-subscriptions"
+      ],
+      "official_source_urls": [
+        "https://help.kajabi.com/en/articles/17174609-update-billing-dates-for-kajabi-payments-subscriptions"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "membership-pricing-strategy-4-ways-to-price-your-kajabi-4e4322c1d785",
+      "title": "Membership Pricing Strategy: 4 Ways to Price Your ... - Kajabi",
+      "primary_keyword": "membership pricing strategy 4 ways to price your kajabi",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.kajabi.com/blog/the-right-price-for-your-membership-site"
+      ],
+      "official_source_urls": [
+        "https://www.kajabi.com/blog/the-right-price-for-your-membership-site"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-overview-postman-docs-b882980ecc47",
+      "title": "Billing overview | Postman Docs",
+      "primary_keyword": "billing overview postman docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learning.postman.com/docs/billing/billing-overview/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "metered-billing-for-apis-guide-for-developers-and-leaders-b90bba64efce",
+      "title": "Metered Billing for APIs: Guide for Developers and Leaders",
+      "primary_keyword": "metered billing for apis guide for developers and leaders",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://konghq.com/blog/enterprise/guide-to-metered-billing-for-apis"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "correctness-guarantees-metering-billing-kong-docs-b1839e88b88e",
+      "title": "Correctness guarantees - Metering & Billing | Kong Docs",
+      "primary_keyword": "correctness guarantees metering billing kong docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:59:57.472993+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/metering-and-billing/credits/correctness-guarantee/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
