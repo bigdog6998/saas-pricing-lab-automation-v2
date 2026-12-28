@@ -18101,6 +18101,265 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-openai-api-ba64c9c576dd",
+      "title": "Pricing - OpenAI API",
+      "primary_keyword": "pricing openai api",
+      "category": "ai-software",
+      "discovered_at": "2026-12-28T19:28:19.475860+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "official_source_urls": [
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "togai-metered-billing-pricing-de073b696723",
+      "title": "Togai metered billing pricing",
+      "primary_keyword": "togai metered billing pricing",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-28T19:28:27.340063+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://togai.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "slack-business-pricing-plans-5ca088344651",
+      "title": "Slack business pricing plans",
+      "primary_keyword": "slack business pricing plans",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T19:28:27.340063+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "figma-team-pricing-9c94c053a94d",
+      "title": "Figma team pricing",
+      "primary_keyword": "figma team pricing",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T19:28:27.340063+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://figma.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "acrobat-for-business-pricing-plans-adobe-acrobat-828aef35383a",
+      "title": "Acrobat for business pricing & plans | Adobe Acrobat",
+      "primary_keyword": "acrobat for business pricing plans adobe acrobat",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-28T19:28:36.695889+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/acrobat/pricing/business.html?akamaiLocale=kr&mboxDisable=1&allowfullpath=true"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "bigcommerce-pricing-and-plan-information-bigcommerce-19ed03b5fa3e",
+      "title": "BigCommerce Pricing and Plan Information | BigCommerce",
+      "primary_keyword": "bigcommerce pricing and plan information bigcommerce",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:36.695889+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.bigcommerce.com/essentials/pricing/?lqid=engine:google|campaignid:933821213|adid:550015797002|gclid:CjwKCAiAs92MBhAXEiwAXTi2531rvXh8YXd-3YVEivRIbQB5LVw-2NEN3MX2hCG3Ol7yXkiIg3Bx6BoCVXoQAvD_BwE"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "stripe-custom-pricing-tailored-rates-for-your-business-124edb35b049",
+      "title": "Stripe Custom Pricing | Tailored Rates for Your Business",
+      "primary_keyword": "stripe custom pricing tailored rates for your business",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/pricing/custom"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/pricing/custom"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "stripe-local-payment-methods-pricing-and-fees-7c2fa20a4b4c",
+      "title": "Stripe Local Payment Methods | Pricing and Fees",
+      "primary_keyword": "stripe local payment methods pricing and fees",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/pricing/local-payment-methods"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/pricing/local-payment-methods"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "recurring-billing-software-for-complex-models-zuora-15bbafa40b71",
+      "title": "Recurring Billing Software for Complex Models | Zuora",
+      "primary_keyword": "recurring billing software for complex models zuora",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zuora.com/products/billing-software/"
+      ],
+      "official_source_urls": [
+        "https://www.zuora.com/products/billing-software/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "delivery-pricing-zuora-product-documentation-8e5079628624",
+      "title": "Delivery pricing | Zuora Product Documentation",
+      "primary_keyword": "delivery pricing zuora product documentation",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/set-up-products-and-prices/charge-models/delivery-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/products-and-pricing/charge-models/delivery-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "dynamic-pricing-in-billing-university-zuora-com-fb59ab450dd1",
+      "title": "Dynamic Pricing in Billing - university.zuora.com",
+      "primary_keyword": "dynamic pricing in billing university zuora com",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://university.zuora.com/dynamic-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-101-university-zuora-com-6454a5c15264",
+      "title": "Billing 101 - university.zuora.com",
+      "primary_keyword": "billing 101 university zuora com",
+      "category": "commerce",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://university.zuora.com/path/billing-101/bi101-product-catalog-configuration-setting-up-international-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "software-asset-management-pricing-servicenow-c2eedd6df3c1",
+      "title": "Software Asset Management Pricing - ServiceNow",
+      "primary_keyword": "software asset management pricing servicenow",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/products/software-asset-management/pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "adaptive-planning-pricing-packaging-workday-aus-nz-31cb43ac3faa",
+      "title": "Adaptive Planning Pricing & Packaging | Workday Aus & NZ",
+      "primary_keyword": "adaptive planning pricing packaging workday aus nz",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T19:28:45.078513+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.workday.com/en-au/products/adaptive-planning/pricing.html"
+      ],
+      "official_source_urls": [
+        "https://www.workday.com/en-au/products/adaptive-planning/pricing.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "gusto-payroll-pricing-31ecff970174",
+      "title": "Gusto payroll pricing",
+      "primary_keyword": "gusto payroll pricing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:29:01.067114+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/product/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "rippling-payroll-pricing-plans-8ebcfeea3c97",
+      "title": "Rippling payroll pricing plans",
+      "primary_keyword": "rippling payroll pricing plans",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:29:10.855090+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://rippling.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "outreach-sales-engagement-pricing-825d71258e18",
+      "title": "Outreach sales engagement pricing",
+      "primary_keyword": "outreach sales engagement pricing",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T19:29:10.855090+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://outreach.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gong-revenue-intelligence-pricing-d153629eb8be",
+      "title": "Gong revenue intelligence pricing",
+      "primary_keyword": "gong revenue intelligence pricing",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T19:31:12.844515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gong.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pandadoc-notary-pricing-from-25-per-notarization-cb9ce8ddc57e",
+      "title": "PandaDoc Notary Pricing: From $25 per Notarization",
+      "primary_keyword": "pandadoc notary pricing from 25 per notarization",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:31:12.844515+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://notary.pandadoc.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
