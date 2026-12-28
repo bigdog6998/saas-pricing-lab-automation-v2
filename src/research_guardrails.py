@@ -98,9 +98,9 @@ def _is_transactional_pricing_example(content, amount_start, amount_end):
     end = min(len(content), amount_end + 180)
     nearby = content[start:end].casefold()
     return bool(re.search(
-        r"\\b(?:swap(?:ped|ping)?|bill increases|total value|"
+        r"\b(?:swap(?:ped|ping)?|bill increases|total value|"
         r"difference at checkout|cost of the new seats minus|"
-        r"value of the swapped seat)\\b",
+        r"value of the swapped seat)\b",
         nearby,
     ))
 
