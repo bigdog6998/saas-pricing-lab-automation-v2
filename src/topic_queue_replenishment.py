@@ -13,7 +13,48 @@ from .job_runner import (
 from .topic_manager import find_topic_overlaps
 
 
-DEFAULT_QUEUE_TARGET = 130
+DEFAULT_QUEUE_TARGET = 550
+
+GENERIC_KEYWORD_TERMS = {
+    "a", "an", "and", "best", "compare", "comparison", "explained",
+    "for", "from", "guide", "how", "of", "on", "or", "plan", "plans",
+    "price", "prices", "pricing", "review", "reviews", "the", "to",
+    "what", "with",
+}
+
+
+def _intent_terms(value):
+    return {
+        term for term in re.findall(r"[a-z0-9]+", value.casefold())
+        if term not in GENERIC_KEYWORD_TERMS
+    }
+
+
+def _has_active_queue_intent_overlap(job, queued_topics, queued_jobs_by_id):
+    """Check one candidate against the current queue without rescanning all pairs."""
+    title_overlaps = find_topic_overlaps(job["title"], queued_topics)
+    candidate_keyword = job["primary_keyword"]
+    candidate_terms = _intent_terms(candidate_keyword)
+    comparison_markers = {"vs", "versus", "comparison", "compare"}
+    candidate_is_comparison = bool(
+        comparison_markers & set(re.findall(r"[a-z0-9]+", job["title"].casefold()))
+    )
+    for saved_id in title_overlaps:
+        saved_job = queued_jobs_by_id[saved_id]
+        saved_keyword = saved_job["primary_keyword"]
+        same_keyword = _keyword_key(candidate_keyword) == _keyword_key(saved_keyword)
+        shared_intent_terms = candidate_terms & _intent_terms(saved_keyword)
+        saved_is_comparison = bool(
+            comparison_markers & set(re.findall(r"[a-z0-9]+", saved_job["title"].casefold()))
+        )
+        different_intent_shape = candidate_is_comparison != saved_is_comparison
+        if same_keyword or (
+            not different_intent_shape and len(shared_intent_terms) >= 2
+        ):
+            return True
+    return False
+
+
 
 
 def _keyword_key(value):
@@ -54,6 +95,14 @@ def replenish_queue(
     queued_ids = set(ids)
     queued_keywords = {_keyword_key(job["primary_keyword"]) for job in queue}
     queued_titles = {job["title"].casefold().strip() for job in queue}
+    queued_topics = {
+        "version": 1,
+        "topics": {
+            job["topic_id"]: {"title": job["title"], "status": "new"}
+            for job in queue
+        },
+    }
+    queued_jobs_by_id = {job["topic_id"]: job for job in queue}
     saved_topics = topics
     saved_progress = progress["topics"]
     added = []
@@ -90,9 +139,7 @@ def replenish_queue(
             })
             continue
 
-        try:
-            validate_queue_topic_distinctness(queue + [job])
-        except ValueError:
+        if _has_active_queue_intent_overlap(job, queued_topics, queued_jobs_by_id):
             held.append({"topic_id": topic_id, "reason": "active_queue_intent_overlap"})
             continue
 
@@ -101,7 +148,13 @@ def replenish_queue(
         queued_ids.add(topic_id)
         queued_keywords.add(_keyword_key(job["primary_keyword"]))
         queued_titles.add(job["title"].casefold().strip())
+        queued_topics["topics"][topic_id] = {
+            "title": job["title"], "status": "new"
+        }
+        queued_jobs_by_id[topic_id] = job
 
+    if queue:
+        validate_queue_topic_distinctness(queue)
     return {
         "jobs": queue,
         "added": added,

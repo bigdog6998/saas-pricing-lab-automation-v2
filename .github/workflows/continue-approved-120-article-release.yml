@@ -1,0 +1,87 @@
+name: Continue approved 120-article release
+
+on:
+  workflow_run:
+    workflows: ["120-article six-hour live scheduled release"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: continue-approved-120-article-release
+  cancel-in-progress: false
+
+jobs:
+  continue:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download the completed run's checkpoint report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p continuation-report
+          if ! gh run download "$PARENT_RUN_ID" --repo "$GITHUB_REPOSITORY" --name scheduled-release-state --dir continuation-report; then
+            echo "No continuation checkpoint artifact was available; no new run will be dispatched."
+            exit 0
+          fi
+          REPORT=$(find continuation-report -name scheduled_release_report.json -type f -print -quit)
+          if [ -z "$REPORT" ]; then
+            echo "No scheduler report was found; no new run will be dispatched."
+            exit 0
+          fi
+          python - "$REPORT" "$PARENT_RUN_ID" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          expected_run_id = str(sys.argv[2])
+          depth = report.get("continuation_depth")
+          valid = (
+              report.get("result") in {"stopped_runtime_limit", "stopped_retryable_topics"}
+              and report.get("stop_reason") in {"overall_generation_deadline_reached", "retryable_topics_remain"}
+              and report.get("continuation_requested") is True
+              and report.get("continuation_approved") is True
+              and str(report.get("continuation_source_run_id")) == expected_run_id
+              and isinstance(depth, int)
+              and not isinstance(depth, bool)
+              and 0 <= depth < report.get("continuation_max_depth", 0)
+              and report.get("articles_passing_review", 0) < report.get("target_articles", 120)
+              and (
+                  report.get("ideas_unattempted_total", 0) > 0
+                  or report.get("ideas_retryable_failed_total", 0) > 0
+                  or report.get("ideas_in_progress_total", 0) > 0
+              )
+          )
+          if not valid:
+              print("Checkpoint does not authorize automatic continuation; no run will be dispatched.")
+              raise SystemExit(0)
+          Path("continuation-report/dispatch-depth.txt").write_text(str(depth + 1), encoding="utf-8")
+          print(f"Validated approved continuation at depth {depth + 1}.")
+          PY
+
+      - name: Dispatch the next segment under the original approvals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [ ! -f continuation-report/dispatch-depth.txt ]; then
+            echo "No continuation was authorized."
+            exit 0
+          fi
+          DEPTH=$(cat continuation-report/dispatch-depth.txt)
+          gh workflow run 120-article-scheduled-release.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref main \
+            -f run_preflight_only=false \
+            -f confirm_paid_live_generation=true \
+            -f confirm_live_scheduling=true \
+            -f continuation_depth="$DEPTH"
+          echo "Dispatched the next segment of the already-approved release (continuation depth $DEPTH)."

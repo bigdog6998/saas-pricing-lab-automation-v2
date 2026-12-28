@@ -105,7 +105,6 @@ RUN_WIDE_PIPELINE_ERRORS = (
     GeminiAuthenticationError,
     GeminiConfigurationError,
     GeminiRunUnavailableError,
-    ArticleDeadlineExceeded,
     TopicRegistryError,
     PermissionError,
 )

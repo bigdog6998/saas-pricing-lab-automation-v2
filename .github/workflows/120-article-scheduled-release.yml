@@ -9,10 +9,15 @@ on:
         type: boolean
         default: true
       confirm_paid_live_generation:
-        description: "I approve up to 130 live Gemini research and article-generation opportunities to produce up to 120 reviewed articles. API usage may incur charges."
+        description: "I approve up to 550 live Gemini research and article-generation opportunities to produce up to 120 reviewed articles. API usage may incur charges."
         required: true
         type: boolean
         default: false
+      continuation_depth:
+        description: "Internal continuation counter; leave at 0 for a new approved release."
+        required: true
+        type: string
+        default: "0"
       confirm_live_scheduling:
         description: "I separately approve creating up to 120 future posts on the live SaaS Pricing Lab website, six hours apart over 30 days."
         required: true
@@ -41,7 +46,9 @@ jobs:
       ALLOW_AUTOUPDATE: "false"
       ALLOW_OUTREACH: "false"
       GEMINI_API_KEY: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && secrets.GEMINI_API_KEY || '' }}
-      SPL_SCHEDULED_RELEASE_CONFIRMATION: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && 'APPROVE_130_IDEA_120_ARTICLE_RELEASE' || '' }}
+      SPL_SCHEDULED_RELEASE_CONFIRMATION: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && 'APPROVE_550_IDEA_120_ARTICLE_RELEASE' || '' }}
+      SPL_CONTINUATION_APPROVED: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true }}
+      SPL_CONTINUATION_DEPTH: ${{ inputs.continuation_depth || '0' }}
       WP_PRODUCTION_URL: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_URL || '' }}
       WP_PRODUCTION_USERNAME: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_USERNAME || '' }}
       WP_PRODUCTION_APP_PASSWORD: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true && secrets.WP_PRODUCTION_APP_PASSWORD || '' }}
@@ -174,14 +181,17 @@ jobs:
           RESTORED=false
           FOUND_ARTIFACT=false
           if [ -n "$RUN_IDS" ]; then
-            FOUND_ARTIFACT=true
             while IFS= read -r RUN_ID; do
               [ -n "$RUN_ID" ] || continue
               rm -rf "$RESTORE_DIR"
               mkdir -p "$RESTORE_DIR"
-              if gh run download "$RUN_ID" --name scheduled-release-state --dir "$RESTORE_DIR" && \
-                [ -f "$RESTORE_DIR/data/scheduled_release_calendar.json" ] && \
-                python - "$RESTORE_DIR/data/scheduled_release_calendar.json" <<'PY'
+              if ! gh run download "$RUN_ID" --name scheduled-release-state --dir "$RESTORE_DIR"; then
+                echo "::error::A non-expired scheduled-release-state artifact could not be downloaded; refusing to fall back to older calendar state."
+                exit 1
+              fi
+              if [ -f "$RESTORE_DIR/data/scheduled_release_calendar.json" ]; then
+                FOUND_ARTIFACT=true
+                if python - "$RESTORE_DIR/data/scheduled_release_calendar.json" <<'PY'
           import sys
           from pathlib import Path
           from src.scheduled_release_calendar import validate_release_calendar
@@ -195,13 +205,16 @@ jobs:
               print(f"Invalid release calendar artifact: {type(error).__name__}")
               raise SystemExit(1)
           PY
-              then
-                cp "$RESTORE_DIR/data/scheduled_release_calendar.json" data/scheduled_release_calendar.json
-                echo "Restored verified scheduled release calendar from run $RUN_ID."
-                RESTORED=true
-                break
+                then
+                  cp "$RESTORE_DIR/data/scheduled_release_calendar.json" data/scheduled_release_calendar.json
+                  echo "Restored verified scheduled release calendar from run $RUN_ID."
+                  RESTORED=true
+                  break
+                else
+                  echo "::error::A prior release calendar exists but failed validation; refusing to fall back to older state."
+                  exit 1
+                fi
               fi
-              echo "::warning::Scheduled release artifact from run $RUN_ID was incomplete or invalid; trying an older one."
             done <<< "$RUN_IDS"
           fi
           rm -rf "$RESTORE_DIR"
@@ -263,7 +276,7 @@ jobs:
         if: inputs.run_preflight_only == true
         run: python -m src.scheduled_release_runner --preflight-only
 
-      - name: Use up to 130 ideas to generate 120 reviewed articles and schedule future posts
+      - name: Use up to 550 ideas to generate 120 reviewed articles and schedule future posts
         if: inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true
         run: python -m src.scheduled_release_runner --run
 
@@ -307,6 +320,6 @@ jobs:
             echo "- Preflight-only default: no paid model calls and no WordPress requests."
             echo "- Live execution requires separate paid-generation and live-scheduling confirmations."
             echo "- Future WordPress posts only; immediate publishing remains disabled."
-            echo "- Idea pool: up to 130 unique validated topics; release target: up to 120 reviewed articles, six-hour intervals, 30-day window."
+            echo "- Idea pool: up to 550 unique validated topics; release target: up to 120 reviewed articles, six-hour intervals, 30-day window."
             echo "- Automatic updates and outreach: disabled."
           } >> "$GITHUB_STEP_SUMMARY"

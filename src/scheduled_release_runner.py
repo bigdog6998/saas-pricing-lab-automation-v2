@@ -31,9 +31,11 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 
 TARGET_ARTICLES = 120
-MAX_QUEUE_IDEAS = 130
+MAX_QUEUE_IDEAS = 550
+MINIMUM_LIVE_QUEUE_IDEAS = 550
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
-SCHEDULE_APPROVAL_TOKEN = "APPROVE_130_IDEA_120_ARTICLE_RELEASE"
+MAX_CONTINUATION_DEPTH = 11
+SCHEDULE_APPROVAL_TOKEN = "APPROVE_550_IDEA_120_ARTICLE_RELEASE"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
 QUEUE_PATH = Path("config/article_jobs.json")
@@ -55,6 +57,12 @@ def _validate_safety(require_live):
     if any(_enabled(name) for name in forbidden):
         raise PermissionError("Drafting, immediate publishing, production publishing, updates, and outreach must remain disabled.")
     scheduling = _enabled("ALLOW_WORDPRESS_SCHEDULING")
+    try:
+        continuation_depth = int(os.getenv("SPL_CONTINUATION_DEPTH", "0"))
+    except (TypeError, ValueError) as error:
+        raise PermissionError("The automatic continuation depth is invalid.") from error
+    if not 0 <= continuation_depth <= MAX_CONTINUATION_DEPTH:
+        raise PermissionError("The automatic continuation depth is outside the allowed limit.")
     if require_live:
         if not _enabled("AUTOMATION_ENABLED") or not scheduling:
             raise PermissionError("Live article generation and future-post scheduling are not enabled for this run.")
@@ -146,6 +154,10 @@ def _prepare_state(target=TARGET_ARTICLES):
     return {
         "queue_size": len(jobs),
         "queue_capacity": MAX_QUEUE_IDEAS,
+        "minimum_live_queue_ideas": MINIMUM_LIVE_QUEUE_IDEAS,
+        "live_queue_capacity_ready": len(jobs) >= MINIMUM_LIVE_QUEUE_IDEAS,
+        "live_queue_capacity_shortfall": max(0, MINIMUM_LIVE_QUEUE_IDEAS - len(jobs)),
+        "expected_passing_articles_at_25_percent": int(len(jobs) * 0.25),
         "target_articles": target,
         "already_reviewed": min(completed, target),
         "already_reviewed_topic_ids": sorted(already_reviewed_topic_ids),
@@ -167,6 +179,79 @@ def prepare_scheduled_release(target=TARGET_ARTICLES):
     """Read-only preflight; performs no Gemini or WordPress requests."""
     _validate_safety(require_live=False)
     return _prepare_state(target)
+
+
+def _progress_accounting(jobs, progress_path, articles_passing_review):
+    """Return cumulative queue accounting across all resumed workflow segments."""
+    progress = load_progress(
+        progress_path, include_content=False, recover_invalid_topics=True
+    )
+    records = progress.get("topics", {})
+    queue_ids = {job["topic_id"] for job in jobs}
+    status_by_topic = {
+        topic_id: record.get("status")
+        for topic_id, record in records.items()
+        if topic_id in queue_ids and isinstance(record, dict)
+    }
+    attempted_statuses = {"in_progress", "completed", "failed", "needs_review", "published"}
+    attempted_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status in attempted_statuses
+    }
+    failed_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status in {"failed", "needs_review"}
+    }
+    retryable_failed_ids = set()
+    for topic_id in failed_ids:
+        if status_by_topic[topic_id] != "failed":
+            continue
+        record = records.get(topic_id, {})
+        checkpoint = record.get("checkpoint_data", {}) if isinstance(record, dict) else {}
+        failure = checkpoint.get("failure", {}) if isinstance(checkpoint, dict) else {}
+        attempts = failure.get("attempt_count", 0) if isinstance(failure, dict) else 0
+        if (
+            isinstance(attempts, int)
+            and not isinstance(attempts, bool)
+            and 0 <= attempts < job_runner.MAX_TOPIC_ATTEMPTS
+        ):
+            retryable_failed_ids.add(topic_id)
+    in_progress_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status == "in_progress"
+    }
+    published_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status == "published"
+    }
+    quarantined_ids = queue_ids.intersection(progress.get("invalid_topics", {}))
+    accounted_ids = attempted_ids | quarantined_ids
+    unused_ids = queue_ids - accounted_ids
+    successful_total = articles_passing_review + len(published_ids)
+    pass_rate = (
+        round(successful_total / len(attempted_ids), 4)
+        if attempted_ids else None
+    )
+    return {
+        "ideas_accounted_total": len(accounted_ids),
+        "ideas_attempted_total": len(attempted_ids),
+        "ideas_attempted_topic_ids": sorted(attempted_ids),
+        "ideas_failed_total": len(failed_ids),
+        "ideas_failed_topic_ids": sorted(failed_ids),
+        "ideas_retryable_failed_total": len(retryable_failed_ids),
+        "ideas_retryable_failed_topic_ids": sorted(retryable_failed_ids),
+        "ideas_in_progress_total": len(in_progress_ids),
+        "ideas_in_progress_topic_ids": sorted(in_progress_ids),
+        "ideas_published_total": len(published_ids),
+        "ideas_published_topic_ids": sorted(published_ids),
+        "ideas_quarantined_total": len(quarantined_ids),
+        "ideas_quarantined_topic_ids": sorted(quarantined_ids),
+        "ideas_unattempted_total": len(unused_ids),
+        "ideas_unattempted_topic_ids": sorted(unused_ids),
+        "pipeline_successful_topics_total": successful_total,
+        "observed_pass_rate": pass_rate,
+        "observed_pass_rate_basis": "completed quality-passing articles plus previously published topics divided by topics with saved progress status",
+    }
 
 
 def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_ids=None):
@@ -249,6 +334,12 @@ def run_scheduled_release(
     """Generate/recover 120 reviewed articles, then create 120 future WordPress posts."""
     _validate_safety(require_live=True)
     preflight = _prepare_state(TARGET_ARTICLES)
+    if preflight["queue_size"] < MINIMUM_LIVE_QUEUE_IDEAS:
+        raise RuntimeError(
+            f"Live generation is blocked until at least {MINIMUM_LIVE_QUEUE_IDEAS} distinct, validated ideas are queued; "
+            f"the current queue has {preflight['queue_size']} ideas. This guard prevents spending on a queue "
+            "that is too small to reasonably target 120 passing articles at the observed pass rate."
+        )
     jobs = job_runner.load_article_jobs()
     raw_jobs = json.dumps(jobs, ensure_ascii=False)
 
@@ -306,7 +397,28 @@ def run_scheduled_release(
             "release_interval_hours": 6,
             "release_window_days": 30,
             "preflight": preflight,
+            "continuation_depth": int(os.getenv("SPL_CONTINUATION_DEPTH", "0")),
+            "continuation_source_run_id": os.getenv("GITHUB_RUN_ID"),
+            "continuation_approved": _enabled("SPL_CONTINUATION_APPROVED"),
+            "continuation_requested": False,
+            "continuation_max_depth": MAX_CONTINUATION_DEPTH,
         }
+        if result_state != "generation_in_progress":
+            accounting = _progress_accounting(jobs, progress_path, passing_count)
+            snapshot.update(accounting)
+            snapshot["ideas_remaining_unattempted"] = accounting["ideas_unattempted_total"]
+            snapshot["ideas_remaining_unattempted_ids"] = accounting["ideas_unattempted_topic_ids"]
+            snapshot["continuation_requested"] = (
+                result_state in {"stopped_runtime_limit", "stopped_retryable_topics"}
+                and passing_count < TARGET_ARTICLES
+                and _enabled("SPL_CONTINUATION_APPROVED")
+                and int(os.getenv("SPL_CONTINUATION_DEPTH", "0")) < MAX_CONTINUATION_DEPTH
+                and (
+                    accounting["ideas_unattempted_total"] > 0
+                    or accounting["ideas_retryable_failed_total"] > 0
+                    or accounting["ideas_in_progress_total"] > 0
+                )
+            )
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -314,6 +426,7 @@ def run_scheduled_release(
             json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        return snapshot
 
     save_generation_checkpoint()
     for _ in range(len(jobs)):
@@ -324,10 +437,9 @@ def run_scheduled_release(
             - (time.monotonic() - generation_started)
         )
         if remaining_generation_seconds <= 0:
-            save_generation_checkpoint(
+            return save_generation_checkpoint(
                 "stopped_runtime_limit", "overall_generation_deadline_reached"
             )
-            raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
         article_timeout_seconds = min(
             job_runner.MAX_ARTICLE_PROCESSING_SECONDS,
             remaining_generation_seconds,
@@ -399,13 +511,38 @@ def run_scheduled_release(
         passing_count += 1
         save_generation_checkpoint()
 
-    if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
-        save_generation_checkpoint(
+    if passing_count < TARGET_ARTICLES:
+        accounting = _progress_accounting(jobs, progress_path, passing_count)
+        if (
+            accounting["ideas_unattempted_total"] > 0
+            or accounting["ideas_retryable_failed_total"] > 0
+            or accounting["ideas_in_progress_total"] > 0
+        ):
+            return save_generation_checkpoint(
+                "stopped_retryable_topics", "retryable_topics_remain"
+            )
+
+    if (
+        passing_count < TARGET_ARTICLES
+        and time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS
+    ):
+        return save_generation_checkpoint(
             "stopped_runtime_limit", "overall_generation_deadline_reached"
         )
-        raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
+
+    # Never create a partial release calendar. The live release contract is
+    # exactly 120 independently reviewed articles, even when every idea has
+    # been attempted or exhausted and no continuation is possible.
+    if passing_count < TARGET_ARTICLES:
+        return save_generation_checkpoint(
+            "stopped_queue_exhausted", "no_eligible_ideas_remaining"
+        )
 
     articles = _collect_reviewed_articles(jobs, progress_path, skipped_topics)
+    if len(articles) != TARGET_ARTICLES:
+        raise RuntimeError(
+            "The reviewed-article handoff did not contain exactly 120 approved articles; refusing to create a partial release calendar."
+        )
     if not articles:
         report = {
             "result": "completed_no_approved_articles",
@@ -434,6 +571,7 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": None,
         }
+        report.update(_progress_accounting(jobs, progress_path, 0))
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return report
@@ -449,6 +587,9 @@ def run_scheduled_release(
     client = client_factory()
     scheduled_now = 0
     recovered = 0
+    progress_accounting = _progress_accounting(
+        jobs, progress_path, len(articles)
+    )
 
     def save_schedule_checkpoint(result_state="wordpress_scheduling_in_progress", stop_reason=None):
         accounted = (
@@ -486,6 +627,7 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": manifest["revision"],
         }
+        snapshot.update(progress_accounting)
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

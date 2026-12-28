@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 
 from src import article_pipeline
+from src.run_deadline import ArticleDeadlineExceeded
 from src.research_pipeline import InsufficientResearchEvidenceError
 from src.approved_sources import expand_approved_domains, SOURCE_ROLE_VERSION
 from src.source_discovery import DISCOVERY_POLICY_VERSION
@@ -2761,3 +2762,9 @@ def test_30_day_integrated_pipeline_backtest_runs_120_offline_opportunities(
     assert article_pipeline.config.ALLOW_WORDPRESS_DRAFTS is False
     assert article_pipeline.config.ALLOW_AUTOPUBLISH is False
     assert article_pipeline.config.ALLOW_PRODUCTION_PUBLISHING is False
+
+
+
+def test_article_deadline_is_not_classified_as_a_run_wide_failure():
+    error = ArticleDeadlineExceeded("One topic exceeded its article time budget.")
+    assert article_pipeline._is_run_wide_pipeline_error(error) is False

@@ -20,8 +20,8 @@ def empty_state():
     return {"version": 1, "topics": {}}, {"version": 1, "topics": {}}
 
 
-def test_default_queue_target_is_130_ideas():
-    assert DEFAULT_QUEUE_TARGET == 130
+def test_default_queue_target_is_550_ideas():
+    assert DEFAULT_QUEUE_TARGET == 550
 
 
 def test_replenishment_adds_only_valid_jobs_to_target():
@@ -84,17 +84,17 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
     topics, progress = empty_state()
     current = [
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
-        for i in range(120)
+        for i in range(130)
     ]
     candidates = [
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
-        for i in range(120, 130)
+        for i in range(130, 550)
     ]
     result = replenish_queue(
-        current, candidates, topics, progress, target_size=130
+        current, candidates, topics, progress, target_size=550
     )
-    assert len(result["jobs"]) == 130
-    assert len(result["added"]) == 10
+    assert len(result["jobs"]) == 550
+    assert len(result["added"]) == 420
     assert result["target_reached"] is True
 
 def test_replenishment_rejects_invalid_target():
@@ -107,3 +107,25 @@ def test_replenishment_rejects_invalid_target():
         else:
             raise AssertionError("Invalid target should be rejected")
 
+
+
+
+def test_replenishment_holds_active_queue_same_intent_overlap():
+    topics, progress = empty_state()
+    current = [
+        job(
+            "acme-enterprise-analytics",
+            "Acme Analytics Enterprise Pricing Guide",
+            "Acme Analytics enterprise pricing",
+        )
+    ]
+    candidates = [
+        job(
+            "acme-enterprise-analytics-integrations",
+            "Acme Analytics Enterprise Integrations Pricing Guide",
+            "Acme Analytics enterprise integrations pricing",
+        )
+    ]
+    result = replenish_queue(current, candidates, topics, progress, target_size=2)
+    assert result["added"] == []
+    assert result["held"][0]["reason"] == "active_queue_intent_overlap"
