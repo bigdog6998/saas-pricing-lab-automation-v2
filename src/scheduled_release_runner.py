@@ -127,6 +127,8 @@ def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_
     articles = []
     skipped = set(skipped_topic_ids or ())
     for job in jobs:
+        if len(articles) >= TARGET_ARTICLES:
+            break
         if job["topic_id"] in skipped:
             continue
         record = get_topic_progress(job["topic_id"], progress_path)
