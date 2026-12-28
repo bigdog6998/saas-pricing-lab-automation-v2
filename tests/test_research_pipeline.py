@@ -2909,6 +2909,41 @@ def test_no_ambiguous_same_source_price_variants_keeps_all_sources():
     assert excluded == []
 
 
+
+def test_excluding_the_only_ambiguous_source_returns_structured_evidence_failure(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    only_url = "https://syncgtm.com/blog/hubspot-review"
+    audit = {
+        "status": "review",
+        "same_source_price_variants": [{
+            "source_urls": [only_url],
+            "source_role": ["unclassified_publisher"],
+        }],
+        "pricing_verification": {"stale_publisher_date_signal_sources": []},
+    }
+    monkeypatch.setattr(
+        research_pipeline, "evaluate_research_sources", lambda record: audit
+    )
+
+    with pytest.raises(
+        research_pipeline.InsufficientResearchEvidenceError,
+        match="Evidence exclusions left 0/1 required fetched source",
+    ) as caught:
+        research_pipeline.research_official_source(
+            "ambiguous-only-pricing-source",
+            "Research verified HubSpot pricing facts.",
+            only_url,
+            ["syncgtm.com", "hubspot.com"],
+        )
+
+    assert caught.value.diagnostics["actual_sources"] == 0
+    assert caught.value.diagnostics["excluded_ambiguous_price_sources"] == [only_url]
+    assert len(fetch_calls) == 1
+    assert research_calls == []
+
+
 def test_ambiguous_price_source_is_removed_before_research_and_survivors_are_reaudited(
     tmp_path, monkeypatch
 ):
