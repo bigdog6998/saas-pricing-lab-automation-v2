@@ -126,7 +126,7 @@ def verify_official_vendor_page(candidate_url, vendor_domain, fetcher=None):
     if not _matches_vendor_domain(candidate_host, trusted_root):
         raise ValueError("Candidate page does not match the trusted vendor domain.")
     page_fetcher = fetcher or fetch_official_page
-    page = page_fetcher(candidate_url, [candidate_host])
+    page = page_fetcher(candidate_url, sorted({trusted_root, candidate_host}))
     final = urlparse(page.get("source_url", ""))
     if not final.hostname or not _matches_vendor_domain(
         normalize_hostname(final.hostname), trusted_root
