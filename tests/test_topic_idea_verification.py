@@ -225,3 +225,25 @@ def test_plan_comparison_topics_still_require_official_page_pricing_evidence():
         )
         assert result["passed"] is True
         assert len(result["official_source_urls"]) == 1
+
+
+def test_fetch_allows_candidate_subdomain_and_curated_vendor_root_redirects():
+    received = {}
+
+    def recording_fetch(url, approved_domains):
+        received["approved_domains"] = approved_domains
+        return {
+            "source_url": "https://acme.example/pricing",
+            "checked_at": "2026-12-28T12:00:00Z",
+            "content": (
+                "Acme pricing plans cost $20 per user per month. "
+                "Monthly and annual billing options are available."
+            ),
+        }
+
+    result = verify_official_vendor_page(
+        "https://docs.acme.example/pricing", "acme.example", recording_fetch
+    )
+
+    assert received["approved_domains"] == ["acme.example", "docs.acme.example"]
+    assert result["source_url"] == "https://acme.example/pricing"
