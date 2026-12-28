@@ -25,7 +25,7 @@ def articles():
             "approved_for_review": True,
             "article_sha256": hashlib.sha256(
                 f"Pricing guide {index}".encode("utf-8")
-                + b"\\0"
+                + b"\0"
                 + f"<p>Verified article content {index}</p>".encode("utf-8")
             ).hexdigest(),
         }
