@@ -16150,14 +16150,14 @@
       "primary_keyword": "aws pricing calculator now generally available supports",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "validated",
+      "status": "needs_sources",
       "candidate_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
       "official_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
@@ -16850,6 +16850,224 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://greenhouse.io/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "workday-ai-flex-credits-transparent-ai-pricing-workday-us-27dfacaae9ef",
+      "title": "Workday AI Flex Credits | Transparent AI Pricing | Workday US",
+      "primary_keyword": "workday ai flex credits transparent ai pricing workday us",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-28T12:25:51.666919+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.workday.com/en-us/ai-agents/ai-flex-credits.html"
+      ],
+      "official_source_urls": [
+        "https://www.workday.com/en-us/ai-agents/ai-flex-credits.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "professional-employer-organization-peo-deel5-ways-to-reduce-it-costs-i-a08b48eccfab",
+      "title": "Professional employer organization (PEO) | Deel5 Ways to Reduce IT Costs in 2026 - deel.com7 Best Mobile Device Management (MDM) Solutions for Small ...How to Onboard Independent Contractors Efficiently - deel.com2026 Payroll Regulations: Taxes, Data Laws, and More - Deel",
+      "primary_keyword": "professional employer organization peo deel5 ways to reduce it costs in 2026",
+      "category": "hr-payroll-recruiting",
+      "discovered_at": "2026-12-28T12:25:51.666919+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.deel.com/glossary/peo/"
+      ],
+      "official_source_urls": [
+        "https://www.deel.com/glossary/peo/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "plan-and-billing-information-docusign-support-center-be3fd3f0a98d",
+      "title": "Plan and Billing Information - DocuSign Support Center",
+      "primary_keyword": "plan and billing information docusign support center",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T12:26:06.552375+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.docusign.com/s/document-item?bundleId=pik1583277475390&topicId=sko1583277326930.html&_LANG=enus&language=en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "proven-strategies-to-improve-your-product-pricing-pandadocfree-agreeme-9cdc79947ae7",
+      "title": "Proven Strategies to Improve Your Product Pricing - PandaDocFree Agreement Templates 2026 | 100+ Legal Contract SamplesHow to Maximize Your Deal Desk Process Flow - PandaDoc",
+      "primary_keyword": "proven strategies to improve your product pricing pandadocfree agreement templates 2026 100",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T12:26:06.552375+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.pandadoc.com/blog/cpq-product-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-s-driving-legal-ai-pricing-in-2026-clio-6a4261cd1596",
+      "title": "What’s Driving Legal AI Pricing in 2026? - Clio",
+      "primary_keyword": "what s driving legal ai pricing in 2026 clio",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T12:26:06.552375+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.clio.com/resources/ai-for-lawyers/legal-ai-tool-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-and-tiers-component-for-framer-04a7f3c2ff27",
+      "title": "Pricing and tiers — Component for Framer",
+      "primary_keyword": "pricing and tiers component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T12:26:15.885698+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/pricing-and-tiers/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "usage-pricing-calc-component-for-framer-fe445b1a32b1",
+      "title": "Usage Pricing Calc — Component for Framer",
+      "primary_keyword": "usage pricing calc component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T12:26:15.885698+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/usage-pricing-calc/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-free-component-for-framer-d6b13ad4c85d",
+      "title": "Pricing Calculator — Free Component for Framer",
+      "primary_keyword": "pricing calculator free component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T12:26:15.885698+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/pricing-calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-slider-free-component-for-framer-1accbf7f9872",
+      "title": "Pricing Slider — Free Component for Framer",
+      "primary_keyword": "pricing slider free component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T12:26:15.885698+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/pricingslider/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "framer-help-how-ai-credits-and-agent-pricing-work-e2cfc086f6a4",
+      "title": "Framer Help: How AI credits and Agent pricing work",
+      "primary_keyword": "framer help how ai credits and agent pricing work",
+      "category": "design-content",
+      "discovered_at": "2026-12-28T12:26:15.885698+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.framer.com/help/articles/how-ai-credits-and-agents-pricing-work/"
+      ],
+      "official_source_urls": [
+        "https://www.framer.com/help/articles/how-ai-credits-and-agents-pricing-work/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "introducing-volume-based-pricing-airbyteairbyte-cost-estimatorjsonldec-5cec9b095856",
+      "title": "Introducing volume-based pricing - AirbyteAirbyte - Cost estimatorJsonlDecoder | Airbyte DocsNotion - handbook.airbyte.comMilvus Pricing 2026: Database Plans & Costs ExplainedMicrosoft Dataverse Pricing 2026: Plans & Costs",
+      "primary_keyword": "introducing volume based pricing airbyteairbyte cost estimatorjsonldecoder airbyte docsnotion handbook airbyte commilvus",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/blog/introducing-volume-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "airbyte-cost-estimator-642949e0f464",
+      "title": "Airbyte - Cost estimator",
+      "primary_keyword": "airbyte cost estimator",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://cost.airbyte.com/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "milvus-pricing-2026-database-plans-costs-explained-1d2963db8dc4",
+      "title": "Milvus Pricing 2026: Database Plans & Costs Explained",
+      "primary_keyword": "milvus pricing 2026 database plans costs explained",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://airbyte.com/learn/milvus-database-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "is-hightouch-expensive-what-drives-cost-and-how-do-teams-34c759356c35",
+      "title": "Is Hightouch expensive? What drives cost, and how do teams ...",
+      "primary_keyword": "is hightouch expensive what drives cost and how do teams",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://hightouch.com/blog/is-hightouch-expensive"
+      ],
+      "official_source_urls": [
+        "https://hightouch.com/blog/is-hightouch-expensive"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "usage-based-billing-is-way-too-hard-how-the-hightouchhightouchpostscri-2daff39d4801",
+      "title": "Usage-Based Billing Is Way Too Hard - How the ... - HightouchHightouchPostscript - Hightouch DocsSync data from Azure Blob Storage to Zapier - HightouchA practical blueprint for turning AI into marketing impact",
+      "primary_keyword": "usage based billing is way too hard how the hightouchhightouchpostscript hightouch docssync",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://hightouch.com/blog/automated-billing"
+      ],
+      "official_source_urls": [
+        "https://hightouch.com/blog/automated-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "license-types-matillion-exchange-e195c9aa0199",
+      "title": "License Types - Matillion Exchange",
+      "primary_keyword": "license types matillion exchange",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:26:48.489799+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://exchange.matillion.com/articles/license-types/"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
