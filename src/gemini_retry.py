@@ -5,7 +5,7 @@ import time
 from typing import Callable, TypeVar
 
 from .ai_controls import assert_not_stopped, reserve_gemini_request
-from .run_deadline import check_article_deadline, remaining_timeout_seconds
+from .run_deadline import ArticleDeadlineExceeded, check_article_deadline, remaining_timeout_seconds
 from google.genai import types as genai_types
 
 
@@ -139,10 +139,18 @@ def run_with_retry(
     for attempt in range(1, max_attempts + 1):
         check_article_deadline()
         try:
-            return operation()
+            result = operation()
+            check_article_deadline()
+            return result
+        except ArticleDeadlineExceeded:
+            raise
         except Exception as error:
             status = get_status_code(error)
-            if status in {401, 403}:
+            detail = str(error).casefold()
+            if status in {401, 403} or any(
+                marker in detail
+                for marker in ("api key not valid", "invalid api key", "api_key_invalid")
+            ):
                 raise GeminiAuthenticationError(
                     "Gemini authentication or project permission was rejected."
                 ) from error
@@ -254,7 +262,7 @@ def generate_content_with_fallback(
     fallback_max_attempts=2,
     allow_fallback=True,
 ):
-    """Generate with unlimited transient retries; failover remains caller-controlled."""
+    """Generate with bounded transient retries; failover remains caller-controlled."""
     if (
         not isinstance(primary_model, str)
         or not primary_model.strip()
