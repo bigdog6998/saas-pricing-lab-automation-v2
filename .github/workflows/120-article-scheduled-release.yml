@@ -18,6 +18,11 @@ on:
         required: true
         type: string
         default: "0"
+      allow_short_queue:
+        description: "I approve starting with the currently available validated ideas even if fewer than 500 are queued. The system will still require 120 fully approved articles before creating any release calendar or WordPress posts."
+        required: true
+        type: boolean
+        default: false
       confirm_live_scheduling:
         description: "I separately approve creating up to 120 future posts on the live SaaS Pricing Lab website, six hours apart over 30 days."
         required: true
@@ -38,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
+      SPL_ALLOW_SHORT_QUEUE_LIVE_RUN: ${{ inputs.allow_short_queue == true && inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true }}
       AUTOMATION_ENABLED: ${{ inputs.run_preflight_only == false && inputs.confirm_paid_live_generation == true && inputs.confirm_live_scheduling == true }}
       ALLOW_WORDPRESS_DRAFTS: "false"
       ALLOW_AUTOPUBLISH: "false"
@@ -320,6 +326,6 @@ jobs:
             echo "- Preflight-only default: no paid model calls and no WordPress requests."
             echo "- Live execution requires separate paid-generation and live-scheduling confirmations."
             echo "- Future WordPress posts only; immediate publishing remains disabled."
-            echo "- Idea pool: up to 500 unique validated topics; release target: up to 120 reviewed articles, six-hour intervals, 30-day window."
+            echo "- Idea pool: up to 500 unique validated topics (short-queue override: ${{ inputs.allow_short_queue }}); release target: up to 120 reviewed articles, six-hour intervals, 30-day window."
             echo "- Automatic updates and outreach: disabled."
           } >> "$GITHUB_STEP_SUMMARY"
