@@ -20620,6 +20620,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "apollo-sales-intelligence-pricing-da98df6d084a",
+      "title": "Apollo sales intelligence pricing",
+      "primary_keyword": "apollo sales intelligence pricing",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T20:31:26.015548+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://apollo.io/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.apollo.io/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
