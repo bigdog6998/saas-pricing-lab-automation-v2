@@ -86,26 +86,67 @@ def _prepare_state(target=TARGET_ARTICLES):
         )
     job_runner.validate_queue_topic_distinctness(jobs)
     progress = load_progress(
-        PROGRESS_PATH, include_content=False, recover_invalid_topics=True
+        PROGRESS_PATH, include_content=True, recover_invalid_topics=True
     )
     completed = 0
     already_reviewed_topic_ids = []
+    manual_review_topic_ids = []
+    invalid_completed_topic_ids = []
     for job in jobs:
         record = progress["topics"].get(job["topic_id"])
-        if not isinstance(record, dict) or record.get("status") != "completed":
+        if not isinstance(record, dict):
             continue
         checkpoint = record.get("checkpoint_data", {})
-        if isinstance(checkpoint, dict) and job_runner._job_inputs_match(job, checkpoint):
-            quality = checkpoint.get("quality")
-            if isinstance(quality, dict) and quality.get("passed") is True:
-                completed += 1
-                already_reviewed_topic_ids.append(job["topic_id"])
+        if not isinstance(checkpoint, dict):
+            continue
+        inputs_match = job_runner._job_inputs_match(job, checkpoint)
+        if record.get("status") == "needs_review" and inputs_match:
+            manual_review_topic_ids.append(job["topic_id"])
+            continue
+        if record.get("status") != "completed" or not inputs_match:
+            continue
+
+        article_record = checkpoint.get("article")
+        quality = checkpoint.get("quality")
+        if (
+            not isinstance(article_record, dict)
+            or article_record.get("title") != job["title"]
+            or not isinstance(article_record.get("article"), str)
+            or not isinstance(quality, dict)
+            or quality.get("passed") is not True
+        ):
+            invalid_completed_topic_ids.append(job["topic_id"])
+            continue
+
+        contract = build_pipeline_contract(
+            job["title"],
+            job["research_prompt"],
+            job.get("word_target", DEFAULT_WORD_TARGET),
+        )
+        digest = hashlib.sha256(
+            article_record["title"].encode("utf-8")
+            + b"\\0"
+            + article_record["article"].encode("utf-8")
+        ).hexdigest()
+        try:
+            validate_quality_result(
+                quality,
+                expected_contract_id=contract["contract_id"],
+                expected_article_sha256=digest,
+            )
+        except (TypeError, ValueError, KeyError):
+            invalid_completed_topic_ids.append(job["topic_id"])
+            continue
+        completed += 1
+        already_reviewed_topic_ids.append(job["topic_id"])
     return {
         "queue_size": len(jobs),
         "queue_capacity": MAX_QUEUE_IDEAS,
         "target_articles": target,
         "already_reviewed": min(completed, target),
         "already_reviewed_topic_ids": sorted(already_reviewed_topic_ids),
+        "manual_review_topic_ids": sorted(manual_review_topic_ids),
+        "invalid_completed_topic_ids": sorted(invalid_completed_topic_ids),
         "remaining_to_generate": max(0, target - completed),
         "idea_shortfall": max(0, target - len(jobs)),
         "buffer_ideas": max(0, len(jobs) - target),
@@ -215,6 +256,16 @@ def run_scheduled_release(
         for topic_id in preflight.get("quarantined_topic_ids", [])
         if topic_id in known_topic_ids
     }
+    skipped_topics.update({
+        topic_id: "held_for_manual_review"
+        for topic_id in preflight.get("manual_review_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
+    skipped_topics.update({
+        topic_id: "completed_checkpoint_failed_quality"
+        for topic_id in preflight.get("invalid_completed_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
     passing_count = preflight["already_reviewed"]
     attempted_topic_ids = set()
     already_reviewed_ids = set(preflight.get("already_reviewed_topic_ids", []))
