@@ -13743,6 +13743,97 @@
       ],
       "official_source_urls": [],
       "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "asana-project-management-pricing-6a926f5e3997",
+      "title": "Asana project management pricing",
+      "primary_keyword": "asana project management pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://asana.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "clickup-pricing-plans-and-limits-30e516fa40cb",
+      "title": "ClickUp pricing plans and limits",
+      "primary_keyword": "clickup pricing plans and limits",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://clickup.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "notion-team-pricing-plans-45a16ead7bae",
+      "title": "Notion team pricing plans",
+      "primary_keyword": "notion team pricing plans",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://notion.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "atlassian-jira-cloud-pricing-01a61740e053",
+      "title": "Atlassian Jira cloud pricing",
+      "primary_keyword": "atlassian jira cloud pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://atlassian.com/software/jira/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "monday-com-work-management-pricing-5dd1aa5bca77",
+      "title": "monday.com work management pricing",
+      "primary_keyword": "monday com work management pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://monday.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "linear-team-pricing-1231d5bc250a",
+      "title": "Linear team pricing",
+      "primary_keyword": "linear team pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://linear.app/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "mural-collaboration-pricing-ddeb98273595",
+      "title": "Mural collaboration pricing",
+      "primary_keyword": "mural collaboration pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-28T05:18:59.904236+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://mural.co/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
