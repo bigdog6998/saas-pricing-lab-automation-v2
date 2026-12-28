@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 
 TARGET_ARTICLES = 120
+MAX_GENERATION_RUNTIME_SECONDS = 19_800
 SCHEDULE_APPROVAL_TOKEN = "APPROVE_120_LIVE_SCHEDULED_ARTICLES"
 PROGRESS_PATH = Path("data/progress.json")
 LEDGER_PATH = Path("data/gemini_usage.json")
@@ -186,8 +188,11 @@ def run_scheduled_release(
     raw_jobs = json.dumps(jobs, ensure_ascii=False)
 
     # Complete all article work before the first WordPress request. Any review
-    # failure stops the run; no partial calendar is scheduled.
+    # failure or runtime limit stops the run; no partial calendar is scheduled.
+    generation_started = time.monotonic()
     for _ in range(TARGET_ARTICLES):
+        if time.monotonic() - generation_started >= MAX_GENERATION_RUNTIME_SECONDS:
+            raise RuntimeError("The 5.5-hour article-generation limit was reached; no WordPress posts were scheduled. Saved progress can be resumed in a later approved run.")
         result = job_runner.run_configured_job(
             raw_job=raw_jobs,
             progress_path=progress_path,
