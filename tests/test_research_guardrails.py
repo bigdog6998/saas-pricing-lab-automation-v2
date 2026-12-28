@@ -36,7 +36,7 @@ def record(*sources, vendor_domains=None):
         "https://vendor.example:99999/pricing",
         "https://vendor.example\\\\@evil.example/pricing",
         "https://vendor.example/\\\\evil.example/pricing",
-        "https://vendor.example/pricing\\nInjected: value",
+        "https://vendor.example/pricing\nInjected: value",
     ],
 )
 def test_source_guardrails_reject_ambiguous_or_nonstandard_https_urls(url):
@@ -369,10 +369,10 @@ def test_hubspot_legal_catalog_seat_prices_are_separate_product_scopes():
     # Mirror the official catalog's table-row layout. A preceding Core Seat
     # row must never leak into the scope assigned to later rows.
     catalog = (
-        "STARTER | PROFESSIONAL | ENTERPRISE\\n"
-        "Core Seat grants access to Professional subscriptions $50/month per seat.\\n"
-        "Sales Seat grants complete access to Sales Hub Professional functionality $100/month per seat.\\n"
-        "Service Seat grants complete access to Service Hub Professional functionality $100/month per seat.\\n"
+        "STARTER | PROFESSIONAL | ENTERPRISE\n"
+        "Core Seat grants access to Professional subscriptions $50/month per seat.\n"
+        "Sales Seat grants complete access to Sales Hub Professional functionality $100/month per seat.\n"
+        "Service Seat grants complete access to Service Hub Professional functionality $100/month per seat.\n"
         "Revenue Seat grants complete access to Revenue Hub Professional functionality $95/month per seat."
     )
     result = evaluate_research_sources(record(
