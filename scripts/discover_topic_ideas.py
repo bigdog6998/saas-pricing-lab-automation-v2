@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from src.topic_idea_audit import append_audit_event
+from src.topic_idea_audit import append_audit_events
 from src.topic_idea_catalog import load_catalog, merge_ideas, save_catalog
 from src.topic_idea_discovery import (
     _safe_candidate_url,
@@ -208,29 +208,32 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     updated, added = merge_ideas(current, all_ideas)
     save_catalog(updated, catalog_path)
 
+    audit_events = []
     for idea_id in added:
-        append_audit_event({
+        audit_events.append({
             "event_type": "idea_discovered",
             "idea_id": idea_id,
             "discovered_at": stamp,
             "source_status": "unverified_candidate",
-        }, audit_path)
+        })
     for fallback in curated_fallback_events:
-        append_audit_event({
+        audit_events.append({
             "event_type": "curated_seed_url_fallback",
             "query": fallback["query"],
             "url": fallback["url"],
             "domain": fallback["domain"],
             "checked_at": stamp,
             "source_status": "unverified_candidate",
-        }, audit_path)
+        })
     for failure in failures:
-        append_audit_event({
+        audit_events.append({
             "event_type": "discovery_query_failed",
             "query": failure["query"],
             "reason": failure["reason"],
             "checked_at": stamp,
-        }, audit_path)
+        })
+    if audit_events:
+        append_audit_events(audit_events, audit_path)
 
     _atomic_json(state_path, {"version": 1, "cursor": next_cursor})
     return {

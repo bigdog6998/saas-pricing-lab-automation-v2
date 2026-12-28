@@ -251,6 +251,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Fail if a pipeline stage failed
+        if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'
+        run: |
+          echo "At least one stage failed. Completed audit and catalogue state has been preserved where possible."
+          exit 1
+
       - name: Continue after a one-minute pause until 1,000 ideas are validated
         if: success()
         env:
@@ -280,9 +286,3 @@ jobs:
                   env=os.environ.copy(),
               )
           PY
-
-      - name: Fail if a pipeline stage failed
-        if: steps.discovery.outcome == 'failure' || steps.verification.outcome == 'failure' || steps.proposal.outcome == 'failure'
-        run: |
-          echo "At least one stage failed. Completed audit and catalogue state has been preserved where possible."
-          exit 1
