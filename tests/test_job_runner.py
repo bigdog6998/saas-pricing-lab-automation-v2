@@ -1296,3 +1296,21 @@ def test_scheduler_persists_each_failed_attempt_and_holds_after_three(monkeypatc
     )
     assert held["status"] == "queue_needs_review"
     assert held["exhausted_topics"] == [job["topic_id"]]
+
+def test_live_wordpress_inventory_failure_stops_the_whole_run(monkeypatch):
+    from src.wordpress_inventory import WordPressInventoryError
+
+    monkeypatch.setattr(job_runner.config, "AUTOMATION_ENABLED", True)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOPUBLISH", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_WORDPRESS_DRAFTS", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_AUTOUPDATE", False)
+    monkeypatch.setattr(job_runner.config, "ALLOW_OUTREACH", False)
+    monkeypatch.setattr(
+        job_runner,
+        "create_article",
+        lambda **kwargs: (_ for _ in ()).throw(
+            WordPressInventoryError("public site inventory unavailable")
+        ),
+    )
+    with pytest.raises(WordPressInventoryError):
+        job_runner.run_configured_job(json.dumps(valid_job()))
