@@ -588,3 +588,12 @@ def test_article_deadline_caps_model_http_timeout_and_expires():
     with pytest.raises(ArticleDeadlineExceeded):
         with article_deadline(0.01):
             time.sleep(0.02)
+
+def test_gemini_usage_ledger_storage_error_is_a_global_budget_stop(monkeypatch, tmp_path):
+    from src.ai_controls import GeminiBudgetExceeded, reserve_gemini_request
+
+    blocker = tmp_path / "not-a-directory"
+    blocker.write_text("file", encoding="utf-8")
+    monkeypatch.setenv("GEMINI_USAGE_PATH", str(blocker / "ledger.json"))
+    with pytest.raises(GeminiBudgetExceeded, match="storage is unavailable"):
+        reserve_gemini_request("test-model", "test prompt")
