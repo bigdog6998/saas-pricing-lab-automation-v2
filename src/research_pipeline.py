@@ -360,7 +360,7 @@ def _fetch_source_with_retry(requested_url, fetch_domains):
     for attempt in range(1, MAX_SOURCE_FETCH_ATTEMPTS + 1):
         try:
             return fetch_official_page(requested_url, fetch_domains)
-        except EmergencyStopError:
+        except (EmergencyStopError, ArticleDeadlineExceeded):
             raise
         except Exception as error:
             # Slow publishers get one retry, then discovery can move to
@@ -1309,7 +1309,7 @@ def research_official_source(
                 return "duplicate_request"
             attempted_requested_urls.add(canonical_requested_url)
             source = _fetch_source_with_retry(requested_url, fetch_domains)
-        except EmergencyStopError:
+        except (EmergencyStopError, ArticleDeadlineExceeded):
             raise
         except Exception as error:
             fetch_failure_count += 1
