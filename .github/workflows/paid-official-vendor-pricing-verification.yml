@@ -22,7 +22,7 @@ jobs:
   paid-search:
     if: github.ref == 'refs/heads/main' && inputs.confirm_paid_catalogue_verification == true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     concurrency:
       group: gemini-global-usage-ledger-v2
       cancel-in-progress: false
@@ -139,7 +139,7 @@ jobs:
     needs: paid-search
     if: needs.paid-search.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     # Use a dedicated group for paid applies. Catalogue writes use an
     # optimistic fetch/reset/push loop so this job cannot be starved by the
     # existing rolling cycle's one-minute self-chaining queue.
