@@ -1,4 +1,5 @@
 from copy import deepcopy
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -16,8 +17,17 @@ def articles():
         {
             "topic_id": f"topic-{index:03d}",
             "title": f"Pricing guide {index}",
-            "content": f"<p>Verified article content {index}</p>",
+            "article": {
+                "title": f"Pricing guide {index}",
+                "article": f"<p>Verified article content {index}</p>",
+            },
+            "quality": {"passed": True},
             "approved_for_review": True,
+            "article_sha256": hashlib.sha256(
+                f"Pricing guide {index}".encode("utf-8")
+                + b"\\0"
+                + f"<p>Verified article content {index}</p>".encode("utf-8")
+            ).hexdigest(),
         }
         for index in range(120)
     ]
@@ -55,7 +65,17 @@ def test_rejects_duplicate_topic_and_unapproved_article():
 
     items = articles()
     items[0]["approved_for_review"] = False
-    with pytest.raises(ValueError, match="quality gate"):
+    with pytest.raises(ValueError, match="passing pipeline quality"):
+        build_release_calendar(items, start_time())
+
+    items = articles()
+    items[0]["quality"]["passed"] = False
+    with pytest.raises(ValueError, match="passing pipeline quality"):
+        build_release_calendar(items, start_time())
+
+    items = articles()
+    items[0]["article"]["article"] += " altered after approval"
+    with pytest.raises(ValueError, match="hash does not match"):
         build_release_calendar(items, start_time())
 
 
