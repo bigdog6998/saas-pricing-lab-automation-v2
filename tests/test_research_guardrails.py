@@ -762,3 +762,22 @@ def test_source_quality_summary_reports_ambiguous_price_variants_without_page_te
     assert "amounts=20,50" in summary
     assert "https://techcrunch.com/pricing" in summary
     assert "fetched page text" not in summary.lower()
+
+
+def test_monthly_and_annual_prices_for_same_plan_are_separate_claims():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "Professional plan costs $20 per month. Professional plan costs $200 per year.",
+    )))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
+
+
+def test_per_user_and_per_account_prices_are_separate_bases():
+    result = evaluate_research_sources(record(source(
+        "https://techcrunch.com/pricing",
+        "Professional plan costs $20 per user per month. "
+        "Professional plan costs $50 per account per month.",
+    )))
+    assert result["status"] == "pass"
+    assert result["contradictions"] == []
