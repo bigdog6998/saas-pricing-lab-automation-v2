@@ -71,6 +71,9 @@ def prepare_backtest(target=120):
             f"Only {len(jobs)} validated queue jobs are available; {target} are required. "
             "No paid model calls were made."
         )
+    # Validate the exact 120-job sample before any Gemini reservation or research.
+    # The normal job runner repeats this check, but preflight must fail early.
+    job_runner.validate_queue_topic_distinctness(jobs[:target])
     progress = load_progress(PROGRESS_PATH, include_content=False)
     pending = [
         job for job in jobs[:target]
