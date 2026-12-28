@@ -8,7 +8,11 @@ from . import config
 from .article_pipeline import create_article
 from .progress_store import DEFAULT_PATH, load_progress
 from .ai_controls import EmergencyStopError, GeminiBudgetExceeded
-from .gemini_retry import GeminiAuthenticationError, GeminiRunUnavailableError
+from .gemini_retry import (
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiRunUnavailableError,
+)
 from .run_deadline import ArticleDeadlineExceeded, article_deadline
 from .official_sources import normalize_approved_domains, validate_source_url
 from .research_pipeline import InsufficientResearchEvidenceError, validate_topic_id
@@ -465,6 +469,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
         EmergencyStopError,
         GeminiBudgetExceeded,
         GeminiAuthenticationError,
+        GeminiConfigurationError,
         GeminiRunUnavailableError,
         PermissionError,
     ):
