@@ -13706,6 +13706,224 @@
         "https://webflow.com/blog/pricing-page-examples"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "we-cut-bandwidth-prices-go-nuts-the-fly-blog-6a960441231b",
+      "title": "We cut bandwidth prices. Go nuts. · The Fly Blog",
+      "primary_keyword": "we cut bandwidth prices go nuts the fly blog",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T21:11:30.386710+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fly.io/blog/we-cut-bandwidth-prices-go-nuts/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-pricing-revenue-management-data-model-gallery-30ef87cdc81c",
+      "title": "Salesforce Pricing | Revenue Management | Data Model Gallery ...",
+      "primary_keyword": "salesforce pricing revenue management data model gallery",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.salesforce.com/docs/platform/data-models/guide/salesforce-pricing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-management-with-salesforce-revenue-cloud-trailhead-fe1792769a99",
+      "title": "Price Management with Salesforce Revenue Cloud - Trailhead",
+      "primary_keyword": "price management with salesforce revenue cloud trailhead",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/price-management-with-revenue-cloud"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "set-up-bundle-based-pricing-in-salesforce-pricing-trailhead-775e68dbb00d",
+      "title": "Set Up Bundle-Based Pricing in Salesforce Pricing - Trailhead",
+      "primary_keyword": "set up bundle based pricing in salesforce pricing trailhead",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/price-management-with-revenue-cloud/set-up-bundle-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plan-comparison-zoho-campaigns-2615514b93db",
+      "title": "Pricing Plan Comparison | Zoho Campaigns",
+      "primary_keyword": "pricing plan comparison zoho campaigns",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/campaigns/comparison.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zoho-salesiq-pricing-plan-comparison-e15b6a9c01d9",
+      "title": "Zoho SalesIQ pricing plan comparison",
+      "primary_keyword": "zoho salesiq pricing plan comparison",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/salesiq/pricing-comparison.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/salesiq/pricing-comparison.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-one-pricing-faq-fc0ca68fac6b",
+      "title": "Zoho One - Pricing FAQ",
+      "primary_keyword": "zoho one pricing faq",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/one/pricing/faq.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/one/pricing/faq.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "master-discount-pricing-strategies-to-drive-sales-and-boost-6e96bc052229",
+      "title": "Master Discount Pricing Strategies to Drive Sales and Boost ...",
+      "primary_keyword": "master discount pricing strategies to drive sales and boost",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mailchimp.com/resources/discount-pricing-strategies/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "make-com-pricing-is-it-worth-it-2026-zapier-231dd9476bf5",
+      "title": "Make.com pricing: Is it worth it? [2026] - Zapier",
+      "primary_keyword": "make com pricing is it worth it 2026 zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://zapier.com/blog/make-com-pricing/"
+      ],
+      "official_source_urls": [
+        "https://zapier.com/blog/make-com-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "variant-pricing-overview-chargebee-docs-08c6f27957d8",
+      "title": "Variant Pricing Overview - Chargebee Docs",
+      "primary_keyword": "variant pricing overview chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/product-catalog/variant-pricing-overview"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/product-catalog/variant-pricing-overview"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-app-retention-chargebee-com-73ea320b519d",
+      "title": "Pricing - app.retention.chargebee.com",
+      "primary_keyword": "pricing app retention chargebee com",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://app.retention.chargebee.com/sites/01K6ZVA445BMZA9HVFWY4SRAMA/pricing/01K81Y5GT1D7WDZX90W39YDSMJ"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "a-6-point-checklist-to-foolproof-your-saas-pricing-experiments-2305696d1368",
+      "title": "A 6-Point Checklist to Foolproof your SaaS Pricing Experiments",
+      "primary_keyword": "a 6 point checklist to foolproof your saas pricing experiments",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/blog/saas-pricing-change-best-practices/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "find-the-upgrade-price-that-grows-expansion-chargebee-docs-3cbb7d1aaa21",
+      "title": "Find the upgrade price that grows expansion - Chargebee Docs",
+      "primary_keyword": "find the upgrade price that grows expansion chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/growth/use-cases/price-to-grow-expansion"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "can-i-edit-a-plan-s-pricing-or-billing-frequency-after-it-has-d225dd00b62b",
+      "title": "Can I edit a plan's pricing or billing frequency after it has ...",
+      "primary_keyword": "can i edit a plan s pricing or billing frequency after it",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/kb/product-catalog/editing-a-plans-pricing-billing-frequency"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-data-platform-pricing-twilio-4b86e249d0c1",
+      "title": "Customer Data Platform Pricing | Twilio",
+      "primary_keyword": "customer data platform pricing twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.twilio.com/en-us/pricing/customer-data"
+      ],
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/pricing/customer-data"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "meta-is-updating-whatsapp-pricing-on-july-1-2025-twilio-ecf9d01aeaeb",
+      "title": "Meta is Updating WhatsApp Pricing on July 1, 2025 - Twilio",
+      "primary_keyword": "meta is updating whatsapp pricing on july 1 2025 twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-28T21:15:42.515955+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.twilio.com/en-us/changelog/meta-is-updating-whatsapp-pricing-on-july-1--2025"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
