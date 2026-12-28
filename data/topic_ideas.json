@@ -16150,14 +16150,14 @@
       "primary_keyword": "aws pricing calculator now generally available supports",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "validated",
+      "status": "held",
       "candidate_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
       "official_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
-      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     },
     {
       "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
