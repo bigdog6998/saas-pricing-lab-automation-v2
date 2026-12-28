@@ -32,6 +32,7 @@ from .wordpress_scheduled_production_client import WordPressScheduledProductionC
 
 TARGET_ARTICLES = 120
 MAX_QUEUE_IDEAS = 550
+MINIMUM_LIVE_QUEUE_IDEAS = 550
 MAX_GENERATION_RUNTIME_SECONDS = 19_800
 MAX_CONTINUATION_DEPTH = 11
 SCHEDULE_APPROVAL_TOKEN = "APPROVE_550_IDEA_120_ARTICLE_RELEASE"
@@ -153,6 +154,10 @@ def _prepare_state(target=TARGET_ARTICLES):
     return {
         "queue_size": len(jobs),
         "queue_capacity": MAX_QUEUE_IDEAS,
+        "minimum_live_queue_ideas": MINIMUM_LIVE_QUEUE_IDEAS,
+        "live_queue_capacity_ready": len(jobs) >= MINIMUM_LIVE_QUEUE_IDEAS,
+        "live_queue_capacity_shortfall": max(0, MINIMUM_LIVE_QUEUE_IDEAS - len(jobs)),
+        "expected_passing_articles_at_25_percent": int(len(jobs) * 0.25),
         "target_articles": target,
         "already_reviewed": min(completed, target),
         "already_reviewed_topic_ids": sorted(already_reviewed_topic_ids),
@@ -256,6 +261,12 @@ def run_scheduled_release(
     """Generate/recover 120 reviewed articles, then create 120 future WordPress posts."""
     _validate_safety(require_live=True)
     preflight = _prepare_state(TARGET_ARTICLES)
+    if preflight["queue_size"] < MINIMUM_LIVE_QUEUE_IDEAS:
+        raise RuntimeError(
+            f"Live generation is blocked until at least {MINIMUM_LIVE_QUEUE_IDEAS} distinct, validated ideas are queued; "
+            f"the current queue has {preflight['queue_size']} ideas. This guard prevents spending on a queue "
+            "that is too small to reasonably target 120 passing articles at the observed pass rate."
+        )
     jobs = job_runner.load_article_jobs()
     raw_jobs = json.dumps(jobs, ensure_ascii=False)
 
