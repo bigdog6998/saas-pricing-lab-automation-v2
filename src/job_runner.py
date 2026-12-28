@@ -32,6 +32,7 @@ DEFAULT_JOB_QUEUE_PATH = (
 )
 MAX_APPROVED_DOMAINS = 10
 MAX_ARTICLE_PROCESSING_SECONDS = 30 * 60
+MAX_TOPIC_ATTEMPTS = 3
 REQUIRED_JOB_FIELDS = {
     "topic_id",
     "title",
@@ -423,6 +424,7 @@ def run_configured_job(raw_job=None, progress_path=DEFAULT_PATH, client=None, in
                 not isinstance(attempts, int)
                 or isinstance(attempts, bool)
                 or attempts < 1
+                or attempts >= MAX_TOPIC_ATTEMPTS
             ):
                 exhausted_topics.append(job["topic_id"])
                 continue
