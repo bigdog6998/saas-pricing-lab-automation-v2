@@ -17885,6 +17885,222 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zendesk-sales-pricing-plans-starting-from-just-19-an-agent-c5af06a60cbe",
+      "title": "Zendesk Sales Pricing | Plans starting from just $19 an agent",
+      "primary_keyword": "zendesk sales pricing plans starting from just 19 an agent",
+      "category": "customer-support",
+      "discovered_at": "2026-12-28T19:21:10.536820+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zendesk.com/pricing/sales/?signup_source=landing-microsoft-crm-vs-microsoft-dynamics"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gusto-pricing-plans-fees-2026-how-much-does-gusto-cost-f8d10ae5c043",
+      "title": "Gusto Pricing, Plans & Fees (2026) | How Much Does Gusto Cost?",
+      "primary_keyword": "gusto pricing plans fees 2026 how much does gusto cost",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-28T19:21:35.514831+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gusto.com/product/pricing/exp"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mixpanel-pricing-find-your-plan-get-started-mixpanel-573ecfb4a5a4",
+      "title": "Mixpanel Pricing: Find Your Plan & Get Started | Mixpanel",
+      "primary_keyword": "mixpanel pricing find your plan get started mixpanel",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:35.514831+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mixpanel.com/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-tier-pricing-get-more-observability-for-less-new-relic-00df0f0118b8",
+      "title": "Free-Tier Pricing | Get More Observability For Less - New Relic",
+      "primary_keyword": "free tier pricing get more observability for less new relic",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/pricing/free-tier"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-relic-compute-observability-pricing-and-cost-structure-854da87f2bd4",
+      "title": "New Relic Compute | Observability Pricing and Cost Structure",
+      "primary_keyword": "new relic compute observability pricing and cost structure",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://newrelic.com/pricing/compute"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "snowflake-data-warehouse-pricing-c6facedd5236",
+      "title": "Snowflake data warehouse pricing",
+      "primary_keyword": "snowflake data warehouse pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://snowflake.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-page-databricks-878fd0b1a452",
+      "title": "Pricing Calculator Page | Databricks",
+      "primary_keyword": "pricing calculator page databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/pricing/product-pricing/instance-types"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "databricks-lakehouse-pricing-databricks-858e2f73c074",
+      "title": "Databricks Lakehouse Pricing | Databricks",
+      "primary_keyword": "databricks lakehouse pricing databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/pricing/databricks-lakehouse"
+      ],
+      "official_source_urls": [
+        "https://www.databricks.com/product/pricing/databricks-lakehouse"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "generative-ai-pricing-calculator-databricks-6fc636fe4f8a",
+      "title": "Generative AI Pricing calculator - Databricks",
+      "primary_keyword": "generative ai pricing calculator databricks",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.databricks.com/product/pricing/genai-pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "segment-customer-data-platform-pricing-dc46ce53669e",
+      "title": "Segment customer data platform pricing",
+      "primary_keyword": "segment customer data platform pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://segment.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "metronome-usage-based-billing-platform-pricing-33d456ccbff8",
+      "title": "Metronome usage-based billing platform pricing",
+      "primary_keyword": "metronome usage based billing platform pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://metronome.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://metronome.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-cloudflare-d9bbfce661d9",
+      "title": "Pricing - Cloudflare",
+      "primary_keyword": "pricing cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-entra-licensing-microsoft-entra-microsoft-learn-14f63f95654f",
+      "title": "Microsoft Entra licensing - Microsoft Entra | Microsoft Learn",
+      "primary_keyword": "microsoft entra licensing microsoft entra microsoft learn",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/fundamentals/licensing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "external-id-pricing-microsoft-entra-external-id-03904a5a6470",
+      "title": "External ID Pricing - Microsoft Entra External ID",
+      "primary_keyword": "external id pricing microsoft entra external id",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/external-id/external-identities-pricing"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/external-id/external-identities-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "microsoft-entra-id-governance-licensing-fundamentals-e9ccad72c27b",
+      "title": "Microsoft Entra ID Governance licensing fundamentals",
+      "primary_keyword": "microsoft entra id governance licensing fundamentals",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T19:21:42.543666+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/licensing-fundamentals"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/entra/id-governance/licensing-fundamentals"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "databricks-platform-pricing-8c6ecc63848b",
+      "title": "Databricks platform pricing",
+      "primary_keyword": "databricks platform pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T19:24:14.347699+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://databricks.com/product/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
