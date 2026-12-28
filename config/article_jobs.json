@@ -366,21 +366,6 @@
     "word_target": 2200
   },
   {
-    "topic_id": "mailchimp-pricing-plans-get-started-today-mailchimp-c769189e0026",
-    "title": "Mailchimp Marketing Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Mailchimp Marketing Pricing: Plans, Costs, and Limits. Category: vendor-pricing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://mailchimp.com/pricing/marketing/",
-    "approved_domains": [
-      "mailchimp.com"
-    ],
-    "vendor_domains": [
-      "mailchimp.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "mailchimp pricing plans get started today mailchimp",
-    "word_target": 2200
-  },
-  {
     "topic_id": "premium-pricing-plan-mailchimp-3ce41cd87959",
     "title": "Mailchimp Premium Pricing: Plans, Costs, and Limits",
     "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Mailchimp Premium Pricing: Plans, Costs, and Limits. Category: vendor-pricing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
@@ -454,21 +439,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "how does pricing work in pipedrive knowledge base pipedrive",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "seo-ai-search-plans-and-pricing-semrush-29ff99994359",
-    "title": "Semrush Seo AI Pricing: Plans, Costs, and Limits",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Semrush Seo AI Pricing: Plans, Costs, and Limits. Category: marketing. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.semrush.com/pricing/seo-ai-search/",
-    "approved_domains": [
-      "semrush.com"
-    ],
-    "vendor_domains": [
-      "semrush.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "seo ai search plans and pricing semrush",
     "word_target": 2200
   },
   {
@@ -985,21 +955,6 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "api pricing and credits docs apollo io",
-    "word_target": 2200
-  },
-  {
-    "topic_id": "youtube-sponsorship-rates-how-to-price-brand-deals-descriptmarketing-s-7d3cad00a273",
-    "title": "YouTube sponsorship rates: How to price brand deals - DescriptMarketing strategy: How to build a digital plan that worksTikTok stats to guide your content strategy - DescriptAI video summarizer: 10 tools compared for accuracy - Descript",
-    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for YouTube sponsorship rates: How to price brand deals - DescriptMarketing strategy: How to build a digital plan that worksTikTok stats to guide your content strategy - DescriptAI video summarizer: 10 tools compared for accuracy - Descript. Category: design-content. Use the supplied official vendor page(s) as primary evidence. Extract publicly documented plan names, USD prices, billing frequency, per-user or per-seat basis, minimum commitments, free plan or trial terms, included feature and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Verify that displayed prices are US dollars; do not silently use another currency. Record the date checked. If a price, limit, or term is not clearly published, say it is not publicly specified rather than estimating. Do not invent comparisons, discounts, features, renewal terms, or usage estimates. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations, add-ons, and usage-based costs.",
-    "source_url": "https://www.descript.com/blog/article/how-much-should-you-charge-for-youtube-sponsorship",
-    "approved_domains": [
-      "descript.com"
-    ],
-    "vendor_domains": [
-      "descript.com"
-    ],
-    "additional_source_urls": [],
-    "primary_keyword": "youtube sponsorship rates how to price brand deals descriptmarketing strategy how to",
     "word_target": 2200
   },
   {
@@ -1814,6 +1769,51 @@
     ],
     "additional_source_urls": [],
     "primary_keyword": "ClickHouse Cloud pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "sentry-observability-platform-pricing-3e7a9c21",
+    "title": "Sentry Pricing: Developer, Team, Business, and Usage-Based Rates",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Sentry Pricing: Developer, Team, Business, and Usage-Based Rates. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, user or usage basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain exact metering units and included quotas where applicable. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://sentry.io/pricing/",
+    "approved_domains": [
+      "sentry.io"
+    ],
+    "vendor_domains": [
+      "sentry.io"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Sentry pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "grafana-cloud-observability-pricing-8b2d5f40",
+    "title": "Grafana Cloud Pricing: Free, Pro, Enterprise, and Usage Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Grafana Cloud Pricing: Free, Pro, Enterprise, and Usage Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, user or usage basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain exact metering units and included quotas where applicable. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://grafana.com/products/cloud/",
+    "approved_domains": [
+      "grafana.com"
+    ],
+    "vendor_domains": [
+      "grafana.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Grafana Cloud pricing",
+    "word_target": 2200
+  },
+  {
+    "topic_id": "clerk-authentication-platform-pricing-1c6e4a93",
+    "title": "Clerk Pricing: Hobby, Pro, Authentication Usage, and Billing Costs",
+    "research_prompt": "Prepare an evidence-led US buyer's pricing and licensing guide for Clerk Pricing: Hobby, Pro, Authentication Usage, and Billing Costs. Use the supplied official vendor pricing page as primary evidence. Extract publicly documented plans, USD prices or usage rates, billing frequency, user or usage basis, minimum commitments, free plan or trial terms, included features and usage limits, add-ons, overage charges, discounts, and material conditions. Distinguish monthly billing from annual-billing monthly equivalents and state the actual commitment where published. Explain exact metering units and included quotas where applicable. For custom-quote products, clearly state which prices are not publicly specified and do not estimate them. Record the date checked. Do not invent comparisons, discounts, features, renewal terms, or pricing. Explain who each plan appears suited for using only supported differences. Include a concise buyer checklist and disclose important limitations and usage-based cost drivers.",
+    "source_url": "https://clerk.com/pricing",
+    "approved_domains": [
+      "clerk.com"
+    ],
+    "vendor_domains": [
+      "clerk.com"
+    ],
+    "additional_source_urls": [],
+    "primary_keyword": "Clerk pricing",
     "word_target": 2200
   }
 ]
