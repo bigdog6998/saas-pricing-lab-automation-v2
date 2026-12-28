@@ -57,7 +57,7 @@ def build_release_calendar(articles, start_at):
         ):
             raise ValueError("Calendar article topic IDs must be valid and distinct.")
         if (
-            not isinstance(title, str) or not title.strip() or len(title) > 300
+            not isinstance(title, str) or not title.strip() or title != title.strip() or len(title) > 300
             or not isinstance(article_record, dict)
             or article_record.get("title") != title
             or not isinstance(content, str) or not content.strip() or len(content) > 100_000
@@ -74,7 +74,7 @@ def build_release_calendar(articles, start_at):
             raise ValueError("Every calendar article must carry a passing, versioned pipeline quality report.")
         seen_topics.add(topic_id)
         release_at = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
-        digest = _article_digest(title.strip(), content)
+        digest = _article_digest(title, content)
         if article.get("article_sha256") != digest:
             raise ValueError("Pipeline article content hash does not match its approved payload.")
         from .article_pipeline import validate_quality_result
