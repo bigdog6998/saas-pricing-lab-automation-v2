@@ -44,6 +44,7 @@ MAX_TOPIC_ATTEMPTS = 3
 GLOBAL_PROGRESS_ERROR_PREFIXES = (
     "Saved progress could not be read.",
     "Saved progress file exceeds",
+    "Saved progress content directory is unavailable.",
     "Saved progress has an invalid format.",
     "Saved progress contains an invalid topic record.",
     "Saved progress quarantine",
