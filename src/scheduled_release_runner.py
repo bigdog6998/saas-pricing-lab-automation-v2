@@ -92,6 +92,7 @@ def _prepare_state(target=TARGET_ARTICLES):
     already_reviewed_topic_ids = []
     manual_review_topic_ids = []
     invalid_completed_topic_ids = []
+    already_published_topic_ids = []
     for job in jobs:
         record = progress["topics"].get(job["topic_id"])
         if not isinstance(record, dict):
@@ -100,6 +101,9 @@ def _prepare_state(target=TARGET_ARTICLES):
         if not isinstance(checkpoint, dict):
             continue
         inputs_match = job_runner._job_inputs_match(job, checkpoint)
+        if record.get("status") == "published":
+            already_published_topic_ids.append(job["topic_id"])
+            continue
         if record.get("status") == "needs_review" and inputs_match:
             manual_review_topic_ids.append(job["topic_id"])
             continue
@@ -147,6 +151,7 @@ def _prepare_state(target=TARGET_ARTICLES):
         "already_reviewed_topic_ids": sorted(already_reviewed_topic_ids),
         "manual_review_topic_ids": sorted(manual_review_topic_ids),
         "invalid_completed_topic_ids": sorted(invalid_completed_topic_ids),
+        "already_published_topic_ids": sorted(already_published_topic_ids),
         "remaining_to_generate": max(0, target - completed),
         "idea_shortfall": max(0, target - len(jobs)),
         "buffer_ideas": max(0, len(jobs) - target),
@@ -264,6 +269,11 @@ def run_scheduled_release(
     skipped_topics.update({
         topic_id: "completed_checkpoint_failed_quality"
         for topic_id in preflight.get("invalid_completed_topic_ids", [])
+        if topic_id in known_topic_ids
+    })
+    skipped_topics.update({
+        topic_id: "already_published_not_rescheduled"
+        for topic_id in preflight.get("already_published_topic_ids", [])
         if topic_id in known_topic_ids
     })
     passing_count = preflight["already_reviewed"]
