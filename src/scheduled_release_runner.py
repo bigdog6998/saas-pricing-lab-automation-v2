@@ -181,6 +181,63 @@ def prepare_scheduled_release(target=TARGET_ARTICLES):
     return _prepare_state(target)
 
 
+def _progress_accounting(jobs, progress_path, articles_passing_review):
+    """Return cumulative queue accounting across all resumed workflow segments."""
+    progress = load_progress(
+        progress_path, include_content=False, recover_invalid_topics=True
+    )
+    records = progress.get("topics", {})
+    queue_ids = {job["topic_id"] for job in jobs}
+    status_by_topic = {
+        topic_id: record.get("status")
+        for topic_id, record in records.items()
+        if topic_id in queue_ids and isinstance(record, dict)
+    }
+    attempted_statuses = {"in_progress", "completed", "failed", "needs_review", "published"}
+    attempted_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status in attempted_statuses
+    }
+    failed_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status in {"failed", "needs_review"}
+    }
+    in_progress_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status == "in_progress"
+    }
+    published_ids = {
+        topic_id for topic_id, status in status_by_topic.items()
+        if status == "published"
+    }
+    quarantined_ids = queue_ids.intersection(progress.get("invalid_topics", {}))
+    accounted_ids = attempted_ids | quarantined_ids
+    unused_ids = queue_ids - accounted_ids
+    successful_total = articles_passing_review + len(published_ids)
+    pass_rate = (
+        round(successful_total / len(attempted_ids), 4)
+        if attempted_ids else None
+    )
+    return {
+        "ideas_accounted_total": len(accounted_ids),
+        "ideas_attempted_total": len(attempted_ids),
+        "ideas_attempted_topic_ids": sorted(attempted_ids),
+        "ideas_failed_total": len(failed_ids),
+        "ideas_failed_topic_ids": sorted(failed_ids),
+        "ideas_in_progress_total": len(in_progress_ids),
+        "ideas_in_progress_topic_ids": sorted(in_progress_ids),
+        "ideas_published_total": len(published_ids),
+        "ideas_published_topic_ids": sorted(published_ids),
+        "ideas_quarantined_total": len(quarantined_ids),
+        "ideas_quarantined_topic_ids": sorted(quarantined_ids),
+        "ideas_unattempted_total": len(unused_ids),
+        "ideas_unattempted_topic_ids": sorted(unused_ids),
+        "pipeline_successful_topics_total": successful_total,
+        "observed_pass_rate": pass_rate,
+        "observed_pass_rate_basis": "completed quality-passing articles plus previously published topics divided by topics with saved progress status",
+    }
+
+
 def _collect_reviewed_articles(jobs, progress_path=PROGRESS_PATH, skipped_topic_ids=None):
     articles = []
     skipped = set(skipped_topic_ids or ())
@@ -334,6 +391,10 @@ def run_scheduled_release(
             ),
             "continuation_max_depth": MAX_CONTINUATION_DEPTH,
         }
+        if result_state != "generation_in_progress":
+            snapshot.update(
+                _progress_accounting(jobs, progress_path, passing_count)
+            )
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -463,6 +524,7 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": None,
         }
+        report.update(_progress_accounting(jobs, progress_path, 0))
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return report
@@ -515,6 +577,9 @@ def run_scheduled_release(
             "preflight": preflight,
             "calendar_revision": manifest["revision"],
         }
+        snapshot.update(
+            _progress_accounting(jobs, progress_path, len(articles))
+        )
         if stop_reason:
             snapshot["stop_reason"] = stop_reason
         REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
