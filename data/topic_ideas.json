@@ -14116,6 +14116,266 @@
       ],
       "official_source_urls": [],
       "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "datadog-observability-pricing-8400832631ed",
+      "title": "Datadog observability pricing",
+      "primary_keyword": "datadog observability pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://datadog.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "newrelic-new-relic-observability-pricing-207f5c44d783",
+      "title": "Newrelic New Relic observability pricing",
+      "primary_keyword": "newrelic new relic observability pricing",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://newrelic.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "snowflake-pricing-choose-the-right-edition-for-your-data-needs-8ab3a7af3085",
+      "title": "Snowflake Pricing | Choose the Right Edition for Your Data Needs",
+      "primary_keyword": "snowflake pricing choose the right edition for your data needs",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/pricing-options/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "snowflake-pricing-calculator-estimate-snowflake-cost-d00ddcae71fe",
+      "title": "Snowflake Pricing Calculator | Estimate Snowflake Cost",
+      "primary_keyword": "snowflake pricing calculator estimate snowflake cost",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/pricing-options/calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "snowflake-pricing-calculator-overview-5fcade38ff90",
+      "title": "Snowflake Pricing Calculator | Overview",
+      "primary_keyword": "snowflake pricing calculator overview",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.snowflake.com/en/pricing-options/calculator/overview/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "understanding-overall-cost-snowflake-documentation-313f531b9c2b",
+      "title": "Understanding overall cost - Snowflake Documentation",
+      "primary_keyword": "understanding overall cost snowflake documentation",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/user-guide/cost-understanding-overall"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "cancel-or-end-a-free-trial-of-a-paid-listing-on-the-snowflake-fb87368de7de",
+      "title": "Cancel or end a free trial of a paid listing on the Snowflake ...",
+      "primary_keyword": "cancel or end a free trial of a paid listing on the",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://community.snowflake.com/s/article/How-to-cancel-a-trial-or-end-free-trial-of-a-paid-listing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pricing-index-2f597993db32",
+      "title": "Pricing Index",
+      "primary_keyword": "pricing index",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://metronome.com/pricing-index"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "a-guide-to-hybrid-pricing-models-metronome-blog-0bf9f1e78077",
+      "title": "A Guide to Hybrid Pricing Models | Metronome blog",
+      "primary_keyword": "a guide to hybrid pricing models metronome blog",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://metronome.com/blog/a-guide-to-hybrid-pricing-models"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "free-plan-overview-cloudflare-ff7b197719f8",
+      "title": "Free Plan Overview | Cloudflare",
+      "primary_keyword": "free plan overview cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/free/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "our-plans-pricing-cloudflare-c58df44d07f9",
+      "title": "Our Plans | Pricing | Cloudflare",
+      "primary_keyword": "our plans pricing cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/en-gb/plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pricing-cloudflare-pages-docs-fdaa976fda61",
+      "title": "Pricing · Cloudflare Pages docs",
+      "primary_keyword": "pricing cloudflare pages docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/pages/functions/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pricing-cloudflare-durable-objects-docs-683abdffd406",
+      "title": "Pricing · Cloudflare Durable Objects docs",
+      "primary_keyword": "pricing cloudflare durable objects docs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "cloudflare-pages-limits-free-plan-09249cb2be06",
+      "title": "Cloudflare Pages limits (free plan)",
+      "primary_keyword": "cloudflare pages limits free plan",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://community.cloudflare.com/t/cloudflare-pages-limits-free-plan/431961"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "pro-plan-overview-features-pricing-cloudflare-22f84eda047a",
+      "title": "Pro Plan Overview | Features & Pricing | Cloudflare",
+      "primary_keyword": "pro plan overview features pricing cloudflare",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://www.cloudflare.com/plans/pro/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "licensing-overview-for-microsoft-power-platform-d1ddf8189f73",
+      "title": "Licensing overview for Microsoft Power Platform",
+      "primary_keyword": "licensing overview for microsoft power platform",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "billing-and-metering-questions-power-automate-6c41105f0513",
+      "title": "Billing and metering questions - Power Automate",
+      "primary_keyword": "billing and metering questions power automate",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/power-automate/billing-questions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "avoid-charges-with-your-azure-free-account-microsoft-cost-49ab8b37b602",
+      "title": "Avoid charges with your Azure free account - Microsoft Cost ...",
+      "primary_keyword": "avoid charges with your azure free account microsoft cost",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/avoid-charges-free-account"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "check-the-status-of-your-free-trial-microsoft-defender-for-c66dac61a471",
+      "title": "Check the Status of Your Free Trial - Microsoft Defender for ...",
+      "primary_keyword": "check the status of your free trial microsoft defender for",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/free-trial"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
+    },
+    {
+      "idea_id": "types-of-power-automate-licenses-power-platform-46c25dc31d9d",
+      "title": "Types of Power Automate licenses - Power Platform",
+      "primary_keyword": "types of power automate licenses power platform",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-28T05:21:54.517962+00:00",
+      "status": "proposed",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/types"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Unverified public-search lead. Official ownership and relevance must be checked before promotion."
     }
   ]
 }
