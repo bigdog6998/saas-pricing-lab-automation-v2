@@ -20419,6 +20419,32 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "overview-of-the-zoominfo-billing-portal-8f8cdf17cb3e",
+      "title": "Overview of the ZoomInfo Billing Portal",
+      "primary_keyword": "overview of the zoominfo billing portal",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-28T19:54:15.544727+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zoominfo.com/s/article/Overview-of-the-Billing-Portal"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-billing-to-monthly-base-community-docusign-90c27b449148",
+      "title": "Change billing to monthly base | Community - Docusign",
+      "primary_keyword": "change billing to monthly base community docusign",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-28T19:54:15.544727+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.docusign.com/esignature-171/change-billing-to-monthly-base-19463"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
