@@ -84,7 +84,7 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
     topics, progress = empty_state()
     current = [
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
-        for i in range(120)
+        for i in range(130)
     ]
     candidates = [
         job(f"vendor-{i}", f"Qzx{i} Mnr{i} Pricing Guide", f"Qzx{i} Mnr{i} pricing")
