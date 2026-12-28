@@ -99,7 +99,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
+            echo "::error::All eight passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
@@ -156,7 +156,7 @@ jobs:
           )
           PY
           if [ "$successful" -eq 0 ]; then
-            echo "::error::All four passes failed; no usable results were produced."
+            echo "::error::All eight passes failed; no usable results were produced."
             exit 1
           fi
           if [ "$failed" -eq 1 ]; then
