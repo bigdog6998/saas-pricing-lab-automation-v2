@@ -514,6 +514,7 @@ def evaluate_research_sources(record):
         grouped.setdefault((plan, currency, period, product_scope), []).append((amount, url, role))
     contradictions = []
     same_source_price_variants = []
+    pricing_consensus_resolutions = []
     for (plan, currency, period, product_scope), values in grouped.items():
         amounts = sorted({value[0] for value in values})
         source_urls = sorted({value[1] for value in values})
@@ -530,16 +531,67 @@ def evaluate_research_sources(record):
                     "source_role": sorted(roles),
                     "assessment": "ambiguous multiple unqualified prices on one non-vendor page; manual claim-level review required",
                 })
-            else:
-                contradictions.append({
-                    "plan": plan,
-                    "currency": currency,
-                    "billing_period": period,
-                    "product_scope": product_scope,
-                    "amounts": amounts,
-                    "source_urls": source_urls,
-                    "source_roles": sorted(roles),
-                })
+                continue
+
+            amount_domains = {}
+            amount_urls = {}
+            amount_roles = {}
+            for amount, url, role in values:
+                domain = source_domain(url)
+                if is_independent_source_role(role):
+                    amount_domains.setdefault(amount, set()).add(domain)
+                amount_urls.setdefault(amount, set()).add(url)
+                amount_roles.setdefault(amount, set()).add(role)
+
+            corroborated = [
+                amount for amount in amounts
+                if len(amount_domains.get(amount, set())) >= 2
+            ]
+            resolved = False
+            if len(corroborated) == 1:
+                agreed_amount = corroborated[0]
+                dissenting_amounts = [amount for amount in amounts if amount != agreed_amount]
+                dissenting_urls = set().union(
+                    *(amount_urls.get(amount, set()) for amount in dissenting_amounts)
+                )
+                agreeing_urls = amount_urls.get(agreed_amount, set())
+                # Never overrule a vendor-primary source, a source that also
+                # supports the majority amount, or a same-page multi-price case.
+                dissenting_roles = set().union(
+                    *(amount_roles.get(amount, set()) for amount in dissenting_amounts)
+                )
+                if (
+                    dissenting_urls
+                    and not (dissenting_urls & agreeing_urls)
+                    and "vendor_primary" not in dissenting_roles
+                ):
+                    pricing_consensus_resolutions.append({
+                        "plan": plan,
+                        "currency": currency,
+                        "billing_period": period,
+                        "product_scope": product_scope,
+                        "agreed_amount": agreed_amount,
+                        "supporting_independent_domains": sorted(amount_domains[agreed_amount]),
+                        "excluded_outlier_amounts": dissenting_amounts,
+                        "excluded_outlier_source_urls": sorted(dissenting_urls),
+                        "assessment": (
+                            "one unqualified price is corroborated by at least two "
+                            "independent publisher domains; non-vendor outlier source "
+                            "pages are excluded before synthesis"
+                        ),
+                    })
+                    resolved = True
+            if resolved:
+                continue
+            contradictions.append({
+                "plan": plan,
+                "currency": currency,
+                "billing_period": period,
+                "product_scope": product_scope,
+                "amounts": amounts,
+                "source_urls": source_urls,
+                "source_roles": sorted(roles),
+            })
     domain_count = len(domains)
     independent_domain_count = len(independent_domains)
     corroboration = (
@@ -621,6 +673,7 @@ def evaluate_research_sources(record):
         },
         "contradictions": contradictions,
         "same_source_price_variants": same_source_price_variants,
+        "pricing_consensus_resolutions": pricing_consensus_resolutions,
         "qualified_price_statements": qualified_price_statements,
         "product_version_verification": {"versions_found": sorted(versions), "conflict_detected": version_conflict, "status": "review" if version_conflict else ("version_not_stated" if not versions else "consistent")},
         "provisional_confidence": provisional,
