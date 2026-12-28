@@ -5,6 +5,7 @@ import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from src.topic_idea_audit import append_audit_event
 from src.topic_idea_catalog import load_catalog, merge_ideas, save_catalog
