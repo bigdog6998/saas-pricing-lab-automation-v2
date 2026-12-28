@@ -21,6 +21,10 @@ class GeminiRunUnavailableError(RuntimeError):
 
 class GeminiAuthenticationError(RuntimeError):
     """Gemini rejected the configured credentials or project permissions."""
+
+
+class GeminiConfigurationError(RuntimeError):
+    """Required Gemini configuration is missing or invalid."""
 MAX_OUTPUT_TOKENS = 32768
 DEFAULT_OUTPUT_TOKENS = 8192
 # Per-request network deadline: five minutes, further capped by the article deadline.
