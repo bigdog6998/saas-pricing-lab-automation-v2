@@ -16150,14 +16150,14 @@
       "primary_keyword": "aws pricing calculator now generally available supports",
       "category": "security-compliance",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
       "official_source_urls": [
         "https://aws.amazon.com/about-aws/whats-new/2025/05/aws-pricing-calculator-discounts-purchase-commitments/"
       ],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "aws-pricing-calculator-pricing-amazon-web-services-005d562f2237",
@@ -17068,6 +17068,34 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://exchange.matillion.com/articles/license-types/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fivetran-data-integration-pricing-8ea02ed3f104",
+      "title": "Fivetran data integration pricing",
+      "primary_keyword": "fivetran data integration pricing",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:33:31.569202+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://fivetran.com/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.fivetran.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "mparticle-customer-data-platform-pricing-8ef5571a5b92",
+      "title": "mParticle customer data platform pricing",
+      "primary_keyword": "mparticle customer data platform pricing",
+      "category": "data-integration",
+      "discovered_at": "2026-12-28T12:33:31.569202+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://mparticle.com/pricing"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
