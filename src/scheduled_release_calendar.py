@@ -47,6 +47,7 @@ def build_release_calendar(articles, start_at):
         topic_id = article.get("topic_id")
         article_record = article.get("article")
         quality = article.get("quality")
+        pipeline_contract = article.get("pipeline_contract")
         title = article.get("title")
         content = article_record.get("article") if isinstance(article_record, dict) else None
         if (
@@ -66,13 +67,22 @@ def build_release_calendar(articles, start_at):
             article.get("approved_for_review") is not True
             or not isinstance(quality, dict)
             or quality.get("passed") is not True
+            or not isinstance(pipeline_contract, dict)
+            or not isinstance(pipeline_contract.get("contract_id"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", pipeline_contract["contract_id"])
         ):
-            raise ValueError("Every calendar article must carry a passing pipeline quality report.")
+            raise ValueError("Every calendar article must carry a passing, versioned pipeline quality report.")
         seen_topics.add(topic_id)
         release_at = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
         digest = _article_digest(title.strip(), content)
         if article.get("article_sha256") != digest:
             raise ValueError("Pipeline article content hash does not match its approved payload.")
+        from .article_pipeline import validate_quality_result
+        validate_quality_result(
+            quality,
+            expected_contract_id=pipeline_contract["contract_id"],
+            expected_article_sha256=digest,
+        )
         slots.append({
             "slot_number": index + 1,
             "slot_id": f"{index + 1:03d}-{topic_id}",
