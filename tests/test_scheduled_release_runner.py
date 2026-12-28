@@ -25,7 +25,7 @@ def _job(index):
 def _article(job):
     content = f"<p>Verified and reviewed pricing details for {job['topic_id']}.</p>"
     digest = hashlib.sha256(
-        job["title"].encode("utf-8") + b"\\0" + content.encode("utf-8")
+        job["title"].encode("utf-8") + b"\0" + content.encode("utf-8")
     ).hexdigest()
     contract = build_pipeline_contract(job["title"], job["research_prompt"], job["word_target"])
     quality = {
@@ -81,7 +81,10 @@ def _prepare_paths(monkeypatch, tmp_path, jobs):
     ledger.write_text('{"version":1,"days":{},"months":{}}', encoding="utf-8")
     monkeypatch.setattr(runner, "PROGRESS_PATH", progress)
     monkeypatch.setattr(runner, "LEDGER_PATH", ledger)
-    monkeypatch.setattr(runner, "QUEUE_PATH", tmp_path / "config" / "article_jobs.json")
+    queue_path = tmp_path / "config" / "article_jobs.json"
+    queue_path.parent.mkdir(parents=True, exist_ok=True)
+    queue_path.write_text(json.dumps(jobs), encoding="utf-8")
+    monkeypatch.setattr(runner, "QUEUE_PATH", queue_path)
     monkeypatch.setattr(runner.job_runner, "load_article_jobs", lambda: jobs)
     monkeypatch.setattr(runner.job_runner, "validate_queue_topic_distinctness", lambda selected: True)
     monkeypatch.setattr(runner, "run_diagnostics", lambda: {"healthy": True})
