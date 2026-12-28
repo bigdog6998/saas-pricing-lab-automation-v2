@@ -17112,6 +17112,779 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-managed-disks-or-block-storage-not-23139e6401ea",
+      "title": "Pricing Calculator - Managed disks or Block Storage not ...",
+      "primary_keyword": "pricing calculator managed disks or block storage not",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/community/questions/pricing-calculator-managed-disks-or-block-storage-not-available"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "droplet-pricing-digitalocean-documentation-37381aa2574e",
+      "title": "Droplet Pricing | DigitalOcean Documentation",
+      "primary_keyword": "droplet pricing digitalocean documentation",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.digitalocean.com/products/droplets/details/pricing/"
+      ],
+      "official_source_urls": [
+        "https://docs.digitalocean.com/products/droplets/details/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "fly-io-pricing-calculator-7cc6e4208c31",
+      "title": "Fly.io Pricing Calculator",
+      "primary_keyword": "fly io pricing calculator",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fly.io/calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clarification-on-fly-io-s-free-tier-and-billing-policy-d47e2b93730b",
+      "title": "Clarification on Fly.io's Free Tier and Billing Policy",
+      "primary_keyword": "clarification on fly io s free tier and billing policy",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.fly.io/t/clarification-on-fly-ios-free-tier-and-billing-policy/20909"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "heroku-pricing-new-eco-dynos-and-mini-plans-heroku-b5a786d08ef4",
+      "title": "Heroku Pricing: New Eco Dynos and Mini Plans | Heroku",
+      "primary_keyword": "heroku pricing new eco dynos and mini plans heroku",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.heroku.com/blog/new-low-cost-plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "low-cost-plans-faq-heroku-help-ef2667368f20",
+      "title": "Low-Cost Plans FAQ - Heroku Help",
+      "primary_keyword": "low cost plans faq heroku help",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-28T19:17:26.821159+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.heroku.com/KP5RQQVO/low-cost-plans-faq"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customer-retention-cost-how-to-reduce-crc-and-drive-loyalty-c9d1a6060a95",
+      "title": "Customer Retention Cost: How to Reduce CRC and Drive Loyalty",
+      "primary_keyword": "customer retention cost how to reduce crc and drive loyalty",
+      "category": "customer-success",
+      "discovered_at": "2026-12-28T19:17:36.172052+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.custify.com/blog/customer-retention-cost/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-price-your-coaching-services-the-complete-guide-2355c0f61a62",
+      "title": "How to Price Your Coaching Services: The Complete Guide ...",
+      "primary_keyword": "how to price your coaching services the complete guide",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:17:43.230704+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.thinkific.com/blog/how-to-price-coaching/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "course-pricing-calculator-teachable-56dbc8264afb",
+      "title": "Course Pricing Calculator → Teachable",
+      "primary_keyword": "course pricing calculator teachable",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:17:43.230704+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.teachable.com/resources/course-pricing-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "membership-site-pricing-how-to-set-the-right-price-kajabi-9da5b91c0312",
+      "title": "Membership Site Pricing: How to Set the Right Price - Kajabi",
+      "primary_keyword": "membership site pricing how to set the right price kajabi",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:17:43.230704+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.kajabi.com/blog/membership-site-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.kajabi.com/blog/membership-site-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "lto-api-post-pricing-overview-support-litmos-com-0d4ecfc42362",
+      "title": "LTO API: POST Pricing Overview - support.litmos.com",
+      "primary_keyword": "lto api post pricing overview support litmos com",
+      "category": "learning-management",
+      "discovered_at": "2026-12-28T19:17:43.230704+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.litmos.com/s/article/lto-api-post-pricing-overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "list-all-price-volume-tiers-commerce-layer-public-workspace-d000554eea3a",
+      "title": "List all price volume tiers | Commerce Layer Public Workspace",
+      "primary_keyword": "list all price volume tiers commerce layer public workspace",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.postman.com/commercelayer/workspace/commerce-layer-public-workspace/request/16192072-ce86b7d2-b114-43ee-89b7-f59f50430aa2"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-volume-tiers-commerce-layer-public-workspace-bc718f3c0c56",
+      "title": "Price Volume Tiers | Commerce Layer Public Workspace",
+      "primary_keyword": "price volume tiers commerce layer public workspace",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.postman.com/commercelayer/workspace/commerce-layer-public-workspace/folder/16192072-94a0bcbe-0e39-4f7b-88c9-1338c91389a9"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "list-all-price-volume-tiers-commerce-layer-core-api-2025-01b95e1671e2",
+      "title": "List all price volume tiers | Commerce Layer Core API (2025 ...",
+      "primary_keyword": "list all price volume tiers commerce layer core api 2025",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.postman.com/commercelayer/commerce-layer-public-workspace/request/t93bhfi/list-all-price-volume-tiers"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-year-new-unit-economics-konnect-metering-billing-is-7b0117099ed4",
+      "title": "New Year, New Unit Economics: Konnect Metering & Billing Is ...",
+      "primary_keyword": "new year new unit economics konnect metering billing is",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://konghq.com/blog/product-releases/ai-cost-control"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "metering-billing-configuration-reference-plugin-kong-docs-a38164615301",
+      "title": "Metering & Billing - Configuration Reference - Plugin | Kong Docs",
+      "primary_keyword": "metering billing configuration reference plugin kong docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/plugins/metering-and-billing/reference/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "metering-metering-billing-kong-docs-58d782c4a0f2",
+      "title": "Metering - Metering & Billing | Kong Docs",
+      "primary_keyword": "metering metering billing kong docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.konghq.com/metering-and-billing/metering/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "anypoint-platform-pricing-mulesoft-documentation-0b392494d456",
+      "title": "Anypoint Platform Pricing | MuleSoft Documentation",
+      "primary_keyword": "anypoint platform pricing mulesoft documentation",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.mulesoft.com/usage-home/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vcore-pricing-usage-and-rates-mulesoft-documentation-053cfb17986b",
+      "title": "vCore Pricing Usage and Rates | MuleSoft Documentation",
+      "primary_keyword": "vcore pricing usage and rates mulesoft documentation",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.mulesoft.com/usage-home/vcore-pricing-usage-and-rates"
+      ],
+      "official_source_urls": [
+        "https://docs.mulesoft.com/usage-home/vcore-pricing-usage-and-rates"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "introducing-usage-based-pricing-for-hybrid-standalone-3d27724e5f23",
+      "title": "Introducing Usage-Based Pricing for Hybrid Standalone",
+      "primary_keyword": "introducing usage based pricing for hybrid standalone",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blogs.mulesoft.com/news/usage-based-pricing-for-hybrid-standalone/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-usage-workato-docs-50b3f4e4cff4",
+      "title": "Billing and usage | Workato docs",
+      "primary_keyword": "billing and usage workato docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.workato.com/en/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "workato-capped-recipes-predictable-pricing-for-integration-b6ea9dda2ab3",
+      "title": "Workato Capped Recipes | Predictable Pricing for Integration ...",
+      "primary_keyword": "workato capped recipes predictable pricing for integration",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.workato.com/predictable-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-changes-for-auth0-by-oktaregarding-free-plan-mau-vs-users-auth-e7e1c82d4645",
+      "title": "Pricing Changes for Auth0 by OktaRegarding free plan, MAU vs users? - Auth0 CommunityM2M tokens quota - Auth0 CommunityChoosing an Email Provider | Auth0 SupportEnd-of-Life for Extended Attributes in Azure Active Directory ...Rate Limit Configurations - Auth0 Docs",
+      "primary_keyword": "pricing changes for auth0 by oktaregarding free plan mau vs users auth0",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://auth0.com/blog/upcoming-pricing-changes-for-the-customer-identity-cloud/"
+      ],
+      "official_source_urls": [
+        "https://auth0.com/blog/upcoming-pricing-changes-for-the-customer-identity-cloud/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "regarding-free-plan-mau-vs-users-auth0-community-832a34eabac1",
+      "title": "Regarding free plan, MAU vs users? - Auth0 Community",
+      "primary_keyword": "regarding free plan mau vs users auth0 community",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.auth0.com/t/regarding-free-plan-mau-vs-users/152282"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clarifying-our-pricing-cursor-84dad622dee2",
+      "title": "Clarifying our pricing - Cursor",
+      "primary_keyword": "clarifying our pricing cursor",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://cursor.com/blog/june-2025-pricing"
+      ],
+      "official_source_urls": [
+        "https://cursor.com/blog/june-2025-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "questions-about-on-demand-usage-based-pricing-3bf111b7920a",
+      "title": "Questions about on-demand / usage-based pricing",
+      "primary_keyword": "questions about on demand usage based pricing",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/questions-about-on-demand-usage-based-pricing/161152"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "tiered-on-demand-pricing-based-on-subscription-plan-de47fc234218",
+      "title": "Tiered On-Demand Pricing Based on Subscription Plan",
+      "primary_keyword": "tiered on demand pricing based on subscription plan",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/tiered-on-demand-pricing-based-on-subscription-plan/154304"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "high-usage-individual-seeking-better-pricing-options-f87316321c08",
+      "title": "High Usage Individual Seeking Better Pricing Options",
+      "primary_keyword": "high usage individual seeking better pricing options",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.cursor.com/t/high-usage-individual-seeking-better-pricing-options/156672"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introducing-effort-based-pricing-for-replit-agent-a254858b1a06",
+      "title": "Introducing Effort-Based Pricing for Replit Agent",
+      "primary_keyword": "introducing effort based pricing for replit agent",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://replit.com/blog/effort-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-calculator-github-cd8e5d78ea49",
+      "title": "Pricing calculator - GitHub",
+      "primary_keyword": "pricing calculator github",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://github.com/pricing/calculator"
+      ],
+      "official_source_urls": [
+        "https://github.com/pricing/calculator"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "github-plans-and-pricing-github-4d8a3bc14019",
+      "title": "GitHub plans and pricing · GitHub",
+      "primary_keyword": "github plans and pricing github",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://github.com/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-codespaces-billing-github-docs-36cec709b799",
+      "title": "GitHub Codespaces billing - GitHub Docs",
+      "primary_keyword": "github codespaces billing github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
+      ],
+      "official_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-for-github-enterprise-8ece62b4b543",
+      "title": "Billing for GitHub Enterprise",
+      "primary_keyword": "billing for github enterprise",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/concepts/enterprise-billing/billing-for-enterprises"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-packages-billing-github-docs-538c7d3a94d7",
+      "title": "GitHub Packages billing - GitHub Docs",
+      "primary_keyword": "github packages billing github docs",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-28T19:17:50.415418+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-packages"
+      ],
+      "official_source_urls": [
+        "https://docs.github.com/en/billing/concepts/product-billing/github-packages"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "seat-based-vs-usage-based-pricing-which-model-fits-98a208810b5e",
+      "title": "Seat-Based vs. Usage-Based Pricing: Which Model Fits?",
+      "primary_keyword": "seat based vs usage based pricing which model fits",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gorgias.com/blog/seat-based-vs-usage-based-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "legacy-pricing-for-helpdesk-and-ai-agent-subscribers-01569e36c56f",
+      "title": "Legacy pricing for Helpdesk and AI Agent subscribers",
+      "primary_keyword": "legacy pricing for helpdesk and ai agent subscribers",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.gorgias.com/en-US/legacy-pricing-for-helpdesk-and-ai-agent-subscribers-2315106"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "review-your-billing-usage-history-docs-gorgias-com-c5cacf175d7d",
+      "title": "Review your billing usage history - docs.gorgias.com",
+      "primary_keyword": "review your billing usage history docs gorgias com",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.gorgias.com/en-US/review-your-billing-usage-history-9626974"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-platform-storage-limits-pricing-kustomer-help-8ba9afb91f0b",
+      "title": "Understand platform storage limits & pricing | Kustomer Help ...",
+      "primary_keyword": "understand platform storage limits pricing kustomer help",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.kustomer.com/en_us/platform-storage-rkqoG3Hlq"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "voice-and-sms-phone-number-pricing-help-gladly-com-88e2e387e13c",
+      "title": "Voice and SMS Phone Number Pricing - help.gladly.com",
+      "primary_keyword": "voice and sms phone number pricing help gladly com",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.gladly.com/docs/voice-and-sms-phone-number-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "chatbot-pricing-what-implementing-or-building-one-costs-tidioget-proje-c3807f840311",
+      "title": "Chatbot pricing: what implementing or building one costs - TidioGet project_statistics_daily[Lyro AI Agent] View conversations impacted by your Guidance ...Enterprise Help Desk Software That Automates Tickets With AITidio - Create a Free AccountSmartsupp Review: Pricing, Pros, and Cons - Tidio",
+      "primary_keyword": "chatbot pricing what implementing or building one costs tidioget project statistics daily",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.tidio.com/blog/chatbot-pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.tidio.com/blog/chatbot-pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "smartsupp-review-pricing-pros-and-cons-tidio-53e74981fb3a",
+      "title": "Smartsupp Review: Pricing, Pros, and Cons - Tidio",
+      "primary_keyword": "smartsupp review pricing pros and cons tidio",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.tidio.com/blog/smartsupp-review/"
+      ],
+      "official_source_urls": [
+        "https://www.tidio.com/blog/smartsupp-review/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "whatsapp-pricing-calculator-crisp-6f8a461a9c07",
+      "title": "WhatsApp pricing calculator - Crisp",
+      "primary_keyword": "whatsapp pricing calculator crisp",
+      "category": "support-tools",
+      "discovered_at": "2026-12-28T19:17:58.997670+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crisp.chat/en/tools/whatsapp-price-calculator/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-crowdstrike-falcon-counter-adversary-operations-75bd21f78a03",
+      "title": "Pricing | CrowdStrike Falcon® Counter Adversary Operations",
+      "primary_keyword": "pricing crowdstrike falcon counter adversary operations",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/platform/threat-intelligence/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/platform/threat-intelligence/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "crowdstrike-falcon-cloud-security-pricing-request-a-quote-e2610dc044a1",
+      "title": "CrowdStrike Falcon® Cloud Security Pricing: Request a Quote",
+      "primary_keyword": "crowdstrike falcon cloud security pricing request a quote",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.crowdstrike.com/en-us/platform/cloud-security/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.crowdstrike.com/en-us/platform/cloud-security/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "platform-pricing-packages-sentinelone-b30b4ee12738",
+      "title": "Platform Pricing & Packages | SentinelOne",
+      "primary_keyword": "platform pricing packages sentinelone",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.sentinelone.com/platform-packages/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introducing-wiz-cloud-cost-powering-cost-management-and-7347d0c6621d",
+      "title": "Introducing Wiz Cloud Cost: Powering Cost Management and ...",
+      "primary_keyword": "introducing wiz cloud cost powering cost management and",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.wiz.io/blog/introducing-wiz-cloud-cost"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-calculator-gitlab-822285b789d8",
+      "title": "price-calculator · GitLab",
+      "primary_keyword": "price calculator gitlab",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://gitlab.com/price-calculator"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "new-names-for-gitlab-self-managed-pricing-tiers-e9d1a6bc363a",
+      "title": "New names for GitLab self-managed pricing tiers",
+      "primary_keyword": "new names for gitlab self managed pricing tiers",
+      "category": "security-devops",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://about.gitlab.com/blog/gitlab-tiers/"
+      ],
+      "official_source_urls": [
+        "https://about.gitlab.com/blog/gitlab-tiers/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "service-software-pricing-hubspot-dec34e9e23be",
+      "title": "Service Software Pricing | HubSpot",
+      "primary_keyword": "service software pricing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/pricing/service"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "revenue-software-pricing-hubspot-58e029aad44c",
+      "title": "Revenue Software Pricing | HubSpot",
+      "primary_keyword": "revenue software pricing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/pricing/revenue"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "content-software-pricing-hubspot-1542b92a03aa",
+      "title": "Content Software Pricing | HubSpot",
+      "primary_keyword": "content software pricing hubspot",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/pricing/content"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-billing-overview-salesforce-help-f265bccc583c",
+      "title": "Salesforce Billing Overview | Salesforce Help",
+      "primary_keyword": "salesforce billing overview salesforce help",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.salesforce.com/s/articleView?id=sf.blng_overview.htm&language=en_US&type=5"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "marketing-cloud-software-pricing-salesforce-93c3decbae52",
+      "title": "Marketing Cloud Software Pricing | Salesforce",
+      "primary_keyword": "marketing cloud software pricing salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:06.151650+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/marketing/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.salesforce.com/marketing/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "a-comprehensive-guide-to-saas-pricing-models-zoho-82afa1e7f0ae",
+      "title": "A comprehensive guide to SaaS pricing models - Zoho",
+      "primary_keyword": "a comprehensive guide to saas pricing models zoho",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:14.154779+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/subscriptions/saas-pricing-models.html"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/subscriptions/saas-pricing-models.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "zoho-pagesense-free-plan-feature-availability-limits-e6cc7eb98438",
+      "title": "Zoho PageSense Free Plan – Feature Availability, Limits ...",
+      "primary_keyword": "zoho pagesense free plan feature availability limits",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:14.154779+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zoho.com/portal/en/kb/pagesense/get-started-with-zoho-pagesense/plans-pricing/articles/free-plan-feature-limits-capabilities"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plans-zoho-billing-7cfbd8f97ed1",
+      "title": "Pricing plans | Zoho Billing",
+      "primary_keyword": "pricing plans zoho billing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-28T19:18:14.154779+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/billing/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/billing/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "smart-crm-pricing-hubspot-e72c3138f389",
+      "title": "Smart CRM Pricing | HubSpot",
+      "primary_keyword": "smart crm pricing hubspot",
+      "category": "crm-sales",
+      "discovered_at": "2026-12-28T19:18:14.154779+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.hubspot.com/pricing/smart-crm"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
