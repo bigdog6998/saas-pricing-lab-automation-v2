@@ -2861,3 +2861,73 @@ def test_stale_publisher_date_with_no_flagged_sources_keeps_all_sources():
     assert retained == records
     assert excluded == []
 
+
+def test_ambiguous_same_source_price_page_is_excluded_without_dropping_other_evidence():
+    records = [
+        {"source_url": "https://syncgtm.com/blog/hubspot-review", "content": "Ambiguous prices."},
+        {"source_url": "https://vendor.example/pricing", "content": "Vendor evidence."},
+        {"source_url": "https://reviewer.example/hubspot", "content": "Independent evidence."},
+    ]
+    audit = {"same_source_price_variants": [{
+        "source_urls": ["https://syncgtm.com/blog/hubspot-review"],
+        "source_role": ["unclassified_publisher"],
+    }]}
+    retained, excluded = research_pipeline._exclude_ambiguous_same_source_price_pages(
+        records, audit
+    )
+    assert [item["source_url"] for item in retained] == [
+        "https://vendor.example/pricing", "https://reviewer.example/hubspot"
+    ]
+    assert excluded == ["https://syncgtm.com/blog/hubspot-review"]
+
+
+def test_no_ambiguous_same_source_price_variants_keeps_all_sources():
+    records = [{"source_url": "https://fresh.example/pricing"}]
+    retained, excluded = research_pipeline._exclude_ambiguous_same_source_price_pages(
+        records, {"same_source_price_variants": []}
+    )
+    assert retained == records
+    assert excluded == []
+
+
+def test_ambiguous_price_source_is_removed_before_research_and_survivors_are_reaudited(
+    tmp_path, monkeypatch
+):
+    _, fetch_calls, research_calls = setup_research_mocks(tmp_path, monkeypatch)
+    original_audit = research_pipeline.evaluate_research_sources
+    audit_inputs = []
+
+    def audit_with_ambiguous_first_page(record):
+        urls = [item["source_url"] for item in record["sources"]]
+        audit_inputs.append(urls)
+        if "https://syncgtm.com/blog/hubspot-review" in urls:
+            return {
+                "status": "review",
+                "same_source_price_variants": [{
+                    "source_urls": ["https://syncgtm.com/blog/hubspot-review"],
+                }],
+                "pricing_verification": {"stale_publisher_date_signal_sources": []},
+            }
+        return original_audit(record)
+
+    monkeypatch.setattr(
+        research_pipeline, "evaluate_research_sources", audit_with_ambiguous_first_page
+    )
+    result = research_pipeline.research_official_source(
+        "ambiguous-third-party-pricing-page",
+        "Research verified pricing facts.",
+        "https://syncgtm.com/blog/hubspot-review",
+        ["syncgtm.com", "vendor.example"],
+        ["https://vendor.example/pricing"],
+    )
+
+    assert len(audit_inputs) == 2
+    assert audit_inputs[0] == [
+        "https://syncgtm.com/blog/hubspot-review", "https://vendor.example/pricing"
+    ]
+    assert audit_inputs[1] == ["https://vendor.example/pricing"]
+    assert len(fetch_calls) == 2
+    assert len(research_calls) == 1
+    assert "syncgtm.com/blog/hubspot-review" not in result["source_content"]
+    assert "vendor.example/pricing" in result["source_content"]
+
