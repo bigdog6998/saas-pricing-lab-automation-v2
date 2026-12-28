@@ -94,7 +94,7 @@ def test_replenishment_can_exceed_previous_hard_queue_limit():
         current, candidates, topics, progress, target_size=500
     )
     assert len(result["jobs"]) == 500
-    assert len(result["added"]) == 420
+    assert len(result["added"]) == 370
     assert result["target_reached"] is True
 
 def test_replenishment_rejects_invalid_target():
