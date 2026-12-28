@@ -30,6 +30,7 @@ def _prepare_local_state(monkeypatch, tmp_path, jobs):
     monkeypatch.setattr(live_backtest, "QUEUE_PATH", queue)
     monkeypatch.setattr(live_backtest, "run_diagnostics", lambda: {"healthy": True})
     monkeypatch.setattr(live_backtest.job_runner, "load_article_jobs", lambda: jobs)
+    monkeypatch.setattr(live_backtest.job_runner, "validate_queue_topic_distinctness", lambda selected: None)
     monkeypatch.setattr(
         live_backtest,
         "load_progress",
@@ -62,6 +63,25 @@ def test_preflight_refuses_to_spend_when_fewer_than_120_validated_jobs_exist(mon
         live_backtest.prepare_backtest(120)
 
     assert calls == []
+
+
+
+
+def test_preflight_rejects_topic_overlap_before_any_paid_job_call(monkeypatch, tmp_path):
+    jobs = [_job(index) for index in range(120)]
+    _prepare_local_state(monkeypatch, tmp_path, jobs)
+    calls = []
+
+    def reject_overlap(selected):
+        calls.append(selected)
+        raise ValueError("Article queue contains overlapping topic intents.")
+
+    monkeypatch.setattr(live_backtest.job_runner, "validate_queue_topic_distinctness", reject_overlap)
+    with pytest.raises(ValueError, match="overlapping topic intents"):
+        live_backtest.prepare_backtest(120)
+
+    assert len(calls) == 1
+    assert len(calls[0]) == 120
 
 
 def test_live_backtest_runs_120_opportunities_in_order_and_never_enables_website_actions(monkeypatch, tmp_path):
