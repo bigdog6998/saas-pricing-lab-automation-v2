@@ -205,6 +205,7 @@ def run_paid_search(batch_size=20, catalog_path=CATALOG_PATH,
                 "error_type": None,
             }
             try:
+                paid_calls += 1
                 response, used_model = generate_content_with_fallback(
                     client,
                     _prompt(idea, vendor_root),
@@ -218,7 +219,6 @@ def run_paid_search(batch_size=20, catalog_path=CATALOG_PATH,
                     fallback_max_attempts=1,
                     allow_fallback=False,
                 )
-                paid_calls += 1
                 item["model"] = used_model
                 urls = _candidate_urls(response, vendor_root)
                 item["candidate_urls"] = urls
