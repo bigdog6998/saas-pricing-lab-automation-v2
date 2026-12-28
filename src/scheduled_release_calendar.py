@@ -139,8 +139,23 @@ def validate_release_calendar(manifest):
         if not isinstance(slot, dict) or slot.get("slot_number") != index + 1:
             raise ValueError("Release slots must be ordered and numbered without gaps.")
         topic_id = slot.get("topic_id")
-        if not isinstance(topic_id, str) or topic_id in topics:
-            raise ValueError("Release slots must use distinct topic IDs.")
+        if (
+            not isinstance(topic_id, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", topic_id)
+            or topic_id in topics
+        ):
+            raise ValueError("Release slots must use valid, distinct topic IDs.")
+        if slot.get("slot_id") != f"{index + 1:03d}-{topic_id}":
+            raise ValueError("Release slot identity does not match its ordered topic.")
+        if (
+            not isinstance(slot.get("title"), str)
+            or not slot["title"].strip()
+            or slot["title"] != slot["title"].strip()
+            or len(slot["title"]) > 300
+            or not isinstance(slot.get("article_sha256"), str)
+            or re.fullmatch(r"[0-9a-f]{64}", slot["article_sha256"]) is None
+        ):
+            raise ValueError("Release slot article identity or content hash is invalid.")
         topics.add(topic_id)
         expected_time = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
         actual_time = _utc_datetime(
