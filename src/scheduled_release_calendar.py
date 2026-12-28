@@ -26,7 +26,9 @@ def _utc_datetime(value, field_name):
 
 
 def _article_digest(title, content):
-    return hashlib.sha256((title + "\\0" + content).encode("utf-8")).hexdigest()
+    return hashlib.sha256(
+        title.encode("utf-8") + b"\\0" + content.encode("utf-8")
+    ).hexdigest()
 
 
 def build_release_calendar(articles, start_at):
