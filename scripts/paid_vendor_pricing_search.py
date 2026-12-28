@@ -37,7 +37,7 @@ from src.source_discovery import (
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
 OUTPUT_PATH = Path("artifacts/paid_vendor_pricing_candidates.json")
-MAX_BATCH_SIZE = 25
+MAX_BATCH_SIZE = 500
 SEARCH_COOLDOWN = timedelta(days=7)
 GENERIC_VENDOR_ALIASES = {"cloud"}
 

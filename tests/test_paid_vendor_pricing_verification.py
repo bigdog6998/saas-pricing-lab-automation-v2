@@ -4,6 +4,7 @@ import json
 from scripts.paid_vendor_pricing_search import (
     _candidate_urls,
     _vendor_roots_for_idea,
+    MAX_BATCH_SIZE,
 )
 from scripts.apply_paid_vendor_pricing_candidates import apply_candidates
 from src.topic_idea_catalog import save_catalog, load_catalog
@@ -167,3 +168,7 @@ def test_candidate_from_wrong_vendor_domain_is_never_fetched_or_validated(tmp_pa
     assert result["ideas_validated"] == 0
     assert fetched == []
     assert load_catalog(catalog_path)["ideas"][0]["status"] == "needs_sources"
+
+
+def test_paid_search_batch_ceiling_is_500():
+    assert MAX_BATCH_SIZE == 500
