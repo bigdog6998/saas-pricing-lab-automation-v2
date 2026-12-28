@@ -351,7 +351,7 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
     page.feed(html.decode("utf-8", errors="replace"))
     page.close()
 
-    text = " ".join(page.parts)
+    text = re.sub(r"[ \\t]*\\n[ \\t]*", "\\n", " ".join(page.parts))
 
     date_signals = list(page.date_signals)
     if last_modified:
