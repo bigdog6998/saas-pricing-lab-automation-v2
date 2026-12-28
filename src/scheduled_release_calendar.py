@@ -60,7 +60,7 @@ def build_release_calendar(articles, start_at):
             raise ValueError("Every calendar article must have passed the article quality gate.")
         seen_topics.add(topic_id)
         release_at = start + timedelta(hours=RELEASE_INTERVAL_HOURS * index)
-        digest = _article_digest(title, content)
+        digest = _article_digest(title.strip(), content)
         slots.append({
             "slot_number": index + 1,
             "slot_id": f"{index + 1:03d}-{topic_id}",
