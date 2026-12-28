@@ -303,6 +303,8 @@ def test_exhausted_queue_with_119_passing_articles_never_creates_partial_calenda
     assert report["articles_passing_review"] == 119
     assert report["articles_shortfall"] == 1
     assert report["ideas_unattempted_total"] == 0
+    assert report["ideas_remaining_unattempted"] == 0
+    assert report["ideas_remaining_unattempted_ids"] == []
     assert report["ideas_retryable_failed_total"] == 0
     assert report["continuation_requested"] is False
     assert report["wordpress_posts_scheduled_this_run"] == 0
