@@ -152,6 +152,34 @@ def test_live_run_requires_exact_confirmation_and_rejects_any_wordpress_permissi
         live_backtest._validate_safety(require_live=True)
 
 
+
+
+
+def test_report_writer_uses_the_actual_manual_review_counter(monkeypatch, tmp_path):
+    report_path = tmp_path / "report.json"
+    summary_path = tmp_path / "summary.md"
+    monkeypatch.setattr(live_backtest, "REPORT_PATH", report_path)
+    monkeypatch.setattr(live_backtest, "SUMMARY_PATH", summary_path)
+
+    report = {
+        "result": "complete",
+        "target_opportunities": 120,
+        "opportunities_attempted": 120,
+        "review_passed": 118,
+        "review_failed": 1,
+        "queue_needs_review": 1,
+        "queue_empty": 0,
+        "exceptions": 0,
+        "unique_topics_attempted": 120,
+        "elapsed_seconds": 1800,
+    }
+
+    live_backtest._write_report(report)
+
+    assert "Opportunities requiring manual review: 1" in summary_path.read_text(encoding="utf-8")
+    assert '"queue_needs_review": 1' in report_path.read_text(encoding="utf-8")
+
+
 def test_fixed_backtest_parameters_cannot_be_changed():
     live_backtest._validate_parameters(30, 4, 120, 19_800)
     with pytest.raises(ValueError, match="fixed to 30 days"):
