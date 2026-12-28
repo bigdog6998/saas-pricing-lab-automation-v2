@@ -100,7 +100,7 @@ def _write_report(report):
         f"- Opportunities attempted: {report['opportunities_attempted']}",
         f"- Articles passing review: {report['review_passed']}",
         f"- Articles failing review: {report['review_failed']}",
-        f"- Opportunities requiring manual review: {report['needs_review']}",
+        f"- Opportunities requiring manual review: {report['queue_needs_review']}",
         f"- Empty queue opportunities: {report['queue_empty']}",
         f"- Exceptions: {report['exceptions']}",
         f"- Unique topics attempted: {report['unique_topics_attempted']}",
