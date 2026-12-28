@@ -7,6 +7,8 @@ import ssl
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
+from .run_deadline import remaining_timeout_seconds
+
 from urllib.request import (
     HTTPRedirectHandler,
     HTTPSHandler,
@@ -18,8 +20,6 @@ from urllib.request import (
 
 MAX_PAGE_SIZE = 1_000_000
 TIMEOUT_SECONDS = 20
-
-from .run_deadline import remaining_timeout_seconds
 MAX_DOMAIN_LENGTH = 253
 SKIPPED_HTML_TAGS = {
     "script", "style", "noscript", "svg",
