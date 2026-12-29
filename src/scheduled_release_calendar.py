@@ -163,7 +163,7 @@ def append_release_article(manifest, article, now=None):
     return updated
 
 def validate_release_calendar(manifest):
-    """Validate the immutable plan and its sequential six-hour cadence."""
+    """Validate the immutable plan and its minimum six-hour spacing."""
     if not isinstance(manifest, dict):
         raise ValueError("Release calendar must be an object.")
     if (
