@@ -19606,6 +19606,21 @@
         "https://www.chargebee.com/docs/billing/2.0/usage-based-billing/setting-up-usage-based-billing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "types-of-pricing-models-and-when-to-use-each-stripe-abee501a2fc7",
+      "title": "Types of pricing models and when to use each | Stripe",
+      "primary_keyword": "types of pricing models and when to use each stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T17:27:15.563851+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/in/resources/more/pricing-models-explained-types-of-pricing-models-and-when-to-use-them"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/in/resources/more/pricing-models-explained-types-of-pricing-models-and-when-to-use-them"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
