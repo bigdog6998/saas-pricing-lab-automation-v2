@@ -1,6 +1,6 @@
 # Rolling SaaS topic-idea catalogue
 
-Status: implemented and merged. The discovery runner is manual-only. It builds a persistent supply of unverified topic ideas; it does not create article jobs or publish content.
+Status: continuous validated-idea fill is implemented in the full rolling workflow. It builds a persistent catalogue and verifies official vendor pricing sources; it does not create article jobs or publish content.
 
 ## What is implemented
 
@@ -20,7 +20,7 @@ The repository also contains deterministic helpers for the next stages:
 - `src/topic_idea_promotion.py` combines a verification report with a separately supplied trusted vendor-domain mapping, builds a job using the existing article-job schema, and submits it to the bounded duplicate/progress-aware queue planner.
 - `src/topic_queue_replenishment.py` proposes a queue of no more than 120 validated jobs and rejects duplicates, topic overlaps, existing progress, and existing registry entries.
 
-These verification and promotion helpers are deterministic building blocks. The separate discovery workflow still stops at inert proposed ideas. The new manual full-cycle workflow runs discovery, trusted-vendor verification, and a duplicate-aware queue proposal in sequence. It persists only the catalogue, audit log, and discovery cursor; the queue proposal is uploaded as a review artifact and never writes the active article queue.
+These verification and promotion helpers are deterministic building blocks. The separate discovery workflow still stops at inert proposed ideas. The continuous full-cycle workflow repeats discovery and trusted-vendor verification in bounded batches, persisting only the catalogue, audit log, and discovery cursor. It does not prepare or write the active article queue.
 
 ## Operating the discovery catalogue
 
@@ -29,7 +29,7 @@ These verification and promotion helpers are deterministic building blocks. The 
 - Search failures are logged and do not create validated ideas. The cursor moves past attempted queries and will revisit the query family when the rotation wraps.
 - The catalogue and audit log are bounded by schema/file-size limits. Malformed state, unsafe URLs, and broken audit hashes fail closed.
 - The runner uses no Gemini calls, no paid model calls, no WordPress calls, and no article-writer calls.
-- The workflow is manual-only. There is no cron or scheduled discovery trigger.
+- The full-cycle workflow runs continuously in one bounded GitHub Actions session, pauses 60 seconds between batches, and uses a five-minute scheduled continuation trigger so saved progress resumes after the hosted-runner time limit.
 
 ## Throughput and publishing reality
 
@@ -38,12 +38,12 @@ An ongoing idea catalogue helps prevent the finite initial topic list from runni
 
 ## Full manual discovery-to-proposal cycle
 
-- Run **Actions → Full rolling topic discovery and queue proposal → Run workflow** to execute the complete bounded cycle in one place.
-- The workflow runs keyless discovery, official vendor-page verification, then prepares the review-only queue proposal.
-- Each manual run performs four bounded discovery passes (up to 32 rotating queries and 120 search-result records) followed by four bounded verification passes (up to 240 candidate checks). Actual counts depend on provider results, duplicate filtering, and available candidates. The workflow has a 55-minute timeout. If a restrictive site:path query returns no usable publisher URLs across the primary engines, discovery retries a broadened vendor-hostname query on at most two engines; fallback results remain unverified and must pass the same curated-domain and official-pricing checks.
+- Run **Actions → Full rolling topic discovery and queue proposal → Run workflow** to start or resume the continuous validated-idea fill.
+- Each batch runs four keyless discovery passes and four official vendor-page verification passes.
+- Each batch performs up to 32 rotating discovery queries and four bounded verification passes (up to 200 candidate checks). It waits 60 seconds between batches and stops once 1,000 ideas have validated or previously validated status. A hosted runner has a finite maximum runtime, so each run exits before that limit and the five-minute schedule resumes from the committed cursor. Search results remain unverified until they pass the existing curated vendor-root, official-page, and pricing-content checks.
 - Unverified candidates are prioritized ahead of already validated ideas. Failed/held checks retain a seven-day retry cooldown; successful validations are rechecked after 30 days. Saved community/forum URLs bypass the cooldown and are rechecked immediately.
-- A run saves catalogue, audit, and cursor state and uploads a combined per-pass report. It does not write `config/article_jobs.json`, execute article jobs, call Gemini, contact WordPress, or publish.
-- The full-cycle workflow is scheduled daily at 04:23 UTC. It remains separate from the six-hour article workflow and performs no article execution, paid-model calls, WordPress actions, or publishing.
+- Every batch saves catalogue, append-only audit, and cursor state and uploads a report. The workflow never writes `config/article_jobs.json`, changes the active article queue, executes article jobs, calls Gemini, contacts WordPress, or publishes.
+- The full-cycle workflow has a five-minute continuation schedule and a 1,000 validated-idea target. It remains separate from article execution and performs no paid-model calls, WordPress actions, or publishing.
 
 ## Current verification and queue-proposal result
 
@@ -54,8 +54,8 @@ The planning target is now 120 queue entries (30 days × four six-hour opportuni
 ## Safety boundaries
 
 - Discovery is separate from article generation and publishing.
-- The six-hour article schedule remains disabled.
-- The separate lightweight rolling-discovery workflow remains manual-only; the full discovery, verification, and queue-replenishment cycle is scheduled daily at 04:23 UTC.
+- The article schedule remains separate and disabled.
+- The separate lightweight rolling-discovery workflow remains manual-only; the full discovery and verification cycle uses a five-minute continuation schedule and never replenishes the active queue.
 - No Gemini or other paid model call is made by discovery.
 - No WordPress draft, live post, or site change is made.
 - No article queue, progress checkpoint, research cache, usage ledger, or existing article content is modified by discovery.
@@ -94,3 +94,12 @@ PR #319 merged as `dc19a8dcc88361a8b9596fd159ebd49709d08021`. Verification now p
 ## December 26, 2026 — live two-pass cycle diagnostic
 
 The prior two-discovery/two-verification workflow completed its stages and generated a review-only proposal. Discovery attempted 16 queries; seven succeeded and two new ideas were added. Both newly eligible ideas passed official-source verification, bringing the catalogue to 62 ideas (15 validated, 47 needing sources). The proposed queue grew from 19 to 30 jobs, with 11 additions. One discovery pass returned no usable results across all five DDGS engines, so the workflow ended with a failed conclusion after preserving successful progress. No active queue write, Gemini call, article execution, WordPress action, or publication occurred. This result motivated the bounded hostname fallback and expanded four-pass workflow; it does not prove that 120 validated jobs are available.
+
+
+## Continuous fill target and operating limits
+
+The continuous full-cycle workflow targets **1,000 ideas that have passed official-source validation**. The count includes ideas currently marked `validated`, `queued`, or `completed`, since queued/completed are downstream lifecycle states of a previously validated idea. Proposed, needs-sources, held, and rejected ideas do not count.
+
+Each batch performs four discovery passes and four official-source verification passes, commits catalogue/audit/cursor progress, then waits 60 seconds before starting another batch. It stops when the target is reached. GitHub-hosted runners impose a finite job runtime; the workflow exits safely before that limit, and a five-minute scheduled continuation resumes from the saved state. GitHub's schedule is not a guaranteed real-time timer, so a small gap can occur when a runner session rolls over.
+
+This workflow intentionally ignores `TOPIC_QUEUE_AUTO_REPLENISH_ENABLED` and never writes the active article queue, even if that repository variable is true. It makes no paid model calls, creates no article jobs, and performs no WordPress or publishing actions.
