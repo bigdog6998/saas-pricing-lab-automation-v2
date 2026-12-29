@@ -12974,12 +12974,14 @@
       "primary_keyword": "new relic usage based pricing definitions",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T20:07:16.671128+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://docs.newrelic.com/docs/licenses/license-information/product-definitions/new-relic-one-pricing-definitions/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://docs.newrelic.com/docs/licenses/license-information/product-definitions/new-relic-one-pricing-definitions/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "new-relic-pricing-free-tier-100gb-monthly-data-ingest-045027b6f6fe",
@@ -18487,6 +18489,36 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "github-ilixio1-pricing-names-tiers-pricing-names-that-f07337ecbd02",
+      "title": "GitHub - ilixio1/pricing-names-tiers: Pricing Names That ...",
+      "primary_keyword": "github ilixio1 pricing names tiers pricing names that",
+      "category": "api-developer-platforms",
+      "discovered_at": "2026-12-29T05:03:04.758328+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://github.com/ilixio1/pricing-names-tiers"
+      ],
+      "official_source_urls": [
+        "https://github.com/ilixio1/pricing-names-tiers"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "messages-pricing-help-scout-supportwhich-support-channels-can-you-mana-c90c78ea416a",
+      "title": "Messages Pricing - Help Scout SupportWhich Support Channels Can You Manage in Help Scout?Manage Your User Profile - Help Scout SupportThe 9 Best Free Ticketing Systems for Support & IT - Help ScoutCustomer Service vs. Customer Support: Explained - Help ScoutIntegrate Solo AI with Help Scout | Helpscout",
+      "primary_keyword": "messages pricing help scout supportwhich support channels can you manage in help",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T05:03:04.758328+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.helpscout.com/article/1436-messages-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.helpscout.com/article/1436-messages-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
