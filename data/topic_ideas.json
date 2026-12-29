@@ -19811,6 +19811,90 @@
         "https://gist.github.com/Jon-dog/c6e1165c055040a7cd9b2a5a6e731019"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-zapier-cdc30c2eeced",
+      "title": "Billing – Zapier",
+      "primary_keyword": "billing zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T18:33:01.392107+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.zapier.com/hc/en-us/sections/14037087245837-Billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-much-do-tiktok-ads-cost-zapier-8ec25a600948",
+      "title": "How much do TikTok ads cost? | Zapier",
+      "primary_keyword": "how much do tiktok ads cost zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T18:33:01.392107+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://zapier.com/blog/tiktok-ads-cost/"
+      ],
+      "official_source_urls": [
+        "https://zapier.com/blog/tiktok-ads-cost/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-do-i-override-or-set-a-different-price-for-an-add-on-or-8decc51ee703",
+      "title": "How do I override or set a different price for an add-on or ...",
+      "primary_keyword": "how do i override or set a different price for an add",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T18:33:01.392107+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/kb/product-catalog/how-to-override-or-set-different-price-for-an-addoncharges-in-pc20"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-cycle-for-addons-chargebee-docs-3e3ec7aa92d6",
+      "title": "Billing Cycle for Addons - Chargebee Docs",
+      "primary_keyword": "billing cycle for addons chargebee docs",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T18:33:01.392107+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle"
+      ],
+      "official_source_urls": [
+        "https://www.chargebee.com/docs/billing/2.0/subscriptions/addons-billingcycle"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "video-pricing-twilio-407e3a6ffb3e",
+      "title": "Video Pricing | Twilio",
+      "primary_keyword": "video pricing twilio",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T18:33:01.392107+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.twilio.com/en-us/video/pricing"
+      ],
+      "official_source_urls": [
+        "https://www.twilio.com/en-us/video/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "atlassian-backup-and-restore-pricing-c279ce823eb1",
+      "title": "Atlassian Backup and Restore Pricing",
+      "primary_keyword": "atlassian backup and restore pricing",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T18:35:59.884720+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/platform/infrastructure/backup/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
