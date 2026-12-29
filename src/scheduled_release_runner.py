@@ -1,8 +1,8 @@
-"""Owner-approved 120-article generation and six-hour WordPress scheduler.
+"""Owner-approved incremental article generation and six-hour WordPress scheduler.
 
-Preflight is read-only and free. A live run first generates or recovers all 120
-quality-approved articles, persists the exact release calendar, then schedules
-future WordPress posts. It never publishes immediately or weakens article gates.
+Preflight is read-only and free. A live run schedules each article as a future
+post immediately after its evidence and quality review passes. It never
+publishes immediately or weakens article gates.
 """
 import argparse
 import hashlib
@@ -575,7 +575,11 @@ def run_scheduled_release(
         for job in jobs:
             if job["topic_id"] not in already_reviewed_ids:
                 continue
-            schedule_article(job)
+            try:
+                schedule_article(job)
+            except Exception as error:
+                save_checkpoint("stopped_wordpress_error", type(error).__name__)
+                raise
             if passing_count >= target_articles:
                 break
 
