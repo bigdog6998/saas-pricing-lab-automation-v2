@@ -20089,6 +20089,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-cards-free-component-for-framer-8ad6eaa4d790",
+      "title": "Pricing Cards — Free Component for Framer",
+      "primary_keyword": "pricing cards free component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T20:43:27.863075+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/pricing-cards/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
