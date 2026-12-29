@@ -94,6 +94,11 @@ def _job_from_idea(idea):
         raise ValueError(
             "Search-result title appears to concatenate multiple unrelated page titles."
         )
+    if re.search(
+        r"\bhow to price .* coaching services\b",
+        (idea.get("title", "") + " " + idea.get("primary_keyword", "")).casefold(),
+    ):
+        raise ValueError("Coaching-service pricing is not SaaS product pricing.")
     if not idea_has_pricing_intent(idea):
         raise ValueError(
             "Topic title or primary keyword does not explicitly identify pricing intent."
