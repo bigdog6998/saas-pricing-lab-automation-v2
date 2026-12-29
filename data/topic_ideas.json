@@ -19421,6 +19421,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "mastering-consumption-forecasting-flexible-pricing-models-9496ff09e785",
+      "title": "Mastering Consumption Forecasting & Flexible Pricing Models",
+      "primary_keyword": "mastering consumption forecasting flexible pricing models",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-29T16:08:42.646031+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://prod.clari.com/blog/master-consumption-forecasting-flexible-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
