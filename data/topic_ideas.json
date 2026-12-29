@@ -19940,6 +19940,32 @@
         "https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/github-copilot-premium-requests"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "qem-pricing-mural-3992821b1d9a",
+      "title": "QEM pricing - Mural",
+      "primary_keyword": "qem pricing mural",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T19:52:45.603919+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/quarterly-engaged-member-qem-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "reviewing-ic-fees-stripe-fees-and-network-costs-ebee831b5136",
+      "title": "Reviewing IC+ fees: Stripe fees and Network Costs",
+      "primary_keyword": "reviewing ic fees stripe fees and network costs",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T19:52:45.603919+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.stripe.com/questions/reviewing-ic-fees-stripe-fees-and-network-costs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
