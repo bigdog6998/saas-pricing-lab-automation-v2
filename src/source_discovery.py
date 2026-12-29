@@ -658,6 +658,12 @@ def discover_official_source_urls(
         # fabricate a publisher path when search coverage is insufficient.
         return finish()
 
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise GeminiConfigurationError(
+            "GEMINI_API_KEY is not configured for source discovery."
+        )
+
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
     client = genai.Client(api_key=api_key.strip(), http_options=gemini_http_options())
