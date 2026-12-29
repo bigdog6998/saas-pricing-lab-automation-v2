@@ -18519,6 +18519,140 @@
         "https://docs.helpscout.com/article/1436-messages-pricing"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "user-s-current-plan-and-cost-playbooks-ada-af1de054e692",
+      "title": "User’s current plan and cost | Playbooks | Ada",
+      "primary_keyword": "user s current plan and cost playbooks ada",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T05:06:08.350958+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.ada.cx/playbooks/users-current-plan-and-cost/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "ai-customer-service-agent-pricing-guide-ada-aeb4b08623a8",
+      "title": "AI customer service agent pricing guide | Ada",
+      "primary_keyword": "ai customer service agent pricing guide ada",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T05:06:08.350958+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.ada.cx/blog/unpacking-ai-agent-pricing-resolution-based-vs-conversation-based-models/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "update-mailchimp-subscribers-on-zoho-billing-subscription-zapier-0f1e07534100",
+      "title": "Update Mailchimp subscribers on Zoho Billing subscription ... | Zapier",
+      "primary_keyword": "update mailchimp subscribers on zoho billing subscription zapier",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T05:06:13.162529+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://zapier.com/es/apps/mailchimp/integrations/zoho-billing/255664015/update-mailchimp-subscribers-on-zoho-billing-subscription-renewals"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-business-models-types-pricing-and-the-shift-monthly-recur-f8cf74af2463",
+      "title": "Subscription Business Models: Types, Pricing, and the Shift ...Monthly Recurring Revenue (MRR) - Chargebee DocsRecurring Billing for SaaS: Models, Hybrid & AI-NativeSubscription Business Models: Types, Pricing, and the Shift ...What Is Recurring Billing? Definition, Examples And Types",
+      "primary_keyword": "subscription business models types pricing and the shift monthly recurring revenue mrr",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T05:06:13.162529+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.chargebee.com/blog/subscription-business-model/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vip-marketplace-license-term-options-enterprise-adobe-5d1d5fe05292",
+      "title": "VIP Marketplace license term options | Enterprise | Adobe",
+      "primary_keyword": "vip marketplace license term options enterprise adobe",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T05:06:16.437221+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://helpx.adobe.com/business/vip-marketplace/get-started/license-term-options.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "unified-billing-experience-freshworks-c5a409cb10f7",
+      "title": "Unified Billing Experience - Freshworks",
+      "primary_keyword": "unified billing experience freshworks",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T05:06:16.437221+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.freshworks.com/support/solutions/50000000202"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "upcoming-changes-to-your-atlassian-billing-437db698ccc6",
+      "title": "Upcoming changes to your Atlassian billing",
+      "primary_keyword": "upcoming changes to your atlassian billing",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T05:06:20.226344+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/blog/company-news/maximum-quantity-billing"
+      ],
+      "official_source_urls": [
+        "https://www.atlassian.com/blog/company-news/maximum-quantity-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "ultimate-pricing-plan-details-xero-uk-77e96aad20ac",
+      "title": "Ultimate Pricing Plan Details | Xero UK",
+      "primary_keyword": "ultimate pricing plan details xero uk",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T05:06:23.690216+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/uk/pricing-plans/ultimate/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/uk/pricing-plans/ultimate/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "managing-cost-in-snowflake-a1e2c2546cdb",
+      "title": "Managing cost in Snowflake",
+      "primary_keyword": "managing cost in snowflake",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T05:06:27.338598+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.snowflake.com/en/user-guide/cost-management-overview"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "metronome-s-pricing-model-metronome-72cb35e4fea0",
+      "title": "Metronome's pricing model - Metronome",
+      "primary_keyword": "metronome s pricing model metronome",
+      "category": "analytics-data",
+      "discovered_at": "2026-12-29T05:06:27.338598+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.metronome.com/guides/platform-configuration/metronome-pricing-model"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
