@@ -8,12 +8,25 @@ import hashlib
 import re
 from urllib.parse import urlsplit
 
+from .approved_sources import (
+    KNOWN_VENDOR_PUBLISHER_DOMAINS,
+    source_domain,
+    vendor_brand_terms,
+)
 from .topic_idea_catalog import validate_idea
 
 
 MAX_QUERY_BATCH = 30
 MAX_SEARCH_RESULTS = 30
 MAX_EXPANDED_QUERY_COUNT = 1500
+NON_AUTHORITATIVE_HOST_LABELS = {
+    "community", "forum", "forums", "jobs", "careers", "apply", "marketplace",
+}
+NON_AUTHORITATIVE_PATH_SEGMENTS = {
+    "answers", "community", "forum", "forums", "questions", "discussions",
+    "q-and-a", "q&a", "marketplace", "made-in-webflow", "tools", "showcase",
+    "templates", "jobs", "careers", "apply",
+}
 BLOCKED_RESULT_HOSTS = {
     "google.com", "bing.com", "search.yahoo.com", "facebook.com",
     "instagram.com", "tiktok.com", "x.com", "twitter.com", "youtube.com",
@@ -158,6 +171,51 @@ def _safe_candidate_url(value):
     return value.strip()
 
 
+def _is_non_authoritative_candidate_url(candidate_url):
+    """Reject community, forum, marketplace, and user-generated pages at discovery."""
+    parsed = urlsplit(candidate_url)
+    host_labels = (parsed.hostname or "").casefold().split(".")
+    path_segments = {
+        segment.casefold() for segment in parsed.path.split("/") if segment
+    }
+    return bool(
+        (host_labels and host_labels[0] in NON_AUTHORITATIVE_HOST_LABELS)
+        or path_segments & NON_AUTHORITATIVE_PATH_SEGMENTS
+    )
+
+
+def _query_vendor_alias(query, candidate_url):
+    """Recover the curated vendor identity from a site-scoped search prompt."""
+    match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
+    if not match:
+        return ""
+    target = match.group(1).split("/", 1)[0]
+    try:
+        root = source_domain("https://" + target)
+        candidate_root = source_domain(candidate_url)
+    except ValueError:
+        return ""
+    # A curated site: vendor alias may only be attached to results from that
+    # vendor's own domain. Search batches can contain unrelated result pages.
+    if candidate_root != root:
+        return ""
+    aliases = vendor_brand_terms(root)
+    query_without_site = query[:match.start()] + " " + query[match.end():]
+    query_text = " ".join(re.findall(r"[a-z0-9]+", query_without_site.casefold()))
+    matched = sorted(
+        (term for term in aliases if term and re.search(
+            rf"(?<![a-z0-9]){re.escape(term.casefold())}(?![a-z0-9])", query_text
+        )),
+        key=len,
+        reverse=True,
+    )
+    if matched:
+        return matched[0]
+    if root in KNOWN_VENDOR_PUBLISHER_DOMAINS:
+        return root.split(".", 1)[0].replace("-", " ")
+    return ""
+
+
 def _is_job_board_result(title, candidate_url):
     parsed = urlsplit(candidate_url)
     host = (parsed.hostname or "").casefold()
@@ -215,6 +273,14 @@ def ideas_from_search_results(results, category, query, discovered_at):
 
         if _is_job_board_result(title, candidate_url):
             continue
+        if _is_non_authoritative_candidate_url(candidate_url):
+            continue
+        vendor_alias = _query_vendor_alias(query, candidate_url)
+        if vendor_alias and not re.search(
+            rf"(?<![a-z0-9]){re.escape(vendor_alias.casefold())}(?![a-z0-9])",
+            title.casefold(),
+        ):
+            title = f"{title.strip()} | {vendor_alias.title()}"
         normalized_title = " ".join(re.findall(r"[a-z0-9]+", title.casefold()))
         if not normalized_title:
             continue
