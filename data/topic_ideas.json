@@ -16097,6 +16097,940 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "products-with-yearly-and-monthly-billing-2-by-danmoyle-52cfa73d136a",
+      "title": "Products with yearly and monthly billing - #2 by danmoyle ...",
+      "primary_keyword": "products with yearly and monthly billing 2 by danmoyle",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T01:04:32.251510+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.hubspot.com/t/products-with-yearly-and-monthly-billing/68207/2"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "effective-management-of-the-billing-process-trailheadcustomizing-invoi-2b06bb1fa40a",
+      "title": "Effective Management of the Billing Process - TrailheadCustomizing Invoicing for Salesforce Billing ProductsInvoice Annual Order Product on a Specific Anniversary Date ...",
+      "primary_keyword": "effective management of the billing process trailheadcustomizing invoicing for salesforce billing productsinvoice",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T01:04:32.251510+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/salesforce-billing-basics/manage-the-billing-process"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "customizing-invoicing-for-salesforce-billing-products-a729966b0333",
+      "title": "Customizing Invoicing for Salesforce Billing Products",
+      "primary_keyword": "customizing invoicing for salesforce billing products",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T01:04:32.251510+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://trailhead.salesforce.com/content/learn/modules/product-configuration-for-salesforce-billing/customize-invoicing-by-product"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-accounts-servicenow-5152086b40fa",
+      "title": "Billing accounts - ServiceNow",
+      "primary_keyword": "billing accounts servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/docs/r/yokohama/customer-service-management/configuring-billing-accounts.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "servicenow-licensing-fulfiller-vs-unrestricted-u-f9b33064c903",
+      "title": "ServiceNow Licensing: Fulfiller vs. Unrestricted U ...",
+      "primary_keyword": "servicenow licensing fulfiller vs unrestricted u",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/community/architect-articles/servicenow-licensing-fulfiller-vs-unrestricted-user-models/ta-p/3528084"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "itom-ot-su-licensing-subscription-types-servicenow-57e6858664ee",
+      "title": "ITOM/OT SU Licensing subscription types - ServiceNow",
+      "primary_keyword": "itom ot su licensing subscription types servicenow",
+      "category": "customer-support",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.servicenow.com/docs/r/it-operations-management/itom-licensing-subscription-types.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-billing-integration-similar-to-flowsana-third-party-46e922bcfaa7",
+      "title": "Annual billing integration similar to Flowsana? - Third-Party ...",
+      "primary_keyword": "annual billing integration similar to flowsana third party",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.asana.com/t/annual-billing-integration-similar-to-flowsana/642361"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "intro-to-billing-clickup-help-40df4545a297",
+      "title": "Intro to billing - ClickUp Help",
+      "primary_keyword": "intro to billing clickup help",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clickup.com/hc/en-us/articles/9180575416215-Intro-to-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "allow-change-of-billing-from-monthly-to-annual-and-vice-versa-02b9a7a11e22",
+      "title": "Allow change of billing from Monthly to Annual and vice versa",
+      "primary_keyword": "allow change of billing from monthly to annual and vice versa",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://feedback.clickup.com/feature-requests/p/allow-change-of-billing-from-monthly-to-annual-and-vice-versa"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-process-sop-template-template-by-clickup-a5fa643f7232",
+      "title": "Billing Process SOP Template | Template by ClickUp™",
+      "primary_keyword": "billing process sop template template by clickup",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://clickup.com/templates/sop/billing-process"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-tracker-renewals-monthly-costs-template-by-700a9d632532",
+      "title": "Subscription Tracker: Renewals & Monthly Costs Template by ...",
+      "primary_keyword": "subscription tracker renewals monthly costs template by",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.notion.com/templates/subscription-tracker-renewals-monthly-costs"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "data-center-licensing-atlassian-973e02ddbff4",
+      "title": "Data Center Licensing | Atlassian",
+      "primary_keyword": "data center licensing atlassian",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/licensing/data-center"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-trello-atlassian-support-9ab34b046d86",
+      "title": "Billing | Trello | Atlassian Support",
+      "primary_keyword": "billing trello atlassian support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/trello/docs/billing/"
+      ],
+      "official_source_urls": [
+        "https://support.atlassian.com/trello/docs/billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "jira-product-discovery-pricing-plans-to-fuel-innovation-5d7ed9abe43a",
+      "title": "Jira Product Discovery: Pricing Plans to Fuel Innovation ...",
+      "primary_keyword": "jira product discovery pricing plans to fuel innovation",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.atlassian.com/software/jira/product-discovery/pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscriptions-payments-and-billing-apps-framework-d977f1b96638",
+      "title": "Subscriptions, payments, and billing - Apps Framework",
+      "primary_keyword": "subscriptions payments and billing apps framework",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://developer.monday.com/apps/docs/subscriptions-payments-and-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "is-app-subscription-renewed-sent-yearly-for-yearly-billing-8b1f5bf0cb8a",
+      "title": "Is app_subscription_renewed sent yearly for yearly billing ...",
+      "primary_keyword": "is app subscription renewed sent yearly for yearly billing",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.monday.com/integrations-developments/post/is-app-subscription-renewed-sent-yearly-for-yearly-billing-or-monthly-det7WWdvEmBMtQu"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-billing-cycle-from-yearly-to-monthly-7bbb8b3e3e58",
+      "title": "Change billing cycle from yearly to monthly",
+      "primary_keyword": "change billing cycle from yearly to monthly",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:50.569428+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.monday.com/ask-the-com/post/change-billing-cycle-from-yearly-to-monthly-n7XdclmzTV1TpqF"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-invoicing-and-upgrading-your-account-1264e653b929",
+      "title": "Billing, invoicing, and upgrading your account",
+      "primary_keyword": "billing invoicing and upgrading your account",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.mural.co/s/article/billing-invoicing-and-upgrading-your-account"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-billing-payment-and-subscription-info-quickbooks-b74be32439c8",
+      "title": "Manage billing, payment, and subscription info - QuickBooks",
+      "primary_keyword": "manage billing payment and subscription info quickbooks",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-global/help-article/account-management/update-billing-payment-subscription-info-online/L6tkYG2Nh_ROW_en"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "can-i-change-my-monthly-subscription-plan-to-yearly-3ad53cbfc916",
+      "title": "Can I change my monthly subscription plan to yearly ...",
+      "primary_keyword": "can i change my monthly subscription plan to yearly",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/community/manage-your-account-81/can-i-change-my-monthly-subscription-plan-to-yearly-subscription-plan-168177"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-manage-your-billing-subscriptions-quickbooks-8d8e8143a9b3",
+      "title": "How to manage your billing & subscriptions - QuickBooks",
+      "primary_keyword": "how to manage your billing subscriptions quickbooks",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/account-management/manage-billing-subscriptions/L9jZLQsNl_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-does-annual-vs-monthly-billing-mean-stripe-d68cc6bc5d79",
+      "title": "What does annual vs. monthly billing mean? | Stripe",
+      "primary_keyword": "what does annual vs monthly billing mean stripe",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://stripe.com/resources/more/annual-vs-monthly-billing"
+      ],
+      "official_source_urls": [
+        "https://stripe.com/resources/more/annual-vs-monthly-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-stripe-documentation-f5c711a5d512",
+      "title": "Billing | Stripe Documentation",
+      "primary_keyword": "billing stripe documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.stripe.com/billing?locale=en-GB"
+      ],
+      "official_source_urls": [
+        "https://docs.stripe.com/billing?locale=en-GB"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "monthly-vs-annual-subscriptions-a-pricing-analysis-670311e12e12",
+      "title": "Monthly vs. Annual Subscriptions: A Pricing Analysis",
+      "primary_keyword": "monthly vs annual subscriptions a pricing analysis",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/monthly-vs-yearly-pricing-an-analysis/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-billing-terms-provide-more-flexibility-12c227af901f",
+      "title": "Subscription Billing Terms Provide More Flexibility",
+      "primary_keyword": "subscription billing terms provide more flexibility",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://recurly.com/blog/subscription-billing-terms-provide-flexibility-to-better-meet-subscribers-needs/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-do-i-set-a-long-term-subscription-with-a-monthly-billing-f48bb6b3b91b",
+      "title": "How Do I Set a Long-Term Subscription with a Monthly Billing ...",
+      "primary_keyword": "how do i set a long term subscription with a monthly billing",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.recurly.com/hc/en-us/articles/360027378932-How-Do-I-Set-a-Long-Term-Subscription-with-a-Monthly-Billing-Cycle"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "fixed-recurring-pricing-recurly-documentation-cad50647e170",
+      "title": "Fixed recurring pricing - Recurly Documentation",
+      "primary_keyword": "fixed recurring pricing recurly documentation",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T01:04:56.865240+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/fixed-recurring-pricing"
+      ],
+      "official_source_urls": [
+        "https://docs.recurly.com/recurly-subscriptions/docs/fixed-recurring-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "legacy-annual-billing-common-scenarios-partner-center-3a3c3e95764d",
+      "title": "Legacy Annual Billing - Common Scenarios - Partner Center",
+      "primary_keyword": "legacy annual billing common scenarios partner center",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/partner-center/billing/common-billing-scenarios-annual"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-license-is-currently-on-yearly-plan-and-we-784bc081cae7",
+      "title": "Microsoft 365 license is currently on yearly plan, and we ...",
+      "primary_keyword": "microsoft 365 license is currently on yearly plan and we",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/answers/questions/5495415/microsoft-365-license-is-currently-on-yearly-plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-your-invoice-for-your-microsoft-mca-billing-d2784f32eb95",
+      "title": "Understand your invoice for your Microsoft MCA billing ...",
+      "primary_keyword": "understand your invoice for your microsoft mca billing",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/commerce/understand-your-mca-invoice?view=o365-worldwide"
+      ],
+      "official_source_urls": [
+        "https://learn.microsoft.com/en-us/microsoft-365/commerce/understand-your-mca-invoice?view=o365-worldwide"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "aws-billing-faqs-amazon-web-services-ee3d32cfcb22",
+      "title": "AWS Billing FAQs - Amazon Web Services",
+      "primary_keyword": "aws billing faqs amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-billing/faqs/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "aws-billing-amazon-web-services-c2f79dfb9f8f",
+      "title": "AWS Billing - Amazon Web Services",
+      "primary_keyword": "aws billing amazon web services",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://aws.amazon.com/aws-cost-management/aws-billing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "about-1password-subscription-billing-1password-support-009d7eea76c8",
+      "title": "About 1Password subscription billing | 1Password Support",
+      "primary_keyword": "about 1password subscription billing 1password support",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.1password.com/membership-billing-policy/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-faq-for-pro-plan-vercel-documentation-d67aec336469",
+      "title": "Billing FAQ for Pro Plan | Vercel Documentation",
+      "primary_keyword": "billing faq for pro plan vercel documentation",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/plans/pro-plan/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "standard-builds-move-to-usage-based-billing-for-new-teams-fb749be824bf",
+      "title": "Standard builds move to usage-based billing for new teams",
+      "primary_keyword": "standard builds move to usage based billing for new teams",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/changelog/standard-build-billing-new-teams"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-purchases-vercel-com-692ef12f683f",
+      "title": "Billing and Purchases - vercel.com",
+      "primary_keyword": "billing and purchases vercel com",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://vercel.com/docs/agent-resources/vercel-mcp/tools/billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "vercel-build-minutes-billing-enabled-by-default-causing-13e173d012be",
+      "title": "Vercel Build Minutes billing enabled by default causing ...",
+      "primary_keyword": "vercel build minutes billing enabled by default causing",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.vercel.com/t/vercel-build-minutes-billing-enabled-by-default-causing-unexpected-charges/37434"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-monthly-or-yearly-admin-netlify-support-forums-6b8953bc180b",
+      "title": "Billing - monthly or yearly? - Admin - Netlify Support Forums",
+      "primary_keyword": "billing monthly or yearly admin netlify support forums",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://answers.netlify.com/t/billing-monthly-or-yearly/6444"
+      ],
+      "official_source_urls": [
+        "https://answers.netlify.com/t/billing-monthly-or-yearly/6444"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "the-end-of-seats-pricing-netlify-for-3-billion-builders-b51700a2fa9f",
+      "title": "The end of seats: pricing Netlify for 3 billion builders",
+      "primary_keyword": "the end of seats pricing netlify for 3 billion builders",
+      "category": "developer-tools",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.netlify.com/blog/pricing-netlify-for-3-billion-builders/"
+      ],
+      "official_source_urls": [
+        "https://www.netlify.com/blog/pricing-netlify-for-3-billion-builders/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-options-clarification-annual-vs-monthly-d6632d851767",
+      "title": "Billing Options Clarification: Annual vs. Monthly ...",
+      "primary_keyword": "billing options clarification annual vs monthly",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.openai.com/t/billing-options-clarification-annual-vs-monthly-subscription-choices/619470"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "managing-billing-for-chatgpt-and-the-api-platform-openai-c8222795bed9",
+      "title": "Managing billing for ChatGPT and the API platform | OpenAI ...",
+      "primary_keyword": "managing billing for chatgpt and the api platform openai",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-questions-openai-help-center-6f4daa680a3c",
+      "title": "Billing questions - OpenAI Help Center",
+      "primary_keyword": "billing questions openai help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T01:05:09.337564+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.openai.com/en/collections/6864546-billing-questions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-for-ios-subscriptions-perplexity-help-center-8b101fb14d53",
+      "title": "Billing for iOS Subscriptions - Perplexity Help Center",
+      "primary_keyword": "billing for ios subscriptions perplexity help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/help-center/en/articles/10353015-billing-for-ios-subscriptions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-for-android-subscriptions-perplexity-help-center-04c41782c9c2",
+      "title": "Billing for Android Subscriptions - Perplexity Help Center",
+      "primary_keyword": "billing for android subscriptions perplexity help center",
+      "category": "ai-software",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.perplexity.ai/help-center/en/articles/10353020-billing-for-android-subscriptions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-vs-monthly-billing-choosing-effective-paddle-7d081a51d1f1",
+      "title": "Annual vs Monthly Billing: Choosing Effective ... - Paddle",
+      "primary_keyword": "annual vs monthly billing choosing effective paddle",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/annual-vs-monthly-billing"
+      ],
+      "official_source_urls": [
+        "https://www.paddle.com/blog/annual-vs-monthly-billing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "annual-vs-monthly-subscription-plans-for-b2b-393b34d6b027",
+      "title": "Annual vs Monthly Subscription Plans for B2B",
+      "primary_keyword": "annual vs monthly subscription plans for b2b",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zuora.com/resource/annual-vs-monthly-subscription-plans-for-b2b/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "set-up-recurring-charges-with-annual-list-price-zuora-911c8e4ab56c",
+      "title": "Set up recurring charges with annual list price | Zuora ...",
+      "primary_keyword": "set up recurring charges with annual list price zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/set-up-zuora-billing/build-product-and-prices/set-up-recurring-charges-with-annual-list-price"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-is-recurring-billing-how-it-works-zuora-cea3da2ef5f8",
+      "title": "What Is Recurring Billing? How It Works | Zuora",
+      "primary_keyword": "what is recurring billing how it works zuora",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zuora.com/glossary/recurring-billing/"
+      ],
+      "official_source_urls": [
+        "https://www.zuora.com/glossary/recurring-billing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "create-subscriptions-containing-charges-with-annual-prices-491df889843b",
+      "title": "Create subscriptions containing charges with annual prices ...",
+      "primary_keyword": "create subscriptions containing charges with annual prices",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.zuora.com/en/zuora-billing/set-up-zuora-billing/build-product-and-prices/set-up-recurring-charges-with-annual-list-price/annual-list-price-use-cases/create-subscriptions-containing-charges-with-annual-prices-and-specific-month-billing-periods-through-the-rest-api/create-subscriptions-containing-charges-with-annual-prices-and-specific-month-billing-periods"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "price-plan-schedule-togai-documentation-6943049e826b",
+      "title": "Price Plan Schedule - Togai documentation",
+      "primary_keyword": "price plan schedule togai documentation",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.togai.com/docs/price-plan-schedule"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "success-stories-with-usage-based-pricing-by-harini-eadf5a142ede",
+      "title": "Success stories with usage-based pricing - by Harini",
+      "primary_keyword": "success stories with usage based pricing by harini",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pricingvault.togai.com/p/success-stories-with-usage-based"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-your-slack-subscription-and-billing-details-slack-c093e480f973",
+      "title": "Manage your Slack subscription and billing details | Slack",
+      "primary_keyword": "manage your slack subscription and billing details slack",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/intl/en-gb/help/articles/218915087-Manage-your-Slack-subscription-and-billing-details"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-your-slack-plan-and-billing-detailsslack-s-fair-billing-policyc-7177486645dd",
+      "title": "Manage your Slack plan and billing detailsSlack's Fair Billing PolicyChange or cancel your paid Slack planPro Plan | SlackFAQ: Updates to Slack’s active user calculation | SlackThe difference between inactive and deactivated billing ...",
+      "primary_keyword": "manage your slack plan and billing detailsslack s fair billing policychange or",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/help/articles/218915087-Manage-your-Slack-plan-and-billing-details"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "the-difference-between-inactive-and-deactivated-billing-93947cf20aac",
+      "title": "The difference between inactive and deactivated billing ...",
+      "primary_keyword": "the difference between inactive and deactivated billing",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:16.034611+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://slack.com/help/articles/49001792038803-The-difference-between-inactive-and-deactivated-billing-status"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-upgrade-monthly-billing-to-a-yearly-subscription-3e812cd4c362",
+      "title": "How to upgrade monthly billing to a yearly subscription",
+      "primary_keyword": "how to upgrade monthly billing to a yearly subscription",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/ask-the-community-7/how-to-upgrade-monthly-billing-to-a-yearly-subscription-45976"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "manage-billing-on-the-organization-and-enterprise-plans-figma-2ef66220ca2e",
+      "title": "Manage billing on the Organization and Enterprise plans - Figma",
+      "primary_keyword": "manage billing on the organization and enterprise plans figma",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://help.figma.com/hc/en-us/articles/360040328293-Manage-billing-on-the-Organization-and-Enterprise-plans"
+      ],
+      "official_source_urls": [
+        "https://help.figma.com/hc/en-us/articles/360040328293-Manage-billing-on-the-Organization-and-Enterprise-plans"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "how-to-switch-billing-from-monthy-to-annual-figma-forum-8ecc01166858",
+      "title": "How to switch billing from Monthy to Annual? | Figma Forum",
+      "primary_keyword": "how to switch billing from monthy to annual figma forum",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://forum.figma.com/ask-the-community-7/how-to-switch-billing-from-monthy-to-annual-22945"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-payments-and-plans-canva-help-center-ce054afa864b",
+      "title": "Billing, payments, and plans - Canva Help Center",
+      "primary_keyword": "billing payments and plans canva help center",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/biling-payment-plans/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-plan-billing-frequency-canva-help-center-a8adc629e5e1",
+      "title": "Change plan billing frequency - Canva Help Center",
+      "primary_keyword": "change plan billing frequency canva help center",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/switch-pro-subscription/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "billing-and-plan-management-canva-help-center-82225216b257",
+      "title": "Billing and plan management - Canva Help Center",
+      "primary_keyword": "billing and plan management canva help center",
+      "category": "documents-collaboration",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.canva.com/help/billing-plan-management/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "subscription-billing-automation-2026-how-it-works-billing-e31710c9bd37",
+      "title": "Subscription Billing Automation (2026): How It Works, Billing ...",
+      "primary_keyword": "subscription billing automation 2026 how it works billing",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.shopify.com/blog/subscription-billing-automation"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-do-you-change-billing-period-to-monthly-instead-of-annual-84f2d5981084",
+      "title": "How do you change billing period to monthly instead of annual?",
+      "primary_keyword": "how do you change billing period to monthly instead of annual",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.shopify.com/t/how-do-you-change-billing-period-to-monthly-instead-of-annual/17773"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "shopify-help-center-managing-shopify-billing-c9da91a7507c",
+      "title": "Shopify Help Center | Managing Shopify billing",
+      "primary_keyword": "shopify help center managing shopify billing",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.shopify.com/en/manual/your-account/manage-billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "recurring-billing-subscriptions-bigcommerce-69338f702dba",
+      "title": "Recurring Billing & Subscriptions - BigCommerce",
+      "primary_keyword": "recurring billing subscriptions bigcommerce",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.bigcommerce.com/apps/categories/payments-security/recurring-billing-subscriptions/"
+      ],
+      "official_source_urls": [
+        "https://www.bigcommerce.com/apps/categories/payments-security/recurring-billing-subscriptions/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "recurring-billing-865145c2d9d6",
+      "title": "Recurring Billing",
+      "primary_keyword": "recurring billing",
+      "category": "commerce",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.bigcommerce.com/s/article/Setting-up-Recurring-Billing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "change-your-billing-plan-in-quickbooks-online-payroll-609fea832e05",
+      "title": "Change your billing plan in QuickBooks Online Payroll",
+      "primary_keyword": "change your billing plan in quickbooks online payroll",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/payment-methods/change-billing-plan-quickbooks-online-payroll/L5fS3hhUv_US_en_US"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "microsoft-365-exchange-compare-plans-and-pricing-f91305c8ca25",
+      "title": "Microsoft 365 Exchange: Compare Plans and Pricing",
+      "primary_keyword": "microsoft 365 exchange compare plans and pricing",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/exchange/exchange-online-business-plans-and-pricing"
+      ],
+      "official_source_urls": [
+        "https://www.microsoft.com/en-us/microsoft-365/exchange/exchange-online-business-plans-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "changing-microsoft-365-billing-frequency-from-monthly-to-199d864972dc",
+      "title": "Changing Microsoft 365 billing frequency from monthly to ...",
+      "primary_keyword": "changing microsoft 365 billing frequency from monthly to",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://techcommunity.microsoft.com/discussions/admincenter/changing-microsoft-365-billing-frequency-from-monthly-to-yearly-unexpectedly-inc/4560405"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "turn-recurring-billing-on-or-off-for-a-microsoft-subscription-3980ff3e380c",
+      "title": "Turn recurring billing on or off for a Microsoft subscription",
+      "primary_keyword": "turn recurring billing on or off for a microsoft subscription",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.microsoft.com/en-us/accounts-billing/subscriptions/turn-recurring-billing-on-or-off-for-a-microsoft-subscription"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "annual-monthly-price-increase-per-1st-of-april-2025-5b4a0f57edc1",
+      "title": "Annual/monthly price increase per 1st of April 2025 ...",
+      "primary_keyword": "annual monthly price increase per 1st of april 2025",
+      "category": "industry-specific",
+      "discovered_at": "2026-12-29T01:05:22.618193+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://techcommunity.microsoft.com/discussions/cloudservicesproviderspartners/annualmonthly-price-increase-per-1st-of-april-2025/4293528"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
