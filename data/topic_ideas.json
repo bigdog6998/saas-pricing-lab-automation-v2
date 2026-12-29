@@ -19462,6 +19462,51 @@
         "https://www.zoho.com/commerce/pricing.html"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "growing-pricing-plan-details-xero-us-b0ba05ba8b16",
+      "title": "Growing Pricing Plan Details | Xero US",
+      "primary_keyword": "growing pricing plan details xero us",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T16:37:17.978962+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/us/pricing-plans/growing/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/us/pricing-plans/growing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "pricing-fees-for-stripe-accounts-xero-us-2b56a7f5b6e9",
+      "title": "Pricing & fees for Stripe accounts - Xero US",
+      "primary_keyword": "pricing fees for stripe accounts xero us",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T16:37:17.978962+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/us/pricing-plans/pricing-and-fees-for-stripe/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/us/pricing-plans/pricing-and-fees-for-stripe/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "partner-pricing-update-xero-us-28af2ba6e35e",
+      "title": "Partner pricing update | Xero US",
+      "primary_keyword": "partner pricing update xero us",
+      "category": "finance-operations",
+      "discovered_at": "2026-12-29T16:37:17.978962+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.xero.com/us/pricing-plans/partner-update/"
+      ],
+      "official_source_urls": [
+        "https://www.xero.com/us/pricing-plans/partner-update/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
