@@ -25,7 +25,7 @@ from scripts.verify_topic_ideas import _matching_vendor_terms, _relevance_checke
 CATALOG_PATH = Path("data/topic_ideas.json")
 AUDIT_PATH = Path("data/topic_idea_audit.json")
 OUTPUT_PATH = Path("artifacts/free_vendor_pricing_repair.json")
-MAX_BATCH_SIZE = 60
+MAX_BATCH_SIZE = 100
 SEARCH_BACKENDS = ("brave", "duckduckgo", "startpage")
 SEARCH_COOLDOWN = timedelta(days=7)
 ERROR_RETRY_COOLDOWN = timedelta(hours=6)
