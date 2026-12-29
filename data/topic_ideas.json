@@ -4235,12 +4235,14 @@
       "primary_keyword": "loom pricing start recording for free loom",
       "category": "design-content",
       "discovered_at": "2026-12-26T01:48:03.638099+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.loom.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.loom.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "complete-guide-to-loom-features-pricing-and-how-to-get-the-7bd0533d95dc",
@@ -4628,12 +4630,14 @@
       "primary_keyword": "rudderstack plans comparison guide rudderstack docs",
       "category": "data-integration",
       "discovered_at": "2026-12-26T06:52:41.669012+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.rudderstack.com/docs/dashboard-guides/billings-plans/plan-comparison/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.rudderstack.com/docs/dashboard-guides/billings-plans/plan-comparison/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "the-ultimate-guide-to-snowflake-pricing-rudderstack-com-cb0a79c45919",
@@ -18047,6 +18051,19 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://visualstudio.microsoft.com/vs/pricing/?tab=paid-subscriptions"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "control-your-aws-costs-control-your-aws-costs-6894c285b4ee",
+      "title": "Control Your AWS Costs - Control Your AWS Costs",
+      "primary_keyword": "control your aws costs control your aws costs",
+      "category": "security-compliance",
+      "discovered_at": "2026-12-29T04:30:01.673041+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://docs.aws.amazon.com/hands-on/latest/control-your-costs-free-tier-budgets/control-your-costs-free-tier-budgets.html"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
