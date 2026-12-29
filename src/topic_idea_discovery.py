@@ -8,14 +8,20 @@ import hashlib
 import re
 from urllib.parse import urlsplit
 
-from .approved_sources import KNOWN_VENDOR_PUBLISHER_DOMAINS, source_domain, vendor_brand_terms
+from .approved_sources import (
+    KNOWN_VENDOR_PUBLISHER_DOMAINS,
+    source_domain,
+    vendor_brand_terms,
+)
 from .topic_idea_catalog import validate_idea
 
 
 MAX_QUERY_BATCH = 30
 MAX_SEARCH_RESULTS = 30
 MAX_EXPANDED_QUERY_COUNT = 1500
-NON_AUTHORITATIVE_HOST_LABELS = {"community", "forum", "forums", "jobs", "careers", "apply", "marketplace"}
+NON_AUTHORITATIVE_HOST_LABELS = {
+    "community", "forum", "forums", "jobs", "careers", "apply", "marketplace",
+}
 NON_AUTHORITATIVE_PATH_SEGMENTS = {
     "answers", "community", "forum", "forums", "questions", "discussions",
     "q-and-a", "q&a", "marketplace", "made-in-webflow", "tools", "showcase",
@@ -189,7 +195,8 @@ def _query_vendor_alias(query, candidate_url):
     except ValueError:
         return ""
     aliases = vendor_brand_terms(root)
-    query_text = " ".join(re.findall(r"[a-z0-9]+", query.casefold()))
+    query_without_site = query[:match.start()] + " " + query[match.end():]
+    query_text = " ".join(re.findall(r"[a-z0-9]+", query_without_site.casefold()))
     matched = sorted(
         (term for term in aliases if term and re.search(
             rf"(?<![a-z0-9]){re.escape(term.casefold())}(?![a-z0-9])", query_text
