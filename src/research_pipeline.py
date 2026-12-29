@@ -1741,6 +1741,7 @@ def research_official_source(
         f"Minimum evidence floor: {research_policy['minimum_sources']} high-quality source(s) "
         f"from {research_policy['minimum_domains']} publisher domain(s), including "
         f"{research_policy['minimum_independent_domains']} non-vendor publisher domain(s). "
+        f"Recommended coverage: {research_policy['recommended_sources']} sources. " 
         f"Discovery target: {research_policy['target_sources']} sources from "
         f"{research_policy['target_domains']} domains including "
         f"{research_policy['target_independent_domains']} non-vendor domains. Targets are search goals, "
