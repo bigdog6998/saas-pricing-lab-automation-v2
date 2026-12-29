@@ -20328,6 +20328,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "zoho-desk-pricing-plan-comparison-choose-your-perfect-fit-3dbc2a5ca616",
+      "title": "Zoho Desk pricing plan comparison - Choose your perfect fit",
+      "primary_keyword": "zoho desk pricing plan comparison choose your perfect fit",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T22:55:25.014801+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.zoho.com/desk/pricing-comparison.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
