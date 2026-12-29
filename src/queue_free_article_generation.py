@@ -1,0 +1,183 @@
+"""Queue-free topic generation connected to the full evidence-led article pipeline.
+
+A fresh topic is generated for each attempt. The existing research, evidence,
+fact-check, specialist review, repair, duplicate, and quality gates remain the
+single authority for article approval. This module never publishes to WordPress.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from urllib.parse import urlparse
+
+from google import genai
+
+from .gemini_retry import gemini_http_options
+from .lean_article_pipeline import (
+    _clean_json_response,
+    _generate,
+    build_topic_prompt,
+    extract_seed_domains,
+    load_seed_context,
+)
+from .official_sources import normalize_hostname, validate_source_url
+from .quality_checks import find_duplicate_articles
+from .source_discovery import validate_discovered_source_url
+
+
+FLASH_LITE_MODEL = "gemini-3.5-flash-lite"
+REQUIRED_TOPIC_FIELDS = (
+    "title",
+    "primary_keyword",
+    "research_prompt",
+    "vendor_name",
+    "source_url",
+)
+
+
+def generate_fresh_topic(
+    *,
+    existing_titles: list[str] | None = None,
+    seed_context: str | None = None,
+    api_key: str | None = None,
+) -> tuple[dict, list[str], str]:
+    """Generate and validate one fresh topic without drafting an article."""
+    titles = list(existing_titles or [])[-200:]
+    context = seed_context if seed_context is not None else load_seed_context()
+    key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
+    if not isinstance(key, str) or not key.strip():
+        raise RuntimeError("The existing GEMINI_API_KEY repository secret is required.")
+
+    seed_domains = extract_seed_domains(context)
+    client = genai.Client(
+        api_key=key.strip(),
+        http_options=gemini_http_options(),
+    )
+    try:
+        response_text, _ = _generate(
+            client,
+            build_topic_prompt(context, titles),
+            FLASH_LITE_MODEL,
+            FLASH_LITE_MODEL,
+        )
+    finally:
+        client.close()
+
+    topic = _clean_json_response(response_text)
+    if set(topic) != set(REQUIRED_TOPIC_FIELDS) or not all(
+        isinstance(topic.get(field), str) and topic[field].strip()
+        for field in REQUIRED_TOPIC_FIELDS
+    ):
+        raise ValueError("Generated topic is missing required fields.")
+    if len(topic["title"]) > 240 or len(topic["research_prompt"]) > 4000:
+        raise ValueError("Generated topic fields exceed their allowed size.")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9 .&'()+-]{1,100}", topic["vendor_name"], re.I):
+        raise ValueError("Generated vendor name is invalid.")
+
+    parsed = validate_discovered_source_url(topic["source_url"])
+    validate_source_url(topic["source_url"], set(seed_domains))
+    domain = normalize_hostname(parsed.hostname)
+    if not any(domain == item or domain.endswith("." + item) for item in seed_domains):
+        raise ValueError("Generated source URL is outside the configured vendor domains.")
+    return topic, seed_domains, domain
+
+
+def _stable_topic_id(title: str) -> str:
+    """Use a deterministic safe ID so interrupted work can resume its checkpoint."""
+    digest = hashlib.sha256(title.strip().casefold().encode("utf-8")).hexdigest()[:32]
+    return "fresh-" + digest
+
+
+def generate_verified_article(
+    *,
+    existing_titles: list[str] | None = None,
+    existing_articles: list[dict] | None = None,
+    seed_context: str | None = None,
+    api_key: str | None = None,
+    progress_path=None,
+    word_target: int = 2200,
+) -> dict:
+    """Generate a topic, then run it through the complete existing article pipeline.
+
+    The returned article is accepted only when every existing quality gate
+    passes. The pipeline stores its own local checkpoint; no WordPress write
+    or scheduling action is performed here.
+    """
+    topic, approved_domains, source_domain = generate_fresh_topic(
+        existing_titles=existing_titles,
+        seed_context=seed_context,
+        api_key=api_key,
+    )
+
+    from .article_pipeline import create_article
+
+    vendor_domain = next(
+        (
+            item for item in approved_domains
+            if source_domain == item or source_domain.endswith("." + item)
+        ),
+        None,
+    )
+    kwargs = {
+        "topic_id": _stable_topic_id(topic["title"]),
+        "title": topic["title"].strip(),
+        "research_prompt": topic["research_prompt"].strip(),
+        "source_url": topic["source_url"].strip(),
+        "approved_domains": approved_domains,
+        "primary_keyword": topic["primary_keyword"].strip(),
+        "word_target": word_target,
+        "vendor_domains": [vendor_domain] if vendor_domain else [],
+    }
+    if progress_path is not None:
+        kwargs["progress_path"] = progress_path
+
+    result = create_article(**kwargs)
+    if not isinstance(result, dict):
+        raise ValueError("The full article pipeline returned an invalid result.")
+    quality = result.get("quality")
+    article_record = result.get("article")
+    article_text = article_record.get("article") if isinstance(article_record, dict) else None
+    if not isinstance(quality, dict) or quality.get("passed") is not True:
+        raise ValueError("The full evidence-led article pipeline did not approve this article.")
+    if not isinstance(article_text, str) or not article_text.strip():
+        raise ValueError("The full article pipeline returned no article text.")
+
+    batch_corpus = []
+    for index, record in enumerate(existing_articles or [], start=1):
+        if not isinstance(record, dict):
+            continue
+        prior_text = record.get("article") or record.get("content")
+        if not isinstance(prior_text, str) or not prior_text.strip():
+            continue
+        prior_id = record.get("topic_id") or record.get("article_id") or f"batch-item-{index}"
+        batch_corpus.append({"topic_id": str(prior_id), "article": prior_text})
+    batch_duplicates = find_duplicate_articles(article_text, batch_corpus)
+    if batch_duplicates:
+        raise ValueError(
+            "Generated article duplicates existing batch content: "
+            + ", ".join(batch_duplicates[:10])
+        )
+
+    research = result.get("research") if isinstance(result.get("research"), dict) else {}
+    return {
+        "topic": {
+            **topic,
+            "title": result.get("title", topic["title"]),
+        },
+        "article": article_text,
+        "quality": quality,
+        "research": research,
+        "source": {
+            "source_urls": research.get("source_urls", []),
+            "source_count": len(research.get("sources", [])),
+        },
+        "models": {
+            "topic": FLASH_LITE_MODEL,
+            "research": research.get("model_config", {}),
+            "writer": article_record.get("model") if isinstance(article_record, dict) else None,
+        },
+        "published": False,
+        "wordpress_written": False,
+        "pipeline": "full_evidence_led_article_pipeline",
+    }
