@@ -2089,12 +2089,14 @@
       "primary_keyword": "bamboohr vs rippling pricing features reviews",
       "category": "hr-payroll-recruiting",
       "discovered_at": "2026-12-26T01:07:34.274310+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.bamboohr.com/why-bamboohr/compare/rippling"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.bamboohr.com/why-bamboohr/compare/rippling"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "saas-vs-on-premise-licensing-the-real-cost-for-distributed-b0ac40d837eb",
