@@ -511,12 +511,14 @@
       "primary_keyword": "pricing comparison zoho subscriptions",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-25T22:59:47.374714+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.zoho.com/us/subscriptions/pricing-comparison.html"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.zoho.com/us/subscriptions/pricing-comparison.html"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pricing-plans-comparison-zoho-billing-a31280974d38",
@@ -17691,6 +17693,155 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.perplexity.ai/finance/FBY"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "google-cloud-support-demystifying-2026-plans-and-pricing-7a2f1732a977",
+      "title": "Google Cloud Support: Demystifying 2026 Plans and Pricing",
+      "primary_keyword": "google cloud support demystifying 2026 plans and pricing",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T04:11:19.746039+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.digitalocean.com/resources/articles/google-cloud-support"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "clientsuccess-seat-license-limits-clientsuccess-help-center-16e47b1e113c",
+      "title": "ClientSuccess Seat (License) Limits | ClientSuccess Help Center",
+      "primary_keyword": "clientsuccess seat license limits clientsuccess help center",
+      "category": "customer-success",
+      "discovered_at": "2026-12-29T04:11:33.050048+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.clientsuccess.com/en/articles/12833760-clientsuccess-seat-license-limits"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "what-zendesk-pricing-will-really-cost-you-and-is-it-worth-it-dd95252e8bec",
+      "title": "What Zendesk Pricing Will Really Cost You And Is It Worth It?",
+      "primary_keyword": "what zendesk pricing will really cost you and is it worth it",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T04:11:58.547475+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gorgias.com/blog/zendesk-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "freshdesk-review-customer-service-software-and-pricing-tidio-628ba5a2fbdf",
+      "title": "Freshdesk Review: Customer Service Software and Pricing - Tidio",
+      "primary_keyword": "freshdesk review customer service software and pricing tidio",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T04:11:58.547475+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.tidio.com/blog/freshdesk-review/"
+      ],
+      "official_source_urls": [
+        "https://www.tidio.com/blog/freshdesk-review/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "call-center-cost-reduction-how-ai-cuts-the-biggest-line-item-164a88da8fdc",
+      "title": "Call Center Cost Reduction: How AI Cuts the Biggest Line Item ...",
+      "primary_keyword": "call center cost reduction how ai cuts the biggest line item",
+      "category": "support-tools",
+      "discovered_at": "2026-12-29T04:11:58.547475+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://crisp.chat/en/blog/call-center-cost-reduction/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "gitlab-enterprise-edition-price-change-255c98a5897d",
+      "title": "GitLab Enterprise Edition price change",
+      "primary_keyword": "gitlab enterprise edition price change",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://about.gitlab.com/blog/gitlab-enterprise-edition-price-change/"
+      ],
+      "official_source_urls": [
+        "https://about.gitlab.com/blog/gitlab-enterprise-edition-price-change/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "billing-for-seat-overages-gitlab-docs-25ea09746258",
+      "title": "Billing for seat overages | GitLab Docs",
+      "primary_keyword": "billing for seat overages gitlab docs",
+      "category": "security-devops",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://docs.gitlab.com/subscriptions/quarterly_reconciliation/"
+      ],
+      "official_source_urls": [
+        "https://docs.gitlab.com/subscriptions/quarterly_reconciliation/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "discount-pricing-its-strategies-practical-examples-20cb6f01e521",
+      "title": "Discount Pricing: Its Strategies & Practical Examples",
+      "primary_keyword": "discount pricing its strategies practical examples",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://blog.hubspot.com/sales/when-you-should-shouldnt-give-prospects-discounts"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "salesforce-introduces-new-flexible-agentforce-pricing-94c32816f86d",
+      "title": "Salesforce Introduces New Flexible Agentforce Pricing ...",
+      "primary_keyword": "salesforce introduces new flexible agentforce pricing",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/news/press-releases/2025/05/15/agentforce-flexible-pricing-news/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-strategy-guide-benefits-types-and-strategies-be858d4c93da",
+      "title": "Pricing Strategy Guide: Benefits, Types, and Strategies",
+      "primary_keyword": "pricing strategy guide benefits types and strategies",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/revenue-lifecycle-management/pricing-strategies/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "10-common-pricing-models-types-strategies-and-how-to-825b859e150e",
+      "title": "10 Common Pricing Models: Types, Strategies, and How to ...",
+      "primary_keyword": "10 common pricing models types strategies and how to",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T04:12:06.174006+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/sales/revenue-lifecycle-management/pricing-models/"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
