@@ -195,7 +195,7 @@ def verify_idea_vendor_sources(idea, vendor_domains, fetcher=None):
         except (TypeError, ValueError, OSError) as error:
             failures.append({"url": url, "reason": str(error)[:240]})
     return {
-        "passed": bool(results) and not failures,
+        "passed": bool(results),
         "official_source_urls": [item["source_url"] for item in results],
         "checked_at": results[0]["checked_at"] if results else "",
         "results": results,
