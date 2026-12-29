@@ -19223,6 +19223,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "agency-program-pricing-activecampaign-help-center-7d301eb1d256",
+      "title": "Agency Program pricing - ActiveCampaign Help Center",
+      "primary_keyword": "agency program pricing activecampaign help center",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T08:53:44.719912+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://help.activecampaign.com/hc/en-us/articles/115001351324-Agency-Program-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
