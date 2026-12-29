@@ -16104,12 +16104,14 @@
       "primary_keyword": "nitro pro review pricing features pros cons pandadoc",
       "category": "legal-contracts",
       "discovered_at": "2026-12-29T00:55:16.999733+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.pandadoc.com/blog/nitro-review/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.pandadoc.com/blog/nitro-review/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "mysql-pricing-explained-costs-plans-options-d0e6490c0abe",
@@ -18930,6 +18932,19 @@
       "status": "needs_sources",
       "candidate_source_urls": [
         "https://www.thinkific.com/blog/pricing-online-courses/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "understand-billing-for-marketplace-apps-atlassian-support-9258ecd5d58e",
+      "title": "Understand billing for Marketplace apps - Atlassian Support",
+      "primary_keyword": "understand billing for marketplace apps atlassian support",
+      "category": "work-management",
+      "discovered_at": "2026-12-29T07:00:59.798851+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.atlassian.com/subscriptions-and-billing/docs/understand-billing-for-cloud-apps/"
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
