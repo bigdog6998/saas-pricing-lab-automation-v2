@@ -165,3 +165,32 @@ def test_quality_check_warns_instead_of_rejecting_concise_articles_for_length_or
     assert report["passed"] is True
     assert any("Concise article" in warning for warning in report["warnings"])
     assert any("H2 headings" in warning for warning in report["warnings"])
+
+def test_quality_check_accepts_price_ranges_when_both_endpoints_are_in_source():
+    article = _article() + (
+        "\\n\\nThe published price range is $29–$99 per month, "
+        "depending on the selected plan."
+    )
+    source = (
+        "Acme pricing page lists plans from $29 to $99 per month, "
+        "depending on the selected plan."
+    )
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
+
+
+def test_quality_check_accepts_starting_price_when_source_supports_the_amount():
+    article = _article() + (
+        "\\n\\nThe service starts at $29 per month; the actual price may be "
+        "higher depending on plan selection and billing terms."
+    )
+    source = (
+        "Acme pricing page states that the service starts at $29 per month. "
+        "Actual pricing varies by selected plan."
+    )
+    report = lean.validate_lean_article(
+        article, "Acme Software Pricing Guide", "Acme pricing", source, []
+    )
+    assert report["passed"] is True
