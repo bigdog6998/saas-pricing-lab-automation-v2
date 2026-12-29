@@ -15328,6 +15328,136 @@
         "https://www.shopify.com/pricing"
       ],
       "status_reason": "Grounded search candidate was fetched from the curated vendor domain, identified the vendor, matched topic terms, and passed deterministic pricing-content checks."
+    },
+    {
+      "idea_id": "optimal-timing-for-price-discussions-in-sales-calls-gong-labs-384ccc9e5a8d",
+      "title": "Optimal Timing for Price Discussions in Sales Calls | Gong Labs",
+      "primary_keyword": "optimal timing for price discussions in sales calls gong labs",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-29T00:11:56.448517+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.gong.io/blog/data-reveals-the-best-time-to-talk-price-and-budget"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "apollo-pricing-2027-plans-credits-and-hidden-costs-d7900db51aca",
+      "title": "Apollo Pricing 2027: Plans, Credits and Hidden Costs",
+      "primary_keyword": "apollo pricing 2027 plans credits and hidden costs",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-29T00:11:56.448517+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://pipeline.zoominfo.com/sales/apollo-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "glow-pricing-free-component-for-framer-58e75fcfcdd2",
+      "title": "Glow Pricing — Free Component for Framer",
+      "primary_keyword": "glow pricing free component for framer",
+      "category": "design-content",
+      "discovered_at": "2026-12-29T00:12:12.960681+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.framer.com/marketplace/components/glow-pricing/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "introducing-the-free-plan-fly-io-changelog-193217807cd5",
+      "title": "Introducing the Free plan · Fly.io Changelog",
+      "primary_keyword": "introducing the free plan fly io changelog",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T00:12:26.110694+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://fly.io/changelog/introducing-the-free-plan/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-plan-clarification-questions-help-fly-io-3b9b03b62a6b",
+      "title": "Free plan clarification - Questions / Help - Fly.io",
+      "primary_keyword": "free plan clarification questions help fly io",
+      "category": "cloud-infrastructure",
+      "discovered_at": "2026-12-29T00:12:26.110694+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.fly.io/t/free-plan-clarification/18661"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "can-i-add-a-free-trial-to-a-payment-plan-or-one-time-payment-82de1dae3b69",
+      "title": "Can I add a Free Trial to a Payment Plan or One-Time Payment?",
+      "primary_keyword": "can i add a free trial to a payment plan or one",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T00:13:44.450877+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.thinkific.com/hc/en-us/articles/360058883553-Can-I-add-a-Free-Trial-to-a-Payment-Plan-or-One-Time-Payment"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "free-plan-support-availability-changes-thinkific-a277baf2ebd1",
+      "title": "Free Plan Support Availability Changes - Thinkific",
+      "primary_keyword": "free plan support availability changes thinkific",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T00:13:44.450877+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.thinkific.com/hc/en-us/articles/13797907735575-Free-Plan-Support-Availability-Changes"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "update-your-thinkific-subscription-plan-0760587039ec",
+      "title": "Update Your Thinkific Subscription Plan",
+      "primary_keyword": "update your thinkific subscription plan",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T00:13:44.450877+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.thinkific.com/hc/en-us/articles/360030355254-Update-Your-Thinkific-Subscription-Plan"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-create-a-mini-course-6-steps-examples-and-pricing-cc7277dc7176",
+      "title": "How to create a mini course: 6 steps, examples, and pricing",
+      "primary_keyword": "how to create a mini course 6 steps examples and pricing",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T00:13:44.450877+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.teachable.com/blog/mini-course"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "about-path-licenses-360learning-support-d202c5dca113",
+      "title": "About path licenses – 360Learning Support",
+      "primary_keyword": "about path licenses 360learning support",
+      "category": "learning-management",
+      "discovered_at": "2026-12-29T00:13:44.450877+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://support.360learning.com/hc/en-us/articles/41484346016658-About-path-licenses"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
