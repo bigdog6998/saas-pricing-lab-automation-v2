@@ -19,10 +19,10 @@ on:
         type: number
         default: 1
       max_attempts:
-        description: "Maximum topic/article attempts (1-360). Defaults to three attempts per requested article."
+        description: "Maximum topic/article attempts (1-360). Use 0 for the automatic target × 3 limit."
         required: false
         type: number
-        default: 3
+        default: 0
 
 permissions:
   contents: read
@@ -73,8 +73,8 @@ jobs:
             echo "::error::Target articles must be an integer from 1 to 120."
             exit 1
           fi
-          if ! [[ "$MAX_ATTEMPTS" =~ ^[0-9]+$ ]] || [ "$MAX_ATTEMPTS" -lt 1 ] || [ "$MAX_ATTEMPTS" -gt 360 ]; then
-            echo "::error::Maximum attempts must be an integer from 1 to 360."
+          if ! [[ "$MAX_ATTEMPTS" =~ ^[0-9]+$ ]] || [ "$MAX_ATTEMPTS" -gt 360 ]; then
+            echo "::error::Maximum attempts must be 0 (automatic) or an integer up to 360."
             exit 1
           fi
           if [ "$PREFLIGHT_ONLY" = "true" ] && [ "$CONFIRM_PAID" = "true" ]; then
