@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: validated-topic-queue-proposal
@@ -25,6 +26,25 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Restore the latest saved production topic state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST_RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow 120-article-scheduled-release.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')"
+          if [ -z "$LATEST_RUN_ID" ] || [ "$LATEST_RUN_ID" = "null" ]; then
+            echo "::error::No prior 120-article release run was found; refusing to prepare a proposal without saved production state."
+            exit 1
+          fi
+          RESTORE_DIR="$(mktemp -d)"
+          gh run download "$LATEST_RUN_ID" --repo "$GITHUB_REPOSITORY" --name progress-state --dir "$RESTORE_DIR"
+          test -s "$RESTORE_DIR/progress.json"
+          test -s "$RESTORE_DIR/topics.json"
+          mkdir -p data
+          install -m 600 "$RESTORE_DIR/progress.json" data/progress.json
+          install -m 600 "$RESTORE_DIR/topics.json" data/topics.json
+          echo "Restored progress and topic registry from 120-article run $LATEST_RUN_ID."
 
       - name: Prepare review-only queue proposal
         run: python -m scripts.prepare_topic_queue_proposal
