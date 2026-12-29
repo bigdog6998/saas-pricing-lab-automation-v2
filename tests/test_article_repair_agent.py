@@ -1049,3 +1049,64 @@ def test_stable_sentence_id_resolves_second_canonical_span_when_model_formatting
     )
     assert revised == "# Draft\n\nRepeated sentence.\n\nCorrected second occurrence."
     assert count == 1
+
+
+
+def test_stable_sentence_id_uses_article_position_not_actionable_finding_number():
+    from src.article_repair_agent import _apply_repair_patches
+    from src.evidence_assistant import article_sentences, sentence_identity
+
+    article = (
+        "# Draft\n\n"
+        "A supported introduction.\n\n"
+        "Another supported detail.\n\n"
+        "The unsupported price claim is $200 monthly."
+    )
+    items = article_sentences(article)
+    target = items[2]
+    sentence_id = sentence_identity(3, target)
+
+    revised, count = _apply_repair_patches(
+        article,
+        {"patches": [{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "original_text": target,
+            "replacement_text": "The supplied evidence does not establish this price.",
+            "reason": "The stable sentence ID identifies the third article sentence.",
+        }]},
+        actionable_findings=[{
+            "finding_number": 1,
+            "sentence_id": sentence_id,
+            "verdict": "unsupported",
+            "sentence": target,
+        }],
+    )
+
+    assert revised.endswith("The supplied evidence does not establish this price.")
+    assert "A supported introduction." in revised
+    assert "Another supported detail." in revised
+    assert count == 1
+
+
+def test_stable_sentence_id_rejects_digest_mismatch():
+    from src.article_repair_agent import _apply_repair_patches
+
+    article = "# Draft\n\nThe unsupported claim."
+    with pytest.raises(ValueError, match="does not match the original article"):
+        _apply_repair_patches(
+            article,
+            {"patches": [{
+                "finding_number": 1,
+                "sentence_id": "sentence-00001-000000000000",
+                "original_text": "The unsupported claim.",
+                "replacement_text": "A safe correction.",
+                "reason": "The source does not support this claim.",
+            }]},
+            actionable_findings=[{
+                "finding_number": 1,
+                "sentence_id": "sentence-00001-000000000000",
+                "verdict": "unsupported",
+                "sentence": "The unsupported claim.",
+            }],
+        )

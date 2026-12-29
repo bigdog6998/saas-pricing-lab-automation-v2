@@ -10,7 +10,7 @@ import re
 
 from google import genai
 
-from .evidence_assistant import article_sentences
+from .evidence_assistant import article_sentences, sentence_identity
 from .gemini_retry import (
     GeminiConfigurationError,
     gemini_http_options,
@@ -385,10 +385,24 @@ def _apply_repair_patches(
                 cursor = position + len(span_text)
             if supplied_sentence_id:
                 article_items = article_sentences(article)
-                if finding_number > len(article_items):
-                    raise ValueError("Repair patch sentence number is outside the original article.")
+                sentence_id_match = re.fullmatch(
+                    r"sentence-(\d{5})-([0-9a-f]{12})",
+                    supplied_sentence_id,
+                )
+                if not sentence_id_match:
+                    raise ValueError("Repair patch stable sentence ID is malformed.")
+                sentence_position = int(sentence_id_match.group(1))
+                if sentence_position > len(article_items):
+                    raise ValueError("Repair patch sentence ID is outside the original article.")
+                if sentence_identity(
+                    sentence_position, article_items[sentence_position - 1]
+                ) != supplied_sentence_id:
+                    raise ValueError("Repair patch stable sentence ID does not match the original article.")
+                # finding_number indexes the actionable findings, not the
+                # original article. Use the position encoded in the stable ID
+                # to locate repeated sentence text in the article.
                 occurrence = sum(
-                    1 for sentence in article_items[:matched_number]
+                    1 for sentence in article_items[:sentence_position]
                     if _normalise_repair_target(sentence) == target_normalized
                 ) - 1
             else:
