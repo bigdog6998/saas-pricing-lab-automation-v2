@@ -18964,6 +18964,47 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "field-service-and-operations-pricing-salesforce-0d6486f389a4",
+      "title": "Field Service and Operations Pricing - Salesforce",
+      "primary_keyword": "field service and operations pricing salesforce",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T07:40:20.792762+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.salesforce.com/service/field-service-management/pricing/"
+      ],
+      "official_source_urls": [
+        "https://www.salesforce.com/service/field-service-management/pricing/?bc=OTH"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "enterprise-licensing-adobe-legal-6ec29801a5aa",
+      "title": "Enterprise Licensing | Adobe Legal",
+      "primary_keyword": "enterprise licensing adobe legal",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T07:42:06.541168+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.adobe.com/legal/agreement/enterprise-licensing.html"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "number-of-seats-for-each-adobe-license-community-0b07f953444d",
+      "title": "Number of Seats for Each Adobe License | Community",
+      "primary_keyword": "number of seats for each adobe license community",
+      "category": "marketing",
+      "discovered_at": "2026-12-29T07:42:06.541168+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://community.adobe.com/questions-624/number-of-seats-for-each-adobe-license-682834"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
