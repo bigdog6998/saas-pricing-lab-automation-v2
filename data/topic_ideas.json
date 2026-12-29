@@ -7737,12 +7737,14 @@
       "primary_keyword": "zapier official automation pricing tasks and limits",
       "category": "vendor-pricing",
       "discovered_at": "2026-12-28T11:59:09.232928+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://zapier.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://zapier.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "twilio-sendgrid-email-pricing-76a019cdbd4f",
@@ -7793,12 +7795,14 @@
       "primary_keyword": "intercom customer service pricing",
       "category": "customer-support",
       "discovered_at": "2026-12-28T11:59:14.251182+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://intercom.com/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.intercom.com/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "freshsales-suite-pricing-plans-freshsales-suite-freshworks-2aa131d5abb8",
@@ -8617,12 +8621,14 @@
       "primary_keyword": "vercel functions pricing with fluid compute",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/functions/usage-and-pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/functions/usage-and-pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "vercel-services-pricing-and-limits-vercel-documentation-72684d690901",
@@ -8630,12 +8636,14 @@
       "primary_keyword": "vercel services pricing and limits vercel documentation",
       "category": "developer-tools",
       "discovered_at": "2026-12-28T12:05:40.780109+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://vercel.com/docs/services/pricing"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://vercel.com/docs/services/pricing"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "pro-vs-free-plan-comparison-netlify-62ea4be0fde6",
@@ -10325,12 +10333,14 @@
       "primary_keyword": "mixpanel pricing find your plan get started mixpanel",
       "category": "analytics-data",
       "discovered_at": "2026-12-28T19:21:35.514831+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://mixpanel.com/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://mixpanel.com/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "free-tier-pricing-get-more-observability-for-less-new-relic-00df0f0118b8",
@@ -11211,12 +11221,14 @@
       "primary_keyword": "freshdesk omni customer support software pricing plans",
       "category": "customer-support",
       "discovered_at": "2026-12-28T19:41:24.952736+00:00",
-      "status": "needs_sources",
+      "status": "validated",
       "candidate_source_urls": [
         "https://www.freshworks.com/freshdesk/omni/pricing/"
       ],
-      "official_source_urls": [],
-      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+      "official_source_urls": [
+        "https://www.freshworks.com/freshdesk/omni/pricing/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     },
     {
       "idea_id": "confused-by-servicenow-licensing-servicenow-community-cae35024bef2",
@@ -20135,6 +20147,51 @@
       ],
       "official_source_urls": [
         "https://www.freshworks.com/freshdesk/free-vs-paid-full-comparison/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "clay-vs-zoominfo-2027-data-pricing-how-to-use-both-8bad1ae20dc6",
+      "title": "Clay vs ZoomInfo (2027): Data, Pricing & How to Use Both",
+      "primary_keyword": "clay vs zoominfo 2027 data pricing how to use both",
+      "category": "sales-enablement",
+      "discovered_at": "2026-12-29T21:59:38.881665+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoominfo.com/compare/clay-vs-zoominfo"
+      ],
+      "official_source_urls": [
+        "https://www.zoominfo.com/compare/clay-vs-zoominfo"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "docusign-esignature-free-trial-faqs-92c476d1bdfb",
+      "title": "Docusign eSignature Free Trial FAQs",
+      "primary_keyword": "docusign esignature free trial faqs",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T21:59:38.881665+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.docusign.com/blog/docusign-esignature-free-trial-faqs"
+      ],
+      "official_source_urls": [
+        "https://www.docusign.com/blog/docusign-esignature-free-trial-faqs"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "a-guide-to-your-docusign-free-trial-4a13da4bda23",
+      "title": "A Guide to Your Docusign Free Trial",
+      "primary_keyword": "a guide to your docusign free trial",
+      "category": "legal-contracts",
+      "discovered_at": "2026-12-29T21:59:38.881665+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.docusign.com/blog/guide-to-your-docusign-esignature-free-trial"
+      ],
+      "official_source_urls": [
+        "https://www.docusign.com/blog/guide-to-your-docusign-esignature-free-trial"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
