@@ -19195,6 +19195,21 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "pricing-plan-comparison-zoho-expense-2a9452f12ecb",
+      "title": "Pricing plan comparison | Zoho Expense",
+      "primary_keyword": "pricing plan comparison zoho expense",
+      "category": "vendor-pricing",
+      "discovered_at": "2026-12-29T08:16:53.348473+00:00",
+      "status": "validated",
+      "candidate_source_urls": [
+        "https://www.zoho.com/us/expense/pricing-comparison/"
+      ],
+      "official_source_urls": [
+        "https://www.zoho.com/us/expense/pricing-comparison/"
+      ],
+      "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
     }
   ]
 }
