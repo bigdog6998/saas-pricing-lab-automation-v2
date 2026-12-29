@@ -1,7 +1,6 @@
 """Run one bounded, keyless web-discovery pass and persist inert ideas only."""
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor
 import re
 import tempfile
 from datetime import datetime, timezone
@@ -25,7 +24,6 @@ STATE_PATH = Path("data/topic_idea_discovery_state.json")
 QUERY_BATCH_SIZE = 8
 RESULTS_PER_QUERY = 8
 MAX_RESULTS_PER_PASS = 64
-MAX_PARALLEL_SEARCH_WORKERS = 4
 
 
 def _read_json(path, default):
@@ -64,22 +62,13 @@ def _matches_site_seed_domain(candidate_url, query):
     match = re.search(r"(?:^|\s)site:([^\s]+)", query, flags=re.IGNORECASE)
     if not match:
         return True
-    site_target = match.group(1).strip().rstrip("/")
-    expected_host, separator, expected_path = site_target.partition("/")
-    expected_host = expected_host.casefold().rstrip(".")
-    expected_path = ("/" + expected_path.strip("/")).casefold() if separator else ""
+    expected_host = match.group(1).split("/", 1)[0].casefold().rstrip(".")
     if expected_host.startswith("www."):
         expected_host = expected_host[4:]
     actual_host = (urlparse(candidate_url).hostname or "").casefold().rstrip(".")
     if actual_host.startswith("www."):
         actual_host = actual_host[4:]
-    host_matches = actual_host == expected_host or actual_host.endswith("." + expected_host)
-    if not host_matches:
-        return False
-    if not expected_path:
-        return True
-    actual_path = (urlparse(candidate_url).path or "/").casefold().rstrip("/") or "/"
-    return actual_path == expected_path or actual_path.startswith(expected_path + "/")
+    return actual_host == expected_host or actual_host.endswith("." + expected_host)
 
 
 def _usable_result_url(result):
@@ -94,7 +83,7 @@ def _usable_result_url(result):
 
 def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
                         audit_path=AUDIT_PATH, state_path=STATE_PATH,
-                        discovered_at=None, searcher_factory=None):
+                        discovered_at=None):
     """Search one rotating batch, add inert ideas, and audit failures for retry after rotation."""
     seeds = seeds if seeds is not None else _read_json(SEEDS_PATH, {})
     state = _read_json(state_path, {"version": 1, "cursor": 0})
@@ -117,36 +106,14 @@ def run_discovery_batch(searcher, seeds=None, catalog_path=CATALOG_PATH,
     site_domain_rejections = 0
     curated_seed_index = _curated_pricing_seed_index(seeds)
 
-    prefetched_results = None
-    if searcher_factory is not None:
-        # Search is the only concurrent stage. Each task gets a fresh client;
-        # executor.map preserves query order, while all catalogue/audit/cursor
-        # mutations remain in this single writer thread.
-        def search_with_isolated_client(item):
-            try:
-                isolated_searcher = searcher_factory()
-                return isolated_searcher(item["query"])
-            except Exception as error:
-                # Preserve per-query failure handling in the single-writer loop.
-                return error
-
-        with ThreadPoolExecutor(max_workers=MAX_PARALLEL_SEARCH_WORKERS) as executor:
-            prefetched_results = list(executor.map(search_with_isolated_client, batch["queries"]))
-
-    for query_index, item in enumerate(batch["queries"]):
+    for item in batch["queries"]:
         remaining = MAX_RESULTS_PER_PASS - len(query_results)
         if remaining <= 0:
             break
         attempted_queries.append(item["query"])
         search_error = None
         try:
-            raw_results = (
-                prefetched_results[query_index]
-                if prefetched_results is not None
-                else searcher(item["query"])
-            )
-            if isinstance(raw_results, Exception):
-                raise raw_results
+            raw_results = searcher(item["query"])
             if not isinstance(raw_results, list):
                 raise ValueError("Search provider returned a non-list result.")
         except Exception as error:
@@ -430,10 +397,8 @@ def main():
 
     # Five primary engines plus a two-engine unscoped fallback × eight queries
     # × an eight-second timeout remains bounded within the multi-pass workflow.
-    result = run_discovery_batch(
-        searcher=None,
-        searcher_factory=lambda: make_ddgs_searcher(DDGS(timeout=8)),
-    )
+    client = DDGS(timeout=8)
+    result = run_discovery_batch(make_ddgs_searcher(client))
     print(json.dumps(result, indent=2))
     if result["no_usable_discovery_leads"]:
         raise SystemExit("No queries returned usable publisher URLs and no explicit curated pricing URLs were available; failures were recorded and the cursor advanced so other topics can be explored.")
