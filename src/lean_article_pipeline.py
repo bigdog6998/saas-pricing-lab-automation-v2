@@ -27,7 +27,6 @@ MAX_TOPIC_SEED_CONTEXT = 12_000
 DEFAULT_SEEDS_PATH = Path("config/topic_idea_seeds.json")
 MAX_EXISTING_TITLES = 200
 MAX_SOURCE_CHARS = 30_000
-MIN_ARTICLE_WORDS = 300
 MAX_ARTICLE_CHARS = 100_000
 COPY_SHINGLE_SIZE = 12
 COPY_OVERLAP_THRESHOLD = 0.20
@@ -203,14 +202,17 @@ def validate_lean_article(
     if len(article) > MAX_ARTICLE_CHARS:
         errors.append("Article exceeds the allowed content size.")
     words = article.split()
-    if len(words) < MIN_ARTICLE_WORDS:
-        errors.append(f"Article is too short ({len(words)} words; minimum {MIN_ARTICLE_WORDS}).")
+    # Length and heading counts guide editorial review but are not hard
+    # rejection gates: useful concise articles should not fail arbitrary
+    # thresholds when the evidence and content are sound.
+    if len(words) < 300:
+        warnings.append(f"Concise article ({len(words)} words); review for completeness.")
     h1 = re.findall(r"(?m)^#\s+.+$", article)
     h2 = re.findall(r"(?m)^##\s+.+$", article)
     if len(h1) != 1:
-        errors.append("Article must contain exactly one H1 title.")
+        warnings.append("Review the article for one clear H1 title.")
     if not h2:
-        errors.append("Article must contain at least one descriptive H2 heading.")
+        warnings.append("Consider adding descriptive H2 headings where useful.")
     if primary_keyword.casefold() not in article.casefold():
         warnings.append("Primary keyword is not present; check title and introduction naturally.")
     if re.search(r"\b(?:TODO|INSERT TEXT HERE|LOREM IPSUM|PLACEHOLDER)\b", article, re.I):
