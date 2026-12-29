@@ -390,18 +390,14 @@ def run_scheduled_release(
         registry_ids = set(topic_registry.get("topics", {}))
         progress_ids = set(progress_snapshot.get("topics", {}))
         invalid_ids = set(progress_snapshot.get("invalid_topics", {}))
-        selected = next(
-            (
-                job for job in jobs
-                if job["topic_id"] not in registry_ids
-                and job["topic_id"] not in progress_ids
-                and job["topic_id"] not in invalid_ids
-            ),
-            None,
-        )
-        if selected is None:
+        execution_jobs = [
+            job for job in jobs
+            if job["topic_id"] not in registry_ids
+            and job["topic_id"] not in progress_ids
+            and job["topic_id"] not in invalid_ids
+        ]
+        if not execution_jobs:
             raise RuntimeError("No unused validated idea is available for the one-article test.")
-        execution_jobs = [selected]
         raw_jobs = json.dumps(execution_jobs, ensure_ascii=False)
 
     if test_one_unused_idea:
@@ -683,6 +679,9 @@ def run_scheduled_release(
     if passing_count >= target_articles:
         result_state = "scheduled"
         stop_reason = None
+    elif test_one_unused_idea:
+        result_state = "stopped_queue_exhausted"
+        stop_reason = "no_unused_idea_passed_the_one_article_test"
     elif (
         accounting["ideas_unattempted_total"] > 0
         or accounting["ideas_in_progress_total"] > 0
