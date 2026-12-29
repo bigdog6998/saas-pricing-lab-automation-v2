@@ -15933,6 +15933,19 @@
         "https://developers.cloudflare.com/artifacts/platform/pricing/"
       ],
       "status_reason": "Fetched HTTPS page matched a curated vendor root, identified the vendor, matched multiple topic terms, and passed pricing-content checks."
+    },
+    {
+      "idea_id": "volume-discount-pricing-benefits-types-real-world-examples-4df5913a43c4",
+      "title": "Volume discount pricing: Benefits, types & real-world examples",
+      "primary_keyword": "volume discount pricing benefits types real world examples",
+      "category": "automation-integration",
+      "discovered_at": "2026-12-29T00:20:03.631556+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://www.paddle.com/blog/volume-discount-pricing"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
