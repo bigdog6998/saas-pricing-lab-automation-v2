@@ -42,6 +42,21 @@ def test_search_candidates_must_be_on_expected_vendor_domain():
     assert diagnostics
 
 
+def test_official_pricing_paths_are_probed_when_search_has_no_results():
+    searcher = FakeSearch([])
+    urls, diagnostics = _candidate_urls(searcher, {
+        "title": "HubSpot Marketing Hub pricing plans",
+        "primary_keyword": "hubspot pricing",
+    }, "hubspot.com")
+    assert urls == [
+        "https://hubspot.com/pricing",
+        "https://hubspot.com/plans",
+        "https://hubspot.com/pricing-and-packaging",
+    ]
+    assert diagnostics
+    assert len(searcher.calls) == 10
+
+
 def test_recent_search_history_is_read_from_append_only_audit():
     audit = {"events": [{"event": {
         "event_type": "idea_free_vendor_pricing_search",
