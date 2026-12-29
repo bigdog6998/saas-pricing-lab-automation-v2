@@ -20315,6 +20315,19 @@
       ],
       "official_source_urls": [],
       "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
+    },
+    {
+      "idea_id": "how-to-calculate-cogs-cost-of-goods-sold-churnzero-95972a54d6e4",
+      "title": "How to Calculate COGS (Cost of Goods Sold) - ChurnZero",
+      "primary_keyword": "how to calculate cogs cost of goods sold churnzero",
+      "category": "customer-success",
+      "discovered_at": "2026-12-29T22:43:39.745203+00:00",
+      "status": "needs_sources",
+      "candidate_source_urls": [
+        "https://churnzero.com/churnopedia/cost-of-goods-sold-cogs/"
+      ],
+      "official_source_urls": [],
+      "status_reason": "Previous source check did not meet the current authoritative vendor-source policy."
     }
   ]
 }
