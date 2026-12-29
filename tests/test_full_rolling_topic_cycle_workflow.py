@@ -14,6 +14,7 @@ def test_topic_fill_runs_continuously_with_one_minute_batch_cooldown():
     assert '- cron: "*/5 * * * *"' in workflow
     assert "timeout-minutes: 350" in workflow
     assert "DEADLINE" in workflow
+    assert 'if [ "$INITIAL_COUNT" -ge "$VALIDATED_IDEA_TARGET" ]; then' in workflow
     assert "while [ \"$(date +%s)\" -lt \"$DEADLINE\" ]; do" in workflow
     assert "for PASS in 1 2 3 4; do" in workflow
     assert "python -m scripts.discover_topic_ideas" in workflow
