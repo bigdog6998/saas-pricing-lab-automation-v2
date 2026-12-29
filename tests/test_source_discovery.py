@@ -6,9 +6,12 @@ from src import source_discovery
 
 @pytest.fixture(autouse=True)
 def legacy_single_domain_discovery(monkeypatch):
-    # Focused legacy tests exercise URL extraction; production diversity is
-    # covered separately with three independent publishers.
+    # These compatibility tests exercise the Google-grounding fallback.
+    # Production uses live search-engine result URLs and fails closed when
+    # that search provider returns insufficient coverage.
     monkeypatch.setattr(source_discovery, "MAX_SOURCES_PER_DOMAIN", 10)
+    monkeypatch.setenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "true")
+    monkeypatch.setattr(source_discovery, "_search_engine_urls", lambda *args, **kwargs: [])
 
 
 class FakeClient:
