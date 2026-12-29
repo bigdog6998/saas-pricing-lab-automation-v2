@@ -55,7 +55,6 @@ jobs:
               and report.get("articles_passing_review", 0) < report.get("target_articles", 120)
               and (
                   report.get("ideas_unattempted_total", 0) > 0
-                  or report.get("ideas_retryable_failed_total", 0) > 0
                   or report.get("ideas_in_progress_total", 0) > 0
               )
           )
