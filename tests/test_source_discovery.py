@@ -6,9 +6,12 @@ from src import source_discovery
 
 @pytest.fixture(autouse=True)
 def legacy_single_domain_discovery(monkeypatch):
-    # Focused legacy tests exercise URL extraction; production diversity is
-    # covered separately with three independent publishers.
+    # These compatibility tests exercise the Google-grounding fallback.
+    # Production uses live search-engine result URLs and fails closed when
+    # that search provider returns insufficient coverage.
     monkeypatch.setattr(source_discovery, "MAX_SOURCES_PER_DOMAIN", 10)
+    monkeypatch.setenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "true")
+    monkeypatch.setattr(source_discovery, "_search_engine_urls", lambda *args, **kwargs: [])
 
 
 class FakeClient:
@@ -895,3 +898,68 @@ def test_grounded_publisher_url_strips_trailing_markdown_backtick():
         {"bain.com"},
     )
     assert result == ["https://www.bain.com/insights/example/"]
+
+
+
+def test_production_discovery_uses_live_search_results_not_llm_urls(monkeypatch):
+    monkeypatch.setenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "false")
+    monkeypatch.setattr(
+        source_discovery,
+        "_search_engine_urls",
+        lambda query, limit=12: (
+            ["https://docs.vendor.example/pricing"]
+            if "official" in query
+            else ["https://independent.example/saas-pricing-study"]
+        ),
+    )
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError("LLM must not generate publisher URLs in production mode")
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="grounded-search",
+        title="Example SaaS",
+        research_prompt="Compare the current SaaS pricing model.",
+        seed_urls=["https://vendor.example/home"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=3,
+        target_domains=3,
+        target_independent_domains=1,
+    )
+
+    assert "https://docs.vendor.example/pricing" in result
+    assert "https://independent.example/saas-pricing-study" in result
+    assert result.report["attempts"][0]["model"] == "duckduckgo-html-search"
+
+
+def test_production_discovery_fails_closed_when_search_has_no_results(monkeypatch):
+    monkeypatch.setenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "false")
+    monkeypatch.setattr(source_discovery, "_search_engine_urls", lambda *args, **kwargs: [])
+    monkeypatch.setattr(
+        source_discovery,
+        "generate_content_with_fallback",
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError("No LLM-generated URL fallback is permitted")
+        ),
+    )
+
+    result = source_discovery.discover_official_source_urls(
+        topic_id="empty-live-search",
+        title="Example SaaS",
+        research_prompt="Find current pricing evidence.",
+        seed_urls=["https://vendor.example/pricing"],
+        approved_domains=["vendor.example"],
+        max_sources=5,
+        target_sources=2,
+        target_domains=2,
+        target_independent_domains=0,
+    )
+
+    assert result == ["https://vendor.example/pricing"]
+    assert result.report["reason_code"] == "insufficient_publisher_diversity"
+    assert result.report["attempts"][0]["diagnostic_code"] == "no_search_results"

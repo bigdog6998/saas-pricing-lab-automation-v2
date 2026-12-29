@@ -18,7 +18,7 @@ from urllib.request import (
 )
 
 
-MAX_PAGE_SIZE = 1_000_000
+MAX_PAGE_SIZE = 8 * 1024 * 1024
 TIMEOUT_SECONDS = 20
 MAX_DOMAIN_LENGTH = 253
 SKIPPED_HTML_TAGS = {
@@ -205,7 +205,10 @@ def validate_source_url(url, approved_domains):
 
     hostname = normalize_hostname(parsed.hostname)
 
-    if hostname not in approved_domains:
+    if not any(
+        hostname == domain or hostname.endswith("." + domain)
+        for domain in approved_domains
+    ):
         raise ValueError("This website is not on the approved source list.")
 
     return parsed
@@ -318,7 +321,14 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
     request = Request(
         url,
-        headers={"User-Agent": "SaaSPricingLabResearch/1.0"},
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
     )
 
     opener = build_opener(
@@ -337,9 +347,12 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
 
         content_type = response.headers.get("Content-Type", "").lower()
         media_type = content_type.split(";", 1)[0].strip()
-
-        if media_type != "text/html":
-            raise ValueError("The source did not return an HTML page.")
+        html_media_types = {
+            "", "text/html", "application/xhtml+xml",
+            "text/plain", "application/octet-stream",
+        }
+        if media_type not in html_media_types:
+            raise ValueError("The source did not return a supported HTML response.")
 
         content_length = response.headers.get("Content-Length")
 
@@ -351,15 +364,24 @@ def fetch_official_page(url: str, approved_domains: list[str]) -> dict:
                     "The source returned an invalid content length."
                 ) from error
 
-            if declared_size < 0 or declared_size > MAX_PAGE_SIZE:
-                raise ValueError(
-                    "The page is larger than the allowed download size."
-                )
+            if declared_size < 0:
+                raise ValueError("The source returned an invalid content length.")
 
+        # Bound network memory at 8 MiB. Large Next.js pages commonly include
+        # hydration JSON, scripts, styles, and inline SVG; PageTextExtractor
+        # discards those before the smaller evidence-text limit is applied.
         html = response.read(MAX_PAGE_SIZE + 1)
 
     if len(html) > MAX_PAGE_SIZE:
         raise ValueError("The page is larger than the allowed download size.")
+
+    html_prefix = html[:8192].lstrip().lower()
+    if not (
+        b"<!doctype html" in html_prefix
+        or b"<html" in html_prefix
+        or b"<head" in html_prefix
+    ):
+        raise ValueError("The source response body does not contain recognizable HTML markup.")
 
     page = PageTextExtractor()
     page.feed(html.decode("utf-8", errors="replace"))

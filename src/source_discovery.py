@@ -8,8 +8,10 @@ import hashlib
 import ipaddress
 import os
 import re
+import ssl
+from html.parser import HTMLParser
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from google import genai
 from google.genai import types
@@ -19,7 +21,13 @@ from .gemini_retry import (
     gemini_http_options,
     generate_content_with_fallback,
 )
-from .official_sources import normalize_approved_domains, normalize_hostname, validate_source_url
+from .official_sources import (
+    ApprovedRedirectHandler,
+    PinnedHTTPSHandler,
+    normalize_approved_domains,
+    normalize_hostname,
+    validate_source_url,
+)
 from .approved_sources import (
     MAX_SOURCES_PER_DOMAIN,
     is_independent_source_role,
@@ -46,6 +54,90 @@ class DiscoveryResult(list):
     def __init__(self, urls, report):
         super().__init__(urls)
         self.report = report
+
+
+class _SearchResultParser(HTMLParser):
+    """Extract direct publisher links from a search engine results page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "a":
+            return
+        values = dict(attrs)
+        classes = str(values.get("class", "")).split()
+        href = values.get("href")
+        if href and "result__a" in classes:
+            self.urls.append(href)
+
+
+def _search_engine_urls(query, limit=12):
+    """Retrieve real publisher URLs from DuckDuckGo's HTML search endpoint.
+
+    This is a search-results source, not an LLM URL-generation step. The
+    search host is fixed, TLS-verified, DNS-pinned, and redirects are limited
+    to DuckDuckGo hosts. Every extracted publisher URL is independently
+    checked by the existing HTTPS/SSRF validator before it is returned.
+    """
+    from urllib.request import ProxyHandler, Request, build_opener
+    from .run_deadline import remaining_timeout_seconds
+
+    search_url = "https://html.duckduckgo.com/html/?" + urlencode({"q": query})
+    request = Request(
+        search_url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    opener = build_opener(
+        ProxyHandler({}),
+        PinnedHTTPSHandler(context=ssl.create_default_context()),
+        ApprovedRedirectHandler({"html.duckduckgo.com", "duckduckgo.com"}),
+    )
+    with opener.open(request, timeout=remaining_timeout_seconds(12)) as response:
+        body = response.read(2 * 1024 * 1024 + 1)
+    if len(body) > 2 * 1024 * 1024:
+        raise ValueError("Search results page exceeded the 2 MiB safety limit.")
+
+    parser = _SearchResultParser()
+    parser.feed(body.decode("utf-8", errors="replace"))
+    parser.close()
+
+    results = []
+    seen = set()
+    for href in parser.urls:
+        candidate = href
+        if candidate.startswith("//"):
+            candidate = "https:" + candidate
+        try:
+            parsed_link = urlparse(candidate)
+            link_host = parsed_link.hostname
+        except ValueError:
+            continue
+        if link_host in {"duckduckgo.com", "www.duckduckgo.com"}:
+            params = parse_qs(parsed_link.query, keep_blank_values=True)
+            targets = params.get("uddg", [])
+            if len(targets) != 1:
+                continue
+            candidate = targets[0]
+        try:
+            parsed = validate_discovered_source_url(candidate)
+        except (TypeError, ValueError):
+            continue
+        canonical = _canonical_url(candidate)
+        if canonical not in seen:
+            seen.add(canonical)
+            results.append(parsed._replace(query="", fragment="").geturl())
+        if len(results) >= limit:
+            break
+    return results
 
 
 def validate_discovered_source_url(url):
@@ -502,9 +594,79 @@ def discover_official_source_urls(
     ):
         return finish()
 
+    # Discover URLs from an actual search index rather than asking an LLM
+    # to invent plausible publisher paths. Gemini's search-grounding response
+    # can include redirect-only URIs and model-written URL paths; those are
+    # not accepted as discovery evidence.
+    search_queries = [
+        f'"{title.strip()}" pricing',
+        f'{title.strip()} official pricing documentation plans',
+        f'{title.strip()} independent pricing analysis costs',
+    ]
+    search_errors = []
+    candidates = []
+    for query in search_queries:
+        try:
+            candidates.extend(_search_engine_urls(query, limit=15))
+        except Exception as error:
+            search_errors.append(f"{type(error).__name__}: {str(error)[:160]}")
+    unique_candidates = []
+    candidate_seen = set(seen)
+    for url in candidates:
+        canonical = _canonical_url(url)
+        if canonical not in candidate_seen:
+            candidate_seen.add(canonical)
+            unique_candidates.append(url)
+        if len(unique_candidates) >= MAX_DISCOVERY_CANDIDATES:
+            break
+
+    chosen = _select_candidates(
+        selected,
+        unique_candidates,
+        max_sources,
+        vendor_domains,
+        target_sources,
+        target_domains,
+        target_independent_domains,
+    )
+    selected.extend(chosen)
+    report["candidate_count"] = len(unique_candidates)
+    report["candidate_records"] = [
+        {
+            "candidate_id": hashlib.sha256(url.encode("utf-8")).hexdigest(),
+            "attempt": 1,
+            "model": "duckduckgo-html-search",
+            "url": url[:2048],
+            "publisher_domain": source_domain(url),
+            "outcome": "selected" if url in chosen else "reserve",
+            "reason": None,
+        }
+        for url in unique_candidates[:MAX_DISCOVERY_CANDIDATES]
+    ]
+    allow_legacy_gemini_fallback = (
+        os.getenv("SOURCE_DISCOVERY_GEMINI_FALLBACK", "").strip().lower() == "true"
+    )
+    if not (allow_legacy_gemini_fallback and not unique_candidates):
+        report["attempts"].append({
+            "attempt": 1,
+            "model": "duckduckgo-html-search",
+            "diagnostic_code": (
+                "search_results_found" if unique_candidates else "no_search_results"
+            ),
+            "grounded_candidates": len(unique_candidates),
+            "search_queries": search_queries,
+            "search_errors": search_errors[:3],
+        })
+    if not allow_legacy_gemini_fallback:
+        # Production fails closed rather than asking a language model to
+        # fabricate a publisher path when search coverage is insufficient.
+        return finish()
+
     api_key = os.getenv("GEMINI_API_KEY")
     if not isinstance(api_key, str) or not api_key.strip():
-        raise GeminiConfigurationError("GEMINI_API_KEY is not configured for source discovery.")
+        raise GeminiConfigurationError(
+            "GEMINI_API_KEY is not configured for source discovery."
+        )
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     fallback_model = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
