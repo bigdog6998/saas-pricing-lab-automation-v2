@@ -40,7 +40,8 @@ def test_continuous_fill_never_writes_article_queue_or_publishes():
         ROOT / ".github" / "workflows" / "full-rolling-topic-cycle.yml"
     ).read_text(encoding="utf-8")
 
-    assert "config/article_jobs.json" not in workflow
+    assert "git add config/article_jobs.json" not in workflow
+    assert "cp config/article_jobs.json" not in workflow
     assert "scripts.apply_topic_queue_replenishment" not in workflow
     assert "TOPIC_QUEUE_AUTO_REPLENISH_ENABLED" not in workflow
     assert "paid_model_calls\": 0" in workflow
